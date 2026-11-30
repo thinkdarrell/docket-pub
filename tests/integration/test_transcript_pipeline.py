@@ -329,3 +329,41 @@ def test_transcript_debt_lists_an_untranscribed_yt_meeting():
         assert ids[1] not in listed
     finally:
         _rm(*({"meeting_id": i} for i in ids))
+
+
+def _yt_debt_row(slug: str, external_id: str) -> tuple[int, int]:
+    """A visible `yt-` row of the city, 30 days old, with a video address and no transcript."""
+    from datetime import timedelta
+    day = max(date.today() - timedelta(days=30), date.fromisoformat("2025-11-01"))
+    with db_cursor() as cur:
+        cur.execute("SELECT id FROM municipalities WHERE slug = %s", [slug])
+        muni = cur.fetchone()["id"]
+        cur.execute("""INSERT INTO meetings (municipality_id, title, meeting_date, external_id, video_url)
+                       VALUES (%s, 'Debt city test', %s, %s, %s) RETURNING id""",
+                    [muni, day, external_id, "https://www.youtube.com/watch?v=" + external_id[3:]])
+        return muni, cur.fetchone()["id"]
+
+
+def test_transcript_debt_does_not_list_a_city_the_transcriber_does_not_serve():
+    """Plan `mobile-recordings-from-youtube`, M4: nothing transcribes Mobile, so a Mobile recording
+    with no transcript is not a transcript somebody owes."""
+    muni, mid = _yt_debt_row("mobile", "yt-debtTEST002")
+    try:
+        assert tsvc.list_transcript_debt(muni, limit=500) == []
+    finally:
+        _rm({"meeting_id": mid})
+
+
+def test_transcript_debt_lists_the_same_row_of_a_city_the_transcriber_serves():
+    """The row of the test above, built for Birmingham, is listed."""
+    muni, mid = _yt_debt_row("birmingham", "yt-debtTEST003")
+    try:
+        assert mid in {d["meeting_id"] for d in tsvc.list_transcript_debt(muni, limit=500)}
+    finally:
+        _rm({"meeting_id": mid})
+
+
+def test_the_cities_listed_are_the_one_the_transcriber_serves():
+    """`TRANSCRIBED_SLUGS` agrees with the transcriber's own filter, a literal in its statements."""
+    assert tsvc.TRANSCRIBED_SLUGS == ("birmingham",)
+    assert "mu.slug = 'birmingham'" in tdb._CANDIDATE_SQL and "mu.slug = 'birmingham'" in tdb._MEETING_SQL

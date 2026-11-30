@@ -51,6 +51,9 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 - Observation (M3): one of the session's 23 removals was malformed and measures nothing. "An empty list leaves everything out" replaced `if brought_in:` with `if brought_in is not None:`, but `_listed` gives an empty set for an absent key as for an empty list, so the altered copy left every recording of every city out and 39 tests failed, Birmingham's among them. The code has no clause that tells an empty list from no list (both are the empty set), so there is no such removal to make; `test_a_city_with_no_list_of_bodies_brings_in_every_one` states both cases.
   Evidence: `39 failed, 14 passed` for that copy, against one to eight failures for each of the other 22.
 
+- Observation (M4): a Mobile council row whose label differs from its stored title only by a capital letter ("City Council meeting" beside "City Council Meeting") prints the provenance sentence "The city's archive lists this recording as “City Council Meeting”." whether or not it holds a recording. The row's title is the CivicClerk portal's name for the event, not a recording's. This is what the page did before this milestone (the sentence is printed for any row whose source is not on YouTube and whose label is not its title) and M4 does not change it; it is a thing for M5's row of known misreadings or for the successor plan for Mobile's pages.
+  Evidence: the failing run of `test_a_mobile_row_a_recording_named_says_the_citys_recording_names_it` at the tests-first commit printed the paragraph `The city's archive lists this recording as “City Council Meeting”. The council's YouTube recording names it.`
+
 ## Decision Log
 
 - Decision: for Mobile the pass brings in council recordings and pre-council recordings only; committees, the Planning Commission, the Board of Adjustment and every other body on the channel are left out.
@@ -152,6 +155,18 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 - Decision (M3): `_Run.__init__` takes the city's `youtube_create_at_once` as a sixth argument, a set of session kinds defaulting to empty, and two module helpers are added: `_is_work_session(row)` and `_listed(metadata, key)`, which reads a metadata list as a set and gives the empty set for an absent key, an empty list, or a value that is not a list.
   Rationale: the plan says the list is "read once in `sync_city`" and passed to no named place; `_Run` already carries what a run needs. A value that is not a list is read as no list, so a mistyped key brings in everything and hastens nothing, which is the city's behaviour before the key.
   Date/Author: 2026-11-30, M3's session.
+
+- Decision (M4): the opening `./tools/verify` was not made; it is read from the plan.
+  Rationale: the plan names `b92593f` as the commit M3's closing run passed on. Before any edit, `git status --short` printed nothing and `git diff --stat b92593f HEAD -- . ':(exclude)plans'` printed nothing, so only the plan file differs from the tree that run measured (`skills/plan-execute/SKILL.md`, Execute). The closing run of M4 is made.
+  Date/Author: 2026-11-30, M4's session.
+
+- Decision (M4): the migration keeps the number 051.
+  Rationale: after `git fetch origin main`, `git ls-tree --name-only origin/main src/docket/migrations/` ends at `050_minutes_votes.py`, so 051 is free there, as Plan of Work, M4, asks the session to check.
+  Date/Author: 2026-11-30, M4's session.
+
+- Decision (M4): the Mobile rows of `tests/web/test_meeting_recordings.py` are built by a fixture that sets `youtube_channel_owner` `city` in Mobile's metadata itself and puts the metadata back, and the tests go beyond the two pages the plan lists: a Mobile council row the `video` rung named prints " The city's YouTube recording names it." (the plan gives the string and no test of it), and five values under the key that are not the string `city` (no key, `council`, `mayor`, `City`, a list holding `city`) each print every string as "council". `tests/integration/test_transcript_pipeline.py` gains a third test, that `TRANSCRIBED_SLUGS` is `("birmingham",)` and the transcriber's two claim statements hold the literal `mu.slug = 'birmingham'`. The file's helper `_meeting` gains a `session_kind` argument defaulting to `regular`; no existing assertion is edited.
+  Rationale: with the fixture the page's wording is tested apart from the migration, whose own test states what Mobile's metadata holds. The plan's decision is that one owner is known and everything else reads as the council's, a clause the two listed pages leave free; the removal check would find it unpinned. The constant's comment says what it must agree with, and the third test fails when either side changes alone.
+  Date/Author: 2026-11-30, M4's session.
 
 ## Outcomes & Retrospective
 
@@ -582,6 +597,12 @@ M3's closing `./tools/verify` at `b92593f`, exit 0 (integration rose by the 19 n
     147 passed, 1 warning in 10.34s                                       (transcriber)
     plans: 1 of 1 ok
     verify: all 6 checks passed in 350s.
+
+M4's session, 2026-11-30. With the new tests written and `src/` untouched (the commit that holds them failing), the single-file command on the three files together, 14 tests more than the baseline's 30 (15 and 15) with no file for the migration:
+
+    tests/integration/test_051_migration.py tests/web/test_meeting_recordings.py tests/integration/test_transcript_pipeline.py: 8 failed, 36 passed, 1 warning in 4.98s
+
+The eight, with what each printed: the three of `test_051_migration.py` (`'docket.migrations.051_mobile_youtube_channel' in [...]` false for two, `ModuleNotFoundError` for the third); the three Mobile pages of `test_meeting_recordings.py` (the rail holds no `city channel`; the provenance reads `The council's YouTube channel titles this recording “Mobile City Pre-Council Meeting”.`; and `The council's YouTube recording names it.`); `test_transcript_debt_does_not_list_a_city_the_transcriber_does_not_serve` (the Mobile row is listed: `Left contains one more item: {'meeting_id': 98, 'meeting_title': 'Debt city test', ...}`); and `test_the_cities_listed_are_the_one_the_transcriber_serves` (`module 'docket.services.transcripts' has no attribute 'TRANSCRIBED_SLUGS'`). Six of the 14 pass on today's code, as they state what does not change: the five values of an owner that is not `city`, and the Birmingham row that is listed.
 
 ## Interfaces and Dependencies
 
