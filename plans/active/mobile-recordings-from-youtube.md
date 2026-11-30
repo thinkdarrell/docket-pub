@@ -45,6 +45,12 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 - Observation (M2): three clauses of the pre-council rule were free under the tests as first written, and the removal check found them: the rule's place before the budget and special tests, and the word boundary at each end of `_PRE_COUNCIL`. Each now has an assertion (`test_a_pre_council_title_is_a_work_session_before_it_is_special_or_a_budget_meeting`, `test_the_phrase_is_whole_words`), added after `b604b89`.
   Evidence: Artifacts and Notes, the removal check of M2.
 
+- Observation (M3): two clauses of the matching were free under the tests committed failing in `dc5723f`, and each got a test after that commit: the `blocked` value a pre-council recording with no row is given (`test_a_pre_council_recording_with_no_row_is_blocked_like_any_council_recording`), and the rule that a work-session row a pre-council recording has taken is no longer a candidate of the committee rules (`test_a_work_session_row_a_pre_council_recording_took_is_no_committees_candidate`). The session wrote both tests before it ran the removal check, then ran those two removals with the two tests deselected to see that nothing else held them.
+  Evidence: with the two tests deselected, each removal printed `51 passed, 2 deselected`; with them, `1 failed, 52 passed` each (Artifacts and Notes, the removal check of M3).
+
+- Observation (M3): one of the session's 23 removals was malformed and measures nothing. "An empty list leaves everything out" replaced `if brought_in:` with `if brought_in is not None:`, but `_listed` gives an empty set for an absent key as for an empty list, so the altered copy left every recording of every city out and 39 tests failed, Birmingham's among them. The code has no clause that tells an empty list from no list (both are the empty set), so there is no such removal to make; `test_a_city_with_no_list_of_bodies_brings_in_every_one` states both cases.
+  Evidence: `39 failed, 14 passed` for that copy, against one to eight failures for each of the other 22.
+
 ## Decision Log
 
 - Decision: for Mobile the pass brings in council recordings and pre-council recordings only; committees, the Planning Commission, the Board of Adjustment and every other body on the channel are left out.
@@ -133,6 +139,18 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 
 - Decision (M3): the Mobile fixture of `tests/integration/test_youtube_sync.py` takes every `youtube_` key out of the city's metadata before it sets `youtube_channel_id` `UCfake`, and puts the whole metadata back afterwards.
   Rationale: M4's migration gives Mobile `youtube_meeting_types` and `youtube_create_at_once`. A fixture that only added the channel id would, from M4 on, run the wait test and the no-list test under Mobile's real lists and fail them.
+  Date/Author: 2026-11-30, M3's session.
+
+- Decision (M3): a work-session row that a pre-council recording may attach to is any visible work-session row of the day with no YouTube recording and not claimed in this run, whether or not `_committee_candidates` also lists it; and once the pre-council recordings are placed, a row one of them took is dropped from the committee rules' candidates for the rest of the day.
+  Rationale: Plan of Work gives the rows a pre-council recording looks at and does not say what happens when one of them is also a committee candidate (a council-typed row with no agenda items and no minutes link beside a council row with items, which a work session the city lists can be). The plan's words are taken as written, so the recording joins the row whose kind says it is the work session; the alternative, leaving candidates out as `council_rows` does, would send the recording to `create_or_defer`, and on a Mobile day (no stored lengths) report it `no_duration` for good. Without the second half the same row could take a committee recording too in the same run, because the candidates are listed before the council recordings are placed. For a city with no pre-council recording nothing changes: the filter only removes rows this run claimed, and before this milestone no council recording could claim a candidate.
+  Date/Author: 2026-11-30, M3's session.
+
+- Decision (M3): the `ambiguous` line of a pre-council recording reads `<_describe(group)>: several work-session rows: <external ids, comma separated>`, the warning logged is `youtube <date>: ambiguous pre-council recording <video id>; work-session rows: <ids>`, and the date is added to `ambiguous_days` once. In `_Run.day` the regular council groups are placed first and the pre-council groups after them, each set in the listing's order, so a day's report lines are in that order.
+  Rationale: the plan gives the line's two parts and not the words between them, and gives no order between the two sets. Placing the regular recordings first keeps their lines where they are today.
+  Date/Author: 2026-11-30, M3's session.
+
+- Decision (M3): `_Run.__init__` takes the city's `youtube_create_at_once` as a sixth argument, a set of session kinds defaulting to empty, and two module helpers are added: `_is_work_session(row)` and `_listed(metadata, key)`, which reads a metadata list as a set and gives the empty set for an absent key, an empty list, or a value that is not a list.
+  Rationale: the plan says the list is "read once in `sync_city`" and passed to no named place; `_Run` already carries what a run needs. A value that is not a list is read as no list, so a mistyped key brings in everything and hastens nothing, which is the city's behaviour before the key.
   Date/Author: 2026-11-30, M3's session.
 
 ## Outcomes & Retrospective
@@ -536,6 +554,23 @@ Each of the 13 fails in the way Plan of Work states for today's rule; the assert
     test_left_out_is_the_last_action_a_report_counts                'unparsed' == 'left_out'
 
 Four of the 17 pass on today's code, as they state what does not change: the second pass (two `skip_seen`), a regular council recording published yesterday still `defer`, and a city with no list or an empty one bringing in every body (two cases).
+
+With the matching in place (the single-file command; 53 is the 51 above and the two tests added after `dc5723f`):
+
+    tests/integration/test_youtube_sync.py: 53 passed, 1 warning in 4.95s
+
+No existing test of the file was edited: the 34 tests M1 left are unchanged and pass. `git diff origin/main -- src/docket/worker/tasks.py scripts/backfill_youtube_meetings.py` printed nothing and exited 0.
+
+The removal check, M3: 23 removals, each made in a copy of `src/docket/services/youtube_meetings.py` compiled into the live module by a pytest plugin in the session scratchpad (no committed file edited), `tests/integration/test_youtube_sync.py` run against each copy. 22 failed at least one test; one was malformed (Surprises & Discoveries). Two of the 22 fail only a test added after `dc5723f`. The count each printed, failed then passed:
+
+    the city's list of bodies: the filter never applied 1/52; left-out groups still matched 1/52; membership by session kind in place of body 1/52; `ACTIONS` without `left_out` 1/52; an empty list read as a list that leaves all out 39/14 (malformed)
+    the split: pre-council groups not split from the council groups 8/45; `council_rows` include work-session rows 1/52
+    the rows a pre-council group looks at: any council row 3/50; a row that holds a recording 1/52; a row claimed in this run 1/52
+    several work-session rows: attach to the first 1/52; create a row 1/52; the day not added to `ambiguous_days` 1/52
+    no work-session row: `blocked` not passed 1/52 (0/51 without the added test); `at_once` not passed 1/52
+    the wait: `at_once` never lifts it 2/51; no group is passed it 2/51; every council group is passed it 2/51; a regular council group is not passed it 1/52; a committee group of a listed kind is hastened 1/52
+    absorption: a work-session row may absorb 1/52; a pre-council `yt-` row may be absorbed 1/52
+    a row a pre-council recording took stays a committee candidate 1/52 (0/51 without the added test)
 
 ## Interfaces and Dependencies
 

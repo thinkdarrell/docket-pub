@@ -1081,3 +1081,34 @@ def test_left_out_is_the_last_action_a_report_counts():
 
     assert ACTIONS[-1] == "left_out"
     assert SyncReport().counts["left_out"] == 0
+
+
+# The two below were added after the commit that holds the tests above failing
+# (dc5723f), each for a clause the removal check found no test held.
+
+
+def test_a_pre_council_recording_with_no_row_is_blocked_like_any_council_recording(mobile):
+    """Added after the failing-first commit: with no work-session row the
+    recording goes to ``create_or_defer`` with the day's ``blocked`` value."""
+    clip = _row(mobile, "m4t-1103", JUNE_4, meeting_type="committee", type_source="schedule_rule", duration_s=None)
+
+    report = _sync_mobile([_video("mpc", PRE_TITLE, 3319)])
+
+    assert _actions(report) == ["no_duration"]
+    assert _videos_of(clip) == []
+    assert _yt_rows(mobile) == []
+
+
+def test_a_work_session_row_a_pre_council_recording_took_is_no_committees_candidate(mobile):
+    """Added after the failing-first commit: a work-session row with no agenda
+    items and no minutes link, beside a council row with items, is a candidate
+    of the committee rules; once the pre-council recording has it, the day's
+    one committee recording does not join it too."""
+    _city_row(mobile, "m4t-1101", JUNE_4)
+    ws = _work_session_row(mobile, "m4t-ws", JUNE_4, minutes_url=None, duration_s=2000)
+
+    report = _sync_mobile([_video("mpc", PRE_TITLE, 3319), _video("mfc", "Finance Committee Meeting, June 4, 2019", 2000)])
+
+    assert sorted(_actions(report)) == ["attach", "create"]
+    assert _videos_of(ws) == [("M4Tmpc", True)]
+    assert _yt_rows(mobile) == ["yt-M4Tmfc"]
