@@ -63,6 +63,9 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 - Observation (M4): the session's first draft of the migration's up wrapped the metadata in `COALESCE(metadata, '{}'::jsonb)`; the column is `NOT NULL` (migration 029), so the wrapper could never act and no test could hold it. It was taken out before the commit, and the statement has the form of migration 040's.
   Evidence: `src/docket/migrations/029_municipalities_metadata.py`, `ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb`.
 
+- Observation (M4): the first closing `./tools/verify`, at `7519f56`, exited 1 on one test outside the files the plan names. `tests/integration/test_040_migration.py::test_040_up_adds_table_column_constraint_and_metadata` rolls back migration 040 alone, applies it again and then counted the cities whose metadata holds `youtube_channel_id`, asserting one, "only Birmingham carries a channel". With migration 051 applied Mobile holds the key throughout, so the count is two. The plan's search for prose and tests that state a rule it changes did not find this assertion. It now lists the two cities by slug (Decision Log); the other five checks of that run passed.
+  Evidence: `FAILED tests/integration/test_040_migration.py::test_040_up_adds_table_column_constraint_and_metadata`, `tests/integration/test_040_migration.py:88: AssertionError`, `1 failed, 1211 passed`, `verify: 1 of 6 checks failed in 345s.`
+
 ## Decision Log
 
 - Decision: for Mobile the pass brings in council recordings and pre-council recordings only; committees, the Planning Commission, the Board of Adjustment and every other body on the channel are left out.
@@ -179,6 +182,10 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 
 - Decision (M4): the template's variable is set once, above the provenance paragraph, from a second variable `_city_metadata`; the owner is `city` only when the stored value is the string `city`, compared exactly. `list_transcript_debt` passes `list(TRANSCRIBED_SLUGS)` as the statement's second parameter and gains a docstring.
   Rationale: the plan names `_channel_owner` and where it is set; the source links further down the same block read it. An exact comparison keeps the decision that one value is known: `City`, or a list holding `city`, reads as the council's (the owner test's cases). psycopg2 adapts a tuple as a row and a list as an array, and `= ANY(%s)` wants the array.
+  Date/Author: 2026-11-30, M4's session.
+
+- Decision (M4): one assertion of `tests/integration/test_040_migration.py` is changed: where it counted one city holding `youtube_channel_id` after 040's up, it now asserts the cities holding the key are `birmingham` and `mobile`.
+  Rationale: the assertion stated what every migration together left, which migration 051 changes; no test file of the plan's list could be right while it stood. Naming the two slugs is stricter than a count of two, and still fails if 040's up reaches a third city. The alternative, having the fixture roll back 051 as well, would make a test of 040 depend on the order of a later migration's down. `tests/integration/test_049_migration.py` was amended the same way when migration 050 corrected a row 049 wrote. The single-file command on `test_040_migration.py` and `test_051_migration.py` together then printed `9 passed`.
   Date/Author: 2026-11-30, M4's session.
 
 ## Outcomes & Retrospective

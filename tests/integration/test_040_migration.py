@@ -84,8 +84,10 @@ def test_040_up_adds_table_column_constraint_and_metadata(fresh_040):
     assert meta["council_schedule"] == {"weekday": 1}, "038's keys survive the up"
     assert _insert_with_source("video", PREFIX + "after") > 0
     with db_cursor() as cur:
-        cur.execute("SELECT count(*) AS n FROM municipalities WHERE metadata ? 'youtube_channel_id'")
-        assert cur.fetchone()["n"] == 1, "only Birmingham carries a channel"
+        # 040 gives a channel to Birmingham alone. Migration 051 (plan `mobile-recordings-from-youtube`,
+        # M4) gives Mobile one, and the fixture rolls back 040 only, so Mobile's is there throughout.
+        cur.execute("SELECT slug FROM municipalities WHERE metadata ? 'youtube_channel_id' ORDER BY slug")
+        assert [r["slug"] for r in cur.fetchall()] == ["birmingham", "mobile"], "no city but these two carries a channel"
 
 
 def test_040_down_removes_all(fresh_040):
