@@ -1,6 +1,6 @@
 # Video links
 
-Which links into a meeting's video open at a moment, what that moment is, which site each one opens (YouTube at a second, or the Granicus player at a chapter), what the link says about itself, how the transcriber measures where a YouTube recording sits on its Granicus clip's clock, and where an agenda item's cue point and chapter id come from. Present tense. One module builds every such link, `src/docket/services/video_links.py`; templates print the finished link and build no URL. The meeting page's untimed "Watch video" and "Watch on YouTube" links are in `docs/specs/meeting-types.md` (Provenance), and what attaches a YouTube recording to a meeting is in the same file ("The council's YouTube channel").
+Which links into a meeting's video open at a moment, what that moment is, which site each one opens (YouTube at a second, or the Granicus player at a chapter), what the link says about itself, how the transcriber measures where a YouTube recording sits on its Granicus clip's clock, and where an agenda item's cue point and chapter id come from. Present tense. One module builds every such link, `src/docket/services/video_links.py`; templates print the finished link and build no URL. The meeting page's untimed "Watch video" and "Watch on YouTube" links are in `docs/specs/meeting-types.md` (Provenance), and what attaches a YouTube recording to a meeting is in the same file ("The YouTube channels").
 
 ## The two clocks
 
