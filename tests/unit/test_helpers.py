@@ -192,7 +192,28 @@ class TestPreCouncil:
 
         assert classify_title("City Council Preliminary Meeting").session_kind == "regular"
         assert classify_title("Council President's Meeting").session_kind == "regular"
-        assert classify_title("Council Premeeting Notes").session_kind == "regular"
+        assert classify_title("Council Presentation Meeting").session_kind == "regular"
+
+    def test_the_phrase_is_whole_words(self):
+        from docket.adapters._helpers import classify_title
+
+        # "pre" ending a longer word, and a longer word after it
+        assert classify_title("ESPRE Council Briefing").session_kind == "regular"
+        assert classify_title("Pre-Councilor Reception").session_kind == "regular"
+        assert classify_title("City Pre-Meetings Calendar").session_kind == "regular"
+
+    def test_a_pre_council_title_is_a_work_session_before_it_is_special_or_a_budget_meeting(self):
+        from docket.adapters._helpers import Classification, classify_title
+
+        assert classify_title("Special Called Pre-Council Meeting") == Classification("council", "work_session", None)
+        assert classify_title("Pre-Council Budget Meeting") == Classification("council", "work_session", None)
+
+    def test_the_phrase_may_be_written_as_one_word(self):
+        # the pattern asks for no separator after "pre"
+        from docket.adapters._helpers import Classification, classify_title
+
+        assert classify_title("City Council Premeeting") == Classification("council", "work_session", None)
+        assert classify_title("Mobile City Precouncil Meeting") == Classification("council", "work_session", None)
 
     def test_a_work_session_title_is_read_before_the_pre_council_rule(self):
         from docket.adapters._helpers import Classification, classify_title

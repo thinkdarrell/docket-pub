@@ -36,6 +36,15 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 - Observation (M1): the session's first attempt at the removal "the whole `yt-` condition" was malformed and its result is discarded. It deleted the condition's source line together with the comma that ended the statement's string, so the statement and its parameters became one expression; 50 tests of `tests/integration/test_minutes_votes.py` failed with status `error`, which measured the broken copy and not the rule. The removal was made again by replacing the condition with `TRUE`, and that run is the one in Artifacts and Notes.
   Evidence: first attempt `50 failed, 49 passed`; second `3 failed, 96 passed`, the three being the tests committed failing.
 
+- Observation (M2): the pre-council pattern as the plan gives it asks for no separator after "pre", so a title that writes the phrase as one word ("City Council Premeeting", "Mobile City Precouncil Meeting") is a work session too. No line of either saved listing is read differently for it (the counts over both listings are the plan's), and the session kept the pattern as given and pinned the reading in `test_the_phrase_may_be_written_as_one_word`.
+  Evidence: the session's first version of `test_a_word_that_only_begins_with_pre_is_not_a_pre_council` asserted "Council Premeeting Notes" is regular and failed on the new code with `'work_session' == 'regular'`.
+
+- Observation (M2): two assertions of the tests committed failing in `b604b89` were the session's mistakes about the code and not the rules, and both are corrected in the commit that holds the code. "City Council Preliminary Budget Meeting" was asserted regular and is a budget hearing on any code (it holds "budget meeting"); the title is now "City Council Preliminary Meeting". "Council Premeeting Notes" is the entry above. So `b604b89`'s `41 failed` holds one failure (`test_a_word_that_only_begins_with_pre_is_not_a_pre_council`) that is not a before state of M2's rules; the other 40 are.
+  Evidence: at `b604b89` that test failed on `classify_title("City Council Preliminary Budget Meeting").session_kind == "regular"`; a first run of the same file, before the commit, printed `42 failed` with `label_for` called without its `title` and `cancelled` arguments, also the session's slip, mended before the commit.
+
+- Observation (M2): three clauses of the pre-council rule were free under the tests as first written, and the removal check found them: the rule's place before the budget and special tests, and the word boundary at each end of `_PRE_COUNCIL`. Each now has an assertion (`test_a_pre_council_title_is_a_work_session_before_it_is_special_or_a_budget_meeting`, `test_the_phrase_is_whole_words`), added after `b604b89`.
+  Evidence: Artifacts and Notes, the removal check of M2.
+
 ## Decision Log
 
 - Decision: for Mobile the pass brings in council recordings and pre-council recordings only; committees, the Planning Commission, the Board of Adjustment and every other body on the channel are left out.
@@ -104,6 +113,14 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 
 - Decision (M2): the opening `./tools/verify` was not made; it is read from the plan.
   Rationale: the plan names `748b199` as the commit M1's closing run passed on. Before any edit, `git status --short` printed nothing and `git diff --stat 748b199 HEAD -- . ':(exclude)plans'` printed nothing, so only the plan file differs from the tree that run measured (`skills/plan-execute/SKILL.md`, Execute). The closing run of M2 is made.
+  Date/Author: 2026-11-30, M2's session.
+
+- Decision (M2): the tests go beyond the examples the plan lists, with rules the plan states and titles the session wrote: an impossible date passed over within a pattern and from one pattern to the next, the order of the three patterns shown by a title that holds two shapes, the weekday taken only before a date written out, and a spaced date not cut from a longer number.
+  Rationale: on the two saved listings stopping at an impossible date and passing over it read every title alike, and no listed title holds two shapes, so the listings alone cannot tell those rules from their absence; the removal check needs a title that can. Each such title is marked in the test as written for the purpose.
+  Date/Author: 2026-11-30, M2's session.
+
+- Decision (M2): a committee's title that holds a pre-council phrase keeps its body and takes the kind (`Finance Committee Pre-Meeting` reads `committee`, `work_session`), as "Parks and Recreation Work Session" reads `board`, `work_session` today.
+  Rationale: the plan puts the rule in `_session_kind` and leaves `_meeting_type` unchanged, so this follows from it; the test `test_a_committees_pre_meeting_keeps_its_body` states it so a later change is seen. No line of either listing is such a title (Mobile's groups hold no `committee/work_session`).
   Date/Author: 2026-11-30, M2's session.
 
 ## Outcomes & Retrospective
@@ -454,6 +471,26 @@ The 41 are the five counts over the saved listings (`TestSavedListings`, all but
 
     mobile_2026-11-30.txt readings 4 groups 4 {'council/regular': 4} no readable date 1374
     birmingham_2026-11-30.txt readings 981 groups 907 {'council/regular': 364, 'committee/regular': 467, 'council/special': 3, 'committee/special': 58, 'other/regular': 13, 'council/budget_hearing': 2} no readable date 58
+
+With the two patterns, the weekday and the pre-council rule in place (and the two corrected assertions and the three added tests), the same command:
+
+    tests/unit/test_youtube_titles.py tests/unit/test_helpers.py: 187 passed, 1 warning in 0.61s
+
+which is 61 above the baseline's 126: `tests/unit/test_youtube_titles.py` alone printed `88 passed` (44 more than its 44), which leaves 99 for `tests/unit/test_helpers.py` (17 more than its 82). The scratch script on the new code printed the figures Validation and Acceptance states:
+
+    mobile_2026-11-30.txt readings 1396 groups 1345 {'council/regular': 559, 'other/regular': 8, 'planning/regular': 210, 'board/regular': 142, 'council/work_session': 323, 'council/special': 5, 'committee/regular': 98} no readable date 13
+    birmingham_2026-11-30.txt readings 1050 groups 944 {'council/regular': 396, 'committee/regular': 472, 'council/special': 3, 'committee/special': 58, 'other/regular': 13, 'council/budget_hearing': 2} no readable date 19
+
+The author's script, run after the code with the two lines of Concrete Steps, printed `readable today: 1396; readable under the plan: 1396 ... none differ` and `titles whose class changes: 0 {}` for Mobile, and `readable today: 1050; readable under the plan: 1050 ... none differ`, `titles whose class changes: 0 {}` and `newly readable: 0 {}` for Birmingham, as Concrete Steps says it would once the checkout holds the rules; its group lines are the ones above.
+
+The removal check, M2: 26 removals, each made in a copy of the module's source compiled into the live module by a pytest plugin in the session scratchpad (no committed file edited), the two unit files run against each copy. On the tests as they stood when the code was written, 21 failed a test, 3 failed none, and 2 were malformed (the plugin's search text doubled the pattern's backslashes, was not found, and the run ended in an internal error that measured nothing). The 3 got assertions and the 2 were made again; those five then each failed a test. The other 21 were not run again after the two tests were added. The count each printed, failed then passed:
+
+    in `_find_date`: `_WORD_DATE` left out of the patterns 28/157; `_SPACED_DATE` left out 8/177; `_WORD_DATE` tried first 1/184; `_SPACED_DATE` tried before `_WORD_DATE` 1/184; an impossible date ends the search 2/183; an impossible date ends its pattern 1/184
+    in `clean_title`: the weekday not removed 2/183; the weekday removed before any date shape 1/184
+    in `_WORD_DATE`: no ordinal ending 5/180; no full stop or comma after the month 4/183 (made again); one comma at most after the day 4/183 (made again); months in full only 8/177
+    in `_SPACED_DATE`: no look-behind 1/184; no look-ahead 1/184; a two-digit year only 1/184
+    in `_session_kind`: the pre-council rule left out 18/167; the rule without its "council meeting" exception 7/178; the phrase replaced by a space 7/178; "council meeting" sought in the whole title 10/175; the rule placed after the budget and special tests 0/185, then 1/186 with the added test
+    in `_PRE_COUNCIL`: no "city" 4/181; no "conference" 4/181; no "meeting" 8/177; a hyphen required 7/178; no leading word boundary 0/185, then 1/186; no trailing word boundary 0/185, then 1/186
 
 ## Interfaces and Dependencies
 

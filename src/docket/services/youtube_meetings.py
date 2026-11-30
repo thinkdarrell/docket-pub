@@ -38,9 +38,23 @@ DAILY_WINDOW_DAYS = 30
 
 _EARLIEST = date(2008, 1, 1)
 
-# M.D.YY or M.D.YYYY with . or / separators, anywhere in the title, not part of
-# a longer run of digits and separators.
+# The three shapes a channel title writes its date in, tried in this order
+# (``_find_date``). ``_DATE_TOKEN``: M.D.YY or M.D.YYYY with . or / separators,
+# anywhere in the title, not part of a longer run of digits and separators.
+# ``_WORD_DATE``: the date written out, the month in full or abbreviated, the
+# day with or without its ordinal ending, a four-digit year ("November 24,
+# 2026", "Dec15, 2020", "January 7th, 2020"). ``_SPACED_DATE``: month, day and
+# year separated by single spaces ("1 14 25"). ``_WEEKDAY_TAIL`` is a weekday
+# name standing just before a date written out ("Tuesday, April 14, 2020").
 _DATE_TOKEN = re.compile(r"(?<![\d./])(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?![\d./])")
+_WORD_DATE = re.compile(
+    r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?"
+    r"|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*,?\s*(\d{1,2})(?:st|nd|rd|th)?\s*[,.]*\s*(\d{4})\b",
+    re.IGNORECASE,
+)
+_SPACED_DATE = re.compile(r"(?<![\d./])(\d{1,2}) (\d{1,2}) (\d{4}|\d{2})(?!\d)")
+_WEEKDAY_TAIL = re.compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*,?\s*$", re.IGNORECASE)
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 _PART = re.compile(r"\b(?:pt\.?|part)\s*(\d+)\b", re.IGNORECASE)
 _MEETING_WORDS = re.compile(r"meeting|committee|council|hearing", re.IGNORECASE)
 _REJECT_WORDS = re.compile(r"\b(?:highlights|recap|tease|test|edition)\b", re.IGNORECASE)
@@ -75,16 +89,25 @@ class Candidate:
         return total
 
 
-def _find_date(title: str) -> tuple[re.Match, date] | None:
-    m = _DATE_TOKEN.search(title)
-    if not m:
-        return None
+def _date_of(m: re.Match) -> date:
+    """The date a pattern's match names; ``ValueError`` when there is no such day."""
+    if m.re is _WORD_DATE:
+        return date(int(m.group(3)), _MONTHS.index(m.group(1)[:3].lower()) + 1, int(m.group(2)))
     month, day, year = int(m.group(1)), int(m.group(2)), m.group(3)
-    year_n = 2000 + int(year) if len(year) == 2 else int(year)
-    try:
-        return m, date(year_n, month, day)
-    except ValueError:
-        return None
+    return date(2000 + int(year) if len(year) == 2 else int(year), month, day)
+
+
+def _find_date(title: str) -> tuple[re.Match, date] | None:
+    """The first match that is a real date: the patterns in a fixed order, each
+    one's matches left to right. An impossible date (month 13, February 30) is
+    passed over, so a stray dotted number never hides a date written later."""
+    for pattern in (_DATE_TOKEN, _WORD_DATE, _SPACED_DATE):
+        for m in pattern.finditer(title):
+            try:
+                return m, _date_of(m)
+            except ValueError:
+                continue
+    return None
 
 
 def _tidy(text: str) -> str:
@@ -92,18 +115,28 @@ def _tidy(text: str) -> str:
 
 
 def clean_title(title: str) -> str:
-    """The title without its date token or part marker, edges and spaces tidied, ``&`` kept."""
+    """The title without its date token or part marker, edges and spaces tidied, ``&`` kept.
+
+    A weekday name that stands just before a date written out goes with it.
+    """
     found = _find_date(title)
     text = title
     if found:
         m, _ = found
-        text = text[: m.start()] + " " + text[m.end() :]
+        head = text[: m.start()]
+        if m.re is _WORD_DATE:
+            head = _WEEKDAY_TAIL.sub("", head)
+        text = head + " " + text[m.end() :]
     text = _PART.sub(" ", text)
     return _tidy(text)
 
 
 def parse_title(title: str, *, today: date | None = None) -> ParsedTitle | None:
     """Read a meeting date, a cleaned title, and a part number out of a channel title.
+
+    The date may be numeric with ``.`` or ``/`` separators (``11.24.26``),
+    written out (``November 24, 2026``, ``January 7th, 2020``), or separated
+    by spaces (``1 14 25``); a date written with hyphens is not read.
 
     Returns None for a title with no date token, a date before 2008 or after
     tomorrow, no meeting word, or a word that marks a non-meeting
