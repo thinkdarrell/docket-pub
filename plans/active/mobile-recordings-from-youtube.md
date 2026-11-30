@@ -102,6 +102,10 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
   Rationale: `git diff --stat 59a487b HEAD -- . ':(exclude)plans'` printed the four fixture files under `tests/fixtures/youtube_channels/` (4,388 insertions), so the tree was not the one the author's baseline measured. The run exited 0; its totals are in Artifacts and Notes.
   Date/Author: 2026-11-30, M1's session.
 
+- Decision (M2): the opening `./tools/verify` was not made; it is read from the plan.
+  Rationale: the plan names `748b199` as the commit M1's closing run passed on. Before any edit, `git status --short` printed nothing and `git diff --stat 748b199 HEAD -- . ':(exclude)plans'` printed nothing, so only the plan file differs from the tree that run measured (`skills/plan-execute/SKILL.md`, Execute). The closing run of M2 is made.
+  Date/Author: 2026-11-30, M2's session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-11-30, nothing has been executed and there is no outcome to compare with the purpose.
@@ -441,6 +445,15 @@ M1's closing `./tools/verify` at `748b199`, exit 0 (integration rose by the five
     147 passed, 1 warning in 10.56s                                       (transcriber)
     plans: 1 of 1 ok
     verify: all 6 checks passed in 350s.
+
+M2's session, 2026-11-30. With the new tests written and `src/` untouched (the commit that holds them failing), the single-file command on the two unit files together, 58 tests more than the baseline's 126:
+
+    tests/unit/test_youtube_titles.py tests/unit/test_helpers.py: 41 failed, 143 passed, 1 warning in 0.74s
+
+The 41 are the five counts over the saved listings (`TestSavedListings`, all but `test_a_birmingham_title_with_a_dotted_date_keeps_it`), 24 of the 26 read examples (the two that pass are the dotted "Birmingham City Council Meeting 11.24.26" and the slashed "Mobile City Council meeting 1/5/2021"), four tests of the date rules, the seven pre-council titles, and `test_a_committees_pre_meeting_keeps_its_body`. A scratch script that calls today's `parse_title` and `group_videos` on the two listings with `today=date(2026, 11, 30)` printed today's figures, the ones Validation and Acceptance states:
+
+    mobile_2026-11-30.txt readings 4 groups 4 {'council/regular': 4} no readable date 1374
+    birmingham_2026-11-30.txt readings 981 groups 907 {'council/regular': 364, 'committee/regular': 467, 'council/special': 3, 'committee/special': 58, 'other/regular': 13, 'council/budget_hearing': 2} no readable date 58
 
 ## Interfaces and Dependencies
 

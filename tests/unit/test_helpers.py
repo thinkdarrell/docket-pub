@@ -147,6 +147,69 @@ class TestClassifyTitle:
             assert classify_meeting(title) == classify_title(title).meeting_type
 
 
+class TestPreCouncil:
+    """A title that names a pre-council session is the council's work session;
+    a regular meeting's title that mentions one stays regular
+    (plan `mobile-recordings-from-youtube`, M2)."""
+
+    @pytest.mark.parametrize(
+        "title",
+        [
+            # the cleaned titles of Mobile's channel, as its listing of 2026-11-30 spells them
+            "Mobile City Pre-Council Meeting",
+            "Mobile Pre-City Council Meeting",
+            "City of Mobile City Council Pre Meeting",
+            "City of Mobile City Council Pre-Meeting",
+            "Mobile City Council Pre-Council Meeting",
+            "City Council Pre-Council meeting",
+            "The Mobile City Council Pre- Conference Meeting",
+        ],
+    )
+    def test_a_pre_council_title_is_the_councils_work_session(self, title):
+        from docket.adapters._helpers import Classification, classify_title, label_for
+
+        assert classify_title(title) == Classification("council", "work_session", None)
+        assert label_for("council", "work_session", None, title, cancelled=False) == "Council work session"
+
+    @pytest.mark.parametrize(
+        "title",
+        [
+            # Birmingham's regular meetings that mention a pre-council time
+            "Regular City Council Meeting (5:30 p.m. Pre-Council) - Loveman Village, 300 1st Avenue S.W.",
+            "Regular City Council Meeting- Night Meeting 5:00 Pre- Council",
+            "Regular City Council Meeting-Regions Field (Pre-Council 5:30 p.m.- No video) 1401 1st Ave. S.",
+            # the one Mobile title the rule reads wrongly, accepted
+            "City Council Meeting Pre-Council Meeting",
+        ],
+    )
+    def test_a_council_meeting_that_mentions_a_pre_council_stays_regular(self, title):
+        from docket.adapters._helpers import Classification, classify_title
+
+        assert classify_title(title) == Classification("council", "regular", None)
+
+    def test_a_word_that_only_begins_with_pre_is_not_a_pre_council(self):
+        from docket.adapters._helpers import classify_title
+
+        assert classify_title("City Council Preliminary Meeting").session_kind == "regular"
+        assert classify_title("Council President's Meeting").session_kind == "regular"
+        assert classify_title("Council Premeeting Notes").session_kind == "regular"
+
+    def test_a_work_session_title_is_read_before_the_pre_council_rule(self):
+        from docket.adapters._helpers import Classification, classify_title
+
+        assert classify_title("Pre-Council Work Session") == Classification("council", "work_session", None)
+        assert classify_title("City Council Meeting and Pre-Council Work Session") == Classification(
+            "council", "work_session", None
+        )
+
+    def test_a_committees_pre_meeting_keeps_its_body(self):
+        from docket.adapters._helpers import Classification, classify_title
+
+        assert classify_title("Finance Committee Pre-Meeting") == Classification(
+            "committee", "work_session", "Finance Committee Pre-Meeting"
+        )
+
+
 class TestIsConsentItem:
     """Tests for is_consent_item()."""
 
