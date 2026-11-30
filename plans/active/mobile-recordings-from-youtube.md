@@ -20,7 +20,7 @@ This is the first of three pieces of work the operator asked for on 2026-11-30 s
 
 ## Progress
 
-- [ ] M1: a Mobile minutes file pairs to the one meeting the city's own system has on its date, whatever `yt-` rows share that date, and a date whose only row is a `yt-` row is `no_meeting`; a test in `tests/integration/test_youtube_sync.py` states what the YouTube pass does today with a meeting made from a committee's minutes; the new tests of `tests/integration/test_minutes_votes.py` were committed before the code with three of them failing, and `./tools/verify` exits zero.
+- [x] (2026-11-30 19:50Z) M1: a Mobile minutes file pairs to the one meeting the city's own system has on its date, whatever `yt-` rows share that date, and a date whose only row is a `yt-` row is `no_meeting`; a test in `tests/integration/test_youtube_sync.py` states what the YouTube pass does today with a meeting made from a committee's minutes; the new tests of `tests/integration/test_minutes_votes.py` were committed before the code with three of them failing, and `./tools/verify` exits zero.
 - [ ] M2: a channel title is read when its date is written out ("November 24, 2026", "January 7th, 2020") or separated by spaces ("1 14 25") as well as dotted or slashed, and a title that names a pre-council session classifies as the council's work session while a regular meeting's title that mentions one stays regular; the tests read the two saved channel listings under `tests/fixtures/youtube_channels/` and print the counts this plan states, and `./tools/verify` exits zero.
 - [ ] M3: the YouTube pass keeps a pre-council recording apart from the council meeting (it attaches to a work-session row of the day or becomes a `yt-` row of its own, is never chosen for a regular council recording, and is never absorbed), a city whose metadata lists `work_session` in `youtube_create_at_once` gets that row on the first run with no three-day wait, and a city whose metadata lists `youtube_meeting_types` has recordings of every other body reported `left_out` and not stored; the new tests of `tests/integration/test_youtube_sync.py` were committed before the code, and `./tools/verify` exits zero.
 - [ ] M4: migration `051_mobile_youtube_channel` gives Mobile its channel id, `youtube_meeting_types` of `council` alone, `youtube_create_at_once` of `work_session` alone and `youtube_channel_owner` `city`; the meeting page names the channel by its owner ("city channel" for Mobile, "council channel" for Birmingham as today); the public list of meetings with video and no transcript lists only cities the transcriber serves; and `./tools/verify` exits zero.
@@ -105,6 +105,8 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 ## Outcomes & Retrospective
 
 As authored on 2026-11-30, nothing has been executed and there is no outcome to compare with the purpose.
+
+M1, 2026-11-30: done with no carve-out against its acceptance. `_pair` counts and pairs to only the rows whose `external_id` is NULL or does not begin `yt-`; the three tests committed failing in `47c2d6a` pass at `748b199`, the fourth and the `D136` test passed before and after, `test_a_date_with_no_meeting_or_two_is_no_meeting` passes unedited, and the closing `./tools/verify` exited 0. Nothing of Mobile's channel can be read yet (the city's metadata has no channel id until M4), so no `yt-` row exists for the rule to meet outside the tests. Next is M2, the title reading.
 
 ## Context and Orientation
 
@@ -430,6 +432,15 @@ The removal check, M1: three removals tried, each on a copy of the module's sour
     `r["type_source"] == "calendar"` taken out of `_named_rows`: 2 failed, 97 passed
         FAILED ...::test_only_a_visible_granicus_committee_row_the_calendar_named_and_no_recording_holds
         FAILED ...::test_a_recording_gets_its_own_row_beside_a_meeting_made_from_the_committees_minutes   (['attach'] == ['create'])
+
+M1's closing `./tools/verify` at `748b199`, exit 0 (integration rose by the five new tests, 1,182 to 1,187; the other tiers are as the opening run):
+
+    3954 passed, 5 skipped, 4 xfailed, 2 warnings in 202.91s (0:03:22)   (unit+web+services)
+    1187 passed, 2 warnings in 133.51s (0:02:13)                          (integration)
+    judge fixtures: 12 of 12 passed
+    147 passed, 1 warning in 10.56s                                       (transcriber)
+    plans: 1 of 1 ok
+    verify: all 6 checks passed in 350s.
 
 ## Interfaces and Dependencies
 
