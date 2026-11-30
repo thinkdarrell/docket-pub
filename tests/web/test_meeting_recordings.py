@@ -393,7 +393,7 @@ def test_a_mobile_row_a_recording_named_says_the_citys_recording_names_it(client
 def test_an_owner_that_is_not_city_reads_as_the_council(client, mobile_rows, owner):
     """The session's own case: one owner is known, ``city``; a city without the key, or with any
     other value under it, has its channel named the council's, as every page did before the key."""
-    metadata = dict(mobile_rows["metadata"])
+    metadata = {k: v for k, v in mobile_rows["metadata"].items() if k != "youtube_channel_owner"}
     if owner is not None:
         metadata["youtube_channel_owner"] = owner
     with db() as conn, conn.cursor() as cur:

@@ -54,6 +54,15 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 - Observation (M4): a Mobile council row whose label differs from its stored title only by a capital letter ("City Council meeting" beside "City Council Meeting") prints the provenance sentence "The city's archive lists this recording as “City Council Meeting”." whether or not it holds a recording. The row's title is the CivicClerk portal's name for the event, not a recording's. This is what the page did before this milestone (the sentence is printed for any row whose source is not on YouTube and whose label is not its title) and M4 does not change it; it is a thing for M5's row of known misreadings or for the successor plan for Mobile's pages.
   Evidence: the failing run of `test_a_mobile_row_a_recording_named_says_the_citys_recording_names_it` at the tests-first commit printed the paragraph `The city's archive lists this recording as “City Council Meeting”. The council's YouTube recording names it.`
 
+- Observation (M4): one case of the tests committed failing in `f9d5ac4` was the session's mistake and is corrected in the commit that holds the code. `test_an_owner_that_is_not_city_reads_as_the_council[None]` built its "no key" metadata from the city's metadata as the fixture found it, which holds no owner before the migration and holds `city` after it, so on the new code the case ran with the key present and failed. The case now takes the key out. It passed at `f9d5ac4` only because no migration had yet given Mobile the key.
+  Evidence: on the new code, before the correction, `1 failed, 43 passed`, the assertion being the rail's `council channel` line absent.
+
+- Observation (M4): the first pass of the removal check contaminated its own database, and seven of its results are discarded. The removals were run in a loop on one throwaway database; "the up for every city" and "the down for every city" write to Birmingham's metadata, and the tests put back Mobile's alone, so every later run in the loop began with Birmingham holding Mobile's channel id and owner and failed five of the file's existing Birmingham tests for that reason (`6 failed, 38 passed` for each of the four "the down keeps a key" removals, with `'UCdLrEwf3ewSNmCNm21fVfNg' == 'UCxKV8MgjDbqw9PMGTsF_NUw'` among the lines). Those seven were run again with `tools/test-db` rebuilding the database before each, and a run with nothing removed on a fresh database then printed `44 passed`.
+  Evidence: second pass, `1 failed, 43 passed` for each of the four, the one being `test_051_down_removes_the_four_keys_and_leaves_the_rest`.
+
+- Observation (M4): the session's first draft of the migration's up wrapped the metadata in `COALESCE(metadata, '{}'::jsonb)`; the column is `NOT NULL` (migration 029), so the wrapper could never act and no test could hold it. It was taken out before the commit, and the statement has the form of migration 040's.
+  Evidence: `src/docket/migrations/029_municipalities_metadata.py`, `ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb`.
+
 ## Decision Log
 
 - Decision: for Mobile the pass brings in council recordings and pre-council recordings only; committees, the Planning Commission, the Board of Adjustment and every other body on the channel are left out.
@@ -166,6 +175,10 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 
 - Decision (M4): the Mobile rows of `tests/web/test_meeting_recordings.py` are built by a fixture that sets `youtube_channel_owner` `city` in Mobile's metadata itself and puts the metadata back, and the tests go beyond the two pages the plan lists: a Mobile council row the `video` rung named prints " The city's YouTube recording names it." (the plan gives the string and no test of it), and five values under the key that are not the string `city` (no key, `council`, `mayor`, `City`, a list holding `city`) each print every string as "council". `tests/integration/test_transcript_pipeline.py` gains a third test, that `TRANSCRIBED_SLUGS` is `("birmingham",)` and the transcriber's two claim statements hold the literal `mu.slug = 'birmingham'`. The file's helper `_meeting` gains a `session_kind` argument defaulting to `regular`; no existing assertion is edited.
   Rationale: with the fixture the page's wording is tested apart from the migration, whose own test states what Mobile's metadata holds. The plan's decision is that one owner is known and everything else reads as the council's, a clause the two listed pages leave free; the removal check would find it unpinned. The constant's comment says what it must agree with, and the third test fails when either side changes alone.
+  Date/Author: 2026-11-30, M4's session.
+
+- Decision (M4): the template's variable is set once, above the provenance paragraph, from a second variable `_city_metadata`; the owner is `city` only when the stored value is the string `city`, compared exactly. `list_transcript_debt` passes `list(TRANSCRIBED_SLUGS)` as the statement's second parameter and gains a docstring.
+  Rationale: the plan names `_channel_owner` and where it is set; the source links further down the same block read it. An exact comparison keeps the decision that one value is known: `City`, or a list holding `city`, reads as the council's (the owner test's cases). psycopg2 adapts a tuple as a row and a list as an array, and `= ANY(%s)` wants the array.
   Date/Author: 2026-11-30, M4's session.
 
 ## Outcomes & Retrospective
@@ -603,6 +616,31 @@ M4's session, 2026-11-30. With the new tests written and `src/` untouched (the c
     tests/integration/test_051_migration.py tests/web/test_meeting_recordings.py tests/integration/test_transcript_pipeline.py: 8 failed, 36 passed, 1 warning in 4.98s
 
 The eight, with what each printed: the three of `test_051_migration.py` (`'docket.migrations.051_mobile_youtube_channel' in [...]` false for two, `ModuleNotFoundError` for the third); the three Mobile pages of `test_meeting_recordings.py` (the rail holds no `city channel`; the provenance reads `The council's YouTube channel titles this recording “Mobile City Pre-Council Meeting”.`; and `The council's YouTube recording names it.`); `test_transcript_debt_does_not_list_a_city_the_transcriber_does_not_serve` (the Mobile row is listed: `Left contains one more item: {'meeting_id': 98, 'meeting_title': 'Debt city test', ...}`); and `test_the_cities_listed_are_the_one_the_transcriber_serves` (`module 'docket.services.transcripts' has no attribute 'TRANSCRIBED_SLUGS'`). Six of the 14 pass on today's code, as they state what does not change: the five values of an owner that is not `city`, and the Birmingham row that is listed.
+
+With the migration, the template's owner variable and the city limit in place (the single-file command on the three files together, then each alone):
+
+    all three: 44 passed, 1 warning in 4.90s
+    tests/integration/test_051_migration.py: 3 passed, 1 warning in 0.22s
+    tests/web/test_meeting_recordings.py: 23 passed, 1 warning in 3.68s
+    tests/integration/test_transcript_pipeline.py: 18 passed, 1 warning in 1.67s
+
+44 is the 30 of the baseline and 14 new: 3 in the migration's file, 8 in the web file (three pages and five owner values) and 3 in the pipeline file. No existing assertion of the web file or the pipeline file was edited; the web file's helper `_meeting` gained a `session_kind` argument. `venv/bin/python -m docket.migrations.runner --status`, by hand with the `DATABASE_URL=$(tools/test-db)` prefix, ended:
+
+    [applied] 50: docket.migrations.050_minutes_votes
+    [applied] 51: docket.migrations.051_mobile_youtube_channel
+
+`git grep -c "council channel" -- src/docket/web/templates/meeting_detail.html` printed nothing and exited 1.
+
+The removal check, M4: 21 removals, each made in a copy held in memory by a pytest plugin in the session scratchpad (no committed file edited): the template's source altered as Jinja's loader hands it over, `src/docket/services/transcripts.py` compiled altered into the live module, the migration's `SQL_UP` or `SQL_DOWN` altered on the imported module, and the runner's list altered. The three files were run against each copy; 21 of 21 failed a test. The seven removals from `up for every city` onward were run a second time, each on a database built fresh, because the first pass ran them one after another on one database and the two that write to every city left Birmingham with Mobile's keys (Surprises & Discoveries); the figures below for those seven are the second pass's. One assertion was changed after `f9d5ac4`, the no-key case of the owner test (Surprises & Discoveries); none was added. The count each printed, failed then passed:
+
+    the owner: always `council` 3/41; always `city` 9/35; read straight from the metadata 3/41
+    the five strings, each put back to the council's: the channel titles 1/43; the recording names it 1/43; the row's own video 1/43; Watch on YouTube 2/42; the original source 1/43
+    the transcript list: no city limit 1/43; Mobile in `TRANSCRIBED_SLUGS` 2/42
+    the up: no channel id 1/43; no `youtube_meeting_types` 2/42; no `youtube_create_at_once` 1/43; no owner 1/43; for every city 5/39
+    the down: keeps the channel id 1/43; keeps `youtube_meeting_types` 1/43; keeps `youtube_create_at_once` 1/43; keeps the owner 1/43; for every city 1/43
+    the migration left out of the runner's list 2/42
+
+Two clauses have no removal that a test can tell from the code: the template reads the metadata as `partials/city_lead.html` does (`municipality.metadata if municipality.metadata is defined else {}`, then `or {}`), and `municipalities.metadata` is `JSONB NOT NULL DEFAULT '{}'` (migration 029) and `query.get_municipality` selects every column, so the page never meets a city without the value.
 
 ## Interfaces and Dependencies
 

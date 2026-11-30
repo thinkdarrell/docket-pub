@@ -498,14 +498,31 @@ TRANSCRIPT_DEBT_LABELS = {
 SHORT_MEETING_S = 600.0
 
 
+# The cities whose meetings somebody transcribes. It must agree with the
+# transcriber's own filter, the literal `mu.slug = 'birmingham'` in the claim
+# statements of transcriber/transcriber/db.py: a city listed here that the
+# transcriber does not serve would have every recording of its own listed as a
+# transcript owed, for good. The two change together (plan
+# `mobile-recordings-from-youtube`, M4, which gave Mobile recordings and no
+# transcripts).
+TRANSCRIBED_SLUGS: tuple[str, ...] = ("birmingham",)
+
+
 def list_transcript_debt(municipality_id: int, limit: int = 50) -> list[dict]:
+    """A city's meetings with video and no usable transcript, newest first.
+
+    A city outside `TRANSCRIBED_SLUGS` gets an empty list: nothing transcribes
+    its recordings, so none of them is a transcript somebody owes.
+    """
     with db_cursor() as cur:
         cur.execute(
             """SELECT m.id AS meeting_id, m.title AS meeting_title, m.meeting_date,
                       t.status, t.last_error, t.stage_attempts, t.word_count
                  FROM meetings m
+                 JOIN municipalities mu ON mu.id = m.municipality_id
                  LEFT JOIN transcripts t ON t.meeting_id = m.id
                 WHERE m.municipality_id = %s
+                  AND mu.slug = ANY(%s)
                   AND m.is_hidden = FALSE
                   AND m.video_url IS NOT NULL
                   AND (m.external_id ~ '^[0-9]+$' OR m.external_id LIKE 'yt-%%')
@@ -519,7 +536,8 @@ def list_transcript_debt(municipality_id: int, limit: int = 50) -> list[dict]:
                   )
                 ORDER BY m.meeting_date DESC
                 LIMIT %s""",
-            [municipality_id, SHORT_MEETING_S, TRANSCRIPT_MIN_WORDS, TRANSCRIPT_BACKFILL_SINCE, limit],
+            [municipality_id, list(TRANSCRIBED_SLUGS), SHORT_MEETING_S, TRANSCRIPT_MIN_WORDS,
+             TRANSCRIPT_BACKFILL_SINCE, limit],
         )
         rows = [dict(r) for r in cur.fetchall()]
     for r in rows:
