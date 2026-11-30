@@ -30,6 +30,12 @@ This is the first of three pieces of work the operator asked for on 2026-11-30 s
 
 As authored on 2026-11-30, nothing has been executed, so no milestone has a surprise to record. What the author met while researching is in Context and Orientation and in the Decision Log.
 
+- Observation (M1): what the YouTube pass does with a meeting made from a committee's minutes is what the author read from the code. The `cdoc-` row and the recording of the same committee and day stay two rows: the first run reports one `create` and no `attach`, the `cdoc-` row holds no recording, a `yt-` row holds it, and a second run reports one `skip_seen` and no `absorb`. M5 restates debt row `D136` from this.
+  Evidence: `test_a_recording_gets_its_own_row_beside_a_meeting_made_from_the_committees_minutes` in `tests/integration/test_youtube_sync.py` passes on the code as it stands, and fails with `['attach'] == ['create']` when the `calendar` condition of `_named_rows` is taken out of a copy.
+
+- Observation (M1): the session's first attempt at the removal "the whole `yt-` condition" was malformed and its result is discarded. It deleted the condition's source line together with the comma that ended the statement's string, so the statement and its parameters became one expression; 50 tests of `tests/integration/test_minutes_votes.py` failed with status `error`, which measured the broken copy and not the rule. The removal was made again by replacing the condition with `TRUE`, and that run is the one in Artifacts and Notes.
+  Evidence: first attempt `50 failed, 49 passed`; second `3 failed, 96 passed`, the three being the tests committed failing.
+
 ## Decision Log
 
 - Decision: for Mobile the pass brings in council recordings and pre-council recordings only; committees, the Planning Commission, the Board of Adjustment and every other body on the channel are left out.
@@ -87,6 +93,14 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 - Decision: the work is five milestones: what a second row on a date would break, the title reading, the matching, the switch-on with its reader surfaces, and the documents.
   Rationale: each leaves the repository coherent. M1 to M3 change rules while no Mobile recording can yet be read (the city's metadata has no channel id until M4's migration), so each is shown by tests alone; M4 turns the channel on only after all three hold. Each session runs `./tools/verify` at its start and its end and runs the removal check `skills/plan-execute/SKILL.md` asks of new rules.
   Date/Author: 2026-11-30, plan author.
+
+- Decision (M1): the `cdoc-` row of the `D136` test is built with the file's helper `_row` and its `video_url` then set to NULL.
+  Rationale: `_row` gives every row a Granicus clip address, and a meeting made from a committee's minutes has no clip. The plan gives the row's ids, title, type, body name, source and "no length" and is silent on `video_url`; the row is made as such a row is. Neither `_named_rows` nor `_committee_candidates` reads the column, so the outcome does not turn on it.
+  Date/Author: 2026-11-30, M1's session.
+
+- Decision (M1): the opening `./tools/verify` was run and not read from the plan.
+  Rationale: `git diff --stat 59a487b HEAD -- . ':(exclude)plans'` printed the four fixture files under `tests/fixtures/youtube_channels/` (4,388 insertions), so the tree was not the one the author's baseline measured. The run exited 0; its totals are in Artifacts and Notes.
+  Date/Author: 2026-11-30, M1's session.
 
 ## Outcomes & Retrospective
 
@@ -402,6 +416,20 @@ With the five new tests written and `src/` untouched (the commit that holds them
     tests/integration/test_youtube_sync.py: 34 passed, 1 warning in 3.02s
 
 The third failure's assertion line read `assert [('211', 'no_meeting', 0)] == [('211', 'paired', 2)]`, the state the plan says today's code gives. The fourth new test, `test_a_meeting_with_no_external_id_is_counted_and_paired_to`, is among the 62 passes.
+
+With `_pair`'s condition in place (the single-file command on each file):
+
+    tests/integration/test_minutes_votes.py: 65 passed, 1 warning in 8.63s
+    tests/integration/test_youtube_sync.py: 34 passed, 1 warning in 2.99s
+
+The removal check, M1: three removals tried, each on a copy of the module's source compiled into the live module by a pytest plugin in the session scratchpad (no committed file edited), both files run against each copy; three of three failed a test, and no assertion was added after commit `47c2d6a`, which holds the tests failing.
+
+    `external_id IS NULL OR` taken out of `_pair`: 1 failed, 98 passed
+        FAILED ...::test_a_meeting_with_no_external_id_is_counted_and_paired_to   ([('f1', 'no_meeting', 0)] == [('f1', 'paired', 1)])
+    the whole `yt-` condition replaced by TRUE: 3 failed, 96 passed (the three tests commit `47c2d6a` holds failing)
+    `r["type_source"] == "calendar"` taken out of `_named_rows`: 2 failed, 97 passed
+        FAILED ...::test_only_a_visible_granicus_committee_row_the_calendar_named_and_no_recording_holds
+        FAILED ...::test_a_recording_gets_its_own_row_beside_a_meeting_made_from_the_committees_minutes   (['attach'] == ['create'])
 
 ## Interfaces and Dependencies
 
