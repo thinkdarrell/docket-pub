@@ -63,18 +63,18 @@ def _ymd(y, m, d):
 
 
 def find_date(t):
+    # The first match that is a real date, the patterns in this order; an
+    # impossible date (month 13) is passed over, not the end of the search.
     for shape, rx in (("dotted", ym._DATE_TOKEN), ("spelled", WORD), ("spaced", SPACED)):
-        m = rx.search(t)
-        if not m:
-            continue
-        try:
-            if shape == "spelled":
-                d = date(int(m.group(3)), MONTHS.index(m.group(1)[:3].lower()) + 1, int(m.group(2)))
-            else:
-                d = _ymd(m.group(3), m.group(1), m.group(2))
-        except ValueError:
-            return None
-        return m.start(), m.end(), d, shape
+        for m in rx.finditer(t):
+            try:
+                if shape == "spelled":
+                    d = date(int(m.group(3)), MONTHS.index(m.group(1)[:3].lower()) + 1, int(m.group(2)))
+                else:
+                    d = _ymd(m.group(3), m.group(1), m.group(2))
+            except ValueError:
+                continue
+            return m.start(), m.end(), d, shape
     return None
 
 
@@ -192,7 +192,8 @@ def main():
               "The Mobile City Council Pre- Conference Meeting, November 8, 2022", "Mobile City Council meeting 1/5/2021",
               "City of Mobile City Council Meeting Part 2 March 8, 2022", "Finance Committee Meeting, November 17, 2026",
               "Gulf Coast Aerospace and Defense Summit 2027", "Mobile City Council Public Safety Committee Meeting",
-              "City of Mobile Finance Committee Meeting 8-31-21", "City Council Meeting Pre-Council Meeting May 9, 2023"]
+              "City of Mobile Finance Committee Meeting 8-31-21", "City Council Meeting Pre-Council Meeting April 27, 2022",
+              "Resolution 13.45.22 City Council Meeting November 24, 2026"]
     else:
         new = [t for _, _, t in vids if ym.parse_title(t, today=TODAY) is None and parse(t) is not None]
         print(" newly readable:", len(new), dict(collections.Counter(parse(t)[2] for t in new)),
