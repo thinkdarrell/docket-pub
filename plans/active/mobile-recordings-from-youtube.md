@@ -123,6 +123,18 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
   Rationale: the plan puts the rule in `_session_kind` and leaves `_meeting_type` unchanged, so this follows from it; the test `test_a_committees_pre_meeting_keeps_its_body` states it so a later change is seen. No line of either listing is such a title (Mobile's groups hold no `committee/work_session`).
   Date/Author: 2026-11-30, M2's session.
 
+- Decision (M3): the opening `./tools/verify` was not made; it is read from the plan.
+  Rationale: the plan names `d7b9042` as the commit M2's closing run passed on. Before any edit, `git status --short` printed nothing and `git diff --stat d7b9042 HEAD -- . ':(exclude)plans'` printed nothing, so only the plan file differs from the tree that run measured (`skills/plan-execute/SKILL.md`, Execute). The closing run of M3 is made.
+  Date/Author: 2026-11-30, M3's session.
+
+- Decision (M3): the tests go beyond the cases the plan lists, with rules the plan states: the `youtube_create_at_once` list holds any session kind and hastens a council recording only (`test_the_list_is_of_session_kinds_and_only_a_council_recording_is_hastened`); a work-session row that holds a recording is not offered another; a work-session row taken in this run is not taken twice; a work-session row that arrived later absorbs no regular council recording (the second half of the absorption rule, where the plan's case shows the first); an empty `youtube_meeting_types` list is no list; a council recording is still brought in beside the two left out; and `ACTIONS` ends with `left_out`.
+  Rationale: each is a clause of Plan of Work, M3, that the listed cases leave free, and the removal check would find each unpinned. Each such test's docstring says the session wrote it.
+  Date/Author: 2026-11-30, M3's session.
+
+- Decision (M3): the Mobile fixture of `tests/integration/test_youtube_sync.py` takes every `youtube_` key out of the city's metadata before it sets `youtube_channel_id` `UCfake`, and puts the whole metadata back afterwards.
+  Rationale: M4's migration gives Mobile `youtube_meeting_types` and `youtube_create_at_once`. A fixture that only added the channel id would, from M4 on, run the wait test and the no-list test under Mobile's real lists and fail them.
+  Date/Author: 2026-11-30, M3's session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-11-30, nothing has been executed and there is no outcome to compare with the purpose.
@@ -502,6 +514,28 @@ M2's closing `./tools/verify` at `d7b9042`, exit 0 (the unit tier rose by the 61
     147 passed, 1 warning in 10.34s                                       (transcriber)
     plans: 1 of 1 ok
     verify: all 6 checks passed in 347s.
+
+M3's session, 2026-11-30. With the new tests written and `src/` untouched (the commit that holds them failing), the single-file command on `tests/integration/test_youtube_sync.py`, 17 tests more than the 34 M1 left:
+
+    13 failed, 38 passed, 1 warning in 4.73s
+
+Each of the 13 fails in the way Plan of Work states for today's rule; the assertion lines, in the file's order:
+
+    ..._becomes_a_work_session_row_beside_the_council_meeting       ['attach', 'attach'] == ['attach', 'create']
+    ..._published_yesterday_waits_in_a_city_with_no_list            ['attach', 'attach'] == ['attach', 'defer']
+    ..._lists_work_sessions_gets_the_pre_council_row_at_once        ['attach', 'attach'] == ['attach', 'create']
+    ..._list_is_of_session_kinds_and_only_a_council_recording_is_hastened   ['defer', 'defer'] == ['create', 'defer']
+    ..._council_recording_passes_over_a_pre_council_row_of_its_length       [] == [('M4Tmcc', True)]   (the council row holds nothing: the recording went to the `yt-` row)
+    ..._joins_the_work_session_the_city_listed                      [('M4Tmcc', True), ('M4Tmpc', False)] == [('M4Tmcc', True)]   (both on the council row)
+    ..._meets_two_work_session_rows_is_stored_nowhere               ['attach', 'attach'] == ['ambiguous', 'attach']
+    ..._work_session_row_that_holds_a_recording_is_not_offered_another      ['attach'] == ['create']
+    ..._work_session_row_taken_in_this_run_is_not_taken_twice       ['attach', 'attach'] == ['attach', 'create']
+    ..._pre_council_row_is_not_absorbed_by_a_council_row_that_arrived_later 'absorb' not in ['absorb']
+    ..._work_session_row_that_arrived_later_absorbs_no_council_recording    'absorb' not in ['absorb']
+    ..._lists_its_bodies_leaves_the_others_out_and_says_so          ['attach', 'create', 'create'] == ['attach', 'left_out', 'left_out']
+    test_left_out_is_the_last_action_a_report_counts                'unparsed' == 'left_out'
+
+Four of the 17 pass on today's code, as they state what does not change: the second pass (two `skip_seen`), a regular council recording published yesterday still `defer`, and a city with no list or an empty one bringing in every body (two cases).
 
 ## Interfaces and Dependencies
 
