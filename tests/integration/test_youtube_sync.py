@@ -72,7 +72,8 @@ class FakeClient:
 def _cleanup(bhm: int) -> None:
     with db_cursor() as cur:
         cur.execute(
-            "DELETE FROM meetings WHERE municipality_id = %s AND (external_id LIKE 'm4t-%%' OR external_id LIKE 'yt-M4T%%')",
+            "DELETE FROM meetings WHERE municipality_id = %s AND (external_id LIKE 'm4t-%%' "
+            "OR external_id LIKE 'yt-M4T%%' OR external_id LIKE 'cdoc-m4t-%%')",
             (bhm,),
         )
         cur.execute("DELETE FROM meeting_videos WHERE video_id LIKE 'M4T%%'")
@@ -693,6 +694,42 @@ def test_a_yt_row_absorbed_by_name_is_not_offered_to_the_candidates_too(bhm):
     assert _meeting(yt) is None
     assert _videos_of(clip) == [("M4Tab7", True)]
     assert _videos_of(bodyless) == []
+
+
+# --- a meeting made from a committee's minutes (debt row D136) ---------------------
+
+
+def test_a_recording_gets_its_own_row_beside_a_meeting_made_from_the_committees_minutes(bhm):
+    """What the pass does today with a `cdoc-` row (plan `mobile-recordings-from-youtube`, M1, for debt row `D136`).
+
+    Such a row is not a named row (its ``type_source`` is ``title``, not
+    ``calendar``) and not a candidate (it has a body name), so the recording of
+    the same committee and day becomes a ``yt-`` row of its own and stays one:
+    the committee is listed twice that day. This states the behaviour; it does
+    not say it is right.
+    """
+    d = date(2019, 6, 11)
+    cdoc = _row(bhm, "cdoc-m4t-budget-and-finance-2019-06-11", d, title="Budget and Finance Committee Meeting",
+                meeting_type="committee", body_name="Budget and Finance Committee", type_source="title")
+    with db_cursor() as cur:  # a row made from minutes has no clip
+        cur.execute("UPDATE meetings SET video_url = NULL WHERE id = %s", (cdoc,))
+    videos = [_video("bf11", "Budget and Finance Committee Meeting 6.11.19", 2000)]
+
+    report = _sync(videos)
+
+    assert _actions(report) == ["create"]
+    assert (report.counts["create"], report.counts["attach"]) == (1, 0)
+    assert _videos_of(cdoc) == []
+    made = _by_ext(bhm, "yt-M4Tbf11")
+    assert made is not None and made["id"] != cdoc
+    assert _videos_of(made["id"]) == [("M4Tbf11", True)]
+
+    again = _sync(videos)
+
+    assert _actions(again) == ["skip_seen"]
+    assert (again.counts["skip_seen"], again.counts["absorb"]) == (1, 0)
+    assert _meeting(cdoc) is not None and _videos_of(cdoc) == []
+    assert _by_ext(bhm, "yt-M4Tbf11") is not None
 
 
 # --- dry run ---------------------------------------------------------------------

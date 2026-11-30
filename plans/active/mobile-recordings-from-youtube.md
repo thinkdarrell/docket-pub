@@ -383,6 +383,26 @@ The operator's five statements against the development database on 2026-11-30 (i
 
 Of Q2's four titles, the three of Birmingham read `council`, `regular` before and after M2, and Homewood's reads `council`, `work_session` before and after (its stored `other` is an old row of the development database, not something this plan changes).
 
+M1's session, 2026-11-30. The opening `./tools/verify` at `2f60981`, before any edit, exited 0:
+
+    3954 passed, 5 skipped, 4 xfailed, 2 warnings in 205.23s (0:03:25)   (unit+web+services)
+    1182 passed, 2 warnings in 131.54s (0:02:11)                          (integration)
+    judge fixtures: 12 of 12 passed
+    147 passed, 1 warning in 10.11s                                       (transcriber)
+    plans: 1 of 1 ok
+    verify: all 6 checks passed in 350s.
+
+With the five new tests written and `src/` untouched (the commit that holds them failing), the single-file command on each file:
+
+    tests/integration/test_minutes_votes.py:
+    FAILED ...::test_a_yt_row_on_the_date_is_not_counted_and_the_file_pairs_to_the_citys_own_meeting
+    FAILED ...::test_a_date_whose_only_row_is_a_yt_row_is_no_meeting
+    FAILED ...::test_a_paired_file_read_again_after_a_yt_row_arrived_pairs_again_and_keeps_votes_and_link
+    3 failed, 62 passed, 1 warning in 8.31s
+    tests/integration/test_youtube_sync.py: 34 passed, 1 warning in 3.02s
+
+The third failure's assertion line read `assert [('211', 'no_meeting', 0)] == [('211', 'paired', 2)]`, the state the plan says today's code gives. The fourth new test, `test_a_meeting_with_no_external_id_is_counted_and_paired_to`, is among the 62 passes.
+
 ## Interfaces and Dependencies
 
 No new dependency. Nothing here is imported by the transcriber.

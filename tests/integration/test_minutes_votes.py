@@ -38,7 +38,10 @@ MOTION = "Councilmember Alpha moved to adopt it, which was seconded by Councilme
 
 def _delete_test_rows() -> None:
     with db_cursor() as cur:
-        cur.execute("DELETE FROM meetings WHERE external_id LIKE %s", (PREFIX + "%",))
+        cur.execute(
+            "DELETE FROM meetings WHERE external_id LIKE %s OR external_id LIKE %s",
+            (PREFIX + "%", "yt-" + PREFIX + "%"),
+        )
         cur.execute("DELETE FROM minutes_files WHERE file_id LIKE %s", (PREFIX + "%",))
 
 
@@ -83,6 +86,17 @@ def _meeting(tag: str, day: date, *, slug: str = "mobile", minutes_url: str | No
             "INSERT INTO meetings (municipality_id, external_id, title, meeting_date, meeting_type, minutes_url) "
             "VALUES (%s, %s, 'City Council', %s, 'council', %s) RETURNING id",
             (_city_id(slug), PREFIX + tag, day, minutes_url),
+        )
+        return cur.fetchone()["id"]
+
+
+def _yt_row(tag: str, day: date) -> int:
+    """A row the YouTube pass made for a pre-council recording: external id `yt-mv-test-<tag>`, no documents."""
+    with db_cursor() as cur:
+        cur.execute(
+            "INSERT INTO meetings (municipality_id, external_id, title, meeting_date, meeting_type, session_kind) "
+            "VALUES (%s, %s, 'Mobile City Pre-Council Meeting', %s, 'council', 'work_session') RETURNING id",
+            (_city_id(), "yt-" + PREFIX + tag, day),
         )
         return cur.fetchone()["id"]
 
@@ -386,6 +400,74 @@ def test_a_date_with_no_meeting_or_two_is_no_meeting(mobile):
     assert len(_votes(here)) == 1
     assert [o.meeting_id for o in report.files if o.status == "no_meeting"] == [None, None]
     assert _file_row("two")["header_date"] == date(2026, 12, 22)
+
+
+def test_a_yt_row_on_the_date_is_not_counted_and_the_file_pairs_to_the_citys_own_meeting(mobile):
+    """A pre-council recording's row shares the Tuesday; the minutes are the council meeting's (plan
+    `mobile-recordings-from-youtube`, M1)."""
+    meeting = _meeting("e1", date(2026, 12, 8))
+    recording = _yt_row("a", date(2026, 12, 8))
+
+    report = _run(mobile, [_file("f1", "e9")], _Pages({"f1": _text("DECEMBER 8, 2026", {}, {"ayes": "Small"})}))
+
+    assert _statuses(report) == [("f1", "paired", 2)]
+    assert report.files[0].meeting_id == meeting
+    assert len(_votes(meeting)) == 2 and _minutes_url(meeting) == _url("f1")
+    assert _votes(recording) == [] and _minutes_url(recording) is None
+    assert (_file_row("f1")["status"], _file_row("f1")["meeting_id"]) == ("paired", meeting)
+
+
+def test_a_date_whose_only_row_is_a_yt_row_is_no_meeting(mobile):
+    """Minutes never pair to a row the YouTube pass created."""
+    recording = _yt_row("a", date(2026, 12, 8))
+
+    report = _run(mobile, [_file("f1", "e9")], _Pages({"f1": _text("DECEMBER 8, 2026", {})}))
+
+    assert _statuses(report) == [("f1", "no_meeting", 0)]
+    assert report.files[0].meeting_id is None
+    assert _votes(recording) == [] and _minutes_url(recording) is None
+    assert (_file_row("f1")["status"], _file_row("f1")["meeting_id"]) == ("no_meeting", None)
+
+
+def test_a_paired_file_read_again_after_a_yt_row_arrived_pairs_again_and_keeps_votes_and_link(mobile, monkeypatch):
+    """A raised reader version rereads every file; a `yt-` row that joined the date since must not unpair it."""
+    from docket.analysis import mobile_minutes
+
+    meeting = _meeting("e1", date(2022, 3, 15))
+    files = [_file("211", "e7")]
+    pages = _Pages({"211": _text("MARCH 15, 2022", {}, {"ayes": "Small"})})
+    _run(mobile, files, pages)
+    assert len(_votes(meeting)) == 2 and _minutes_url(meeting) == _url("211")
+
+    recording = _yt_row("a", date(2022, 3, 15))
+    monkeypatch.setattr(mobile_minutes, "READER_VERSION", 2)
+    report = _run(mobile, files, pages)
+
+    assert _statuses(report) == [("211", "paired", 2)]
+    assert len(_votes(meeting)) == 2 and _minutes_url(meeting) == _url("211")
+    assert _votes(recording) == [] and _minutes_url(recording) is None
+    row = _file_row("211")
+    assert (row["status"], row["meeting_id"], row["reader_version"]) == ("paired", meeting, 2)
+
+
+def test_a_meeting_with_no_external_id_is_counted_and_paired_to(mobile):
+    """`meetings.external_id` is nullable, and a row without one is the city's own, not the YouTube pass's."""
+    with db_cursor() as cur:
+        cur.execute(
+            "INSERT INTO meetings (municipality_id, external_id, title, meeting_date, meeting_type) "
+            "VALUES (%s, NULL, 'City Council', %s, 'council') RETURNING id",
+            (mobile, date(2026, 12, 15)),
+        )
+        meeting = cur.fetchone()["id"]
+    try:
+        report = _run(mobile, [_file("f1", "e9")], _Pages({"f1": _text("DECEMBER 15, 2026", {})}))
+
+        assert _statuses(report) == [("f1", "paired", 1)]
+        assert report.files[0].meeting_id == meeting
+        assert len(_votes(meeting)) == 1 and _minutes_url(meeting) == _url("f1")
+    finally:
+        with db_cursor() as cur:
+            cur.execute("DELETE FROM meetings WHERE id = %s", (meeting,))
 
 
 def test_a_second_file_for_a_paired_meeting_is_superseded(mobile):
