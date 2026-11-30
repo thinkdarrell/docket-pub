@@ -66,6 +66,9 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 - Observation (M4): the first closing `./tools/verify`, at `7519f56`, exited 1 on one test outside the files the plan names. `tests/integration/test_040_migration.py::test_040_up_adds_table_column_constraint_and_metadata` rolls back migration 040 alone, applies it again and then counted the cities whose metadata holds `youtube_channel_id`, asserting one, "only Birmingham carries a channel". With migration 051 applied Mobile holds the key throughout, so the count is two. The plan's search for prose and tests that state a rule it changes did not find this assertion. It now lists the two cities by slug (Decision Log); the other five checks of that run passed.
   Evidence: `FAILED tests/integration/test_040_migration.py::test_040_up_adds_table_column_constraint_and_metadata`, `tests/integration/test_040_migration.py:88: AssertionError`, `1 failed, 1211 passed`, `verify: 1 of 6 checks failed in 345s.`
 
+- Observation (M5): the plan's search for prose that states a rule it changes missed four things, each found by a search this session made before or while editing. Two documents cite the retitled section of `docs/specs/meeting-types.md` by its old title (`docs/birmingham/01-sources.md`, `docs/specs/video-links.md`); `docs/specs/committee-documents.md` repeated row `D136`'s "is not tested"; and Birmingham's undo in `docs/specs/operations.md` deleted every YouTube row of `meeting_videos` whatever its city. Each is mended by one sentence (Decision Log).
+  Evidence: `grep -rn "council's YouTube channel\"" docs src skills AGENTS.md ARCHITECTURE.md GOALS.md` printed three lines (the two above and the paragraph of `docs/specs/operations.md` the plan names); `grep -n 'D136\|D101' -r docs/specs docs/runbooks docs/birmingham ARCHITECTURE.md src` printed `docs/specs/committee-documents.md:71` beside the lines of `docs/specs/meeting-types.md` and `docs/specs/video-links.md`.
+
 ## Decision Log
 
 - Decision: for Mobile the pass brings in council recordings and pre-council recordings only; committees, the Planning Commission, the Board of Adjustment and every other body on the channel are left out.
@@ -202,6 +205,10 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 
 - Decision (M5): the three records are one each for the three rules Plan of Work names, and the per-city wait (`youtube_create_at_once`) and the channel's owner (`youtube_channel_owner`) are told inside `0139` and `0140`, not in records of their own.
   Rationale: Plan of Work, M5, names three records and Validation and Acceptance has the directory rise by 3. The wait is a clause of how a pre-council recording is kept apart, and the owner is another key of the same shape as the list of bodies; each record says so, so a reader looking for why Mobile's pre-council rows do not wait, or why only one owner is known, finds it.
+  Date/Author: 2026-11-30, M5's session.
+
+- Decision (M5): row `D217`, the operator's row, opens with a step the plan's list does not hold (see that no open pull request spends the eight ids this session took), cites the plan for the five statements and does not copy them, and says the row is deleted when its last step is done. Row `D221` carries a fifth thing beside the four the plan lists: the provenance sentence M4 saw on a Mobile council row.
+  Rationale: the first step is the half of the numbering rule this session could not apply, and the operator's row is where a thing only the operator can do is written. The register is a table whose cells are divided by bars, and the second statement's pattern holds bars, so it cannot be written in a cell; rows `D178` and `D216` cite their plans the same way. M4's Outcomes entry names the sentence as "a thing for M5's row of known misreadings", and Plan of Work's list was written before M4 found it.
   Date/Author: 2026-11-30, M5's session.
 
 ## Outcomes & Retrospective
