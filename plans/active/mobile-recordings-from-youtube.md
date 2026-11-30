@@ -196,6 +196,14 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
   Rationale: Context and Orientation says to leave `docs/birmingham/` and `docs/specs/video-links.md` alone because every statement there is about Birmingham's channel and stays true; a citation of a section title that no longer exists is not such a statement, and a retitle that left two references unresolvable would be this milestone's defect. The sentence of `docs/specs/committee-documents.md` is the same claim as row `D136`, which the plan has this milestone restate, and would contradict the row the day it is rewritten. The undo statement is in the paragraph the plan has this milestone rewrite to name both cities, and an operator who ran it as written to undo Birmingham would take Mobile's recordings with it. Nothing else in the three files is touched.
   Date/Author: 2026-11-30, M5's session.
 
+- Decision (M5): the three records are `0138`, `0139` and `0140`, and the five new debt rows are `D217` to `D221`. The numbers are taken from the refs this checkout holds; no open pull request was read.
+  Rationale: the plan asks for the lowest number above every one spent on `origin/main` and on any open pull request (`D70`). This session is told that nothing outside the repository is available to it, so it made no fetch and ran no `gh`. It read every remote-tracking ref of the checkout (18 branches under `origin/`; M4's session fetched `origin/main` earlier today, at `59a487b`): the highest record on any of them is `0137` and the highest debt row `D216`, both on `origin/main`, and this branch holds the same. The half of the rule a session cannot apply, the open pull requests, falls to the retro or the operator before the merge, as row `D70` records of four earlier closing milestones; a collision found there is a renumbering of these eight ids, which appear in the three records' file names and titles, in `docs/DEBT.md`, in `docs/specs/meeting-types.md`, `docs/specs/civicclerk-ingest.md` and `docs/specs/operations.md`, and in this plan.
+  Date/Author: 2026-11-30, M5's session.
+
+- Decision (M5): the three records are one each for the three rules Plan of Work names, and the per-city wait (`youtube_create_at_once`) and the channel's owner (`youtube_channel_owner`) are told inside `0139` and `0140`, not in records of their own.
+  Rationale: Plan of Work, M5, names three records and Validation and Acceptance has the directory rise by 3. The wait is a clause of how a pre-council recording is kept apart, and the owner is another key of the same shape as the list of bodies; each record says so, so a reader looking for why Mobile's pre-council rows do not wait, or why only one owner is known, finds it.
+  Date/Author: 2026-11-30, M5's session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-11-30, nothing has been executed and there is no outcome to compare with the purpose.
