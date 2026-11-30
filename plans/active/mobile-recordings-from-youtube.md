@@ -21,7 +21,7 @@ This is the first of three pieces of work the operator asked for on 2026-11-30 s
 ## Progress
 
 - [x] (2026-11-30 19:50Z) M1: a Mobile minutes file pairs to the one meeting the city's own system has on its date, whatever `yt-` rows share that date, and a date whose only row is a `yt-` row is `no_meeting`; a test in `tests/integration/test_youtube_sync.py` states what the YouTube pass does today with a meeting made from a committee's minutes; the new tests of `tests/integration/test_minutes_votes.py` were committed before the code with three of them failing, and `./tools/verify` exits zero.
-- [ ] M2: a channel title is read when its date is written out ("November 24, 2026", "January 7th, 2020") or separated by spaces ("1 14 25") as well as dotted or slashed, and a title that names a pre-council session classifies as the council's work session while a regular meeting's title that mentions one stays regular; the tests read the two saved channel listings under `tests/fixtures/youtube_channels/` and print the counts this plan states, and `./tools/verify` exits zero.
+- [x] (2026-11-30 20:08Z) M2: a channel title is read when its date is written out ("November 24, 2026", "January 7th, 2020") or separated by spaces ("1 14 25") as well as dotted or slashed, and a title that names a pre-council session classifies as the council's work session while a regular meeting's title that mentions one stays regular; the tests read the two saved channel listings under `tests/fixtures/youtube_channels/` and print the counts this plan states, and `./tools/verify` exits zero.
 - [ ] M3: the YouTube pass keeps a pre-council recording apart from the council meeting (it attaches to a work-session row of the day or becomes a `yt-` row of its own, is never chosen for a regular council recording, and is never absorbed), a city whose metadata lists `work_session` in `youtube_create_at_once` gets that row on the first run with no three-day wait, and a city whose metadata lists `youtube_meeting_types` has recordings of every other body reported `left_out` and not stored; the new tests of `tests/integration/test_youtube_sync.py` were committed before the code, and `./tools/verify` exits zero.
 - [ ] M4: migration `051_mobile_youtube_channel` gives Mobile its channel id, `youtube_meeting_types` of `council` alone, `youtube_create_at_once` of `work_session` alone and `youtube_channel_owner` `city`; the meeting page names the channel by its owner ("city channel" for Mobile, "council channel" for Birmingham as today); the public list of meetings with video and no transcript lists only cities the transcriber serves; and `./tools/verify` exits zero.
 - [ ] M5: the documents say what now runs: `docs/specs/meeting-types.md`, `docs/specs/civicclerk-ingest.md`, `docs/specs/operations.md` and `docs/runbooks/cron-worker.md` state the new rules, records under `docs/decisions/` hold the durable ones, `docs/DEBT.md` loses row `D84`, restates row `D136`, gains one dated sentence on rows `D101` and `D93`, and gains the operator's row and the rows for what this plan left out, and `./tools/verify` exits zero.
@@ -128,6 +128,8 @@ As authored on 2026-11-30, nothing has been executed, so no milestone has a surp
 As authored on 2026-11-30, nothing has been executed and there is no outcome to compare with the purpose.
 
 M1, 2026-11-30: done with no carve-out against its acceptance. `_pair` counts and pairs to only the rows whose `external_id` is NULL or does not begin `yt-`; the three tests committed failing in `47c2d6a` pass at `748b199`, the fourth and the `D136` test passed before and after, `test_a_date_with_no_meeting_or_two_is_no_meeting` passes unedited, and the closing `./tools/verify` exited 0. Nothing of Mobile's channel can be read yet (the city's metadata has no channel id until M4), so no `yt-` row exists for the rule to meet outside the tests. Next is M2, the title reading.
+
+M2, 2026-11-30: done with no carve-out against its acceptance. `_find_date` tries `_DATE_TOKEN`, `_WORD_DATE` and `_SPACED_DATE` in that order and passes over an impossible date; `clean_title` takes a weekday with a date written out; `_session_kind` reads a pre-council title as a work session unless the title still says "council meeting" without the phrase. Over the two saved listings the real `parse_title` and `group_videos` gave every figure Validation and Acceptance states (Mobile 1,396 readings, 1,345 groups, 13 with no readable date; Birmingham 1,050 readings, 944 groups, 19), where the code before gave 4 and 4, and 981 and 907. The tests were committed failing in `b604b89` and pass at `d7b9042`; no existing test of either file was edited; the closing `./tools/verify` exited 0. Two assertions of `b604b89` were the session's mistakes and were corrected with the code, and the removal check added two tests after it (Surprises & Discoveries). Nothing reads Mobile's channel yet. Next is M3, the matching.
 
 ## Context and Orientation
 
@@ -491,6 +493,15 @@ The removal check, M2: 26 removals, each made in a copy of the module's source c
     in `_SPACED_DATE`: no look-behind 1/184; no look-ahead 1/184; a two-digit year only 1/184
     in `_session_kind`: the pre-council rule left out 18/167; the rule without its "council meeting" exception 7/178; the phrase replaced by a space 7/178; "council meeting" sought in the whole title 10/175; the rule placed after the budget and special tests 0/185, then 1/186 with the added test
     in `_PRE_COUNCIL`: no "city" 4/181; no "conference" 4/181; no "meeting" 8/177; a hyphen required 7/178; no leading word boundary 0/185, then 1/186; no trailing word boundary 0/185, then 1/186
+
+M2's closing `./tools/verify` at `d7b9042`, exit 0 (the unit tier rose by the 61 new tests, 3,954 to 4,015; the other tiers are as M1's closing run):
+
+    4015 passed, 5 skipped, 4 xfailed, 2 warnings in 202.13s (0:03:22)   (unit+web+services)
+    1187 passed, 2 warnings in 131.54s (0:02:11)                          (integration)
+    judge fixtures: 12 of 12 passed
+    147 passed, 1 warning in 10.34s                                       (transcriber)
+    plans: 1 of 1 ok
+    verify: all 6 checks passed in 347s.
 
 ## Interfaces and Dependencies
 
