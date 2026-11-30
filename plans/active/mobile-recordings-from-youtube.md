@@ -1,0 +1,400 @@
+# Mobile's council and pre-council recordings come from the city's YouTube channel
+
+This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
+
+This document must be maintained in accordance with `plans/PLANS.md`.
+
+## Purpose / Big Picture
+
+docket.pub holds, for the City of Mobile, only what the city's CivicClerk portal publishes: agendas with their items, and minutes, from which every Mobile vote is read. It holds no recording of any Mobile meeting, so a reader of a Mobile meeting page cannot watch the meeting, and nothing that is built on recordings (transcripts, search over what was said, the city page's "Said at the meeting") can exist for Mobile.
+
+The city records its meetings. Its website's livestream page (`https://www.cityofmobile.gov/government/city-council/livestream/`, read by the author on 2026-11-30) links one YouTube channel, "City of Mobile, AL", channel id `UCdLrEwf3ewSNmCNm21fVfNg`, and that channel carries a recording of every council meeting and of every pre-council session (the council's conference-room session held before the meeting on the same day), posted the day after, beside committees, the Planning Commission and the Board of Adjustment.
+
+After this work, a Mobile council meeting on docket.pub carries its recording: its page shows a "Watch on YouTube" link marked "city channel". Each pre-council session becomes a meeting of its own, labelled "Council work session", whose page links its recording and says the city's YouTube channel titles it. Committee, planning and board recordings are deliberately not brought in for Mobile yet. Birmingham, which already reads its council's YouTube channel, behaves as it does today.
+
+Three things existing code does would go wrong the moment a second row appears on a Mobile meeting date, and this plan mends each before it turns the channel on. The minutes reader pairs a minutes file to a meeting only when the city has exactly one meeting row on the file's date, so a pre-council row on the same Tuesday would stop every new minutes file from pairing and Mobile's votes would stop arriving. The matcher that attaches a recording would attach a pre-council recording to the council meeting itself, because it reads both titles as the council's regular meeting. And the title reader accepts only numeric dates such as `11.24.26`, while Mobile writes "November 24, 2026", so today it reads four of the channel's 1,724 titles.
+
+How to see it working: the tests named in Validation and Acceptance, most of which fail on today's code; and, after the merge and a deploy, the operator's dry run and write of `scripts/backfill_youtube_meetings.py --city mobile --since 2021-11-01`, whose expected counts this plan states from a saved listing of the channel, followed by the operator's look at two pages.
+
+This is the first of three pieces of work the operator asked for on 2026-11-30 so that Mobile's city page can come to resemble Birmingham's: "let's get the meetings first, then work on the display stuff". Its successors, neither written yet, are a plan that has the transcriber serve Mobile and a plan for Mobile's city page.
+
+## Progress
+
+- [ ] M1: a Mobile minutes file pairs to the one meeting the city's own system has on its date, whatever `yt-` rows share that date, and a date whose only row is a `yt-` row is `no_meeting`; a test in `tests/integration/test_youtube_sync.py` states what the YouTube pass does today with a meeting made from a committee's minutes; the new tests of `tests/integration/test_minutes_votes.py` were committed before the code with three of them failing, and `./tools/verify` exits zero.
+- [ ] M2: a channel title is read when its date is written out ("November 24, 2026", "January 7th, 2020") or separated by spaces ("1 14 25") as well as dotted or slashed, and a title that names a pre-council session classifies as the council's work session while a regular meeting's title that mentions one stays regular; the tests read the two saved channel listings under `tests/fixtures/youtube_channels/` and print the counts this plan states, and `./tools/verify` exits zero.
+- [ ] M3: the YouTube pass keeps a pre-council recording apart from the council meeting (it attaches to a work-session row of the day or becomes a `yt-` row of its own, is never chosen for a regular council recording, and is never absorbed), and a city whose metadata lists `youtube_meeting_types` has recordings of every other body reported `left_out` and not stored; the new tests of `tests/integration/test_youtube_sync.py` were committed before the code, and `./tools/verify` exits zero.
+- [ ] M4: migration `051_mobile_youtube_channel` gives Mobile its channel id, `youtube_meeting_types` of `council` alone and `youtube_channel_owner` `city`; the meeting page names the channel by its owner ("city channel" for Mobile, "council channel" for Birmingham as today); the public list of meetings with video and no transcript lists only cities the transcriber serves; and `./tools/verify` exits zero.
+- [ ] M5: the documents say what now runs: `docs/specs/meeting-types.md`, `docs/specs/civicclerk-ingest.md`, `docs/specs/operations.md` and `docs/runbooks/cron-worker.md` state the new rules, records under `docs/decisions/` hold the durable ones, `docs/DEBT.md` loses row `D84`, restates row `D136`, gains one dated sentence on rows `D101` and `D93`, and gains the operator's row and the rows for what this plan left out, and `./tools/verify` exits zero.
+
+## Surprises & Discoveries
+
+As authored on 2026-11-30, nothing has been executed, so no milestone has a surprise to record. What the author met while researching is in Context and Orientation and in the Decision Log.
+
+## Decision Log
+
+- Decision: for Mobile the pass brings in council recordings and pre-council recordings only; committees, the Planning Commission, the Board of Adjustment and every other body on the channel are left out.
+  Rationale: the operator's choice on 2026-11-30, asked which recordings to bring in: "Council + pre-council (Recommended)". docket.pub has no Mobile rows for those bodies, so each of their recordings would become a meeting with no agenda, no minutes and no votes; the council's are the ones the rest of the site is about.
+  Date/Author: 2026-11-30, the operator, recorded by the plan author.
+
+- Decision: this plan ends at recordings linked on Mobile's meeting pages. Transcripts for Mobile are a successor plan.
+  Rationale: the operator's choice on 2026-11-30: "Recordings first, transcripts next (Recommended)". The transcriber is written for one city in six places (`mu.slug = 'birmingham'` in four statements of `transcriber/transcriber/db.py`, the prompt lead `Birmingham City Council.` and its vocabulary in `transcriber/transcriber/prompt.py`), and the worker's transcript stages claim Birmingham alone (`src/docket/ai/transcripts/pipeline.py`, `cards.py`). None of that is touched here.
+  Date/Author: 2026-11-30, the operator, recorded by the plan author.
+
+- Decision: a minutes file pairs to the one meeting on its date whose `external_id` does not begin `yt-`. Rows the YouTube pass created are not counted and are never paired to.
+  Rationale: a `yt-` row is a recording with no documents; minutes are the city's record of the meeting its own system lists. Counting only rows that are not `yt-` keeps the rule "exactly one meeting, or `no_meeting`" for the rows it was written about. The alternative, excluding work-session rows, would also exclude a work session the city itself lists and publishes minutes for. A file is read once (a later run reads only files never read, files read under an older `READER_VERSION`, and `error` rows with attempts left), so a file that met a second row would stay `no_meeting` for good, and a raised `READER_VERSION` would unpair every paired file on such a date and delete its votes; the fix has to precede the first `yt-` row, which is why it is M1.
+  Date/Author: 2026-11-30, plan author.
+
+- Decision: the pre-council reading lives in the shared title classifier (`_session_kind` in `src/docket/adapters/_helpers.py`), and it is narrow: a title is a work session when it holds a pre-council phrase and, with every such phrase taken out, no longer holds the words "council meeting".
+  Rationale: the type ladder (`resolve_and_store` in `src/docket/services/meeting_types.py`) classifies every row from its stored title after each pass, so a rule held only in the YouTube module would be undone on the row's next resolve. A loose rule ("the title mentions pre-council") is wrong for Birmingham: the development database holds three regular council meetings titled like "Regular City Council Meeting (5:30 p.m. Pre-Council) - Loveman Village, 300 1st Avenue S.W.", which a loose rule would relabel work sessions and so drop from every count of council meetings. Under the narrow rule those three stay regular, none of the 129 distinct titles in the development database changes, none of the 1,050 readable titles of Birmingham's channel changes, and 334 of Mobile's readable titles become work sessions (the author's script, Artifacts and Notes). One Mobile title is read wrongly by it and is accepted: "City Council Meeting Pre-Council Meeting April 27, 2022" stays regular.
+  Date/Author: 2026-11-30, plan author.
+
+- Decision: a pre-council session is stored as `meeting_type` `council`, `session_kind` `work_session`. No value is added to either vocabulary.
+  Rationale: the operator chose "each pre-council session becomes a video-only work-session row". `work_session` is already a session kind with a label ("Council work session"), and the opener of the city page already leaves work sessions out of "the council met". A new kind would need a migration of two CHECK constraints and an answer from every reader of the column for no difference a reader of the site would see.
+  Date/Author: 2026-11-30, plan author.
+
+- Decision: which bodies a city's pass brings in is a list in the city's metadata, `youtube_meeting_types`, holding values of `meetings.meeting_type`. A city without the key brings in every body, as today.
+  Rationale: Birmingham must not change, and the pass already reads the city's metadata for its channel id. A recording left out by the list is reported (`left_out`), never dropped in silence, so the daily count line and the backfill's output show what the choice costs.
+  Date/Author: 2026-11-30, plan author.
+
+- Decision: both of the date shapes debt row `D84` names are taken (the date written out, and the date separated by spaces), though Mobile needs only the first.
+  Rationale: `D84`'s trigger is "the next change to `parse_title`", and this plan changes it. On the saved listing of Birmingham's channel the two shapes make 69 more titles readable (59 written out, 10 spaced), none of them published in the last 30 days, so the daily task reads nothing new; they reach production only when the operator re-runs Birmingham's backfill, which is a step of the operator's row.
+  Date/Author: 2026-11-30, plan author.
+
+- Decision: debt row `D136` is answered by a test that states what happens today between a meeting made from a committee's minutes (external id `cdoc-…`) and the YouTube pass, and the behaviour is not changed. Debt row `D101` (a video removed from YouTube keeps its links) is deferred again.
+  Rationale: `D136`'s trigger is "the next plan touching `youtube_meetings.py`, which adds the test first". Reading the code, such a row is neither a named row (its `type_source` is `title`, not `calendar`) nor a candidate row (it has a body name), so a recording of the same committee and day gets a `yt-` row of its own and the committee is listed twice that day; the test pins that, and the row is restated with what was observed. `D101` asks the pass to notice a stored video the channel no longer lists; that needs a second read of the channel per stored video or a full listing every run, which is its own design, and no dead link has been reported. M5 writes the dated sentence on the row.
+  Date/Author: 2026-11-30, plan author.
+
+- Decision: the backfill for Mobile reads uploads published since 2021-11-01.
+  Rationale: that is Mobile's `backlog_floor`, the date the present council was seated and the earliest date the minutes reader pairs. Earlier Mobile rows are known to be poor (debt row `D186`: at least one stores another meeting's items), and before 2017-11-21 there are none, so earlier recordings would mostly become `yt-` rows with nothing beside them. The script can be run again with an earlier date.
+  Date/Author: 2026-11-30, plan author.
+
+- Decision: `src/docket/worker/tasks.py`, `src/docket/web/public.py` and `src/docket/services/briefing.py` are not edited.
+  Rationale: the task already runs for every active city whose metadata names `youtube_channel_id` and prints every count the report holds, so it needs no change; its docstring's "Birmingham only at first" stays true as history. Debt rows `D34`, `D36`, `D46`, `D65`, `D111`, `D121` and `D177` name `tasks.py`, and the city page's list of recent meetings (`briefing.py`) is the successor plan's subject.
+  Date/Author: 2026-11-30, plan author.
+
+- Decision: the work is five milestones: what a second row on a date would break, the title reading, the matching, the switch-on with its reader surfaces, and the documents.
+  Rationale: each leaves the repository coherent. M1 to M3 change rules while no Mobile recording can yet be read (the city's metadata has no channel id until M4's migration), so each is shown by tests alone; M4 turns the channel on only after all three hold. Each session runs `./tools/verify` at its start and its end and runs the removal check `skills/plan-execute/SKILL.md` asks of new rules.
+  Date/Author: 2026-11-30, plan author.
+
+## Outcomes & Retrospective
+
+As authored on 2026-11-30, nothing has been executed and there is no outcome to compare with the purpose.
+
+## Context and Orientation
+
+docket.pub is a Python 3.10 Flask application over PostgreSQL. A city is a row of `municipalities` with a `slug` (`mobile`, `birmingham`), a JSONB `metadata` and a JSONB `adapter_config`. A meeting is a row of `meetings` with an `external_id` unique within its city, a `title`, a `meeting_date`, and three columns that say what it is: `meeting_type` (`council`, `committee`, `planning`, `board`, `other`), `session_kind` (`regular`, `special`, `work_session`, `budget_hearing`) and `body_name`. `type_source` says which rule gave them. The label a reader sees is built from those columns by `label_for` in `src/docket/adapters/_helpers.py`: a `council` row reads "City Council meeting", "Special called council meeting", "Council work session" or "Budget hearing" by its session kind.
+
+Mobile's rows come from the city's CivicClerk portal. Each has a numeric `external_id` (the portal's event id), the title "City Council Meeting", `meeting_type` `council`, `session_kind` `regular`, `type_source` `title`, no `video_url` and no `duration_s` (the author's read of the development database, 75 Mobile rows, 74 of that shape and one "One Time Event"). The public list at `https://docket.pub/al/mobile/meetings/` showed 385 Mobile meetings on 2026-11-30, dated 2017-11-21 to 2027-08-31 (the city creates its calendar months ahead); their dates and ids are saved in `tests/fixtures/youtube_channels/mobile_meeting_dates_2026-11-30.txt`. Mobile's metadata in the development database is `{"county": "Mobile County", "population": 187041, "council_type": "Mayor-council", "population_year": 2020}`: no `council_schedule`, no `calendar_url`, so the calendar and schedule rungs of the type ladder never apply to Mobile.
+
+Birmingham's rows come from Granicus (numeric clip ids) and, since plan `youtube-council-channel`, from its council's YouTube channel. That work is what this plan extends, and four of its parts matter here.
+
+The channel reader is `src/docket/adapters/youtube.py`: `YouTubeClient` reads a channel's uploads through the YouTube Data API v3 with the key in `YOUTUBE_API_KEY`, and gives `YouTubeVideo` values (`video_id`, `title`, `published_at`, `duration_s`, `started_at`, `broadcast`).
+
+The matcher is `src/docket/services/youtube_meetings.py`. `parse_title(title, today=)` reads a meeting date, a cleaned title (the title without its date and its `Pt. N`) and a part number from a channel title, and returns None for a title with no date token, a date before 2008 or after tomorrow, no meeting word (`meeting`, `committee`, `council`, `hearing`) or a reject word (`highlights`, `recap`, `tease`, `test`, `edition`). The date token today is `_DATE_TOKEN`, numeric with `.` or `/` separators. `group_videos` folds finished videos of at least 300 seconds into one `Candidate` per date and body, each classified by `classify_title` on its cleaned title. `sync_city(slug, client=, since=, today=, dry_run=)` then matches each group to the city's rows of its date inside the class `_Run`, and returns a `SyncReport` whose `counts` has one number per action in `ACTIONS` (`attach`, `create`, `defer`, `no_duration`, `skip_seen`, `absorb`, `ambiguous`, `unparsed`). In `_Run.day`: every group whose class is `council` attaches to the day's council row (with one council row, that row; with several, the one whose stored length pairs with the recording's, else the one with the most agenda items); a group with no row to attach to goes to `create_or_defer`, which creates a meeting with `external_id` `yt-<video id>`, the cleaned title as its title and `type_source` `title`, once the recording was published at least three days ago, and reports `defer` until then. `_Run.absorb_all` then looks at `yt-` rows of the last 30 days that have no agenda items and moves each one's recordings into a row of its kind that was created after it, deleting the `yt-` row; with one such `yt-` row and one such later row it does so without comparing lengths. Every attached or created recording is a row of `meeting_videos` (`provider` `youtube`). The helper `_is_granicus(row)` is true of every row whose `external_id` does not begin `yt-`, so a CivicClerk row counts as one.
+
+The type ladder is `src/docket/services/meeting_types.py`. After each pass `resolve_and_store` recomputes the three columns of every row the pass touched, and of every other visible row on those dates. A row whose own title classifies as anything but the generic council reading (`council`, `regular`, no body name) keeps that reading (`type_source` `title`). A row with a generic title takes the reading of the first of its YouTube recordings' cleaned titles that is not generic (`type_source` `video`). So a recording attached to a council row can rename that row.
+
+The worker task `youtube_ingest` (`_do_youtube_ingest` in `src/docket/worker/tasks.py`) runs twice a day, calls `sync_city` with `since=None` (uploads of the last 30 days) for every active city whose metadata has the key `youtube_channel_id`, and logs the report's counts. `scripts/backfill_youtube_meetings.py --city <slug> [--since YYYY-MM-DD] [--dry-run]` runs the same function over everything published since the date and prints one line per decision and a `counts:` line. Migration `src/docket/migrations/040_youtube_recordings.py` gave Birmingham `youtube_channel` and `youtube_channel_id`; no other city has them.
+
+Mobile's votes come from its minutes. `src/docket/services/minutes_votes.py` reads each Minutes file the portal lists and records it as one row of `minutes_files` with a status. `_pair` dates the file by its own heading and selects `FROM meetings WHERE municipality_id = %s AND meeting_date = %s`; with exactly one row it pairs (`paired`, or `superseded` when another file holds the meeting), and with none or more than one the file is `no_meeting` and stores no vote. `_store` deletes the votes and the minutes link a file gave a meeting it no longer pairs to.
+
+What the author read of the channel. On 2026-11-30 the author listed the channel's Live and Videos tabs with `yt-dlp --flat-playlist --print "%(id)s|%(duration)s|%(title)s"` and saved the 1,724 lines, Live tab first, as `tests/fixtures/youtube_channels/mobile_2026-11-30.txt` (a line is the video id, the length in seconds or `NA`, and the title). Birmingham's channel `UCxKV8MgjDbqw9PMGTsF_NUw`, listed the same way, is `tests/fixtures/youtube_channels/birmingham_2026-11-30.txt`, 2,057 lines. The listings carry no publication date. The author's script `tests/fixtures/youtube_channels/author_reading.py` applies the rules of this plan to a listing and prints the figures quoted below; Artifacts and Notes gives its output and Concrete Steps the lines that run it.
+
+Mobile's titles write the date out: 849 as "November 24, 2026", 489 as "November 3, 2026", and a few dozen without the comma, with a space before it, with an abbreviated month ("Oct 27, 2026", "Dec15, 2020", "Sept 28, 2021"), with a stray comma or full stop ("January, 23, 2024", "May 3. 2022"). Titles of 2017 to 2020 put a weekday before the date ("City of Mobile, AL City Council Meeting  - Tuesday, April 14, 2020"). Today's `parse_title` reads 4 of the 1,724. The council meeting is titled "City of Mobile City Council Meeting" (and older, "Mobile City Council Meeting"); the pre-council session is titled "Mobile City Pre-Council Meeting", "Mobile Pre-City Council Meeting", "City of Mobile City Council Pre Meeting", "City of Mobile City Council Pre-Meeting", "Mobile City Council Pre-Council Meeting", "The Mobile City Council Pre- Conference Meeting" and a dozen rarer spellings. Today's `classify_title` reads every one of them as `council`, `regular`, no body name, the same as the council meeting.
+
+What a Mobile recording does to each reader, with the channel on and no other change. Each is read from the code named.
+
+The minutes reader (`_pair`, above): a `yt-` row on a meeting's date makes two rows, so every minutes file dated to that day read afterwards is `no_meeting`. M1 mends it.
+
+The matcher (`_Run.day`): the council recording and the pre-council recording of one Tuesday are two `council` groups and the day has one council row, so both attach to it; the pre-council recording would be listed as a second recording of the council meeting. M2 and M3 mend it. `_Run.absorb_all`: a `yt-` pre-council row would be absorbed into any Mobile council row created after it on the same date that has a stored length; Mobile's rows have none today, so the pass would log "absorption waits" for 30 days per row and absorb nothing. M3 excludes work-session rows from absorption so that neither happens.
+
+The type ladder: a council recording's cleaned title is generic, so the council row keeps its reading. A recording titled "Mobile City Council Special Meeting" (one in the listing since 2021-11-01, 2023-01-17, 487 seconds, on a day that also has the regular meeting's recording) attaches to the day's council row and, being the first recording whose title is not generic, renames the row "Special called council meeting". That is today's rule for Birmingham too; it is left as it is and goes in the operator's row, since an admin override exists (`docs/specs/meeting-types.md`, The admin override).
+
+The meeting page (`src/docket/web/templates/meeting_detail.html`): the provenance paragraph prints "The council's YouTube channel titles this recording “<title>”." for a `yt-` row and " The council's YouTube recording names it." for a row the `video` rung named, and the source rail prints "YouTube (council channel)" twice and "council channel" once. Mobile's channel is the city's, not the council's. M4 mends the five strings. A council row with a recording and no `video_url` prints "Watch on YouTube" and no "Watch video", from the macros as they stand.
+
+The list of meetings with video and no transcript (`list_transcript_debt` in `src/docket/services/transcripts.py`, printed by the public page `/al/<slug>/data-debt` through `data_debt` in `src/docket/web/public.py`): it lists a city's visible meetings with a `video_url` and an `external_id` that is numeric or begins `yt-`, dated on or after `TRANSCRIPT_BACKFILL_SINCE` (`2025-10-28` in `src/docket/config.py`) and more than 14 days ago, that have no transcript. Every Mobile `yt-` row in that window would be listed, up to 50, under "Meetings with video but no usable transcript", though nothing transcribes Mobile. M4 limits the list to the cities the transcriber serves.
+
+Readers that need no change. The transcriber and the worker's transcript stages select `mu.slug = 'birmingham'`. The stalled-producer alert (`src/docket/ai/transcripts/alerts.py`) does too. `src/docket/services/video_ocr.py` reads numeric ids only and Mobile's rows have no `video_url`. `src/docket/services/non_meetings.py` runs only for a city whose metadata has `calendar_complete_from`. `src/docket/services/minutes_adoption.py`, with several rows on a date, takes those that have a minutes document, which a `yt-` row never has. `_try_upgrade_event_row` in `src/docket/services/ingest.py` looks only at `event-…` rows. `src/docket/services/committee_documents.py` and `src/docket/services/archived_meetings.py` are Birmingham's. `briefing.city_provenance` lists every host of a city's recent `source_url`s, so Mobile's sources paragraph and footer gain `www.youtube.com` beside the CivicClerk host once `yt-` rows exist, which is true. The city page's opener leaves work sessions and meetings without agenda items out of "the council met" (`_LAST_MEETING_SQL` in `src/docket/services/briefing.py`), and Mobile's metadata carries no `briefing` flag in the development database, so its city page writes no opener.
+
+Two things a reader will see that this plan does not mend, each a row M5 writes. The city page's "Recent meetings" (`briefing.list_briefing_meetings`) lists the six newest meetings that have an agenda item or a document link, and counts a `video_url` as one, so each week's pre-council row takes a place in it; and its document words say "video" only from the row's own `video_url`, so a council row whose recording is in `meeting_videos` does not say "video". Both belong to the successor plan for Mobile's city page.
+
+Debt rows the edited files pass, found by grepping `docs/DEBT.md` for each file's path and bare name. `src/docket/services/youtube_meetings.py`: `D84` is tripped and paid in code by M2, its remaining step going to the operator's row; `D136` is tripped and answered by M1's test, the row restated by M5; `D101` is tripped (its trigger fires on any change to the file) and deferred again, M5 writing the sentence; `D76` is not tripped (its trigger is the operator's ask or the first `yt-` transcripts confusing a reader); `D119` is not tripped (its trigger names the calendar rung, the hiding rule and the calendar readers, none of which is touched). `src/docket/adapters/_helpers.py`: `D83` is not tripped (its trigger is a plan touching `is_cancelled_title` or `CANCELLED_PREDICATE_SQL`); `D160` is not tripped (a calendar event's title). `src/docket/services/minutes_votes.py`: `D196` is not tripped (a measurement of Mobile's coded votes, due since 2026-11-22 whatever is edited). `src/docket/web/templates/meeting_detail.html`: `D140` and `D199` are not tripped (each waits for the operator's ask or a reader). `src/docket/services/transcripts.py`: `D77`, `D87` and `D92` are not tripped (YouTube captions; follow-ups to search; a new module under `src/docket/ai/` or `src/docket/analysis/`). Row `D93` (how long `./tools/verify` takes) takes each plan's readings; M5 adds this plan's.
+
+Prose that states a rule this plan changes, found by grepping the specs, the runbooks and the code for the old rule's words. Edits: the module docstring of `src/docket/services/minutes_votes.py` ("the one meeting the city has on that date"; "no meeting, or more than one, on that date") in M1; the comment above `_DATE_TOKEN` and the docstring of `parse_title` in M2; the docstring of `_do_youtube_ingest` is left alone (decision above); `docs/specs/civicclerk-ingest.md` line 62 ("With exactly one meeting M of the city on that date"), `docs/specs/meeting-types.md` (the sections "The vocabularies", "Provenance" and "The council's YouTube channel", which state the date shapes `M.D.YY`, the "council channel" wording and the matching rules), `docs/specs/operations.md` (the paragraph beginning "Birmingham's YouTube recordings come from"), `docs/specs/transcripts.md` (the sentence listing who applies the id filter gains the city limit of `list_transcript_debt`) and `docs/runbooks/cron-worker.md` (the `youtube_ingest` row) in M5. Leave alone: `docs/birmingham/` (the guided tour of Birmingham; every statement there is about Birmingham's channel and stays true), `docs/specs/video-links.md`, `docs/specs/city-page.md` and `docs/specs/index.md` (each names "the council's YouTube channel" of Birmingham), and the docstrings of `transcriber/transcriber/audio.py`, `align.py` and `src/docket/services/archived_meetings.py`.
+
+Terms used below. A "pre-council group" is a `Candidate` whose classification is `council` and `work_session`. A "work-session row" is a meeting row with `meeting_type` `council` and `session_kind` `work_session`. The "removal check" is the check `skills/plan-execute/SKILL.md` asks of new tests that pass on their first run.
+
+## Plan of Work
+
+### M1: what a second row on a date would break
+
+In `src/docket/services/minutes_votes.py`, `_pair`'s statement gains one condition, `AND external_id NOT LIKE 'yt-%%'` (the doubled percent sign because the statement takes parameters), so that the rows it counts and may pair to are the ones the YouTube pass did not create. Nothing else in the function changes. The module docstring's two sentences on `paired` and `no_meeting` are rewritten to say "the one meeting on that date that the city's own system lists (a row the YouTube pass created, external id `yt-…`, is not counted)".
+
+In `tests/integration/test_minutes_votes.py` the helper `_delete_test_rows` also deletes meetings whose `external_id` begins `yt-mv-test-`, and three tests are added, written and committed before the code. First, a date holding one meeting built by `_meeting` and one row with external id `yt-mv-test-a`, title "Mobile City Pre-Council Meeting", `meeting_type` `council` and `session_kind` `work_session`: a file whose heading dates it to that day is `paired` to the first meeting, its votes are stored on that meeting, the meeting's `minutes_url` is the file's address, and the `yt-` row has no vote and no `minutes_url`. On today's code the file is `no_meeting`. Second, a date whose only row is such a `yt-` row: the file is `no_meeting` with no meeting id and the row has no vote. On today's code the file pairs to the `yt-` row. Third, a file paired to a meeting, then a `yt-` row inserted on that date, then the file read again under a raised `READER_VERSION` (the existing test `test_a_paired_file_read_again_under_a_newer_version_pairs_again_and_replaces_its_votes` shows how the version is raised with `monkeypatch`): the file is `paired` again and the meeting keeps its votes and its link. On today's code the second read is `no_meeting` and the votes and the link are deleted.
+
+In `tests/integration/test_youtube_sync.py` the cleanup also deletes meetings whose `external_id` begins `cdoc-m4t-`, and one test is added that states today's behaviour for debt row `D136`: a row with external id `cdoc-m4t-budget-and-finance-2019-06-11`, title "Budget and Finance Committee Meeting", `meeting_type` `committee`, `body_name` "Budget and Finance Committee", `type_source` `title` and no length, dated 2019-06-11; one video titled "Budget and Finance Committee Meeting 6.11.19" of 2,000 seconds published ten days before `TODAY`. After `sync_city` the report holds one `create` and no `attach`, the `cdoc-` row has no row in `meeting_videos`, and a meeting `yt-M4T…` exists on that date; after a second `sync_city` with the same videos both rows still exist and the report holds one `skip_seen` and no `absorb`. This test passes on today's code; the session runs the removal check on it by taking out, in a copy, the `r["type_source"] == "calendar"` condition of `_named_rows`, under which the recording attaches to the `cdoc-` row and the test fails.
+
+### M2: the title reading
+
+In `src/docket/services/youtube_meetings.py`, two patterns are added beside `_DATE_TOKEN` and `_find_date` tries the three in a fixed order, returning the match and the date of the first pattern that matches anywhere in the title; an impossible date in that match (month 13, day 31 of a 30-day month) returns None and the later patterns are not tried. The order is `_DATE_TOKEN` (unchanged), then `_WORD_DATE`, then `_SPACED_DATE`. Interfaces and Dependencies gives both patterns. `clean_title` removes the matched token as today and, when the token came from `_WORD_DATE`, also removes a weekday name that ends the text before it (`_WEEKDAY_TAIL`), so that "City of Mobile, AL City Council Meeting  - Tuesday, April 14, 2020" cleans to "City of Mobile, AL City Council Meeting". `parse_title`, `part_number` and `group_videos` call `_find_date` and need no other change. The comment above `_DATE_TOKEN` and `parse_title`'s docstring are rewritten to name the three shapes.
+
+In `src/docket/adapters/_helpers.py`, `_session_kind(t)` gains one rule after the `work session` test and before the budget test: when `_PRE_COUNCIL` matches in `t` and `_COUNCIL_MEETING` does not match in `t` with every `_PRE_COUNCIL` match replaced by `|`, the kind is `work_session`. `_meeting_type` is unchanged: a title holding "council", or whose kind is not regular, is the council's unless it names a committee, a planning body or a board.
+
+Tests, in `tests/unit/test_youtube_titles.py` and `tests/unit/test_helpers.py`, read the saved listings. A small helper in the test file turns a listing line into a `YouTubeVideo` (`published_at` a fixed time, `duration_s` None for `NA`, `started_at` None, `broadcast` `"none"`), and every count is taken with `today=date(2026, 11, 30)`. The counts are in Validation and Acceptance; each is a figure the author's script or the real `group_videos` printed. One test per example line of the two tables in Artifacts and Notes asserts the date, the cleaned title and the classification; the examples include each date shape, the weekday, a title with no date, the three Birmingham titles that mention a pre-council time, and the one Mobile title the rule reads wrongly.
+
+### M3: the matching
+
+In `src/docket/services/youtube_meetings.py`:
+
+`ACTIONS` gains `left_out` as its last member. In `sync_city`, after `group_videos`, a group whose `classification.meeting_type` is not in the city's `metadata["youtube_meeting_types"]` (when that key holds a non-empty list) is not offered to `_Run.day`: the report gains `left_out` with the group's date and the text `_describe(group)` followed by `: <meeting_type> is not brought in for this city`. A city without the key, or with an empty list, is unchanged.
+
+`_DAY_ROWS_SQL` and `_YOUNG_YT_ROWS_SQL` also select `m.session_kind`.
+
+In `_Run.day`, the council groups are split into pre-council groups and the rest. The rows the rest may attach to (`council_rows`) no longer include work-session rows; everything else about them is as today. Each pre-council group, in the listing's order, looks at the day's visible work-session rows that hold no YouTube recording and have not been claimed in this run: with exactly one, it attaches to it; with none or several, it goes to `create_or_defer` with the same `blocked` value the other council groups are given. A pre-council group is never offered a row that is not a work-session row.
+
+In `_Run.absorb_all`, a `yt-` row whose `session_kind` is `work_session` is left out of the council branch's `yt-` rows, and a work-session row is left out of its candidate rows, so a pre-council row is never absorbed and never absorbs.
+
+Tests, added to `tests/integration/test_youtube_sync.py` before the code. The file's rows are Birmingham's; these tests build Mobile's, so a fixture gives Mobile's metadata `youtube_channel_id` `UCfake` (and, where the test says so, `youtube_meeting_types` `["council"]`) and puts the metadata back afterwards, and the cleanup deletes by the same prefixes for both cities. Rows shaped like Mobile's have numeric-looking external ids under the existing `m4t-` prefix, the title "City Council Meeting", no length and three agenda items. The cases, each worked under today's rule and the new one:
+
+A council row on 2019-06-04 and two videos ten days old, "City of Mobile City Council Meeting June 4, 2019" (3,742 seconds) and "Mobile City Pre-Council Meeting, June 4, 2019" (3,319 seconds). New rule: one `attach` (the council recording to the council row), one `create` (a `yt-` row titled "Mobile City Pre-Council Meeting", `council`, `work_session`, no body name, length 3,319), the council row holds one recording and is still `regular` after the resolve, and `label_for` of the new row is "Council work session". Today's rule (with M2 in place): two `attach`, both to the council row, and no `create`.
+
+The same day with the pre-council video published yesterday: one `attach` and one `defer`; no `yt-` row. Today's rule: two `attach`.
+
+A council row and an existing `yt-` work-session row of 3,319 seconds on one day, and a council recording of 3,742 seconds arriving in a later run: it attaches to the council row. Today's rule: the day has two council rows, the recording's length pairs with the `yt-` row's (they differ by 423 seconds, within a quarter of the longer, 935) and with no other, so it attaches to the `yt-` row.
+
+A day with a work-session row the city's own system listed (external id `m4t-ws`, title "Pre-Council Work Session", `council`, `work_session`, no recording, no length, and a `minutes_url`, which keeps it from being taken for a mistitled committee clip by `_committee_candidates`) beside the council row, and the same two videos: the council recording attaches to the council row, the pre-council recording attaches to `m4t-ws`, and nothing is created. Today's rule: the day has two council rows and neither has a stored length, so each recording chooses the row with the most agenda items, and both attach to the council row.
+
+A `yt-` work-session row five days old that holds its recording in `meeting_videos`, and a council row with a stored length of 3,400 seconds created after it on the same date, with no new video: after the pass both rows exist and the report holds no `absorb`. Today's rule: one `yt-` row and one later candidate, so the `yt-` row is absorbed and deleted.
+
+With `youtube_meeting_types` `["council"]`: a video "City of Mobile Planning Commission Meeting June 6, 2019" and a video "Finance Committee Meeting, June 4, 2019", ten days old, give two `left_out`, no `create`, and no row in `meeting_videos`. With the key removed from the same city, the same two videos give two `create`. For Birmingham (no key) the file's existing tests are the proof that nothing changed; they are not edited.
+
+A second pass over the first case's videos writes nothing: two `skip_seen`.
+
+### M4: the switch-on and the reader surfaces
+
+A new migration `src/docket/migrations/051_mobile_youtube_channel.py`, in the form of `040_youtube_recordings.py` (a module docstring, `SQL_UP` and `SQL_DOWN`), and its entry in the runner's list in `src/docket/migrations/runner.py`. The up merges `{"youtube_channel_id": "UCdLrEwf3ewSNmCNm21fVfNg", "youtube_meeting_types": ["council"], "youtube_channel_owner": "city"}` into Mobile's metadata; the down removes the three keys. If `origin/main` holds a migration numbered 051 when the milestone begins, the file takes the next free number and the session records it in the Decision Log.
+
+In `src/docket/web/templates/meeting_detail.html`, one variable set near the provenance paragraph, `_channel_owner`, is the city's `metadata.youtube_channel_owner` when that is `city`, and `council` otherwise (read as `partials/city_lead.html` reads the metadata: `municipality.metadata` may be undefined or empty). The five strings use it: "The <owner>'s YouTube channel titles this recording “…”.", " The <owner>'s YouTube recording names it.", "YouTube (<owner> channel)" in the two rail links, and "<owner> channel" under "Watch on YouTube". For a city without the key every string is what it is today.
+
+In `src/docket/services/transcripts.py`, a module constant `TRANSCRIBED_SLUGS = ("birmingham",)` with a comment naming the transcriber's own filter (`transcriber/transcriber/db.py`, `mu.slug = 'birmingham'`) as what it must agree with, and `list_transcript_debt` joins `municipalities` and adds `mu.slug = ANY(%s)`. A city outside the tuple gets an empty list.
+
+Tests. `tests/integration/test_051_migration.py`, after the pattern of `tests/integration/test_049_migration.py`: after the migrations Mobile's metadata holds the three keys with those values and Birmingham's `youtube_channel_id` is unchanged; the down removes them and leaves the metadata's other keys; the up run twice leaves one value of each. `tests/web/test_meeting_recordings.py` gains Mobile rows beside its Birmingham ones: a council row with a recording in `meeting_videos` and no `video_url` prints "Watch on YouTube" with "city channel" and prints no "Watch video"; a `yt-` work-session row titled "Mobile City Pre-Council Meeting" prints the label "Council work session", "The city's YouTube channel titles this recording “Mobile City Pre-Council Meeting”." and "YouTube (city channel)", and prints "council channel" nowhere; the file's existing Birmingham assertions on "council channel" are not edited and still pass. `tests/integration/test_transcript_pipeline.py` gains two tests of `list_transcript_debt`: a Mobile `yt-` row dated 30 days ago with a `video_url` and no transcript is not listed, and the same row built for Birmingham is; on today's code the Mobile row is listed.
+
+### M5: the closing documents
+
+`docs/specs/meeting-types.md`: "The vocabularies" says a title naming a pre-council session is the council's work session and gives the rule and the regular-meeting exception; "Provenance" says the channel is named by its owner; "The council's YouTube channel" is retitled "The YouTube channels", states the three date shapes and the weekday, the city list `youtube_meeting_types` and `left_out`, the pre-council rules of M3, and Mobile's channel, its two bodies and its floor date. `docs/specs/civicclerk-ingest.md`, Pairing: the one meeting is the one the city's own system lists; a `yt-` row is not counted. `docs/specs/operations.md`: the YouTube paragraph names both cities and gives Mobile's backfill line and the statement that undoes it (the same `DELETE … external_id LIKE 'yt-%'` as Birmingham's with Mobile's id, and the `DELETE FROM meeting_videos` for its attached recordings). `docs/specs/transcripts.md`: `list_transcript_debt` lists only the cities in `TRANSCRIBED_SLUGS`. `docs/runbooks/cron-worker.md`: the `youtube_ingest` row says which cities it reads and names the `left_out` count.
+
+Records under `docs/decisions/`, in `docs/decisions/DECISION_FORMAT.md`'s form, one each for: the minutes pairing counts only rows the YouTube pass did not create; a pre-council session is the council's work session, read by the narrow rule, kept apart by the matcher; a city's metadata lists the bodies its channel brings in. Each takes the lowest number above every one spent on `origin/main` and on any open pull request at the moment it is written (debt row `D70`); this plan names no figure.
+
+`docs/DEBT.md`, ids taken by the same rule. Row `D84` is deleted: both shapes are read, and its last step (re-run Birmingham's backfill) moves to the operator's row. Row `D136` is rewritten from what M1's test observed: the two rows stay two, the committee is listed twice on such a day, and the trigger keeps its first two clauses. Row `D101` gains "Fired and re-deferred on <date> by plan `mobile-recordings-from-youtube`", with the reason from the Decision Log. Row `D93` gains this plan's readings of `./tools/verify`. New rows: the operator's steps after the merge, in the order Validation and Acceptance gives them, with "the pull request merges" as its trigger; what the city page's Recent meetings does with Mobile's recordings (Context, above), with the successor plan as its trigger; the transcriber and the worker's transcript stages serve Birmingham alone and `TRANSCRIBED_SLUGS` must change with them, with the successor plan as its trigger; Mobile's committee, planning and board recordings are left out by `youtube_meeting_types`, with the operator's ask as its trigger; and the known misreadings of Mobile's channel (the title "City Council Meeting Pre-Council Meeting", the special meeting of 2023-01-17 that renames its council row, the three days with two council-typed recordings, and the uploads with no date in the title), with a reader's report as its trigger.
+
+This milestone does not move the plan to `plans/completed/` and does not write the closing retrospective; the retro does both.
+
+## Concrete Steps
+
+Every command is run from the root of the worktree, `.claude/worktrees/mobile-recordings-from-youtube`, with that checkout's `venv/`.
+
+The whole check, at the start and the end of each milestone session:
+
+    ./tools/verify
+
+The author ran it on 2026-11-30 at `59a487b`; what it printed is in Artifacts and Notes. It builds and drops its own database. Do not run a single-file command while it is running: both use the one throwaway database this checkout's path names.
+
+Test files on a throwaway database:
+
+    DATABASE_URL=$(tools/test-db 2>/dev/null) venv/bin/python -m pytest <files> -q -p no:cacheprovider
+    tools/test-db --drop
+
+A bare `pytest` without the `DATABASE_URL=$(tools/test-db)` prefix is refused by `tests/conftest.py` before collection in a worktree whose `.env` names `docket_db`. Artifacts and Notes gives what the first line printed at `59a487b` for the six files this plan edits.
+
+The author's reading of the saved listings (it writes nothing and needs no database):
+
+    venv/bin/python tests/fixtures/youtube_channels/author_reading.py mobile tests/fixtures/youtube_channels/mobile_2026-11-30.txt --rows tests/fixtures/youtube_channels/mobile_meeting_dates_2026-11-30.txt
+    venv/bin/python tests/fixtures/youtube_channels/author_reading.py birmingham tests/fixtures/youtube_channels/birmingham_2026-11-30.txt
+
+The author ran both on 2026-11-30 at `59a487b`; their output is in Artifacts and Notes. The script compares against the `parse_title` and `classify_title` of the checkout it runs in, so after M2 its "readable today" figures equal its "readable under the plan" figures; that is expected.
+
+Every commit of a milestone session changes this plan file (decision `0037`), a Progress entry's text is never reworded, and git hooks are never bypassed. No milestone session makes a request to YouTube, to the city's site or to production.
+
+## Validation and Acceptance
+
+Each milestone ends with `./tools/verify` exiting zero. The unit, web and integration totals rise by the tests the added functions collect (a parametrized function collects one per case); each session records the totals it saw beside the baseline in Artifacts and Notes.
+
+### M1
+
+After the tests are committed and before the code, the single-file command on `tests/integration/test_minutes_votes.py` prints three failures, the three new tests, and the baseline's passes; after the code, no failure. The single-file command on `tests/integration/test_youtube_sync.py` passes before and after, with one more test than the baseline. The existing test `test_a_date_with_no_meeting_or_two_is_no_meeting` still passes unedited: two rows of the city's own on one date are still `no_meeting`.
+
+### M2
+
+With `today=date(2026, 11, 30)`, over `tests/fixtures/youtube_channels/mobile_2026-11-30.txt` (1,724 lines): `parse_title` returns a reading for 1,396 titles, 1,392 from `_WORD_DATE` and 4 from `_DATE_TOKEN`; `group_videos` returns 1,345 groups, by class 559 `council`/`regular`, 323 `council`/`work_session`, 5 `council`/`special`, 210 `planning`, 142 `board`, 98 `committee` and 8 `other`, with 13 uploads dropped as "no readable date". Over `tests/fixtures/youtube_channels/birmingham_2026-11-30.txt` (2,057 lines): `parse_title` returns a reading for 1,050 titles (981 `_DATE_TOKEN`, 59 `_WORD_DATE`, 10 `_SPACED_DATE`); on every line where `_DATE_TOKEN` matches, `_find_date` returns that pattern's match, so the 981 titles today's code reads keep their date and cleaned title; `group_videos` returns 944 groups, 396 `council`/`regular`, 3 `council`/`special`, 2 `council`/`budget_hearing`, 472 `committee`/`regular`, 58 `committee`/`special` and 13 `other`, none a work session, with 19 dropped as "no readable date". Before the code the same tests fail: today's figures are 4 readings and 4 groups for Mobile, and 981 readings and 907 groups for Birmingham.
+
+`classify_title` gives `council`, `work_session`, None for each pre-council example of the Mobile table in Artifacts and Notes, and `council`, `regular`, None for "Regular City Council Meeting (5:30 p.m. Pre-Council) - Loveman Village, 300 1st Avenue S.W.", "Regular City Council Meeting- Night Meeting 5:00 Pre- Council", "Regular City Council Meeting-Regions Field (Pre-Council 5:30 p.m.- No video) 1401 1st Ave. S." and "City Council Meeting Pre-Council Meeting". "Pre-Council Work Session" classifies after the change exactly as before it. The existing tests of both files pass unedited.
+
+### M3
+
+After the tests are committed and before the code, the single-file command on `tests/integration/test_youtube_sync.py` fails the new tests in the way Plan of Work states for today's rule; after the code, no failure, and no existing test of the file is edited. `git diff origin/main -- src/docket/worker/tasks.py scripts/backfill_youtube_meetings.py` prints nothing.
+
+### M4
+
+`venv/bin/python -m docket.migrations.runner --status`, run against the throwaway database inside the migration test or by hand with the `DATABASE_URL=$(tools/test-db)` prefix, lists `051_mobile_youtube_channel` as applied. The three test files named in Plan of Work pass, with the Mobile assertions failing before the code. `git grep -c "council channel" -- src/docket/web/templates/meeting_detail.html` printed `3` on 2026-11-30 at `59a487b` (the three rail strings) and is expected to print nothing and exit 1, since each string is then composed from the variable.
+
+### M5
+
+`grep -c '^| D84 ' docs/DEBT.md` printed `1` on 2026-11-30 at `59a487b` and is expected to print `0`. `grep -c 'mobile-recordings-from-youtube' docs/DEBT.md` printed `0` and is expected to print at least `7` (rows `D136`, `D101`, `D93` and the five new rows are one line each; `grep -c` counts lines). `ls docs/decisions | wc -l` rises by 3. `grep -c 'youtube_meeting_types' docs/specs/meeting-types.md` printed `0` and is expected to print at least `1`. `tools/check-plans` prints `plans: 1 of 1 ok`.
+
+### The operator's steps (not a milestone's)
+
+None of these is a session's; a factory session's read of production is refused and so is a deploy. M5's row lists them in this order.
+
+Before the merge, read-only against production, the output pasted on the pull request. Q1, Mobile's settings: `SELECT metadata, adapter_config->>'backlog_floor' FROM municipalities WHERE slug = 'mobile';` The plan assumes no `youtube_` key and a floor of `2021-11-01`. Q2, stored titles the pre-council rule could touch: `SELECT mu.slug, m.meeting_type, m.session_kind, m.title, count(*) FROM meetings m JOIN municipalities mu ON mu.id = m.municipality_id WHERE m.title ~* '\mpre[\s-]*(city\s+)?(council|conference|meeting)\M' GROUP BY 1, 2, 3, 4 ORDER BY 1, 5 DESC;` The plan assumes every title listed either holds "work session" or holds "council meeting" outside the phrase (as Birmingham's three do in the development database), so that none changes its reading; a title that would change is a Surprises entry and a decision before the merge. Q3, work-session council rows today: `SELECT mu.slug, count(*) FROM meetings m JOIN municipalities mu ON mu.id = m.municipality_id WHERE m.meeting_type = 'council' AND m.session_kind = 'work_session' GROUP BY 1;` A Birmingham count above zero means M3's rule (a regular council recording no longer attaches to a work-session row) can change which row a Birmingham recording joins; the plan holds that this is the right row and the count is recorded. Q4, Mobile dates with more than one row: `SELECT meeting_date, count(*), array_agg(external_id) FROM meetings WHERE municipality_id = (SELECT id FROM municipalities WHERE slug = 'mobile') GROUP BY 1 HAVING count(*) > 1;` The plan assumes none or few; each is a day a council recording chooses a row by agenda items. Q5, the minutes files as they stand: `SELECT status, count(*) FROM minutes_files WHERE municipality_id = (SELECT id FROM municipalities WHERE slug = 'mobile') GROUP BY 1;` kept for comparison with the same statement after the backfill. The author ran all five against the development database on 2026-11-30 to see that they parse; Artifacts and Notes gives what they printed there.
+
+After the merge, in one sitting: deploy `docket-web` and `worker` from a clean `main`; run the migrations in the web container and read `--status` for `051_mobile_youtube_channel`; then from a laptop with `DATABASE_URL` set to `DATABASE_PUBLIC_URL` and the key in `YOUTUBE_API_KEY`, `venv/bin/python scripts/backfill_youtube_meetings.py --city mobile --since 2021-11-01 --dry-run`, its output kept. From the saved listing, counting by the date in each title (the listing has no publication dates, so these are near figures, not exact ones): 506 groups in scope, of which 262 regular council, 1 special and 243 pre-council; about 258 `attach` and about 248 `create` (the 243 pre-council rows, and regular council recordings on the five dates that have no meeting on docket.pub: 2021-11-01, 2022-01-31, 2022-04-27, 2025-11-03 and 2025-12-26); 215 `left_out` (85 planning, 68 committee, 60 board, 2 other); no `absorb`, no `ambiguous`, no `no_duration`. Read the lines for 2023-01-17 (the special meeting) and for 2022-05-10, 2023-04-18 and 2023-05-23 (two council-typed recordings each). Then the same line without `--dry-run`, then the dry run again, which prints no `attach` and no `create`. Then Q5 again: the counts of `paired` and `no_meeting` are what they were. Then two pages: a recent council meeting of Mobile shows "Watch on YouTube" with "city channel"; a pre-council row of the same day is headed "Council work session" and says the city's YouTube channel titles its recording. After the next morning's ingest, the worker's `Minutes files:` line for Mobile shows no `no_meeting` it did not show before. Last, for debt row `D84`: `scripts/backfill_youtube_meetings.py --city birmingham --dry-run`, reading what the 69 newly readable uploads of 2019 to 2022 would do, and the write if the operator wants them.
+
+## Idempotence and Recovery
+
+Every edit is to a tracked file and is undone by reverting its commit. The tests delete what they build before and after each test, by external id and video id prefixes, and put Mobile's metadata back. `tools/test-db` rebuilds its database from the migrations each time.
+
+The migration's up is a JSONB merge and can run twice; its down removes three keys. `sync_city` skips every video it already holds and never updates an existing `yt-` row, so the daily task and the backfill can be repeated; a dry run rolls back. Turning Mobile's channel off is the migration's down, or by hand `UPDATE municipalities SET metadata = metadata - 'youtube_channel_id' WHERE slug = 'mobile'`, after which the task reads nothing for Mobile. Undoing what a backfill wrote for Mobile is two statements the operator runs, given in `docs/specs/operations.md` by M5: `DELETE FROM meetings WHERE municipality_id = <mobile> AND external_id LIKE 'yt-%'` (their recordings go by cascade) and `DELETE FROM meeting_videos WHERE meeting_id IN (SELECT id FROM meetings WHERE municipality_id = <mobile>)`, followed by `venv/bin/python scripts/reclassify_meetings.py --city mobile` (it takes `--dry-run`) if the special meeting renamed a row; no vote, item or minutes link is touched by either, because M1 keeps `yt-` rows out of the minutes pairing.
+
+If M1's rule were absent when a `yt-` row appeared, a minutes file read on that date would be `no_meeting` and would not be read again; the recovery is to delete that file's `minutes_files` row so the next run reads it. With M1 in place this state does not arise.
+
+## Artifacts and Notes
+
+The baseline, `./tools/verify` at `59a487b` on 2026-11-30 (the author's run):
+
+    verify: unit+web+services ... ok (207s)
+    verify: integration ... ok (132s)
+    verify: judge-fixtures ... ok (0s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (11s)
+    verify: plans ... ok (0s)
+    verify: all 6 checks passed in 350s.
+
+The author kept only the run's last fifteen lines, which hold the transcriber tier's `147 passed, 1 warning in 10.43s` and not the totals of the unit, web, services and integration tiers; the plan file and the fixtures did not exist yet, so the sixth check printed `plans: no active plans`. Each session records the totals of its own opening run. With the plan file in place `tools/check-plans` printed `plans: 1 of 1 ok`.
+
+The six test files this plan edits, at `59a487b`, with the single-file command:
+
+    tests/integration/test_minutes_votes.py: 61 passed, 1 warning in 8.15s
+    tests/integration/test_youtube_sync.py: 33 passed, 1 warning in 3.11s
+    tests/unit/test_youtube_titles.py: 44 passed, 1 warning in 0.39s
+    tests/unit/test_helpers.py: 82 passed, 1 warning in 0.40s
+    tests/web/test_meeting_recordings.py: 15 passed, 1 warning in 2.01s
+    tests/integration/test_transcript_pipeline.py: 15 passed, 1 warning in 1.73s
+
+All six in one command printed `250 passed, 1 warning in 14.14s`, and `tools/test-db --drop` printed nothing and exited 0.
+
+The author's reading of Mobile's channel (the first command of Concrete Steps):
+
+    mobile: 1724 lines; readable today: 4; readable under the plan: 1396; by shape: {'spelled': 1392, 'dotted': 4}; of today's readable: none differ
+     titles whose class changes: 334 {'regular->work_session': 334}
+     groups (300 s or longer): 1345 {'board/regular': 142, 'committee/regular': 98, 'council/regular': 559, 'council/special': 5, 'council/work_session': 323, 'other/regular': 8, 'planning/regular': 210}
+     groups dated on or after 2021-11-01: 721 {'board/regular': 60, 'committee/regular': 68, 'council/regular': 262, 'council/special': 1, 'council/work_session': 243, 'other/regular': 2, 'planning/regular': 85}
+       ('council', 'regular') days: 259 ; days with two groups: ['2022-05-10', '2023-04-18', '2023-05-23']
+       ('council', 'work_session') days: 243 ; days with two groups: []
+       ('council', 'special') days: 1 ; days with two groups: []
+       ('council', 'regular') days without a meeting on docket.pub: ['2021-11-01', '2022-01-31', '2022-04-27', '2025-11-03', '2025-12-26']
+       ('council', 'work_session') days without a meeting on docket.pub: ['2022-06-27', '2025-07-07']
+       ('council', 'special') days without a meeting on docket.pub: []
+     titles holding 'pre' still read regular: ['City Council Meeting Pre-Council Meeting']
+
+The script's grouping is a plain count by date, body and special; the figures of M2's acceptance were also printed by the real `group_videos` with the three rules patched in (1,345 groups and 13 dropped for Mobile; 944 groups and 19 dropped for Birmingham, against 907 and 58 today, 905 of today's 907 groups unchanged and two gaining a part).
+
+Mobile examples, as the script printed them (title, then date, cleaned title, and classification as type/kind/body name):
+
+    'City of Mobile City Council Meeting November 24, 2026' -> 2026-11-24 | 'City of Mobile City Council Meeting' | council/regular/None
+    'Mobile City Pre-Council Meeting, November 24, 2026' -> 2026-11-24 | 'Mobile City Pre-Council Meeting' | council/work_session/None
+    'City of Mobile Planning Commission Meeting Nov 19 , 2026' -> 2026-11-19 | 'City of Mobile Planning Commission Meeting' | planning/regular/'City of Mobile Planning Commission'
+    'City of Mobile City Council Meeting Oct 27, 2026' -> 2026-10-27 | 'City of Mobile City Council Meeting' | council/regular/None
+    'Mobile Pre-City Council Meeting December 16, 2025' -> 2025-12-16 | 'Mobile Pre-City Council Meeting' | council/work_session/None
+    'City of Mobile City Council Pre Meeting Feb 22, 2022' -> 2022-02-22 | 'City of Mobile City Council Pre Meeting' | council/work_session/None
+    'City of Mobile, AL City Council Meeting  - Tuesday, April 14, 2020' -> 2020-04-14 | 'City of Mobile, AL City Council Meeting' | council/regular/None
+    'Mobile City Pre-Council Meeting, January, 23, 2024' -> 2024-01-23 | 'Mobile City Pre-Council Meeting' | council/work_session/None
+    'City Council Pre-Council meeting May 3. 2022' -> 2022-05-03 | 'City Council Pre-Council meeting' | council/work_session/None
+    'City of Mobile City Council Pre-Meeting Dec15, 2020' -> 2020-12-15 | 'City of Mobile City Council Pre-Meeting' | council/work_session/None
+    'City of Mobile, AL City Council Meeting Dec 30, 2025 Live Stream' -> 2025-12-30 | 'City of Mobile, AL City Council Meeting Live Stream' | council/regular/None
+    'The Mobile City Council Pre- Conference Meeting, November 8, 2022' -> 2022-11-08 | 'The Mobile City Council Pre- Conference Meeting' | council/work_session/None
+    'Mobile City Council meeting 1/5/2021' -> 2021-01-05 | 'Mobile City Council meeting' | council/regular/None
+    'City of Mobile City Council Meeting Part 2 March 8, 2022' -> 2022-03-08 | 'City of Mobile City Council Meeting' | council/regular/None
+    'Finance Committee Meeting, November 17, 2026' -> 2026-11-17 | 'Finance Committee Meeting' | committee/regular/'Finance Committee'
+    'Gulf Coast Aerospace and Defense Summit 2027' -> no date; classify_title: other/regular/None
+    'Mobile City Council Public Safety Committee Meeting' -> no date; classify_title: committee/regular/'Mobile City Council Public Safety Committee'
+    'City of Mobile Finance Committee Meeting 8-31-21' -> no date; classify_title: committee/regular/'City of Mobile Finance Committee Meeting 8-31-21'
+    'City Council Meeting Pre-Council Meeting May 9, 2023' -> 2023-05-09 | 'City Council Meeting Pre-Council Meeting' | council/regular/None
+
+The author's reading of Birmingham's channel (the second command):
+
+    birmingham: 2057 lines; readable today: 981; readable under the plan: 1050; by shape: {'dotted': 981, 'spaced': 10, 'spelled': 59}; of today's readable: none differ
+     titles whose class changes: 0 {}
+     groups (300 s or longer): 944 {'committee/regular': 472, 'committee/special': 58, 'council/budget_hearing': 2, 'council/regular': 396, 'council/special': 3, 'other/regular': 13}
+     newly readable: 69 {'spaced': 10, 'spelled': 59} ; dated on or after 2026-10-31: []
+
+Birmingham examples:
+
+    'Birmingham City Council Meeting 11.24.26' -> 2026-11-24 | 'Birmingham City Council Meeting' | council/regular/None
+    'January 7th, 2020 City Council Meeting' -> 2020-01-07 | 'City Council Meeting' | council/regular/None
+    'July 28th 2020 City Council Meeting' -> 2020-07-28 | 'City Council Meeting' | council/regular/None
+    'City Council Meeting August 27th, 2019' -> 2019-08-27 | 'City Council Meeting' | council/regular/None
+    'Committee of the Whole, January 19, 2022' -> 2022-01-19 | 'Committee of the Whole' | committee/regular/'Committee of the Whole'
+    'Birmingham City Council Meeting 1 14 25' -> 2025-01-14 | 'Birmingham City Council Meeting' | council/regular/None
+    '3 17 20 Council Meeting Part 1' -> 2020-03-17 | 'Council Meeting' | council/regular/None
+    'Birmingham City Council Meeting: 09 01 20' -> 2020-09-01 | 'Birmingham City Council Meeting' | council/regular/None
+    'City Council Meeting Highlights 2 5 19' -> no date; classify_title: council/regular/None
+    'D4 Patton Park Cleanup 04 12 25' -> no date; classify_title: other/regular/None
+    '12 14 18Week Ahead Preview' -> no date; classify_title: other/regular/None
+    'Budget and Finance Committee 01 13 25' -> 2025-01-13 | 'Budget and Finance Committee' | committee/regular/'Budget and Finance Committee'
+    'Regular City Council Meeting (5:30 p.m. Pre-Council) - Loveman Village, 300 1st Avenue S.W.' -> no date; classify_title: council/regular/None
+    'Regular City Council Meeting- Night Meeting 5:00 Pre- Council' -> no date; classify_title: council/regular/None
+
+In the two tables "no date" means `parse_title` returns None, for want of a date or because of a reject word ("Highlights") or no meeting word ("Cleanup", "Preview"); the classification printed beside it is of the whole title.
+
+The operator's five statements against the development database on 2026-11-30 (it is not production; these show the statements parse and what the plan's assumptions look like there):
+
+    Q1: {"county": "Mobile County", "population": 187041, "council_type": "Mayor-council", "population_year": 2020} | (no backlog_floor: the development database predates it)
+    Q2: birmingham | council | regular | Regular City Council Meeting (5:30 p.m. Pre-Council) - Loveman Village, 300 1st Avenue S.W. | 1
+        birmingham | council | regular | Regular City Council Meeting- Night Meeting 5:00 Pre- Council | 1
+        birmingham | council | regular | Regular City Council Meeting-Regions Field (Pre-Council 5:30 p.m.- No video) 1401 1st Ave. S. | 1
+        homewood | other | regular | Pre-Council Work Session | 14
+    Q3: no rows
+    Q4: no rows
+    Q5: ERROR:  relation "minutes_files" does not exist (the development database predates migration 050; the statement's form is the one `docs/specs/civicclerk-ingest.md` uses for the table)
+
+Of Q2's four titles, the three of Birmingham read `council`, `regular` before and after M2, and Homewood's reads `council`, `work_session` before and after (its stored `other` is an old row of the development database, not something this plan changes).
+
+## Interfaces and Dependencies
+
+No new dependency. Nothing here is imported by the transcriber.
+
+In `src/docket/services/youtube_meetings.py`, beside `_DATE_TOKEN` (unchanged):
+
+    _WORD_DATE = re.compile(
+        r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?"
+        r"|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*,?\s*(\d{1,2})(?:st|nd|rd|th)?\s*[,.]*\s*(\d{4})\b",
+        re.IGNORECASE,
+    )
+    _SPACED_DATE = re.compile(r"(?<![\d./])(\d{1,2}) (\d{1,2}) (\d{4}|\d{2})(?!\d)")
+    _WEEKDAY_TAIL = re.compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*,?\s*$", re.IGNORECASE)
+
+`_WORD_DATE`'s month is its first three letters, lower-cased, looked up in January to December; its year is always four digits. `_SPACED_DATE` reads month, day, year, a two-digit year being 2000 plus it, as `_DATE_TOKEN` does. `_find_date(title) -> tuple[re.Match, date] | None` keeps its shape; `clean_title` tells a `_WORD_DATE` match by `match.re is _WORD_DATE`. `ACTIONS` ends with `"left_out"`. `sync_city` keeps its signature.
+
+In `src/docket/adapters/_helpers.py`:
+
+    _PRE_COUNCIL = re.compile(r"\bpre[\s-]*(?:city\s+)?(?:council|conference|meeting)\b", re.IGNORECASE)
+    _COUNCIL_MEETING = re.compile(r"\bcouncil\s+meeting\b", re.IGNORECASE)
+
+and in `_session_kind(t)`, after the `work session` test:
+
+    if _PRE_COUNCIL.search(t) and not _COUNCIL_MEETING.search(_PRE_COUNCIL.sub("|", t)):
+        return "work_session"
+
+Worked on "mobile city council pre-council meeting": the phrase "pre-council" is replaced, giving "mobile city council | meeting", which does not hold "council meeting", so the kind is `work_session`. Worked on "regular city council meeting (5:30 p.m. pre-council) - loveman village": replaced, "regular city council meeting (5:30 p.m. |) - loveman village" still holds "council meeting", so the rule does not fire and the kind is `regular`. Replacing with a space instead of `|` would join "council" and "meeting" across the removed phrase in the first example and misread it; the bar is what keeps them apart.
+
+In `src/docket/services/minutes_votes.py`, `_pair`'s statement reads:
+
+    SELECT id, external_id, meeting_date FROM meetings
+     WHERE municipality_id = %s AND meeting_date = %s AND external_id NOT LIKE 'yt-%%'
+
+In `src/docket/services/transcripts.py`: `TRANSCRIBED_SLUGS: tuple[str, ...] = ("birmingham",)`, and `list_transcript_debt(municipality_id, limit=50)` keeps its signature and its row shape.
+
+City metadata keys, all optional: `youtube_channel_id` (exists; the channel), `youtube_meeting_types` (new; a list of `meeting_type` values, absent or empty meaning all), `youtube_channel_owner` (new; `city`, anything else or absent meaning `council`).
+
+Successor plans, not yet written: one that has the transcriber and the worker's transcript stages serve Mobile (and widens `TRANSCRIBED_SLUGS`), and one for Mobile's city page.
