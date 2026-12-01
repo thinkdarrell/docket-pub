@@ -39,7 +39,7 @@ The council streams every meeting, council and committee alike, to its YouTube c
 - A recording with nothing to attach to **creates** a meeting of its own, external id `yt-<video id>`, but only once it has been public for three days, so the Granicus clip has a chance to appear first (`0069`). If a Granicus clip for the same day arrives later, it **absorbs** the `yt-` row (`0068`).
 - The YouTube pass never writes a meeting's classification itself; it hands the touched rows to the meeting-type ladder, where the recording's cleaned title is one rung (`0067`).
 
-`docs/specs/meeting-types.md` ("The council's YouTube channel") states every rule of this pass, including the title grammar, the part-grouping, and the ambiguous-day handling.
+`docs/specs/meeting-types.md` ("The YouTube channels") states every rule of this pass, including the title grammar, the part-grouping, and the ambiguous-day handling.
 
 ## 4. The 2023 archive: the one hand-made list
 

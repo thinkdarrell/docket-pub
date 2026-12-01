@@ -38,9 +38,23 @@ DAILY_WINDOW_DAYS = 30
 
 _EARLIEST = date(2008, 1, 1)
 
-# M.D.YY or M.D.YYYY with . or / separators, anywhere in the title, not part of
-# a longer run of digits and separators.
+# The three shapes a channel title writes its date in, tried in this order
+# (``_find_date``). ``_DATE_TOKEN``: M.D.YY or M.D.YYYY with . or / separators,
+# anywhere in the title, not part of a longer run of digits and separators.
+# ``_WORD_DATE``: the date written out, the month in full or abbreviated, the
+# day with or without its ordinal ending, a four-digit year ("November 24,
+# 2026", "Dec15, 2020", "January 7th, 2020"). ``_SPACED_DATE``: month, day and
+# year separated by single spaces ("1 14 25"). ``_WEEKDAY_TAIL`` is a weekday
+# name standing just before a date written out ("Tuesday, April 14, 2020").
 _DATE_TOKEN = re.compile(r"(?<![\d./])(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?![\d./])")
+_WORD_DATE = re.compile(
+    r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?"
+    r"|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*,?\s*(\d{1,2})(?:st|nd|rd|th)?\s*[,.]*\s*(\d{4})\b",
+    re.IGNORECASE,
+)
+_SPACED_DATE = re.compile(r"(?<![\d./])(\d{1,2}) (\d{1,2}) (\d{4}|\d{2})(?!\d)")
+_WEEKDAY_TAIL = re.compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*,?\s*$", re.IGNORECASE)
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 _PART = re.compile(r"\b(?:pt\.?|part)\s*(\d+)\b", re.IGNORECASE)
 _MEETING_WORDS = re.compile(r"meeting|committee|council|hearing", re.IGNORECASE)
 _REJECT_WORDS = re.compile(r"\b(?:highlights|recap|tease|test|edition)\b", re.IGNORECASE)
@@ -75,16 +89,25 @@ class Candidate:
         return total
 
 
-def _find_date(title: str) -> tuple[re.Match, date] | None:
-    m = _DATE_TOKEN.search(title)
-    if not m:
-        return None
+def _date_of(m: re.Match) -> date:
+    """The date a pattern's match names; ``ValueError`` when there is no such day."""
+    if m.re is _WORD_DATE:
+        return date(int(m.group(3)), _MONTHS.index(m.group(1)[:3].lower()) + 1, int(m.group(2)))
     month, day, year = int(m.group(1)), int(m.group(2)), m.group(3)
-    year_n = 2000 + int(year) if len(year) == 2 else int(year)
-    try:
-        return m, date(year_n, month, day)
-    except ValueError:
-        return None
+    return date(2000 + int(year) if len(year) == 2 else int(year), month, day)
+
+
+def _find_date(title: str) -> tuple[re.Match, date] | None:
+    """The first match that is a real date: the patterns in a fixed order, each
+    one's matches left to right. An impossible date (month 13, February 30) is
+    passed over, so a stray dotted number never hides a date written later."""
+    for pattern in (_DATE_TOKEN, _WORD_DATE, _SPACED_DATE):
+        for m in pattern.finditer(title):
+            try:
+                return m, _date_of(m)
+            except ValueError:
+                continue
+    return None
 
 
 def _tidy(text: str) -> str:
@@ -92,18 +115,28 @@ def _tidy(text: str) -> str:
 
 
 def clean_title(title: str) -> str:
-    """The title without its date token or part marker, edges and spaces tidied, ``&`` kept."""
+    """The title without its date token or part marker, edges and spaces tidied, ``&`` kept.
+
+    A weekday name that stands just before a date written out goes with it.
+    """
     found = _find_date(title)
     text = title
     if found:
         m, _ = found
-        text = text[: m.start()] + " " + text[m.end() :]
+        head = text[: m.start()]
+        if m.re is _WORD_DATE:
+            head = _WEEKDAY_TAIL.sub("", head)
+        text = head + " " + text[m.end() :]
     text = _PART.sub(" ", text)
     return _tidy(text)
 
 
 def parse_title(title: str, *, today: date | None = None) -> ParsedTitle | None:
     """Read a meeting date, a cleaned title, and a part number out of a channel title.
+
+    The date may be numeric with ``.`` or ``/`` separators (``11.24.26``),
+    written out (``November 24, 2026``, ``January 7th, 2020``), or separated
+    by spaces (``1 14 25``); a date written with hyphens is not read.
 
     Returns None for a title with no date token, a date before 2008 or after
     tomorrow, no meeting word, or a word that marks a non-meeting
@@ -223,22 +256,33 @@ def group_videos(
 #
 # ``sync_city`` matches each group to the city's meeting rows of its date:
 #
-#   council group     -> the day's council row (duration pair, else most items)
+#   council group     -> the day's council row (duration pair, else most items);
+#                        a work-session row is never one of them
+#   pre-council group -> the day's one work-session row that holds no recording;
+#                        with none, a ``yt-`` row of its own; with several,
+#                        ``ambiguous`` and stored nowhere
 #   committee group   -> the Granicus row the calendar already named for the
 #                        same committee (among several, the one whose duration
 #                        pairs); else the day's one Granicus candidate row when
 #                        there is one of each; otherwise pairs by duration,
 #                        nearest first
 #   no match          -> a ``yt-<video id>`` row, once the primary is
-#                        CREATE_AFTER_DAYS old; until then ``defer``
+#                        CREATE_AFTER_DAYS old; until then ``defer``. A council
+#                        group whose session kind the city's metadata lists in
+#                        ``youtube_create_at_once`` does not wait
 #   any candidate row of the day without a stored duration -> ``no_duration``
 #
 # and then absorbs young ``yt-`` rows into Granicus clips that arrived later
-# (a clip the calendar named for the row's committee first, then the candidates).
+# (a clip the calendar named for the row's committee first, then the candidates);
+# a work-session row is never absorbed and never absorbs. A city whose metadata
+# lists ``youtube_meeting_types`` has the groups of every other body reported
+# ``left_out`` before any of this, and nothing of them is stored.
 # Nothing here writes a classification: ``meeting_types.resolve_and_store``
 # runs over every touched row and its ``video`` rung names them.
 
-ACTIONS: tuple[str, ...] = ("attach", "create", "defer", "no_duration", "skip_seen", "absorb", "ambiguous", "unparsed")
+ACTIONS: tuple[str, ...] = (
+    "attach", "create", "defer", "no_duration", "skip_seen", "absorb", "ambiguous", "unparsed", "left_out",
+)
 
 _CITY_TZ = ZoneInfo("America/Chicago")
 _WATCH_URL = "https://www.youtube.com/watch?v={}"
@@ -296,7 +340,7 @@ def _pair_by_duration(groups: list, rows: list[dict], duration) -> tuple[list[tu
 _MUNICIPALITY_SQL = "SELECT id, metadata FROM municipalities WHERE slug = %s"
 
 _DAY_ROWS_SQL = """
-    SELECT m.id, m.external_id, m.title, m.meeting_type, m.body_name, m.type_source, m.minutes_url,
+    SELECT m.id, m.external_id, m.title, m.meeting_type, m.session_kind, m.body_name, m.type_source, m.minutes_url,
            m.duration_s, m.is_hidden, m.created_at,
            (SELECT count(*) FROM agenda_items a WHERE a.meeting_id = m.id) AS item_count,
            EXISTS (SELECT 1 FROM meeting_videos v
@@ -327,7 +371,8 @@ _INSERT_MEETING_SQL = """
 """
 
 _YOUNG_YT_ROWS_SQL = """
-    SELECT m.id, m.external_id, m.meeting_date, m.meeting_type, m.body_name, m.duration_s, m.created_at
+    SELECT m.id, m.external_id, m.meeting_date, m.meeting_type, m.session_kind, m.body_name, m.duration_s,
+           m.created_at
       FROM meetings m
      WHERE m.municipality_id = %s
        AND m.external_id LIKE 'yt-%%'
@@ -393,6 +438,17 @@ def _choose_by_name(named: list[dict], item, duration) -> tuple[dict, str] | Non
     return None
 
 
+def _is_work_session(row: dict) -> bool:
+    """A council row that is a work session (a pre-council session is one)."""
+    return row["meeting_type"] == "council" and row["session_kind"] == "work_session"
+
+
+def _listed(metadata: dict, key: str) -> frozenset[str]:
+    """A list in the city's metadata, as a set; absent, empty or not a list is the empty set."""
+    value = metadata.get(key)
+    return frozenset(value) if isinstance(value, list) else frozenset()
+
+
 def _videos_of(group: Candidate) -> list[YouTubeVideo]:
     return [group.primary, *group.others]
 
@@ -415,8 +471,10 @@ def _start_time(started_at: datetime | None):
 class _Run:
     """One city's sync: the cursor, the report, and what this run has already claimed."""
 
-    def __init__(self, cur, municipality_id: int, today: date, dry_run: bool, report: SyncReport):
+    def __init__(self, cur, municipality_id: int, today: date, dry_run: bool, report: SyncReport,
+                 create_at_once: frozenset[str] = frozenset()):
         self.cur = cur
+        self.create_at_once = create_at_once  # session kinds whose council recordings do not wait
         self.municipality_id = municipality_id
         self.today = today
         self.dry_run = dry_run
@@ -444,12 +502,14 @@ class _Run:
         self.report.touch(row["id"])
         self.report.add(group.meeting_date, "attach", f"{_describe(group)} -> {_row_label(row)}{note}")
 
-    def create_or_defer(self, group: Candidate, blocked: bool) -> None:
+    def create_or_defer(self, group: Candidate, blocked: bool, *, at_once: bool = False) -> None:
+        """A ``yt-`` row for the group, unless the day is blocked or the
+        recording is younger than ``CREATE_AFTER_DAYS``; ``at_once`` lifts the wait."""
         if blocked:
             self.report.add(group.meeting_date, "no_duration",
                             f"{_describe(group)}: a candidate clip that day has no stored duration")
             return
-        if group.primary.published_at.date() > self.today - timedelta(days=CREATE_AFTER_DAYS):
+        if not at_once and group.primary.published_at.date() > self.today - timedelta(days=CREATE_AFTER_DAYS):
             self.report.add(group.meeting_date, "defer",
                             f"{_describe(group)} published {group.primary.published_at:%Y-%m-%d}")
             return
@@ -518,13 +578,22 @@ class _Run:
         candidates = [r for r in _committee_candidates(rows) if r["id"] not in self.claimed]
         blocked = any(r["duration_s"] is None for r in candidates)
 
-        council_groups = [g for g in fresh if g.classification.meeting_type == "council"]
+        all_council = [g for g in fresh if g.classification.meeting_type == "council"]
+        pre_council_groups = [g for g in all_council if g.classification.session_kind == "work_session"]
+        council_groups = [g for g in all_council if g.classification.session_kind != "work_session"]
         committee_groups = [g for g in fresh if g.classification.meeting_type != "council"]
 
-        council_rows = [r for r in rows if r["meeting_type"] == "council" and r not in candidates]
+        def at_once(g: Candidate) -> bool:
+            return g.classification.session_kind in self.create_at_once
+
+        # A work-session row is never a regular council recording's row.
+        council_rows = [
+            r for r in rows
+            if r["meeting_type"] == "council" and not _is_work_session(r) and r not in candidates
+        ]
         for g in council_groups:
             if not council_rows:
-                self.create_or_defer(g, blocked)
+                self.create_or_defer(g, blocked, at_once=at_once(g))
                 continue
             if len(council_rows) == 1:
                 self.attach(g, council_rows[0])
@@ -539,6 +608,28 @@ class _Run:
             log.info("youtube %s: council recording %s chose %s by %s among %d council rows",
                      meeting_date, g.primary.video_id, row["id"], how, len(council_rows))
             self.attach(g, row, f" by {how}")
+
+        # A pre-council recording is the work session's and no other row's: the
+        # day's one work-session row that holds no recording, else a row of its
+        # own; among several it is stored nowhere and offered again next run.
+        for g in pre_council_groups:
+            open_rows = [
+                r for r in rows
+                if _is_work_session(r) and not r["has_youtube"] and r["id"] not in self.claimed
+            ]
+            if len(open_rows) == 1:
+                self.attach(g, open_rows[0])
+            elif not open_rows:
+                self.create_or_defer(g, blocked, at_once=at_once(g))
+            else:
+                ids = ", ".join(str(r["external_id"]) for r in open_rows)
+                log.warning("youtube %s: ambiguous pre-council recording %s; work-session rows: %s",
+                            meeting_date, g.primary.video_id, ids)
+                if meeting_date not in self.report.ambiguous_days:
+                    self.report.ambiguous_days.append(meeting_date)
+                self.report.add(meeting_date, "ambiguous", f"{_describe(g)}: several work-session rows: {ids}")
+        # A row a pre-council recording has just taken is no committee's candidate.
+        candidates = [r for r in candidates if r["id"] not in self.claimed]
 
         # A row the calendar already named for the recording's committee takes
         # it before the candidate rules, which never see a named row.
@@ -592,8 +683,8 @@ class _Run:
             committee = [r for r in _committee_candidates(rows) if r["id"] not in self.claimed]
             council = [
                 r for r in rows
-                if _is_granicus(r) and r["meeting_type"] == "council" and not r["has_youtube"]
-                and r["id"] not in self.claimed and r not in committee
+                if _is_granicus(r) and r["meeting_type"] == "council" and not _is_work_session(r)
+                and not r["has_youtube"] and r["id"] not in self.claimed and r not in committee
             ]
             committee_yts = [y for y in yts if y["meeting_type"] != "council"]
             # As in ``day``: a later clip the calendar named for the row's
@@ -609,7 +700,8 @@ class _Run:
                     committee_yts.remove(y)
             for kind_yts, cands in (
                 (committee_yts, committee),
-                ([y for y in yts if y["meeting_type"] == "council"], council),
+                # A pre-council row is never absorbed, and no work-session row absorbs.
+                ([y for y in yts if y["meeting_type"] == "council" and not _is_work_session(y)], council),
             ):
                 # Only a clip that arrived after a yt- row may absorb it: a clip
                 # that was already there when the row was created is one the
@@ -667,6 +759,13 @@ def sync_city(
     backfill). ``client=None`` (no ``YOUTUBE_API_KEY``) or a city without
     ``youtube_channel_id`` returns an empty report with a WARNING. The writes
     are one transaction; the ladder then runs over every touched row.
+
+    Two optional lists in the city's metadata narrow or hasten the pass:
+    ``youtube_meeting_types`` (values of ``meeting_type``; a group of any
+    other body is reported ``left_out`` and not stored) and
+    ``youtube_create_at_once`` (values of ``session_kind``; a council group of
+    such a kind gets its ``yt-`` row with no ``CREATE_AFTER_DAYS`` wait). A
+    city without a list, or with an empty one, behaves as before.
     """
     report = SyncReport()
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
@@ -698,13 +797,25 @@ def sync_city(
         log.info("youtube %s: left out %s %r: %s", slug, video.video_id, video.title, reason)
         report.add(video.published_at.date(), "unparsed", f"{video.video_id} {video.title!r}: {reason}")
 
+    # The bodies this city brings in; a recording of any other is reported and not stored.
+    brought_in = _listed(metadata, "youtube_meeting_types")
+    if brought_in:
+        kept = []
+        for g in groups:
+            if g.classification.meeting_type in brought_in:
+                kept.append(g)
+            else:
+                report.add(g.meeting_date, "left_out",
+                           f"{_describe(g)}: {g.classification.meeting_type} is not brought in for this city")
+        groups = kept
+
     by_day: dict[date, list[Candidate]] = {}
     for g in groups:
         by_day.setdefault(g.meeting_date, []).append(g)
 
     municipality_id = int(municipality["id"])
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-        run = _Run(cur, municipality_id, today, dry_run, report)
+        run = _Run(cur, municipality_id, today, dry_run, report, _listed(metadata, "youtube_create_at_once"))
         all_ids = [v.video_id for g in groups for v in _videos_of(g)]
         if all_ids:
             cur.execute(_SEEN_SQL, (all_ids,))

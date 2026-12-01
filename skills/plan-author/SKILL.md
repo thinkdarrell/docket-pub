@@ -141,6 +141,20 @@ constrains:
    row, which lists the rows a pull request spent, and its own decision
    `0066` kept citing the `D68` row the plan deleted; each became a
    carve-out the session recorded in place of a check the author had run.
+   When the work adds a migration that writes a key, a column or a row an
+   earlier migration also wrote, the research greps the earlier
+   migrations' tests (`tests/integration/test_0*_migration.py`) for that
+   name, and the Plan of Work lists each assertion that counts or names
+   who holds it as a test to restate: such a test rolls its own migration
+   back and forward and then reads what every migration together left, so
+   it states the old count in none of the words the rule's grep looks for.
+   One plan's migration 051 gave a second city the key
+   `test_040_migration.py` asserted one city held, the plan named no such
+   test, and the milestone's closing `./tools/verify` failed on it after
+   345 seconds; the assertion now names the two cities, so the next city
+   given a channel meets it again. An earlier plan's author had found the
+   like case, a row migration 050 corrected under `test_049_migration.py`,
+   and restated that test in the commit that held the new tests failing.
    The debt rows the work passes by are found by grep, not by reading the
    register: for every file the Plan of Work edits, the research greps
    `docs/DEBT.md` for the file's path and for its bare name in backticks,

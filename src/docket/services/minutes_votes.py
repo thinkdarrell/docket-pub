@@ -11,8 +11,9 @@ entry of ``scripts/read_minutes_votes.py``, which lists them itself.
 
 One file is one row of ``minutes_files``, whatever became of it:
 
-- ``paired``: its heading dates it to the one meeting the city has on that
-  date. That meeting's votes from a reader are replaced by the file's votes
+- ``paired``: its heading dates it to the one meeting on that date that the
+  city's own system lists (a row the YouTube pass created, external id
+  ``yt-…``, is not counted). That meeting's votes from a reader are replaced by the file's votes
   (``source`` ``minutes_text``, ``minutes_reader`` the reader's name, with the
   page, caption, motion and declaration), its member votes are resolved
   against the roster on the meeting date, and its ``minutes_url`` becomes the
@@ -22,7 +23,8 @@ One file is one row of ``minutes_files``, whatever became of it:
   takes the meeting from a file on another event.
 - ``not_minutes``: its heading lines print no one date.
 - ``no_meeting``: its date is before the city's ``backlog_floor``, or the
-  city has no meeting, or more than one, on that date.
+  city's own system lists no meeting, or more than one, on that date (a row
+  the YouTube pass created, external id ``yt-…``, is not counted).
 - ``error``: the fetch or the read raised, or the reading could not be
   stored. It is tried again by a later run until it has failed
   ``MAX_ATTEMPTS`` times.
@@ -502,8 +504,13 @@ def _pair(cur, municipality_id: int, floor: date | None, file: RawMinutesFile, h
         return "not_minutes", None
     if floor is not None and header_date < floor:
         return "no_meeting", None
+    # A `yt-` row is a recording the YouTube pass made a meeting of; minutes are
+    # the record of the meeting the city's own system lists, so it is neither
+    # counted nor paired to. `external_id` is nullable, and NULL NOT LIKE is not true.
     cur.execute(
-        "SELECT id, external_id, meeting_date FROM meetings WHERE municipality_id = %s AND meeting_date = %s",
+        "SELECT id, external_id, meeting_date FROM meetings "
+        "WHERE municipality_id = %s AND meeting_date = %s "
+        "AND (external_id IS NULL OR external_id NOT LIKE 'yt-%%')",
         (municipality_id, header_date),
     )
     meetings = cur.fetchall()

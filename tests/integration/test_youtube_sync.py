@@ -10,8 +10,10 @@ section before the dry run is the by-name attach of plan
 ``committee-clips-named-or-hidden`` (M3): a recording joins, and a young
 ``yt-`` row is absorbed by, the clip the city's calendar named for its committee.
 
-Every row here is Birmingham's (migration 040 gives it ``youtube_channel_id``),
-dated June 2019 so no other test's rows share a day; Granicus-shaped rows carry
+Every row above the last section is Birmingham's (migration 040 gives it
+``youtube_channel_id``); the last section's rows are Mobile's (plan
+``mobile-recordings-from-youtube``, M3: a pre-council recording kept apart from
+the council meeting, and the bodies a city brings in). All are dated June 2019 so no other test's rows share a day; Granicus-shaped rows carry
 the external id prefix ``m4t-`` and every video id starts ``M4T``, which is what
 the cleanup deletes by. ``sync_city`` is imported inside each test so the file
 collects before the function exists.
@@ -21,6 +23,7 @@ Plan: plans/completed/youtube-council-channel.md (M4).
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, time, timedelta, timezone
 
 import pytest
@@ -72,7 +75,8 @@ class FakeClient:
 def _cleanup(bhm: int) -> None:
     with db_cursor() as cur:
         cur.execute(
-            "DELETE FROM meetings WHERE municipality_id = %s AND (external_id LIKE 'm4t-%%' OR external_id LIKE 'yt-M4T%%')",
+            "DELETE FROM meetings WHERE municipality_id = %s AND (external_id LIKE 'm4t-%%' "
+            "OR external_id LIKE 'yt-M4T%%' OR external_id LIKE 'cdoc-m4t-%%')",
             (bhm,),
         )
         cur.execute("DELETE FROM meeting_videos WHERE video_id LIKE 'M4T%%'")
@@ -695,6 +699,42 @@ def test_a_yt_row_absorbed_by_name_is_not_offered_to_the_candidates_too(bhm):
     assert _videos_of(bodyless) == []
 
 
+# --- a meeting made from a committee's minutes (debt row D136) ---------------------
+
+
+def test_a_recording_gets_its_own_row_beside_a_meeting_made_from_the_committees_minutes(bhm):
+    """What the pass does today with a `cdoc-` row (plan `mobile-recordings-from-youtube`, M1, for debt row `D136`).
+
+    Such a row is not a named row (its ``type_source`` is ``title``, not
+    ``calendar``) and not a candidate (it has a body name), so the recording of
+    the same committee and day becomes a ``yt-`` row of its own and stays one:
+    the committee is listed twice that day. This states the behaviour; it does
+    not say it is right.
+    """
+    d = date(2019, 6, 11)
+    cdoc = _row(bhm, "cdoc-m4t-budget-and-finance-2019-06-11", d, title="Budget and Finance Committee Meeting",
+                meeting_type="committee", body_name="Budget and Finance Committee", type_source="title")
+    with db_cursor() as cur:  # a row made from minutes has no clip
+        cur.execute("UPDATE meetings SET video_url = NULL WHERE id = %s", (cdoc,))
+    videos = [_video("bf11", "Budget and Finance Committee Meeting 6.11.19", 2000)]
+
+    report = _sync(videos)
+
+    assert _actions(report) == ["create"]
+    assert (report.counts["create"], report.counts["attach"]) == (1, 0)
+    assert _videos_of(cdoc) == []
+    made = _by_ext(bhm, "yt-M4Tbf11")
+    assert made is not None and made["id"] != cdoc
+    assert _videos_of(made["id"]) == [("M4Tbf11", True)]
+
+    again = _sync(videos)
+
+    assert _actions(again) == ["skip_seen"]
+    assert (again.counts["skip_seen"], again.counts["absorb"]) == (1, 0)
+    assert _meeting(cdoc) is not None and _videos_of(cdoc) == []
+    assert _by_ext(bhm, "yt-M4Tbf11") is not None
+
+
 # --- dry run ---------------------------------------------------------------------
 
 
@@ -729,3 +769,346 @@ def test_no_client_returns_an_empty_report(bhm, caplog):
         report = sync_city("birmingham", client=None, since=None, today=TODAY)
     assert report.decisions == [] and report.touched_ids == []
     assert any("YOUTUBE_API_KEY" in r.getMessage() for r in caplog.records)
+
+
+# --- a pre-council recording, and the bodies a city brings in ----------------------
+# (plan `mobile-recordings-from-youtube`, M3)
+#
+# These rows are Mobile's: numeric-looking ids under the same ``m4t-`` prefix,
+# the title "City Council Meeting", no stored length, three agenda items, as the
+# city's CivicClerk portal gives them. The fixture gives Mobile a channel id and
+# no other ``youtube_`` key, whatever a migration has given it, and puts the
+# city's metadata back afterwards; a test that needs a list sets it with
+# ``_mobile_meta``.
+
+COUNCIL_TITLE = "City of Mobile City Council Meeting June 4, 2019"
+PRE_TITLE = "Mobile City Pre-Council Meeting, June 4, 2019"
+JUNE_4 = date(2019, 6, 4)
+
+
+def _mobile_meta(**keys) -> None:
+    with db_cursor() as cur:
+        cur.execute("UPDATE municipalities SET metadata = metadata || %s::jsonb WHERE slug = 'mobile'",
+                    (json.dumps(keys),))
+
+
+@pytest.fixture
+def mobile():
+    with db_cursor() as cur:
+        cur.execute("SELECT id, metadata FROM municipalities WHERE slug = 'mobile'")
+        row = cur.fetchone()
+    city, before = row["id"], dict(row["metadata"] or {})
+    _cleanup(city)
+    plain = {k: v for k, v in before.items() if not k.startswith("youtube_")}
+    with db_cursor() as cur:
+        cur.execute("UPDATE municipalities SET metadata = %s::jsonb WHERE id = %s",
+                    (json.dumps({**plain, "youtube_channel_id": "UCfake"}), city))
+    yield city
+    _cleanup(city)
+    with db_cursor() as cur:
+        cur.execute("UPDATE municipalities SET metadata = %s::jsonb WHERE id = %s", (json.dumps(before), city))
+
+
+def _city_row(city: int, ext: str, d: date, *, title: str = "City Council Meeting", session_kind: str = "regular",
+              items: int = 3, duration_s: int | None = None, minutes_url: str | None = None) -> int:
+    """A row the city's own system listed: no clip address, and no length unless given."""
+    with db_cursor() as cur:
+        cur.execute(
+            """INSERT INTO meetings (municipality_id, external_id, title, meeting_date, meeting_type,
+                                     session_kind, type_source, duration_s, minutes_url, source_url)
+               VALUES (%s, %s, %s, %s, 'council', %s, 'title', %s, %s, %s) RETURNING id""",
+            (city, ext, title, d, session_kind, duration_s, minutes_url,
+             "https://mobileal.portal.civicclerk.com/"),
+        )
+        mid = cur.fetchone()["id"]
+        for n in range(items):
+            cur.execute(
+                "INSERT INTO agenda_items (meeting_id, title, is_consent) VALUES (%s, %s, FALSE)",
+                (mid, f"Item {n + 1}"),
+            )
+        return mid
+
+
+def _work_session_row(city: int, ext: str, d: date, **kw) -> int:
+    """A work session the city's own system listed. Its minutes link keeps
+    ``_committee_candidates`` from taking it for a mistitled committee clip."""
+    kw.setdefault("minutes_url", "https://example.com/ws.pdf")
+    return _city_row(city, ext, d, title="Pre-Council Work Session", session_kind="work_session", items=0, **kw)
+
+
+def _yt_council_row(city: int, vid: str, d: date, duration_s: int, title: str, session_kind: str) -> int:
+    """A ``yt-`` row of the council's, holding its recording, as an earlier run made it."""
+    url = f"https://www.youtube.com/watch?v=M4T{vid}"
+    with db_cursor() as cur:
+        cur.execute(
+            """INSERT INTO meetings (municipality_id, external_id, title, meeting_date, meeting_type,
+                                     session_kind, type_source, duration_s, video_url, source_url)
+               VALUES (%s, %s, %s, %s, 'council', %s, 'title', %s, %s, %s) RETURNING id""",
+            (city, f"yt-M4T{vid}", title, d, session_kind, duration_s, url, url),
+        )
+        mid = cur.fetchone()["id"]
+        cur.execute(
+            """INSERT INTO meeting_videos (meeting_id, provider, video_id, url, title, clean_title, duration_s, is_primary)
+               VALUES (%s, 'youtube', %s, %s, %s, %s, %s, TRUE)""",
+            (mid, f"M4T{vid}", url, f"{title} {d:%B} {d.day}, {d.year}", title, duration_s),
+        )
+        return mid
+
+
+def _sync_mobile(videos, **kw):
+    from docket.services.youtube_meetings import sync_city
+
+    return sync_city("mobile", client=FakeClient(videos), since=None, today=TODAY, **kw)
+
+
+def _the_two(*, pre_days_ago: int = 10) -> list[YouTubeVideo]:
+    return [_video("mcc", COUNCIL_TITLE, 3742), _video("mpc", PRE_TITLE, 3319, days_ago=pre_days_ago)]
+
+
+def test_a_pre_council_recording_becomes_a_work_session_row_beside_the_council_meeting(mobile):
+    from docket.adapters._helpers import label_for
+
+    council = _city_row(mobile, "m4t-1101", JUNE_4)
+
+    report = _sync_mobile(_the_two())
+
+    assert sorted(_actions(report)) == ["attach", "create"]
+    assert _videos_of(council) == [("M4Tmcc", True)]
+    after = _meeting(council)
+    assert (after["meeting_type"], after["session_kind"], after["body_name"]) == ("council", "regular", None)
+    made = _by_ext(mobile, "yt-M4Tmpc")
+    assert made is not None
+    assert made["title"] == "Mobile City Pre-Council Meeting"
+    assert (made["meeting_type"], made["session_kind"], made["body_name"]) == ("council", "work_session", None)
+    assert made["duration_s"] == 3319
+    assert _videos_of(made["id"]) == [("M4Tmpc", True)]
+    assert label_for(made["meeting_type"], made["session_kind"], made["body_name"], made["title"],
+                     cancelled=False) == "Council work session"
+
+
+def test_a_second_pass_over_the_council_and_pre_council_recordings_writes_nothing(mobile):
+    _city_row(mobile, "m4t-1101", JUNE_4)
+    _sync_mobile(_the_two())
+    counts = _count_rows(mobile)
+
+    again = _sync_mobile(_the_two())
+
+    assert _actions(again) == ["skip_seen", "skip_seen"]
+    assert _count_rows(mobile) == counts
+
+
+def test_a_pre_council_recording_published_yesterday_waits_in_a_city_with_no_list(mobile):
+    council = _city_row(mobile, "m4t-1101", JUNE_4)
+
+    report = _sync_mobile(_the_two(pre_days_ago=1))
+
+    assert sorted(_actions(report)) == ["attach", "defer"]
+    assert _videos_of(council) == [("M4Tmcc", True)]
+    assert _yt_rows(mobile) == []
+
+
+def test_a_city_that_lists_work_sessions_gets_the_pre_council_row_at_once(mobile):
+    _mobile_meta(youtube_create_at_once=["work_session"])
+    council = _city_row(mobile, "m4t-1101", JUNE_4)
+
+    report = _sync_mobile(_the_two(pre_days_ago=1))
+
+    assert sorted(_actions(report)) == ["attach", "create"]
+    assert report.counts["defer"] == 0
+    assert _videos_of(council) == [("M4Tmcc", True)]
+    made = _by_ext(mobile, "yt-M4Tmpc")
+    assert made is not None and made["session_kind"] == "work_session"
+
+
+def test_a_regular_council_recording_still_waits_in_a_city_that_lists_work_sessions(mobile):
+    _mobile_meta(youtube_create_at_once=["work_session"])
+
+    report = _sync_mobile([_video("mc11", "City of Mobile City Council Meeting June 11, 2019", 3742, days_ago=1)])
+
+    assert _actions(report) == ["defer"]
+    assert _yt_rows(mobile) == []
+
+
+def test_the_list_is_of_session_kinds_and_only_a_council_recording_is_hastened(mobile):
+    """Written by M3's session: the list holds any ``session_kind``, and a
+    committee's recording of a listed kind waits as before."""
+    _mobile_meta(youtube_create_at_once=["regular"])
+
+    report = _sync_mobile([
+        _video("mc11", "City of Mobile City Council Meeting June 11, 2019", 3742, days_ago=1),
+        _video("mf11", "Finance Committee Meeting, June 11, 2019", 2000, days_ago=1),
+    ])
+
+    assert sorted(_actions(report)) == ["create", "defer"]
+    assert _yt_rows(mobile) == ["yt-M4Tmc11"]
+
+
+def test_a_council_recording_passes_over_a_pre_council_row_of_its_length(mobile):
+    # 3,742 s and 3,319 s differ by 423 s, within a quarter of the longer (935 s):
+    # by length alone the recording is the ``yt-`` row's.
+    council = _city_row(mobile, "m4t-1101", JUNE_4)
+    pre = _yt_council_row(mobile, "mpc", JUNE_4, 3319, "Mobile City Pre-Council Meeting", "work_session")
+
+    report = _sync_mobile([_video("mcc", COUNCIL_TITLE, 3742)])
+
+    assert _actions(report) == ["attach"]
+    assert _videos_of(council) == [("M4Tmcc", True)]
+    assert _videos_of(pre) == [("M4Tmpc", True)]
+
+
+def test_a_pre_council_recording_joins_the_work_session_the_city_listed(mobile):
+    council = _city_row(mobile, "m4t-1101", JUNE_4)
+    ws = _work_session_row(mobile, "m4t-ws", JUNE_4)
+
+    report = _sync_mobile(_the_two())
+
+    assert _actions(report) == ["attach", "attach"]
+    assert _videos_of(council) == [("M4Tmcc", True)]
+    assert _videos_of(ws) == [("M4Tmpc", True)]
+    assert _yt_rows(mobile) == []
+    assert _meeting(council)["session_kind"] == "regular"
+    assert _meeting(ws)["session_kind"] == "work_session"
+
+
+def test_a_pre_council_recording_that_meets_two_work_session_rows_is_stored_nowhere(mobile):
+    council = _city_row(mobile, "m4t-1101", JUNE_4)
+    ws1 = _work_session_row(mobile, "m4t-ws1", JUNE_4)
+    ws2 = _work_session_row(mobile, "m4t-ws2", JUNE_4)
+
+    report = _sync_mobile(_the_two())
+
+    assert sorted(_actions(report)) == ["ambiguous", "attach"]
+    assert (report.counts["ambiguous"], report.counts["create"]) == (1, 0)
+    assert JUNE_4 in report.ambiguous_days
+    detail = next(text for _d, action, text in report.decisions if action == "ambiguous")
+    assert "M4Tmpc" in detail and "m4t-ws1" in detail and "m4t-ws2" in detail
+    assert _videos_of(council) == [("M4Tmcc", True)]
+    assert _videos_of(ws1) == [] and _videos_of(ws2) == []
+    assert _yt_rows(mobile) == []
+
+
+def test_a_work_session_row_that_holds_a_recording_is_not_offered_another(mobile):
+    """Written by M3's session: a pre-council recording looks only at
+    work-session rows that hold no YouTube recording."""
+    _city_row(mobile, "m4t-1101", JUNE_4)
+    pre = _yt_council_row(mobile, "mpc", JUNE_4, 3319, "Mobile City Pre-Council Meeting", "work_session")
+
+    report = _sync_mobile([_video("mpm", "City of Mobile City Council Pre-Meeting June 4, 2019", 1200)])
+
+    assert _actions(report) == ["create"]
+    assert _videos_of(pre) == [("M4Tmpc", True)]
+    assert _yt_rows(mobile) == ["yt-M4Tmpc", "yt-M4Tmpm"]
+
+
+def test_a_work_session_row_taken_in_this_run_is_not_taken_twice(mobile):
+    """Written by M3's session: two pre-council recordings of one day, titled
+    apart, and one work-session row; the first in the listing's order has it."""
+    _city_row(mobile, "m4t-1101", JUNE_4)
+    ws = _work_session_row(mobile, "m4t-ws", JUNE_4)
+
+    report = _sync_mobile([
+        _video("mpm", "City of Mobile City Council Pre-Meeting June 4, 2019", 1200),
+        _video("mpc", PRE_TITLE, 3319),
+    ])
+
+    assert sorted(_actions(report)) == ["attach", "create"]
+    assert _videos_of(ws) == [("M4Tmpm", True)]
+    assert _yt_rows(mobile) == ["yt-M4Tmpc"]
+
+
+def test_a_pre_council_row_is_not_absorbed_by_a_council_row_that_arrived_later(mobile):
+    d = TODAY - timedelta(days=5)
+    pre = _yt_council_row(mobile, "mpc", d, 3319, "Mobile City Pre-Council Meeting", "work_session")
+    council = _city_row(mobile, "m4t-1102", d, duration_s=3400)
+
+    report = _sync_mobile([])
+
+    assert "absorb" not in _actions(report)
+    assert _meeting(pre) is not None and _videos_of(pre) == [("M4Tmpc", True)]
+    assert _videos_of(council) == []
+
+
+def test_a_work_session_row_that_arrived_later_absorbs_no_council_recording(mobile):
+    """Written by M3's session, the other half of the rule: a ``yt-`` row of a
+    regular council recording is not moved into a work-session row."""
+    d = TODAY - timedelta(days=5)
+    yt = _yt_council_row(mobile, "mcc", d, 3742, "City of Mobile City Council Meeting", "regular")
+    ws = _work_session_row(mobile, "m4t-ws", d, duration_s=3400)
+
+    report = _sync_mobile([])
+
+    assert "absorb" not in _actions(report)
+    assert _meeting(yt) is not None and _videos_of(yt) == [("M4Tmcc", True)]
+    assert _videos_of(ws) == []
+
+
+OTHER_BODIES = [
+    ("mpl", "City of Mobile Planning Commission Meeting June 6, 2019", 4000),
+    ("mfc", "Finance Committee Meeting, June 4, 2019", 2000),
+]
+
+
+def test_a_city_that_lists_its_bodies_leaves_the_others_out_and_says_so(mobile):
+    _mobile_meta(youtube_meeting_types=["council"])
+    council = _city_row(mobile, "m4t-1101", JUNE_4)
+
+    report = _sync_mobile([_video(*v) for v in OTHER_BODIES] + [_video("mcc", COUNCIL_TITLE, 3742)])
+
+    assert sorted(_actions(report)) == ["attach", "left_out", "left_out"]
+    assert (report.counts["left_out"], report.counts["create"]) == (2, 0)
+    left = sorted((d, text) for d, action, text in report.decisions if action == "left_out")
+    assert [d for d, _ in left] == [JUNE_4, date(2019, 6, 6)]
+    assert left[0][1].startswith("M4Tmfc ") and left[0][1].endswith(": committee is not brought in for this city")
+    assert left[1][1].startswith("M4Tmpl ") and left[1][1].endswith(": planning is not brought in for this city")
+    assert _videos_of(council) == [("M4Tmcc", True)]
+    assert _yt_rows(mobile) == []
+    assert _count_rows(mobile) == (1, 1)
+
+
+@pytest.mark.parametrize("listed", [None, []], ids=["no key", "an empty list"])
+def test_a_city_with_no_list_of_bodies_brings_in_every_one(mobile, listed):
+    if listed is not None:
+        _mobile_meta(youtube_meeting_types=listed)
+
+    report = _sync_mobile([_video(*v) for v in OTHER_BODIES])
+
+    assert _actions(report) == ["create", "create"]
+    assert _yt_rows(mobile) == ["yt-M4Tmfc", "yt-M4Tmpl"]
+
+
+def test_left_out_is_the_last_action_a_report_counts():
+    from docket.services.youtube_meetings import ACTIONS, SyncReport
+
+    assert ACTIONS[-1] == "left_out"
+    assert SyncReport().counts["left_out"] == 0
+
+
+# The two below were added after the commit that holds the tests above failing
+# (dc5723f), each for a clause the removal check found no test held.
+
+
+def test_a_pre_council_recording_with_no_row_is_blocked_like_any_council_recording(mobile):
+    """Added after the failing-first commit: with no work-session row the
+    recording goes to ``create_or_defer`` with the day's ``blocked`` value."""
+    clip = _row(mobile, "m4t-1103", JUNE_4, meeting_type="committee", type_source="schedule_rule", duration_s=None)
+
+    report = _sync_mobile([_video("mpc", PRE_TITLE, 3319)])
+
+    assert _actions(report) == ["no_duration"]
+    assert _videos_of(clip) == []
+    assert _yt_rows(mobile) == []
+
+
+def test_a_work_session_row_a_pre_council_recording_took_is_no_committees_candidate(mobile):
+    """Added after the failing-first commit: a work-session row with no agenda
+    items and no minutes link, beside a council row with items, is a candidate
+    of the committee rules; once the pre-council recording has it, the day's
+    one committee recording does not join it too."""
+    _city_row(mobile, "m4t-1101", JUNE_4)
+    ws = _work_session_row(mobile, "m4t-ws", JUNE_4, minutes_url=None, duration_s=2000)
+
+    report = _sync_mobile([_video("mpc", PRE_TITLE, 3319), _video("mfc", "Finance Committee Meeting, June 4, 2019", 2000)])
+
+    assert sorted(_actions(report)) == ["attach", "create"]
+    assert _videos_of(ws) == [("M4Tmpc", True)]
+    assert _yt_rows(mobile) == ["yt-M4Tmfc"]

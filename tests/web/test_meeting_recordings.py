@@ -15,10 +15,15 @@ with an ``external_id`` prefix and deleted after (``meeting_videos`` rows go
 with them by cascade). Runs in the web tier against the throwaway database.
 
 Plan: plans/completed/youtube-council-channel.md (M5).
+
+The last section's rows are Mobile's (plan `mobile-recordings-from-youtube`,
+M4): the channel is named by its owner, ``youtube_channel_owner`` in the
+city's metadata, "city" for Mobile and "council" for a city without the key.
 """
 
 from __future__ import annotations
 
+import json
 from datetime import date, timedelta
 
 import pytest
@@ -45,12 +50,12 @@ def _city_id(cur, slug: str) -> int:
 
 def _meeting(cur, city_id: int, ext: str, title: str, meeting_date: date, *, meeting_type: str = "council",
              body_name: str | None = None, type_source: str = "title", video_url: str | None = None,
-             source_url: str | None = None) -> int:
+             source_url: str | None = None, session_kind: str = "regular") -> int:
     cur.execute(
         """INSERT INTO meetings (municipality_id, external_id, title, meeting_date, meeting_type,
                                  session_kind, body_name, type_source, video_url, source_url)
-           VALUES (%s, %s, %s, %s, %s, 'regular', %s, %s, %s, %s) RETURNING id""",
-        (city_id, PREFIX + ext, title, meeting_date, meeting_type, body_name, type_source,
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+        (city_id, PREFIX + ext, title, meeting_date, meeting_type, session_kind, body_name, type_source,
          video_url, source_url),
     )
     return cur.fetchone()[0]
@@ -291,3 +296,117 @@ def test_a_silent_clip_without_a_youtube_recording_says_no_sound_and_prints_no_y
     assert 'title="Measured by docket.pub on 2026-11-17"' in rail
     assert "Watch on YouTube" not in rail
     assert rail.count(">Watch video</div>") == 1
+
+
+# The channel is named by its owner (plan `mobile-recordings-from-youtube`, M4).
+# Mobile's recordings are on the city's channel, not the council's. The rows
+# are shaped like Mobile's: a CivicClerk council row with no video of its own
+# and a recording the YouTube pass attached, the pre-council row the pass
+# created, and a council row a recording's title named.
+
+CIVICCLERK_SOURCE = "https://mobileal.portal.civicclerk.com/event/1095/overview"
+
+
+@pytest.fixture
+def mobile_rows():
+    """Three Mobile rows of the last month; the city's metadata says the channel is the city's.
+
+    The fixture sets ``youtube_channel_owner`` itself and puts the city's
+    metadata back, so the page's wording is tested apart from the migration
+    that gives Mobile the key.
+    """
+    today = date.today()
+    with db() as conn, conn.cursor() as cur:
+        _cleanup(cur)
+        mobile = _city_id(cur, "mobile")
+        cur.execute("SELECT metadata FROM municipalities WHERE id = %s", (mobile,))
+        before = dict(cur.fetchone()[0] or {})
+        cur.execute("UPDATE municipalities SET metadata = %s::jsonb WHERE id = %s",
+                    (json.dumps({**before, "youtube_channel_owner": "city"}), mobile))
+        council = _meeting(cur, mobile, "m-1095", "City Council Meeting", today - timedelta(days=12),
+                           source_url=CIVICCLERK_SOURCE)
+        _video(cur, council, "mcc", "City of Mobile City Council Meeting November 24, 2026",
+               "City of Mobile City Council Meeting", 3742, primary=True)
+        pre = _meeting(cur, mobile, "yt-mpc", "Mobile City Pre-Council Meeting", today - timedelta(days=12),
+                       session_kind="work_session", video_url=_watch(PREFIX + "mpc"),
+                       source_url=_watch(PREFIX + "mpc"))
+        _video(cur, pre, "mpc", "Mobile City Pre-Council Meeting, November 24, 2026",
+               "Mobile City Pre-Council Meeting", 3319, primary=True)
+        named = _meeting(cur, mobile, "m-1096", "City Council Meeting", today - timedelta(days=5),
+                         session_kind="special", type_source="video", source_url=CIVICCLERK_SOURCE)
+        _video(cur, named, "msp", "Mobile City Council Special Meeting November 17, 2026",
+               "Mobile City Council Special Meeting", 487, primary=True)
+        conn.commit()
+    briefing_seed.clear_caches()
+    try:
+        yield {"council": council, "pre": pre, "named": named, "city_id": mobile, "metadata": before}
+    finally:
+        with db() as conn, conn.cursor() as cur:
+            _cleanup(cur)
+            cur.execute("UPDATE municipalities SET metadata = %s::jsonb WHERE id = %s",
+                        (json.dumps(before), mobile))
+            conn.commit()
+        briefing_seed.clear_caches()
+
+
+def _provenance(html: str) -> str:
+    """The meeting page's provenance paragraph."""
+    paragraph = html[html.index('class="t-meta meeting-provenance"'):]
+    return paragraph[:paragraph.index("</p>")]
+
+
+def test_a_mobile_council_row_with_a_recording_says_watch_on_youtube_city_channel(client, mobile_rows):
+    html = _get(client, f"/al/mobile/meetings/{mobile_rows['council']}/")
+    rail = _sources(html)
+    assert rail.count(">Watch on YouTube</div>") == 1
+    assert '<div class="rail-link-label">Watch on YouTube</div><div class="t-meta">city channel</div>' in rail
+    assert f'href="{_watch(PREFIX + "mcc")}"' in rail
+    # The row has no video of its own, so there is no second link.
+    assert ">Watch video</div>" not in rail
+    assert "council channel" not in html
+
+
+def test_a_mobile_pre_council_row_is_a_work_session_the_citys_channel_titles(client, mobile_rows):
+    html = _get(client, f"/al/mobile/meetings/{mobile_rows['pre']}/")
+    assert '<h1 class="hero-title t-display">Council work session</h1>' in html
+    assert ("The city's YouTube channel titles this recording “Mobile City Pre-Council Meeting”."
+            in _provenance(html))
+    rail = _sources(html)
+    # The row's own video and its source are both the recording: each link names the channel.
+    assert rail.count("YouTube (city channel)") == 2
+    assert rail.count(">Watch video</div>") == 1 and "Watch on YouTube" not in rail
+    assert "council channel" not in html
+    assert "The council's YouTube" not in html
+
+
+def test_a_mobile_row_a_recording_named_says_the_citys_recording_names_it(client, mobile_rows):
+    """The session's own case: the plan lists the string and no test of it."""
+    html = _get(client, f"/al/mobile/meetings/{mobile_rows['named']}/")
+    assert '<h1 class="hero-title t-display">Special called council meeting</h1>' in html
+    provenance = _provenance(html)
+    assert " The city's YouTube recording names it." in provenance
+    assert f'href="{_watch(PREFIX + "msp")}"' in provenance
+    assert "The council's YouTube" not in html and "council channel" not in html
+
+
+@pytest.mark.parametrize("owner", [None, "council", "mayor", "City", ["city"]])
+def test_an_owner_that_is_not_city_reads_as_the_council(client, mobile_rows, owner):
+    """The session's own case: one owner is known, ``city``; a city without the key, or with any
+    other value under it, has its channel named the council's, as every page did before the key."""
+    metadata = {k: v for k, v in mobile_rows["metadata"].items() if k != "youtube_channel_owner"}
+    if owner is not None:
+        metadata["youtube_channel_owner"] = owner
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("UPDATE municipalities SET metadata = %s::jsonb WHERE id = %s",
+                    (json.dumps(metadata), mobile_rows["city_id"]))
+        conn.commit()
+
+    rail = _sources(_get(client, f"/al/mobile/meetings/{mobile_rows['council']}/"))
+    assert '<div class="rail-link-label">Watch on YouTube</div><div class="t-meta">council channel</div>' in rail
+    html = _get(client, f"/al/mobile/meetings/{mobile_rows['pre']}/")
+    assert ("The council's YouTube channel titles this recording “Mobile City Pre-Council Meeting”."
+            in _provenance(html))
+    assert _sources(html).count("YouTube (council channel)") == 2
+    assert " The council's YouTube recording names it." in _provenance(
+        _get(client, f"/al/mobile/meetings/{mobile_rows['named']}/"))
+    assert "city channel" not in html and "The city's YouTube" not in html

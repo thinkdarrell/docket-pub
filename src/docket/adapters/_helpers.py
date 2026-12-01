@@ -52,8 +52,22 @@ class Classification:
     body_name: str | None
 
 
+# A pre-council session (the council's conference-room sitting before its
+# meeting) is a work session, however a channel spells it: "Pre-Council",
+# "Pre-City Council", "Pre- Conference", "Pre Meeting". A regular meeting's
+# title that only mentions one ("Regular City Council Meeting (5:30 p.m.
+# Pre-Council)") is not: with every such phrase taken out it still says
+# "council meeting". The phrase is replaced by a bar and not a space so that
+# "City Council Pre-Council Meeting" does not read "council meeting" across
+# the gap.
+_PRE_COUNCIL = re.compile(r"\bpre[\s-]*(?:city\s+)?(?:council|conference|meeting)\b", re.IGNORECASE)
+_COUNCIL_MEETING = re.compile(r"\bcouncil\s+meeting\b", re.IGNORECASE)
+
+
 def _session_kind(t: str) -> str:
     if "work session" in t:
+        return "work_session"
+    if _PRE_COUNCIL.search(t) and not _COUNCIL_MEETING.search(_PRE_COUNCIL.sub("|", t)):
         return "work_session"
     if "budget hearing" in t or "budget meeting" in t:
         return "budget_hearing"
