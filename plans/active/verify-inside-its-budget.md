@@ -41,6 +41,9 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
 - Observation (M1, 2026-12-02): the integration tier under workers printed `1212 passed` and no skip on every one of its ten runs in the session (27 to 31 s), so the eight tests of `tests/integration/test_search_vector_v3.py` run on a fresh database and nothing else in the tier leaned on a leftover.
   Evidence: Artifacts and Notes, M1.
 
+- Correction (M1, 2026-12-02, appended after the closing commit `8b59090`): the session miscounted its own runs in the two entries above and in Outcomes. Recounted from the session's commands: the fast tiers were run under workers 25 times, not 27: one first run, three in the sampling rounds, the errored run, then 20 (the 19 kept with `-rfE` and one more while the server's sessions were sampled). So the errored run is one in 25, and 24 printed `4061 passed, 5 skipped, 4 xfailed`: four before it and 20 after. The integration tier was run under workers seven times, not ten, each `1212 passed`. Nothing else in those entries changes.
+  Evidence: the counts are of the commands the session ran; the 19 kept logs are `fast-rep-1.log` to `fast-rep-19.log` in the session scratchpad, which does not outlive the session.
+
 ## Decision Log
 
 - Decision: the tiers are parallelised with pytest-xdist, file by file (`--dist loadfile`), with one throwaway database per worker process, and the two pytest checks stay two checks run one after the other.
