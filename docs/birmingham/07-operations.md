@@ -62,6 +62,6 @@ Settings reach code only through `src/docket/config.py` (`ARCHITECTURE.md` invar
 
 ## Testing
 
-`./tools/verify` builds a throwaway database `docket_test_<hash>` from the migrations, runs the unit, web, services, and integration tiers plus the judge fixtures, the workflow and plan checks, and the transcriber's suite, and drops the database. Birmingham-shaped data for the web tests comes from `tests/support/briefing_seed.py`. Never run bare `pytest` against a database you care about (`AGENTS.md`).
+`./tools/verify` builds a throwaway database `docket_test_<hash>` from the migrations, and one more for each worker its two pytest checks run on, runs the unit, web, services, and integration tiers plus the judge fixtures, the workflow and plan checks, and the transcriber's suite, and drops the databases (`docs/specs/operations.md`, Tests). Birmingham-shaped data for the web tests comes from `tests/support/briefing_seed.py`. Never run bare `pytest` against a database you care about (`AGENTS.md`).
 
 Back to the [index](README.md).
