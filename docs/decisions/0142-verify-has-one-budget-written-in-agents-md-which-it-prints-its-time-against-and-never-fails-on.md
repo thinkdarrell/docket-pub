@@ -6,7 +6,7 @@ The budget of `./tools/verify` is the number on the Verify line of `AGENTS.md` C
 
 ## Rationale
 
-The line used to say "about 150 seconds; budget 180 s" while the run took 367 seconds on the development machine and up to 590 in continuous integration, and the factory's prompts told agents to give the call a timeout of 300 seconds, shorter than the run. Nothing measured the drift, so it was found eleven plans late (`D93`, which this decision settles). A figure that the command prints against itself on every run is seen on the day it starts to drift.
+The line used to say "about 150 seconds; budget 180 s" while the run took 367 seconds on the development machine and up to 590 in continuous integration, and the factory's prompts told agents to give the call a timeout of 300 seconds, shorter than the run. Nothing measured the drift, so it was found eleven plans late (debt row `D93`, which this decision settles and which was deleted from `docs/DEBT.md` on 2026-12-02). A figure that the command prints against itself on every run is seen on the day it starts to drift.
 
 Failing the run when it is over budget is the obvious alternative and was rejected: the goal of the plan asked for the same meaning of pass and fail and no new check, and a run that fails on time is both; it would also make the required check on `main` (decision `0052`) red on a slow runner for a change that broke nothing. `docs/capabilities/fast-verify.md` says what follows an overrun: the budget or the command's contents change, by a decision, not by a number quietly raised.
 

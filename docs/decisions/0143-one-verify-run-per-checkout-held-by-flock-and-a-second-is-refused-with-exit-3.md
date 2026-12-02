@@ -6,7 +6,7 @@ Before it builds a database, `tools/verify` takes the lock `venv/verify.lock` wi
 
 ## Rationale
 
-`tools/test-db` names the database from the checkout's path (decision `0036`), which keeps two checkouts apart and makes two runs in one checkout share it: each dropped and rebuilt the database under the other and both failed for a reason neither printed (`D201`), and `cycle-run`'s three closing reviewers work in one worktree at once (`D82`). With the worker databases of decision `0141` a run now owns nine databases, not one.
+`tools/test-db` names the database from the checkout's path (decision `0036`), which keeps two checkouts apart and makes two runs in one checkout share it: each dropped and rebuilt the database under the other and both failed for a reason neither printed, and `cycle-run`'s three closing reviewers work in one worktree at once (debt rows `D201` and `D82`, paid by this decision and deleted from `docs/DEBT.md` on 2026-12-02). With the worker databases of decision `0141` a run now owns nine databases, not one.
 
 The plan as authored held the lock as a directory with a pid file, which a second run inspected and took over when the pid was gone or the file was missing. Between the first run's `mkdir` and its write of the pid, a second run sees exactly a missing file, removes the lock, and both run. `flock` takes the lock in one step, and the kernel releases it when the holder and its children are gone, so there is no stale lock to judge and no takeover rule to get wrong; a killed verify whose pytest is still running keeps the checkout held until that pytest ends, which is the case the lock exists for.
 

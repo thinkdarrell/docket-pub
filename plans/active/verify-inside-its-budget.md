@@ -68,6 +68,15 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
 - Observation (M3, 2026-12-02): before either script was edited, the five scenarios failed only on the text of prompts; every expected status and logged line already held. So the scenarios' canned returns drive both scripts down the five paths the Plan of Work names, and the prompt edits changed no path.
   Evidence: `workflows-stub: 5 of 5 failed` on commit `74d0394`, each reason beginning `the prompt of agent`; `5 of 5 ok` on commit `ee9c57d`, which changes the two scripts and this file only.
 
+- Observation (M4, 2026-12-02): the third command of M4's Concrete Steps cannot print the "at least 7" it expects, and prints `6`. This is the carve-out against M4's acceptance. The expectation counts "five dated rows and two new ones"; the second new row was the one about the stub being run by nothing, which the revision of 2026-12-01 withdrew ("M4 no longer adds a debt row about the stub being run by nothing") without changing the count. The Plan of Work for M4 names six rows to carry this plan's name, and six do.
+  Evidence: `grep -c "verify-inside-its-budget" docs/DEBT.md` printed `6`, and `grep -n` of the same named the rows `D38`, `D43`, `D44`, `D122`, `D131` and `D224`. No row was added or worded to reach seven.
+
+- Observation (M4, 2026-12-02): deleting the four paid rows leaves one citation this session may not repair. `GOALS.md` Known unknowns cites "`D201` in `docs/DEBT.md`", a row that no longer exists; the Decision Log of 2026-12-01 leaves `GOALS.md` unedited because an edit to it needs the operator at this rung. Nothing else outside `plans/` and the register cited a deleted id before this session; the session's own records `0142` and `0143` name `D93`, `D201` and `D82` as rows paid and deleted, with the date.
+  Evidence: `grep -rnE '\bD(93|201|82|45)\b' tools tests src .claude/workflows docs/specs docs/capabilities docs/MATURITY.md skills ARCHITECTURE.md AGENTS.md docs/runbooks docs/decisions` printed only lines of `0142` and `0143`; the same pattern over `GOALS.md` matched once, `D201`. In the register, `D43` and `D131` each cite `D45` once and now carry the parenthesis.
+
+- Observation (M4, 2026-12-02): rows `D43` and `D44` cite `cycle-run.js` by line number, and M3's edit moved the lines. The rows are dated and say so; the numbers were not re-read, because both rows belong to the plan that follows this one.
+  Evidence: `git diff --numstat ea0fc16 75bd8c4 -- .claude/workflows/` printed `21	5	.claude/workflows/cycle-run.js` and `2	2	.claude/workflows/cycle-plan.js`, so the file is 16 lines longer.
+
 ## Decision Log
 
 - Decision: the tiers are parallelised with pytest-xdist, file by file (`--dist loadfile`), with one throwaway database per worker process, and the two pytest checks stay two checks run one after the other.
