@@ -17,7 +17,7 @@ How to see it working: in this worktree, run `./tools/verify`. The summary lines
 - [x] (2026-12-02 03:17Z) M1: the test tiers run in parallel by hand: `tools/test-db --suffix` builds a named database, `tests/conftest.py` gives each pytest-xdist worker a database of its own and keeps the migration files on one worker in collection order, and `-n auto --dist loadfile` reports the totals the serial run reports
 - [x] (2026-12-02 03:46Z) M2: `./tools/verify` runs the two pytest tiers in parallel, refuses to start while another run holds the checkout, prints its time against the budget `AGENTS.md` Commands states, and finishes inside that budget on the development machine with the serial run's totals
 - [x] (2026-12-02 03:55Z) M3: the workflow scripts tell their agents a timeout that exceeds the budget from one constant per script, the reviewers are told to test on a database of their own, and a committed stub runtime under `tools/fixtures/workflows/` runs both scripts' control flow
-- [ ] M4: the closing documents: `docs/specs/operations.md` describes the parallel run, the two skills' figures point at `AGENTS.md`, the decisions are graduated, and `docs/DEBT.md` loses the rows paid and dates the rows re-deferred
+- [x] (2026-12-02 04:04Z) M4: the closing documents: `docs/specs/operations.md` describes the parallel run, the two skills' figures point at `AGENTS.md`, the decisions are graduated, and `docs/DEBT.md` loses the rows paid and dates the rows re-deferred
 
 ## Surprises & Discoveries
 
@@ -204,6 +204,9 @@ M1 (2026-12-02). Achieved: either pytest tier can be run by hand with `-n auto -
 M2 (2026-12-02). Achieved: `./tools/verify` runs its two pytest tiers on eight workers and finished in 78 or 79 seconds on each of six passing runs on the development machine, against 363 seconds for `VERIFY_WORKERS=0` on the same tree, with the same totals both ways (`4061 passed, 5 skipped, 4 xfailed`; `1212 passed`; `147 passed`). The line before the last states the time against the 240-second budget read from `AGENTS.md`, which now says `about 80 seconds on the eight-core development machine; budget 240 s`. A second run in the checkout is refused with exit 3 and drops nothing; a failing check's re-run line reproduces the failure and exits with pytest's status. Against the purpose: the 80-second figure and the 120-second ceiling are both met here. Gaps: the continuous-integration time is not observed (the operator's step 1); nothing committed tests the additions to `tools/verify`, and two of its arms were never run (Surprises); `.claude/workflows/` still tells agents "about 150 seconds" and `docs/specs/operations.md` still describes the serial run, which are M3 and M4. Lesson: the estimate made at authoring (36 + 27 + 11 plus builds, about 80) was the run to the second, so measuring the pieces with a prototype before writing a budget was worth its cost.
 
 M3 (2026-12-02). Achieved: no prompt of either workflow script states how long verify takes; the three prompts of `cycle-run.js` that run it give a timeout of 600000 milliseconds from the one constant `VERIFY_TIMEOUT_MS`, and the plan author's prompt in `cycle-plan.js` points at `AGENTS.md` Commands. Each reviewer is told to test on a database of its own (`tools/test-db --suffix correctness`, `scope`, `datahonesty`) with a line whose exit status is pytest's, and that a refused verify (exit 3) is waited out. The three comments that cited the moved plan path are repointed. A stub runtime, `tools/fixtures/workflows/run`, runs both scripts' bodies against five scenarios (one milestone advanced, the closing sequence to a pull request, a plan authored, and two halts) and `tools/check-workflows` runs it, so `./tools/verify` does: the closing run passed in 79 s with `workflows-stub: 5 of 5 ok` inside its fourth check and the same pytest totals as M2. No carve-out against M3's acceptance: the four commands printed what Concrete Steps expects (the count of `VERIFY_TIMEOUT_MS` is 5, at least 4 being asked) and the altered scenario failed naming the string. Gaps, both in Surprises: one rule of the stub (an unlisted agent fails the scenario) is held by no committed scenario while the scripts are right, and nothing committed shows the stub failing; `docs/specs/operations.md` does not yet mention the stub, which is M4. Not observed, and not observable from a session: the edited scripts under the real Workflow runtime. The run of `cycle-run` that executes this plan loaded its script before these edits, so the first run that uses the new prompts is the next one launched. Lesson: the scenarios failed first on prompt text alone, which showed that the canned returns already drove every path before any prompt was changed; writing the scenarios before the edit is what made that visible.
+M4 (2026-12-02). Achieved: the documents say what the tree does. `docs/specs/operations.md` describes the lock, the base and per-worker databases, the pin and why, the budget line's three forms, `tools/test-db`'s four forms, the by-hand lines, the stub runtime, and the three serial readings in continuous integration as the state before this plan; the two skills' past run lengths point at `AGENTS.md` Commands; decisions `0141` (parallel tiers and per-worker databases), `0142` (the one budget, printed and not enforced) and `0143` (the lock) are written; the register has lost `D93`, `D201`, `D82` and `D45`, dates `D43`, `D44`, `D131`, `D38` and `D122`, and holds `D224`, the operator's three steps. The closing run passed in 78 s with the totals of M2 and M3. Carve-out against M4's acceptance: the third command of Concrete Steps printed `6` where "at least 7" is written, because the expectation still counts a second new debt row that the revision of 2026-12-01 withdrew (Surprises); the other four commands printed what is expected and the three records exist. Gaps: `GOALS.md` still cites the deleted row `D201` and is the operator's to edit; `D43` and `D44` cite `cycle-run.js` by line numbers M3 moved; the spec's continuous-integration paragraph says no parallel reading exists, which stays true until the operator's step 1.
+
+Against the purpose, all four milestones done: `./tools/verify` runs the same tests with the same totals in 78 or 79 seconds on the development machine where it took 367, prints its time against the one budget `AGENTS.md` states, and refuses a second run in the checkout; no prompt or document outside dated records states a duration of its own. What remains is not a session's: the time on the continuous-integration runner (the budget of 240 s rests on an estimate for a runner whose cores were not read), the reinstall in every other checkout, and the first factory run under the edited prompts (`D224`). Unexplained and still open: one parallel fast-tier run in 33 by hand, in M1, printed two errors that were not captured and have not recurred in any verify run since. Not held by any committed test: the conftest's hooks, the drop's fallback, the additions to `tools/verify`, and the stub's own failing paths (Surprises, M1 to M3). Lessons for the retro to route: an acceptance count written before a revision has to be recounted by the revision that changes what it counts; and deleting a debt row is a search for its citations in every file, including the ones a session may not edit.
 
 ## Context and Orientation
 
@@ -402,7 +405,7 @@ M4, after the edits:
     git diff --stat origin/main -- .github GOALS.md docs/MATURITY.md docs/capabilities requirements.lock
     ./tools/verify | tail -2
 
-Expected: nothing (today the same command prints five lines, from `AGENTS.md` and the two workflow scripts; the search leaves out `docs/decisions/`, `docs/DEBT.md`, `plans/` and `tools/`, where the strings rightly remain in a dated record, in the history other rows quote, in archives, and in the stub's scenarios); `0`; at least 7 (five dated rows and two new ones, counted as lines); nothing; the budget line and the passing last line.
+(M4 session, observed: nothing; `0`; `6`, not 7, see Surprises, the count of new rows being one since the revision of 2026-12-01; nothing; the budget line and the passing last line at 78 s. The last command was run as `./tools/verify > <log> 2>&1; echo "exit=$?"; tail -2 <log>` so the totals were kept.) Expected: nothing (today the same command prints five lines, from `AGENTS.md` and the two workflow scripts; the search leaves out `docs/decisions/`, `docs/DEBT.md`, `plans/` and `tools/`, where the strings rightly remain in a dated record, in the history other rows quote, in archives, and in the stub's scenarios); `0`; at least 7 (five dated rows and two new ones, counted as lines); nothing; the budget line and the passing last line.
 
 ## Validation and Acceptance
 
@@ -663,6 +666,46 @@ The closing run, `./tools/verify` on commit `23943e4` with a clean tree, exit 0,
     verify: all 6 checks passed in 79s.
 
 The commit after `23943e4` changes this file only, so M4's session may read this run as its opening run under the rule in Concrete Steps.
+M4, observed 2026-12-02 in this worktree. The five commands of Concrete Steps on commit `9791086` with a clean tree:
+
+    $ grep -rn "about 150 seconds\|300000\|budget 180" AGENTS.md .claude/workflows docs/specs docs/MATURITY.md docs/capabilities skills
+    (nothing, exit 1)
+    $ grep -cE '^\| (D93|D201|D82|D45) \|' docs/DEBT.md
+    0
+    $ grep -c "verify-inside-its-budget" docs/DEBT.md
+    6
+    $ git diff --stat origin/main -- .github GOALS.md docs/MATURITY.md docs/capabilities requirements.lock
+    (nothing, exit 0)
+    $ ls docs/decisions | grep -E '^014[123]'
+    0141-the-pytest-tiers-run-on-workers-each-on-a-throwaway-database-of-its-own-and-the-migration-files-stay-on-one.md
+    0142-verify-has-one-budget-written-in-agents-md-which-it-prints-its-time-against-and-never-fails-on.md
+    0143-one-verify-run-per-checkout-held-by-flock-and-a-second-is-refused-with-exit-3.md
+
+The first command was also run at the start of the session, before any edit, and printed nothing then too: M2 and M3 had already removed the five lines the Concrete Steps say it printed at authoring, so its silence shows that M4's new text added none of the three strings, not that M4 removed any. The register's diff is 15 changed row lines: four deleted, five changed (one line out, one in, each), one added; a count of the cells of every row printed 5 for all 159 rows, so no row gained or lost a column.
+
+The by-hand lines `docs/specs/operations.md` now writes, each run through `sh -c` as written, on commit `9791086`: the private database line with `--suffix mine` and `tests/unit/test_parallel_support.py`, `38 passed, 1 warning in 0.03s`, exit 0; the tier line with `-n auto --dist loadfile` on `tests/integration`, `1212 passed, 17 warnings in 27.65s`, exit 0; the listing command printed nothing after each. The private line under `-n 2 --dist loadfile` on `tests/unit/test_dollar_tier.py`, with the listing read before its drop: `83 passed`, and the listing named `docket_test_a045a44c_mine`, `_minegw0` and `_minegw1`, then nothing after the drop. The `gh` lines of row `D224` were not run: there is no pull request yet and a session does not push.
+
+The closing run, `./tools/verify` on commit `9791086` with a clean tree, exit 0, the listing empty and `git status --short` printing nothing afterwards, and a count of the log's lines holding ` error` printing `0`:
+
+    verify: pytest tiers run with -n auto on 8 cores.
+    4061 passed, 5 skipped, 4 xfailed, 10 warnings in 36.86s
+    1212 passed, 17 warnings in 27.00s
+    judge fixtures: 12 of 12 passed
+    workflows: 2 of 2 ok
+    workflows-stub: 5 of 5 ok
+    147 passed, 1 warning in 10.24s
+    plans: 1 of 1 ok
+    verify: test-db ... ok (0s) postgresql://docket:docket_dev@localhost:5432/docket_test_a045a44c
+    verify: unit+web+services ... ok (39s)
+    verify: integration ... ok (28s)
+    verify: judge-fixtures ... ok (0s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (11s)
+    verify: plans ... ok (0s)
+    verify: 78s of the 240 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 78s.
+
+The commit after `9791086` changes this file only.
 
 ## Interfaces and Dependencies
 
@@ -678,7 +721,7 @@ pytest-xdist, `>=3.6,<4`, in the `dev` extra of `pyproject.toml` only. It brings
 
 `tools/fixtures/workflows/run` and `tools/fixtures/workflows/scenarios/*.json`, with the scenario format and output lines given in the Plan of Work. As built in M3: the format is restated in the header comment of `tools/fixtures/workflows/run`; beyond the Plan of Work, a key the format does not name fails the scenario, `expect.status` is required, a `prompts_contain` key must be a key of `agents` and must have answered an agent, and a script that never finishes prints `workflows-stub: a scenario never finished (...)` and exits 1. `tools/check-workflows` runs the stub after `workflows: N of N ok` and exits with its status.
 
-Numbers this plan does not spend in advance. A decision record or a debt row added in M4 takes the lowest number above every one spent on `origin/main` and on any open pull request at that moment. On 2026-12-01 the highest on `origin/main` were decision `0140` and row `D223`, and no pull request was open; those figures are a reading, not an allocation, and the session reads them again.
+Numbers this plan does not spend in advance. A decision record or a debt row added in M4 takes the lowest number above every one spent on `origin/main` and on any open pull request at that moment. On 2026-12-01 the highest on `origin/main` were decision `0140` and row `D223`, and no pull request was open; those figures are a reading, not an allocation, and the session reads them again. Spent in M4, after reading them again (Decision Log): decision records `0141`, `0142`, `0143` and debt row `D224`.
 
 Revision note, 2026-12-01 (authoring). This is the first version. It was written from the operator's goal and a scope brief, whose content is folded into Purpose and Context. Deliberately left out, at the operator's word or the brief's: the review-fix loop in `cycle-run`'s closing sequence and making closing resumable (`D43`), which a second plan takes; merging or re-modelling the factory's mechanical agents; adding `ruff` or any other check to verify (`D203`); GitHub issue #153 (`cycle-run` refuses the string form of its arguments); speeding up or deleting individual tests; `D41` and `D30`; the measurements of past runs in `GOALS.md`; any change to the continuous-integration runner or a split of its one job. The relayed line "or 'accepted' it's not always that" arrived with the goal and could not be related to it; nothing here acts on it, and the operator restates it if it was meant for this plan.
 
@@ -689,3 +732,5 @@ Revision note, 2026-12-02 (M1 session). M1 executed and ticked. Added: three Sur
 Revision note, 2026-12-02 (M2 session). M2 executed. Added: four Surprises (a blocked pytest-xdist import fails all three pytest checks; a Verify line with no budget also fails a unit test; nothing committed tests the additions to `tools/verify` and two arms were not run; M1's two errors did not recur in eight runs), two Decision Log entries (the opening run read from M1's closing run; four ambiguities resolved), the M2 entry of Outcomes, the M2 transcripts in Artifacts and Notes, observed notes in Concrete Steps, and in Interfaces `tools/verify` as built. No milestone's scope or acceptance was changed.
 
 Revision note, 2026-12-02 (M3 session). M3 executed. Added: three Surprises (one rule of the stub is held by no committed scenario and nothing committed shows the stub failing; `tools/check-workflows` now ends with the stub's total; the scenarios failed first on prompt text only), four Decision Log entries (the opening run read from M2's closing run; the stub committed failing before the script edits; four ambiguities in the scripts resolved, among them a fifth use of the constant in the reviewers' paragraph; nine in the stub), the M3 entry of Outcomes, the M3 transcripts and the removal check in Artifacts and Notes, an observed note in Concrete Steps, and in Interfaces the constant and the stub as built. No milestone's scope or acceptance was changed.
+
+Revision note, 2026-12-02 (M4 session). M4 executed. Added: three Surprises (the third acceptance command prints 6 where 7 is written, the carve-out; `GOALS.md` cites the deleted row `D201`; `D43` and `D44` cite line numbers M3 moved), four Decision Log entries (the opening run read from M3's closing run; the numbers spent; five ambiguities in the spec resolved; which entries graduated and which did not), the M4 entry of Outcomes with the plan's result against its purpose, the M4 transcripts in Artifacts and Notes, an observed note in Concrete Steps, and in Interfaces the numbers spent. No milestone's scope or acceptance was changed; the expectation of 7 is left as written with the observation beside it.
