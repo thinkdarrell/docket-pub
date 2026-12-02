@@ -16,7 +16,7 @@ How to see it working: in this worktree, run `./tools/verify`. The summary lines
 
 - [x] (2026-12-02 03:17Z) M1: the test tiers run in parallel by hand: `tools/test-db --suffix` builds a named database, `tests/conftest.py` gives each pytest-xdist worker a database of its own and keeps the migration files on one worker in collection order, and `-n auto --dist loadfile` reports the totals the serial run reports
 - [x] (2026-12-02 03:46Z) M2: `./tools/verify` runs the two pytest tiers in parallel, refuses to start while another run holds the checkout, prints its time against the budget `AGENTS.md` Commands states, and finishes inside that budget on the development machine with the serial run's totals
-- [ ] M3: the workflow scripts tell their agents a timeout that exceeds the budget from one constant per script, the reviewers are told to test on a database of their own, and a committed stub runtime under `tools/fixtures/workflows/` runs both scripts' control flow
+- [x] (2026-12-02 03:55Z) M3: the workflow scripts tell their agents a timeout that exceeds the budget from one constant per script, the reviewers are told to test on a database of their own, and a committed stub runtime under `tools/fixtures/workflows/` runs both scripts' control flow
 - [ ] M4: the closing documents: `docs/specs/operations.md` describes the parallel run, the two skills' figures point at `AGENTS.md`, the decisions are graduated, and `docs/DEBT.md` loses the rows paid and dates the rows re-deferred
 
 ## Surprises & Discoveries
@@ -177,6 +177,8 @@ As authored on 2026-12-01, nothing has been executed, so there is no outcome to 
 M1 (2026-12-02). Achieved: either pytest tier can be run by hand with `-n auto --dist loadfile`, each worker on a database of its own built at the start of the run, and the totals are the serial run's: fast tiers `4061 passed, 5 skipped, 4 xfailed` in about 37 s against 212 s serial; integration `1212 passed`, no skips, in about 27 s against 136 s serial. The 21 migration files run on one worker, in collection order, first. `tools/test-db` has its four forms. `./tools/verify`, still serial, passed on commit `16a1907` in 358 s with the fast tiers at 4,061 (4,023 and the 38 tests of `tests/unit/test_parallel_support.py`). Gaps, both in Surprises: one parallel run of the fast tiers in 27 printed two errors that were not captured and did not recur, so "the same totals" is observed 26 times in 27 and not explained for the one; and no committed test holds the conftest's hooks or the drop's fallback. Not planned and done: `tools/test-db`'s drop now survives an autovacuum worker in the database (Decision Log). Lesson: a by-hand line that ends in `tail -1` is a line that cannot be investigated afterwards; with nine databases a run, a race in the server that one database met rarely is met in an afternoon.
 
 M2 (2026-12-02). Achieved: `./tools/verify` runs its two pytest tiers on eight workers and finished in 78 or 79 seconds on each of six passing runs on the development machine, against 363 seconds for `VERIFY_WORKERS=0` on the same tree, with the same totals both ways (`4061 passed, 5 skipped, 4 xfailed`; `1212 passed`; `147 passed`). The line before the last states the time against the 240-second budget read from `AGENTS.md`, which now says `about 80 seconds on the eight-core development machine; budget 240 s`. A second run in the checkout is refused with exit 3 and drops nothing; a failing check's re-run line reproduces the failure and exits with pytest's status. Against the purpose: the 80-second figure and the 120-second ceiling are both met here. Gaps: the continuous-integration time is not observed (the operator's step 1); nothing committed tests the additions to `tools/verify`, and two of its arms were never run (Surprises); `.claude/workflows/` still tells agents "about 150 seconds" and `docs/specs/operations.md` still describes the serial run, which are M3 and M4. Lesson: the estimate made at authoring (36 + 27 + 11 plus builds, about 80) was the run to the second, so measuring the pieces with a prototype before writing a budget was worth its cost.
+
+M3 (2026-12-02). Achieved: no prompt of either workflow script states how long verify takes; the three prompts of `cycle-run.js` that run it give a timeout of 600000 milliseconds from the one constant `VERIFY_TIMEOUT_MS`, and the plan author's prompt in `cycle-plan.js` points at `AGENTS.md` Commands. Each reviewer is told to test on a database of its own (`tools/test-db --suffix correctness`, `scope`, `datahonesty`) with a line whose exit status is pytest's, and that a refused verify (exit 3) is waited out. The three comments that cited the moved plan path are repointed. A stub runtime, `tools/fixtures/workflows/run`, runs both scripts' bodies against five scenarios (one milestone advanced, the closing sequence to a pull request, a plan authored, and two halts) and `tools/check-workflows` runs it, so `./tools/verify` does: the closing run passed in 79 s with `workflows-stub: 5 of 5 ok` inside its fourth check and the same pytest totals as M2. No carve-out against M3's acceptance: the four commands printed what Concrete Steps expects (the count of `VERIFY_TIMEOUT_MS` is 5, at least 4 being asked) and the altered scenario failed naming the string. Gaps, both in Surprises: one rule of the stub (an unlisted agent fails the scenario) is held by no committed scenario while the scripts are right, and nothing committed shows the stub failing; `docs/specs/operations.md` does not yet mention the stub, which is M4. Not observed, and not observable from a session: the edited scripts under the real Workflow runtime. The run of `cycle-run` that executes this plan loaded its script before these edits, so the first run that uses the new prompts is the next one launched. Lesson: the scenarios failed first on prompt text alone, which showed that the canned returns already drove every path before any prompt was changed; writing the scenarios before the edit is what made that visible.
 
 ## Context and Orientation
 
@@ -616,6 +618,27 @@ The removal check. A scratch script copied the stub, the scenarios, the two scri
 
 The reviewers' line, run by hand as the prompt writes it, through `sh -c`: with `--suffix correctness` and `tests/unit/test_parallel_support.py`, `38 passed, 1 warning in 0.04s` and exit 0; with `--suffix datahonesty` and a path that does not exist, pytest's exit 4 was the line's exit status; the listing command printed nothing after each.
 
+The closing run, `./tools/verify` on commit `23943e4` with a clean tree, exit 0, the listing empty and `git status --short` printing nothing afterwards:
+
+    verify: pytest tiers run with -n auto on 8 cores.
+    4061 passed, 5 skipped, 4 xfailed, 10 warnings in 36.68s
+    1212 passed, 17 warnings in 27.61s
+    judge fixtures: 12 of 12 passed
+    workflows: 2 of 2 ok
+    workflows-stub: 5 of 5 ok
+    147 passed, 1 warning in 10.43s
+    verify: test-db ... ok (0s) postgresql://docket:docket_dev@localhost:5432/docket_test_a045a44c
+    verify: unit+web+services ... ok (39s)
+    verify: integration ... ok (28s)
+    verify: judge-fixtures ... ok (1s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (11s)
+    verify: plans ... ok (0s)
+    verify: 79s of the 240 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 79s.
+
+The commit after `23943e4` changes this file only, so M4's session may read this run as its opening run under the rule in Concrete Steps.
+
 ## Interfaces and Dependencies
 
 pytest-xdist, `>=3.6,<4`, in the `dev` extra of `pyproject.toml` only. It brings execnet. The upper bound is there because the scheduler rule subclasses `xdist.scheduler.loadscope.LoadScopeScheduling` and overrides `_split_scope`, a method name that a major version may change.
@@ -639,3 +662,5 @@ Revision note, 2026-12-01 (operator session, before any milestone ran). Revised 
 Revision note, 2026-12-02 (M1 session). M1 executed and ticked. Added: three Surprises (the drop refused while an autovacuum worker is in the database; nothing committed tests the conftest's hooks; one parallel fast-tier run in 27 with two uncaptured errors, the carve-out), three Decision Log entries (the opening run read from the baseline; the drop's fallback, which the Plan of Work did not ask for; six ambiguities resolved), the M1 entry of Outcomes, the M1 transcripts in Artifacts and Notes, the observed totals and a warning against `| tail -1` in Concrete Steps, and in Interfaces the two constants and the drop's behaviour as built. No milestone's scope or acceptance was changed.
 
 Revision note, 2026-12-02 (M2 session). M2 executed. Added: four Surprises (a blocked pytest-xdist import fails all three pytest checks; a Verify line with no budget also fails a unit test; nothing committed tests the additions to `tools/verify` and two arms were not run; M1's two errors did not recur in eight runs), two Decision Log entries (the opening run read from M1's closing run; four ambiguities resolved), the M2 entry of Outcomes, the M2 transcripts in Artifacts and Notes, observed notes in Concrete Steps, and in Interfaces `tools/verify` as built. No milestone's scope or acceptance was changed.
+
+Revision note, 2026-12-02 (M3 session). M3 executed. Added: three Surprises (one rule of the stub is held by no committed scenario and nothing committed shows the stub failing; `tools/check-workflows` now ends with the stub's total; the scenarios failed first on prompt text only), four Decision Log entries (the opening run read from M2's closing run; the stub committed failing before the script edits; four ambiguities in the scripts resolved, among them a fifth use of the constant in the reviewers' paragraph; nine in the stub), the M3 entry of Outcomes, the M3 transcripts and the removal check in Artifacts and Notes, an observed note in Concrete Steps, and in Interfaces the constant and the stub as built. No milestone's scope or acceptance was changed.
