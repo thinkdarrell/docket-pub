@@ -18,4 +18,4 @@ What 300 costs. It is 33 seconds over the slower of two readings, which is littl
 
 ## Status
 
-accepted
+superseded by 0145
