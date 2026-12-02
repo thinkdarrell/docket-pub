@@ -227,6 +227,14 @@ constrains:
    `origin/main` and nothing moves the local `main` ref (one plan's
    `git diff --stat main` clause reported nineteen new lines where the base
    held one changed).
+   A command the plan writes whose result is a test run's totals keeps the
+   run's whole output: it sends the output to a file (pytest with `-rfE`),
+   prints the exit status, and reads the totals from the file. It does not
+   end in `| tail -1`, which keeps the totals and throws away which test
+   failed or errored (`verify-inside-its-budget` wrote its two by-hand tier
+   lines through `| tail -1`; one run in 25 printed `2 errors`, the pipe had
+   thrown away which, the 20 runs after it did not meet it again, and it is still
+   unexplained in decision `0141`).
    A behaviour only a browser shows (a layout at a width, a swap without a
    page load, where focus lands, what Back restores) is not written in a
    Progress line or the Plan of Work as something a session will see. A
