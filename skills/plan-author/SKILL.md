@@ -151,7 +151,8 @@ constrains:
    One plan's migration 051 gave a second city the key
    `test_040_migration.py` asserted one city held, the plan named no such
    test, and the milestone's closing `./tools/verify` failed on it after
-   345 seconds; the assertion now names the two cities, so the next city
+   345 seconds (the length of a run then; `AGENTS.md` Commands states
+   today's); the assertion now names the two cities, so the next city
    given a channel meets it again. An earlier plan's author had found the
    like case, a row migration 050 corrected under `test_049_migration.py`,
    and restated that test in the commit that held the new tests failing.

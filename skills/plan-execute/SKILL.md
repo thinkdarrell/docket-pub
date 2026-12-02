@@ -58,7 +58,8 @@ such commit, it makes the run. The closing run of the milestone is always
 made. Plan `admin-routes-call-services` gave its five sessions this rule
 in a Decision Log entry (its test of the tree was that no merge had landed
 since the base, which the diff above replaces), each skipped a run of about
-340 seconds, and each milestone's closing run passed.
+340 seconds (the length of a run then; `AGENTS.md` Commands states
+today's), and each milestone's closing run passed.
 
 Do this milestone's work and nothing adjacent to it. Improvements you notice
 in passing go to `docs/DEBT.md`, or into the plan as a later milestone, or

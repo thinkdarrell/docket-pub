@@ -182,6 +182,10 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
   Rationale: each keeps the spec to what the code does today; none adds a statement of duration, and the three strings the Plan of Work forbids in the new text do not occur in the file.
   Date/Author: 2026-12-02, M4 session (Claude).
 
+- Decision (M4 session): the three graduated records are `docs/decisions/0141-the-pytest-tiers-run-on-workers-each-on-a-throwaway-database-of-its-own-and-the-migration-files-stay-on-one.md`, `docs/decisions/0142-verify-has-one-budget-written-in-agents-md-which-it-prints-its-time-against-and-never-fails-on.md` and `docs/decisions/0143-one-verify-run-per-checkout-held-by-flock-and-a-second-is-refused-with-exit-3.md`. Each folds in the entries of this log that bear on it, the revisions of 2026-12-01 included (`0141`: the worker databases, the pin, the `tryfirst` mark, the unit test of the first unit, the template not taken; `0142`: the budget, its pattern and test, the prompts' one timeout constant; `0143`: the lock and `flock`). Not graduated: the stub runtime and its scenarios, the exit status kept by lines that run pytest and then drop, the cap on a base suffix, and the drop's fallback, which `docs/specs/operations.md` and the tools' own header comments now describe as present behaviour.
+  Rationale: the Plan of Work names three records. A record says why; the four left out are how a tool behaves, which the spec owns, and `docs/decisions/DECISION_FORMAT.md` keeps current-state description out of the directory. Every figure in the three records is one this plan already holds as observed; no command was run to write them. The two skill sentences took the parenthesis the Plan of Work gives, and nothing else in either skill changed (`git diff --stat` printed 3 changed lines in each file, the sentence re-wrapped).
+  Date/Author: 2026-12-02, M4 session (Claude).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-01, nothing has been executed, so there is no outcome to compare with the purpose yet. Each milestone session adds its entry below this sentence.
