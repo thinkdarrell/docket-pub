@@ -3,39 +3,90 @@
 # database for this checkout, so the test suite never runs against the
 # developer's docket_db (whose rows the unit tier deletes).
 #
-# Usage, from anywhere:
-#     tools/test-db           build it; the URL is the only line on stdout
-#     tools/test-db --drop    drop it; prints nothing
+# Usage, from anywhere (--suffix may come before or after --drop):
+#     tools/test-db                      build docket_test_<hash>; the URL is
+#                                        the only line on stdout
+#     tools/test-db --suffix <s>         build docket_test_<hash>_<s>; the URL
+#                                        is the only line on stdout
+#     tools/test-db --drop               drop docket_test_<hash> and every
+#                                        docket_test_<hash>_gw<N>; prints nothing
+#     tools/test-db --drop --suffix <s>  drop docket_test_<hash>_<s> and every
+#                                        docket_test_<hash>_<s>gw<N>; prints
+#                                        nothing
 #
-# Any other argument, and a DATABASE_URL with no database name after the
-# host (such as postgresql://localhost), is refused with exit 2 and one line
-# on stderr before anything touches the server. If the migration runner
-# fails, the half-built database is dropped before the script exits.
+# <s> is 1 to 32 characters, each a lower-case letter or a digit. Any other
+# suffix, a --suffix with no value, an option given twice, any other
+# argument, and a DATABASE_URL with no database name after the host (such as
+# postgresql://localhost), is refused with exit 2 and the usage text (or, for
+# the URL, one line) on stderr before anything touches the server. If the
+# migration runner fails, the half-built database is dropped before the
+# script exits.
 #
 # The database is named docket_test_<hash>, where <hash> is the first eight
 # hex characters of the SHA-1 of the checkout's absolute path, so two
 # worktrees can build at the same time without dropping each other's
-# database. It lives on the server DATABASE_URL names (the same resolution
-# the application uses, .env included); only the database name changes.
+# database. A suffix names a second database of the same checkout, so two
+# test runs in one checkout need not share one. It lives on the server
+# DATABASE_URL names (the same resolution the application uses, .env
+# included); only the database name changes.
+#
+# The gw<N> names are the databases of pytest-xdist's workers: under `-n`,
+# tests/conftest.py builds one per worker with --suffix gw<N> (or <s>gw<N>
+# when the run's own database has the suffix <s>; tests/support/parallel.py
+# worker_suffix), and --drop removes them with the database they belong to.
+# A build drops and replaces only the one database it names.
+#
 # Progress and the migration runner's output go to stderr so that
 # `DATABASE_URL=$(tools/test-db)` captures just the URL.
 set -eu
 
 usage() {
-    echo "usage: tools/test-db          build the disposable database; prints its URL" >&2
-    echo "       tools/test-db --drop   drop it; prints nothing" >&2
+    echo "usage: tools/test-db                      build the disposable database; prints its URL" >&2
+    echo "       tools/test-db --suffix <s>         build a second one, docket_test_<hash>_<s>; prints its URL" >&2
+    echo "       tools/test-db --drop               drop it and its workers' (_gw<N>); prints nothing" >&2
+    echo "       tools/test-db --drop --suffix <s>  drop that one and its workers' (_<s>gw<N>); prints nothing" >&2
+    echo "       <s> is 1 to 32 characters, each a lower-case letter or a digit" >&2
     exit 2
 }
 
-case $# in
-    0) MODE=build ;;
-    1) [ "$1" = "--drop" ] || usage; MODE=drop ;;
-    *) usage ;;
-esac
+MODE=build
+SUFFIX=
+HAVE_SUFFIX=0
+while [ $# -gt 0 ]; do
+    case $1 in
+        --drop)
+            [ "$MODE" = build ] || usage
+            MODE=drop
+            shift
+            ;;
+        --suffix)
+            [ "$HAVE_SUFFIX" = 0 ] || usage
+            [ $# -ge 2 ] || usage
+            SUFFIX=$2
+            HAVE_SUFFIX=1
+            shift 2
+            ;;
+        *) usage ;;
+    esac
+done
+if [ "$HAVE_SUFFIX" = 1 ]; then
+    # The letters are listed, not written a-z: a range follows the locale's
+    # collation, and in some locales it takes in upper-case letters.
+    case $SUFFIX in
+        ''|*[!abcdefghijklmnopqrstuvwxyz0123456789]*) usage ;;
+    esac
+    [ "${#SUFFIX}" -le 32 ] || usage
+fi
 
 cd "$(dirname "$0")/.."
 ROOT=$(pwd -P)
 NAME="docket_test_$(printf '%s' "$ROOT" | shasum | cut -c1-8)"
+if [ "$HAVE_SUFFIX" = 1 ]; then
+    NAME="${NAME}_$SUFFIX"
+    WORKERS_RE="^${NAME}gw[0-9]+\$"
+else
+    WORKERS_RE="^${NAME}_gw[0-9]+\$"
+fi
 
 if command -v psql >/dev/null 2>&1; then
     PSQL=psql
@@ -80,19 +131,26 @@ export PGOPTIONS="-c client_min_messages=warning"
 
 drop_db() {
     "$PSQL" "$MAINT_URL" -q -v ON_ERROR_STOP=1 \
-        -c "DROP DATABASE IF EXISTS \"$NAME\" WITH (FORCE)"
+        -c "DROP DATABASE IF EXISTS \"$1\" WITH (FORCE)"
 }
 
 if [ "$MODE" = drop ]; then
-    drop_db
+    drop_db "$NAME"
+    # The workers' databases of a run on this one. The names are read from
+    # the server; each matched ^docket_test_<8 hex>_[a-z0-9]+$ to be listed.
+    "$PSQL" "$MAINT_URL" -Atc \
+        "SELECT datname FROM pg_database WHERE datname ~ '$WORKERS_RE' ORDER BY 1" |
+    while IFS= read -r WORKER_DB; do
+        if [ -n "$WORKER_DB" ]; then drop_db "$WORKER_DB"; fi
+    done
     exit 0
 fi
 
 echo "test-db: building $NAME on $SERVER" >&2
 # From here until the build succeeds, any exit drops the database, so a
 # failed migration run cannot leave a half-built one behind.
-trap 'drop_db' EXIT
-drop_db
+trap 'drop_db "$NAME"' EXIT
+drop_db "$NAME"
 "$PSQL" "$MAINT_URL" -q -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"$NAME\""
 DATABASE_URL="$TEST_URL" venv/bin/python -m docket.migrations.runner >&2
 trap - EXIT

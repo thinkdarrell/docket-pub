@@ -366,6 +366,24 @@ M1, observed 2026-12-02 in this worktree. Before the code: `tests/unit/test_para
 
 `venv/bin/pip install -e ".[dev]"` then `venv/bin/python -c "import xdist; print(xdist.__version__)"` printed `3.8.0`.
 
+After `tools/test-db`, `tests/support/parallel.py` and the additions to `tests/conftest.py`, the same line printed `38 passed, 1 warning in 0.04s`.
+
+`tools/test-db`, observed (the listing command printed nothing before the first line):
+
+    $ tools/test-db --suffix gw0 2>/dev/null | sed 's#//[^@]*@#//***@#'
+    postgresql://***@localhost:5432/docket_test_a045a44c_gw0
+    $ tools/test-db --suffix 'A b'; echo "exit=$?"
+    usage: tools/test-db                      build the disposable database; prints its URL
+           tools/test-db --suffix <s>         build a second one, docket_test_<hash>_<s>; prints its URL
+           tools/test-db --drop               drop it and its workers' (_gw<N>); prints nothing
+           tools/test-db --drop --suffix <s>  drop that one and its workers' (_<s>gw<N>); prints nothing
+           <s> is 1 to 32 characters, each a lower-case letter or a digit
+    exit=2
+    $ tools/test-db --drop; <the listing command>
+    (nothing)
+
+What each drop takes, observed: with the six databases `docket_test_a045a44c`, `..._gw1`, `..._scope`, `..._scopegw0`, `..._scopegw12` and `..._scopex` built, `tools/test-db --suffix scope --drop` (the options in the other order) left the base, `_gw1` and `_scopex`; `tools/test-db --drop` then left `_scopex` alone; `tools/test-db --drop --suffix scopex` left nothing.
+
 ## Interfaces and Dependencies
 
 pytest-xdist, `>=3.6,<4`, in the `dev` extra of `pyproject.toml` only. It brings execnet. The upper bound is there because the scheduler rule subclasses `xdist.scheduler.loadscope.LoadScopeScheduling` and overrides `_split_scope`, a method name that a major version may change.
