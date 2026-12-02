@@ -360,6 +360,12 @@ The prototype's parallel totals, observed the same day on the same tree with the
 
 Under `-q` pytest-xdist prints `bringing up nodes...` and no worker count, which is why verify prints the cores line itself.
 
+M1, observed 2026-12-02 in this worktree. Before the code: `tests/unit/test_parallel_support.py` alone, committed with nothing it tests (its imports of `tests.support.parallel` are inside the test functions, so the file collects; `tools/test-db` still at its two forms), run with `DATABASE_URL=$(tools/test-db) venv/bin/python -m pytest tests/unit/test_parallel_support.py -q -p no:cacheprovider`:
+
+    38 failed, 1 warning in 0.11s
+
+`venv/bin/pip install -e ".[dev]"` then `venv/bin/python -c "import xdist; print(xdist.__version__)"` printed `3.8.0`.
+
 ## Interfaces and Dependencies
 
 pytest-xdist, `>=3.6,<4`, in the `dev` extra of `pyproject.toml` only. It brings execnet. The upper bound is there because the scheduler rule subclasses `xdist.scheduler.loadscope.LoadScopeScheduling` and overrides `_split_scope`, a method name that a major version may change.
