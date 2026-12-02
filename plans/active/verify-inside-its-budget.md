@@ -44,6 +44,18 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
 - Correction (M1, 2026-12-02, appended after the closing commit `8b59090`): the session miscounted its own runs in the two entries above and in Outcomes. Recounted from the session's commands: the fast tiers were run under workers 25 times, not 27: one first run, three in the sampling rounds, the errored run, then 20 (the 19 kept with `-rfE` and one more while the server's sessions were sampled). So the errored run is one in 25, and 24 printed `4061 passed, 5 skipped, 4 xfailed`: four before it and 20 after. The integration tier was run under workers seven times, not ten, each `1212 passed`. Nothing else in those entries changes.
   Evidence: the counts are of the commands the session ran; the 19 kept logs are `fast-rep-1.log` to `fast-rep-19.log` in the session scratchpad, which does not outlive the session.
 
+- Observation (M2, 2026-12-02): with pytest-xdist's import blocked, all three pytest checks fail, not the two tier checks the Plan of Work expected, and the run takes one second. pytest loads the plugin through its entry point whether or not `-n` is given, so the producer suite, which has no `-n`, stops on the same `ImportError`. The clause Concrete Steps set (the line naming the fix is printed and the run fails) holds.
+  Evidence: the line of Concrete Steps with the scratchpad in place of `${TMPDIR:-/tmp}` printed `verify: pytest-xdist is not installed in this checkout's venv; run: venv/bin/pip install -e ".[dev]"`, then `unit+web+services ... FAILED (0s)`, `integration ... FAILED (0s)`, `transcriber ... FAILED (0s)`, the other three `ok`, `verify: 3 of 6 checks failed in 1s.` and exit 1, each failing check's output ending `E   ImportError: blocked for the demonstration`. This is a blocked import, not an absent package: a venv that truly lacks pytest-xdist was not built in this session, and there pytest would be expected to refuse `-n` in the two tier checks only, which is not observed.
+
+- Observation (M2, 2026-12-02): a Verify line with no budget fails verify, through the unit test M1 wrote, as well as printing the third form of the budget line. So of the budget line's three forms, the third never appears beside a passing run of this tree.
+  Evidence: with `budget 240 s` changed to `budget unstated` in an uncommitted `AGENTS.md`: `FAILED tests/unit/test_parallel_support.py::test_budget_pattern_reads_a_positive_integer_from_agents_md`, `1 failed, 4060 passed, 5 skipped, 4 xfailed`, `verify: no budget found on the Verify line of AGENTS.md Commands (expected "budget <N> s").` on the line after `verify: plans ... ok (0s)`, `verify: 1 of 6 checks failed in 78s.`, exit 1; `git checkout AGENTS.md` afterwards.
+
+- Observation (M2, 2026-12-02): no committed test holds what M2 added to `tools/verify` (the lock, the three forms of the budget line, the kept exit status of the re-run line, the cores line). Each is held by the by-hand runs in Artifacts and Notes and by nothing that runs again. Two arms were not exercised at all: `verify: flock not found; running without the checkout lock.` (taking `flock` off `PATH` takes `psql` with it here, both being in `/usr/bin`) and the skipped lock when `venv/` is missing. The Plan of Work asked for no such test; a test of verify that runs verify would cost a run of verify.
+  Evidence: `grep -rln "verify.lock\|OVER BUDGET" tests tools/fixtures` was not run to show this; it is read from the session's own edits, which touched `tools/verify`, `AGENTS.md` and this file only (`git diff --stat 2714aca HEAD`).
+
+- Observation (M2, 2026-12-02): the eight verify runs of this session that used workers (six passing in full, one with the broken test, one with the budget removed) each printed `4061` tests accounted for in the fast tiers and `1212 passed` in the integration tier, and none printed an `error`. The unexplained two errors of M1 did not recur; with M1's 25 by-hand runs that is one fast-tier run in 33 and still unexplained.
+  Evidence: the totals lines in Artifacts and Notes, M2; `grep -c " error" ` over the eight logs was not made as one command, the count is from reading each run's totals line as it was printed.
+
 ## Decision Log
 
 - Decision: the tiers are parallelised with pytest-xdist, file by file (`--dist loadfile`), with one throwaway database per worker process, and the two pytest checks stay two checks run one after the other.
@@ -135,6 +147,8 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
 As authored on 2026-12-01, nothing has been executed, so there is no outcome to compare with the purpose yet. Each milestone session adds its entry below this sentence.
 
 M1 (2026-12-02). Achieved: either pytest tier can be run by hand with `-n auto --dist loadfile`, each worker on a database of its own built at the start of the run, and the totals are the serial run's: fast tiers `4061 passed, 5 skipped, 4 xfailed` in about 37 s against 212 s serial; integration `1212 passed`, no skips, in about 27 s against 136 s serial. The 21 migration files run on one worker, in collection order, first. `tools/test-db` has its four forms. `./tools/verify`, still serial, passed on commit `16a1907` in 358 s with the fast tiers at 4,061 (4,023 and the 38 tests of `tests/unit/test_parallel_support.py`). Gaps, both in Surprises: one parallel run of the fast tiers in 27 printed two errors that were not captured and did not recur, so "the same totals" is observed 26 times in 27 and not explained for the one; and no committed test holds the conftest's hooks or the drop's fallback. Not planned and done: `tools/test-db`'s drop now survives an autovacuum worker in the database (Decision Log). Lesson: a by-hand line that ends in `tail -1` is a line that cannot be investigated afterwards; with nine databases a run, a race in the server that one database met rarely is met in an afternoon.
+
+M2 (2026-12-02). Achieved: `./tools/verify` runs its two pytest tiers on eight workers and finished in 78 or 79 seconds on each of six passing runs on the development machine, against 363 seconds for `VERIFY_WORKERS=0` on the same tree, with the same totals both ways (`4061 passed, 5 skipped, 4 xfailed`; `1212 passed`; `147 passed`). The line before the last states the time against the 240-second budget read from `AGENTS.md`, which now says `about 80 seconds on the eight-core development machine; budget 240 s`. A second run in the checkout is refused with exit 3 and drops nothing; a failing check's re-run line reproduces the failure and exits with pytest's status. Against the purpose: the 80-second figure and the 120-second ceiling are both met here. Gaps: the continuous-integration time is not observed (the operator's step 1); nothing committed tests the additions to `tools/verify`, and two of its arms were never run (Surprises); `.claude/workflows/` still tells agents "about 150 seconds" and `docs/specs/operations.md` still describes the serial run, which are M3 and M4. Lesson: the estimate made at authoring (36 + 27 + 11 plus builds, about 80) was the run to the second, so measuring the pieces with a prototype before writing a budget was worth its cost.
 
 ## Context and Orientation
 
@@ -289,7 +303,7 @@ M2, after the edits:
     ./tools/verify > "${TMPDIR:-/tmp}/verify-parallel.log" 2>&1; echo "exit=$?"; grep -E "^verify:|passed" "${TMPDIR:-/tmp}/verify-parallel.log"
     VERIFY_WORKERS=0 ./tools/verify > "${TMPDIR:-/tmp}/verify-serial.log" 2>&1; echo "exit=$?"; grep -E "^verify:|passed" "${TMPDIR:-/tmp}/verify-serial.log"
 
-Expected of the first: `exit=0`, the cores line, three pytest total lines, the seven summary lines, `verify: <N>s of the 240 s budget (AGENTS.md Commands).`, `verify: all 6 checks passed in <N>s.` with N at or under 120. Expected of the second: the same three total lines up to their times, and a last line of about 370 s preceded by `verify: OVER BUDGET: ...`, which is correct for a serial run and does not change `exit=0`.
+Expected of the first: `exit=0`, the cores line, three pytest total lines, the seven summary lines, `verify: <N>s of the 240 s budget (AGENTS.md Commands).`, `verify: all 6 checks passed in <N>s.` with N at or under 120. Expected of the second: the same three total lines up to their times, and a last line of about 370 s preceded by `verify: OVER BUDGET: ...`, which is correct for a serial run and does not change `exit=0`. Observed in M2: 78 s and 363 s, both `exit=0`, the transcripts side by side in Artifacts and Notes. (M2 session: the `grep` also prints six `verify: running ...` lines, one per check, which the expectation above does not list.)
 
 The failing case of the `fast-verify` card:
 
@@ -304,17 +318,17 @@ The lock:
     ./tools/verify > "${TMPDIR:-/tmp}/verify-first.log" 2>&1 & sleep 3; ./tools/verify; echo "exit=$?"; wait; tail -1 "${TMPDIR:-/tmp}/verify-first.log"
     echo 999999 > venv/verify.lock; ./tools/verify | grep -E "another ./tools/verify|^verify: all"
 
-Expected of the first: the refusal line naming the first run's pid and `exit=3`, then the first run's `verify: all 6 checks passed in ..s.` (the first run takes the lock before it builds a database, well inside the three seconds). Expected of the second: the passing last line alone; a lock file that holds a pid and that no process holds blocks nothing.
+Expected of the first: the refusal line naming the first run's pid and `exit=3`, then the first run's `verify: all 6 checks passed in ..s.` (the first run takes the lock before it builds a database, well inside the three seconds). Expected of the second: the passing last line alone; a lock file that holds a pid and that no process holds blocks nothing. Observed in M2 as expected, both. (M2 session: `tail -1` of the first run's log shows the last line only; `tail -2` shows the budget line too. To see that the refusal names the right pid, write `& FIRST=$!` and `echo $FIRST`.)
 
 The budget line's other arms, each on an uncommitted edit that is reverted:
 
     sed -i 's/budget 240 s/budget 1 s/' AGENTS.md && ./tools/verify > "${TMPDIR:-/tmp}/verify-over.log" 2>&1; echo "exit=$?"; tail -2 "${TMPDIR:-/tmp}/verify-over.log"; git checkout AGENTS.md
 
-Run this after the `AGENTS.md` edit is committed, so the checkout restores it. Expected: `exit=0`, then `verify: OVER BUDGET: <N>s against the 1 s budget ...` and the passing last line. (The `sed` expression that reads the budget was run at authoring on today's `AGENTS.md` and printed `180`.)
+Run this after the `AGENTS.md` edit is committed, so the checkout restores it. Expected: `exit=0`, then `verify: OVER BUDGET: <N>s against the 1 s budget ...` and the passing last line. Observed in M2 as expected, N 79. (The `sed` expression that reads the budget was run at authoring on today's `AGENTS.md` and printed `180`.)
 
     mkdir -p "${TMPDIR:-/tmp}/noxdist/xdist" && echo 'raise ImportError("blocked for the demonstration")' > "${TMPDIR:-/tmp}/noxdist/xdist/__init__.py" && PYTHONPATH="${TMPDIR:-/tmp}/noxdist" ./tools/verify 2>&1 | grep -E "^verify:"
 
-Expected: the `pytest-xdist is not installed` line, the two tier checks `FAILED`, exit 1. Not run at authoring; if pytest's own behaviour with the blocked import differs (for instance it fails every pytest check), record what was printed: the clause is that the line naming the fix is printed and the run fails.
+Expected: the `pytest-xdist is not installed` line, the two tier checks `FAILED`, exit 1. Observed in M2: the line, and all three pytest checks `FAILED` (Surprises). Not run at authoring; if pytest's own behaviour with the blocked import differs (for instance it fails every pytest check), record what was printed: the clause is that the line naming the fix is printed and the run fails.
 
 M3, after the edits:
 
@@ -485,6 +499,40 @@ The lock, on commit `30cc7d2`. The first line of Concrete Steps, with the backgr
 
 The first run's totals were `4061 passed, 5 skipped, 4 xfailed` and `1212 passed`. The second line, `echo 999999 > venv/verify.lock` and then a run: exit 0, no refusal line, `verify: all 6 checks passed in 78s.`, the same totals, the file then holding that run's pid (`1394206`), the listing empty.
 
+The parallel and the serial run side by side, both on commit `1e8e1fd` with a clean tree, both exit 0 (`./tools/verify`, then `VERIFY_WORKERS=0 ./tools/verify`, as Concrete Steps writes them, the logs in the session scratchpad):
+
+    verify: pytest tiers run with -n auto on 8 cores.               verify: pytest tiers run with -n 0 on 8 cores.
+    4061 passed, 5 skipped, 4 xfailed, 10 warnings in 37.12s        4061 passed, 5 skipped, 4 xfailed, 2 warnings in 209.65s (0:03:29)
+    1212 passed, 17 warnings in 26.65s                              1212 passed, 2 warnings in 140.02s (0:02:20)
+    judge fixtures: 12 of 12 passed                                 judge fixtures: 12 of 12 passed
+    147 passed, 1 warning in 10.09s                                 147 passed, 1 warning in 10.22s
+    verify: test-db ... ok (1s) <url>                               verify: test-db ... ok (0s) <url>
+    verify: unit+web+services ... ok (38s)                          verify: unit+web+services ... ok (211s)
+    verify: integration ... ok (28s)                                verify: integration ... ok (141s)
+    verify: judge-fixtures ... ok (0s)                              verify: judge-fixtures ... ok (0s)
+    verify: workflows ... ok (0s)                                   verify: workflows ... ok (0s)
+    verify: transcriber ... ok (11s)                                verify: transcriber ... ok (11s)
+    verify: plans ... ok (0s)                                       verify: plans ... ok (0s)
+    verify: 78s of the 240 s budget (AGENTS.md Commands).           verify: OVER BUDGET: 363s against the 240 s budget (AGENTS.md Commands); docs/capabilities/fast-verify.md says the budget or the command's contents must change.
+    verify: all 6 checks passed in 78s.                             verify: all 6 checks passed in 363s.
+
+`<url>` is `postgresql://docket:docket_dev@localhost:5432/docket_test_a045a44c` in both. The figure in `AGENTS.md`, 80, is the slower of the two passing parallel runs made before that line was written (78 s and 78 s, the first run and the lock's first run) rounded up to the next ten.
+
+The failing case of the `fast-verify` card, the three lines of Concrete Steps on commit `1e8e1fd` (numbers are line numbers of the log):
+
+    exit=1
+    197:FAILED tests/unit/test_zz_deliberately_broken.py::test_broken - AssertionErro...
+    198:1 failed, 4061 passed, 5 skipped, 4 xfailed, 10 warnings in 36.88s
+    286:verify: unit+web+services ... FAILED (38s)
+    287:verify: integration ... ok (28s)
+    292:verify: 78s of the 240 s budget (AGENTS.md Commands).
+    293:verify: 1 of 6 checks failed in 78s. Each failing check's output is above its summary line; re-run one with:
+    294:    DATABASE_URL=$(tools/test-db) venv/bin/python -m pytest tests/unit tests/web tests/services -q -p no:cacheprovider -n auto --dist loadfile; rc=$?; tools/test-db --drop; (exit $rc)
+
+Line 294 run as printed, through `sh -c`, before the file was removed: exit 1, `FAILED tests/unit/test_zz_deliberately_broken.py::test_broken - AssertionErro...`, `1 failed, 4061 passed, 5 skipped, 4 xfailed, 10 warnings in 37.16s`, and the listing empty afterwards. After `rm`, `git status --short` printed nothing.
+
+The over-budget arm, the line of Concrete Steps on commit `1e8e1fd`: `exit=0`, `verify: OVER BUDGET: 79s against the 1 s budget (AGENTS.md Commands); docs/capabilities/fast-verify.md says the budget or the command's contents must change.`, `verify: all 6 checks passed in 79s.`; `git checkout AGENTS.md` printed `Updated 1 path from the index`. The no-budget arm and the blocked import are in Surprises.
+
 ## Interfaces and Dependencies
 
 pytest-xdist, `>=3.6,<4`, in the `dev` extra of `pyproject.toml` only. It brings execnet. The upper bound is there because the scheduler rule subclasses `xdist.scheduler.loadscope.LoadScopeScheduling` and overrides `_split_scope`, a method name that a major version may change.
@@ -493,7 +541,7 @@ pytest-xdist, `>=3.6,<4`, in the `dev` extra of `pyproject.toml` only. It brings
 
 `tests/support/parallel.py`: `MIGRATION_SCOPE`, `WORKER_URL_ENV_PREFIX`, `scope_for(nodeid: str) -> str`, `worker_suffix(base_url: str, worker: str) -> str`, `build_worker_databases(base_url: str, count: int) -> dict[str, str]`. As built in M1 it also holds `BUDGET_PATTERN`, the compiled pattern `^- Verify .*budget\s*([0-9]+)\s*s` matched against one line of `AGENTS.md` with the number in group 1 (M2 writes the same pattern for `sed` in `tools/verify` and a comment there naming this constant; the constant's comment already names `tools/verify`), and `MAX_BASE_SUFFIX = 24`.
 
-`tools/verify`: the environment variable `VERIFY_WORKERS` (default `auto`; `0` is serial); the lock file `venv/verify.lock`, held with `flock` and holding the holder's pid; exit 0, 1, or 3; the cores line, the budget line in its three forms, and the unchanged final line, with the exact texts given in the Plan of Work.
+`tools/verify`: the environment variable `VERIFY_WORKERS` (default `auto`; `0` is serial); the lock file `venv/verify.lock`, held with `flock` and holding the holder's pid; exit 0, 1, or 3; the cores line, the budget line in its three forms, and the unchanged final line, with the exact texts given in the Plan of Work. As built in M2: the lock is taken on descriptor 9, which every process the run starts inherits; the refusal says `pid unknown` when the file is empty; the cores line is the first `verify:` line of a run and the budget line is the one directly before the final line; a failing check's re-run line ends `; rc=$?; tools/test-db --drop; (exit $rc)`.
 
 `.claude/workflows/cycle-run.js`: the constant `VERIFY_TIMEOUT_MS`.
 
@@ -506,3 +554,5 @@ Revision note, 2026-12-01 (authoring). This is the first version. It was written
 Revision note, 2026-12-01 (operator session, before any milestone ran). Revised against the principal engineer's review of this plan; the eight Decision Log entries dated 2026-12-01 and attributed to the operator session say what was taken, what was not, and why. Changed: the lock is held with `flock` on a file and nothing judges a lock stale; the session-start hook is marked `tryfirst`; a unit test pins the migration files as the first unit of the integration tier; lines that run pytest and then drop the database keep pytest's exit status; a base suffix is capped at 24 characters; the stub runtime has five scenarios, two of them halts, and `tools/check-workflows` runs it, so the debt row about it is not added; the budget pattern allows any spacing and is tested against `AGENTS.md`. Not taken: building worker databases from a template. The first revision note's last sentence, about a relayed line, is settled by the last of those entries.
 
 Revision note, 2026-12-02 (M1 session). M1 executed and ticked. Added: three Surprises (the drop refused while an autovacuum worker is in the database; nothing committed tests the conftest's hooks; one parallel fast-tier run in 27 with two uncaptured errors, the carve-out), three Decision Log entries (the opening run read from the baseline; the drop's fallback, which the Plan of Work did not ask for; six ambiguities resolved), the M1 entry of Outcomes, the M1 transcripts in Artifacts and Notes, the observed totals and a warning against `| tail -1` in Concrete Steps, and in Interfaces the two constants and the drop's behaviour as built. No milestone's scope or acceptance was changed.
+
+Revision note, 2026-12-02 (M2 session). M2 executed. Added: four Surprises (a blocked pytest-xdist import fails all three pytest checks; a Verify line with no budget also fails a unit test; nothing committed tests the additions to `tools/verify` and two arms were not run; M1's two errors did not recur in eight runs), two Decision Log entries (the opening run read from M1's closing run; four ambiguities resolved), the M2 entry of Outcomes, the M2 transcripts in Artifacts and Notes, observed notes in Concrete Steps, and in Interfaces `tools/verify` as built. No milestone's scope or acceptance was changed.
