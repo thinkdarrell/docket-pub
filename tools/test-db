@@ -129,7 +129,18 @@ TEST_URL="$SERVER/$NAME$QUERY"
 # Quiet the "does not exist, skipping" notice from DROP ... IF EXISTS.
 export PGOPTIONS="-c client_min_messages=warning"
 
+# FORCE ends the sessions a test left connected. The server refuses it
+# ("permission denied to terminate process") while an autovacuum worker is
+# in the database and the role is not a superuser, which the local docket
+# role is not; a plain DROP stops such a worker itself but is refused while
+# a session is connected. So: FORCE; if refused, plain; if that is refused
+# too (a worker and a session at once; the plain attempt has stopped the
+# worker), FORCE once more, and that attempt's error is the one shown.
 drop_db() {
+    "$PSQL" "$MAINT_URL" -q -v ON_ERROR_STOP=1 \
+        -c "DROP DATABASE IF EXISTS \"$1\" WITH (FORCE)" 2>/dev/null && return 0
+    "$PSQL" "$MAINT_URL" -q -v ON_ERROR_STOP=1 \
+        -c "DROP DATABASE IF EXISTS \"$1\"" 2>/dev/null && return 0
     "$PSQL" "$MAINT_URL" -q -v ON_ERROR_STOP=1 \
         -c "DROP DATABASE IF EXISTS \"$1\" WITH (FORCE)"
 }

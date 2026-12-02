@@ -29,11 +29,32 @@ _m015 = importlib.import_module("docket.migrations.015_search_vector_v3")
 # Helpers
 # ---------------------------------------------------------------------------
 
+_OWN_MEETING_EXTERNAL_ID = "test-search-vector-v3"
+
+
 def _get_any_meeting_id(cur) -> int:
+    """Any meeting will do; on a database that holds none, insert one.
+
+    A pytest-xdist worker starts this file on a fresh database, where no
+    earlier test has left a meeting behind. The meeting inserted here goes
+    under Birmingham (seeded by migration 002) and is removed by
+    ``remove_own_meeting`` when the module's tests are done.
+    """
     cur.execute("SELECT id FROM meetings LIMIT 1")
     row = cur.fetchone()
-    if row is None:
-        pytest.skip("No meetings in DB — run migrations and seed data first")
+    if row is not None:
+        return row[0]
+    cur.execute(
+        """
+        INSERT INTO meetings (municipality_id, title, meeting_date, external_id)
+        SELECT id, 'Search vector v3 test meeting', DATE '2024-01-02', %s
+        FROM municipalities WHERE slug = 'birmingham'
+        RETURNING id
+        """,
+        [_OWN_MEETING_EXTERNAL_ID],
+    )
+    row = cur.fetchone()
+    assert row is not None, "Birmingham is not seeded; run the migrations first"
     return row[0]
 
 
@@ -75,6 +96,18 @@ def _matches(cur, item_id: int, query_term: str) -> bool:
 # ---------------------------------------------------------------------------
 # Fixtures / setup
 # ---------------------------------------------------------------------------
+
+@pytest.fixture(scope="module", autouse=True)
+def remove_own_meeting():
+    """Leave no meeting behind: delete the one ``_get_any_meeting_id`` may
+    have inserted, once the module's tests are done."""
+    yield
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(
+            "DELETE FROM meetings WHERE external_id = %s",
+            [_OWN_MEETING_EXTERNAL_ID],
+        )
+
 
 @pytest.fixture(autouse=True)
 def ensure_v3_trigger():
