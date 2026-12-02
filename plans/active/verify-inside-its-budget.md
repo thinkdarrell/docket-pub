@@ -95,6 +95,10 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
   Rationale: eight worker databases built at once from the migrations took about one second at authoring, so cloning saves nothing measurable today; M2's reading of the time on GitHub's runner, an operator step, is where it would show if that changes. The quoted line was the operator's follow-up to a question in the session that launched `/cycle-plan`, about whether fixes they had been told were made had been made; it was answered there and the workflow relayed it to the planning agents by accident.
   Date/Author: 2026-12-01, operator session, from the principal engineer's review of this plan before any milestone ran; each finding was checked against this tree or the source of pytest-xdist 3.8.0 before it was taken.
 
+- Decision (M1 session): the opening `./tools/verify` was not made; the authoring baseline in Artifacts and Notes is read in its place.
+  Rationale: the rule in `skills/plan-execute/SKILL.md` and this plan's Concrete Steps allow it when nothing but the plan differs from a tree a passing run measured. The plan names commit `944eebd` as the tree of the passing authoring baseline. Observed at the start of the session, before any edit, at `006e57f`: `git status --short` printed nothing, and `git diff --stat 944eebd HEAD -- . ':(exclude)plans'` printed nothing. The closing run of the milestone is made.
+  Date/Author: 2026-12-02, M1 session (Claude).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-01, nothing has been executed, so there is no outcome to compare with the purpose yet. Each milestone session adds its entry below this sentence.
