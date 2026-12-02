@@ -170,6 +170,18 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
   Rationale: each makes a scenario harder to pass by accident and none changes the format or the output lines the Plan of Work fixes. The scenario files were first written by a scratch script; the committed JSON is their only source now.
   Date/Author: 2026-12-02, M3 session (Claude).
 
+- Decision (M4 session): the opening `./tools/verify` was not made; M3's closing run in Artifacts and Notes is read in its place.
+  Rationale: the rule in `skills/plan-execute/SKILL.md` and this plan's Concrete Steps. The plan names commit `23943e4` as the tree of M3's passing closing run. Observed at the start of the session, before any edit, at `75bd8c4`: `git status --short` printed nothing, and `git diff --stat 23943e4 HEAD -- . ':(exclude)plans'` printed nothing. The listing command printed nothing. The closing run of the milestone is made.
+  Date/Author: 2026-12-02, M4 session (Claude).
+
+- Decision (M4 session): the numbers this milestone spends are decision records `0141`, `0142` and `0143` and debt row `D224`.
+  Rationale: the rule in Interfaces and Dependencies. Read at the start of the session after `git fetch origin`: the highest decision record on `origin/main` is `0140` and the highest row of `origin/main`'s `docs/DEBT.md` is `D223`, the same as in this worktree, and `gh pr list --state open --json number,headRefName,title` printed `[]`. `0141` is the parallel tiers and the per-worker databases, `0142` the one budget that verify prints and does not enforce, `0143` the lock; `D224` is the row of the operator's steps.
+  Date/Author: 2026-12-02, M4 session (Claude).
+
+- Decision (M4 session): ambiguities in `docs/specs/operations.md` resolved inside the milestone. (1) The Tests paragraph that described the run in one block is now four (the lock, the databases, the checks, the budget line), because the block would otherwise have held all four subjects in one paragraph; every sentence of the old block that is still true is kept in its words. (2) The sentence about `tools/check-workflows` in the same section said the check "prints `workflows: N of N ok` and exits 0"; since M3 it goes on to run the stub and exits with the stub's status, so that sentence is rewritten too, though the Plan of Work names the stub only under Running the factory. (3) The by-hand line is written with `; rc=$?; tools/test-db --drop; (exit $rc)`, the form the Decision Log of 2026-12-01 requires of every line that runs pytest and then drops. (4) The spec says what `tools/test-db`'s drop does when `WITH (FORCE)` is refused, which M1 built and the Plan of Work for M4 does not list, because the spec's account of the script would otherwise stop short of what it does. (5) The three continuous-integration readings are written as "three serial runs of 2026-11-30 and 2026-12-01", the Plan of Work's words; Context gives each run's id and times and the day they were read, and not which run was made on which of the two days, so the spec does not say either.
+  Rationale: each keeps the spec to what the code does today; none adds a statement of duration, and the three strings the Plan of Work forbids in the new text do not occur in the file.
+  Date/Author: 2026-12-02, M4 session (Claude).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-01, nothing has been executed, so there is no outcome to compare with the purpose yet. Each milestone session adds its entry below this sentence.
