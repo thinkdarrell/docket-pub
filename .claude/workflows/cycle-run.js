@@ -6,7 +6,7 @@ export const meta = {
 }
 
 // cycle-run: the factory's milestone loop. The contract is
-// plans/active/factory-workflows.md (Plan of Work, M1 and M2); the judge it
+// plans/completed/factory-workflows.md (Plan of Work, M1 and M2); the judge it
 // relies on is tools/judge-milestone, whose card is
 // docs/capabilities/judge-milestone.md. The script has no clock, shell, or
 // filesystem: every fact comes back from an agent, and every agent is told to
@@ -86,6 +86,14 @@ function isoFromEpoch(epoch) {
   return `${year}-${pad(m)}-${pad(d)}T${pad(hh)}:${pad(mm)}:${pad(ss)}Z`
 }
 
+// The timeout, in milliseconds, every prompt that runs ./tools/verify tells its
+// agent to give that one command. ./tools/verify finishes inside the budget
+// AGENTS.md Commands states, and prints its time against it; an agent's
+// command is cut off at 300 seconds by default, which a slow run can pass; and
+// 600000 is the longest timeout one command may be given. No prompt states how
+// long the run takes: that figure has one home, AGENTS.md Commands.
+const VERIFY_TIMEOUT_MS = 600000
+
 // The run's record of landed milestones: { entry, start, end, seconds, verify_last_line }.
 const milestones = []
 
@@ -138,7 +146,7 @@ const preflightPrompt =
   '6. `ls-remote`: `GIT_TERMINAL_PROMPT=0 git ls-remote origin HEAD; echo "exit=$?"` prints `exit=0`.\n' +
   '7. `gh-user`: `gh api user --jq .login` prints `thinkdarrell`.\n' +
   "8. `venv-import`: `venv/bin/python -c 'import docket; print(docket.__file__)'` prints a path beginning with the worktree path from check 1.\n" +
-  '9. `verify`: `t0=$(date +%s); ./tools/verify > "${TMPDIR:-/tmp}/cycle-run-preflight-verify.log" 2>&1; echo "exit=$?"; t1=$(date +%s); echo "seconds=$((t1-t0))"; tail -1 "${TMPDIR:-/tmp}/cycle-run-preflight-verify.log"` prints `exit=0`. Give this one Bash call a timeout of at least 300000 milliseconds; it takes about 150 seconds. Detail: the last line of the log followed by `; <seconds>s`. If it fails, also include the `verify: ... FAILED` summary lines from the log.\n' +
+  '9. `verify`: `t0=$(date +%s); ./tools/verify > "${TMPDIR:-/tmp}/cycle-run-preflight-verify.log" 2>&1; echo "exit=$?"; t1=$(date +%s); echo "seconds=$((t1-t0))"; tail -1 "${TMPDIR:-/tmp}/cycle-run-preflight-verify.log"` prints `exit=0`. Give this one Bash call a timeout of ' + VERIFY_TIMEOUT_MS + ' milliseconds; the run finishes inside the budget AGENTS.md Commands states. Detail: the last line of the log followed by `; <seconds>s`. If it fails, also include the `verify: ... FAILED` summary lines from the log.\n' +
   `10. \`snapshot\`: \`tools/judge-milestone snapshot ${plan}; echo "exit=$?"\` prints \`exit=0\`. Detail: \`open=<count of lines beginning OPEN> done=<count of lines beginning DONE>\`, then any \`judge: defect\` line.\n` +
   '\n' +
   'Also run `date -u +%Y-%m-%dT%H:%M:%SZ` once at the start and return it as `started_at`. Return `worktree` as the exact `pwd -P` output.\n'
@@ -233,7 +241,7 @@ function judgePrompt(snap) {
     `You judge the milestone session that just ran on the plan ${plan}. Run, in this order, recording each command's exit status and output exactly:\n` +
     '\n' +
     `1. \`tools/judge-milestone judge ${plan} ${snap.snapshot_path} ${snap.head} 2>&1; echo "exit=$?"\` — return the exit status as \`judge_exit\` and everything it printed (stdout and stderr, all lines) as \`judge_output\`.\n` +
-    '2. `t0=$(date +%s); ./tools/verify > "${TMPDIR:-/tmp}/cycle-run-judge-verify.log" 2>&1; echo "exit=$?"; t1=$(date +%s); echo "seconds=$((t1-t0))"; tail -1 "${TMPDIR:-/tmp}/cycle-run-judge-verify.log"` — give this one Bash call a timeout of at least 300000 milliseconds; it takes about 150 seconds. Return the exit status as `verify_exit`, the last line of the log as `verify_last_line`, and the seconds as `verify_seconds`. If it fails, append the `verify: ... FAILED` summary lines from the log to `verify_last_line` after a semicolon.\n' +
+    '2. `t0=$(date +%s); ./tools/verify > "${TMPDIR:-/tmp}/cycle-run-judge-verify.log" 2>&1; echo "exit=$?"; t1=$(date +%s); echo "seconds=$((t1-t0))"; tail -1 "${TMPDIR:-/tmp}/cycle-run-judge-verify.log"` — give this one Bash call a timeout of ' + VERIFY_TIMEOUT_MS + ' milliseconds; the run finishes inside the budget AGENTS.md Commands states. Return the exit status as `verify_exit`, the last line of the log as `verify_last_line`, and the seconds as `verify_seconds`. If it fails, append the `verify: ... FAILED` summary lines from the log to `verify_last_line` after a semicolon.\n' +
     '3. `git rev-parse HEAD` — return as `head`.\n' +
     '4. `date +%s` — return as `epoch` (an integer).\n' +
     '\n' +
@@ -313,7 +321,7 @@ if (!allDone) {
 // review panel is three agents at once): measure the range against
 // origin/main, review it through three lenses, write the findings into the
 // plan, run the retro and the gardening pass, verify once more, push, and
-// open the pull request. Contract: plans/active/factory-workflows.md, Plan of
+// open the pull request. Contract: plans/completed/factory-workflows.md, Plan of
 // Work, M2. Every stage logs one line; a null result from any agent halts.
 // ---------------------------------------------------------------------------
 
@@ -407,6 +415,12 @@ const LENSES = [
   },
 ]
 
+// The suffix of the database a lens's reviewer tests on: `correctness`,
+// `scope`, `datahonesty`.
+function lensSuffix(lens) {
+  return lens.name.replace(/[^a-z0-9]/g, '')
+}
+
 function reviewPrompt(lens) {
   return (
     common(worktree) +
@@ -418,6 +432,8 @@ function reviewPrompt(lens) {
     `The range is ${range} (${diff.commits.length} commits: ${diff.commits.join(', ')}). Read the plan first: its Progress, Decision Log, Validation and Acceptance, and Artifacts and Notes. Then list the changed files with \`git diff --stat ${range}\` and the commits with \`git log --reverse --format='%h %s' ${range}\`, and read the diff one file at a time with \`git diff ${range} -- <file>\` and, for one commit, \`git show <sha> -- <file>\`. Never run \`git diff ${range}\` without a path: the whole diff at once would fill your context.\n` +
     '\n' +
     'Before keeping any candidate finding, try to refute it: re-read the surrounding code, run the command or test that would show it wrong, check whether the plan already records it as a decision. If the refutation succeeds, put the candidate in `declined` as one sentence with the reason. If it fails, keep the finding, with `refutation` saying what you tried and why it did not hold. `evidence` is a command you ran and what it printed. `location` is a repository-relative path with a line number, or a commit sha.\n' +
+    '\n' +
+    `If you run tests, run them on a database of your own, which the other two reviewers' runs cannot rebuild under you: \`DATABASE_URL=$(tools/test-db --suffix ${lensSuffix(lens)}) venv/bin/python -m pytest <paths> -q -p no:cacheprovider; rc=$?; tools/test-db --drop --suffix ${lensSuffix(lens)}; (exit $rc)\`, written as one line so that its exit status is pytest's and not the drop's. Building and dropping that database is the one thing you may create. \`./tools/verify\` refuses to start while another run holds the worktree (exit 3, and one line naming the holder): when it does, wait and run it again, and give that one Bash call a timeout of ${VERIFY_TIMEOUT_MS} milliseconds.\n` +
     '\n' +
     'Severity: `severe` means a reader of the site, the operator, or the next session is misled or blocked if this ships; `important` means wrong but contained; `minor` is everything else. A finding with no evidence you observed is not a finding.\n' +
     '\n' +
@@ -542,7 +558,7 @@ const finalPrompt =
   '\n' +
   `You run the final verification before the plan ${planNow} is pushed. Run, in this order, recording each command's exit status and output exactly:\n` +
   '\n' +
-  '1. `t0=$(date +%s); ./tools/verify > "${TMPDIR:-/tmp}/cycle-run-final-verify.log" 2>&1; echo "exit=$?"; t1=$(date +%s); echo "seconds=$((t1-t0))"; tail -1 "${TMPDIR:-/tmp}/cycle-run-final-verify.log"` — give this one Bash call a timeout of at least 300000 milliseconds; it takes about 150 seconds. Return the exit status as `verify_exit`, the last line of the log as `verify_last_line`, and the seconds as `verify_seconds`. If it fails, append the `verify: ... FAILED` summary lines from the log to `verify_last_line` after a semicolon.\n' +
+  '1. `t0=$(date +%s); ./tools/verify > "${TMPDIR:-/tmp}/cycle-run-final-verify.log" 2>&1; echo "exit=$?"; t1=$(date +%s); echo "seconds=$((t1-t0))"; tail -1 "${TMPDIR:-/tmp}/cycle-run-final-verify.log"` — give this one Bash call a timeout of ' + VERIFY_TIMEOUT_MS + ' milliseconds; the run finishes inside the budget AGENTS.md Commands states. Return the exit status as `verify_exit`, the last line of the log as `verify_last_line`, and the seconds as `verify_seconds`. If it fails, append the `verify: ... FAILED` summary lines from the log to `verify_last_line` after a semicolon.\n' +
   '2. `git status --porcelain` — `clean` is true only if it prints nothing; return what it printed (possibly empty) as `status`.\n' +
   '3. `git rev-parse HEAD` — return as `head`.\n' +
   '4. `date -u +%Y-%m-%dT%H:%M:%SZ` — return as `finished_at`.\n' +
