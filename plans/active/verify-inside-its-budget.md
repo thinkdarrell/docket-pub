@@ -15,7 +15,7 @@ How to see it working: in this worktree, run `./tools/verify`. The summary lines
 ## Progress
 
 - [x] (2026-12-02 03:17Z) M1: the test tiers run in parallel by hand: `tools/test-db --suffix` builds a named database, `tests/conftest.py` gives each pytest-xdist worker a database of its own and keeps the migration files on one worker in collection order, and `-n auto --dist loadfile` reports the totals the serial run reports
-- [ ] M2: `./tools/verify` runs the two pytest tiers in parallel, refuses to start while another run holds the checkout, prints its time against the budget `AGENTS.md` Commands states, and finishes inside that budget on the development machine with the serial run's totals
+- [x] (2026-12-02 03:46Z) M2: `./tools/verify` runs the two pytest tiers in parallel, refuses to start while another run holds the checkout, prints its time against the budget `AGENTS.md` Commands states, and finishes inside that budget on the development machine with the serial run's totals
 - [ ] M3: the workflow scripts tell their agents a timeout that exceeds the budget from one constant per script, the reviewers are told to test on a database of their own, and a committed stub runtime under `tools/fixtures/workflows/` runs both scripts' control flow
 - [ ] M4: the closing documents: `docs/specs/operations.md` describes the parallel run, the two skills' figures point at `AGENTS.md`, the decisions are graduated, and `docs/DEBT.md` loses the rows paid and dates the rows re-deferred
 
@@ -55,6 +55,9 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
 
 - Observation (M2, 2026-12-02): the eight verify runs of this session that used workers (six passing in full, one with the broken test, one with the budget removed) each printed `4061` tests accounted for in the fast tiers and `1212 passed` in the integration tier, and none printed an `error`. The unexplained two errors of M1 did not recur; with M1's 25 by-hand runs that is one fast-tier run in 33 and still unexplained.
   Evidence: the totals lines in Artifacts and Notes, M2; `grep -c " error" ` over the eight logs was not made as one command, the count is from reading each run's totals line as it was printed.
+
+- Correction (M2, 2026-12-02, appended after commit `3e744b8`): two Evidence lines above said a command was not run; both have now been run, after the closing run. `grep -rln "verify.lock\|OVER BUDGET" tests tools/fixtures` printed nothing and exited 1, so no test or fixture names the lock or the budget line. Over the eight logs of runs that used workers (the first run, the lock's first run, the leftover-pid run, the side-by-side parallel run, the over-budget run, the broken-test run, the no-budget run, and the closing run, which is the sixth passing one and was made after that entry was written), a count of totals lines holding `error` printed `0` for each. The entry's "eight runs, six passing" is therefore true only with the closing run counted.
+  Evidence: the two commands, run at `3e744b8` on a clean tree; the logs are `verify-*.log` in the session scratchpad, which does not outlive the session.
 
 ## Decision Log
 
@@ -532,6 +535,25 @@ The failing case of the `fast-verify` card, the three lines of Concrete Steps on
 Line 294 run as printed, through `sh -c`, before the file was removed: exit 1, `FAILED tests/unit/test_zz_deliberately_broken.py::test_broken - AssertionErro...`, `1 failed, 4061 passed, 5 skipped, 4 xfailed, 10 warnings in 37.16s`, and the listing empty afterwards. After `rm`, `git status --short` printed nothing.
 
 The over-budget arm, the line of Concrete Steps on commit `1e8e1fd`: `exit=0`, `verify: OVER BUDGET: 79s against the 1 s budget (AGENTS.md Commands); docs/capabilities/fast-verify.md says the budget or the command's contents must change.`, `verify: all 6 checks passed in 79s.`; `git checkout AGENTS.md` printed `Updated 1 path from the index`. The no-budget arm and the blocked import are in Surprises.
+
+The closing run, `./tools/verify` on commit `3e744b8` with a clean tree, exit 0, the listing empty and `git status --short` printing nothing afterwards:
+
+    verify: pytest tiers run with -n auto on 8 cores.
+    4061 passed, 5 skipped, 4 xfailed, 10 warnings in 37.16s
+    1212 passed, 17 warnings in 27.05s
+    judge fixtures: 12 of 12 passed
+    147 passed, 1 warning in 10.19s
+    verify: test-db ... ok (0s) postgresql://docket:docket_dev@localhost:5432/docket_test_a045a44c
+    verify: unit+web+services ... ok (38s)
+    verify: integration ... ok (28s)
+    verify: judge-fixtures ... ok (1s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (10s)
+    verify: plans ... ok (0s)
+    verify: 78s of the 240 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 78s.
+
+The commit after `3e744b8` changes this file only, so M3's session may read this run as its opening run under the rule in Concrete Steps.
 
 ## Interfaces and Dependencies
 
