@@ -14,7 +14,7 @@ How to see it working: in this worktree, run `./tools/verify`. The summary lines
 
 ## Progress
 
-- [ ] M1: the test tiers run in parallel by hand: `tools/test-db --suffix` builds a named database, `tests/conftest.py` gives each pytest-xdist worker a database of its own and keeps the migration files on one worker in collection order, and `-n auto --dist loadfile` reports the totals the serial run reports
+- [x] (2026-12-02 03:17Z) M1: the test tiers run in parallel by hand: `tools/test-db --suffix` builds a named database, `tests/conftest.py` gives each pytest-xdist worker a database of its own and keeps the migration files on one worker in collection order, and `-n auto --dist loadfile` reports the totals the serial run reports
 - [ ] M2: `./tools/verify` runs the two pytest tiers in parallel, refuses to start while another run holds the checkout, prints its time against the budget `AGENTS.md` Commands states, and finishes inside that budget on the development machine with the serial run's totals
 - [ ] M3: the workflow scripts tell their agents a timeout that exceeds the budget from one constant per script, the reviewers are told to test on a database of their own, and a committed stub runtime under `tools/fixtures/workflows/` runs both scripts' control flow
 - [ ] M4: the closing documents: `docs/specs/operations.md` describes the parallel run, the two skills' figures point at `AGENTS.md`, the decisions are graduated, and `docs/DEBT.md` loses the rows paid and dates the rows re-deferred
@@ -34,6 +34,12 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
 
 - Observation (M1, 2026-12-02): nothing committed tests the three additions to `tests/conftest.py` or `build_worker_databases`; a unit test cannot start workers or reach a server it may build on. They are held by the by-hand runs recorded in Artifacts and Notes (the totals, the pin, the guard, the three refusals, and three scratch tests that each wrote the database its worker was connected to), and from M2 on by every `./tools/verify`, whose two tier checks fail or lose their totals if a hook stops working. The drop's fallback is likewise held only by the induced run above.
   Evidence: the removal check (Artifacts and Notes) covers `tests/support/parallel.py`'s pure pieces and `tools/test-db`'s refusals, 23 removals, each failing a test; it has no removal for the hooks.
+
+- Observation (M1, 2026-12-02): one parallel run of the fast tiers, of 27 made in the session, printed `4059 passed, 5 skipped, 4 xfailed, 10 warnings, 2 errors in 36.69s`. Which two tests, and what the errors said, is not known: the line was run as Concrete Steps writes it, through `tail -1`, which kept the totals and threw the rest away. This is the carve-out against M1's acceptance, and it is unexplained.
+  Evidence: the run was the first after commit `16a1907`, on that tree. The 26 other runs printed `4061 passed, 5 skipped, 4 xfailed`: one before the drop was mended, four in the sampling runs of the first observation above, and 21 after the errored run on the same tree, 19 of them one after another with `-rfE` and the whole output kept in the session scratchpad, to catch it, which they did not. Two errors and two fewer passes means two tests whose setup or teardown raised, not two failed assertions. What was ruled out by looking: the fast tiers hold no test that creates or drops a database (`grep -rlE "CREATE DATABASE|DROP DATABASE|pg_terminate_backend" tests` names only `tests/integration/test_analytics_views.py`); the server was not out of connections (a run sampled every quarter second peaked at 7 sessions against `max_connections` 100). Not ruled out: an autovacuum worker in a worker's database at the wrong moment, which is the one thing this session saw the server do to these databases unasked; a fixture that waits on a subprocess with a time limit while eight workers load eight cores. The session did not find the tests, so it mended nothing, and excluded nothing. The next session that sees an `error` in a parallel tier has the output if it does not pipe the run through `tail -1`; from M2 on `./tools/verify` prints each check's whole output above its summary line, so it will be kept there. Concrete Steps now says so for the by-hand lines.
+
+- Observation (M1, 2026-12-02): the integration tier under workers printed `1212 passed` and no skip on every one of its ten runs in the session (27 to 31 s), so the eight tests of `tests/integration/test_search_vector_v3.py` run on a fresh database and nothing else in the tier leaned on a leftover.
+  Evidence: Artifacts and Notes, M1.
 
 ## Decision Log
 
@@ -116,6 +122,8 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
 ## Outcomes & Retrospective
 
 As authored on 2026-12-01, nothing has been executed, so there is no outcome to compare with the purpose yet. Each milestone session adds its entry below this sentence.
+
+M1 (2026-12-02). Achieved: either pytest tier can be run by hand with `-n auto --dist loadfile`, each worker on a database of its own built at the start of the run, and the totals are the serial run's: fast tiers `4061 passed, 5 skipped, 4 xfailed` in about 37 s against 212 s serial; integration `1212 passed`, no skips, in about 27 s against 136 s serial. The 21 migration files run on one worker, in collection order, first. `tools/test-db` has its four forms. `./tools/verify`, still serial, passed on commit `16a1907` in 358 s with the fast tiers at 4,061 (4,023 and the 38 tests of `tests/unit/test_parallel_support.py`). Gaps, both in Surprises: one parallel run of the fast tiers in 27 printed two errors that were not captured and did not recur, so "the same totals" is observed 26 times in 27 and not explained for the one; and no committed test holds the conftest's hooks or the drop's fallback. Not planned and done: `tools/test-db`'s drop now survives an autovacuum worker in the database (Decision Log). Lesson: a by-hand line that ends in `tail -1` is a line that cannot be investigated afterwards; with nine databases a run, a race in the server that one database met rarely is met in an afternoon.
 
 ## Context and Orientation
 
@@ -250,7 +258,7 @@ Expected: `postgresql://***@localhost:5432/docket_test_a045a44c_gw0`; a usage li
     DATABASE_URL=$(tools/test-db) venv/bin/python -m pytest tests/integration -q -p no:cacheprovider -n auto --dist loadfile | tail -1
     tools/test-db --drop
 
-Expected: `<4023 plus the tests tests/unit/test_parallel_support.py collects> passed, 5 skipped, 4 xfailed, ... in <about 40>s` and `1212 passed, ... in <about 30>s` with no `skipped`. Observed at authoring with the prototype: `4023 passed, 5 skipped, 4 xfailed` in 36 s and `1204 passed, 8 skipped` in 27 s, the eight being the file M1 mends.
+Expected: `<4023 plus the tests tests/unit/test_parallel_support.py collects> passed, 5 skipped, 4 xfailed, ... in <about 40>s` and `1212 passed, ... in <about 30>s` with no `skipped`. Observed at authoring with the prototype: `4023 passed, 5 skipped, 4 xfailed` in 36 s and `1204 passed, 8 skipped` in 27 s, the eight being the file M1 mends. Observed in M1 with the committed code: `4061 passed, 5 skipped, 4 xfailed, 10 warnings in 36.52s` and `1212 passed, 17 warnings in 27.02s`. (M1 session: send each of these runs to a log with `-rfE`, `> "${TMPDIR:-/tmp}/tier.log" 2>&1; echo "exit=$?"; tail -1 "${TMPDIR:-/tmp}/tier.log"`, and not through `| tail -1` alone; one run in M1 printed `2 errors` and the pipe had thrown away which.)
 
 The pin (observed at authoring with the prototype on eight workers: the first command printed `102 [gw0]`, the second the 21 file names from `test_029_migration.py` to `test_051_migration.py` and then `test_migration_013.py`, the third a line for `tests/integration/test_029_migration.py::test_029_metadata_column_exists_and_is_jsonb`):
 
@@ -398,13 +406,53 @@ After `tools/test-db`, `tests/support/parallel.py` and the additions to `tests/c
 
 What each drop takes, observed: with the six databases `docket_test_a045a44c`, `..._gw1`, `..._scope`, `..._scopegw0`, `..._scopegw12` and `..._scopex` built, `tools/test-db --suffix scope --drop` (the options in the other order) left the base, `_gw1` and `_scopex`; `tools/test-db --drop` then left `_scopex` alone; `tools/test-db --drop --suffix scopex` left nothing.
 
+The tiers by hand on the committed code (`16a1907`), each line as Concrete Steps gives it, parallel and then without `-n auto --dist loadfile`:
+
+    fast tiers, -n auto:   4061 passed, 5 skipped, 4 xfailed, 10 warnings in 36.52s
+    fast tiers, serial:    4061 passed, 5 skipped, 4 xfailed, 2 warnings in 212.44s (0:03:32)
+    integration, -n auto:  1212 passed, 17 warnings in 27.02s
+    integration, serial:   1212 passed, 2 warnings in 135.76s (0:02:15)
+
+The serial integration run was made with `-rs` and its log holds no `SKIPPED` line. The parallel fast-tier line is the first of the 19 kept runs; the run made just before it on the same tree is the one that printed `4059 passed, 5 skipped, 4 xfailed, 10 warnings, 2 errors in 36.69s` (Surprises). After the fast tiers under `-n auto` the listing command printed the base database and `docket_test_a045a44c_gw0` to `_gw7`; after `tools/test-db --drop`, nothing. The five skips of the fast tiers are the same five both ways (`tests/web/test_p5_translation.py` lines 38, 64, 123 and 212, `tests/web/test_city_overview_render.py` line 158).
+
+The pin, the three commands of Concrete Steps on an eight-worker run that ended `1212 passed, 17 warnings in 30.71s`:
+
+    102 [gw0]
+    test_029_migration.py test_033_migration.py test_034_migration.py test_035_migration.py test_036_migration.py test_037_migration.py test_038_migration.py test_039_migration.py test_040_migration.py test_041_migration.py test_042_migration.py test_043_migration.py test_044_migration.py test_045_migration.py test_046_migration.py test_047_migration.py test_048_migration.py test_049_migration.py test_050_migration.py test_051_migration.py test_migration_013.py
+    [gw0] [  0%] PASSED tests/integration/test_029_migration.py::test_029_metadata_column_exists_and_is_jsonb
+
+The guard, the line of Concrete Steps: `exit=2`, `! _pytest.outcomes.Exit: tests: refusing to run against database 'nonexistent_guardcheck':`, the listing empty before and after, and no `gw` anywhere in the log.
+
+The conftest's other refusals, each run by hand on `tests/unit/test_dollar_tier.py`: with `PYTEST_XDIST_WORKER=gw0` set and no handed-over URL, `! _pytest.outcomes.Exit: tests: worker gw0 was given no database of its own (DOCKET_TEST_WORKER_URL_GW0 is not set); ...` and exit 2; with `-n 2 --dist loadfile` and a `DATABASE_URL` naming `docket_test_x` on a port nothing listens on, `Exit: tests: could not build the worker databases: tools/test-db --suffix gw0 exited 2:` and exit 2; with `-n 2 --dist loadfile` and a base suffix of 25 characters, `tests: could not build the worker databases: the database suffix 'aaaaaaaaaaaaaaaaaaaaaaaaa' is 25 characters; a run on workers takes a suffix of at most 24, ...` and exit 2; with `-n 0`, `83 passed` and only the base database in the listing. Three scratch tests (not committed) run with `-n 3 --dist loadfile` each wrote what its worker saw: `gw0 env=docket_test_a045a44c_gw0 config=docket_test_a045a44c_gw0 connected=docket_test_a045a44c_gw0`, and the same for `gw1` and `gw2` with their own names, `config` being `docket.config.DATABASE_URL` and `connected` being `select current_database()` through `docket.db.db`.
+
+`tests/integration/test_search_vector_v3.py` alone on a freshly built database: `8 passed, 1 warning in 0.18s`, and `select count(*) from meetings` on that database afterwards printed `0`.
+
+The removal check. 16 rules taken one at a time out of a copy of `tests/support/parallel.py` held in memory (a scratch pytest plugin that compiles the altered source as `tests.support.parallel`), `tests/unit/test_parallel_support.py` run against each: every one failed at least one test (the migration rule 6; `tests/integration/` in the pattern 1; each of the two file shapes 4 and 3; the first `::` 2; the base suffix carried into the worker's 3; the query string cut off 1; the cap removed 1, raised to 25 1, lowered to 23 2; the eight-hex shape of the name 1; the spacing before the budget's number 2 and after it 2; the `- Verify` anchor 2; the variable prefix 1; the scope's value 4), and with nothing removed `38 passed`. Seven rules taken one at a time out of a scratch copy of `tools/test-db` and the test's nine argument lists run against each copy on a port nothing listens on: every one let at least one list through (the character list 2, the empty suffix 1, the length 1, `--suffix` twice 1, `--drop` twice 1, the missing value 2, the unknown argument 1), and the unaltered copy none. 23 removals tried, 23 failed a test; no assertion was added after the commit that holds the tests failing (`f41e90a`).
+
+The closing run, `./tools/verify` on commit `16a1907` with a clean tree, exit 0, the listing empty afterwards:
+
+    4061 passed, 5 skipped, 4 xfailed, 2 warnings in 206.72s (0:03:26)
+    1212 passed, 2 warnings in 136.68s (0:02:16)
+    judge fixtures: 12 of 12 passed
+    147 passed, 1 warning in 10.79s
+    verify: test-db ... ok (0s) postgresql://docket:docket_dev@localhost:5432/docket_test_a045a44c
+    verify: unit+web+services ... ok (209s)
+    verify: integration ... ok (137s)
+    verify: judge-fixtures ... ok (0s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (12s)
+    verify: plans ... ok (0s)
+    verify: all 6 checks passed in 358s.
+
+The commit after `16a1907` changes this file only, so M2's session may read this run as its opening run under the rule in Concrete Steps.
+
 ## Interfaces and Dependencies
 
 pytest-xdist, `>=3.6,<4`, in the `dev` extra of `pyproject.toml` only. It brings execnet. The upper bound is there because the scheduler rule subclasses `xdist.scheduler.loadscope.LoadScopeScheduling` and overrides `_split_scope`, a method name that a major version may change.
 
-`tools/test-db`: the four forms given in the Plan of Work (bare; `--suffix <s>`; `--drop`; `--drop --suffix <s>`), `<s>` matching `^[a-z0-9]{1,32}$`, exit 2 for anything else.
+`tools/test-db`: the four forms given in the Plan of Work (bare; `--suffix <s>`; `--drop`; `--drop --suffix <s>`), `<s>` matching `^[a-z0-9]{1,32}$`, exit 2 for anything else. As built in M1: an option given twice is refused too, and a drop tries `WITH (FORCE)`, then a plain drop, then `WITH (FORCE)` again (Decision Log, M1 session).
 
-`tests/support/parallel.py`: `MIGRATION_SCOPE`, `WORKER_URL_ENV_PREFIX`, `scope_for(nodeid: str) -> str`, `worker_suffix(base_url: str, worker: str) -> str`, `build_worker_databases(base_url: str, count: int) -> dict[str, str]`.
+`tests/support/parallel.py`: `MIGRATION_SCOPE`, `WORKER_URL_ENV_PREFIX`, `scope_for(nodeid: str) -> str`, `worker_suffix(base_url: str, worker: str) -> str`, `build_worker_databases(base_url: str, count: int) -> dict[str, str]`. As built in M1 it also holds `BUDGET_PATTERN`, the compiled pattern `^- Verify .*budget\s*([0-9]+)\s*s` matched against one line of `AGENTS.md` with the number in group 1 (M2 writes the same pattern for `sed` in `tools/verify` and a comment there naming this constant; the constant's comment already names `tools/verify`), and `MAX_BASE_SUFFIX = 24`.
 
 `tools/verify`: the environment variable `VERIFY_WORKERS` (default `auto`; `0` is serial); the lock file `venv/verify.lock`, held with `flock` and holding the holder's pid; exit 0, 1, or 3; the cores line, the budget line in its three forms, and the unchanged final line, with the exact texts given in the Plan of Work.
 
@@ -417,3 +465,5 @@ Numbers this plan does not spend in advance. A decision record or a debt row add
 Revision note, 2026-12-01 (authoring). This is the first version. It was written from the operator's goal and a scope brief, whose content is folded into Purpose and Context. Deliberately left out, at the operator's word or the brief's: the review-fix loop in `cycle-run`'s closing sequence and making closing resumable (`D43`), which a second plan takes; merging or re-modelling the factory's mechanical agents; adding `ruff` or any other check to verify (`D203`); GitHub issue #153 (`cycle-run` refuses the string form of its arguments); speeding up or deleting individual tests; `D41` and `D30`; the measurements of past runs in `GOALS.md`; any change to the continuous-integration runner or a split of its one job. The relayed line "or 'accepted' it's not always that" arrived with the goal and could not be related to it; nothing here acts on it, and the operator restates it if it was meant for this plan.
 
 Revision note, 2026-12-01 (operator session, before any milestone ran). Revised against the principal engineer's review of this plan; the eight Decision Log entries dated 2026-12-01 and attributed to the operator session say what was taken, what was not, and why. Changed: the lock is held with `flock` on a file and nothing judges a lock stale; the session-start hook is marked `tryfirst`; a unit test pins the migration files as the first unit of the integration tier; lines that run pytest and then drop the database keep pytest's exit status; a base suffix is capped at 24 characters; the stub runtime has five scenarios, two of them halts, and `tools/check-workflows` runs it, so the debt row about it is not added; the budget pattern allows any spacing and is tested against `AGENTS.md`. Not taken: building worker databases from a template. The first revision note's last sentence, about a relayed line, is settled by the last of those entries.
+
+Revision note, 2026-12-02 (M1 session). M1 executed and ticked. Added: three Surprises (the drop refused while an autovacuum worker is in the database; nothing committed tests the conftest's hooks; one parallel fast-tier run in 27 with two uncaptured errors, the carve-out), three Decision Log entries (the opening run read from the baseline; the drop's fallback, which the Plan of Work did not ask for; six ambiguities resolved), the M1 entry of Outcomes, the M1 transcripts in Artifacts and Notes, the observed totals and a warning against `| tail -1` in Concrete Steps, and in Interfaces the two constants and the drop's behaviour as built. No milestone's scope or acceptance was changed.
