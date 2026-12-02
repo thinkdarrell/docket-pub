@@ -10,8 +10,18 @@
 # in an async function so that a top-level `return` and `await` parse, passes
 # `node --check`; and the body uses none of the clock or loader calls the
 # runtime forbids. Zero scripts is a failure: an empty scope passing forever
-# is a silent failure. Requires `node` on PATH. Run it from anywhere; it works
-# in the checkout that contains it.
+# is a silent failure.
+#
+# When every file passes, it then runs the scripts' stub runtime,
+# tools/fixtures/workflows/run, with no argument: each scenario under
+# tools/fixtures/workflows/scenarios/ runs one script's body against canned
+# agent returns and checks the status it returns, the prompts it built and the
+# lines it logged. The stub's lines follow this check's own, and this check
+# fails when the stub does. The stub is not run when a file failed above: a
+# body that does not parse has nothing to run.
+#
+# Requires `node` on PATH. Run it from anywhere; it works in the checkout that
+# contains it.
 set -u
 
 cd "$(dirname "$0")/.."
@@ -145,7 +155,8 @@ if [ "$TOTAL" -eq 0 ]; then
 fi
 if [ "$FAILED" -eq 0 ]; then
     echo "workflows: $TOTAL of $TOTAL ok"
-    exit 0
+    tools/fixtures/workflows/run
+    exit $?
 fi
 echo "workflows: $FAILED of $TOTAL failed"
 exit 1
