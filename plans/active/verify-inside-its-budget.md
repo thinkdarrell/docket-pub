@@ -145,6 +145,14 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
   Rationale: each is the narrowest reading under which the texts the Plan of Work fixes are printed unchanged.
   Date/Author: 2026-12-02, M2 session (Claude).
 
+- Decision (M3 session): the opening `./tools/verify` was not made; M2's closing run in Artifacts and Notes is read in its place.
+  Rationale: the rule in `skills/plan-execute/SKILL.md` and this plan's Concrete Steps. The plan names commit `3e744b8` as the tree of M2's passing closing run. Observed at the start of the session, before any edit, at `ea0fc16`: `git status --short` printed nothing, and `git diff --stat 3e744b8 HEAD -- . ':(exclude)plans'` printed nothing. The listing command printed nothing. The closing run of the milestone is made.
+  Date/Author: 2026-12-02, M3 session (Claude).
+
+- Decision (M3 session): the stub runtime and its five scenarios are committed before the edits to the two workflow scripts, so the scenarios' failing state is a commit and not only this sentence; `tools/check-workflows` is given the stub in a later commit, once it passes.
+  Rationale: `skills/plan-execute/SKILL.md` asks for the failing test before the code that makes it pass. Observed on the tree of that commit, `tools/fixtures/workflows/run`: `workflows-stub: 5 of 5 failed`, exit 1, and every reason printed is about a prompt's text (a prompt holding `300000` or `about 150 seconds`, or lacking `600000 milliseconds`, `AGENTS.md Commands` or `tools/test-db --suffix`); no scenario failed on its status or on a logged line, so the control flow of both scripts already runs under the stub as the scenarios expect.
+  Date/Author: 2026-12-02, M3 session (Claude).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-01, nothing has been executed, so there is no outcome to compare with the purpose yet. Each milestone session adds its entry below this sentence.

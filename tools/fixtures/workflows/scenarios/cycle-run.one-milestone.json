@@ -1,0 +1,109 @@
+{
+  "workflow": "cycle-run",
+  "args": [
+    "plans/active/example.md",
+    1
+  ],
+  "agents": {
+    "preflight": {
+      "worktree": "/stub/docket-pub/.claude/worktrees/example",
+      "started_at": "2026-01-01T00:00:00Z",
+      "checks": [
+        {
+          "name": "worktree",
+          "ok": true,
+          "detail": "/stub/docket-pub/.claude/worktrees/example"
+        },
+        {
+          "name": "branch",
+          "ok": true,
+          "detail": "plan/example"
+        },
+        {
+          "name": "plan-file",
+          "ok": true,
+          "detail": "exit=0"
+        },
+        {
+          "name": "clean-tree",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "origin",
+          "ok": true,
+          "detail": "https://github.com/thinkdarrell/docket-pub.git"
+        },
+        {
+          "name": "ls-remote",
+          "ok": true,
+          "detail": "exit=0"
+        },
+        {
+          "name": "gh-user",
+          "ok": true,
+          "detail": "thinkdarrell"
+        },
+        {
+          "name": "venv-import",
+          "ok": true,
+          "detail": "/stub/docket-pub/.claude/worktrees/example/src/docket/__init__.py"
+        },
+        {
+          "name": "verify",
+          "ok": true,
+          "detail": "verify: all 6 checks passed in 78s.; 80s"
+        },
+        {
+          "name": "snapshot",
+          "ok": true,
+          "detail": "open=1 done=1"
+        }
+      ]
+    },
+    "snapshot": {
+      "clean": true,
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "epoch": 1767225600,
+      "snapshot_exit": 0,
+      "snapshot_path": "/stub/tmp/cycle-run-example-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.snapshot",
+      "open_entries": [
+        "M2: the second thing"
+      ],
+      "done_count": 1,
+      "defect": ""
+    },
+    "milestone:": {
+      "report": "M2 executed; nothing carved out; no milestone is next."
+    },
+    "judge": {
+      "judge_exit": 0,
+      "judge_output": "judge: advanced M2: the second thing",
+      "verify_exit": 0,
+      "verify_last_line": "verify: all 6 checks passed in 78s.",
+      "verify_seconds": 80,
+      "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "epoch": 1767226200
+    }
+  },
+  "expect": {
+    "status": "advanced",
+    "prompts_contain": {
+      "preflight": [
+        "600000 milliseconds",
+        "AGENTS.md Commands"
+      ],
+      "judge": [
+        "600000 milliseconds",
+        "AGENTS.md Commands"
+      ]
+    },
+    "prompts_never_contain": [
+      "300000",
+      "about 150 seconds"
+    ],
+    "log_contains": [
+      "cycle-run: advanced \"M2: the second thing\" in 600s"
+    ]
+  }
+}

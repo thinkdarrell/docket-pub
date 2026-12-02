@@ -1,0 +1,62 @@
+{
+  "workflow": "cycle-plan",
+  "args": [
+    "Make the example true."
+  ],
+  "agents": {
+    "guard": {
+      "checkout": "/stub/docket-pub",
+      "main": "/stub/docket-pub",
+      "ok": true,
+      "detail": "checkout: /stub/docket-pub",
+      "origin_main": "cccccccccccccccccccccccccccccccccccccccc"
+    },
+    "scope": {
+      "outcome": "The example command prints the example line.",
+      "slug": "example",
+      "files": [
+        "tools/verify"
+      ],
+      "debt_paid": [],
+      "debt_tripped": [],
+      "specs_altered": [],
+      "out_of_scope": [],
+      "questions": []
+    },
+    "setup": {
+      "worktree": "/stub/docket-pub/.claude/worktrees/example",
+      "branch": "plan/example",
+      "venv_seconds": 18,
+      "import_path": "/stub/docket-pub/.claude/worktrees/example/src/docket/__init__.py",
+      "ok": true,
+      "detail": "exit=0"
+    },
+    "plan-author": {
+      "plan_path": "plans/active/example.md",
+      "milestone_count": 2,
+      "first_milestone": "M1: the first thing",
+      "first_acceptance": "The example command prints the example line.",
+      "left_out": "Nothing."
+    },
+    "check": {
+      "ok": true,
+      "detail": "exit=0; clean; one line",
+      "open_count": 2
+    }
+  },
+  "expect": {
+    "status": "planned",
+    "prompts_contain": {
+      "plan-author": [
+        "AGENTS.md Commands"
+      ]
+    },
+    "prompts_never_contain": [
+      "300000",
+      "about 150 seconds"
+    ],
+    "log_contains": [
+      "cycle-plan: planned; plans/active/example.md on plan/example"
+    ]
+  }
+}
