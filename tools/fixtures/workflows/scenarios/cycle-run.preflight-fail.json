@@ -1,0 +1,74 @@
+{
+  "workflow": "cycle-run",
+  "args": [
+    "plans/active/example.md"
+  ],
+  "agents": {
+    "preflight": {
+      "worktree": "/stub/docket-pub/.claude/worktrees/example",
+      "started_at": "2026-01-01T00:00:00Z",
+      "checks": [
+        {
+          "name": "worktree",
+          "ok": true,
+          "detail": "/stub/docket-pub/.claude/worktrees/example"
+        },
+        {
+          "name": "branch",
+          "ok": true,
+          "detail": "plan/example"
+        },
+        {
+          "name": "plan-file",
+          "ok": true,
+          "detail": "exit=0"
+        },
+        {
+          "name": "clean-tree",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "origin",
+          "ok": true,
+          "detail": "https://github.com/thinkdarrell/docket-pub.git"
+        },
+        {
+          "name": "ls-remote",
+          "ok": true,
+          "detail": "exit=0"
+        },
+        {
+          "name": "gh-user",
+          "ok": true,
+          "detail": "thinkdarrell"
+        },
+        {
+          "name": "venv-import",
+          "ok": true,
+          "detail": "/stub/docket-pub/.claude/worktrees/example/src/docket/__init__.py"
+        },
+        {
+          "name": "verify",
+          "ok": false,
+          "detail": "verify: 1 of 6 checks failed in 78s.; 80s; verify: integration ... FAILED (28s)"
+        },
+        {
+          "name": "snapshot",
+          "ok": true,
+          "detail": "open=1 done=1"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "status": "halt",
+    "prompts_never_contain": [
+      "300000",
+      "about 150 seconds"
+    ],
+    "log_contains": [
+      "preflight check verify failed"
+    ]
+  }
+}

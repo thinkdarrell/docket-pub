@@ -12,6 +12,25 @@
 # final line, and exits nonzero if any check failed. Run it from anywhere; it
 # works in the checkout that contains it.
 #
+# The two pytest checks under tests/ run on pytest-xdist workers, one per core
+# (-n auto --dist loadfile), each worker on a throwaway database of its own
+# that tests/conftest.py builds at the start of the pytest run and that the
+# drop at exit removes with the base one. VERIFY_WORKERS sets the count:
+# VERIFY_WORKERS=0 ./tools/verify is the serial run. The producer suite has
+# no conftest to hand its workers databases and runs serially on the base one.
+#
+# One run per checkout: the run holds venv/verify.lock with flock, and a
+# second run started while it does prints one line naming the holder and
+# exits 3, having built and dropped nothing, because two runs would rebuild
+# the test databases under each other. The kernel releases the lock when the
+# run and everything it started are gone; the file stays, holds the last
+# holder's pid, and blocks nothing by itself. No run judges a lock stale.
+#
+# The line before the last compares the run's time with the budget written on
+# the Verify line of AGENTS.md Commands, in one of three forms (inside it,
+# OVER BUDGET, no budget found). It never changes the exit status: 0 when
+# every check passed, 1 when one failed, 3 when the checkout was held.
+#
 # To add a check, add one `check <name> <command...>` line below.
 set -u
 
@@ -23,6 +42,25 @@ RERUN=""
 TOTAL=0
 FAILED=0
 DB_READY=no
+WORKERS=${VERIFY_WORKERS:-auto}
+LOCK=venv/verify.lock
+
+# The lock, before anything is built. The descriptor is opened for appending,
+# which does not empty the file a holder wrote its pid in, and is inherited
+# by everything this run starts, so a killed run whose pytest is still going
+# keeps the checkout held until that pytest ends. A refused run exits here,
+# before the trap below is set: it must never drop the holder's databases.
+if ! command -v flock >/dev/null 2>&1; then
+    echo "verify: flock not found; running without the checkout lock."
+elif [ -d venv ]; then
+    exec 9>>"$LOCK"
+    if ! flock -n 9; then
+        holder=$(head -1 "$LOCK" 2>/dev/null)
+        echo "verify: another ./tools/verify is running in this checkout (pid ${holder:-unknown}, lock $LOCK); two runs would rebuild the test databases under each other. Wait for it to finish and run again."
+        exit 3
+    fi
+    echo $$ > "$LOCK"
+fi
 
 # check <name> <command...>: run the command, remember its result.
 check() {
@@ -37,7 +75,7 @@ check() {
             status=FAILED
             FAILED=$((FAILED + 1))
             RERUN="$RERUN
-    DATABASE_URL=\$(tools/test-db) $*; tools/test-db --drop"
+    DATABASE_URL=\$(tools/test-db) $*; rc=\$?; tools/test-db --drop; (exit \$rc)"
         fi
         status="$status ($(( $(date +%s) - t0 ))s)"
     else
@@ -59,10 +97,20 @@ else
     SUMMARY="verify: test-db ... FAILED"
 fi
 
-# The checks. Keep pytest's default collection order inside tests/integration:
-# test_033_migration.py must collect before test_migration_013.py.
-check "unit+web+services" $PY -m pytest tests/unit tests/web tests/services -q -p no:cacheprovider
-check "integration"       $PY -m pytest tests/integration -q -p no:cacheprovider
+# What the run had, for a log read later: under -q pytest-xdist prints no
+# worker count.
+echo "verify: pytest tiers run with -n $WORKERS on $(getconf _NPROCESSORS_ONLN 2>/dev/null || echo unknown) cores."
+if ! $PY -c 'import xdist' >/dev/null 2>&1; then
+    echo "verify: pytest-xdist is not installed in this checkout's venv; run: venv/bin/pip install -e \".[dev]\""
+fi
+
+# The checks. The order tests/integration leans on (test_033_migration.py
+# before test_migration_013.py, the migration files before any test that
+# leaves a city with a calendar key) is kept by tests/conftest.py, which pins
+# every migration test file to one worker in collection order; --dist
+# loadfile keeps the order inside every other file.
+check "unit+web+services" $PY -m pytest tests/unit tests/web tests/services -q -p no:cacheprovider -n $WORKERS --dist loadfile
+check "integration"       $PY -m pytest tests/integration -q -p no:cacheprovider -n $WORKERS --dist loadfile
 check "judge-fixtures"    tools/fixtures/judge/run
 check "workflows"         tools/check-workflows
 check "transcriber"       $PY -m pytest transcriber/tests -q -p no:cacheprovider
@@ -71,6 +119,18 @@ check "plans"             tools/check-plans
 ELAPSED=$(( $(date +%s) - START ))
 echo
 echo "$SUMMARY"
+
+# The budget, read from the Verify line of AGENTS.md Commands, its one home.
+# The pattern is BUDGET_PATTERN of tests/support/parallel.py written for sed;
+# a change to one is a change to the other. Reported, never enforced.
+BUDGET=$(sed -n 's/^- Verify .*budget[[:space:]]*\([0-9][0-9]*\)[[:space:]]*s.*/\1/p' AGENTS.md 2>/dev/null | head -1)
+if [ -z "$BUDGET" ]; then
+    echo "verify: no budget found on the Verify line of AGENTS.md Commands (expected \"budget <N> s\")."
+elif [ "$ELAPSED" -le "$BUDGET" ]; then
+    echo "verify: ${ELAPSED}s of the $BUDGET s budget (AGENTS.md Commands)."
+else
+    echo "verify: OVER BUDGET: ${ELAPSED}s against the $BUDGET s budget (AGENTS.md Commands); docs/capabilities/fast-verify.md says the budget or the command's contents must change."
+fi
 if [ "$FAILED" -eq 0 ]; then
     echo "verify: all $TOTAL checks passed in ${ELAPSED}s."
     exit 0

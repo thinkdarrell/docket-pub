@@ -1,0 +1,124 @@
+{
+  "workflow": "cycle-run",
+  "args": [
+    "plans/active/example.md"
+  ],
+  "agents": {
+    "preflight": {
+      "worktree": "/stub/docket-pub/.claude/worktrees/example",
+      "started_at": "2026-01-01T00:00:00Z",
+      "checks": [
+        {
+          "name": "worktree",
+          "ok": true,
+          "detail": "/stub/docket-pub/.claude/worktrees/example"
+        },
+        {
+          "name": "branch",
+          "ok": true,
+          "detail": "plan/example"
+        },
+        {
+          "name": "plan-file",
+          "ok": true,
+          "detail": "exit=0"
+        },
+        {
+          "name": "clean-tree",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "origin",
+          "ok": true,
+          "detail": "https://github.com/thinkdarrell/docket-pub.git"
+        },
+        {
+          "name": "ls-remote",
+          "ok": true,
+          "detail": "exit=0"
+        },
+        {
+          "name": "gh-user",
+          "ok": true,
+          "detail": "thinkdarrell"
+        },
+        {
+          "name": "venv-import",
+          "ok": true,
+          "detail": "/stub/docket-pub/.claude/worktrees/example/src/docket/__init__.py"
+        },
+        {
+          "name": "verify",
+          "ok": true,
+          "detail": "verify: all 6 checks passed in 78s.; 80s"
+        },
+        {
+          "name": "snapshot",
+          "ok": true,
+          "detail": "open=1 done=1"
+        }
+      ]
+    },
+    "snapshot": {
+      "clean": true,
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "epoch": 1767225600,
+      "snapshot_exit": 0,
+      "snapshot_path": "/stub/tmp/cycle-run-example-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.snapshot",
+      "open_entries": [],
+      "done_count": 2,
+      "defect": ""
+    },
+    "diffstat": {
+      "fetch_exit": 0,
+      "base": "cccccccccccccccccccccccccccccccccccccccc",
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "diffstat": "3 files changed, 40 insertions(+), 2 deletions(-)",
+      "commits": [
+        "1111111",
+        "2222222"
+      ]
+    },
+    "review": {
+      "lens": "never used: the longer key `review:` answers the three reviewers, and `review record` the record",
+      "findings": [],
+      "declined": []
+    },
+    "review:": {
+      "lens": "stub",
+      "findings": [
+        {
+          "severity": "severe",
+          "title": "the stub finding",
+          "location": "tools/verify:1",
+          "claim": "a claim",
+          "evidence": "a command and what it printed",
+          "refutation": "tried and it held"
+        }
+      ],
+      "declined": []
+    },
+    "review record": {
+      "severe": 1,
+      "important": 0,
+      "minor": 0,
+      "commit": "dddddddddddddddddddddddddddddddddddddddd"
+    }
+  },
+  "expect": {
+    "status": "halt",
+    "prompts_contain": {
+      "review:": [
+        "tools/test-db --suffix"
+      ]
+    },
+    "prompts_never_contain": [
+      "300000",
+      "about 150 seconds"
+    ],
+    "log_contains": [
+      "review found 1 severe finding(s)"
+    ]
+  }
+}

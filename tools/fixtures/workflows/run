@@ -1,0 +1,288 @@
+#!/usr/bin/env node
+// tools/fixtures/workflows/run: a stub runtime for the saved workflows under
+// .claude/workflows/, so a script's control flow and the prompts it builds can
+// be exercised without a factory run (plan `verify-inside-its-budget`, M3).
+//
+// The Workflow tool runs a script's body with five names in scope: `args`,
+// `agent(prompt, options)`, `parallel(functions)`, `log(line)` and
+// `phase(title)`. This runner supplies the same five as stubs. No agent is
+// started: each `agent` call is answered from the scenario's canned returns,
+// and its prompt is kept so the scenario can say what it must hold.
+//
+// With no argument it runs every tools/fixtures/workflows/scenarios/*.json in
+// name order; with paths, those files. A scenario is a JSON object:
+//
+//   workflow  the script's basename, e.g. "cycle-run"
+//   args      passed to the body as `args` (optional)
+//   agents    an object from label to the canned value that agent resolves to.
+//             An agent whose `options.label` is not a key is answered by the
+//             longest key its label begins with; one that matches no key fails
+//             the scenario, naming the label. That is how a scenario says "no
+//             agent runs after this one": it lists no return for it.
+//   expect    status                 the `status` of the object the body returns
+//             prompts_contain        label key -> strings, each of which must
+//                                    occur in every prompt that key answered
+//                                    (a key that answered no agent fails)
+//             prompts_never_contain  strings, none of which may occur in any
+//                                    prompt of the run
+//             log_contains           strings, each of which must occur in some
+//                                    logged line
+//
+// A key this list does not name fails the scenario, so a misspelt expectation
+// cannot pass by being ignored.
+//
+// The body is the file with its meta declaration removed: from the line
+// beginning `export const meta = {` to the matching closing brace, counting
+// braces outside string literals, the rule tools/check-workflows states in its
+// header. It is run as the body of an async function, so a top-level `return`
+// and `await` work as they do in the runtime.
+//
+// Prints `workflows-stub: <scenario file> ... ok` or `workflows-stub:
+// <scenario file> ... FAILED: <reason>` per scenario, then `workflows-stub: N
+// of N ok` (exit 0) or `workflows-stub: K of N failed` (exit 1). Zero
+// scenarios is a failure. tools/check-workflows runs it with no argument, so
+// ./tools/verify does. Requires `node`; has no other dependency. Run it from
+// anywhere.
+'use strict'
+
+const fs = require('fs')
+const path = require('path')
+
+const ROOT = path.resolve(__dirname, '..', '..', '..')
+const SCENARIO_DIR = path.join(__dirname, 'scenarios')
+const WORKFLOW_DIR = path.join(ROOT, '.claude', 'workflows')
+const META_START = 'export const meta = {'
+const SCENARIO_KEYS = ['workflow', 'args', 'agents', 'expect']
+const EXPECT_KEYS = ['status', 'prompts_contain', 'prompts_never_contain', 'log_contains']
+// A script that never stops asking for agents is a failed scenario, not a hang.
+const MAX_AGENTS = 500
+
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+
+// The script's source with the meta declaration blanked out. Its line breaks
+// are kept, so a line number in an error is a line number of the file.
+function bodyOf(source) {
+  const start = source.startsWith(META_START) ? 0 : source.indexOf('\n' + META_START) + 1
+  if (start === 0 && !source.startsWith(META_START)) {
+    throw new Error(`no line begins \`${META_START}\``)
+  }
+  let depth = 0
+  let quote = ''
+  for (let i = start; i < source.length; i += 1) {
+    const c = source[i]
+    if (quote) {
+      if (c === '\\') i += 1
+      else if (c === quote) quote = ''
+    } else if (c === "'" || c === '"' || c === '`') {
+      quote = c
+    } else if (c === '{') {
+      depth += 1
+    } else if (c === '}') {
+      depth -= 1
+      if (depth === 0) {
+        const blank = source.slice(start, i + 1).replace(/[^\n]/g, '')
+        return source.slice(0, start) + blank + source.slice(i + 1)
+      }
+    }
+  }
+  throw new Error('the meta object is never closed')
+}
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function isStrings(value) {
+  return Array.isArray(value) && value.every((s) => typeof s === 'string' && s !== '')
+}
+
+// What is wrong with the scenario's own shape, as a list of reasons.
+function shapeProblems(scenario) {
+  if (!isObject(scenario)) return ['the scenario is not a JSON object']
+  const problems = []
+  for (const key of Object.keys(scenario)) {
+    if (!SCENARIO_KEYS.includes(key)) problems.push(`unknown scenario key "${key}"`)
+  }
+  if (typeof scenario.workflow !== 'string' || !/^[a-z0-9-]+$/.test(scenario.workflow)) {
+    problems.push('`workflow` is not a script basename (lower-case letters, digits, hyphens)')
+  }
+  if (!isObject(scenario.agents)) problems.push('`agents` is not an object')
+  const expect = scenario.expect
+  if (!isObject(expect)) {
+    problems.push('`expect` is not an object')
+    return problems
+  }
+  for (const key of Object.keys(expect)) {
+    if (!EXPECT_KEYS.includes(key)) problems.push(`unknown expect key "${key}"`)
+  }
+  if (typeof expect.status !== 'string') problems.push('`expect.status` is not a string')
+  if ('prompts_contain' in expect) {
+    if (!isObject(expect.prompts_contain)) {
+      problems.push('`expect.prompts_contain` is not an object')
+    } else {
+      for (const [key, strings] of Object.entries(expect.prompts_contain)) {
+        if (!isStrings(strings)) problems.push(`\`expect.prompts_contain\` for "${key}" is not an array of non-empty strings`)
+        if (isObject(scenario.agents) && !(key in scenario.agents)) {
+          problems.push(`\`expect.prompts_contain\` names "${key}", which is not a key of \`agents\``)
+        }
+      }
+    }
+  }
+  for (const key of ['prompts_never_contain', 'log_contains']) {
+    if (key in expect && !isStrings(expect[key])) problems.push(`\`expect.${key}\` is not an array of non-empty strings`)
+  }
+  return problems
+}
+
+// Run one scenario file; resolve to the list of reasons it failed (empty: ok).
+async function runScenario(file) {
+  let scenario
+  try {
+    scenario = JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch (error) {
+    return [`cannot read the scenario: ${error.message}`]
+  }
+  const shape = shapeProblems(scenario)
+  if (shape.length) return shape
+
+  const script = path.join(WORKFLOW_DIR, `${scenario.workflow}.js`)
+  let body
+  try {
+    body = bodyOf(fs.readFileSync(script, 'utf8'))
+  } catch (error) {
+    return [`cannot read .claude/workflows/${scenario.workflow}.js: ${error.message}`]
+  }
+
+  const keys = Object.keys(scenario.agents)
+  const prompts = [] // { label, key, prompt }
+  const lines = []
+  const problems = []
+
+  const agent = async (prompt, options) => {
+    const label = options && typeof options.label === 'string' ? options.label : ''
+    if (!label) {
+      problems.push('an agent was started with no label')
+      throw new Error('stub: agent with no label')
+    }
+    if (prompts.length >= MAX_AGENTS) {
+      problems.push(`the script started more than ${MAX_AGENTS} agents`)
+      throw new Error('stub: too many agents')
+    }
+    let key = null
+    for (const candidate of keys) {
+      if (label === candidate) {
+        key = candidate
+        break
+      }
+      if (label.startsWith(candidate) && (key === null || candidate.length > key.length)) key = candidate
+    }
+    if (key === null) {
+      problems.push(`agent label "${label}" matches no key of the scenario's \`agents\``)
+      throw new Error(`stub: no canned return for agent "${label}"`)
+    }
+    prompts.push({ label, key, prompt: String(prompt) })
+    // A copy, so a script that changes what an agent returned cannot change
+    // what the next agent answered by the same key is given.
+    return JSON.parse(JSON.stringify(scenario.agents[key]))
+  }
+  const parallel = (functions) => Promise.all(functions.map((fn) => fn()))
+  const log = (line) => {
+    lines.push(String(line))
+  }
+  const phase = () => {}
+
+  let result
+  try {
+    const run = new AsyncFunction('args', 'agent', 'parallel', 'log', 'phase', body)
+    result = await run(scenario.args, agent, parallel, log, phase)
+  } catch (error) {
+    if (problems.length === 0) problems.push(`the script threw: ${error && error.message ? error.message : error}`)
+    return problems
+  }
+  // A script that caught the stub's error and went on still fails.
+  if (problems.length) return problems
+
+  const expect = scenario.expect
+  const status = isObject(result) ? result.status : undefined
+  if (status !== expect.status) {
+    problems.push(`status is ${JSON.stringify(status)}, expected ${JSON.stringify(expect.status)}`)
+  }
+  for (const [key, strings] of Object.entries(expect.prompts_contain || {})) {
+    const answered = prompts.filter((p) => p.key === key)
+    if (answered.length === 0) {
+      problems.push(`no agent was answered by "${key}", so its prompt cannot contain anything`)
+      continue
+    }
+    for (const p of answered) {
+      for (const s of strings) {
+        if (!p.prompt.includes(s)) problems.push(`the prompt of agent "${p.label}" does not contain ${JSON.stringify(s)}`)
+      }
+    }
+  }
+  for (const s of expect.prompts_never_contain || []) {
+    for (const p of prompts) {
+      if (p.prompt.includes(s)) problems.push(`the prompt of agent "${p.label}" contains ${JSON.stringify(s)}`)
+    }
+  }
+  for (const s of expect.log_contains || []) {
+    if (!lines.some((line) => line.includes(s))) problems.push(`no logged line contains ${JSON.stringify(s)}`)
+  }
+  return problems
+}
+
+// The scenario's path as printed: relative to the checkout when it is in it.
+function shown(file) {
+  const relative = path.relative(ROOT, file)
+  return relative.startsWith('..') || path.isAbsolute(relative) ? file : relative
+}
+
+let finished = false
+process.on('exit', () => {
+  // A body left waiting on a promise nothing resolves empties the event loop
+  // and would end the process quietly with status 0.
+  if (!finished) {
+    console.log('workflows-stub: a scenario never finished (its script is waiting on something no stub resolves)')
+    process.exitCode = 1
+  }
+})
+
+async function main() {
+  const given = process.argv.slice(2)
+  let files
+  if (given.length) {
+    files = given.map((f) => path.resolve(f))
+  } else {
+    let names = []
+    try {
+      names = fs.readdirSync(SCENARIO_DIR).filter((n) => n.endsWith('.json')).sort()
+    } catch (error) {
+      names = []
+    }
+    files = names.map((n) => path.join(SCENARIO_DIR, n))
+  }
+  if (files.length === 0) {
+    console.log('workflows-stub: no scenarios under tools/fixtures/workflows/scenarios/')
+    finished = true
+    process.exitCode = 1
+    return
+  }
+  let failed = 0
+  for (const file of files) {
+    const problems = await runScenario(file)
+    if (problems.length) {
+      failed += 1
+      console.log(`workflows-stub: ${shown(file)} ... FAILED: ${problems.join('; ')}`)
+    } else {
+      console.log(`workflows-stub: ${shown(file)} ... ok`)
+    }
+  }
+  finished = true
+  if (failed === 0) {
+    console.log(`workflows-stub: ${files.length} of ${files.length} ok`)
+  } else {
+    console.log(`workflows-stub: ${failed} of ${files.length} failed`)
+    process.exitCode = 1
+  }
+}
+
+main()

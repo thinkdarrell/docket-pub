@@ -151,7 +151,8 @@ constrains:
    One plan's migration 051 gave a second city the key
    `test_040_migration.py` asserted one city held, the plan named no such
    test, and the milestone's closing `./tools/verify` failed on it after
-   345 seconds; the assertion now names the two cities, so the next city
+   345 seconds (the length of a run then; `AGENTS.md` Commands states
+   today's); the assertion now names the two cities, so the next city
    given a channel meets it again. An earlier plan's author had found the
    like case, a row migration 050 corrected under `test_049_migration.py`,
    and restated that test in the commit that held the new tests failing.
@@ -226,6 +227,14 @@ constrains:
    `origin/main` and nothing moves the local `main` ref (one plan's
    `git diff --stat main` clause reported nineteen new lines where the base
    held one changed).
+   A command the plan writes whose result is a test run's totals keeps the
+   run's whole output: it sends the output to a file (pytest with `-rfE`),
+   prints the exit status, and reads the totals from the file. It does not
+   end in `| tail -1`, which keeps the totals and throws away which test
+   failed or errored (`verify-inside-its-budget` wrote its two by-hand tier
+   lines through `| tail -1`; one run in 25 printed `2 errors`, the pipe had
+   thrown away which, the 20 runs after it did not meet it again, and it is still
+   unexplained in decision `0141`).
    A behaviour only a browser shows (a layout at a width, a swap without a
    page load, where focus lands, what Back restores) is not written in a
    Progress line or the Plan of Work as something a session will see. A

@@ -6,7 +6,7 @@ export const meta = {
 }
 
 // cycle-plan: the factory's planning command. The contract is
-// plans/active/factory-workflows.md (Plan of Work, M3). Five agents run in
+// plans/completed/factory-workflows.md (Plan of Work, M3). Five agents run in
 // sequence: guard (is this a docket-pub checkout with a reachable origin),
 // scope (a read-only brief for the goal, or the operator's questions), setup
 // (branch, worktree, venv), plan-author (skills/plan-author/SKILL.md writes and
@@ -255,7 +255,7 @@ const authorPrompt =
   '\n' +
   "Fold the brief into the plan's Purpose / Big Picture and Context and Orientation sections as prose; the brief is not committed as its own file. Treat its `questions` as settled (it is empty, or the operator's answers are in the goal text above). Its `out_of_scope` items are what the plan deliberately leaves out; say so in the plan's revision note. Its `debt_paid`, `debt_tripped`, and `specs_altered` items name the rows of docs/DEBT.md and the files under docs/specs/ the plan must account for.\n" +
   '\n' +
-  'Rules the mechanical judge enforces on the file (tools/judge-milestone, contract docs/capabilities/judge-milestone.md), beyond what plans/PLANS.md asks: the plan has a `## Progress` section whose milestone lines each begin `- [ ] ` and none is ticked here; the sections `## Surprises & Discoveries`, `## Decision Log`, and `## Outcomes & Retrospective` each exist with at least one sentence under them (the authoring decisions belong in the Decision Log now; the other two can say that nothing has been executed yet), because a missing or empty one fails the snapshot the next stage takes. A milestone session later ticks a Progress line by changing `- [ ]` to `- [x] (YYYY-MM-DD HH:MMZ)` and changing nothing else on that line, so write each line as text that can stand unchanged for the life of the plan. Every milestone session starts and ends with `./tools/verify` (about 150 seconds), so state each milestone\'s acceptance as commands run in this worktree and what they print.\n' +
+  'Rules the mechanical judge enforces on the file (tools/judge-milestone, contract docs/capabilities/judge-milestone.md), beyond what plans/PLANS.md asks: the plan has a `## Progress` section whose milestone lines each begin `- [ ] ` and none is ticked here; the sections `## Surprises & Discoveries`, `## Decision Log`, and `## Outcomes & Retrospective` each exist with at least one sentence under them (the authoring decisions belong in the Decision Log now; the other two can say that nothing has been executed yet), because a missing or empty one fails the snapshot the next stage takes. A milestone session later ticks a Progress line by changing `- [ ]` to `- [x] (YYYY-MM-DD HH:MMZ)` and changing nothing else on that line, so write each line as text that can stand unchanged for the life of the plan. Every milestone session starts and ends with `./tools/verify` (its duration and budget are stated in AGENTS.md Commands), so state each milestone\'s acceptance as commands run in this worktree and what they print.\n' +
   '\n' +
   `Write the plan to ${planPath}. Commit it alone, with no other file in the commit, with the exact message \`plan: ${slug}, authored\`. Never disable or bypass git hooks. Leave the tree clean. Do not start any of the work the plan describes.\n` +
   '\n' +

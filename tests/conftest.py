@@ -36,6 +36,33 @@ kind of database the suite may touch. The one exemption is the exact
 marker expression ``live`` (``-m live``), because the live tier
 legitimately reads a real database. There is no environment-variable
 escape hatch: the guard exists to remove that judgment, not to move it.
+
+Fourth, a database for every worker. Under pytest-xdist (``-n <N>``) the
+process the command starts is the controller, and each worker is a fresh
+process named ``gw0``, ``gw1`` and so on. Once the refusal above has
+passed, the controller's ``pytest_sessionstart`` builds one throwaway
+database per worker with ``tools/test-db --suffix`` (named
+``docket_test_<hash>_gw<N>``; ``tests/support/parallel.py``), all at
+once, and hands each worker its URL in ``DOCKET_TEST_WORKER_URL_GW<N>``.
+The hook is marked ``tryfirst`` because pytest-xdist starts the workers
+from its own ``pytest_sessionstart``. A worker copies its URL into
+``DATABASE_URL`` at the top of this module, before anything imports
+``docket`` (``docket.config`` reads the variable once, at import), and a
+worker that was handed none stops with exit status 2: it never falls
+back to the database the run was given, which the other workers would
+then share. The databases are built at the start of every run, so each
+run starts on fresh ones; ``tools/test-db --drop`` removes them with
+the run's own.
+
+Fifth, the order the integration tier leans on. With ``--dist loadfile``
+every file is one unit of work, except that the migration test files
+(``test_<number>_migration.py`` and ``test_migration_<number>.py``) are
+together one unit, so they run on one worker in collection order
+(``docs/DEBT.md`` ``D38`` and ``D122``; ``scope_for`` in
+``tests/support/parallel.py``). ``pytest_xdist_make_scheduler`` below
+does that by overriding ``_split_scope``, the one method pytest-xdist's
+own file scheduler overrides; the version range in ``pyproject.toml`` is
+the guard against that name moving.
 """
 
 from __future__ import annotations
@@ -53,19 +80,47 @@ os.environ.setdefault("TZ", "UTC")
 import time  # noqa: E402 — apply TZ immediately so tests see UTC dates
 time.tzset()
 
+import pytest  # noqa: E402
 
+# Nothing imported above this line or by this module may import docket.
+from tests.support.parallel import (  # noqa: E402
+    WORKER_URL_ENV_PREFIX,
+    build_worker_databases,
+    scope_for,
+)
+
+# In a pytest-xdist worker, take the database the controller built for it
+# before any docket module reads DATABASE_URL.
+_XDIST_WORKER = os.environ.get("PYTEST_XDIST_WORKER")
+_WORKER_URL = (
+    os.environ.get(WORKER_URL_ENV_PREFIX + _XDIST_WORKER.upper())
+    if _XDIST_WORKER
+    else None
+)
+if _WORKER_URL:
+    os.environ["DATABASE_URL"] = _WORKER_URL
+
+
+@pytest.hookimpl(tryfirst=True)
 def pytest_sessionstart(session):
-    """Refuse any database not named ``docket_test_*`` outside the live tier."""
+    """Refuse any database not named ``docket_test_*`` outside the live tier,
+    then, in a pytest-xdist controller, build each worker's database."""
     markexpr = getattr(session.config.option, "markexpr", None)
     if markexpr is not None and markexpr.strip() == "live":
         return
+    if _XDIST_WORKER and not _WORKER_URL:
+        pytest.exit(
+            f"tests: worker {_XDIST_WORKER} was given no database of its own "
+            f"({WORKER_URL_ENV_PREFIX}{_XDIST_WORKER.upper()} is not set); a "
+            "worker never falls back to the database the run was given, which "
+            "the other workers would share (tests/conftest.py).",
+            returncode=2,
+        )
     url = os.environ.get("DATABASE_URL")
     if not url:
         # Only when the shell did not export it: docket.config also reads .env.
         from docket.config import DATABASE_URL as url  # noqa: N811
     from urllib.parse import urlsplit
-
-    import pytest
 
     name = urlsplit(url).path.lstrip("/")
     if not name.startswith("docket_test_"):
@@ -78,3 +133,31 @@ def pytest_sessionstart(session):
             "(docs/specs/operations.md Tests). The live tier (-m live) is exempt.",
             returncode=2,
         )
+    if _XDIST_WORKER:
+        return
+    workers = getattr(session.config.option, "numprocesses", None)
+    if isinstance(workers, bool) or not isinstance(workers, int) or workers <= 0:
+        return
+    try:
+        urls = build_worker_databases(url, workers)
+    except (RuntimeError, ValueError) as exc:
+        pytest.exit(
+            f"tests: could not build the worker databases: {exc}",
+            returncode=2,
+        )
+    for worker, worker_url in urls.items():
+        os.environ[WORKER_URL_ENV_PREFIX + worker.upper()] = worker_url
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_make_scheduler(config, log):
+    """Under ``--dist loadfile``, keep the migration test files one unit."""
+    if config.getoption("dist") != "loadfile":
+        return None
+    from xdist.scheduler.loadscope import LoadScopeScheduling
+
+    class _FileSchedulingWithMigrationsPinned(LoadScopeScheduling):
+        def _split_scope(self, nodeid):
+            return scope_for(nodeid)
+
+    return _FileSchedulingWithMigrationsPinned(config, log)
