@@ -122,6 +122,14 @@ As authored on 2026-12-01, nothing has been executed. What the author's own meas
   Rationale: each is the narrowest reading that the plan's own tests and acceptance still pass under; none widens what the milestone touches.
   Date/Author: 2026-12-02, M1 session (Claude).
 
+- Decision (M2 session): the opening `./tools/verify` was not made; M1's closing run in Artifacts and Notes is read in its place.
+  Rationale: the rule in `skills/plan-execute/SKILL.md` and this plan's Concrete Steps. The plan names commit `16a1907` as the tree of M1's passing closing run. Observed at the start of the session, before any edit, at `2714aca`: `git status --short` printed nothing, and `git diff --stat 16a1907 HEAD -- . ':(exclude)plans'` printed nothing. The listing command printed nothing and `venv/verify.lock` did not exist. The closing run of the milestone is made.
+  Date/Author: 2026-12-02, M2 session (Claude).
+
+- Decision (M2 session): ambiguities in `tools/verify` resolved inside the milestone. (1) The refusal names the pid read from the first line of `venv/verify.lock`, and `pid unknown` when the file is empty; between a holder's `flock` and its write of its pid the file can still hold the pid of the run before, and the refusal then names that one. The lock itself has no such window. (2) When `venv/` does not exist the lock is not attempted (the redirection would end the shell with its own error); the run goes on and fails at the database build as it did before. (3) The cores count is `unknown` when `getconf _NPROCESSORS_ONLN` fails. (4) The budget line is printed after the summary lines and the final line follows it directly, with the re-run lines after that as before.
+  Rationale: each is the narrowest reading under which the texts the Plan of Work fixes are printed unchanged.
+  Date/Author: 2026-12-02, M2 session (Claude).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-01, nothing has been executed, so there is no outcome to compare with the purpose yet. Each milestone session adds its entry below this sentence.
