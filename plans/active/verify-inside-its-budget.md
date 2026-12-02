@@ -457,6 +457,34 @@ The closing run, `./tools/verify` on commit `16a1907` with a clean tree, exit 0,
 
 The commit after `16a1907` changes this file only, so M2's session may read this run as its opening run under the rule in Concrete Steps.
 
+M2, observed 2026-12-02 in this worktree. The first run of the edited `tools/verify` (the tree of commit `30cc7d2`, `AGENTS.md` still saying `budget 180 s`), exit 0, the listing empty afterwards and `venv/verify.lock` holding the run's pid:
+
+    verify: pytest tiers run with -n auto on 8 cores.
+    4061 passed, 5 skipped, 4 xfailed, 10 warnings in 37.02s
+    1212 passed, 17 warnings in 27.42s
+    judge fixtures: 12 of 12 passed
+    147 passed, 1 warning in 10.20s
+    verify: test-db ... ok (0s) postgresql://docket:docket_dev@localhost:5432/docket_test_a045a44c
+    verify: unit+web+services ... ok (39s)
+    verify: integration ... ok (28s)
+    verify: judge-fixtures ... ok (1s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (10s)
+    verify: plans ... ok (0s)
+    verify: 78s of the 180 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 78s.
+
+The lock, on commit `30cc7d2`. The first line of Concrete Steps, with the background run's pid kept (`& FIRST=$!`) and the listing read straight after the refusal:
+
+    verify: another ./tools/verify is running in this checkout (pid 1365107, lock venv/verify.lock); two runs would rebuild the test databases under each other. Wait for it to finish and run again.
+    exit=3
+    first pid=1365107
+    (the listing: the base database and _gw0 to _gw7, the first run's, all still there)
+    verify: 78s of the 180 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 78s.
+
+The first run's totals were `4061 passed, 5 skipped, 4 xfailed` and `1212 passed`. The second line, `echo 999999 > venv/verify.lock` and then a run: exit 0, no refusal line, `verify: all 6 checks passed in 78s.`, the same totals, the file then holding that run's pid (`1394206`), the listing empty.
+
 ## Interfaces and Dependencies
 
 pytest-xdist, `>=3.6,<4`, in the `dev` extra of `pyproject.toml` only. It brings execnet. The upper bound is there because the scheduler rule subclasses `xdist.scheduler.loadscope.LoadScopeScheduling` and overrides `_split_scope`, a method name that a major version may change.
