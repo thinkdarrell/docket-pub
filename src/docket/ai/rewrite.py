@@ -31,6 +31,7 @@ from docket.ai.rewrite_guard import (
     has_no_description,
     is_title_only,
     placeholder_brackets,
+    unsupported_counts,
     unsupported_figures,
 )
 from docket.ai.rewrite_schema import ItemRewrite
@@ -434,8 +435,9 @@ class _Problem:
 
     ``kind`` is ``'length'`` (a headline or why_it_matters over its cap),
     ``'figure'`` (a dollar figure the item's text does not hold),
-    ``'bracket'`` (a bracketed placeholder written out) or ``'assertion'``
-    (a cross-field rule of ``ItemRewrite``). ``sentence`` is
+    ``'bracket'`` (a bracketed placeholder written out), ``'count'`` (a
+    count of ten or more properties the item's text does not state) or
+    ``'assertion'`` (a cross-field rule of ``ItemRewrite``). ``sentence`` is
     the line the retry's feedback gives the model. ``reason`` is the
     fragment the fallback reason is built from; it is empty for a kind that
     cannot take the fallback.
@@ -449,7 +451,7 @@ class _Problem:
 # (no headline, no why_it_matters, the reason in ``text_fallback``). Any
 # other problem left after the retry fails the row: an answer with no
 # scores has nothing to store.
-_FALLBACK_KINDS = frozenset({"length", "figure", "bracket"})
+_FALLBACK_KINDS = frozenset({"length", "figure", "bracket", "count"})
 
 _CAPPED_FIELDS = ("headline", "why_it_matters")
 
@@ -465,8 +467,9 @@ _ASSERTION_RULE = (
 def _text_problems(rewrite: ItemRewrite, item) -> list[_Problem]:
     """What the two lines of a valid, substantive answer say that the item's
     text does not back: a dollar figure whose value is in neither the title
-    nor the description, and a bracketed placeholder written out. Each line
-    is checked by itself, the headline first.
+    nor the description, a bracketed placeholder written out, and a count
+    of ten or more properties (``rewrite_guard.COUNT_NOUNS``) whose number
+    neither states. Each line is checked by itself, the headline first.
 
     The why_it_matters of a title-only item is not checked: code removes
     that line whatever it says (``apply_title_only``), so nothing in it is
@@ -512,6 +515,16 @@ def _text_problems(rewrite: ItemRewrite, item) -> list[_Problem]:
                 ),
                 reason=f"placeholder {span} in {field}",
             ))
+        for c in unsupported_counts(written, title, description):
+            problems.append(_Problem(
+                kind="count",
+                sentence=(
+                    f'{field} says "{c}", a count the item\'s title and description do not '
+                    f"state. Do not count a list yourself: write a count only when the text "
+                    f"states that number, or write the line without a count."
+                ),
+                reason=f"count {c} in {field} not in the item's text",
+            ))
     return problems
 
 
@@ -523,7 +536,10 @@ def _examine(payload: dict, item, log_prefix: str):
     validation failed, unknown enum values coerced), the ``ItemRewrite``
     when it validated, and the problems found. An answer that validates is
     then checked against the item's text (``_text_problems``), so it can
-    come back with a rewrite and problems both. A validation error that
+    come back with a rewrite and problems both. The why_it_matters of a
+    substantive answer for a title-only item is removed before the first
+    validation: code removes that line whatever it says
+    (``apply_title_only``), so its length is not measured. A validation error that
     holds anything other than an over-length headline or why_it_matters
     and validator assertions is a schema mismatch and raises
     ``AIPermanentRowError`` at once.
@@ -538,6 +554,10 @@ def _examine(payload: dict, item, log_prefix: str):
     for field in _CAPPED_FIELDS:
         if isinstance(payload.get(field), str):
             payload[field] = payload[field].strip()
+    # A title-only item keeps no why_it_matters, so a line over its cap
+    # must not spend the retry or cost the headline.
+    if is_title_only(item) and payload.get("is_substantive"):
+        payload["why_it_matters"] = None
     try:
         rewrite = ItemRewrite.model_validate(payload)
         return payload, rewrite, _text_problems(rewrite, item)
@@ -775,11 +795,13 @@ def settle_rewrite(
     An answer that validates is returned with the title-only rule applied.
     A headline or why_it_matters over its cap, a dollar figure in either
     line that the item's title and description do not hold, a bracketed
-    placeholder in either line, or a broken cross-field rule, is sent back
+    placeholder in either line, a count of ten or more properties in either
+    line that the title and description do not state, or a broken
+    cross-field rule, is sent back
     to the model once (when ``retry`` is true) with every problem stated;
     nothing is ever cut. If the second answer (or, with ``retry`` false,
     the first) still has problems: a broken cross-field rule raises
-    ``AIPermanentRowError``; length, figures and brackets alone return the
+    ``AIPermanentRowError``; length, figures, brackets and counts alone return the
     fallback, a substantive rewrite with no headline, no why_it_matters,
     the model's scores, and the reason in ``text_fallback``. A schema
     mismatch (a wrong type, a missing field) raises ``AIPermanentRowError``
@@ -814,8 +836,9 @@ def rewrite_item(
     ``settle_rewrite`` is treated as a miss.
 
     Every answer goes through ``settle_rewrite``: a line over its cap, a
-    dollar figure the item's text does not hold, a bracketed placeholder or
-    a broken cross-field rule is sent back once, nothing is cut, and a line
+    dollar figure the item's text does not hold, a bracketed placeholder, a
+    count the item's text does not state or a broken cross-field rule is
+    sent back once, nothing is cut, and a line
     that still fails comes back as the fallback (``text_fallback`` set, no
     headline, no why_it_matters), which is not cached.
 

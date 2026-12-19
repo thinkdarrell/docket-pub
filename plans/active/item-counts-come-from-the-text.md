@@ -165,6 +165,15 @@ The failing run, with the new tests in place and no change under `src/` (the com
 
 The 24 are: the 17 cases of `test_count_reading` (`ImportError: cannot import name 'unsupported_counts'`) and `test_count_constants` in `tests/unit/test_rewrite_guard.py`; four of the seven tests of `TestCountsComeFromTheText` (the count in the headline sent back, the fallback after two, the count in `why_it_matters` alone, the settle without a retry); and two of the three of `TestTitleOnlyWhyIsNotMeasured` (the 300-character line accepted on the first call, and an over-long headline sent back for itself alone). The new tests that pass before the change are the ones that say what must stay as it is: a count the title states, a count under ten, a count in a title-only item's `why_it_matters`, a procedural answer that sets `why_it_matters` still refused, and the id-list re-queue statement of `tests/unit/test_requeue_current_version_rows.py`, which tests a statement and not code this plan changes.
 
+The passing run, same command, with `unsupported_counts` in `src/docket/ai/rewrite_guard.py` and its wiring and the title-only mend in `src/docket/ai/rewrite.py`:
+
+    exit 0
+    ======================== 190 passed, 1 warning in 1.26s ========================
+
+    $ grep -n '"count"' src/docket/ai/rewrite.py
+    454:_FALLBACK_KINDS = frozenset({"length", "figure", "bracket", "count"})
+    520:                kind="count",
+
 ## Interfaces and Dependencies
 
 No new dependency. In `src/docket/ai/rewrite_guard.py`, at the end of M1, these exist with exactly these values:

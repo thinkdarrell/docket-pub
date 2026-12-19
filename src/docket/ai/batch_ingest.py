@@ -17,7 +17,8 @@ atomic commit (same writes as the sync worker path).
 Per-item validation failures follow the sync path through the one
 shared function ``rewrite.settle_rewrite``: out-of-enum values are
 coerced; a headline or why_it_matters over its cap, a dollar figure
-the item's text does not hold, a bracketed placeholder, or a
+the item's text does not hold, a bracketed placeholder, a count of
+properties the item's text does not state, or a
 procedural-consistency violation, is sent back to the model once and is
 never cut. A line that still fails after that is stored as the title-only
 fallback (counted as ``fell_back``); anything else that cannot be
