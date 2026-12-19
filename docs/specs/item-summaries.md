@@ -74,7 +74,7 @@ On the batch path the retry is a live model call made from inside the ingest loo
 
 ## The three versions
 
-`ITEM_REWRITE_PROMPT_VERSION` is 5 (the completed voice), `ITEM_REWRITE_PROMPT_UPCOMING_VERSION` is 101 (the upcoming voice; two number families, decision `0016`), and `EXTRACTION_PROMPT_VERSION` is 2. Versions 5, 101 and 2 are the first written under the rules of this document; a row stored with a lower version was written under the earlier prompts. Every template and view compares the rewrite version with a floor (decision `0014`). The worker claims only `pending` rows whose stored version is below the current one, so raising a version reprocesses nothing by itself; the response cache is keyed by the version, so a raised version is never answered from an older prompt's cache.
+`ITEM_REWRITE_PROMPT_VERSION` is 5 (the completed voice), `ITEM_REWRITE_PROMPT_UPCOMING_VERSION` is 101 (the upcoming voice; two number families, decision `0016`), and `EXTRACTION_PROMPT_VERSION` is 2. Versions 5, 101 and 2 are the first written under the rules of this document; a row stored with a lower version was written under the earlier prompts. Every template and view compares the rewrite version with a floor (decision `0014`). The worker claims only `pending` rows with a stored version that is empty or below the current one (`claim_items_v3_sql`), so raising a version reprocesses nothing by itself, and a row already at the current versions is not claimed by being set `pending` alone (the operator's order, steps 5 and 7); the response cache is keyed by the version, so a raised version is never answered from an older prompt's cache.
 
 ## The golden set
 
@@ -111,8 +111,16 @@ None of this is run by a session; row `D229` of `docs/DEBT.md` holds the steps u
            AND ai.processing_status = 'completed'::processing_status_enum;
 
    The daily `ai_items` task is not the way to drain a reprocessed meeting: at 200 rows a day it leaves items out of the city page's lists for days.
+
+   This statement reaches only rows stored under versions below the current ones, which is every row of a meeting not yet reprocessed. A row already at the current versions is set `pending` by it and never claimed, so a meeting is not reprocessed a second time with this statement: for that, the `SET` also names `ai_rewrite_version = NULL`, as in step 7, and for the minutes such a row waits its card shows the older layout.
 6. After the first meeting, read its cards, run the fallback query above, and open one fallback card at phone width.
-7. A fallback row whose reason ends "the retry could not be made" is re-queued the same way: set `pending`, run the CLI. Any fallback row can be re-queued so; the model is asked afresh because a fallback is never cached.
+7. A fallback row whose reason ends "the retry could not be made" is re-queued by the statement below, then the CLI. A fallback row holds the current versions, so setting `pending` alone leaves it unclaimed and out of every reader that requires `completed`; the statement clears the stored rewrite version as well, as `recast_post_meeting_ai` does, and `tests/unit/test_requeue_current_version_rows.py` holds both halves. Any fallback row can be re-queued so, by its reason; the model is asked afresh because a fallback is never cached.
+
+        UPDATE agenda_items
+           SET processing_status  = 'pending'::processing_status_enum,
+               ai_rewrite_version = NULL
+         WHERE processing_status = 'completed'::processing_status_enum
+           AND score_overrides->>'text_fallback' LIKE '%the retry could not be made';
 
 ## What is not built
 
