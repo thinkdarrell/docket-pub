@@ -1,11 +1,13 @@
 """Checks made in code on an item and on what Stage 2 wrote about it.
 
 A pure module: the standard library only, no database, no network. It
-holds the rule for an item whose only text is its title, and the two
+holds the rule for an item whose only text is its title, and the three
 checks of a written line against the item's text: every dollar figure
 the line carries must have exactly the value of a figure in the item's
-title or description, and the line must hold no bracketed placeholder
-(plan `item-summaries-say-only-the-text`).
+title or description, the line must hold no bracketed placeholder
+(plan `item-summaries-say-only-the-text`), and a count of ten or more
+properties (or another noun of ``COUNT_NOUNS``) must be a number the
+title or description states (plan `item-counts-come-from-the-text`).
 
 Both sides of the dollar check are read by the same reader, so a form
 the reader does not interpret (a scale such as "bn", a range joined by
@@ -13,6 +15,11 @@ a hyphen) reads the same wrong way on both sides or fails closed: the
 worst case is a refused line, never an accepted figure the text lacks.
 The check does not judge what an amount is: a ceiling or a running
 total that the text states passes.
+
+The count check does not count a list. It asks only whether the number
+written stands by itself somewhere in the item's text, so a correct
+count the model made itself is refused, and a wrong one whose number
+happens to stand alone in the text passes.
 """
 
 from __future__ import annotations
@@ -183,3 +190,54 @@ def placeholder_brackets(text: str | None) -> list[str]:
     if not text:
         return []
     return _BRACKETED.findall(text)
+
+
+# A count below this is not checked: the wrong counts seen were of long
+# lists, and none under ten was seen wrong.
+COUNT_FLOOR = 10
+
+COUNT_NOUNS = ("properties", "parcels", "lots", "vehicles", "structures",
+               "buildings", "addresses", "homes", "houses", "sites")
+
+# A whole number, then one to four words of which the last is a counted noun.
+_COUNT = re.compile(
+    r"(?<![\w$.,/#-])(\d{1,3}(?:,\d{3})+|\d+)\s+(?:[A-Za-z][A-Za-z'-]*\s+){0,3}?(?:"
+    + "|".join(COUNT_NOUNS) + r")\b",
+    re.IGNORECASE,
+)
+
+# A number the text states by itself: not part of an identifier, a
+# street ordinal, a dollar amount, a decimal or a time.
+_STATED_NUMBER = re.compile(r"(?<![\w$.,/#-])(\d{1,3}(?:,\d{3})+|\d+)(?![\w/-]|[.,:]\d)")
+
+# A range of two whole numbers states both ends.
+_STATED_RANGE = re.compile(r"(?<![\w$.,/#-])(\d+)\s*[-–]\s*(\d+)(?![\w/-]|[.,]\d)")
+
+
+def _whole(number: str) -> int:
+    return int(number.replace(",", ""))
+
+
+def unsupported_counts(
+    written: str | None, title: str | None, description: str | None,
+) -> list[str]:
+    """The counts of ``written`` (each as written, "97 properties") whose
+    number is COUNT_FLOOR or more and is not a number the item's title
+    and description state, in the order written.
+
+    A stated number is one that stands by itself in the text, or either
+    end of a range of two whole numbers ("35-40"). A number inside a
+    parcel identifier ("13-26-3-00-129.000") is not stated, and a count
+    written in words is not read. Nothing is counted: a list of 135
+    parcels states no 135.
+    """
+    if not written:
+        return []
+    text = f"{title or ''} {description or ''}"
+    stated = {_whole(m.group(1)) for m in _STATED_NUMBER.finditer(text)}
+    for m in _STATED_RANGE.finditer(text):
+        stated.update((int(m.group(1)), int(m.group(2))))
+    return [
+        m.group(0) for m in _COUNT.finditer(written)
+        if _whole(m.group(1)) >= COUNT_FLOOR and _whole(m.group(1)) not in stated
+    ]

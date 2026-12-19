@@ -1,6 +1,6 @@
 # Item summaries
 
-How an agenda item's headline and "why it matters" line are written, what code checks before either is stored, what a reader sees when a line fails its check, and how the result is measured. Present tense. The code is under `src/docket/ai/`; `docs/birmingham/04-ai-summaries.md` gives the whole item pipeline (the no-model checks, the score floors, the badges) and is not repeated here. The meeting summary has no spec. Decisions `0146` to `0150` say why each rule is as it is.
+How an agenda item's headline and "why it matters" line are written, what code checks before either is stored, what a reader sees when a line fails its check, and how the result is measured. Present tense. The code is under `src/docket/ai/`; `docs/birmingham/04-ai-summaries.md` gives the whole item pipeline (the no-model checks, the score floors, the badges) and is not repeated here. The meeting summary has no spec. Decisions `0146` to `0151` say why each rule is as it is.
 
 ## What the model is shown
 
@@ -20,26 +20,27 @@ Every example in both prompts is written with bracketed placeholders (`"[Vendor]
 
 ## The title-only rule
 
-An item is title-only when its description and its raw text are both empty after stripping white space and its title, stripped, is under 100 characters (`is_title_only` and `TITLE_ONLY_MAX_CHARS` in `rewrite_guard.py`). For such an item code removes "why it matters" whatever the model returned (`apply_title_only`), on the worker path and the batch path alike. A longer title with no description is the city's whole caption and is treated as the item's text. An item with a description, however short its title, is not title-only; for it the prompt's null rule is the only control.
+An item is title-only when its description and its raw text are both empty after stripping white space and its title, stripped, is under 100 characters (`is_title_only` and `TITLE_ONLY_MAX_CHARS` in `rewrite_guard.py`). For such an item code removes "why it matters" whatever the model returned (`apply_title_only`), on the worker path and the batch path alike. The line of a substantive answer is removed before it is measured (`_examine`), so one over 280 characters is not a length problem: it does not spend the retry and cannot cost the headline. A longer title with no description is the city's whole caption and is treated as the item's text. An item with a description, however short its title, is not title-only; for it the prompt's null rule is the only control.
 
 ## A line is never cut: one retry, then the city's title
 
-Every Stage 2 answer, from the daily worker or from a batch, is turned into an `ItemRewrite` by one function, `settle_rewrite` in `rewrite.py`. It finds four kinds of problem:
+Every Stage 2 answer, from the daily worker or from a batch, is turned into an `ItemRewrite` by one function, `settle_rewrite` in `rewrite.py`. It finds five kinds of problem:
 
 - length: a headline over 80 characters or a "why it matters" over 280;
 - figure: a dollar figure in either line that the item's text does not hold (next section);
 - bracket: a span from `[` to the next `]` in either line (`placeholder_brackets`); an opening bracket with no closing one is not a span;
+- count: a count of ten or more properties, or another of the nouns listed below, in either line, whose number the item's text does not state (the section after the dollar check);
 - assertion: a broken cross-field rule of `ItemRewrite` (a substantive answer with no scores or a headline under 10 characters, a non-substantive answer with a field set).
 
-The figure and bracket checks run only on an answer that validated, so an answer that is too long is sent back for its length alone. The "why it matters" of a title-only item is not checked, since code removes it.
+The figure, bracket and count checks run only on an answer that validated, so an answer that is too long is sent back for its length alone. The "why it matters" of a title-only item is neither measured nor checked, since code removes it.
 
-With any problem the model is asked once more: the same system prompt and user message, with a text appended that says the previous answer was rejected and nothing from it was stored, one line per problem (the field, its length and the cap; the figure and the figures the text gives, as the text writes them; the placeholder), and "Answer again with every problem fixed." There is one retry in all, not one per kind. Nothing is ever cut.
+With any problem the model is asked once more: the same system prompt and user message, with a text appended that says the previous answer was rejected and nothing from it was stored, one line per problem (the field, its length and the cap; the figure and the figures the text gives, as the text writes them; the placeholder; the count as written, with "Do not count a list yourself: write a count only when the text states that number, or write the line without a count."), and "Answer again with every problem fixed." There is one retry in all, not one per kind. Nothing is ever cut.
 
-If the second answer still has a problem: an assertion fails the row (`AIPermanentRowError`, status `failed_permanent`), because an answer with no scores has nothing to store. Length, figures and brackets alone take the fallback: the row is stored `completed` with `headline` NULL, `why_it_matters` NULL, the model's two scores (floored as usual) and badge suggestions, and the reason. A schema mismatch (a wrong type, a missing field) fails the row at once with no retry. An unknown enum value is coerced to a safe default before any of this, and the fallback is built from the answer as coerced.
+If the second answer still has a problem: an assertion fails the row (`AIPermanentRowError`, status `failed_permanent`), because an answer with no scores has nothing to store. Length, figures, brackets and counts alone take the fallback: the row is stored `completed` with `headline` NULL, `why_it_matters` NULL, the model's two scores (floored as usual) and badge suggestions, and the reason. A schema mismatch (a wrong type, a missing field) fails the row at once with no retry. An unknown enum value is coerced to a safe default before any of this, and the fallback is built from the answer as coerced.
 
 What a reader sees for a fallback row: the card and the item page print `item.headline or item.title`, so they show the city's own title, whole, and the card shows no "why it matters" paragraph. The same is true of a title-only item's missing paragraph. The item page keeps to that for a row that still holds a legacy v2 `summary`: its template prints a `summary` only for a row whose rewrite version is empty or below 3, so a row the current prompts wrote never shows one in the paragraph's place (`tests/integration/test_item_detail_legacy_summary.py`). White space around either line is removed before the line is measured or stored.
 
-The reason is stored under the key `text_fallback` in `agenda_items.score_overrides`, beside the score keys, in the same UPDATE. It is one fragment per remaining problem joined by "; ", each ending "after one retry": `headline over 80 characters after one retry`, `dollar figure $1.3M in headline not in the item's text after one retry`, `placeholder [amount] in headline after one retry`. The key is set by code; a model that writes it has it removed. The count of fallbacks and their reasons:
+The reason is stored under the key `text_fallback` in `agenda_items.score_overrides`, beside the score keys, in the same UPDATE. It is one fragment per remaining problem joined by "; ", each ending "after one retry": `headline over 80 characters after one retry`, `dollar figure $1.3M in headline not in the item's text after one retry`, `placeholder [amount] in headline after one retry`, `count 97 properties in headline not in the item's text after one retry`. The key is set by code; a model that writes it has it removed. The count of fallbacks and their reasons:
 
     SELECT ai.score_overrides->>'text_fallback' AS reason, count(*)
       FROM agenda_items ai
@@ -60,7 +61,17 @@ What the reader (`dollar_figures`) reads as a figure, on both sides alike: a dol
 
 What fails closed: a scale the reader does not know (`bn`, `mil`) is not read, so the figure has the bare number's value; a range is not interpreted, so each end is read as written and `$1-2M` reads as 1; in a written line a dollar sign with no number after it is itself unsupported. Rounding and dropped cents are different values: `$792K` against `$792,237` is refused, and so is `$14,962` against `$14,962.36`.
 
-What the check does not judge: what an amount is. A ceiling or a running total that the text states passes ("East Side Park gets $1.3M boost" passes when the text holds $1,300,000 as a not-to-exceed total); the prompt's wording is the only control on an amount's role. It does not check counts, dates or names, and it does not add up. It is a different rule from the city page's `passes_dollar_check` (`docs/specs/city-page.md`; decision `0060`), which has a tolerance and is not changed.
+What the check does not judge: what an amount is. A ceiling or a running total that the text states passes ("East Side Park gets $1.3M boost" passes when the text holds $1,300,000 as a not-to-exceed total); the prompt's wording is the only control on an amount's role. It does not check dates or names, and it does not add up. It is a different rule from the city page's `passes_dollar_check` (`docs/specs/city-page.md`; decision `0060`), which has a tolerance and is not changed.
+
+## The count check
+
+`unsupported_counts(written, title, description)` in `rewrite_guard.py` returns the counts of a written line, each as written ("97 properties", "129 blighted parcels"), whose number is ten or more (`COUNT_FLOOR`) and is not a number the item's title and description state. It is run on the headline and on "why it matters" separately, after the dollar and bracket checks.
+
+What it reads as a count in a written line: a whole number, with or without commas, followed by one to four words of which the last is one of `COUNT_NOUNS`: properties, parcels, lots, vehicles, structures, buildings, addresses, homes, houses, sites. A number that follows a dollar sign, a comma, a full stop, a slash, a hash, a hyphen or a letter is not read, so "$40,000" before such a noun is not a count.
+
+What it reads as a number the text states: a whole number that stands by itself, that is, one that does not follow a letter, a digit, a dollar sign, a full stop, a comma, a slash, a hash or a hyphen, and is not followed by a letter, a digit, a slash, a hyphen, or a full stop, comma or colon and a digit. A number inside a parcel identifier ("13-26-3-00-129.000"), a street ordinal ("27TH"), a dollar amount, a decimal and a time are therefore not stated; a street number ("3028 33RD ST SW" states 3028) and a number in brackets ("twelve (12)") are. A range of two whole numbers joined by a hyphen or an en dash states both ends ("35-40 single family homes" states 35 and 40).
+
+What it does not do. It does not count a list: a description that lists 135 parcels states no 135, so a correct count the model made itself is refused like a wrong one, and the line is then written without the number. A number that happens to stand alone in the text supports the same count: a list whose description holds a running "28" before "Parcel ID:" supports "28 lots" over a list of 35. A count written in words ("forty homes") is not read on either side, so a written "40 homes" over a text that says "forty" is refused and a written "forty homes" is not checked. A count under ten, and a count of anything outside the ten nouns ("24 participants", "12 seats"), is not checked. Decision `0151` says why the rule is this one; `D235` of `docs/DEBT.md` holds the operator's steps that find and re-queue the stored rows it refuses.
 
 ## The voice, on each path
 
@@ -129,7 +140,7 @@ None of this is run by a session; row `D229` of `docs/DEBT.md` holds the steps u
 - Outcomes from the minutes (adopted, denied, withdrawn, hearing set): the item model is not shown the minutes.
 - Counting and summing in code: a count of parcels or a total of charges is the model's, the prompt tells it to leave out one the text does not state, and the golden set's four count cases show whether it does.
 - Amount roles in the schema: a ceiling, a total and a requested amount are named by the prompt's wording only.
-- A code check on counts, dates and names.
+- A code check on dates and names, and on a count under ten or one written in words.
 - A tolerance for rounded figures in the dollar check. It is strict; whether it stays so is decided on the comparison's retry and fallback rates (`D229`).
 - The batch path's badge list: a batch request is built with no enabled policy badge slugs, so its message reads `Available policy badge slugs: (none)` (`D230`).
 - A refill of CivicClerk descriptions stored cut at 300 characters before the adapter stored them whole (`D231`; `docs/specs/civicclerk-ingest.md`, Known limits).

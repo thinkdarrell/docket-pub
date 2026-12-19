@@ -1142,3 +1142,159 @@ class TestWhiteSpaceAroundALineDoesNotCount:
         _rewrite, client, _put = _run_rewrite([overlong, second])
 
         assert 'headline is 96 characters; the limit is 80.' in _user_msg(client, 1)
+
+
+# The count check (plan `item-counts-come-from-the-text`, M1): a count of
+# ten or more properties that the item's text does not state.
+COUNT_ITEM_KW = dict(
+    title='Nuisance abatement resolution',
+    description=(
+        'A Resolution authorizing the abatement of the nuisances existing on '
+        'the following properties: EEN2026-05471 29-30-1-02-11.000 R; 3028 33RD '
+        'ST SW; LOT 28 BLK 56 EEN2026-05472 13-26-3-00-129.000 RR; 1736 27TH ST'
+    ),
+    dollars_amount=None,
+)
+COUNT_HEADLINE = '97 properties face nuisance abatement'
+NO_COUNT_HEADLINE = 'City to abate nuisances on a list of properties'
+COUNT_WHY = 'Owners are told to clear the listed lots.'
+COUNT_SENTENCE = (
+    '  - headline says "97 properties", a count the item\'s title and '
+    'description do not state. Do not count a list yourself: write a count '
+    'only when the text states that number, or write the line without a count.'
+)
+
+
+def _count_answer(**kw):
+    return dict(VALID_SUBSTANTIVE_RESPONSE,
+                **{'headline': NO_COUNT_HEADLINE, 'why_it_matters': COUNT_WHY, **kw})
+
+
+class TestCountsComeFromTheText:
+    def test_unsupported_headline_count_is_sent_back_once(self):
+        rewrite, client, mock_put = _run_rewrite(
+            [_count_answer(headline=COUNT_HEADLINE), _count_answer()],
+            item=make_item(**COUNT_ITEM_KW))
+
+        assert client.messages.create.call_count == 2
+        retry_msg = _user_msg(client, 1)
+        assert 'Your previous answer was rejected and nothing from it was stored:' in retry_msg
+        assert COUNT_SENTENCE in retry_msg
+        assert 'rejected' not in _user_msg(client, 0)
+        # The second answer, with no count, is stored whole and is cached.
+        assert rewrite.headline == NO_COUNT_HEADLINE
+        assert rewrite.why_it_matters == COUNT_WHY
+        assert rewrite.text_fallback is None
+        assert mock_put.call_count == 1
+        assert mock_put.call_args.kwargs['payload']['response']['headline'] == \
+            NO_COUNT_HEADLINE
+
+    def test_second_answer_with_the_count_takes_the_fallback(self):
+        rewrite, client, mock_put = _run_rewrite(
+            [_count_answer(headline='104 properties face nuisance abatement'),
+             _count_answer(headline=COUNT_HEADLINE)],
+            item=make_item(**COUNT_ITEM_KW))
+
+        assert client.messages.create.call_count == 2
+        assert rewrite.is_substantive is True
+        assert rewrite.headline is None
+        assert rewrite.why_it_matters is None
+        assert rewrite.significance_score == 7
+        assert rewrite.consent_placement_score == 2
+        assert rewrite.text_fallback == (
+            "count 97 properties in headline not in the item's text after one retry")
+        mock_put.assert_not_called()
+
+    def test_a_count_the_title_states_passes_on_the_first_call(self):
+        item = make_item(**dict(
+            COUNT_ITEM_KW, title='Weed abatement hearing on 291 properties'))
+        rewrite, client, _put = _run_rewrite(
+            [_count_answer(headline='Weed abatement hearing set for 291 properties')],
+            item=item)
+        assert client.messages.create.call_count == 1
+        assert rewrite.headline == 'Weed abatement hearing set for 291 properties'
+        assert rewrite.text_fallback is None
+
+    def test_a_count_in_why_it_matters_alone_is_caught(self):
+        bad_why = 'Owners of 129 blighted parcels are told to clear them.'
+        rewrite, client, _put = _run_rewrite(
+            [_count_answer(why_it_matters=bad_why), _count_answer(why_it_matters=bad_why)],
+            item=make_item(**COUNT_ITEM_KW))
+
+        assert client.messages.create.call_count == 2
+        retry_msg = _user_msg(client, 1)
+        assert '  - why_it_matters says "129 blighted parcels", a count' in retry_msg
+        assert 'headline says' not in retry_msg
+        assert rewrite.headline is None and rewrite.why_it_matters is None
+        assert rewrite.text_fallback == (
+            "count 129 blighted parcels in why_it_matters not in the item's text "
+            "after one retry")
+
+    def test_a_count_under_ten_passes(self):
+        rewrite, client, _put = _run_rewrite(
+            [_count_answer(headline='9 properties face nuisance abatement')],
+            item=make_item(**COUNT_ITEM_KW))
+        assert client.messages.create.call_count == 1
+        assert rewrite.headline == '9 properties face nuisance abatement'
+        assert rewrite.text_fallback is None
+
+    def test_without_retry_a_count_takes_the_fallback_at_once(self):
+        """The batch path's settle when its live retry could not be made."""
+        from docket.ai.rewrite import settle_rewrite
+        with patch('docket.ai.rewrite.anthropic_client') as mock_client:
+            rewrite = settle_rewrite(
+                _count_answer(headline=COUNT_HEADLINE), make_item(**COUNT_ITEM_KW),
+                make_facts(), [], model='claude-haiku-4-5-20251001', retry=False)
+            mock_client.messages.create.assert_not_called()
+        assert rewrite.headline is None
+        assert rewrite.text_fallback == (
+            "count 97 properties in headline not in the item's text; "
+            "the retry could not be made")
+
+    def test_a_count_in_why_it_matters_of_a_title_only_item_is_not_checked(self):
+        item = make_item(title='Nuisance abatement resolution', description=None)
+        rewrite, client, _put = _run_rewrite(
+            [_count_answer(why_it_matters='97 properties are to be cleared.')],
+            item=item)
+        assert client.messages.create.call_count == 1
+        assert rewrite.headline == NO_COUNT_HEADLINE
+        assert rewrite.why_it_matters is None
+
+
+class TestTitleOnlyWhyIsNotMeasured:
+    """Code removes a title-only item's why_it_matters whatever it says, so
+    its length is no reason to ask the model again (`D234` (a))."""
+
+    TITLE_ONLY_KW = dict(title='Payment of $500 to Acme Industries', description=None)
+
+    def test_an_overlong_why_it_matters_is_accepted_on_the_first_call(self):
+        long_why = 'W' * 300
+        rewrite, client, mock_put = _run_rewrite(
+            [_answer(headline='Acme is paid $500', why_it_matters=long_why)],
+            item=make_item(**self.TITLE_ONLY_KW))
+
+        assert client.messages.create.call_count == 1
+        assert rewrite.is_substantive is True
+        assert rewrite.headline == 'Acme is paid $500'
+        assert rewrite.why_it_matters is None
+        assert rewrite.text_fallback is None
+        assert mock_put.call_count == 1
+
+    def test_an_overlong_headline_is_still_sent_back(self):
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline='Acme is paid $500 ' + 'x' * 80, why_it_matters='W' * 300),
+             _answer(headline='Acme is paid $500', why_it_matters='W' * 300)],
+            item=make_item(**self.TITLE_ONLY_KW))
+        assert client.messages.create.call_count == 2
+        retry_msg = _user_msg(client, 1)
+        assert 'headline is 98 characters; the limit is 80.' in retry_msg
+        assert 'why_it_matters is' not in retry_msg
+        assert rewrite.headline == 'Acme is paid $500'
+
+    def test_a_procedural_answer_with_a_why_it_matters_is_still_refused(self):
+        """The line is removed only from a substantive answer: a
+        non-substantive one that sets it breaks a cross-field rule."""
+        from docket.ai.exceptions import AIPermanentRowError
+        bad = dict(VALID_PROCEDURAL_RESPONSE, why_it_matters='Something.')
+        with pytest.raises(AIPermanentRowError):
+            _run_rewrite([bad, bad], item=make_item(title='Roll call', description=None))

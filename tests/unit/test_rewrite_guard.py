@@ -368,3 +368,103 @@ def test_the_module_imports_the_standard_library_only():
     assert names <= set(sys.stdlib_module_names)
     # The M3 names exist (this is what fails before the change).
     assert guard.Figure and guard.dollar_figures and guard.placeholder_brackets
+
+
+# The count check (plan `item-counts-come-from-the-text`, M1). Every row of
+# the plan's Expected readings is one case. The title is a short label that
+# holds no number in every case.
+COUNT_LIST = (
+    "A Resolution authorizing the abatement of the nuisances existing on the "
+    "following properties: EEN2026-05471 29-30-1-02-11.000 R; 3028 33RD ST SW; "
+    "LOT 28 BLK 56 EEN2026-05472 13-26-3-00-129.000 RR; 1736 27TH ST"
+)
+
+# (id, written, the item's description, the unsupported counts as written)
+COUNT_READINGS = [
+    ("self-made-count-of-a-list",
+     "97 properties face nuisance abatement", COUNT_LIST, ["97 properties"]),
+    # Refused under this rule; a rule that read any run of digits as stated
+    # would accept it, because 129 is inside "13-26-3-00-129.000".
+    ("number-inside-a-parcel-identifier-is-not-stated",
+     "City abates nuisances on 129 blighted parcels", COUNT_LIST,
+     ["129 blighted parcels"]),
+    ("street-addresses-are-not-counts",
+     "Nuisances abated at 3028 33rd St SW and 1736 27th St", COUNT_LIST, []),
+    ("count-the-text-states",
+     "Weed abatement hearing set for 291 properties",
+     "declaring the weeds growing upon 291 properties to be a public nuisance", []),
+    ("count-with-a-comma-stated-in-brackets",
+     "Weed abatement hearing set for 1,291 properties",
+     "upon one thousand two hundred ninety-one (1,291) properties", []),
+    ("under-the-floor",
+     "Weed liens set on 9 properties",
+     "fixing a special assessment against the following properties", []),
+    ("at-the-floor-or-over-and-not-stated",
+     "Weed liens set on 15 properties",
+     "fixing a special assessment against the following properties",
+     ["15 properties"]),
+    ("a-range-states-both-ends",
+     "Greenlining to develop 35–40 homes in Druid Hills",
+     "to develop 35-40 single family homes", []),
+    ("a-count-in-words-is-not-read",
+     "Greenlining to develop 40 homes in Druid Hills",
+     "to develop thirty-five to forty homes", ["40 homes"]),
+    ("a-dollar-amount-states-no-count",
+     "City spends $40,000 on 12 vehicles",
+     "purchase of police vehicles in the amount of $40,000.00", ["12 vehicles"]),
+    ("count-stated-in-brackets",
+     "City buys 12 vehicles for police",
+     "purchase of twelve (12) police vehicles", []),
+    ("a-street-number-the-text-states",
+     "Demolition ordered at 5201 Messer-Airport Highway buildings",
+     "the structure located at 5201 Messer-Airport Highway (Building A)", []),
+    # The known limit (item 70101): a number that happens to stand alone in
+    # the text supports the same count.
+    ("a-standalone-number-supports-the-count",
+     "Costs range from $278.16 to $917.56 across 28 lots",
+     "(Recommended by the Director) 28 Parcel ID: 22-15-1-14-09.000-RR; Cost: $278.16",
+     []),
+    ("number-inside-an-identifier-again",
+     "Costs across 28 lots", "Parcel ID: 22-15-1-28-09.000-RR; LOT 3", ["28 lots"]),
+    ("a-noun-outside-the-list-is-not-read",
+     "Program serves 24 participants at 3 sites", "to launch microenterprises", []),
+    ("seats-are-not-a-counted-noun",
+     "Fills 12 seats", "appointing members", []),
+    ("nothing-written", None, "y", []),
+    # Four cases beyond the plan's list, each added because taking one
+    # clause out of the patterns failed none of the cases above.
+    ("number-at-the-end-of-an-identifier-is-not-stated",
+     "Costs across 14 lots", "Parcel ID: 22-15-1-14; LOT 3", ["14 lots"]),
+    ("a-street-ordinal-is-not-stated",
+     "27 lots cleared of nuisances", COUNT_LIST, ["27 lots"]),
+    ("a-dollar-amount-before-a-noun-is-not-a-count",
+     "Program pays $1,250 homes repair grants",
+     "grants of $1,250.00 for the repair of homes", []),
+    ("a-count-with-a-comma-is-read-whole",
+     "Weed abatement hearing set for 1,291 properties",
+     "declaring the weeds growing upon the following properties",
+     ["1,291 properties"]),
+]
+
+
+@pytest.mark.parametrize(
+    "written,description,expected",
+    [pytest.param(w, d, e, id=i) for i, w, d, e in COUNT_READINGS],
+)
+def test_count_reading(written, description, expected):
+    from docket.ai.rewrite_guard import unsupported_counts
+
+    assert unsupported_counts(written, "Item label", description) == expected
+
+
+def test_count_constants():
+    from docket.ai import rewrite_guard as guard
+
+    assert guard.COUNT_FLOOR == 10
+    assert guard.COUNT_NOUNS == (
+        "properties", "parcels", "lots", "vehicles", "structures",
+        "buildings", "addresses", "homes", "houses", "sites")
+    assert guard.unsupported_counts("", "t", "d") == []
+    # The title states a number as the description does.
+    assert guard.unsupported_counts(
+        "Hearing set for 291 properties", "Weeds on 291 properties", None) == []
