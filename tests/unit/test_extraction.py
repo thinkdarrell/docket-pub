@@ -438,3 +438,13 @@ def test_extract_facts_served_model_used_for_cache_put():
     assert captured_puts, "cache_put was not called"
     assert captured_puts[0]['model'] == served
     assert captured_puts[0]['prompt_version'] == EXTRACTION_PROMPT_VERSION
+
+
+def test_stage1_prompt_returns_unknown_method_unless_text_states_it():
+    """Plan `item-summaries-say-only-the-text`, M1: Stage 1 stops guessing
+    how a purchase was made."""
+    from docket.ai.extraction import SYSTEM_PROMPT
+    assert "unless the item's text states" in SYSTEM_PROMPT
+    assert "choose the most specific applicable value" not in SYSTEM_PROMPT
+    assert "Never infer the method" in SYSTEM_PROMPT
+    assert 'return "unknown"' in SYSTEM_PROMPT

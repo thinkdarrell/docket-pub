@@ -447,6 +447,21 @@ The pending count for that date, run after the CLI, expected 0:
 
 As read from the code and not observed on production: such a row keeps its stored versions, which are below the raised constants, so `claim_items_v3_sql` claims it; the card dispatcher tests the stored version before the status and so keeps showing the old text; readers that require status `completed` (parts of the city page) leave the row out until it is rewritten, which is why the CLI run follows the statement at once and why the meetings are taken one at a time.
 
+### M1, as observed on 2026-12-18
+
+The session of M1 (Claude, a `cycle-run` milestone session) ran these in the worktree. The starting `./tools/verify`, before any edit, on commit `421cdde`:
+
+    verify: plans ... ok (0s)
+    verify: 79s of the 360 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 79s.
+
+The new tests before any change under `src/`, by the by-hand line of Concrete Steps over `tests/unit/test_rewrite.py`, `test_rewrite_prompts.py` (new), `test_rewrite_schema.py`, `test_extraction.py`, `test_batch_ingest.py` and `test_card_shell.py`, as they stood in the commit that holds them failing:
+
+    exit 1
+    66 failed, 84 passed, 1 warning in 1.21s
+
+The 66 are: seven in `tests/unit/test_rewrite.py` (six of `TestTitleOnlyItems` and `test_user_message_without_description_says_title_is_only_text`), 56 in `tests/unit/test_rewrite_prompts.py` (19 of the 22 invented-specific cases, both no-dollar-figure cases, all 24 rule-phrase cases, both cases of the caps-and-null test, and all nine of `TestIsTitleOnly`, each of which imports `docket.ai.rewrite_guard` inside the test), `test_why_it_matters_none_accepted` in `test_rewrite_schema.py`, `test_stage1_prompt_returns_unknown_method_unless_text_states_it` in `test_extraction.py`, and `test_ingest_stage2_title_only_item_loses_why_it_matters` in `test_batch_ingest.py`. The three invented-specific cases that passed are strings the old upcoming prompt (or, for "123 Main", the old completed prompt's wrapped line) did not hold. Passing before the change, and so pinning behaviour that already held: the three new card tests in `tests/unit/test_card_shell.py`, the byte-for-byte user message test, the test that the retry text does not call `why_it_matters` required, the two batch-ingest tests of items that keep their line, and four tests of `test_rewrite.py` and `test_rewrite_schema.py` about answers that were already accepted or refused.
+
 ## Interfaces and Dependencies
 
 No new library. The Anthropic call shape is the existing one (forced tool call, validated result; decision `0027`), and no new call site is added: the retry is the existing retry, generalised.

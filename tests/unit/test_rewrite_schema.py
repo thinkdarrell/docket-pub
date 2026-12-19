@@ -61,6 +61,31 @@ class TestItemRewriteSubstantive:
             ItemRewrite(**d)
 
 
+    def test_why_it_matters_none_accepted(self):
+        """A substantive item may have no why_it_matters: a rule that it
+        must have one is a standing instruction to invent one (plan
+        `item-summaries-say-only-the-text`, M1)."""
+        d = base_substantive()
+        d['why_it_matters'] = None
+        m = ItemRewrite(**d)
+        assert m.is_substantive is True
+        assert m.why_it_matters is None
+
+    def test_why_it_matters_empty_string_rejected(self):
+        d = base_substantive()
+        d['why_it_matters'] = ""
+        with pytest.raises(ValidationError):
+            ItemRewrite(**d)
+
+    def test_why_it_matters_none_still_needs_headline_and_scores(self):
+        for field in ('headline', 'significance_score', 'consent_placement_score'):
+            d = base_substantive()
+            d['why_it_matters'] = None
+            d[field] = None
+            with pytest.raises(ValidationError):
+                ItemRewrite(**d)
+
+
 class TestItemRewriteProcedural:
     def test_valid_procedural(self):
         m = ItemRewrite(

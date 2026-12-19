@@ -492,3 +492,122 @@ class TestRewriteItemAssertionRetry:
         retry_user_msg = retry_call.kwargs['messages'][0]['content']
         assert 'failed validation' in retry_user_msg.lower()
         assert 'significance_score' in retry_user_msg
+
+
+# --- title-only items (plan `item-summaries-say-only-the-text`, M1) ---------
+
+TITLE_ONLY_LINE = "Description: (none; the title is this item's only text)"
+
+
+class TestTitleOnlyItems:
+    """An item whose only text is a short title gets a headline and no
+    why_it_matters, whatever the model returned."""
+
+    def _run(self, item, payload=None):
+        mock_response = _mock_api_response(payload or VALID_SUBSTANTIVE_RESPONSE)
+        with patch('docket.ai.rewrite.anthropic_client') as mock_client, \
+             patch('docket.ai.rewrite.cache_get', return_value=None), \
+             patch('docket.ai.rewrite.cache_put'):
+            mock_client.messages.create.return_value = mock_response
+            rewrite, _model = rewrite_item(item, make_facts(), [])
+            user_msg = mock_client.messages.create.call_args.kwargs['messages'][0]['content']
+        return rewrite, user_msg
+
+    def test_short_title_alone_loses_why_it_matters(self):
+        item = make_item(title="T" * 99, description=None)
+        rewrite, user_msg = self._run(item)
+        assert rewrite.is_substantive is True
+        assert rewrite.headline == VALID_SUBSTANTIVE_RESPONSE['headline']
+        assert rewrite.why_it_matters is None
+        assert TITLE_ONLY_LINE in user_msg
+
+    def test_title_of_100_characters_keeps_why_it_matters(self):
+        item = make_item(title="T" * 100, description=None)
+        rewrite, user_msg = self._run(item)
+        assert rewrite.why_it_matters == VALID_SUBSTANTIVE_RESPONSE['why_it_matters']
+        assert TITLE_ONLY_LINE in user_msg
+
+    def test_empty_description_is_no_description(self):
+        item = make_item(title="T" * 99, description="   ")
+        rewrite, user_msg = self._run(item)
+        assert rewrite.why_it_matters is None
+        assert TITLE_ONLY_LINE in user_msg
+
+    def test_item_with_description_keeps_why_it_matters(self):
+        item = make_item(title="T" * 20)
+        rewrite, user_msg = self._run(item)
+        assert rewrite.why_it_matters == VALID_SUBSTANTIVE_RESPONSE['why_it_matters']
+        assert TITLE_ONLY_LINE not in user_msg
+
+    def test_cache_hit_on_title_only_item_loses_why_it_matters(self):
+        item = make_item(title="T" * 99, description=None)
+        cached = {'response': VALID_SUBSTANTIVE_RESPONSE, 'model': 'claude-haiku-4-5-20251001'}
+        with patch('docket.ai.rewrite.anthropic_client') as mock_client, \
+             patch('docket.ai.rewrite.cache_get', return_value=cached), \
+             patch('docket.ai.rewrite.cache_put'):
+            rewrite, _model = rewrite_item(item, make_facts(), [])
+            mock_client.messages.create.assert_not_called()
+        assert rewrite.headline == VALID_SUBSTANTIVE_RESPONSE['headline']
+        assert rewrite.why_it_matters is None
+
+    def test_procedural_answer_on_title_only_item_is_unchanged(self):
+        item = make_item(title="Roll call", description=None)
+        rewrite, _msg = self._run(item, VALID_PROCEDURAL_RESPONSE)
+        assert rewrite.is_substantive is False
+        assert rewrite.headline is None
+
+    def test_model_null_why_it_matters_is_accepted(self):
+        """A substantive answer may leave why_it_matters null for any item."""
+        item = make_item()
+        payload = dict(VALID_SUBSTANTIVE_RESPONSE, why_it_matters=None)
+        rewrite, _msg = self._run(item, payload)
+        assert rewrite.is_substantive is True
+        assert rewrite.why_it_matters is None
+
+    def test_apply_title_only_leaves_other_fields(self):
+        from docket.ai.rewrite import apply_title_only
+        rewrite = ItemRewrite.model_validate(VALID_SUBSTANTIVE_RESPONSE)
+        out = apply_title_only(rewrite, make_item(title="T" * 99, description=None))
+        assert out.why_it_matters is None
+        assert out.model_dump(exclude={'why_it_matters'}) == \
+            rewrite.model_dump(exclude={'why_it_matters'})
+        same = apply_title_only(rewrite, make_item())
+        assert same.why_it_matters == rewrite.why_it_matters
+
+
+def test_user_message_with_description_is_byte_for_byte_unchanged():
+    """Only an item with no description gets the new line, so every other
+    item keeps its cache key."""
+    item = make_item()
+    facts = make_facts()
+    expected = "\n".join([
+        "City: Birmingham",
+        "Available policy badge slugs: (none)",
+        "",
+        "Title: Award of HVAC contract to Acme Industries",
+        "Description: Long valid body content with full agenda item description text.",
+        "Sponsor: unknown",
+        "Dollar amount: 4200000",
+        "Topic (legacy): contracts",
+        "Is on consent agenda: False",
+        "",
+        "Stage 1 structured facts:",
+        json.dumps(facts.model_dump(mode='json'), indent=2),
+    ])
+    assert build_user_message(item, facts, []) == expected
+
+
+def test_user_message_without_description_says_title_is_only_text():
+    for title in ("T" * 99, "T" * 100, "T" * 300):
+        msg = build_user_message(make_item(title=title, description=None), make_facts(), [])
+        assert TITLE_ONLY_LINE in msg.split("\n")
+        assert "Description: \n" not in msg
+
+
+def test_retry_feedback_does_not_require_why_it_matters():
+    """A substantive item may have no why_it_matters, so the retry must
+    not tell the model the field is required."""
+    import inspect
+    from docket.ai import rewrite as rewrite_mod
+    src = inspect.getsource(rewrite_mod._retry_with_assertion_feedback)
+    assert "why_it_matters must" not in src

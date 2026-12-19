@@ -238,6 +238,60 @@ def test_validate_stage2_payload_raises_when_retry_also_fails():
             )
 
 
+def _ingest_stage2_with_item(item, payload):
+    """Run `_ingest_stage2_message` on a stubbed item view and return the
+    rewrite handed to `finalize_from_rewrite`."""
+    from docket.ai import batch_ingest
+    from docket.ai.extraction_schema import NextSteps, StructuredFacts
+
+    facts = StructuredFacts(
+        funding_source='general_fund', counterparty=None, procurement_method='unknown',
+        location=None, action_type='other', next_steps=NextSteps(),
+        parcels_affected=None, acres_affected=None,
+    )
+    with patch.object(batch_ingest, "_load_item_view", return_value=(item, facts)), \
+         patch("docket.services.badges.get_enabled_policy_slugs", return_value=[]), \
+         patch.object(batch_ingest, "finalize_from_rewrite") as mock_finalize:
+        batch_ingest._ingest_stage2_message(item.id, _mock_stage2_message(payload))
+    assert mock_finalize.call_count == 1
+    return mock_finalize.call_args.args[2]
+
+
+def _stage2_item(**kw):
+    from types import SimpleNamespace
+    base = dict(
+        id=42, city_id=1, city_name='Birmingham', title='T' * 99, description=None,
+        sponsor=None, dollars_amount=None, topic='other', is_consent=False,
+        source_type='agenda', raw_text=None,
+    )
+    base.update(kw)
+    return SimpleNamespace(**base)
+
+
+def test_ingest_stage2_title_only_item_loses_why_it_matters():
+    """Plan `item-summaries-say-only-the-text`, M1: the batch path applies
+    the title-only rule before the row is written."""
+    payload = dict(_VALID_STAGE2)
+    assert payload["why_it_matters"]
+    rewrite = _ingest_stage2_with_item(_stage2_item(), payload)
+    assert rewrite.is_substantive is True
+    assert rewrite.headline == payload["headline"]
+    assert rewrite.why_it_matters is None
+
+
+def test_ingest_stage2_long_title_alone_keeps_why_it_matters():
+    payload = dict(_VALID_STAGE2)
+    rewrite = _ingest_stage2_with_item(_stage2_item(title='T' * 100), payload)
+    assert rewrite.why_it_matters == payload["why_it_matters"]
+
+
+def test_ingest_stage2_item_with_description_keeps_why_it_matters():
+    payload = dict(_VALID_STAGE2)
+    rewrite = _ingest_stage2_with_item(
+        _stage2_item(description='The caption again. (Submitted by the Mayor)'), payload)
+    assert rewrite.why_it_matters == payload["why_it_matters"]
+
+
 # ---------------------------------------------------------------------------
 # ingest_batch / poll_and_ingest with mocked DB + Anthropic
 # ---------------------------------------------------------------------------
