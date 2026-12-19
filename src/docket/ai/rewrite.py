@@ -795,6 +795,7 @@ def rewrite_item(
     *,
     model: str = "claude-haiku-4-5-20251001",
     extra_instruction: str | None = None,
+    use_cache: bool = True,
 ) -> tuple[ItemRewrite, str]:
     """Run Stage 2 against a single item.
 
@@ -811,6 +812,11 @@ def rewrite_item(
     a broken cross-field rule is sent back once, nothing is cut, and a line
     that still fails comes back as the fallback (``text_fallback`` set, no
     headline, no why_it_matters), which is not cached.
+
+    With ``use_cache`` false the response cache is neither read nor
+    written, so no database is opened and the answer is always the model's
+    under the prompt as it stands (the golden comparison,
+    ``docket.services.golden_summaries``).
     """
     user_msg = build_user_message(item, facts, enabled_policy_badges,
                                   extra_instruction=extra_instruction)
@@ -823,8 +829,9 @@ def rewrite_item(
     # Try cache first (canonical input is the full user_msg)
     item_id = getattr(item, "id", "?")
     prefix = f"stage2 item={item_id} "
-    pre_cache = cache_key(model, prompt_version, user_msg)
-    cached = cache_get(pre_cache)
+    cached = None
+    if use_cache:
+        cached = cache_get(cache_key(model, prompt_version, user_msg))
     if cached is not None:
         # A cached answer is examined like a fresh one, with no model call.
         # One that no longer passes (a rule tightened since it was stored,
@@ -872,7 +879,7 @@ def rewrite_item(
 
     # The fallback is not an answer: nothing is cached, so the item is
     # asked afresh the next time it is processed.
-    if accepted is None:
+    if accepted is None or not use_cache:
         return rewrite, served_model
 
     # Cache the payload of the answer that was accepted, against the served

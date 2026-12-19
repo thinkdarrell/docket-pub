@@ -385,9 +385,15 @@ def _stubbed(script: dict, facts: dict | None = None):
     """Stub both stages. `script` maps an item's title to the Stage 2
     answers it gets, in order; an answer that is an exception is raised.
     `facts` maps a title to its Stage 1 answer (default ``FACTS``). The
-    response cache raises if either stage touches it. Yields the two client
-    mocks as (stage1, stage2)."""
+    response cache raises if either stage touches it, and the block fails
+    on leaving if it was touched (both stages swallow an error raised by
+    `cache_put`). Yields the two client mocks as (stage1, stage2)."""
     left = {title: list(answers) for title, answers in script.items()}
+    touches = []
+
+    def touched(*args, **kwargs):
+        touches.append(args)
+        raise AssertionError("the response cache was touched")
 
     def stage1(**kwargs):
         answer = (facts or {}).get(_title_of(kwargs), FACTS)
@@ -401,7 +407,6 @@ def _stubbed(script: dict, facts: dict | None = None):
             raise answer
         return _response("submit_item_rewrite", answer)
 
-    touched = AssertionError("the response cache was touched")
     with patch("docket.ai.extraction.anthropic_client") as c1, \
          patch("docket.ai.rewrite.anthropic_client") as c2, \
          patch("docket.ai.extraction.cache_get", side_effect=touched), \
@@ -411,6 +416,7 @@ def _stubbed(script: dict, facts: dict | None = None):
         c1.messages.create.side_effect = stage1
         c2.messages.create.side_effect = stage2
         yield c1, c2
+    assert not touches, "the response cache was touched"
 
 
 def _api_error():
@@ -826,7 +832,7 @@ class TestCompareRefusals:
         code = self._refused(
             tmp_path, ["--limit", "5", "--out", str(tmp_path / "r.md"), "--case", "nope"])
         assert code == 2
-        assert "'nope'" in capsys.readouterr().err
+        assert "no case with the id 'nope'" in capsys.readouterr().err
 
     def test_a_case_with_no_captured_item_is_refused(self, tmp_path, capsys):
         doc = _compare_doc()
@@ -903,6 +909,9 @@ class TestTally:
         assert counts["controls"][kind] == 1
         assert counts["controls"]["became_procedural"] == 0
         assert counts["controls"]["lost_figure"] == 0
+        # The fallback count and its share are over every item run.
+        assert counts["fell_back"] == int(kind == "text_fallback")
+        assert counts["fell_back_share"] == float(kind == "text_fallback")
 
     @pytest.mark.parametrize("old_h, old_w, new_h, new_w, lost", [
         ("Fern Supply paid $4,200.50 for mulch", "Pays for goods.", "Fern Supply paid", "Pays.", 1),

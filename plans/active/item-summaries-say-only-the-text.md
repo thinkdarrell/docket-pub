@@ -101,6 +101,23 @@ Added by the session of M4 (2026-12-19 UTC; Claude, a `cycle-run` milestone sess
 - Observation: no test outside the five files in hand calls `ingest_batch`, `iterate_pending_items` or `build_stage2_request` in a way the change reaches.
   Evidence: `grep -rln "ingest_batch\b" tests` printed `tests/unit/test_batch_ingest.py` only, and the closing `./tools/verify` passed with no other test restated (Artifacts and Notes, M4).
 
+Added by the session of M5 (2026-12-19 UTC; Claude, a `cycle-run` milestone session).
+
+- Observation: patching `cache_put` to raise does not show that the cache was written, because both stages swallow an error from it.
+  Evidence: `extract_facts_for_item` and `rewrite_item` wrap `cache_put` in `try`/`except Exception` and log a warning (a database fault must not drop an answer already paid for). The Plan of Work asks for `cache_get` "patched to raise if called"; with `cache_put` patched the same way, the two removals that write the cache with `use_cache=False` failed no test (`192 passed`). The tests' stub now also records each touch and fails when its block is left; the same two removals then failed 19 and 16 tests.
+- Observation: the tests passed on the first run of the code, and the removal check found eight of 97 removals that no test failed.
+  Evidence: Artifacts and Notes, M5. Seven got an assertion; the eighth was a clause that cannot be told from its absence and was taken out of the code (Decision Log).
+- Observation: a control may carry a "why it matters" on a title-only item, because the controls' rule names three computed checks and `why_on_title_only` is not one of them.
+  Evidence: the test seed's appointments ("Appointment of Member 0", no description, the stored why "Fills a seat.") are chosen as controls and `check_text` returns `['why_on_title_only']` for their stored lines; the session's first run of the test, which expected no computed type at all, failed on exactly that. The comparison counts the type on a control's new lines, where code has removed the line.
+- Observation: the twenty-fifth case comes from neither test, and the file shape gives `test` two values.
+  Evidence: Interfaces and Dependencies says `test` is `agenda` or `minutes` and lists `sparse-expense-accounts` as "A and S", read from production. The file gives it a third value (Decision Log).
+- Observation: the comparison is not the worker's whole pipeline, in one respect that changes a count.
+  Evidence: `_rerun_from_stage2` in `src/docket/ai/pipeline.py` calls `rewrite_item` a second time, with an override instruction, when `reconcile_stages` finds that Stage 2 called an item procedural against Stage 1's facts. Interfaces and Dependencies gives `run_item` as Stage 1 and Stage 2 through the two functions, and it is built so; an item the worker would ask about again is counted `marked_procedural` (for a control, `became_procedural`) after one Stage 2 answer.
+- Observation: loading the service imports the AI package, which builds the Anthropic clients, and `check` still runs with no key.
+  Evidence: `docket.services.golden_summaries` imports `docket.ai.rewrite_guard`, and `src/docket/ai/__init__.py` imports the worker. With `ANTHROPIC_API_KEY` unset in the shell and no `.env` in the worktree (`env | grep -c ANTHROPIC_API_KEY` printed 0), `venv/bin/python scripts/golden_summaries.py check` printed its line and exited 0.
+- Observation: a capture that finds nothing writes the checked-in file back byte for byte.
+  Evidence: on a throwaway database (the seeded city `birmingham`, no meetings) and a copy of the file, `capture --city birmingham --cases <copy>` printed `not found <id>` for each of the 25 cases and exited 0, and `cmp` of the copy against `tests/fixtures/golden_summaries/cases.json` reported no difference. So the operator's commit after the real capture shows only the items.
+
 ## Decision Log
 
 - Decision: an item is "title-only" when its description and its raw text are both empty after stripping white space, and for such an item code removes `why_it_matters` whatever the model returned; the prompt and the user message also say so.
@@ -250,6 +267,34 @@ The entries from here to the end of this section were made by the session of M5 
   Rationale: the rule of `skills/plan-execute/SKILL.md`. Before any edit, `git status --short` printed nothing and `git diff --stat bcd1295 HEAD -- . ':(exclude)plans'` printed nothing, so only this plan file differs from the tree that run measured. The closing run of M5 is made.
 - Decision: M5's tests and the golden set itself are committed before the service, the script and the `use_cache` keyword; the by-hand run over the two new test files then printed `168 failed, 24 passed` (Artifacts and Notes, M5, has the list once the milestone closes).
   Rationale: `skills/plan-execute/SKILL.md` asks that the before state be readable from git. The service and the script are imported inside each test, so both files collect without them. The 24 that pass need only the checked-in file and the comparison document: each of the twenty-four research cases' `quoted` line occurs in the document's text.
+- Decision: `test` has a third value, `production`, and `sparse-expense-accounts` carries it; its `dates` are the ten dates of both tests.
+  Rationale: the case was read from the production database and graded by neither test (Surprises), so `agenda` or `minutes` would be a false statement in the data. The value is not read by any rule; it says where a case comes from. The unit test that holds a `quoted` line to the comparison document's text leaves this one case out, since the document does not hold it.
+- Decision: each case's `quoted` is a fragment found word for word in the comparison document, and a unit test not named by the Plan of Work asserts it. Where Interfaces and Dependencies gives a quotation with words of its own around it (`"Sole-source" on the $7.5M police uniform contract`, `"$7,109"`, `"abandoned"`), `quoted` is the quoted words alone and the rest is in `said`.
+  Rationale: the Plan of Work says the fragment is "taken from the comparison document and repeated in the case's `quoted` field". A test holds that to the document, so a later hand edit of a quotation shows.
+- Decision: `load_cases` also refuses a case whose `forbid` and `require_any` are both empty, a `take` that is not a whole number of 1 or more, a date that is not an ISO date, and a captured item or its `old` object lacking a field.
+  Rationale: a case with both lists empty has a check no line can fail, which is the fault the test of the `quoted` lines exists to catch; the rest keep `capture` and `compare` from failing later on a file out of shape.
+- Decision: `truncated` applies the ending test to both lines: a headline of 79 or 80 characters, or a `why_it_matters` of 279 or 280, is counted when it does not end in a full stop, a question mark, an exclamation mark, a closing quotation mark (straight or curved, single or double) or a closing bracket (round or square).
+  Rationale: the sentence of Interfaces and Dependencies can be read with the ending test on the `why_it_matters` alone. A headline rarely ends in a full stop, so the two readings count nearly the same lines; this one leaves out a headline that plainly ends whole.
+- Decision: the computed `unsupported_dollar_figure` is the pipeline's verdict: `unsupported_figures` on each line against the item's title and description, and the `why_it_matters` of a title-only item is not read for figures (`why_on_title_only` counts that line).
+  Rationale: M3's handoff offered this, and a count that matched no rule of the pipeline would be a second definition of the same fault.
+- Decision: with no text at all (no headline and no `why_it_matters`), `check_text` returns no case type, for old lines as for new; the computed types are still read when an item is given, and none of them fails an empty line.
+  Rationale: Interfaces and Dependencies says an item with no new headline is counted under no case type "since it has no text to check"; without this a case with a `require_any` list would count every empty line as a fault. A captured item whose stored summary is empty is the same case.
+- Decision: `capture(cases, city_slug, *, recapture=False)` returns a filled copy and leaves the set it was given unchanged; it raises `ValueError` when the set already holds items (a case's or the controls') and `recapture` is false, and for a slug the database does not hold; the script turns either into exit 2. Its one transaction holds two statements, the city's row and the items. The lines the command prints are built by `capture_lines(cases)` from the filled set.
+  Rationale: Interfaces and Dependencies gives `capture(cases, city_slug) -> dict` and puts the refusal in the script; the Plan of Work asks for a test, in the services tier, that capture "refuses a file that already holds items unless told to recapture", which needs the rule where that tier can call it. The city's row is read for its id (the badge slugs) and its name.
+- Decision: the controls are read from the union of the cases' dates, and `controls.take` is split with the larger half to the items that hold a dollar sign: eight and seven of fifteen. The order in the file is the dollar items, then the others.
+  Rationale: the `controls` object holds `take` and `items` and no dates; the union of the cases' dates is the ten dates `A` and `S`. A fixed "eight" would make a `take` other than 15 mean nothing; the split gives the plan's figures at 15.
+- Decision: an item whose model call could not be made (an `anthropic.APIError`: a rate limit, a dropped connection, a refused key) is a fourth outcome, `call_failed`, counted apart and in no other count; `compare` exits 1 when there is at least one and 0 otherwise. An `AIPermanentRowError` is `model_error` and does not change the exit status. Neither stops the run.
+  Rationale: Interfaces and Dependencies gives `model_error` as an `AIPermanentRowError` and the exit status 1 "when a model call failed for at least one item". An answer the code refused is a result of the comparison, like a fallback; a call that was never answered is not a result, and counting it as `model_error` would make a rate limit look like a fault of the prompt.
+- Decision: `lost_figure` counts a control only when it has a new headline; a control with no new headline is under `became_procedural`, `text_fallback` or `model_error` and not also here. "Items that took a retry" are the items of more than two model calls.
+  Rationale: one control, one count. An item with no retry takes two calls (Stage 1, Stage 2), so a third is the retry; an item whose Stage 1 answer was refused took one.
+- Decision: `run_item` makes Stage 1 and Stage 2 and not the second Stage 2 call of `reconcile_stages`, uses each function's default model as `pipeline.process_item` does, and applies no score floor.
+  Rationale: Interfaces and Dependencies gives exactly these two calls. The cost is stated in Surprises and in Outcomes: `marked_procedural` and `became_procedural` can count an item the worker would have asked about once more.
+- Decision: `compare` checks, in order, `--limit` (missing, then under 1), `--out`, the file's shape and `--case`, a captured item, then the key (`docket.config.ANTHROPIC_API_KEY`); `--case ID` runs that case's items and no control; an id the set lacks is refused with exit 2.
+  Rationale: Interfaces and Dependencies gives the order `--limit` and `--out`, a captured item, the key. The key is read through `docket.config`, as `D34` asks of a new read.
+- Decision: the clause that skipped the check of the new lines when an item has no new headline was taken out of `compare`.
+  Rationale: the removal check could not tell it from its absence: with no headline both lines are `None`, and `check_text` returns nothing for no text. `skills/plan-execute/SKILL.md` asks for an assertion or a Surprises entry; less code was the third answer.
+- Decision: the acceptance commands were run with `--out` naming a file in the session's scratch directory, not `/tmp/x.md`.
+  Rationale: the session's rules keep its temporary files there. Both commands refuse before they write; the session saw that the file did not exist after either.
 
 ## Outcomes & Retrospective
 
@@ -437,7 +482,7 @@ printed line 189 (after M4, observed on 2026-12-19 UTC: it prints nothing and ex
 
 printed line 507 (after M4, observed on 2026-12-19 UTC: it prints nothing and exits 1).
 
-The golden command, from M5 on (expected, not yet observed, since the script does not exist):
+The golden command, from M5 on (observed by M5's session on 2026-12-19 UTC, exit 0; after the operator's capture the three counts after the first are no longer 0):
 
     venv/bin/python scripts/golden_summaries.py check
 
@@ -884,6 +929,53 @@ The closing `./tools/verify`, run on commit `bcd1295` with a clean tree, exit 0;
 
 No carve-out against M4's acceptance. The Progress tick carries `2026-12-19 05:49Z`, printed by `date -u` after that run.
 
+### M5, as observed on 2026-12-19 UTC
+
+The session of M5 (Claude, a `cycle-run` milestone session) ran these in the worktree. It made no starting `./tools/verify` run (Decision Log).
+
+The new tests before the service, the script and the `use_cache` keyword existed, by the by-hand line of Concrete Steps (suffix `m5`) over `tests/unit/test_golden_summaries.py` and `tests/services/test_golden_summaries.py`, as they stand in the commit that holds them failing (`f1782ba`):
+
+    exit 1
+    168 failed, 24 passed, 1 warning in 4.71s
+
+The 168 are every test that imports the service or loads the script: in the unit file, 29 on the checked-in set (it loads, 25 cases, 49 case items and 15 controls at most, the graded dates, the `check` line, and each of the 25 `quoted` lines failing its own case), 36 on a file out of shape, 27 on `check_text`, 5 on `use_cache`, 10 on `run_item`, 9 on `compare` through the command, 9 on its refusals, 17 on the tally and 1 that a comparison leaves the set unchanged; in the services file, 9 on how a case finds its items, 3 on a captured item, 6 on the controls, 3 on the refusals and 4 on the `capture` command. The 24 that passed are the test that each research case's `quoted` line is in the comparison document, which needs no code.
+
+With the code in place, the same line over the same two files and over `tests/unit/test_rewrite.py` and `tests/unit/test_extraction.py`, whose functions gained the keyword (no test of either file was changed):
+
+    exit 0
+    281 passed, 1 warning in 4.10s
+
+of which the two new files are 192 (167 in the unit file, 25 in the services file).
+
+The acceptance commands, each run by the session with no `ANTHROPIC_API_KEY` in the shell and no `.env`; `<scratch>` is the session's scratch directory, used in place of `/tmp` (Decision Log), and neither refusal left a file there:
+
+    $ venv/bin/python scripts/golden_summaries.py check
+    golden summaries: 25 cases, 0 with captured items, 0 items, 0 controls
+    exit 0
+    $ venv/bin/python scripts/golden_summaries.py compare --out <scratch>/x.md
+    golden summaries: compare needs --limit N: it calls the Anthropic API, two to three calls an item. Nothing was run.
+    exit 2
+    $ venv/bin/python scripts/golden_summaries.py compare --limit 5 --out <scratch>/x.md
+    golden summaries: no case has a captured item; run capture first (scripts/golden_summaries.py capture --city SLUG). Nothing was run.
+    exit 2
+
+The operator's first step, tried by the session as far as it can be without production: `capture --city birmingham --cases <a copy of the file>` with `DATABASE_URL` naming a throwaway database built by `tools/test-db --suffix m5` (the migrations' city `birmingham`, no meetings) printed 25 `not found <id>` lines, `captured controls: 0 item(s)` and the summary line, exited 0, and left the copy identical to the checked-in file by `cmp`; `capture --city nowhere` printed `golden summaries: no city with the slug 'nowhere'` and exited 2. Capture against rows is seen only in the services tests, on rows they seed. No model was called: the comparison has run only on stubbed answers.
+
+The removal check `skills/plan-execute/SKILL.md` asks for, made with a scratch pytest plugin (not committed) that compiles one module, or the script, from an altered copy of its source in memory, one removal a run, over the two new files. First pass: 97 removals, 89 failed at least one test and 8 failed none. The eight, and what each got:
+
+    capture-case-dates-ignored     a second capture in test_by_date_and_by_every_fragment_ignoring_case, two cases of different dates
+    capture-any-fragment           two earlier items holding one fragment each, in test_fragments_may_sit_in_different_lines
+    capture-fragment-case          the fragments of test_by_date_and_by_every_fragment_ignoring_case written in another letter case
+    select-unknown-case-not-refused   test_an_unknown_case_is_refused asserts the message "no case with the id 'nope'"
+    tally-fell-back-cases-only     test_a_control_with_no_new_headline_for_another_reason asserts fell_back and its share
+    stage1-cache-written-anyway    the stub of both stages fails on leaving its block when the cache was touched (Surprises)
+    stage2-cache-written-anyway    the same
+    compare-no-headline-still-typed   no assertion: the clause was taken out of the code (Decision Log)
+
+Those assertions were added after `f1782ba`, in the commit that holds the code. Second pass, after them: 96 removals (the clause of the last line no longer exists), and all 96 failed at least one test. By part, with the fewest and the most tests a removal failed: 9 on `load_cases` (1 to 10), 18 on `check_text` and the computed types (1 to 23), 23 on `capture` and the controls (1 to 12), 8 on `run_item` (1 to 19), 7 on the outcome and the selection (1 to 11), 12 on `compare`, the tally and the report (1 to 3), 6 on the `use_cache` keyword of the two stage modules (1 to 20), 12 on the script's refusals, exit status and arguments (1 to 3), and 1 on `capture_lines`.
+
+What M5 left for M6 to reuse. The names in `src/docket/services/golden_summaries.py` beyond those Interfaces and Dependencies listed are given there under "As built by M5", with the file's third `test` value, the fourth outcome `call_failed`, and the exit statuses; M6's spec states them. `extract_facts_for_item(item, *, model=..., use_cache=True)` and `rewrite_item(..., use_cache=True)`: with `False` neither reads nor writes `ai_response_cache`. The fixture's README, `tests/fixtures/golden_summaries/README.md`, says where the cases come from and what was left out; the spec can point to it. In the tests: `_stubbed(script, facts=None)` in `tests/unit/test_golden_summaries.py` stubs both stages by item title and fails if the cache is touched.
+
 ## Interfaces and Dependencies
 
 No new library. The Anthropic call shape is the existing one (forced tool call, validated result; decision `0027`), and no new call site is added: the retry is the existing retry, generalised.
@@ -1095,6 +1187,8 @@ Named in the documents and left out of the set, with the reason, for the fixture
 The service module holds: `load_cases(path) -> dict` (validates the shape and raises `ValueError` naming the case and the field); `check_text(case, headline, why_it_matters, item=None) -> list[str]` (the failure types the text fails: the case's own by its lists, and, when an item is given, the computed ones; the test that every `quoted` line fails its own case calls it with the quoted line as the headline and no item); `capture(cases, city_slug) -> dict` (one SELECT of every item of the city's visible meetings on the cases' dates with its stored summary, matched in Python by the rules above, plus the city's enabled policy badge slugs through `docket.services.badges.get_enabled_policy_slugs`; it opens the module's only transaction and writes nothing); `run_item(item) -> dict` (Stage 1 and Stage 2 through `extract_facts_for_item` and `rewrite_item` with `use_cache=False`, returning the new headline, `why_it_matters`, `is_substantive`, `text_fallback`, Stage 1's `procurement_method`, and `calls`, the number of model calls the item took, counted from the usage events the stage modules emit, so two with no retry and three with one; or the error text of an `AIPermanentRowError`); `tally(results) -> dict` and `render_report(cases, results) -> str` (Markdown: the count table, old against new per failure type, then the controls' counts, then one block per item with the case id or `control`, what the document said, the item's title and description, the old lines, the new lines, the new `procurement_method`, the model calls, and the types each fails).
 
 The script: `check [--cases PATH]` prints `golden summaries: <N> cases, <K> with captured items, <M> items, <C> controls` and exits 0, or the validation message and exits 2. `capture --city SLUG [--cases PATH] [--recapture]` reads `DATABASE_URL`, prints `captured <id>: <n> item(s)` or `not found <id>` per case and `captured controls: <n> item(s)`, prints `old text passes its own check: <id> item <item_id>` for a captured item whose stored lines do not fail the case's check (the fragment found another item, or the check is too weak; the operator reads these), writes the file in place, and refuses with exit 2 a file that already holds items unless `--recapture` is given. `compare --limit N --out PATH [--cases PATH] [--case ID] [--as-upcoming]` requires `--limit` and `--out`, then at least one captured item, then `ANTHROPIC_API_KEY`, refusing in that order with exit 2 and a message naming what is missing (so a session with no key still sees the first two refusals), runs at most N items in file order, the cases' items and then the controls, with `--as-upcoming` gives every item today's date as its meeting date so the forward prompt is used (a forward line such as "if approved" trips a `forbid` list that holds "approved", as a completed-voice line such as "before the rezoning can be approved" also can, since `forbid` matches a phrase anywhere; the stage counts are read with the report beside them), writes the report, prints the count table, the model calls in all, the items that took a retry, the items that took the fallback as a count and a share of the items run, and the cost of the run computed from the usage the stage modules emit (`docket.ai.pricing`), and exits 0, or 1 when a model call failed for at least one item. It opens no database connection.
+
+As built by M5 (2026-12-19 UTC); where this differs from the two paragraphs above, this is what the code does, and the Decision Log says why. The service also holds `save_cases(path, cases)`, `summary_line(cases)` (the line `check` prints), `holds_items(cases)`, `item_view(item, *, meeting_date=None)` (a captured item as the object both stages read), `computed_types(headline, why_it_matters, item)`, `capture_lines(cases)` (the lines `capture` prints), `outcome(new)` (`headline`, or one of `text_fallback`, `marked_procedural`, `model_error`, `call_failed`), `select_items(cases, *, limit, case_id=None)`, `compare(cases, *, limit, case_id=None, as_upcoming=False, run=None)` (one result per item: `case`, `item`, `new`, `outcome`, `old_types`, `new_types`) and `format_counts(counts)` (the count table as plain lines). `capture(cases, city_slug, *, recapture=False)` returns a filled copy and raises `ValueError` for a set that holds items and for an unknown city. `run_item(item, *, as_upcoming=False)` also returns `voice`, `cost_usd`, `unpriced` (served models the price list lacks, counted at zero) and `call_failed` (the text of an Anthropic API error), and the report gives the voice beside the method and the calls. `tally` returns `items`, `case_items`, `control_items`, `types` (old and new per type, over the cases' items), `no_headline` (the three counts, over the cases' items), `call_failed`, `controls`, `calls`, `retried`, `fell_back`, `fell_back_share`, `cost_usd` and `unpriced`. A case's `test` is `agenda`, `minutes` or `production`. `compare` exits 1 only when at least one item's model call could not be made; a `model_error` is counted and the exit status stays 0. `capture` ends by printing the summary line of the filled file.
 
 ## Revision note
 

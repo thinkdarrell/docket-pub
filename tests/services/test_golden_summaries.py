@@ -121,10 +121,16 @@ class TestACaseFindsItsItems:
                        why="Clears the lot.")
         _item(m1, "Demolition at 14 Elm Street", headline="Structure at 14 Elm to come down",
               why="Clears an abandoned lot.")
-        _item(m2, "Demolition at 16 Elm Street",
-              headline="Abandoned structure at 16 Elm to come down")
-        doc = _gs().capture(_doc([_case("c", ["abandoned structure", "elm"])]), CITY_SLUG)
+        other_day = _item(m2, "Demolition at 16 Elm Street",
+                          headline="Abandoned structure at 16 Elm to come down")
+        doc = _gs().capture(_doc([_case("c", ["Abandoned Structure", "ELM"])]), CITY_SLUG)
         assert _ids(doc["cases"][0]) == [wanted]
+        # A case searches its own dates and no other case's.
+        doc = _gs().capture(_doc([
+            _case("c", ["Abandoned Structure", "ELM"], dates=(D2,)),
+            _case("another", ["zeppelin"], dates=(D1,)),
+        ]), CITY_SLUG)
+        assert _ids(doc["cases"][0]) == [other_day]
 
     def test_a_fragment_may_be_in_the_headline_the_why_or_the_title(self, city):
         m1 = _meeting(city, D1)
@@ -137,6 +143,9 @@ class TestACaseFindsItsItems:
 
     def test_fragments_may_sit_in_different_lines(self, city):
         m1 = _meeting(city, D1)
+        # Each of these two holds one fragment and not the other.
+        _item(m1, "Purchase of fire uniforms", headline="Competitive purchase")
+        _item(m1, "Purchase of radios", headline="Sole-source purchase")
         wanted = _item(m1, "Purchase of police uniforms", headline="Sole-source purchase")
         doc = _gs().capture(_doc([_case("c", ["sole-source", "uniform"])]), CITY_SLUG)
         assert _ids(doc["cases"][0]) == [wanted]

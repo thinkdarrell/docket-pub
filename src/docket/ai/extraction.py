@@ -268,7 +268,9 @@ def build_user_message(item) -> str:
     return "\n".join(parts)
 
 
-def extract_facts_for_item(item, *, model: str = "claude-haiku-4-5-20251001") -> tuple[StructuredFacts, str]:
+def extract_facts_for_item(
+    item, *, model: str = "claude-haiku-4-5-20251001", use_cache: bool = True,
+) -> tuple[StructuredFacts, str]:
     """Run Stage 1 against a single item.
 
     Returns (StructuredFacts, model_id_returned). Caller persists into
@@ -277,12 +279,18 @@ def extract_facts_for_item(item, *, model: str = "claude-haiku-4-5-20251001") ->
     Cache hits return the previously-served response without re-calling
     the API. Cache key includes the model ID returned in the prior
     response — version bumps invalidate.
+
+    With ``use_cache`` false the response cache is neither read nor
+    written, so no database is opened and the answer is always the model's
+    under the prompt as it stands (the golden comparison,
+    ``docket.services.golden_summaries``).
     """
     user_msg = build_user_message(item)
 
     # Try cache first (canonical input is the user_msg)
-    pre_cache = cache_key(model, EXTRACTION_PROMPT_VERSION, user_msg)
-    cached = cache_get(pre_cache)
+    cached = None
+    if use_cache:
+        cached = cache_get(cache_key(model, EXTRACTION_PROMPT_VERSION, user_msg))
     if cached is not None:
         log.debug("stage 1 cache hit for item %s", getattr(item, 'id', '?'))
         # Re-validate via Pydantic in case schema tightened across versions
@@ -332,6 +340,9 @@ def extract_facts_for_item(item, *, model: str = "claude-haiku-4-5-20251001") ->
                 f"stage1 validation failed after enum coercion for item "
                 f"{item_id}: {e}"
             ) from e
+
+    if not use_cache:
+        return facts, served_model
 
     # Cache against the served model id (decision #42).
     # Guarded: a transient DB error here would otherwise drop an
