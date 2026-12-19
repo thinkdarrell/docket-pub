@@ -31,6 +31,15 @@ As authored on 2026-12-19, nothing has been executed. What the authoring found, 
 - Observation: a more permissive reading of the text's numbers (any run of digits anywhere) was measured first and missed "129 properties", because 129 occurs inside a parcel identifier ("13-26-3-00-129.000"). The rule here does not read a number that touches a hyphen, a slash, a letter or a decimal part.
   Evidence: the same prototype run, permissive variant: 8 refused of 1,002, four of the six wrong parcel counts caught.
 
+M1, 2026-12-19, observed by the milestone session:
+
+- Observation: the new tests passed on the first run of the code, so each rule was taken out of a copy of the source held in memory, one at a time (a scratch pytest plugin that compiles the altered module; no committed file was edited), and the two test files were run against each copy. Seventeen removals were tried; twelve failed a test at once, four failed none until a case was added, and one cannot be told from its absence.
+  Evidence: the four that failed nothing against the plan's seventeen Expected readings were the look-behind of `_STATED_NUMBER` alone (the look-ahead already refuses "129.000"), its look-ahead alone, the look-behind of `_COUNT`, and the comma alternative of `_COUNT` (each printed `186 passed`). Four cases were added to `test_count_reading` after the commit that holds the tests failing ("14 lots" against "Parcel ID: 22-15-1-14; LOT 3", "27 lots" against the list's "1736 27TH ST", "$1,250 homes repair grants", and an unsupported "1,291 properties"), and each of the four removals then printed `1 failed, 189 passed` naming its case. All four cases give the reading the plan's patterns give; no pattern was changed.
+- Observation: the clause of `_text_problems` that leaves a title-only item's `why_it_matters` out of the text checks can no longer be told from its absence through `settle_rewrite`.
+  Evidence: with `if not is_title_only(item):` replaced by `if True:` every test passed (`186 passed`), because `_examine` now sets that line to None before `_text_problems` reads it. The clause was left as it stands: it is not this milestone's, and it still says what the function does when called by itself.
+- Observation: the answer that is cached for a title-only item now holds `why_it_matters` null, where it held the model's line before.
+  Evidence: `_examine` returns the payload it examined and `rewrite_item` caches that payload. No reader is affected: a cached answer is examined again on the way out and `apply_title_only` removed the line there as well.
+
 ## Decision Log
 
 - Decision: only the count check is built; the word list and the stage check are not.
@@ -51,6 +60,15 @@ As authored on 2026-12-19, nothing has been executed. What the authoring found, 
 - Decision: the golden-set command (`scripts/golden_summaries.py`, `src/docket/services/golden_summaries.py`) is not given a computed `unsupported_count` type.
   Rationale: velocity; the operator's check after the merge is the listing snippet under Validation and Acceptance, which uses the new function itself. `src/docket/services/golden_summaries.py` is not edited.
   Date/Author: 2026-12-19, the plan's author.
+- Decision: M1 made the starting run of `./tools/verify` instead of reading it from the plan.
+  Rationale: the plan names no commit on which a passing run was made, so the rule of `skills/plan-execute/SKILL.md` that lets a session skip the run does not apply. The run printed `verify: all 6 checks passed in 78s.` on `0640967` before any edit.
+  Date/Author: 2026-12-19, the M1 session (Claude).
+- Decision: M1 added tests the plan does not list: `test_count_constants`, a settle without a retry (the batch path when its live retry cannot be made), a count in a title-only item's `why_it_matters`, an over-long headline on a title-only item still sent back for itself alone, a procedural answer that sets `why_it_matters` on a title-only item still refused, and four cases of `test_count_reading`.
+  Rationale: the plan's acceptance names the batch path and the condition `payload.get("is_substantive")`, and the rule-removal check of `skills/plan-execute/SKILL.md` wants each clause held by a test. None changes a value or a pattern the plan gives.
+  Date/Author: 2026-12-19, the M1 session (Claude).
+- Decision: `docs/birmingham/04-ai-summaries.md` is not edited.
+  Rationale: Context says to add a sentence only if its section "Where prose meets numbers: the dollar check" lists the item checks. Read on 2026-12-19, the section is one paragraph about the city page's `passes_dollar_check` and names no item check.
+  Date/Author: 2026-12-19, the M1 session (Claude).
 
 ## Outcomes & Retrospective
 
@@ -173,6 +191,8 @@ The passing run, same command, with `unsupported_counts` in `src/docket/ai/rewri
     $ grep -n '"count"' src/docket/ai/rewrite.py
     454:_FALLBACK_KINDS = frozenset({"length", "figure", "bracket", "count"})
     520:                kind="count",
+
+With the four cases the rule-removal check added (Surprises), the same command printed `194 passed, 1 warning in 1.28s`.
 
 ## Interfaces and Dependencies
 

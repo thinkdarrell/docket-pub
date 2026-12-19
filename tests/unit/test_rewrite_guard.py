@@ -431,6 +431,19 @@ COUNT_READINGS = [
     ("seats-are-not-a-counted-noun",
      "Fills 12 seats", "appointing members", []),
     ("nothing-written", None, "y", []),
+    # Four cases beyond the plan's list, each added because taking one
+    # clause out of the patterns failed none of the cases above.
+    ("number-at-the-end-of-an-identifier-is-not-stated",
+     "Costs across 14 lots", "Parcel ID: 22-15-1-14; LOT 3", ["14 lots"]),
+    ("a-street-ordinal-is-not-stated",
+     "27 lots cleared of nuisances", COUNT_LIST, ["27 lots"]),
+    ("a-dollar-amount-before-a-noun-is-not-a-count",
+     "Program pays $1,250 homes repair grants",
+     "grants of $1,250.00 for the repair of homes", []),
+    ("a-count-with-a-comma-is-read-whole",
+     "Weed abatement hearing set for 1,291 properties",
+     "declaring the weeds growing upon the following properties",
+     ["1,291 properties"]),
 ]
 
 
