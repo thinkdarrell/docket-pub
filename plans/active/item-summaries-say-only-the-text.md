@@ -244,6 +244,13 @@ The entries from here to the end of this section were made by the session of M4 
 - Decision: the debt rows (`D34` for `batches.py`, the row for the batch path's missing badge list, the row for CivicClerk items already stored cut) and every prompt version are left to M6.
   Rationale: the Plan of Work puts them there. `submit_batch` still calls `build_stage2_request(item, facts)` with no badge list, as before.
 
+The entries from here to the end of this section were made by the session of M5 on 2026-12-19 UTC (Claude, a `cycle-run` milestone session).
+
+- Decision: the session did not make the starting `./tools/verify` run; it reads M4's closing run, made on commit `bcd1295`, in its place.
+  Rationale: the rule of `skills/plan-execute/SKILL.md`. Before any edit, `git status --short` printed nothing and `git diff --stat bcd1295 HEAD -- . ':(exclude)plans'` printed nothing, so only this plan file differs from the tree that run measured. The closing run of M5 is made.
+- Decision: M5's tests and the golden set itself are committed before the service, the script and the `use_cache` keyword; the by-hand run over the two new test files then printed `168 failed, 24 passed` (Artifacts and Notes, M5, has the list once the milestone closes).
+  Rationale: `skills/plan-execute/SKILL.md` asks that the before state be readable from git. The service and the script are imported inside each test, so both files collect without them. The 24 that pass need only the checked-in file and the comparison document: each of the twenty-four research cases' `quoted` line occurs in the document's text.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-18, nothing has been executed and there is no outcome to report. The closing milestone (M6) records what the six milestones delivered against the Purpose; the retrospective itself and the move to `plans/completed/` belong to the retro stage that runs after the last milestone, not to any milestone here.

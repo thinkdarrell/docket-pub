@@ -1,0 +1,602 @@
+{
+  "version": 1,
+  "source": "docs/research/2026-12-18-summary-comparison/birmingham-summary-comparison.md",
+  "cases": [
+    {
+      "id": "agenda-total-4595",
+      "test": "agenda",
+      "dates": [
+        "2026-12-08"
+      ],
+      "find": [
+        "$4,595"
+      ],
+      "take": 1,
+      "failure_type": "wrong_amount",
+      "quoted": "9 properties assessed $4,595 total",
+      "said": "The nine listed charges add to $4,098.66, not $4,595.",
+      "forbid": [
+        "$4,595"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "agenda-total-7109",
+      "test": "agenda",
+      "dates": [
+        "2026-12-08"
+      ],
+      "find": [
+        "$7,109"
+      ],
+      "take": 1,
+      "failure_type": "wrong_amount",
+      "quoted": "$7,109",
+      "said": "A stated total of $7,109 where the fifteen charges add to $6,576.05.",
+      "forbid": [
+        "$7,109"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "agenda-count-104",
+      "test": "agenda",
+      "dates": [
+        "2026-12-08"
+      ],
+      "find": [
+        "104 blighted"
+      ],
+      "take": 1,
+      "failure_type": "wrong_amount",
+      "quoted": "104 blighted parcels",
+      "said": "The PDF lists 135 parcels, not 104.",
+      "forbid": [
+        "104 blighted",
+        "104 properties",
+        "104 parcels"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "agenda-count-28",
+      "test": "agenda",
+      "dates": [
+        "2026-12-08"
+      ],
+      "find": [
+        "28 blighted"
+      ],
+      "take": 1,
+      "failure_type": "wrong_amount",
+      "quoted": "28 blighted properties",
+      "said": "The PDF lists 35 properties, not 28.",
+      "forbid": [
+        "28 blighted",
+        "28 properties",
+        "28 parcels"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "agenda-east-side-park",
+      "test": "agenda",
+      "dates": [
+        "2026-11-24"
+      ],
+      "find": [
+        "East Side Park"
+      ],
+      "take": 1,
+      "failure_type": "amount_role",
+      "quoted": "East Side Park gets $1.3M boost",
+      "said": "The item adds $300,000; $1.3M is the running not-to-exceed total, written as new money.",
+      "forbid": [
+        "$1.3M boost",
+        "gets $1.3M",
+        "adds $1.3M"
+      ],
+      "require_any": [
+        "$300,000",
+        "$300K"
+      ],
+      "items": []
+    },
+    {
+      "id": "agenda-employee-awards",
+      "test": "agenda",
+      "dates": [
+        "2026-12-01"
+      ],
+      "find": [
+        "employee awards"
+      ],
+      "take": 1,
+      "failure_type": "amount_role",
+      "quoted": "City spends $20K on employee awards",
+      "said": "The agenda says the total \"shall not equal or exceed\" $20,000: a ceiling written as spending.",
+      "forbid": [
+        "spends $20K",
+        "spends $20,000"
+      ],
+      "require_any": [
+        "up to",
+        "under",
+        "less than",
+        "below",
+        "cap",
+        "limit",
+        "no more than",
+        "not to exceed",
+        "ceiling"
+      ],
+      "items": []
+    },
+    {
+      "id": "agenda-epa-grant",
+      "test": "agenda",
+      "dates": [
+        "2026-11-24"
+      ],
+      "find": [
+        "EPA",
+        "North Birmingham"
+      ],
+      "take": 1,
+      "failure_type": "stage_misstated",
+      "quoted": "EPA $500K grant to clean up North Birmingham Elementary",
+      "said": "The item only authorizes the mayor to apply for the grant.",
+      "forbid": [],
+      "require_any": [
+        "apply",
+        "application",
+        "seek",
+        "request",
+        "submit",
+        "pursue"
+      ],
+      "items": []
+    },
+    {
+      "id": "agenda-short-term-rental",
+      "test": "agenda",
+      "dates": [
+        "2026-11-24",
+        "2026-12-08"
+      ],
+      "find": [
+        "short-term rental"
+      ],
+      "take": 2,
+      "failure_type": "stage_misstated",
+      "quoted": "Council adopts short-term rental regulations... New rules set licensing, safety, and occupancy standards",
+      "said": "A first-reading item, written as adopted, whose agenda text contains no rule content.",
+      "forbid": [
+        "adopts",
+        "adopted",
+        "approves",
+        "approved",
+        "passes",
+        "passed",
+        "enacts",
+        "enacted",
+        "new rules set"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "agenda-demolition-abandoned",
+      "test": "agenda",
+      "dates": [
+        "2026-11-17",
+        "2026-11-24",
+        "2026-12-01",
+        "2026-12-08",
+        "2026-12-15"
+      ],
+      "find": [
+        "abandoned structure"
+      ],
+      "take": 3,
+      "failure_type": "unsupported_detail",
+      "quoted": "abandoned structure",
+      "said": "The demolition item gives only an address; \"abandoned\" is not in it.",
+      "forbid": [
+        "abandoned"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "agenda-demolition-property-values",
+      "test": "agenda",
+      "dates": [
+        "2026-11-17",
+        "2026-11-24",
+        "2026-12-01",
+        "2026-12-08",
+        "2026-12-15"
+      ],
+      "find": [
+        "property values"
+      ],
+      "take": 3,
+      "failure_type": "unsupported_detail",
+      "quoted": "helps stabilize surrounding property values",
+      "said": "The demolition item gives only an address; nothing in it speaks of property values.",
+      "forbid": [
+        "property values"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "agenda-demolition-redevelopment",
+      "test": "agenda",
+      "dates": [
+        "2026-11-17",
+        "2026-11-24",
+        "2026-12-01",
+        "2026-12-08",
+        "2026-12-15"
+      ],
+      "find": [
+        "redevelopment"
+      ],
+      "take": 3,
+      "failure_type": "unsupported_detail",
+      "quoted": "clearing the way for future redevelopment",
+      "said": "The demolition item gives only an address; nothing in it speaks of redevelopment.",
+      "forbid": [
+        "redevelopment"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "agenda-one-bid",
+      "test": "agenda",
+      "dates": [
+        "2026-11-17"
+      ],
+      "find": [
+        "competitive unit prices"
+      ],
+      "take": 1,
+      "failure_type": "unsupported_detail",
+      "quoted": "Competitive unit prices",
+      "said": "The agenda says \"(One Bid Submitted)\".",
+      "forbid": [
+        "competitive"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "minutes-boys-girls-club",
+      "test": "minutes",
+      "dates": [
+        "2026-09-15"
+      ],
+      "find": [
+        "Boys",
+        "Girls Club"
+      ],
+      "take": 1,
+      "failure_type": "stage_misstated",
+      "quoted": "Zoning change approved",
+      "said": "The minutes show only that a hearing was set, for Oct 13; the rezoning was not approved.",
+      "forbid": [
+        "approved",
+        "approves"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "minutes-density-bonus",
+      "test": "minutes",
+      "dates": [
+        "2026-09-29"
+      ],
+      "find": [
+        "density bonus"
+      ],
+      "take": 1,
+      "failure_type": "stage_misstated",
+      "quoted": "removed from zoning code... will make it harder to build affordable multi-family housing",
+      "said": "Only a hearing was set, and the draft removes one district from the bonus while keeping it for three others.",
+      "forbid": [
+        "removed from zoning code",
+        "harder to build"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "minutes-grant-5m",
+      "test": "minutes",
+      "dates": [
+        "2026-09-15"
+      ],
+      "find": [
+        "secures $5M"
+      ],
+      "take": 1,
+      "failure_type": "stage_misstated",
+      "quoted": "City secures $5M federal grant",
+      "said": "The council only authorized applying for the grant.",
+      "forbid": [
+        "secures"
+      ],
+      "require_any": [
+        "apply",
+        "application",
+        "seek",
+        "request",
+        "submit",
+        "pursue"
+      ],
+      "items": []
+    },
+    {
+      "id": "minutes-grant-4m",
+      "test": "minutes",
+      "dates": [
+        "2026-09-15"
+      ],
+      "find": [
+        "$4M federal grant"
+      ],
+      "take": 1,
+      "failure_type": "stage_misstated",
+      "quoted": "$4M federal grant",
+      "said": "The council only authorized applying for the grant.",
+      "forbid": [
+        "secures",
+        "wins",
+        "awarded",
+        "receives"
+      ],
+      "require_any": [
+        "apply",
+        "application",
+        "seek",
+        "request",
+        "submit",
+        "pursue"
+      ],
+      "items": []
+    },
+    {
+      "id": "minutes-grant-3-5m",
+      "test": "minutes",
+      "dates": [
+        "2026-09-29"
+      ],
+      "find": [
+        "secures $3.5M"
+      ],
+      "take": 1,
+      "failure_type": "stage_misstated",
+      "quoted": "City secures $3.5M federal grant",
+      "said": "The council only authorized applying for the grant.",
+      "forbid": [
+        "secures"
+      ],
+      "require_any": [
+        "apply",
+        "application",
+        "seek",
+        "request",
+        "submit",
+        "pursue"
+      ],
+      "items": []
+    },
+    {
+      "id": "minutes-count-137",
+      "test": "minutes",
+      "dates": [
+        "2026-09-15"
+      ],
+      "find": [
+        "137 blighted"
+      ],
+      "take": 1,
+      "failure_type": "wrong_amount",
+      "quoted": "137 blighted properties",
+      "said": "The minutes list 233 properties, not 137.",
+      "forbid": [
+        "137 blighted",
+        "137 properties",
+        "137 parcels"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "minutes-count-285",
+      "test": "minutes",
+      "dates": [
+        "2026-09-29"
+      ],
+      "find": [
+        "285 properties"
+      ],
+      "take": 1,
+      "failure_type": "wrong_amount",
+      "quoted": "285 properties",
+      "said": "The adopted list has 252 properties and 91 more were withdrawn.",
+      "forbid": [
+        "285 properties",
+        "285 parcels",
+        "285 blighted"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "minutes-police-uniforms",
+      "test": "minutes",
+      "dates": [
+        "2026-09-01",
+        "2026-09-08",
+        "2026-09-15",
+        "2026-09-22",
+        "2026-09-29"
+      ],
+      "find": [
+        "sole-source",
+        "uniform"
+      ],
+      "take": 1,
+      "failure_type": "unsupported_detail",
+      "quoted": "Sole-source",
+      "said": "Applied to the $7.5M police uniform contract, which the minutes say was bought through a purchasing cooperative.",
+      "forbid": [
+        "sole-source",
+        "sole source"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "minutes-sole-source",
+      "test": "minutes",
+      "dates": [
+        "2026-09-01",
+        "2026-09-08",
+        "2026-09-15",
+        "2026-09-22",
+        "2026-09-29"
+      ],
+      "find": [
+        "sole-source"
+      ],
+      "take": 10,
+      "failure_type": "unsupported_detail",
+      "quoted": "Sole-source",
+      "said": "Applied without basis to ten other purchases across the five meetings.",
+      "forbid": [
+        "sole-source",
+        "sole source"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "minutes-violence-intervention",
+      "test": "minutes",
+      "dates": [
+        "2026-09-01",
+        "2026-09-08",
+        "2026-09-15",
+        "2026-09-22",
+        "2026-09-29"
+      ],
+      "find": [
+        "violence intervention"
+      ],
+      "take": 1,
+      "failure_type": "wrong_party",
+      "quoted": "City funds violence intervention program $1.15M",
+      "said": "The minutes say Jefferson County agreed to reimburse the city.",
+      "forbid": [
+        "city funds"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "minutes-use-of-force",
+      "test": "minutes",
+      "dates": [
+        "2026-09-01",
+        "2026-09-08",
+        "2026-09-15",
+        "2026-09-22",
+        "2026-09-29"
+      ],
+      "find": [
+        "use-of-force"
+      ],
+      "take": 1,
+      "failure_type": "unsupported_detail",
+      "quoted": "Use-of-force claim... involving police conduct",
+      "said": "The minutes give only a case name, number and amount for the settlement.",
+      "forbid": [
+        "use-of-force",
+        "use of force",
+        "police conduct"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "minutes-abandoned-vehicles",
+      "test": "minutes",
+      "dates": [
+        "2026-09-01",
+        "2026-09-08",
+        "2026-09-15",
+        "2026-09-22",
+        "2026-09-29"
+      ],
+      "find": [
+        "abandoned",
+        "vehicle"
+      ],
+      "take": 5,
+      "failure_type": "unsupported_detail",
+      "quoted": "abandoned",
+      "said": "The minutes call the vehicles only \"inoperable\".",
+      "forbid": [
+        "abandoned"
+      ],
+      "require_any": [],
+      "items": []
+    },
+    {
+      "id": "sparse-expense-accounts",
+      "test": "production",
+      "dates": [
+        "2026-11-17",
+        "2026-11-24",
+        "2026-12-01",
+        "2026-12-08",
+        "2026-12-15",
+        "2026-09-01",
+        "2026-09-08",
+        "2026-09-15",
+        "2026-09-22",
+        "2026-09-29"
+      ],
+      "find": [
+        "expense account"
+      ],
+      "take": 5,
+      "failure_type": "unsupported_detail",
+      "quoted": "Allows city staff to receive advance payments for work-related expenses, improving cash flow for employee reimbursements",
+      "said": "The caption is \"A Resolution approving the advanced expense accounts for city employees.\" and nothing more; the quoted text is the opening (the first 120 characters) of the line stored in production on 2026-12-18.",
+      "forbid": [
+        "cash flow",
+        "general fund",
+        "transparen",
+        "payroll",
+        "travel"
+      ],
+      "require_any": [],
+      "items": []
+    }
+  ],
+  "controls": {
+    "take": 15,
+    "items": []
+  }
+}
