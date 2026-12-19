@@ -43,6 +43,8 @@ M1, 2026-12-19, observed by the milestone session:
   Evidence: the second authoring entry above, read by the M1 session, which has no production database and could not recount. Decision record `0151` gives the eight numbers, the three weed items and the one range, which make twelve, and does not say "seven".
 - Observation: identifiers taken. The decision record is `0151` and the debt row is `D235`.
   Evidence: on 2026-12-19 `git ls-tree --name-only origin/main docs/decisions/` ended at `0150`, the highest row of `origin/main`'s `docs/DEBT.md` was `D234`, and `gh pr list` printed nothing with exit 0.
+- Observation: a correction to the second entry above, appended and not rewritten. It says "seven nuisance lists" and then names eight numbers; eight is right (162, 129, 134, 154, 115 twice, 104, 97), with three weed-assessment items and one range, twelve in all. The milestone session saw the miscount and decision `0151` gives the eight.
+  Evidence: the author's prototype output of 2026-12-19, re-read. After M1, the shipped `unsupported_counts` was run by the author read-only on production on 2026-12-19 over the 1,289 headline-bearing rows then stored under versions 5 and 101: it listed 13 ids (63175, 62782, 60980, 62037, 70089, 70073, 70093, 70086, 62047, 61789, 61353, 62983, 61221), the twelve of the prototype and one more from the meetings rewritten since.
 
 ## Decision Log
 
@@ -88,6 +90,8 @@ What remains: nothing a session can do. Every test stubs the model, so how often
 Lessons: the plan's seventeen readings, each obtained by running the patterns, still left four clauses of the three patterns that no reading told from their absence; the rule-removal check found them in seventeen runs of under a second each. And a mend placed earlier in a function (`_examine`) can make a later guard (`_text_problems`' title-only skip) untestable through the public path, which is worth knowing before someone removes the guard as dead.
 
 Next: the plan has no further milestone; the retro stage and the move to `plans/completed/` are not this session's.
+
+Closing note (2026-12-19, the plan's author, after M1). The plan was run outside `cycle-run`, whose preflight needs a worktree named for the plan: one fresh agent executed M1 under `skills/plan-execute/SKILL.md`, the author read its diff against Interfaces and Dependencies and found it as specified, and ran the shipped check on production's lines (Surprises, last entry). No review panel and no retro pass were run; the operator chose speed, and the paired comparison of 2026-12-19 is the evidence the change rests on. What stays open is the operator's four steps on debt row `D235` and, unmeasured until then, how many refused lines end as the fallback. The file moves to `plans/completed/` with this note.
 
 ## Context and Orientation
 
