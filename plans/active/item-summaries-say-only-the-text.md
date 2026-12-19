@@ -18,7 +18,7 @@ Two things the operator should know before reprocessing anything, both read from
 
 - [x] (2026-12-19 05:07Z) M1: both Stage 2 prompts in `src/docket/ai/rewrite.py` hold placeholder examples and the only-what-the-text-says rules, the Stage 1 prompt in `src/docket/ai/extraction.py` returns procurement_method "unknown" unless the text states the method, and an item whose only text is its title is stored with a headline and no why_it_matters, which `ItemRewrite` and the card accept; the new unit tests pass and `./tools/verify` passes.
 - [x] (2026-12-19 05:25Z) M2: an over-length headline or why_it_matters is rejected and Stage 2 is asked once more with the failure stated, on the worker path and the batch-ingest path through one shared function; nothing is cut; a second failure stores no headline and no why_it_matters with the reason in `score_overrides`; `_truncate_overlong_strings` is gone; `./tools/verify` passes.
-- [ ] M3: every rewrite's dollar figures are checked in code against the item's title and description by `src/docket/ai/rewrite_guard.py`, a figure the text does not hold is one more reason for the single retry, and a second failure stores the title-only fallback with the reason; `./tools/verify` passes.
+- [x] (2026-12-19 05:40Z) M3: every rewrite's dollar figures are checked in code against the item's title and description by `src/docket/ai/rewrite_guard.py`, a figure the text does not hold is one more reason for the single retry, and a second failure stores the title-only fallback with the reason; `./tools/verify` passes.
 - [ ] M4: the batch path chooses the Stage 2 voice by meeting date as the worker does and stores the voice and version of the prompt it sent, `src/docket/ai/batches.py` reads its API key through `docket.config`, and the CivicClerk adapter returns an item's description whole, which `docs/specs/civicclerk-ingest.md` says; `./tools/verify` passes.
 - [ ] M5: the golden set `tests/fixtures/golden_summaries/cases.json` holds the cases the two research documents name, and `scripts/golden_summaries.py` checks it, captures each case's item from a database, and with `--limit` writes old and new output side by side with a count per failure type, proved on stubbed model calls; `./tools/verify` passes.
 - [ ] M6: the close: the three prompt versions each rise by one, `docs/specs/item-summaries.md` states the item pipeline's behaviour and is listed in `docs/specs/index.md`, `docs/birmingham/04-ai-summaries.md` agrees with it, the durable decisions are graduated to `docs/decisions/`, and `docs/DEBT.md` holds the operator's steps and the rows this plan answers; `./tools/verify` passes.
@@ -222,6 +222,8 @@ After M1 (2026-12-19 UTC). Delivered against the Purpose: the two Stage 2 prompt
 
 After M2 (2026-12-19 UTC). Delivered against the Purpose: a headline or "why it matters" that is too long is sent back to the model once, with the length and the cap stated, and is never cut, on the worker path and the batch-ingest path through the one function `settle_rewrite`; a second answer still too long is stored with no headline and no "why it matters", the model's scores, and the reason under `text_fallback` in `score_overrides`, so the card shows the city's title; such a row reaches the meeting summary's input by its title; an API error during the batch path's live retry settles the row without the retry and the batch goes on; `_truncate_overlong_strings` is deleted. Not yet delivered: the dollar and bracket checks (M3), the batch path's voice and the whole CivicClerk description (M4), the golden set (M5), the versions, spec and decisions (M6). Nothing was measured on a real model: how often a real answer is retried or falls back is the operator's comparison (step 2). No carve-out against M2's acceptance. Next is M3, the dollar check.
 
+After M3 (2026-12-19 UTC). Delivered against the Purpose: code checks every dollar figure in an item's headline and "why it matters" against the item's title and description, with no tolerance, and refuses a line that holds a bracketed placeholder; either is sent back to the model once with the figure, the figures the text gives, or the placeholder named; a second failure stores no headline and no "why it matters", the model's scores, and the reason under `text_fallback`, so the card shows the city's title, on the worker path and the batch-ingest path through the one `settle_rewrite`; a cached answer that fails the check is asked afresh. Not yet delivered: the batch path's voice and the whole CivicClerk description (M4), the golden set (M5), the versions, spec and decisions (M6). Nothing was measured on a real model: how many real answers are sent back or fall back under the strict rule is the operator's comparison (step 2), which the Purpose names as the evidence that decides whether the rule ships as written. No carve-out against M3's acceptance. Next is M4, the batch path's voice and CivicClerk descriptions whole.
+
 ## Context and Orientation
 
 ### The repository, for a reader new to it
@@ -370,7 +372,7 @@ A milestone session starts and ends with the check command and records the last 
 
     ./tools/verify
 
-Expected on success, not yet observed for any milestone: a line `verify: <N>s of the 360 s budget (AGENTS.md Commands).` followed by `verify: all 6 checks passed in <N>s.` Observed by M1's session at its start (79s) and at its close (80s); Artifacts and Notes, M1, has both. Observed by M2's session at its start (80s) and at its close (79s); Artifacts and Notes, M2, has both.
+Expected on success, not yet observed for any milestone: a line `verify: <N>s of the 360 s budget (AGENTS.md Commands).` followed by `verify: all 6 checks passed in <N>s.` Observed by M1's session at its start (79s) and at its close (80s); Artifacts and Notes, M1, has both. Observed by M2's session at its start (80s) and at its close (79s); Artifacts and Notes, M2, has both. Observed by M3's session at its close (79s); it made no starting run (Decision Log), and Artifacts and Notes, M3, has the closing run.
 
 To run chosen test files by hand on a database of their own, keeping the whole output (replace `m1` with the milestone and the paths with the files in hand):
 
@@ -788,6 +790,14 @@ A `./tools/verify` run made with every change under `src/` and `tests/` in place
     verify: all 6 checks passed in 82s.
 
 What M3 left for the later sessions to reuse. In `src/docket/ai/rewrite_guard.py`: `Figure`, `dollar_figures`, `unsupported_figures` and `placeholder_brackets`, as Interfaces and Dependencies gives them; M5's computed type `unsupported_dollar_figure` is `unsupported_figures` on each stored line, and a title-only item's `why_it_matters` is left out of it by `is_title_only` if M5 wants the same verdict the pipeline gives. In `src/docket/ai/rewrite.py`: `_text_problems(rewrite, item)`, and `_examine(payload, item, log_prefix)`, which now takes the item. In the tests: `_title(n)`, `FIGURE_ITEM_KW`, `UNSUPPORTED_HEADLINE`, `SUPPORTED_HEADLINE` and `_answer(**kw)` in `tests/unit/test_rewrite.py`; `_FIGURE_TEXT` in `tests/unit/test_batch_ingest.py`. A test of M4 or M5 that runs the real `rewrite_item` or `settle_rewrite` on a stubbed answer whose headline carries a dollar figure needs an item whose title or description holds that figure.
+
+The closing `./tools/verify`, run on commit `4c59649` with a clean tree, exit 0; after it only this plan file changed (unit, web and services `4287 passed, 5 skipped, 4 xfailed`; integration `1216 passed`; judge fixtures 12 of 12; the producer suite `147 passed`):
+
+    verify: plans ... ok (0s)
+    verify: 79s of the 360 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 79s.
+
+No carve-out against M3's acceptance. The Progress tick carries `2026-12-19 05:40Z`, printed by `date -u` after that run.
 
 ## Interfaces and Dependencies
 
