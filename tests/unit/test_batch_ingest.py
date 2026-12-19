@@ -529,6 +529,7 @@ def test_ingest_batch_short_circuits_when_already_ingested():
             7,  # batch_pk
             "stage1",
             datetime(2026, 5, 11, 20, 0, tzinfo=timezone.utc),
+            _SUBMITTED_AT,
         )
         out = ingest_batch("msgbatch_already_done")
     assert out == {"already_ingested": True}

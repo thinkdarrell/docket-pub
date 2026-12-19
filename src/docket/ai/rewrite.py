@@ -392,9 +392,18 @@ def select_item_voice(item) -> tuple[str, str, int]:
     ``docket.web``). Falls back to completed voice when meeting_date is
     NULL or in the past.
 
+    When ``item.voice_as_of`` is a date it stands in for today. The batch
+    path sets it to the Chicago day the batch was submitted
+    (``docket.ai.batch_ingest``), so a row ingested after its meeting is
+    stored with the voice of the prompt the batch request carried.
+
     Spec: docs/superpowers/specs/2026-05-18-upcoming-meeting-forward-voice-design.md
     """
-    today = _dt.datetime.now(_LOCAL_TZ).date()
+    as_of = getattr(item, "voice_as_of", None)
+    if isinstance(as_of, _dt.date) and not isinstance(as_of, _dt.datetime):
+        today = as_of
+    else:
+        today = _dt.datetime.now(_LOCAL_TZ).date()
     md = getattr(item, "meeting_date", None)
     if md is not None and md >= today:
         return SYSTEM_PROMPT_UPCOMING, "upcoming", ITEM_REWRITE_PROMPT_UPCOMING_VERSION

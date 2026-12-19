@@ -9,12 +9,12 @@ Spec: docs/superpowers/specs/2026-05-05-impact-first-refactor-design.md §7.3
 from __future__ import annotations
 
 import logging
-import os
 from dataclasses import dataclass
 from typing import Any, Literal
 
 import anthropic
 
+from docket import config
 from docket.ai.extraction import (
     SYSTEM_PROMPT as EXTRACTION_SYSTEM_PROMPT,
     STAGE1_TOOL,
@@ -23,10 +23,10 @@ from docket.ai.extraction import (
 )
 from docket.ai.extraction_schema import StructuredFacts
 from docket.ai.rewrite import (
-    SYSTEM_PROMPT as REWRITE_SYSTEM_PROMPT,
     STAGE2_TOOL,
     ITEM_REWRITE_PROMPT_VERSION,  # noqa: F401 — imported for future B5 wiring
     build_user_message as build_rewrite_user_message,
+    select_item_voice,
 )
 from docket.db import db
 
@@ -66,14 +66,20 @@ def build_stage2_request(
     *,
     model: str = "claude-haiku-4-5-20251001",
 ) -> dict:
-    """Build the Anthropic messages.create params dict for Stage 2 rewrite."""
+    """Build the Anthropic messages.create params dict for Stage 2 rewrite.
+
+    The system prompt is the one ``select_item_voice(item)`` gives: the
+    upcoming voice when ``item.meeting_date`` is today or later in Chicago,
+    the completed voice otherwise, as on the daily worker's path.
+    """
+    system_prompt, _voice, _prompt_version = select_item_voice(item)
     return {
         'model': model,
         'max_tokens': 1024,
         'tools': [STAGE2_TOOL],
         'tool_choice': {'type': 'tool', 'name': STAGE2_TOOL['name']},
         'system': [
-            {"type": "text", "text": REWRITE_SYSTEM_PROMPT,
+            {"type": "text", "text": system_prompt,
              "cache_control": {"type": "ephemeral"}},
         ],
         'messages': [{
@@ -186,7 +192,10 @@ def submit_batch(
     (agenda_items.extracted_facts). Items whose facts are missing are
     skipped with a warning.
     """
-    client = anthropic.Anthropic(api_key=os.environ['ANTHROPIC_API_KEY'])
+    api_key = config.ANTHROPIC_API_KEY
+    if api_key is None:
+        raise RuntimeError("ANTHROPIC_API_KEY is not set")
+    client = anthropic.Anthropic(api_key=api_key)
 
     submitted_items = []
     requests = []

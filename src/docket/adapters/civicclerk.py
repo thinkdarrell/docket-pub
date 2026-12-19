@@ -504,7 +504,6 @@ class CivicClerkAdapter:
             if submitter:
                 submitted_by = f"Submitted by {submitter}."
                 desc = f"{desc} {submitted_by}" if desc else submitted_by
-            truncated_desc = desc[:300] if desc else None
 
             # Detect section headers (not real agenda items)
             is_section = item.get("isSection") or (
@@ -521,7 +520,7 @@ class CivicClerkAdapter:
                         meeting_external_id=meeting_external_id,
                         item_number=str(item_number) if item_number else None,
                         title=title,
-                        description=truncated_desc,
+                        description=desc or None,
                         section=None,
                         is_consent=in_consent or is_consent_item(title),
                         sponsor=sponsor,

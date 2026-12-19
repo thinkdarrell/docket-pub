@@ -65,7 +65,9 @@ def iterate_pending_items(
 
     Items are yielded in chunks of `batch_size`. Each yielded batch is a list
     of duck-typed item objects with the attributes that batches.build_*_request
-    needs (.id, .title, .description, .sponsor, .dollars_amount, .topic, .is_consent).
+    needs (.id, .title, .description, .sponsor, .dollars_amount, .topic, .is_consent,
+    .meeting_date, by which the Stage 2 request chooses its voice, and .city_name,
+    which the Stage 2 user message begins with).
     """
     from types import SimpleNamespace
 
@@ -85,9 +87,11 @@ def iterate_pending_items(
     )
     sql = f"""
         SELECT ai.id, ai.title, ai.description, ai.sponsor, ai.dollars_amount,
-               ai.topic, ai.is_consent
+               ai.topic, ai.is_consent, m.meeting_date,
+               muni.name AS city_name
           FROM agenda_items ai
           JOIN meetings m ON m.id = ai.meeting_id
+          JOIN municipalities muni ON muni.id = m.municipality_id
          WHERE ai.processing_status = %s
            {session_predicate}
            AND m.meeting_date >= %s
@@ -102,6 +106,7 @@ def iterate_pending_items(
         SimpleNamespace(
             id=r[0], title=r[1], description=r[2], sponsor=r[3],
             dollars_amount=r[4], topic=r[5], is_consent=r[6],
+            meeting_date=r[7], city_name=r[8],
         )
         for r in rows
     ]

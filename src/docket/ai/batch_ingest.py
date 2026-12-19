@@ -41,7 +41,9 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
+from datetime import date
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import anthropic
 from pydantic import ValidationError
@@ -62,6 +64,8 @@ from docket.ai.rewrite_schema import ItemRewrite
 from docket.db import db
 
 log = logging.getLogger(__name__)
+
+_LOCAL_TZ = ZoneInfo("America/Chicago")
 
 
 @dataclass
@@ -212,12 +216,17 @@ def _ingest_stage1_message(item_id: int, message) -> None:
         )
 
 
-def _load_item_view(item_id: int):
+def _load_item_view(item_id: int, voice_as_of: date | None = None):
     """Build the duck-typed item + reconstruct Stage 1 facts for Stage 2 ingest.
 
     Returns (item, facts) tuple, or (None, None) if the row is gone or
     has no extracted_facts yet (defensive — submission ordering should
     prevent the latter).
+
+    The view carries the meeting's date and ``voice_as_of``, the Chicago
+    day the batch was submitted, so ``select_item_voice`` gives the live
+    retry and the stored voice and version the prompt the batch request
+    carried, whatever day the batch is ingested.
     """
     with db() as conn, conn.cursor() as cur:
         cur.execute(
@@ -225,7 +234,8 @@ def _load_item_view(item_id: int):
             SELECT ai.id, ai.title, ai.description, ai.sponsor, ai.dollars_amount,
                    ai.topic, ai.is_consent, ai.extracted_facts,
                    m.municipality_id AS city_id,
-                   muni.name         AS city_name
+                   muni.name         AS city_name,
+                   m.meeting_date
               FROM agenda_items ai
               JOIN meetings m       ON m.id = ai.meeting_id
               JOIN municipalities muni ON muni.id = m.municipality_id
@@ -248,20 +258,27 @@ def _load_item_view(item_id: int):
         is_consent=row[6],
         city_id=row[8],
         city_name=row[9],
+        meeting_date=row[10],
+        voice_as_of=voice_as_of,
         source_type="agenda",
         raw_text=None,
     )
     return item, facts
 
 
-def _ingest_stage2_message(item_id: int, message) -> ItemRewrite:
+def _ingest_stage2_message(
+    item_id: int, message, voice_as_of: date | None = None,
+) -> ItemRewrite:
     """Parse a Stage 2 batch result and run the rest of the pipeline.
+
+    ``voice_as_of`` is the Chicago day the batch was submitted; it goes to
+    the item view (``_load_item_view``).
 
     Returns the rewrite that was stored, so ``ingest_batch`` can count the
     rows that took the title-only fallback."""
     from docket.services.badges import get_enabled_policy_slugs
 
-    item, facts = _load_item_view(item_id)
+    item, facts = _load_item_view(item_id, voice_as_of)
     if item is None or facts is None:
         raise AIPermanentRowError(
             f"stage2 batch ingest: item {item_id} has no Stage 1 facts "
@@ -298,7 +315,8 @@ def ingest_batch(anthropic_batch_id: str) -> dict:
     """
     with db() as conn, conn.cursor() as cur:
         cur.execute(
-            "SELECT id, stage, ingested_at FROM ai_batches WHERE anthropic_batch_id = %s",
+            "SELECT id, stage, ingested_at, submitted_at "
+            "FROM ai_batches WHERE anthropic_batch_id = %s",
             [anthropic_batch_id],
         )
         row = cur.fetchone()
@@ -309,13 +327,17 @@ def ingest_batch(anthropic_batch_id: str) -> dict:
         )
         return {"skipped_no_row": True}
 
-    batch_pk, stage, ingested_at = row
+    batch_pk, stage, ingested_at, submitted_at = row
     if ingested_at is not None:
         log.info(
             "ingest_batch: batch %s already ingested at %s; skipping",
             anthropic_batch_id, ingested_at,
         )
         return {"already_ingested": True}
+
+    # The day the batch was submitted, in Chicago: the day its Stage 2
+    # requests chose their voice by (submitted_at is TIMESTAMPTZ NOT NULL).
+    voice_as_of = submitted_at.astimezone(_LOCAL_TZ).date()
 
     succeeded = 0
     errored = 0
@@ -371,7 +393,7 @@ def ingest_batch(anthropic_batch_id: str) -> dict:
             if stage == "stage1":
                 _ingest_stage1_message(item_id, message)
             elif stage == "stage2":
-                stored = _ingest_stage2_message(item_id, message)
+                stored = _ingest_stage2_message(item_id, message, voice_as_of)
                 if isinstance(stored, ItemRewrite) and stored.text_fallback is not None:
                     fell_back += 1
             else:

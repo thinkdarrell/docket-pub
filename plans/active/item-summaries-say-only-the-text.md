@@ -90,6 +90,17 @@ Added by the session of M3 (2026-12-19 UTC; Claude, a `cycle-run` milestone sess
 - Observation: the existing reader does read "$792K" (it misses "$1.15M" and "$20k", as the author found), and the city page's tolerant check accepts that headline over a text that gives $792,237.
   Evidence: printed by the session: `extract_dollar_amounts("Paving contract for $792K")` gave `{792000.0}`, `extract_dollar_amounts("Program costs $1.15M")` gave `set()`, and `passes_dollar_check("Paving on two streets, $792,237 and a contingency of $10,000", None, "Paving contract for $792K", 792237)` gave `True`. The test of the two rules side by side asserts both.
 
+Added by the session of M4 (2026-12-19 UTC; Claude, a `cycle-run` milestone session).
+
+- Observation: the Plan of Work's sentence for the spec's Known limits and M4's acceptance search cannot both be met word for word.
+  Evidence: the Plan of Work gives "an item stored before this change keeps its description as cut at 300 characters", and the acceptance says `git grep -n "cut at 300" -- docs/specs/civicclerk-ingest.md` prints nothing. The sentence was written with other words (Decision Log) and the search prints nothing.
+- Observation: six tests of `tests/unit/test_batch_ingest.py` hand `ingest_batch` its `ai_batches` row as a mocked tuple of three values, so adding `submitted_at` to that SELECT changes all six; the session's search found five and the first run of the code found the sixth.
+  Evidence: `grep -rn "fetchone.return_value = (4" tests/` printed five lines, restated in the commit that holds the tests failing (`66224e1`); `test_ingest_batch_short_circuits_when_already_ingested` builds its tuple over several lines and failed the first run with the code in place (`1 failed, 164 passed`, a tuple of three unpacked into four names). It gained the fourth value in the code commit. No assertion changed.
+- Observation: four of the five `submit_batch` tests that patched `os.environ` pass with the old code after being restated to patch `docket.config.ANTHROPIC_API_KEY`, so the restated patch alone shows nothing about where the key is read.
+  Evidence: `tests/conftest.py` line 72 sets a dummy `ANTHROPIC_API_KEY` in the environment for every test, so the old `os.environ['ANTHROPIC_API_KEY']` found one. What tells the two readings apart is the assertion `mock_cls.assert_called_once_with(api_key='test-key')` in `test_submit_calls_batches_create_with_correct_requests` and the test with the config value `None` and a key in the environment; the removal `submit-key-from-environ` failed both.
+- Observation: no test outside the five files in hand calls `ingest_batch`, `iterate_pending_items` or `build_stage2_request` in a way the change reaches.
+  Evidence: `grep -rln "ingest_batch\b" tests` printed `tests/unit/test_batch_ingest.py` only, and the closing `./tools/verify` passed with no other test restated (Artifacts and Notes, M4).
+
 ## Decision Log
 
 - Decision: an item is "title-only" when its description and its raw text are both empty after stripping white space, and for such an item code removes `why_it_matters` whatever the model returned; the prompt and the user message also say so.
@@ -220,6 +231,18 @@ The entries from here to the end of this section were made by the session of M4 
   Rationale: the rule of `skills/plan-execute/SKILL.md`. Before any edit, `git status --short` printed nothing and `git diff --stat 4c59649 HEAD -- . ':(exclude)plans'` printed nothing, so only this plan file differs from the tree that run measured. The closing run of M4 is made.
 - Decision: M4's tests are committed failing before any change under `src/`; the by-hand run over the five files in hand printed `22 failed, 143 passed` (Artifacts and Notes, M4, has the list once the milestone closes).
   Rationale: `skills/plan-execute/SKILL.md` asks that the before state be readable from git.
+- Decision: `_ingest_stage2_message(item_id, message, voice_as_of=None)` takes the submit day as a third parameter and hands it to `_load_item_view(item_id, voice_as_of)`; `ingest_batch` computes it once per batch, `submitted_at.astimezone(ZoneInfo("America/Chicago")).date()`.
+  Rationale: the Plan of Work says `ingest_batch` "passes it down to `_load_item_view`", and `_ingest_stage2_message` is the only caller between them; Interfaces and Dependencies gives `_load_item_view`'s signature and is silent on this one. The default keeps the helper `_ingest_stage2_with_item` of the tests, which stubs the item view, as it was.
+- Decision: `select_item_voice` takes `voice_as_of` in place of today only when it is a `date` that is not a `datetime`; anything else (None, a string, a datetime) falls back to today's Chicago date.
+  Rationale: the Plan of Work says "when that is a date". A `datetime` is a `date` to `isinstance` and comparing it with the meeting's date raises `TypeError`, which on the batch path would leave the ingest loop and stop the batch; falling back to today is what the function did before this plan. A test pins each case.
+- Decision: `src/docket/ai/batches.py` imports the module (`from docket import config`) and reads `config.ANTHROPIC_API_KEY` when `submit_batch` is called; `poll_batch` in the same file, which builds `anthropic.Anthropic()` with no argument, is not edited.
+  Rationale: a name imported at module load would not follow a test's patch of `docket.config.ANTHROPIC_API_KEY`, which the Plan of Work names. The Plan of Work names `submit_batch` only; `poll_batch` has no `os.environ` read (the SDK reads the environment itself), the third search of Concrete Steps prints nothing, and the module no longer imports `os`.
+- Decision: `src/docket/ai/batch_ingest.py` has its own `_LOCAL_TZ = ZoneInfo("America/Chicago")` and does not import the private name of `rewrite.py`.
+  Rationale: one line, and `rewrite.py`'s `_LOCAL_TZ` is underscored. The test `test_ingest_batch_passes_the_chicago_date_of_submitted_at` uses a timestamp whose UTC date and Chicago date differ, so a different zone here would fail it.
+- Decision: the sentence added to Known limits of `docs/specs/civicclerk-ingest.md` reads "An item stored while the adapter still cut a description at its 300th character keeps the cut text, because a stored agenda is not fetched again."
+  Rationale: the Plan of Work's wording holds the words the acceptance search must not find (Surprises). The fact stated is the same; the acceptance is the check a later reader runs, so it wins.
+- Decision: the debt rows (`D34` for `batches.py`, the row for the batch path's missing badge list, the row for CivicClerk items already stored cut) and every prompt version are left to M6.
+  Rationale: the Plan of Work puts them there. `submit_batch` still calls `build_stage2_request(item, facts)` with no badge list, as before.
 
 ## Outcomes & Retrospective
 
@@ -399,11 +422,11 @@ printed `src/docket/ai/batch_ingest.py:2`, `src/docket/ai/extraction.py:1`, `src
 
     git grep -n 'os.environ' -- src/docket/ai/batches.py
 
-printed line 189; and
+printed line 189 (after M4, observed on 2026-12-19 UTC: it prints nothing and exits 1); and
 
     git grep -n '\[:300\]' -- src/docket/adapters/civicclerk.py
 
-printed line 507.
+printed line 507 (after M4, observed on 2026-12-19 UTC: it prints nothing and exits 1).
 
 The golden command, from M5 on (expected, not yet observed, since the script does not exist):
 
@@ -805,6 +828,44 @@ The closing `./tools/verify`, run on commit `4c59649` with a clean tree, exit 0;
     verify: all 6 checks passed in 79s.
 
 No carve-out against M3's acceptance. The Progress tick carries `2026-12-19 05:40Z`, printed by `date -u` after that run.
+
+### M4, as observed on 2026-12-19 UTC
+
+The session of M4 (Claude, a `cycle-run` milestone session) ran these in the worktree. It made no starting `./tools/verify` run (Decision Log).
+
+The new and restated tests before any change under `src/`, by the by-hand line of Concrete Steps (suffix `m4`) over `tests/unit/test_voice_selection.py`, `tests/unit/test_batches.py`, `tests/unit/test_backfill_driver.py`, `tests/unit/test_batch_ingest.py` and `tests/unit/test_civicclerk.py`, as they stand in the commit that holds them failing (`66224e1`):
+
+    exit 1
+    22 failed, 143 passed, 1 warning in 2.71s
+
+The 22 are: three in `tests/unit/test_voice_selection.py` (`voice_as_of` before a past meeting, after a future one, and on the meeting's day); five in `tests/unit/test_batches.py` (the upcoming prompt for a meeting tomorrow, the request for a yielded item naming the city, `test_submit_calls_batches_create_with_correct_requests` with its new assertion on the key, the `RuntimeError` with no key, and the test that the module holds neither `os` nor the completed prompt's import); one in `tests/unit/test_backfill_driver.py` (a yielded item's `meeting_date` and `city_name`); eleven in `tests/unit/test_batch_ingest.py` (the five existing `ingest_batch` tests whose mocked `ai_batches` row gained `submitted_at`, and six new: the item view's two dates, the two stored-voice tests on real rows, the submit day handed to the item view, the retry's prompt, and the Chicago date of `submitted_at`); two in `tests/unit/test_civicclerk.py` (the 500-character description and the last block of the description test). Passing before the change, and so pinning behaviour that already held: the completed prompt for a past meeting and for an item with no date, `voice_as_of` of `None`, of a string or a datetime, and with no meeting date, and four of the five restated `submit_batch` tests (Surprises says why).
+
+With every change under `src/` in place, the same line over the same five files printed `1 failed, 164 passed` (the sixth mocked row, Surprises), and after that test's tuple gained its fourth value:
+
+    exit 0
+    165 passed, 1 warning in 1.99s
+
+The acceptance searches, each run by the session after the change: `git grep -n 'os.environ' -- src/docket/ai/batches.py`, `git grep -n '\[:300\]' -- src/docket/adapters/civicclerk.py` and `git grep -n "cut at 300" -- docs/specs/civicclerk-ingest.md` each printed nothing and exited 1; `git grep -n "truncated_desc" -- src` likewise. The test that a batch request names the city, `test_stage2_request_for_a_yielded_item_names_the_city`, is among the 165.
+
+The removal check `skills/plan-execute/SKILL.md` asks for, made with a scratch pytest plugin (not committed) that compiles one module from an altered copy of its source in memory, one removal a run, over the five files. 15 removals; all 15 failed at least one test on the first pass; no assertion was added after the commit that holds the tests failing:
+
+    voice-as-of-ignored: 5 failed, 160 passed
+    voice-as-of-a-datetime-accepted: 1 failed, 164 passed
+    voice-as-of-any-type-accepted: 1 failed, 164 passed
+    request-always-completed-prompt: 2 failed, 163 passed
+    submit-no-key-check: 1 failed, 164 passed
+    submit-key-from-environ: 2 failed, 163 passed
+    driver-no-meeting-date: 1 failed, 164 passed
+    driver-no-city-name: 2 failed, 163 passed
+    view-no-meeting-date: 2 failed, 163 passed
+    view-no-voice-as-of: 2 failed, 163 passed
+    message-drops-voice-as-of: 2 failed, 163 passed
+    batch-drops-voice-as-of: 1 failed, 164 passed
+    batch-utc-date: 1 failed, 164 passed
+    adapter-cuts-at-300: 2 failed, 163 passed
+    adapter-empty-description-not-none: 2 failed, 163 passed
+
+What M4 left for the later sessions to reuse. `select_item_voice(item)` reads `item.voice_as_of`. An item yielded by `iterate_pending_items` carries `meeting_date` and `city_name`. `_load_item_view(item_id, voice_as_of=None)` and `_ingest_stage2_message(item_id, message, voice_as_of=None)` in `src/docket/ai/batch_ingest.py`; `ingest_batch` selects `id, stage, ingested_at, submitted_at`. In `tests/unit/test_batch_ingest.py`: `_SUBMITTED_AT`, and `_m4_seed(meeting_date)`, `_m4_cleanup(meeting_id, item_id)` and `_m4_stored(item_id)`, which seed one city, meeting and extracted item with Stage 1 facts and read the stored voice and version back. M5's `compare --as-upcoming` gives an item today's date as its `meeting_date`; an item with no `voice_as_of` is judged against today, as before.
 
 ## Interfaces and Dependencies
 

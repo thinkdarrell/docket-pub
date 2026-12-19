@@ -80,7 +80,7 @@ A heading (`isSection`, or a node with no number and at least one child) is not 
 - `title`: the city's item name alone, with tags and entities removed and the "(sponsored by ...)" and "(submitted by ...)" parentheticals taken out. Mobile writes an ordinance or resolution code as the first word of the name (`01-1211 Authorize Agreement with ...`), and it stays there: `^(\d{2}-\d{3,4})\b` on the stored title gives the code the city's minutes print as `RESOLUTION: 40-948-2026`. The code is in no other field of the city's answer.
 - `item_number`: the city's file number (`2026-2408`), from `agendaObjectItemNumber`. It is not put before the title.
 - `sponsor`: what the first "(sponsored by ...)" says.
-- `description`: `agendaObjectItemDescription`, cleaned, followed by the sentence `Submitted by <submitter>.` when the name had a "(submitted by ...)", and cut at 300 characters.
+- `description`: `agendaObjectItemDescription`, cleaned, followed by the sentence `Submitted by <submitter>.` when the name had a "(submitted by ...)", stored whole.
 - `is_consent`: true when any heading above the item in the agenda's tree has "consent" in its name (Mobile's `CONSENT RESOLUTIONS HELD OVER` and `CONSENT RESOLUTIONS BEING INTRODUCED`), or when the item's own title does. The mark is carried down: an item under a heading that does not say "consent", itself under one that does, is a consent item. No agenda read had a heading under a heading.
 
 The function that splits a name is `split_item_name` in the adapter. After the split the title holds no attribution, so ingest's enrichment keeps the adapter's sponsor and leaves the title as it is.
@@ -154,6 +154,7 @@ Votes in the city's structured fields: the agenda's `hasVote`, `passFail`, `minu
 - Mobile serves a file as a download (`content-disposition: attachment`), so a browser saves the minutes and opens them at no page; that is why a vote's link to its page of the minutes opens docket.pub's viewer of the page and not the city's file (`docs/specs/votes.md`, The minutes page viewer). The meeting page's "Official minutes" link still goes to the city's file and downloads (`D199`).
 - A vote in the minutes whose code no stored agenda item opens with has no item page (`D183`).
 - An imported event's meeting in a city that names no reader has no minutes link (decision `0119`).
+- An item stored while the adapter still cut a description at its 300th character keeps the cut text, because a stored agenda is not fetched again.
 - An `eventDate` that cannot be parsed dates the meeting today, as it did before the rules above; a fraction of a second with one or two digits is such a value on Python 3.10. None was seen.
 - The portal-page form of the agenda link is built by a script-run page no session has opened (`D178`, the operator's look).
 - Vestavia Hills lists seven bodies; no agenda of the six that are not the council was read when these rules were written (`D178`).
