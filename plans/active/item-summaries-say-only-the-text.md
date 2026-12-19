@@ -19,7 +19,7 @@ Two things the operator should know before reprocessing anything, both read from
 - [x] (2026-12-19 05:07Z) M1: both Stage 2 prompts in `src/docket/ai/rewrite.py` hold placeholder examples and the only-what-the-text-says rules, the Stage 1 prompt in `src/docket/ai/extraction.py` returns procurement_method "unknown" unless the text states the method, and an item whose only text is its title is stored with a headline and no why_it_matters, which `ItemRewrite` and the card accept; the new unit tests pass and `./tools/verify` passes.
 - [x] (2026-12-19 05:25Z) M2: an over-length headline or why_it_matters is rejected and Stage 2 is asked once more with the failure stated, on the worker path and the batch-ingest path through one shared function; nothing is cut; a second failure stores no headline and no why_it_matters with the reason in `score_overrides`; `_truncate_overlong_strings` is gone; `./tools/verify` passes.
 - [x] (2026-12-19 05:40Z) M3: every rewrite's dollar figures are checked in code against the item's title and description by `src/docket/ai/rewrite_guard.py`, a figure the text does not hold is one more reason for the single retry, and a second failure stores the title-only fallback with the reason; `./tools/verify` passes.
-- [ ] M4: the batch path chooses the Stage 2 voice by meeting date as the worker does and stores the voice and version of the prompt it sent, `src/docket/ai/batches.py` reads its API key through `docket.config`, and the CivicClerk adapter returns an item's description whole, which `docs/specs/civicclerk-ingest.md` says; `./tools/verify` passes.
+- [x] (2026-12-19 05:49Z) M4: the batch path chooses the Stage 2 voice by meeting date as the worker does and stores the voice and version of the prompt it sent, `src/docket/ai/batches.py` reads its API key through `docket.config`, and the CivicClerk adapter returns an item's description whole, which `docs/specs/civicclerk-ingest.md` says; `./tools/verify` passes.
 - [ ] M5: the golden set `tests/fixtures/golden_summaries/cases.json` holds the cases the two research documents name, and `scripts/golden_summaries.py` checks it, captures each case's item from a database, and with `--limit` writes old and new output side by side with a count per failure type, proved on stubbed model calls; `./tools/verify` passes.
 - [ ] M6: the close: the three prompt versions each rise by one, `docs/specs/item-summaries.md` states the item pipeline's behaviour and is listed in `docs/specs/index.md`, `docs/birmingham/04-ai-summaries.md` agrees with it, the durable decisions are graduated to `docs/decisions/`, and `docs/DEBT.md` holds the operator's steps and the rows this plan answers; `./tools/verify` passes.
 
@@ -254,6 +254,8 @@ After M2 (2026-12-19 UTC). Delivered against the Purpose: a headline or "why it 
 
 After M3 (2026-12-19 UTC). Delivered against the Purpose: code checks every dollar figure in an item's headline and "why it matters" against the item's title and description, with no tolerance, and refuses a line that holds a bracketed placeholder; either is sent back to the model once with the figure, the figures the text gives, or the placeholder named; a second failure stores no headline and no "why it matters", the model's scores, and the reason under `text_fallback`, so the card shows the city's title, on the worker path and the batch-ingest path through the one `settle_rewrite`; a cached answer that fails the check is asked afresh. Not yet delivered: the batch path's voice and the whole CivicClerk description (M4), the golden set (M5), the versions, spec and decisions (M6). Nothing was measured on a real model: how many real answers are sent back or fall back under the strict rule is the operator's comparison (step 2), which the Purpose names as the evidence that decides whether the rule ships as written. No carve-out against M3's acceptance. Next is M4, the batch path's voice and CivicClerk descriptions whole.
 
+After M4 (2026-12-19 UTC). Delivered against the Purpose: the batch path chooses the upcoming or completed voice by the meeting's date, as the daily worker does, and tells the model the city's name; at ingest the voice is judged as of the Chicago day the batch was submitted, so the live retry carries the prompt the batch request did and the row is stored with that voice and version, whatever day it is ingested; `src/docket/ai/batches.py` reads its API key through `docket.config` and says so plainly when there is none; a CivicClerk item's description is stored whole, and `docs/specs/civicclerk-ingest.md` and the root `README.md` say so. Not yet delivered: the golden set and its command (M5), the versions, spec, decisions and debt rows (M6). Nothing was run against Anthropic or against a city's site: no batch was submitted, and no CivicClerk agenda was fetched, so a description longer than 300 characters has been seen only in a test. Items already stored keep their cut descriptions. No carve-out against M4's acceptance. Next is M5, the golden set and its command.
+
 ## Context and Orientation
 
 ### The repository, for a reader new to it
@@ -402,7 +404,7 @@ A milestone session starts and ends with the check command and records the last 
 
     ./tools/verify
 
-Expected on success, not yet observed for any milestone: a line `verify: <N>s of the 360 s budget (AGENTS.md Commands).` followed by `verify: all 6 checks passed in <N>s.` Observed by M1's session at its start (79s) and at its close (80s); Artifacts and Notes, M1, has both. Observed by M2's session at its start (80s) and at its close (79s); Artifacts and Notes, M2, has both. Observed by M3's session at its close (79s); it made no starting run (Decision Log), and Artifacts and Notes, M3, has the closing run.
+Expected on success, not yet observed for any milestone: a line `verify: <N>s of the 360 s budget (AGENTS.md Commands).` followed by `verify: all 6 checks passed in <N>s.` Observed by M1's session at its start (79s) and at its close (80s); Artifacts and Notes, M1, has both. Observed by M2's session at its start (80s) and at its close (79s); Artifacts and Notes, M2, has both. Observed by M3's session at its close (79s); it made no starting run (Decision Log), and Artifacts and Notes, M3, has the closing run. Observed by M4's session at its close (78s); it made no starting run (Decision Log), and Artifacts and Notes, M4, has the closing run.
 
 To run chosen test files by hand on a database of their own, keeping the whole output (replace `m1` with the milestone and the paths with the files in hand):
 
@@ -866,6 +868,14 @@ The removal check `skills/plan-execute/SKILL.md` asks for, made with a scratch p
     adapter-empty-description-not-none: 2 failed, 163 passed
 
 What M4 left for the later sessions to reuse. `select_item_voice(item)` reads `item.voice_as_of`. An item yielded by `iterate_pending_items` carries `meeting_date` and `city_name`. `_load_item_view(item_id, voice_as_of=None)` and `_ingest_stage2_message(item_id, message, voice_as_of=None)` in `src/docket/ai/batch_ingest.py`; `ingest_batch` selects `id, stage, ingested_at, submitted_at`. In `tests/unit/test_batch_ingest.py`: `_SUBMITTED_AT`, and `_m4_seed(meeting_date)`, `_m4_cleanup(meeting_id, item_id)` and `_m4_stored(item_id)`, which seed one city, meeting and extracted item with Stage 1 facts and read the stored voice and version back. M5's `compare --as-upcoming` gives an item today's date as its `meeting_date`; an item with no `voice_as_of` is judged against today, as before.
+
+The closing `./tools/verify`, run on commit `bcd1295` with a clean tree, exit 0; after it only this plan file changed (unit, web and services `4306 passed, 5 skipped, 4 xfailed`, which is M3's 4287 and the 19 new tests; integration `1216 passed`; judge fixtures 12 of 12; the producer suite `147 passed`). No test outside the five files in hand had to be restated:
+
+    verify: plans ... ok (0s)
+    verify: 78s of the 360 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 78s.
+
+No carve-out against M4's acceptance. The Progress tick carries `2026-12-19 05:49Z`, printed by `date -u` after that run.
 
 ## Interfaces and Dependencies
 
