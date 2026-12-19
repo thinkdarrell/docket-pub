@@ -177,16 +177,28 @@ def claim_meetings_v3_sql() -> str:
 # v3 (impact-first) leaves ``summary`` NULL and writes headline +
 # why_it_matters instead; the two are joined into one line so
 # MeetingContext.from_meeting_items sees the same shape as a v2 summary.
+#
+# A fallback row (a substantive item whose lines failed a check twice, stored
+# with no headline and the reason under ``text_fallback`` in
+# ``score_overrides``; see ``rewrite.settle_rewrite``) is kept, with the
+# city's own title as its text, so the items likeliest to fall back (long
+# captions with uneven figures) stay in the meeting summary's input. A
+# completed row with no headline that is not a fallback is Stage 2's
+# procedural verdict and stays out. The ``?`` is the JSONB key-exists
+# operator; psycopg2's placeholder is ``%s``, so it passes through.
 MEETING_ITEM_ROWS_SQL = """
     SELECT CASE WHEN headline IS NOT NULL
                 THEN headline || COALESCE(' — ' || NULLIF(why_it_matters, ''), '')
+                WHEN score_overrides ? 'text_fallback' THEN title
                 ELSE summary END AS summary,
            significance_score, topic, title
       FROM agenda_items
      WHERE meeting_id = %s
        AND (headline IS NOT NULL
             OR (summary IS NOT NULL
-                AND COALESCE(ai_metadata->>'is_substantive', '') = 'true'))
+                AND COALESCE(ai_metadata->>'is_substantive', '') = 'true')
+            OR (processing_status = 'completed'
+                AND score_overrides ? 'text_fallback'))
      ORDER BY significance_score DESC NULLS LAST, id
 """
 

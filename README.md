@@ -334,7 +334,7 @@ class AgendaItem:
     external_id: str | None
     item_number: str | None       # "23-582", "1.1.1", "A"
     title: str                    # "Approve $2.3M contract with HCL Contracting"
-    description: str | None       # Extended description (up to 300 chars)
+    description: str | None       # Extended description, as the city gives it
     section: str | None           # "Consent Agenda", "New Business"
     is_consent: bool              # Was this on the consent agenda?
     sponsor: str | None           # "the Mayor", "Councilor Smith, Chair, Arts Committee"

@@ -116,6 +116,27 @@ class TestIteratePendingItems:
         finally:
             _cleanup(meeting_ids, item_ids)
 
+    def test_yielded_item_carries_meeting_date_and_city_name(self):
+        """Plan `item-summaries-say-only-the-text`, M4: the batch request
+        chooses its voice by the meeting's date and names the city."""
+        meeting_ids = []
+        item_ids = []
+        try:
+            with db() as conn, conn.cursor() as cur:
+                _, m_id = _insert_muni_and_meeting(cur, date(2026, 3, 1))
+                meeting_ids.append(m_id)
+                item_ids.append(_insert_item(cur, m_id, "Dated item", 'pending'))
+                item_ids.append(_insert_item(cur, m_id, "Extracted item", 'extracted'))
+
+            for stage, wanted in (('stage1', item_ids[0]), ('stage2', item_ids[1])):
+                chunks = list(iterate_pending_items(
+                    (date(2026, 1, 1), date(2026, 12, 31)), stage=stage))
+                (it,) = [it for chunk in chunks for it in chunk if it.id == wanted]
+                assert it.meeting_date == date(2026, 3, 1)
+                assert it.city_name == 'Test Backfill Driver'
+        finally:
+            _cleanup(meeting_ids, item_ids)
+
     def test_filters_by_date_range(self):
         """Items whose meeting_date is outside the range are excluded."""
         meeting_ids = []

@@ -48,47 +48,6 @@ def _emit_usage(response, served_model: str) -> None:
     track_usage(served_model, usage)
 
 
-def _truncate_overlong_strings(
-    payload: dict,
-    validation_error: ValidationError,
-    *,
-    log_prefix: str = "",
-) -> dict:
-    """Truncate string fields the Pydantic error flagged as ``string_too_long``.
-
-    Stage 2's ``ItemRewrite.headline`` is capped at 60 chars; Haiku
-    occasionally returns 65–80 chars of dense, accurate content. Before
-    this helper, those failed validation outright and the worker marked
-    the row ``failed_permanent`` — at scale that's a meaningful drop in
-    backfill coverage. Truncating to the cap retains nearly all of the
-    information and lets the row complete.
-
-    Only acts on top-level string fields (single-element ``loc``) where
-    the error context advertises ``max_length``. Returns the (possibly
-    mutated) payload.
-    """
-    for err in validation_error.errors():
-        if err.get("type") != "string_too_long":
-            continue
-        loc = err.get("loc") or ()
-        if len(loc) != 1:
-            continue
-        max_len = (err.get("ctx") or {}).get("max_length")
-        if not max_len:
-            continue
-        field = loc[0]
-        value = payload.get(field)
-        if not isinstance(value, str) or len(value) <= max_len:
-            continue
-        truncated = value[:max_len].rstrip()
-        log.warning(
-            "%sstring_too_long: field=%s len=%d > max=%d, truncated",
-            log_prefix, field, len(value), max_len,
-        )
-        payload[field] = truncated
-    return payload
-
-
 _STRING_NULL_TOKENS = frozenset({"null", "None", "NULL", "none"})
 # Top-level fields where the schema requires an object — string-null collapses
 # to an empty dict so Pydantic can default the nested fields, rather than None
@@ -176,7 +135,7 @@ def _coerce_unknown_enums(payload: dict, schema: dict, *, log_prefix: str = "") 
         payload[field] = fallback
     return payload
 
-EXTRACTION_PROMPT_VERSION = 1
+EXTRACTION_PROMPT_VERSION = 2
 
 # Decision #94(a): max_retries=0 so 429s bubble up to AdaptiveWorkerPool
 # (decision #81) instead of being silently retried by the SDK.
@@ -259,8 +218,13 @@ For action_type='appointment*', also classify the appointment as one of:
   - appointment_advisory: citizen advisory committees, task forces,
     ad-hoc bodies, ceremonial proclamation honorees
 
-For procurement_method, choose the most specific applicable value:
-  - competitive, sole_source, no_bid, rfp, emergency, unknown, not_applicable
+For procurement_method, return "unknown" unless the item's text states how the
+purchase was made. Choose competitive, sole_source, no_bid, rfp or emergency
+only when the text says so in words (for example "sole source", "competitive
+bid", "request for proposals", "emergency purchase", "no bids received").
+Use not_applicable when the item buys nothing (a proclamation, an
+appointment, a zoning case). Never infer the method from the vendor, the
+amount or the kind of purchase.
 
 For next_steps, extract ONLY explicitly-stated future actions.
 Do not infer. If the resolution doesn't say "set for public hearing on June 5,"
@@ -304,7 +268,9 @@ def build_user_message(item) -> str:
     return "\n".join(parts)
 
 
-def extract_facts_for_item(item, *, model: str = "claude-haiku-4-5-20251001") -> tuple[StructuredFacts, str]:
+def extract_facts_for_item(
+    item, *, model: str = "claude-haiku-4-5-20251001", use_cache: bool = True,
+) -> tuple[StructuredFacts, str]:
     """Run Stage 1 against a single item.
 
     Returns (StructuredFacts, model_id_returned). Caller persists into
@@ -313,12 +279,18 @@ def extract_facts_for_item(item, *, model: str = "claude-haiku-4-5-20251001") ->
     Cache hits return the previously-served response without re-calling
     the API. Cache key includes the model ID returned in the prior
     response — version bumps invalidate.
+
+    With ``use_cache`` false the response cache is neither read nor
+    written, so no database is opened and the answer is always the model's
+    under the prompt as it stands (the golden comparison,
+    ``docket.services.golden_summaries``).
     """
     user_msg = build_user_message(item)
 
     # Try cache first (canonical input is the user_msg)
-    pre_cache = cache_key(model, EXTRACTION_PROMPT_VERSION, user_msg)
-    cached = cache_get(pre_cache)
+    cached = None
+    if use_cache:
+        cached = cache_get(cache_key(model, EXTRACTION_PROMPT_VERSION, user_msg))
     if cached is not None:
         log.debug("stage 1 cache hit for item %s", getattr(item, 'id', '?'))
         # Re-validate via Pydantic in case schema tightened across versions
@@ -368,6 +340,9 @@ def extract_facts_for_item(item, *, model: str = "claude-haiku-4-5-20251001") ->
                 f"stage1 validation failed after enum coercion for item "
                 f"{item_id}: {e}"
             ) from e
+
+    if not use_cache:
+        return facts, served_model
 
     # Cache against the served model id (decision #42).
     # Guarded: a transient DB error here would otherwise drop an

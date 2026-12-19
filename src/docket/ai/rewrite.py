@@ -16,6 +16,7 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import logging
+from dataclasses import dataclass
 from zoneinfo import ZoneInfo as _ZoneInfo
 
 import anthropic
@@ -23,19 +24,26 @@ from pydantic import ValidationError
 
 from docket.ai.cache import cache_get, cache_key, cache_put
 from docket.ai.exceptions import AIPermanentRowError
-from docket.ai.extraction import _coerce_unknown_enums, _emit_usage, _truncate_overlong_strings
+from docket.ai.extraction import _coerce_unknown_enums, _emit_usage
 from docket.ai.extraction_schema import StructuredFacts
+from docket.ai.rewrite_guard import (
+    dollar_figures,
+    has_no_description,
+    is_title_only,
+    placeholder_brackets,
+    unsupported_figures,
+)
 from docket.ai.rewrite_schema import ItemRewrite
 
 log = logging.getLogger(__name__)
 
-ITEM_REWRITE_PROMPT_VERSION = 4
+ITEM_REWRITE_PROMPT_VERSION = 5
 # Forward-voice prompt for upcoming meetings. Starts at 100 to leave the 3-99
 # range to the completed-voice family — `smart_brevity_card.html`'s dispatcher
 # routes on `ai_rewrite_version >= 3`, so the upcoming family must also be >= 3
 # for the same card variant to render. Two parallel version sequences (4, 5, 6
 # … for completed; 100, 101, 102 … for upcoming) keep both above the threshold.
-ITEM_REWRITE_PROMPT_UPCOMING_VERSION = 100
+ITEM_REWRITE_PROMPT_UPCOMING_VERSION = 101
 
 _LOCAL_TZ = _ZoneInfo("America/Chicago")
 
@@ -73,6 +81,59 @@ STAGE2_TOOL = {
 }
 
 
+# Said once before the examples of each prompt. Every example below is a
+# pattern with bracketed placeholders, never a filled-in line: a filled-in
+# example is a specific the model can copy into an item whose text does
+# not hold it (plan `item-summaries-say-only-the-text`, M1).
+PLACEHOLDER_NOTE = """\
+    The words in [brackets] are placeholders. Fill each one only from the
+    item's title or description; if the text does not give it, write the
+    line without it. Never output a bracket.
+"""
+
+# The same block, word for word, in both voices. The upcoming prompt's
+# VOICE block governs tense; this governs content.
+ONLY_TEXT_RULES = """\
+ONLY WHAT THE TEXT SAYS — HARD RULES:
+  - Every description, cost, count and date you write must be in the item's
+    title or description. If it is not there, leave it out. Do not estimate,
+    round, add up or count: a total or a count the text does not state is
+    left out.
+  - Do not characterize. Words such as "abandoned", "blighted", "sole-source",
+    "competitive", "downtown" or "first-time" are used only when the title or
+    description uses them.
+  - Write the stage the text states and no later one. A first reading is not
+    adopted. A resolution that sets a public hearing has set a hearing; it has
+    not approved what the hearing is about. An authorization to apply for a
+    grant is an application; nothing has been received or awarded.
+  - Name what an amount is. An amount "not to exceed" or "up to" is a ceiling:
+    say "up to". A running or cumulative total is a total, not new money: say
+    what this item adds if the text says it, and call the larger figure the
+    total. An amount applied for or requested is requested, not received.
+  - Write each dollar figure with exactly the value the text gives. Never
+    round a figure and never drop its cents: an amount the text gives to the
+    cent is written to the cent. Shorten a figure with K or M only when the
+    short form is exactly the text's value; an uneven amount is written out
+    in full. If the exact figure does not fit, shorten the other words or
+    leave the figure out. Write a figure with a dollar sign and digits, not
+    in words, and write both ends of a range in full. A figure that is not
+    in the title or description is rejected by a check.
+  - The Stage 1 facts and the "Dollar amount" line are a machine's reading
+    of the same title and description, and they can be wrong. They are not a
+    source. Write a count, a method, a date or an amount only when you can
+    find it in the Title or the Description yourself.
+  - If the Description line says the title is this item's only text and the
+    title is a short label (under 100 characters), write the headline as a
+    plain restatement of the title and set why_it_matters to null. A longer
+    title with no description is the city's whole caption: every rule here
+    applies to it as the text.
+  - If the text gives no consequence you can state without adding to it, set
+    why_it_matters to null.
+  - A headline over 80 characters or a why_it_matters over 280 is rejected,
+    not shortened for you.
+"""
+
+
 SYSTEM_PROMPT = """You are rewriting a single agenda item for citizens reading docket.pub.
 
 You receive:
@@ -99,7 +160,7 @@ reading of communications, recess, executive session close-out. For these:
 IMPORTANT — DO NOT MARK PROCEDURAL:
   - Routine consent-agenda vendor payments / invoices / claims for
     purchases, even if small dollar (e.g. "Resolution approving
-    payment to Acme Industries, $367 for office supplies"). These
+    payment to [vendor], [amount] for [goods]"). These
     items HAVE a counterparty and a funding source — they are
     substantive spending decisions on rubber-stamp consent. Mark
     them is_substantive=true with low significance (typically 1–3,
@@ -121,49 +182,52 @@ citizens deserve to know. For these:
     Aim for 50-70 chars when you can; the 80-char cap is breathing
     room for dense items (vendor name + dollar amount + purpose).
 
+""" + PLACEHOLDER_NOTE + """
     Good headlines:
-      "Council awards $4.2M HVAC contract to Acme Industries"
-      "Settlement: City pays $250K for 2024 use-of-force claim"
-      "Sole-source: Flock licenses extended 5 years for $1.8M"
-      "BPRA: 14 blighted properties move toward demolition"
-      "Land Bank acquires 6 tax-delinquent parcels in District 4"
-      "Body-cam footage release rules tighten to 30 days"
-      "Annexation: Hidden Lake parcel joins city limits"
+      "[Vendor] wins [amount] contract for [purpose]"
+      "City settles [case name] for [amount]"
+      "[Board] moves [count] properties toward demolition"
+      "City to apply for [amount] [program] grant"
+      "Hearing set for [date] on rezoning at [address]"
+      "First reading: [subject of the ordinance]"
+      "[Program] spending capped at up to [amount]"
 
     Bad headlines (would fail validation or quality bar):
       "Approval"                    ← too short (<10 chars)
       "Item passed"                 ← lazy, no info
-      "Resolution No. 2026-0142"    ← procedural identifier, not content
+      "Resolution No. [number]"     ← procedural identifier, not content
       "Authorizes Mayor"            ← city-first framing
       "Whereas the Council..."      ← banned legalese
-      "$1.8M contract"              ← missing what/who
+      "[amount] contract"           ← missing what/who
       "Important decision today"    ← vague, no actor or consequence
+      "City wins [amount] grant"    ← the text only authorizes applying
+      "Abandoned structure at [address] to be demolished"
+                                    ← "abandoned" is not in the text
 
-(2) Write WHY IT MATTERS (≤280 chars; one or two sentences. Use the
-    second sentence for items with multiple impact vectors or to
-    add a specific data point — "Affects ~3,400 households" /
-    "Project finishes summer 2027").
+(2) Write WHY IT MATTERS (≤280 chars; one or two sentences. Use a
+    second sentence only for a second fact the text states).
 
-    Identify the DIRECT CONSEQUENCE for residents. Ask: will this change
-    their taxes, their commute, their property rights, their utility costs,
-    or their neighborhood's safety? If no direct consequence exists,
-    describe the specific change to public services or city operations.
+    Identify the DIRECT CONSEQUENCE for residents that the text states.
+    Ask: will this change their taxes, their commute, their property
+    rights, their utility costs, or their neighborhood's safety? If no
+    direct consequence exists, describe the specific change to public
+    services or city operations that the text states. If the text
+    states neither, set why_it_matters to null (see the hard rules
+    below).
 
     Use RESIDENT-first framing, not CITY-first framing.
 
-    Good (resident-first): "Higher water rates for homes in Wards 4 and 7
-      starting August. Affects ~3,400 households."
-    Good (resident-first): "Smoother commute on Highway 280; project
-      finishes summer 2027."
-    Good (resident-first): "Body-cam footage rules tighten — police must
-      release video within 30 days of force incidents."
-    Good (resident-first): "Land Bank takes over abandoned house at 123
-      Main; clears tax debt to make it sale-ready."
+    Good (resident-first): "[Who the text names] will [what changes],
+      starting [date the text gives]."
+    Good (resident-first): "Lets [agency] [action the text names] at
+      [address]."
+    Bad (not in the text): "Helps stabilize surrounding property values."
     Bad (city-first):      "Authorizes the Mayor to enter into an agreement
-      to fund operations of the Birmingham Water Works."
-    Bad (procedure-first): "Approves contract amendment #4 with vendor X."
+      to fund operations of [agency]."
+    Bad (procedure-first): "Approves contract amendment [number] with
+      [vendor]."
     Bad (vague):           "Important policy change affecting residents."
-    Bad (jargon-laden):    "Whereas, pursuant to Section 2.31, hereby
+    Bad (jargon-laden):    "Whereas, pursuant to Section [number], hereby
       authorizing said procurement of aforesaid services."
 
 (3) Score significance_score 0-10 (0 = trivial, 10 = major impact).
@@ -177,6 +241,7 @@ citizens deserve to know. For these:
     in the user message. Include only badges you are reasonably confident
     apply. Empty list is acceptable.
 
+""" + ONLY_TEXT_RULES + """
 BANNED WORDS — HARD (avoid entirely):
   Whereas, Heretofore, Hereinafter, Hereby, Hereto, Hereof, Notwithstanding,
   Aforesaid, Aforementioned, Pursuant to, Be it resolved, In the matter of,
@@ -255,34 +320,39 @@ annexations, and routine spending. For these:
 (1) Write a HEADLINE (≤80 chars) in forward-looking voice.
     Must be ≥10 characters with substantive content.
 
+""" + PLACEHOLDER_NOTE + """
     Good upcoming headlines:
-      "Council to consider $4.2M HVAC contract with Acme Industries"
-      "Proposed settlement: $250K payout for 2024 use-of-force claim"
-      "Sole-source: Flock license extension up for 5-year, $1.8M vote"
-      "BPRA to vote on 14 blighted properties for demolition"
-      "Land Bank acquisition: 6 tax-delinquent parcels in District 4"
-      "Body-cam release rules would tighten to 30 days"
-      "Annexation request: Hidden Lake parcel weighs joining city"
+      "Council to consider [amount] contract with [vendor] for [purpose]"
+      "Proposed settlement of [case name] for [amount]"
+      "[Board] to vote on [count] properties for demolition"
+      "Council to consider applying for [amount] [program] grant"
+      "Hearing to be set on rezoning at [address]"
+      "First reading: proposed [subject of the ordinance]"
+      "[Program] spending would be capped at up to [amount]"
 
     Bad upcoming headlines:
-      "Council awards $4.2M contract"  ← past-tense, decision implied
-      "City pays $250K settlement"     ← past-tense, decision implied
-      "$1.8M contract approved"        ← past-tense
-      "Important decision today"       ← vague
+      "Council awards [amount] contract"  ← past-tense, decision implied
+      "City pays [amount] settlement"     ← past-tense, decision implied
+      "[amount] contract approved"        ← past-tense
+      "Important decision today"          ← vague
+      "City to win [amount] grant"        ← the text only proposes applying
+      "Abandoned structure at [address] up for demolition"
+                                          ← "abandoned" is not in the text
 
 (2) Write WHY IT MATTERS (≤280 chars) in forward-looking voice.
-    Identify the DIRECT CONSEQUENCE for residents IF the council
-    approves the item. Use phrasings like "would", "if approved",
-    "the proposed change".
+    Identify the DIRECT CONSEQUENCE for residents, as the text states
+    it, IF the council approves the item. Use phrasings like "would",
+    "if approved", "the proposed change". Use a second sentence only
+    for a second fact the text states. If the text states no
+    consequence, set why_it_matters to null (see the hard rules below).
 
     Good (forward, resident-first):
-      "Would raise water rates for Wards 4 and 7 starting in August.
-       Affects ~3,400 households if approved."
-      "If approved, would tighten body-cam release rules — police
-       would have to release video within 30 days of force incidents."
-      "Land Bank would take over an abandoned house at 123 Main and
-       clear tax debt to make it sale-ready."
-    Bad (past-tense): "Higher water rates for homes in Wards 4 and 7."
+      "If approved, [who the text names] would [what changes],
+       starting [date the text gives]."
+      "Would let [agency] [action the text names] at [address]."
+    Bad (not in the text): "Would help stabilize surrounding property
+      values."
+    Bad (past-tense): "[Agency] took over the property at [address]."
     Bad (city-first): "Authorizes the Mayor to enter into an agreement…"
 
 (3) Score significance_score 0-10 (0 = trivial, 10 = major impact).
@@ -295,6 +365,7 @@ annexations, and routine spending. For these:
 (5) Suggest BADGE SLUGS from the per-city policy badge list provided
     in the user message. Empty list is acceptable.
 
+""" + ONLY_TEXT_RULES + """
 BANNED WORDS — HARD: same legalese list as the standard prompt
 (Whereas, Heretofore, Hereinafter, Hereby, Pursuant to, Be it resolved,
 Aforesaid, etc.).
@@ -321,9 +392,18 @@ def select_item_voice(item) -> tuple[str, str, int]:
     ``docket.web``). Falls back to completed voice when meeting_date is
     NULL or in the past.
 
+    When ``item.voice_as_of`` is a date it stands in for today. The batch
+    path sets it to the Chicago day the batch was submitted
+    (``docket.ai.batch_ingest``), so a row ingested after its meeting is
+    stored with the voice of the prompt the batch request carried.
+
     Spec: docs/superpowers/specs/2026-05-18-upcoming-meeting-forward-voice-design.md
     """
-    today = _dt.datetime.now(_LOCAL_TZ).date()
+    as_of = getattr(item, "voice_as_of", None)
+    if isinstance(as_of, _dt.date) and not isinstance(as_of, _dt.datetime):
+        today = as_of
+    else:
+        today = _dt.datetime.now(_LOCAL_TZ).date()
     md = getattr(item, "meeting_date", None)
     if md is not None and md >= today:
         return SYSTEM_PROMPT_UPCOMING, "upcoming", ITEM_REWRITE_PROMPT_UPCOMING_VERSION
@@ -348,46 +428,195 @@ def _extract_tool_input(response, tool_name: str) -> dict:
     raise AIPermanentRowError(f"No tool_use block named {tool_name} in response")
 
 
-def _is_assertion_only_error(e: ValidationError) -> bool:
-    """True when every Pydantic error in `e` is from a bare `assert` in a
-    @model_validator (Pydantic v2 surfaces these as ``type='assertion_error'``).
+@dataclass(frozen=True)
+class _Problem:
+    """One thing wrong with a Stage 2 answer.
 
-    Used to gate the assertion-error retry path: mechanical fixes can't
-    repair cross-field invariant violations, but Haiku non-determinism
-    means a re-call with the error as feedback often produces a valid
-    response. Non-assertion errors (missing required field, bad enum)
-    should not trigger retry — they indicate a real schema mismatch.
+    ``kind`` is ``'length'`` (a headline or why_it_matters over its cap),
+    ``'figure'`` (a dollar figure the item's text does not hold),
+    ``'bracket'`` (a bracketed placeholder written out) or ``'assertion'``
+    (a cross-field rule of ``ItemRewrite``). ``sentence`` is
+    the line the retry's feedback gives the model. ``reason`` is the
+    fragment the fallback reason is built from; it is empty for a kind that
+    cannot take the fallback.
     """
-    return bool(e.errors()) and all(
-        err.get('type') == 'assertion_error' for err in e.errors()
+    kind: str
+    sentence: str
+    reason: str = ""
+
+
+# The kinds of problem whose second failure stores the title-only fallback
+# (no headline, no why_it_matters, the reason in ``text_fallback``). Any
+# other problem left after the retry fails the row: an answer with no
+# scores has nothing to store.
+_FALLBACK_KINDS = frozenset({"length", "figure", "bracket"})
+
+_CAPPED_FIELDS = ("headline", "why_it_matters")
+
+_ASSERTION_RULE = (
+    "If is_substantive is true, both significance_score and "
+    "consent_placement_score must be numbers from 0 to 10 and the headline "
+    "must be at least 10 characters; if it is false, headline, "
+    "why_it_matters and both scores are null and suggested_badge_slugs is "
+    "empty."
+)
+
+
+def _text_problems(rewrite: ItemRewrite, item) -> list[_Problem]:
+    """What the two lines of a valid, substantive answer say that the item's
+    text does not back: a dollar figure whose value is in neither the title
+    nor the description, and a bracketed placeholder written out. Each line
+    is checked by itself, the headline first.
+
+    The why_it_matters of a title-only item is not checked: code removes
+    that line whatever it says (``apply_title_only``), so nothing in it is
+    a reason to ask the model again.
+    """
+    if not rewrite.is_substantive:
+        return []
+    title = getattr(item, "title", None)
+    description = getattr(item, "description", None)
+    fields = ["headline"]
+    if not is_title_only(item):
+        fields.append("why_it_matters")
+
+    problems: list[_Problem] = []
+    given: str | None = None
+    for field in fields:
+        written = getattr(rewrite, field)
+        for fig in unsupported_figures(written, title, description):
+            if given is None:
+                # Each figure the text gives, as the text writes it, once.
+                texts = list(dict.fromkeys(
+                    f.text for f in dollar_figures(f"{title or ''} {description or ''}")))
+                given = (
+                    "The dollar figures the text gives are: " + "; ".join(texts) + "."
+                    if texts else "The text gives no dollar figure."
+                )
+            problems.append(_Problem(
+                kind="figure",
+                sentence=(
+                    f"{field} carries {fig.text}, which is not in the item's "
+                    f"title or description. {given} Write the figure exactly as "
+                    f"the text gives it, cents included, or leave it out; do "
+                    f"not round."
+                ),
+                reason=f"dollar figure {fig.text} in {field} not in the item's text",
+            ))
+        for span in placeholder_brackets(written):
+            problems.append(_Problem(
+                kind="bracket",
+                sentence=(
+                    f"{field} carries the placeholder {span}. Write the value "
+                    f"from the item's text or write the line without it."
+                ),
+                reason=f"placeholder {span} in {field}",
+            ))
+    return problems
+
+
+def _examine(payload: dict, item, log_prefix: str):
+    """Validate one Stage 2 tool answer without changing the caller's dict.
+
+    Returns ``(payload, rewrite, problems)``: the payload as examined (a
+    copy, with any ``text_fallback`` key removed and, when the first
+    validation failed, unknown enum values coerced), the ``ItemRewrite``
+    when it validated, and the problems found. An answer that validates is
+    then checked against the item's text (``_text_problems``), so it can
+    come back with a rewrite and problems both. A validation error that
+    holds anything other than an over-length headline or why_it_matters
+    and validator assertions is a schema mismatch and raises
+    ``AIPermanentRowError`` at once.
+    """
+    item_id = getattr(item, "id", "?")
+    payload = dict(payload)
+    # `text_fallback` is set by code. A model that writes the key has it
+    # removed, so it cannot store a row with no lines by asking to.
+    payload.pop("text_fallback", None)
+    # White space around a line is not part of it: it must not count toward
+    # the cap and spend the retry, and it is not stored.
+    for field in _CAPPED_FIELDS:
+        if isinstance(payload.get(field), str):
+            payload[field] = payload[field].strip()
+    try:
+        rewrite = ItemRewrite.model_validate(payload)
+        return payload, rewrite, _text_problems(rewrite, item)
+    except ValidationError:
+        # Out-of-whitelist enum values (e.g. ``confidence='very_high'``)
+        # map to a safe default.
+        payload = _coerce_unknown_enums(
+            payload, STAGE2_TOOL["input_schema"], log_prefix=log_prefix)
+    try:
+        rewrite = ItemRewrite.model_validate(payload)
+        return payload, rewrite, _text_problems(rewrite, item)
+    except ValidationError as e:
+        problems: list[_Problem] = []
+        for err in e.errors():
+            loc = tuple(err.get("loc") or ())
+            kind = err.get("type")
+            if kind == "string_too_long" and len(loc) == 1 and loc[0] in _CAPPED_FIELDS:
+                field = loc[0]
+                cap = (err.get("ctx") or {}).get("max_length")
+                problems.append(_Problem(
+                    kind="length",
+                    sentence=(
+                        f"{field} is {len(payload[field])} characters; the limit "
+                        f"is {cap}. Write a shorter {field}; it will not be cut "
+                        f"for you."
+                    ),
+                    reason=f"{field} over {cap} characters",
+                ))
+            elif kind == "assertion_error":
+                said = (err.get("msg") or "").removeprefix("Assertion failed,").strip()
+                said = (said or "the answer's fields contradict each other").rstrip(".")
+                problems.append(_Problem(
+                    kind="assertion",
+                    sentence=f"{said}. {_ASSERTION_RULE}",
+                ))
+            else:
+                raise AIPermanentRowError(
+                    f"stage2 validation failed after coercion for item {item_id}: {e}"
+                ) from e
+        return payload, None, problems
+
+
+def _feedback_text(problems: list[_Problem]) -> str:
+    """The text of the one retry: every problem, one line each."""
+    lines = ["Your previous answer was rejected and nothing from it was stored:"]
+    lines.extend(f"  - {p.sentence}" for p in problems)
+    lines.append(
+        "Answer again with every problem fixed. "
+        "A cost the text does not give is left out."
     )
+    return "\n".join(lines)
 
 
-def _retry_with_assertion_feedback(
+def _fallback_reason(problems: list[_Problem], retried: bool) -> str:
+    """One short sentence naming each problem that remains."""
+    if retried:
+        return "; ".join(f"{p.reason} after one retry" for p in problems)
+    return "; ".join(p.reason for p in problems) + "; the retry could not be made"
+
+
+def _retry_with_feedback(
     item,
     facts: StructuredFacts,
     enabled_policy_badges: list[str],
-    bad_payload: dict,
-    error: ValidationError,
+    problems: list[_Problem],
     *,
     model: str,
+    extra_instruction: str | None = None,
 ) -> dict:
-    """Re-prompt Haiku once with the bad payload + validation error as feedback.
+    """Ask Stage 2 once more, with every problem of the first answer stated.
 
-    Used when ItemRewrite's procedural_consistency assertions fire — Haiku
-    occasionally returns ``is_substantive=True`` with null scores or a
-    too-short headline. One re-call with the error explained back usually
-    produces a valid response. Returns the new (un-validated) payload for
-    the caller to validate.
+    The feedback follows any ``extra_instruction`` and a blank line, at the
+    end of the same user message, under the same system prompt. Returns the
+    new (un-validated) payload for the caller to examine. An Anthropic API
+    error is not caught here.
     """
-    feedback = (
-        "Your previous response failed validation:\n"
-        f"  payload: {json.dumps(bad_payload, separators=(',', ':'))}\n"
-        f"  error: {error}\n"
-        "Please re-submit with all invariants satisfied. If is_substantive=true: "
-        "BOTH significance_score and consent_placement_score must be non-null "
-        "floats in [0, 10], AND headline must be >= 10 non-whitespace chars."
-    )
+    feedback = _feedback_text(problems)
+    if extra_instruction:
+        feedback = f"{extra_instruction}\n\n{feedback}"
     user_msg = build_user_message(
         item, facts, enabled_policy_badges, extra_instruction=feedback,
     )
@@ -402,8 +631,9 @@ def _retry_with_assertion_feedback(
         ],
         messages=[{"role": "user", "content": user_msg}],
     )
-    # Issue #33: track the retry's cost so the budget cap sees every
-    # billable call, not just the first one.
+    # Issue #33: emit the retry's usage. The worker's item path counts it
+    # toward the day's spend; batch ingest adds it to ai_batches.cost_usd,
+    # which the daily budget does not read (D232).
     _emit_usage(response, getattr(response, "model", model))
     return _extract_tool_input(response, STAGE2_TOOL["name"])
 
@@ -424,12 +654,20 @@ def build_user_message(
     policy_slugs_csv = ", ".join(enabled_policy_badges) if enabled_policy_badges else "(none)"
     facts_json = json.dumps(facts.model_dump(mode='json'), indent=2)
 
+    # An item with no description gets a line saying so; for every other
+    # item the message is byte for byte what it was, which keeps its
+    # cache key.
+    if has_no_description(item):
+        description_line = "Description: (none; the title is this item's only text)"
+    else:
+        description_line = f"Description: {item.description or ''}"
+
     parts = [
         f"City: {city_name}",
         f"Available policy badge slugs: {policy_slugs_csv}",
         "",
         f"Title: {item.title or ''}",
-        f"Description: {item.description or ''}",
+        description_line,
         f"Sponsor: {item.sponsor or 'unknown'}",
         f"Dollar amount: {item.dollars_amount or 0}",
         f"Topic (legacy): {item.topic or 'uncategorized'}",
@@ -446,6 +684,116 @@ def build_user_message(
     return "\n".join(parts).rstrip()
 
 
+def apply_title_only(rewrite: ItemRewrite, item) -> ItemRewrite:
+    """Remove ``why_it_matters`` from a substantive rewrite of an item whose
+    only text is a short title (``rewrite_guard.is_title_only``), whatever
+    the model returned; every other rewrite is returned unchanged.
+
+    A line about consequences cannot be written from a label alone. The
+    prompt and the user message tell the model so as well; deciding it
+    here makes the result certain.
+    """
+    if rewrite.is_substantive and is_title_only(item):
+        return rewrite.model_copy(update={"why_it_matters": None})
+    return rewrite
+
+
+def _settle(
+    payload: dict,
+    item,
+    facts: StructuredFacts,
+    enabled_policy_badges: list[str],
+    *,
+    model: str,
+    retry: bool,
+    extra_instruction: str | None,
+    log_prefix: str,
+) -> tuple[ItemRewrite, dict | None]:
+    """``settle_rewrite``, also returning the payload of the answer that was
+    accepted (``None`` when the result is the fallback), which
+    ``rewrite_item`` caches."""
+    item_id = getattr(item, "id", "?")
+    payload, rewrite, problems = _examine(payload, item, log_prefix)
+
+    retried = False
+    if problems and retry:
+        log.info(
+            "%sstage 2 retry for item %s: %s",
+            log_prefix, item_id, " | ".join(p.sentence for p in problems),
+        )
+        payload = _retry_with_feedback(
+            item, facts, enabled_policy_badges, problems,
+            model=model, extra_instruction=extra_instruction,
+        )
+        retried = True
+        payload, rewrite, problems = _examine(payload, item, log_prefix)
+
+    if not problems:
+        return apply_title_only(rewrite, item), payload
+
+    after = "after one retry" if retried else "and no retry was made"
+    unrecoverable = [p for p in problems if p.kind not in _FALLBACK_KINDS]
+    if unrecoverable:
+        raise AIPermanentRowError(
+            f"stage2 validation failed {after} for item {item_id}: "
+            + " | ".join(p.sentence for p in unrecoverable)
+        )
+
+    # Only problems of the fallback kind remain. Nothing is cut: the row is
+    # stored with no headline and no why_it_matters, and a reader sees the
+    # city's own title. The payload is the last answer as it stands after
+    # enum coercion, with only these three keys changed.
+    reason = _fallback_reason(problems, retried)
+    fallback_payload = dict(
+        payload, headline=None, why_it_matters=None, text_fallback=reason)
+    try:
+        rewrite = ItemRewrite.model_validate(fallback_payload)
+    except ValidationError as e:
+        raise AIPermanentRowError(
+            f"stage2 text fallback failed validation {after} for item {item_id}: {e}"
+        ) from e
+    log.warning("%sstage 2 text fallback for item %s: %s", log_prefix, item_id, reason)
+    return rewrite, None
+
+
+def settle_rewrite(
+    payload: dict,
+    item,
+    facts: StructuredFacts,
+    enabled_policy_badges: list[str],
+    *,
+    model: str,
+    retry: bool = True,
+    extra_instruction: str | None = None,
+    log_prefix: str = "",
+) -> ItemRewrite:
+    """Turn one Stage 2 tool answer into an ``ItemRewrite``. The worker path
+    (``rewrite_item``) and the batch-ingest path
+    (``batch_ingest._validate_stage2_payload``) both come through here, and
+    nothing else does.
+
+    An answer that validates is returned with the title-only rule applied.
+    A headline or why_it_matters over its cap, a dollar figure in either
+    line that the item's title and description do not hold, a bracketed
+    placeholder in either line, or a broken cross-field rule, is sent back
+    to the model once (when ``retry`` is true) with every problem stated;
+    nothing is ever cut. If the second answer (or, with ``retry`` false,
+    the first) still has problems: a broken cross-field rule raises
+    ``AIPermanentRowError``; length, figures and brackets alone return the
+    fallback, a substantive rewrite with no headline, no why_it_matters,
+    the model's scores, and the reason in ``text_fallback``. A schema
+    mismatch (a wrong type, a missing field) raises ``AIPermanentRowError``
+    at once. The caller's ``payload`` is not changed. An Anthropic API
+    error raised by the retry's call is not caught.
+    """
+    rewrite, _accepted = _settle(
+        payload, item, facts, enabled_policy_badges,
+        model=model, retry=retry, extra_instruction=extra_instruction,
+        log_prefix=log_prefix,
+    )
+    return rewrite
+
+
 def rewrite_item(
     item,
     facts: StructuredFacts,
@@ -453,6 +801,7 @@ def rewrite_item(
     *,
     model: str = "claude-haiku-4-5-20251001",
     extra_instruction: str | None = None,
+    use_cache: bool = True,
 ) -> tuple[ItemRewrite, str]:
     """Run Stage 2 against a single item.
 
@@ -461,7 +810,19 @@ def rewrite_item(
 
     Cache hits return the previously-served response without re-calling
     the API. Cache key includes the full user message so any input change
-    invalidates automatically.
+    invalidates automatically. A cached answer that no longer passes
+    ``settle_rewrite`` is treated as a miss.
+
+    Every answer goes through ``settle_rewrite``: a line over its cap, a
+    dollar figure the item's text does not hold, a bracketed placeholder or
+    a broken cross-field rule is sent back once, nothing is cut, and a line
+    that still fails comes back as the fallback (``text_fallback`` set, no
+    headline, no why_it_matters), which is not cached.
+
+    With ``use_cache`` false the response cache is neither read nor
+    written, so no database is opened and the answer is always the model's
+    under the prompt as it stands (the golden comparison,
+    ``docket.services.golden_summaries``).
     """
     user_msg = build_user_message(item, facts, enabled_policy_badges,
                                   extra_instruction=extra_instruction)
@@ -472,12 +833,27 @@ def rewrite_item(
     system_prompt, _voice, prompt_version = select_item_voice(item)
 
     # Try cache first (canonical input is the full user_msg)
-    pre_cache = cache_key(model, prompt_version, user_msg)
-    cached = cache_get(pre_cache)
+    item_id = getattr(item, "id", "?")
+    prefix = f"stage2 item={item_id} "
+    cached = None
+    if use_cache:
+        cached = cache_get(cache_key(model, prompt_version, user_msg))
     if cached is not None:
-        log.debug("stage 2 cache hit for item %s", getattr(item, 'id', '?'))
-        # Re-validate via Pydantic in case schema tightened across versions
-        return ItemRewrite.model_validate(cached['response']), cached['model']
+        # A cached answer is examined like a fresh one, with no model call.
+        # One that no longer passes (a rule tightened since it was stored,
+        # a line over its cap, a figure the item's text does not hold) is a
+        # miss: the model is asked afresh.
+        try:
+            rewrite = settle_rewrite(
+                cached['response'], item, facts, enabled_policy_badges,
+                model=model, retry=False, log_prefix=prefix,
+            )
+        except AIPermanentRowError:
+            rewrite = None
+        if rewrite is not None and rewrite.text_fallback is None:
+            log.debug("stage 2 cache hit for item %s", item_id)
+            return rewrite, cached['model']
+        log.info("%scached answer no longer passes; asking the model again", prefix)
 
     # Cache miss — call the API using tool-use to enforce the ItemRewrite schema
     response = anthropic_client.messages.create(
@@ -499,55 +875,28 @@ def rewrite_item(
     _emit_usage(response, served_model)
 
     payload = _extract_tool_input(response, STAGE2_TOOL["name"])
-    item_id = getattr(item, "id", "?")
-    try:
-        rewrite = ItemRewrite.model_validate(payload)
-    except ValidationError as e:
-        # Recovery ladder:
-        #   1. enum coercion — out-of-whitelist values (e.g.
-        #      ``confidence='very_high'``) map to a safe default.
-        #   2. string truncation — Haiku occasionally exceeds the 80-char
-        #      headline cap with dense, accurate content. Truncate to
-        #      the cap rather than dropping the row.
-        #   3. assertion-error retry — procedural_consistency invariants
-        #      (issue #26) can't be repaired mechanically. Re-prompt Haiku
-        #      once with the bad payload + error as feedback. Bounded by
-        #      the assertion-only gate so genuine schema mismatches still
-        #      raise on the first failure.
-        prefix = f"stage2 item={item_id} "
-        payload = _coerce_unknown_enums(payload, STAGE2_TOOL["input_schema"], log_prefix=prefix)
-        payload = _truncate_overlong_strings(payload, e, log_prefix=prefix)
-        try:
-            rewrite = ItemRewrite.model_validate(payload)
-        except ValidationError as e2:
-            if _is_assertion_only_error(e2):
-                log.warning("%sassertion-error retry: %s", prefix, e2)
-                payload = _retry_with_assertion_feedback(
-                    item, facts, enabled_policy_badges, payload, e2,
-                    model=model,
-                )
-                try:
-                    rewrite = ItemRewrite.model_validate(payload)
-                except ValidationError as e3:
-                    raise AIPermanentRowError(
-                        f"stage2 validation failed after assertion-error retry "
-                        f"for item {item_id}: {e3}"
-                    ) from e3
-            else:
-                raise AIPermanentRowError(
-                    f"stage2 validation failed after coercion+truncation for "
-                    f"item {item_id}: {e2}"
-                ) from e2
+    # One retry in all, stating every problem; a line is never cut. The
+    # title-only rule is applied inside.
+    rewrite, accepted = _settle(
+        payload, item, facts, enabled_policy_badges,
+        model=model, retry=True, extra_instruction=extra_instruction,
+        log_prefix=prefix,
+    )
 
-    # Cache against the served model id (decision #42).
-    # Guarded: a transient DB error here would otherwise drop an
-    # already-billed Anthropic result on the floor.
+    # The fallback is not an answer: nothing is cached, so the item is
+    # asked afresh the next time it is processed.
+    if accepted is None or not use_cache:
+        return rewrite, served_model
+
+    # Cache the payload of the answer that was accepted, against the served
+    # model id (decision #42). Guarded: a transient DB error here would
+    # otherwise drop an already-billed Anthropic result on the floor.
     real_key = cache_key(served_model, prompt_version, user_msg)
     try:
         cache_put(real_key, model=served_model, prompt_version=prompt_version,
-                  payload={'response': payload, 'model': served_model})
+                  payload={'response': accepted, 'model': served_model})
     except Exception:
         log.warning("stage 2 cache_put failed for item %s; result still returned",
-                    getattr(item, 'id', '?'), exc_info=True)
+                    item_id, exc_info=True)
 
     return rewrite, served_model

@@ -125,6 +125,17 @@ constrains:
    and the plan's own migration deleted, no test seeded such a row, and
    the closing review halted on it as severe; the answer was a fifth
    milestone.
+   The same holds the other way round, when the plan itself hands the
+   operator a statement that writes a table an existing predicate reads (a
+   re-queue, a reprocessing UPDATE): the rows the plan's own code will
+   have written are a state too, and a test seeds one, runs the statement,
+   and then runs the code the operator's next step runs. "As read from the
+   code and not observed" beneath such a statement marks the missing test.
+   Plan `item-summaries-say-only-the-text` gave the operator a status-only
+   UPDATE to re-queue a fallback row; the worker claims a `pending` row
+   only when a stored version is below the current one, a row the new code
+   wrote holds the current ones, no test re-queued such a row, and the
+   closing review halted on it as severe.
    When the work changes a rule that prose states, the research greps the
    words the old rule is stated with (`stays public`, `is never cleared`)
    across code and documents alike, docstrings and comments included, and

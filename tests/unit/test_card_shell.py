@@ -143,3 +143,32 @@ class TestCardShellStructure:
         style = article.get("style") or ""
         # Gray fallback for un-badged cards (pending variant lands here).
         assert "#c8cbc0" in style.lower()
+
+
+class TestCardShellWithoutModelLines:
+    """Rows the item pipeline may now store (plan
+    `item-summaries-say-only-the-text`, M1): a headline with no
+    why_it_matters, and neither."""
+
+    def test_headline_without_why_renders_no_why_paragraph(self, app):
+        item = _stub_item(why_it_matters=None)
+        soup = BeautifulSoup(_render_shell(app, item), "html.parser")
+        assert soup.find("p", class_="why") is None
+        link = soup.find("a", class_="card-link")
+        assert link.get_text(strip=True) == "City settles workers' comp claim"
+
+    def test_with_why_renders_the_paragraph(self, app):
+        soup = BeautifulSoup(_render_shell(app, _stub_item()), "html.parser")
+        why = soup.find("p", class_="why")
+        assert why is not None
+        assert why.get_text(strip=True) == "Outcome confidential per legal agreement."
+
+    def test_no_headline_renders_whole_long_title_in_the_link(self, app):
+        title = ("A Resolution " + "authorizing the Mayor to execute an agreement " * 5).strip()
+        title = (title + " x" * 100)[:200]
+        assert len(title) == 200
+        item = _stub_item(headline=None, why_it_matters=None, title=title)
+        soup = BeautifulSoup(_render_shell(app, item), "html.parser")
+        link = soup.find("a", class_="card-link")
+        assert link.get_text(strip=True) == title
+        assert soup.find("p", class_="why") is None
