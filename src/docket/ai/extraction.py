@@ -135,7 +135,7 @@ def _coerce_unknown_enums(payload: dict, schema: dict, *, log_prefix: str = "") 
         payload[field] = fallback
     return payload
 
-EXTRACTION_PROMPT_VERSION = 1
+EXTRACTION_PROMPT_VERSION = 2
 
 # Decision #94(a): max_retries=0 so 429s bubble up to AdaptiveWorkerPool
 # (decision #81) instead of being silently retried by the SDK.

@@ -296,6 +296,13 @@ The entries from here to the end of this section were made by the session of M5 
 - Decision: the acceptance commands were run with `--out` naming a file in the session's scratch directory, not `/tmp/x.md`.
   Rationale: the session's rules keep its temporary files there. Both commands refuse before they write; the session saw that the file did not exist after either.
 
+The entries from here to the end of this section were made by the session of M6 on 2026-12-19 UTC (Claude, a `cycle-run` milestone session).
+
+- Decision: the session did not make the starting `./tools/verify` run; it reads M5's closing run, made on commit `db4f2f4`, in its place.
+  Rationale: the rule of `skills/plan-execute/SKILL.md`. Before any edit, `git status --short` printed nothing and `git diff --stat db4f2f4 HEAD -- . ':(exclude)plans'` printed nothing, so only this plan file differs from the tree that run measured. The closing run of M6 is made.
+- Decision: the three versions are raised in one commit of their own, before any document: `ITEM_REWRITE_PROMPT_VERSION` 4 to 5, `ITEM_REWRITE_PROMPT_UPCOMING_VERSION` 100 to 101, `EXTRACTION_PROMPT_VERSION` 1 to 2. Nothing else in the two modules is changed, the comment above the upcoming constant included.
+  Rationale: the Plan of Work says "each once". The comment speaks of the two families ("4, 5, 6 … for completed; 100, 101, 102 … for upcoming") and stays true.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-18, nothing has been executed and there is no outcome to report. The closing milestone (M6) records what the six milestones delivered against the Purpose; the retrospective itself and the move to `plans/completed/` belong to the retro stage that runs after the last milestone, not to any milestone here.
