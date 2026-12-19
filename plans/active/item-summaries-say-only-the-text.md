@@ -536,6 +536,22 @@ The closing `./tools/verify`, run with every change under `src/` and `tests/` in
 
 What M1 left for the later sessions to reuse. `src/docket/ai/rewrite_guard.py` exists with `TITLE_ONLY_MAX_CHARS`, `has_no_description` and `is_title_only`; M3 adds to it. `src/docket/ai/rewrite.py` has `PLACEHOLDER_NOTE`, `ONLY_TEXT_RULES` and `apply_title_only(rewrite, item)`. `_ingest_stage2_message` in `src/docket/ai/batch_ingest.py` calls `apply_title_only` after `_validate_stage2_payload`; M2 removes that call when `settle_rewrite` applies the rule. The prompt tests are in the new `tests/unit/test_rewrite_prompts.py`; `tests/unit/test_batch_ingest.py` has the helpers `_stage2_item(**kw)` and `_ingest_stage2_with_item(item, payload)`, which run `_ingest_stage2_message` on a stubbed item view and return the rewrite handed to `finalize_from_rewrite`.
 
+### M2, as observed on 2026-12-19 UTC
+
+The session of M2 (Claude, a `cycle-run` milestone session) ran these in the worktree. The starting `./tools/verify`, before any edit, on commit `acbe433`, exit 0:
+
+    verify: transcriber ... ok (11s)
+    verify: plans ... ok (0s)
+    verify: 80s of the 360 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 80s.
+
+The restated and new tests before any change under `src/`, by the by-hand line of Concrete Steps (suffix `m2`) over `tests/unit/test_rewrite.py`, `tests/unit/test_batch_ingest.py`, `tests/unit/test_rewrite_schema.py` and `tests/integration/test_pipeline_e2e.py`, as they stand in the commit that holds them failing:
+
+    exit 1
+    43 failed, 86 passed, 1 warning in 4.36s
+
+The 43 are: 24 in `tests/unit/test_rewrite.py` (the two cache-miss tests of `TestRewriteItemCacheBehavior`, all thirteen of `TestOverLengthIsSentBackNeverCut` counting both cases of the prefix test, all five of `TestSettleRewrite`, `test_truncate_overlong_strings_is_gone`, the two restated tests of `TestRewriteItemAssertionRetry`, and `test_retry_feedback_does_not_require_why_it_matters`, which now reads the retry's message and not a function's source); eleven in `tests/unit/test_batch_ingest.py` (the six `_validate_stage2_payload` tests of length, the required context and the API error, the restated `test_validate_stage2_payload_raises_when_retry_also_fails`, `test_ingest_stage2_fallback_reaches_finalize`, the two `ingest_batch` counts and `test_poll_and_ingest_reports_fallbacks`); five in `tests/unit/test_rewrite_schema.py` (four of `TestItemRewriteTextFallback` and `test_rationales_have_no_length_cap`); three in `tests/integration/test_pipeline_e2e.py` (`test_fallback_rewrite_stores_no_lines_and_the_reason` and the two `MEETING_ITEM_ROWS_SQL` tests, which at this commit fail at building a fallback `ItemRewrite`; the run that isolates the query's edit is below). Every test of `settle_rewrite` imports it inside the test, so each file collects.
+
 ## Interfaces and Dependencies
 
 No new library. The Anthropic call shape is the existing one (forced tool call, validated result; decision `0027`), and no new call site is added: the retry is the existing retry, generalised.

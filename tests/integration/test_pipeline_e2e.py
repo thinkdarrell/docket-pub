@@ -1356,3 +1356,137 @@ def test_process_items_v3_accumulates_cost_into_summary(bag, monkeypatch):
     expected = calculate_cost_usd(HAIKU, summary.usage)
     assert summary.cost_usd > 0
     assert summary.cost_usd == pytest.approx(expected, rel=1e-9)
+
+
+# ---------------------------------------------------------------------------
+# The text fallback (plan `item-summaries-say-only-the-text`, M2): a rewrite
+# whose lines failed twice is stored with no headline and no why_it_matters,
+# the reason in score_overrides, and still reaches the meeting summary's
+# input by the city's title.
+# ---------------------------------------------------------------------------
+
+FALLBACK_REASON = "headline over 80 characters after one retry"
+
+
+def _fallback_rewrite() -> ItemRewrite:
+    return ItemRewrite(
+        is_substantive=True,
+        headline=None, why_it_matters=None,
+        significance_rationale="Modest ongoing operating expense.",
+        significance_score=4.0,
+        consent_placement_rationale="Routine ops contract.",
+        consent_placement_score=8.0,
+        suggested_badge_slugs=[], confidence="medium",
+        text_fallback=FALLBACK_REASON,
+    )
+
+
+def _text_fallback_of(item_id: int):
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT score_overrides->>'text_fallback', score_overrides ? 'text_fallback' "
+            "FROM agenda_items WHERE id = %s",
+            (item_id,),
+        )
+        return cur.fetchone()
+
+
+def test_fallback_rewrite_stores_no_lines_and_the_reason(bag):
+    from docket.ai import pipeline
+
+    m = bag.add_meeting()
+    iid = bag.add_pending_item(m)
+    item = _ItemView(_load_item(iid))
+
+    status = pipeline.finalize_from_rewrite(item, _sample_facts(), _fallback_rewrite())
+    assert status == "completed"
+
+    final = _load_item(iid)
+    assert final["processing_status"] == "completed"
+    assert final["headline"] is None
+    assert final["why_it_matters"] is None
+    assert final["significance_score"] is not None
+    assert final["consent_placement_score"] is not None
+    reason, has_key = _text_fallback_of(iid)
+    assert reason == FALLBACK_REASON
+    assert has_key is True
+
+
+def test_ordinary_rewrite_stores_no_text_fallback_key(bag):
+    from docket.ai import pipeline
+
+    m = bag.add_meeting()
+    iid = bag.add_pending_item(m)
+    item = _ItemView(_load_item(iid))
+
+    pipeline.finalize_from_rewrite(item, _sample_facts(), _substantive_rewrite())
+
+    final = _load_item(iid)
+    assert final["headline"] == "Council awards $75K janitorial contract"
+    reason, has_key = _text_fallback_of(iid)
+    assert reason is None
+    assert has_key is False
+
+
+def test_meeting_item_rows_sql_keeps_a_fallback_row_by_its_title(bag):
+    """The meeting summary's input holds a fallback row with the city's
+    whole title as its text, a row with a headline as before, and not a
+    completed row with no headline that is not a fallback (Stage 2's
+    procedural verdict)."""
+    from docket.ai import pipeline
+    from docket.ai.worker import MEETING_ITEM_ROWS_SQL
+
+    long_title = (
+        "A Resolution authorizing the Mayor to execute an agreement with Acme Corp "
+        "for janitorial services at twelve city buildings for a term of three years, "
+        "in an amount not to exceed $75,000.00 per year."
+    )
+    m = bag.add_meeting()
+    fallback_id = bag.add_pending_item(m, title=long_title)
+    headline_id = bag.add_pending_item(m)
+    procedural_id = bag.add_pending_item(m, title="Approval of the minutes of the last meeting")
+
+    pipeline.finalize_from_rewrite(
+        _ItemView(_load_item(fallback_id)), _sample_facts(), _fallback_rewrite())
+    pipeline.finalize_from_rewrite(
+        _ItemView(_load_item(headline_id)), _sample_facts(), _substantive_rewrite())
+    pipeline.finalize_from_rewrite(
+        _ItemView(_load_item(procedural_id)), _sample_facts(), _procedural_rewrite())
+
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT processing_status::text, headline FROM agenda_items WHERE id = %s",
+            (procedural_id,),
+        )
+        assert cur.fetchone()[1] is None
+        cur.execute(MEETING_ITEM_ROWS_SQL, (m,))
+        rows = cur.fetchall()
+
+    by_title = {r[3]: r[0] for r in rows}
+    assert len(rows) == 2
+    assert by_title[long_title] == long_title
+    assert by_title["Award contract to Acme Corp for janitorial services"] == (
+        "Council awards $75K janitorial contract"
+        " — Renews custodial services across 12 city buildings."
+    )
+    assert "Approval of the minutes of the last meeting" not in by_title
+
+
+def test_meeting_item_rows_sql_leaves_out_a_fallback_row_that_is_not_completed(bag):
+    """The fallback arm asks for status `completed`: a row re-queued as
+    `pending` with the old reason still in score_overrides stays out."""
+    from docket.ai import pipeline
+    from docket.ai.worker import MEETING_ITEM_ROWS_SQL
+
+    m = bag.add_meeting()
+    iid = bag.add_pending_item(m)
+    pipeline.finalize_from_rewrite(
+        _ItemView(_load_item(iid)), _sample_facts(), _fallback_rewrite())
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(MEETING_ITEM_ROWS_SQL, (m,))
+        assert len(cur.fetchall()) == 1
+        cur.execute(
+            "UPDATE agenda_items SET processing_status = 'pending'::processing_status_enum "
+            "WHERE id = %s", (iid,))
+        cur.execute(MEETING_ITEM_ROWS_SQL, (m,))
+        assert cur.fetchall() == []

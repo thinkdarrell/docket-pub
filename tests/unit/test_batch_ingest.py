@@ -114,26 +114,6 @@ def test_validate_stage1_payload_normalizes_other_string_null_tokens():
         assert facts.next_steps is not None, f"Failed to normalize {token!r}"
 
 
-def test_validate_stage2_payload_truncates_overlong_headline():
-    """Prompt v4 raised headline cap from 60 → 80. 90 chars exceeds the
-    new cap and exercises the truncate-on-validate path."""
-    from docket.ai.batch_ingest import _validate_stage2_payload
-
-    payload = {
-        "is_substantive": True,
-        "headline": "x" * 90,
-        "why_it_matters": "Real consequence for residents.",
-        "significance_rationale": "rationale",
-        "significance_score": 7,
-        "consent_placement_rationale": "rationale",
-        "consent_placement_score": 2,
-        "suggested_badge_slugs": [],
-        "confidence": "high",
-    }
-    rewrite = _validate_stage2_payload(payload, item_id=42)
-    assert len(rewrite.headline) <= 80
-
-
 # ---------------------------------------------------------------------------
 # Stage 2 assertion-error retry (issue #26)
 # ---------------------------------------------------------------------------
@@ -168,14 +148,136 @@ def _mock_stage2_message(payload: dict) -> MagicMock:
     return msg
 
 
-def test_validate_stage2_payload_no_retry_without_ctx():
-    """Without retry_ctx, assertion-class failures raise immediately (preserves
-    existing behavior for callers that don't supply context)."""
+def _retry_ctx(**item_kw):
+    """An (item, facts, enabled_policy_slugs) context for
+    `_validate_stage2_payload`, built from this file's item helper."""
+    from docket.ai.extraction_schema import NextSteps, StructuredFacts
+
+    facts = StructuredFacts(
+        funding_source='general_fund', counterparty='Acme', procurement_method='competitive',
+        location=None, action_type='contract_award', next_steps=NextSteps(),
+        parcels_affected=None, acres_affected=None,
+    )
+    item_kw.setdefault('title', 'HVAC contract')
+    item_kw.setdefault('description', 'body')
+    return (_stage2_item(**item_kw), facts, [])
+
+
+def test_validate_stage2_payload_requires_retry_ctx():
+    """Plan `item-summaries-say-only-the-text`, M2: every caller supplies
+    the context the one retry needs; there is no path that cuts or fails a
+    too-long line for want of it."""
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    with pytest.raises(TypeError):
+        _validate_stage2_payload(dict(_VALID_STAGE2), item_id=42)
+
+
+def test_validate_stage2_payload_sends_overlong_headline_back_once():
+    """Restates `test_validate_stage2_payload_truncates_overlong_headline`:
+    a 90-character headline is not cut; the model is asked once more and the
+    second answer is kept whole."""
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    overlong = dict(_VALID_STAGE2, headline="x" * 90)
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.return_value = _mock_stage2_message(_VALID_STAGE2)
+        rewrite = _validate_stage2_payload(overlong, item_id=42, retry_ctx=_retry_ctx())
+        retry_msg = mock_client.messages.create.call_args.kwargs['messages'][0]['content']
+
+    assert mock_client.messages.create.call_count == 1
+    assert 'headline is 90 characters; the limit is 80.' in retry_msg
+    assert rewrite.headline == _VALID_STAGE2["headline"]
+    assert rewrite.text_fallback is None
+
+
+def test_validate_stage2_payload_two_overlong_headlines_take_the_fallback():
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    overlong = dict(_VALID_STAGE2, headline="x" * 90)
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.return_value = _mock_stage2_message(
+            dict(_VALID_STAGE2, headline="y" * 91))
+        rewrite = _validate_stage2_payload(overlong, item_id=42, retry_ctx=_retry_ctx())
+
+    assert mock_client.messages.create.call_count == 1
+    assert rewrite.is_substantive is True
+    assert rewrite.headline is None
+    assert rewrite.why_it_matters is None
+    assert rewrite.significance_score == 7
+    assert rewrite.consent_placement_score == 2
+    assert rewrite.text_fallback == "headline over 80 characters after one retry"
+
+
+def test_validate_stage2_payload_overlong_why_it_matters_takes_the_fallback():
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    overlong = dict(_VALID_STAGE2, why_it_matters="w" * 300)
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.return_value = _mock_stage2_message(overlong)
+        rewrite = _validate_stage2_payload(overlong, item_id=42, retry_ctx=_retry_ctx())
+
+    assert rewrite.headline is None and rewrite.why_it_matters is None
+    assert rewrite.text_fallback == "why_it_matters over 280 characters after one retry"
+
+
+def _api_error():
+    import anthropic
+    import httpx
+    return anthropic.APIConnectionError(
+        request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"))
+
+
+def test_validate_stage2_payload_api_error_on_retry_gives_fallback():
+    """A rate limit or dropped connection during the live retry must not
+    stop the batch: the row takes the fallback and says the retry could not
+    be made."""
+    import anthropic
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    assert isinstance(_api_error(), anthropic.APIError)
+    overlong = dict(_VALID_STAGE2, headline="x" * 90)
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.side_effect = _api_error()
+        rewrite = _validate_stage2_payload(overlong, item_id=42, retry_ctx=_retry_ctx())
+
+    assert mock_client.messages.create.call_count == 1
+    assert rewrite.headline is None and rewrite.why_it_matters is None
+    assert rewrite.significance_score == 7
+    assert rewrite.text_fallback.endswith("the retry could not be made")
+    assert rewrite.text_fallback == \
+        "headline over 80 characters; the retry could not be made"
+
+
+def test_validate_stage2_payload_api_error_on_retry_with_null_scores_fails_row():
     from docket.ai.batch_ingest import _validate_stage2_payload
     from docket.ai.exceptions import AIPermanentRowError
 
-    with pytest.raises(AIPermanentRowError, match="batch validation failed after coercion"):
-        _validate_stage2_payload(dict(_ASSERTION_FAILING_STAGE2), item_id=42)
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.side_effect = _api_error()
+        with pytest.raises(AIPermanentRowError):
+            _validate_stage2_payload(
+                dict(_ASSERTION_FAILING_STAGE2), item_id=42, retry_ctx=_retry_ctx())
+    assert mock_client.messages.create.call_count == 1
+
+
+def test_validate_stage2_payload_string_null_headline_is_still_normalised():
+    """The batch path's string-null repair stands: a headline of the
+    literal string 'null' on a procedural answer becomes null with no
+    model call."""
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    payload = {
+        "is_substantive": False, "headline": "null", "why_it_matters": "None",
+        "significance_rationale": "", "significance_score": None,
+        "consent_placement_rationale": "", "consent_placement_score": None,
+        "suggested_badge_slugs": [], "confidence": "high",
+    }
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        rewrite = _validate_stage2_payload(payload, item_id=42, retry_ctx=_retry_ctx())
+        mock_client.messages.create.assert_not_called()
+    assert rewrite.is_substantive is False
+    assert rewrite.headline is None
 
 
 def test_validate_stage2_payload_retries_assertion_error_with_ctx():
@@ -231,7 +333,7 @@ def test_validate_stage2_payload_raises_when_retry_also_fails():
     bad_resp = _mock_stage2_message(_ASSERTION_FAILING_STAGE2)
     with patch("docket.ai.rewrite.anthropic_client") as mock_client:
         mock_client.messages.create.return_value = bad_resp
-        with pytest.raises(AIPermanentRowError, match="assertion-error retry"):
+        with pytest.raises(AIPermanentRowError, match="after one retry"):
             _validate_stage2_payload(
                 dict(_ASSERTION_FAILING_STAGE2), item_id=42,
                 retry_ctx=(item, facts, []),
@@ -290,6 +392,103 @@ def test_ingest_stage2_item_with_description_keeps_why_it_matters():
     rewrite = _ingest_stage2_with_item(
         _stage2_item(description='The caption again. (Submitted by the Mayor)'), payload)
     assert rewrite.why_it_matters == payload["why_it_matters"]
+
+
+def test_ingest_stage2_fallback_reaches_finalize():
+    """Through `_ingest_stage2_message`: two over-length answers hand
+    `finalize_from_rewrite` the fallback, and the message returns it so
+    `ingest_batch` can count it."""
+    from docket.ai import batch_ingest
+
+    overlong = dict(_VALID_STAGE2, headline="x" * 90)
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.return_value = _mock_stage2_message(overlong)
+        rewrite = _ingest_stage2_with_item(
+            _stage2_item(description='The caption again.'), overlong)
+    assert rewrite.headline is None
+    assert rewrite.text_fallback == "headline over 80 characters after one retry"
+    import inspect
+    assert "apply_title_only" not in inspect.getsource(batch_ingest._ingest_stage2_message)
+
+
+def test_ingest_batch_counts_fallbacks():
+    """`ingest_batch` returns the rows whose rewrite carried `text_fallback`
+    under `fell_back`; they are also counted as succeeded."""
+    from docket.ai.batch_ingest import ingest_batch
+    from docket.ai.rewrite_schema import ItemRewrite
+
+    base = dict(is_substantive=True, significance_rationale="r", significance_score=7,
+                consent_placement_rationale="r", consent_placement_score=2,
+                suggested_badge_slugs=[], confidence="high")
+    fallback = ItemRewrite(headline=None, why_it_matters=None,
+                           text_fallback="headline over 80 characters after one retry", **base)
+    plain = ItemRewrite(headline="Council approves new HVAC contract",
+                        why_it_matters=None, **base)
+
+    def _msg():
+        m = _mock_stage2_message(_VALID_STAGE2)
+        m.usage = None
+        return m
+
+    results = [
+        _mock_succeeded_result("stage2-101-v4", _msg()),
+        _mock_succeeded_result("stage2-102-v4", _msg()),
+        _mock_succeeded_result("stage2-103-v4", _msg()),
+    ]
+    with patch("docket.ai.batch_ingest.db") as mock_db, \
+         patch("docket.ai.batch_ingest.anthropic.Anthropic") as anthropic_cls, \
+         patch("docket.ai.batch_ingest._ingest_stage2_message") as ingest_msg:
+        cur = mock_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+        cur.fetchone.return_value = (42, "stage2", None)
+        anthropic_cls.return_value.messages.batches.results.return_value = iter(results)
+        ingest_msg.side_effect = [fallback, plain, fallback]
+        out = ingest_batch("msgbatch_fallbacks")
+
+    assert out["succeeded"] == 3
+    assert out["fell_back"] == 2
+    assert out["errored"] == 0
+
+
+def test_ingest_batch_stage1_reports_no_fallbacks():
+    from docket.ai.batch_ingest import ingest_batch
+
+    m = _mock_stage1_message()
+    m.usage = None
+    with patch("docket.ai.batch_ingest.db") as mock_db, \
+         patch("docket.ai.batch_ingest.anthropic.Anthropic") as anthropic_cls, \
+         patch("docket.ai.batch_ingest._ingest_stage1_message", return_value=None):
+        cur = mock_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+        cur.fetchone.return_value = (42, "stage1", None)
+        anthropic_cls.return_value.messages.batches.results.return_value = iter(
+            [_mock_succeeded_result("stage1-101-v1", m)])
+        out = ingest_batch("msgbatch_stage1")
+    assert out["succeeded"] == 1
+    assert out["fell_back"] == 0
+
+
+def test_poll_and_ingest_reports_fallbacks(caplog):
+    import logging
+    from docket.ai.batch_ingest import poll_and_ingest
+
+    cur_mock = MagicMock()
+    cur_mock.fetchall.side_effect = [[], [("batch_a",), ("batch_b",)]]
+    db_ctx = MagicMock()
+    db_ctx.__enter__.return_value = db_ctx
+    db_ctx.cursor.return_value.__enter__.return_value = cur_mock
+
+    with patch("docket.ai.batch_ingest.db", return_value=db_ctx), \
+         patch("docket.ai.batch_ingest.poll_batch"), \
+         patch("docket.ai.batch_ingest.ingest_batch") as mock_ingest, \
+         caplog.at_level(logging.INFO, logger="docket.ai.batch_ingest"):
+        mock_ingest.side_effect = [
+            {"succeeded": 5, "errored": 0, "skipped": 0, "fell_back": 2, "stage": "stage2"},
+            {"succeeded": 4, "errored": 0, "skipped": 0, "fell_back": 1, "stage": "stage2"},
+        ]
+        summary = poll_and_ingest()
+
+    assert summary.items_fell_back == 3
+    closing = [r.getMessage() for r in caplog.records if "poll_and_ingest:" in r.getMessage()]
+    assert closing and "fell_back=3" in closing[-1]
 
 
 # ---------------------------------------------------------------------------
