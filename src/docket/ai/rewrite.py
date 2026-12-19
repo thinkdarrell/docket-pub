@@ -16,6 +16,7 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import logging
+from dataclasses import dataclass
 from zoneinfo import ZoneInfo as _ZoneInfo
 
 import anthropic
@@ -23,7 +24,7 @@ from pydantic import ValidationError
 
 from docket.ai.cache import cache_get, cache_key, cache_put
 from docket.ai.exceptions import AIPermanentRowError
-from docket.ai.extraction import _coerce_unknown_enums, _emit_usage, _truncate_overlong_strings
+from docket.ai.extraction import _coerce_unknown_enums, _emit_usage
 from docket.ai.extraction_schema import StructuredFacts
 from docket.ai.rewrite_guard import has_no_description, is_title_only
 from docket.ai.rewrite_schema import ItemRewrite
@@ -412,46 +413,130 @@ def _extract_tool_input(response, tool_name: str) -> dict:
     raise AIPermanentRowError(f"No tool_use block named {tool_name} in response")
 
 
-def _is_assertion_only_error(e: ValidationError) -> bool:
-    """True when every Pydantic error in `e` is from a bare `assert` in a
-    @model_validator (Pydantic v2 surfaces these as ``type='assertion_error'``).
+@dataclass(frozen=True)
+class _Problem:
+    """One thing wrong with a Stage 2 answer.
 
-    Used to gate the assertion-error retry path: mechanical fixes can't
-    repair cross-field invariant violations, but Haiku non-determinism
-    means a re-call with the error as feedback often produces a valid
-    response. Non-assertion errors (missing required field, bad enum)
-    should not trigger retry — they indicate a real schema mismatch.
+    ``kind`` is ``'length'`` (a headline or why_it_matters over its cap) or
+    ``'assertion'`` (a cross-field rule of ``ItemRewrite``). ``sentence`` is
+    the line the retry's feedback gives the model. ``reason`` is the
+    fragment the fallback reason is built from; it is empty for a kind that
+    cannot take the fallback.
     """
-    return bool(e.errors()) and all(
-        err.get('type') == 'assertion_error' for err in e.errors()
+    kind: str
+    sentence: str
+    reason: str = ""
+
+
+# The kinds of problem whose second failure stores the title-only fallback
+# (no headline, no why_it_matters, the reason in ``text_fallback``). Any
+# other problem left after the retry fails the row: an answer with no
+# scores has nothing to store.
+_FALLBACK_KINDS = frozenset({"length"})
+
+_CAPPED_FIELDS = ("headline", "why_it_matters")
+
+_ASSERTION_RULE = (
+    "If is_substantive is true, both significance_score and "
+    "consent_placement_score must be numbers from 0 to 10 and the headline "
+    "must be at least 10 characters; if it is false, headline, "
+    "why_it_matters and both scores are null and suggested_badge_slugs is "
+    "empty."
+)
+
+
+def _examine(payload: dict, item_id, log_prefix: str):
+    """Validate one Stage 2 tool answer without changing the caller's dict.
+
+    Returns ``(payload, rewrite, problems)``: the payload as examined (a
+    copy, with any ``text_fallback`` key removed and, when the first
+    validation failed, unknown enum values coerced), the ``ItemRewrite``
+    when it validated, and the problems found. A validation error that
+    holds anything other than an over-length headline or why_it_matters
+    and validator assertions is a schema mismatch and raises
+    ``AIPermanentRowError`` at once.
+    """
+    payload = dict(payload)
+    # `text_fallback` is set by code. A model that writes the key has it
+    # removed, so it cannot store a row with no lines by asking to.
+    payload.pop("text_fallback", None)
+    try:
+        return payload, ItemRewrite.model_validate(payload), []
+    except ValidationError:
+        # Out-of-whitelist enum values (e.g. ``confidence='very_high'``)
+        # map to a safe default.
+        payload = _coerce_unknown_enums(
+            payload, STAGE2_TOOL["input_schema"], log_prefix=log_prefix)
+    try:
+        return payload, ItemRewrite.model_validate(payload), []
+    except ValidationError as e:
+        problems: list[_Problem] = []
+        for err in e.errors():
+            loc = tuple(err.get("loc") or ())
+            kind = err.get("type")
+            if kind == "string_too_long" and len(loc) == 1 and loc[0] in _CAPPED_FIELDS:
+                field = loc[0]
+                cap = (err.get("ctx") or {}).get("max_length")
+                problems.append(_Problem(
+                    kind="length",
+                    sentence=(
+                        f"{field} is {len(payload[field])} characters; the limit "
+                        f"is {cap}. Write a shorter {field}; it will not be cut "
+                        f"for you."
+                    ),
+                    reason=f"{field} over {cap} characters",
+                ))
+            elif kind == "assertion_error":
+                said = (err.get("msg") or "").removeprefix("Assertion failed,").strip()
+                said = (said or "the answer's fields contradict each other").rstrip(".")
+                problems.append(_Problem(
+                    kind="assertion",
+                    sentence=f"{said}. {_ASSERTION_RULE}",
+                ))
+            else:
+                raise AIPermanentRowError(
+                    f"stage2 validation failed after coercion for item {item_id}: {e}"
+                ) from e
+        return payload, None, problems
+
+
+def _feedback_text(problems: list[_Problem]) -> str:
+    """The text of the one retry: every problem, one line each."""
+    lines = ["Your previous answer was rejected and nothing from it was stored:"]
+    lines.extend(f"  - {p.sentence}" for p in problems)
+    lines.append(
+        "Answer again with every problem fixed. "
+        "A cost the text does not give is left out."
     )
+    return "\n".join(lines)
 
 
-def _retry_with_assertion_feedback(
+def _fallback_reason(problems: list[_Problem], retried: bool) -> str:
+    """One short sentence naming each problem that remains."""
+    if retried:
+        return "; ".join(f"{p.reason} after one retry" for p in problems)
+    return "; ".join(p.reason for p in problems) + "; the retry could not be made"
+
+
+def _retry_with_feedback(
     item,
     facts: StructuredFacts,
     enabled_policy_badges: list[str],
-    bad_payload: dict,
-    error: ValidationError,
+    problems: list[_Problem],
     *,
     model: str,
+    extra_instruction: str | None = None,
 ) -> dict:
-    """Re-prompt Haiku once with the bad payload + validation error as feedback.
+    """Ask Stage 2 once more, with every problem of the first answer stated.
 
-    Used when ItemRewrite's procedural_consistency assertions fire — Haiku
-    occasionally returns ``is_substantive=True`` with null scores or a
-    too-short headline. One re-call with the error explained back usually
-    produces a valid response. Returns the new (un-validated) payload for
-    the caller to validate.
+    The feedback follows any ``extra_instruction`` and a blank line, at the
+    end of the same user message, under the same system prompt. Returns the
+    new (un-validated) payload for the caller to examine. An Anthropic API
+    error is not caught here.
     """
-    feedback = (
-        "Your previous response failed validation:\n"
-        f"  payload: {json.dumps(bad_payload, separators=(',', ':'))}\n"
-        f"  error: {error}\n"
-        "Please re-submit with all invariants satisfied. If is_substantive=true: "
-        "BOTH significance_score and consent_placement_score must be non-null "
-        "floats in [0, 10], AND headline must be >= 10 non-whitespace chars."
-    )
+    feedback = _feedback_text(problems)
+    if extra_instruction:
+        feedback = f"{extra_instruction}\n\n{feedback}"
     user_msg = build_user_message(
         item, facts, enabled_policy_badges, extra_instruction=feedback,
     )
@@ -532,6 +617,100 @@ def apply_title_only(rewrite: ItemRewrite, item) -> ItemRewrite:
     return rewrite
 
 
+def _settle(
+    payload: dict,
+    item,
+    facts: StructuredFacts,
+    enabled_policy_badges: list[str],
+    *,
+    model: str,
+    retry: bool,
+    extra_instruction: str | None,
+    log_prefix: str,
+) -> tuple[ItemRewrite, dict | None]:
+    """``settle_rewrite``, also returning the payload of the answer that was
+    accepted (``None`` when the result is the fallback), which
+    ``rewrite_item`` caches."""
+    item_id = getattr(item, "id", "?")
+    payload, rewrite, problems = _examine(payload, item_id, log_prefix)
+
+    retried = False
+    if problems and retry:
+        log.info(
+            "%sstage 2 retry for item %s: %s",
+            log_prefix, item_id, " | ".join(p.sentence for p in problems),
+        )
+        payload = _retry_with_feedback(
+            item, facts, enabled_policy_badges, problems,
+            model=model, extra_instruction=extra_instruction,
+        )
+        retried = True
+        payload, rewrite, problems = _examine(payload, item_id, log_prefix)
+
+    if not problems:
+        return apply_title_only(rewrite, item), payload
+
+    after = "after one retry" if retried else "and no retry was made"
+    unrecoverable = [p for p in problems if p.kind not in _FALLBACK_KINDS]
+    if unrecoverable:
+        raise AIPermanentRowError(
+            f"stage2 validation failed {after} for item {item_id}: "
+            + " | ".join(p.sentence for p in unrecoverable)
+        )
+
+    # Only problems of the fallback kind remain. Nothing is cut: the row is
+    # stored with no headline and no why_it_matters, and a reader sees the
+    # city's own title. The payload is the last answer as it stands after
+    # enum coercion, with only these three keys changed.
+    reason = _fallback_reason(problems, retried)
+    fallback_payload = dict(
+        payload, headline=None, why_it_matters=None, text_fallback=reason)
+    try:
+        rewrite = ItemRewrite.model_validate(fallback_payload)
+    except ValidationError as e:
+        raise AIPermanentRowError(
+            f"stage2 text fallback failed validation {after} for item {item_id}: {e}"
+        ) from e
+    log.warning("%sstage 2 text fallback for item %s: %s", log_prefix, item_id, reason)
+    return rewrite, None
+
+
+def settle_rewrite(
+    payload: dict,
+    item,
+    facts: StructuredFacts,
+    enabled_policy_badges: list[str],
+    *,
+    model: str,
+    retry: bool = True,
+    extra_instruction: str | None = None,
+    log_prefix: str = "",
+) -> ItemRewrite:
+    """Turn one Stage 2 tool answer into an ``ItemRewrite``. The worker path
+    (``rewrite_item``) and the batch-ingest path
+    (``batch_ingest._validate_stage2_payload``) both come through here, and
+    nothing else does.
+
+    An answer that validates is returned with the title-only rule applied.
+    A headline or why_it_matters over its cap, or a broken cross-field rule,
+    is sent back to the model once (when ``retry`` is true) with every
+    problem stated; nothing is ever cut. If the second answer (or, with
+    ``retry`` false, the first) still has problems: a problem other than
+    length raises ``AIPermanentRowError``; length alone returns the
+    fallback, a substantive rewrite with no headline, no why_it_matters,
+    the model's scores, and the reason in ``text_fallback``. A schema
+    mismatch (a wrong type, a missing field) raises ``AIPermanentRowError``
+    at once. The caller's ``payload`` is not changed. An Anthropic API
+    error raised by the retry's call is not caught.
+    """
+    rewrite, _accepted = _settle(
+        payload, item, facts, enabled_policy_badges,
+        model=model, retry=retry, extra_instruction=extra_instruction,
+        log_prefix=log_prefix,
+    )
+    return rewrite
+
+
 def rewrite_item(
     item,
     facts: StructuredFacts,
@@ -547,7 +726,13 @@ def rewrite_item(
 
     Cache hits return the previously-served response without re-calling
     the API. Cache key includes the full user message so any input change
-    invalidates automatically.
+    invalidates automatically. A cached answer that no longer passes
+    ``settle_rewrite`` is treated as a miss.
+
+    Every answer goes through ``settle_rewrite``: a line over its cap or a
+    broken cross-field rule is sent back once, nothing is cut, and a line
+    still too long comes back as the fallback (``text_fallback`` set, no
+    headline, no why_it_matters), which is not cached.
     """
     user_msg = build_user_message(item, facts, enabled_policy_badges,
                                   extra_instruction=extra_instruction)
@@ -558,13 +743,25 @@ def rewrite_item(
     system_prompt, _voice, prompt_version = select_item_voice(item)
 
     # Try cache first (canonical input is the full user_msg)
+    item_id = getattr(item, "id", "?")
+    prefix = f"stage2 item={item_id} "
     pre_cache = cache_key(model, prompt_version, user_msg)
     cached = cache_get(pre_cache)
     if cached is not None:
-        log.debug("stage 2 cache hit for item %s", getattr(item, 'id', '?'))
-        # Re-validate via Pydantic in case schema tightened across versions
-        rewrite = ItemRewrite.model_validate(cached['response'])
-        return apply_title_only(rewrite, item), cached['model']
+        # A cached answer is examined like a fresh one, with no model call.
+        # One that no longer passes (a rule tightened since it was stored,
+        # a line over its cap) is a miss: the model is asked afresh.
+        try:
+            rewrite = settle_rewrite(
+                cached['response'], item, facts, enabled_policy_badges,
+                model=model, retry=False, log_prefix=prefix,
+            )
+        except AIPermanentRowError:
+            rewrite = None
+        if rewrite is not None and rewrite.text_fallback is None:
+            log.debug("stage 2 cache hit for item %s", item_id)
+            return rewrite, cached['model']
+        log.info("%scached answer no longer passes; asking the model again", prefix)
 
     # Cache miss — call the API using tool-use to enforce the ItemRewrite schema
     response = anthropic_client.messages.create(
@@ -586,57 +783,28 @@ def rewrite_item(
     _emit_usage(response, served_model)
 
     payload = _extract_tool_input(response, STAGE2_TOOL["name"])
-    item_id = getattr(item, "id", "?")
-    try:
-        rewrite = ItemRewrite.model_validate(payload)
-    except ValidationError as e:
-        # Recovery ladder:
-        #   1. enum coercion — out-of-whitelist values (e.g.
-        #      ``confidence='very_high'``) map to a safe default.
-        #   2. string truncation — Haiku occasionally exceeds the 80-char
-        #      headline cap with dense, accurate content. Truncate to
-        #      the cap rather than dropping the row.
-        #   3. assertion-error retry — procedural_consistency invariants
-        #      (issue #26) can't be repaired mechanically. Re-prompt Haiku
-        #      once with the bad payload + error as feedback. Bounded by
-        #      the assertion-only gate so genuine schema mismatches still
-        #      raise on the first failure.
-        prefix = f"stage2 item={item_id} "
-        payload = _coerce_unknown_enums(payload, STAGE2_TOOL["input_schema"], log_prefix=prefix)
-        payload = _truncate_overlong_strings(payload, e, log_prefix=prefix)
-        try:
-            rewrite = ItemRewrite.model_validate(payload)
-        except ValidationError as e2:
-            if _is_assertion_only_error(e2):
-                log.warning("%sassertion-error retry: %s", prefix, e2)
-                payload = _retry_with_assertion_feedback(
-                    item, facts, enabled_policy_badges, payload, e2,
-                    model=model,
-                )
-                try:
-                    rewrite = ItemRewrite.model_validate(payload)
-                except ValidationError as e3:
-                    raise AIPermanentRowError(
-                        f"stage2 validation failed after assertion-error retry "
-                        f"for item {item_id}: {e3}"
-                    ) from e3
-            else:
-                raise AIPermanentRowError(
-                    f"stage2 validation failed after coercion+truncation for "
-                    f"item {item_id}: {e2}"
-                ) from e2
+    # One retry in all, stating every problem; a line is never cut. The
+    # title-only rule is applied inside.
+    rewrite, accepted = _settle(
+        payload, item, facts, enabled_policy_badges,
+        model=model, retry=True, extra_instruction=extra_instruction,
+        log_prefix=prefix,
+    )
 
-    # Cache against the served model id (decision #42).
-    # Guarded: a transient DB error here would otherwise drop an
-    # already-billed Anthropic result on the floor.
+    # The fallback is not an answer: nothing is cached, so the item is
+    # asked afresh the next time it is processed.
+    if accepted is None:
+        return rewrite, served_model
+
+    # Cache the payload of the answer that was accepted, against the served
+    # model id (decision #42). Guarded: a transient DB error here would
+    # otherwise drop an already-billed Anthropic result on the floor.
     real_key = cache_key(served_model, prompt_version, user_msg)
     try:
         cache_put(real_key, model=served_model, prompt_version=prompt_version,
-                  payload={'response': payload, 'model': served_model})
+                  payload={'response': accepted, 'model': served_model})
     except Exception:
         log.warning("stage 2 cache_put failed for item %s; result still returned",
-                    getattr(item, 'id', '?'), exc_info=True)
+                    item_id, exc_info=True)
 
-    # The cache holds the model's answer; the title-only rule is applied
-    # to what is returned, on this path and on a cache hit alike.
-    return apply_title_only(rewrite, item), served_model
+    return rewrite, served_model

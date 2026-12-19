@@ -48,47 +48,6 @@ def _emit_usage(response, served_model: str) -> None:
     track_usage(served_model, usage)
 
 
-def _truncate_overlong_strings(
-    payload: dict,
-    validation_error: ValidationError,
-    *,
-    log_prefix: str = "",
-) -> dict:
-    """Truncate string fields the Pydantic error flagged as ``string_too_long``.
-
-    Stage 2's ``ItemRewrite.headline`` is capped at 60 chars; Haiku
-    occasionally returns 65–80 chars of dense, accurate content. Before
-    this helper, those failed validation outright and the worker marked
-    the row ``failed_permanent`` — at scale that's a meaningful drop in
-    backfill coverage. Truncating to the cap retains nearly all of the
-    information and lets the row complete.
-
-    Only acts on top-level string fields (single-element ``loc``) where
-    the error context advertises ``max_length``. Returns the (possibly
-    mutated) payload.
-    """
-    for err in validation_error.errors():
-        if err.get("type") != "string_too_long":
-            continue
-        loc = err.get("loc") or ()
-        if len(loc) != 1:
-            continue
-        max_len = (err.get("ctx") or {}).get("max_length")
-        if not max_len:
-            continue
-        field = loc[0]
-        value = payload.get(field)
-        if not isinstance(value, str) or len(value) <= max_len:
-            continue
-        truncated = value[:max_len].rstrip()
-        log.warning(
-            "%sstring_too_long: field=%s len=%d > max=%d, truncated",
-            log_prefix, field, len(value), max_len,
-        )
-        payload[field] = truncated
-    return payload
-
-
 _STRING_NULL_TOKENS = frozenset({"null", "None", "NULL", "none"})
 # Top-level fields where the schema requires an object — string-null collapses
 # to an empty dict so Pydantic can default the nested fields, rather than None

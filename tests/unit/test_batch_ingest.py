@@ -354,8 +354,11 @@ def _ingest_stage2_with_item(item, payload):
     with patch.object(batch_ingest, "_load_item_view", return_value=(item, facts)), \
          patch("docket.services.badges.get_enabled_policy_slugs", return_value=[]), \
          patch.object(batch_ingest, "finalize_from_rewrite") as mock_finalize:
-        batch_ingest._ingest_stage2_message(item.id, _mock_stage2_message(payload))
+        returned = batch_ingest._ingest_stage2_message(item.id, _mock_stage2_message(payload))
     assert mock_finalize.call_count == 1
+    # The message returns the rewrite it stored, which `ingest_batch` reads
+    # to count fallbacks.
+    assert returned is mock_finalize.call_args.args[2]
     return mock_finalize.call_args.args[2]
 
 

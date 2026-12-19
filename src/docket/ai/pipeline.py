@@ -363,7 +363,7 @@ def finalize_from_rewrite(
     )
 
     # Phase C — Atomic commit -----------------------------------------
-    overrides_jsonb = json.dumps({
+    overrides_obj = {
         "conflicts": result.conflicts,
         "original_ai_significance": overrides.original_ai_significance,
         "final_significance": overrides.final_significance,
@@ -371,7 +371,13 @@ def finalize_from_rewrite(
         "final_consent": overrides.final_consent,
         "triggers": overrides.triggers,
         "admin_override_used": override_instruction is not None,
-    })
+    }
+    # The key is present only on a fallback row (no headline, no
+    # why_it_matters, the city's title shown): readers find such rows with
+    # `score_overrides ? 'text_fallback'`.
+    if rewrite.text_fallback is not None:
+        overrides_obj["text_fallback"] = rewrite.text_fallback
+    overrides_jsonb = json.dumps(overrides_obj)
 
     with _maybe_cursor(conn) as cur:
         # Inline extraction write — mirrors persist_extraction but omits

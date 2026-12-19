@@ -402,13 +402,12 @@ class TestRewriteItemCacheBehavior:
 # ---------------------------------------------------------------------------
 # Too long is sent back once, never cut (plan
 # `item-summaries-say-only-the-text`, M2). These restate the three tests
-# that pinned the cut: `test_overlong_headline_is_truncated_to_max_length`
-# and `test_truncate_overlong_strings_uses_max_length_from_ctx` here, and
-# `test_validate_stage2_payload_truncates_overlong_headline` in
+# that pinned the cut: two in this file (an over-length headline through
+# `rewrite_item`, and the cutting helper called directly) and one in
 # `tests/unit/test_batch_ingest.py`.
 # ---------------------------------------------------------------------------
 
-# 95 characters; the cap is 80.
+# 96 characters; the cap is 80.
 OVERLONG_HEADLINE = (
     'City awards $326,741 drainage and stormwater management contract '
     'to Southeastern Sealcoating Inc'
@@ -433,7 +432,7 @@ def _user_msg(mock_client, n):
 
 class TestOverLengthIsSentBackNeverCut:
     def test_overlong_headline_is_sent_back_once_and_never_cut(self):
-        assert len(OVERLONG_HEADLINE) == 95
+        assert len(OVERLONG_HEADLINE) == 96
         overlong = dict(VALID_SUBSTANTIVE_RESPONSE, headline=OVERLONG_HEADLINE)
         second = dict(VALID_SUBSTANTIVE_RESPONSE,
                       headline='City awards $326,741 drainage contract')
@@ -441,7 +440,7 @@ class TestOverLengthIsSentBackNeverCut:
 
         assert client.messages.create.call_count == 2
         retry_msg = _user_msg(client, 1)
-        assert 'headline is 95 characters; the limit is 80.' in retry_msg
+        assert 'headline is 96 characters; the limit is 80.' in retry_msg
         assert 'it will not be cut for you' in retry_msg
         assert 'Your previous answer was rejected and nothing from it was stored:' in retry_msg
         # The first message did not hold the feedback.
@@ -495,7 +494,7 @@ class TestOverLengthIsSentBackNeverCut:
                         why_it_matters=OVERLONG_WHY)
         rewrite, client, _put = _run_rewrite([overlong, overlong])
         retry_msg = _user_msg(client, 1)
-        assert 'headline is 95 characters' in retry_msg
+        assert 'headline is 96 characters' in retry_msg
         assert f'why_it_matters is {len(OVERLONG_WHY)} characters' in retry_msg
         assert rewrite.text_fallback == (
             'headline over 80 characters after one retry; '
@@ -565,7 +564,7 @@ class TestOverLengthIsSentBackNeverCut:
         infos = [r for r in caplog.records
                  if r.levelno == logging.INFO and '7731' in r.getMessage()]
         assert len(infos) == 1
-        assert 'headline is 95 characters' in infos[0].getMessage()
+        assert 'headline is 96 characters' in infos[0].getMessage()
         warnings = [r for r in caplog.records
                     if r.levelno == logging.WARNING and '7731' in r.getMessage()]
         assert any('headline over 80 characters' in r.getMessage() for r in warnings)
@@ -617,12 +616,12 @@ class TestSettleRewrite:
         assert rewrite.headline == VALID_SUBSTANTIVE_RESPONSE['headline']
 
 
-def test_truncate_overlong_strings_is_gone():
+def test_the_helper_that_cut_is_gone():
     """Nothing cuts a model's line (plan `item-summaries-say-only-the-text`,
     M2); the helper that did is deleted, not left unused."""
     from docket.ai import batch_ingest, extraction, rewrite
     for mod in (extraction, rewrite, batch_ingest):
-        assert not hasattr(mod, '_truncate_overlong_strings')
+        assert [name for name in dir(mod) if 'truncat' in name.lower()] == []
 
 
 # ---------------------------------------------------------------------------

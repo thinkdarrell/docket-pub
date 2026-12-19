@@ -14,10 +14,15 @@ Stage 1 ingest: parse tool_use → ``StructuredFacts`` → write
 ``pipeline.finalize_from_rewrite`` for Stage 2.5 floors + reconcile +
 atomic commit (same writes as the sync worker path).
 
-Per-item validation failures (out-of-enum values, overlong headlines,
-procedural-consistency violations) follow the same coerce-then-retry
-pattern as the sync path; if coercion can't recover, the item is
-marked ``failed_permanent`` and the batch continues. Anthropic-side
+Per-item validation failures follow the sync path through the one
+shared function ``rewrite.settle_rewrite``: out-of-enum values are
+coerced; a headline or why_it_matters over its cap, or a
+procedural-consistency violation, is sent back to the model once and is
+never cut. A line still too long after that is stored as the title-only
+fallback (counted as ``fell_back``); anything else that cannot be
+recovered marks the item ``failed_permanent`` and the batch continues.
+An Anthropic API error during that live retry does not stop the batch
+either: the row is settled without the retry. Anthropic-side
 ``errored``/``expired`` per-item results also surface as
 ``failed_permanent``.
 
@@ -47,12 +52,11 @@ from docket.ai.extraction import (
     STAGE1_TOOL,
     _coerce_unknown_enums,
     _normalize_string_nulls,
-    _truncate_overlong_strings,
 )
 from docket.ai.pricing import Usage, calculate_cost_usd, usage_add
 from docket.ai.extraction_schema import StructuredFacts
 from docket.ai.pipeline import finalize_from_rewrite
-from docket.ai.rewrite import STAGE2_TOOL, apply_title_only
+from docket.ai.rewrite import STAGE2_TOOL, settle_rewrite
 from docket.ai.rewrite_schema import ItemRewrite
 from docket.db import db
 
@@ -67,6 +71,9 @@ class IngestSummary:
     items_succeeded: int = 0
     items_errored: int = 0
     items_skipped: int = 0
+    # Stage 2 rows stored as the title-only fallback (also counted in
+    # items_succeeded).
+    items_fell_back: int = 0
     batch_ids_ingested: list[str] = field(default_factory=list)
 
 
@@ -130,61 +137,60 @@ def _validate_stage1_payload(payload: dict, item_id: int) -> StructuredFacts:
             ) from e
 
 
+# The model the live retry is sent to (the batch itself was submitted with
+# the same one).
+_STAGE2_RETRY_MODEL = "claude-haiku-4-5-20251001"
+
+
 def _validate_stage2_payload(
     payload: dict,
     item_id: int,
     *,
-    retry_ctx: tuple | None = None,
+    retry_ctx: tuple,
 ) -> ItemRewrite:
-    """Coerce + truncate + (optional) assertion-error retry for Stage 2.
+    """Turn a Stage 2 batch answer into an ``ItemRewrite`` through
+    ``rewrite.settle_rewrite``, the same function the sync path uses.
 
     Args:
         payload: Haiku's tool_use input from the Stage 2 batch result.
-        item_id: for error messages.
-        retry_ctx: optional ``(item, facts, enabled_policy_slugs)`` tuple.
-            When provided and the remaining errors after mechanical fixes
-            are all assertion-class (procedural_consistency violations,
-            issue #26), re-prompts Haiku once with the bad payload + error
-            as feedback. Without retry_ctx the function preserves its
-            pre-retry behavior: any post-coercion failure raises
-            ``AIPermanentRowError`` so callers without the necessary
-            context (item/facts/slugs) still get the same surface.
+        item_id: for log lines.
+        retry_ctx: the ``(item, facts, enabled_policy_slugs)`` the one
+            retry needs. Required: a line over its cap is sent back to the
+            model, never cut, so there is no path without the context.
+
+    The retry is a live model call made from inside the ingest loop, on a
+    client built with ``max_retries=0``. An ``anthropic.APIError`` it
+    raises (a rate limit, a dropped connection, a server error) is caught
+    here so that the batch goes on to its next row: the first answer is
+    settled again without a retry, which stores the title-only fallback
+    with a reason ending "the retry could not be made" when its problems
+    are of the fallback kind, and raises ``AIPermanentRowError`` otherwise.
     """
+    item, facts, enabled_slugs = retry_ctx
+    prefix = f"stage2 batch item={item_id} "
     try:
-        return ItemRewrite.model_validate(payload)
-    except ValidationError as e:
-        prefix = f"stage2 batch item={item_id} "
-        # Mirror the Stage 1 coercion order: normalize string-nulls first so
-        # any nested 'null'/'None' strings don't bleed past schema coercion.
-        # Stage 2 doesn't currently have nested object fields, but symmetry
-        # with the sync path keeps the two ingest surfaces from drifting.
-        payload = _normalize_string_nulls(payload, log_prefix=prefix)
-        payload = _coerce_unknown_enums(payload, STAGE2_TOOL["input_schema"], log_prefix=prefix)
-        payload = _truncate_overlong_strings(payload, e, log_prefix=prefix)
-        try:
-            return ItemRewrite.model_validate(payload)
-        except ValidationError as e2:
-            from docket.ai.rewrite import (
-                _is_assertion_only_error,
-                _retry_with_assertion_feedback,
-            )
-            if retry_ctx is not None and _is_assertion_only_error(e2):
-                item, facts, enabled_slugs = retry_ctx
-                log.warning("%sassertion-error retry: %s", prefix, e2)
-                payload = _retry_with_assertion_feedback(
-                    item, facts, enabled_slugs, payload, e2,
-                    model="claude-haiku-4-5-20251001",
-                )
-                try:
-                    return ItemRewrite.model_validate(payload)
-                except ValidationError as e3:
-                    raise AIPermanentRowError(
-                        f"stage2 batch validation failed after assertion-error "
-                        f"retry for item {item_id}: {e3}"
-                    ) from e3
-            raise AIPermanentRowError(
-                f"stage2 batch validation failed after coercion+truncation for item {item_id}: {e2}"
-            ) from e2
+        ItemRewrite.model_validate(payload)
+    except ValidationError:
+        # As before this function delegated: an answer that does not
+        # validate as it came has literal 'null'/'None' strings made null
+        # before anything else is tried.
+        payload = _normalize_string_nulls(dict(payload), log_prefix=prefix)
+
+    try:
+        return settle_rewrite(
+            payload, item, facts, enabled_slugs,
+            model=_STAGE2_RETRY_MODEL, retry=True, log_prefix=prefix,
+        )
+    except anthropic.APIError as e:
+        log.warning(
+            "%sthe retry could not be made (%s: %s); settling the first "
+            "answer without it",
+            prefix, type(e).__name__, e,
+        )
+        return settle_rewrite(
+            payload, item, facts, enabled_slugs,
+            model=_STAGE2_RETRY_MODEL, retry=False, log_prefix=prefix,
+        )
 
 
 def _ingest_stage1_message(item_id: int, message) -> None:
@@ -247,8 +253,11 @@ def _load_item_view(item_id: int):
     return item, facts
 
 
-def _ingest_stage2_message(item_id: int, message) -> None:
-    """Parse a Stage 2 batch result and run the rest of the pipeline."""
+def _ingest_stage2_message(item_id: int, message) -> ItemRewrite:
+    """Parse a Stage 2 batch result and run the rest of the pipeline.
+
+    Returns the rewrite that was stored, so ``ingest_batch`` can count the
+    rows that took the title-only fallback."""
     from docket.services.badges import get_enabled_policy_slugs
 
     item, facts = _load_item_view(item_id)
@@ -265,12 +274,9 @@ def _ingest_stage2_message(item_id: int, message) -> None:
         retry_ctx=(item, facts, enabled_slugs),
     )
 
-    # An item whose only text is a short title has no why_it_matters,
-    # whatever the model returned (as `rewrite_item` does on the worker path).
-    rewrite = apply_title_only(rewrite, item)
-
     # Shared with the sync worker path. No new LLM calls.
     finalize_from_rewrite(item, facts, rewrite)
+    return rewrite
 
 
 def ingest_batch(anthropic_batch_id: str) -> dict:
@@ -279,8 +285,10 @@ def ingest_batch(anthropic_batch_id: str) -> dict:
     Idempotent: if ``ai_batches.ingested_at`` is already set, returns
     immediately with ``{'already_ingested': True}``. Otherwise iterates
     every per-item result, dispatches to Stage 1 / Stage 2 ingest
-    helpers, records succeeded / errored / skipped counts, and marks
-    ``ingested_at = NOW()`` at the end.
+    helpers, records succeeded / errored / skipped counts and, under
+    ``fell_back``, the Stage 2 rows stored as the title-only fallback
+    (each also counted as succeeded), and marks ``ingested_at = NOW()``
+    at the end.
 
     Per-item exceptions are caught and surfaced as ``failed_permanent``
     on the agenda item; the batch itself continues. A bug-class
@@ -311,6 +319,7 @@ def ingest_batch(anthropic_batch_id: str) -> dict:
     succeeded = 0
     errored = 0
     skipped = 0
+    fell_back = 0
     # Per-model usage accumulator. Anthropic Batches API only bills successful
     # results, so we only add to this on the `succeeded` path below. After the
     # loop we compute the total cost via the project's pricing table and write
@@ -361,7 +370,9 @@ def ingest_batch(anthropic_batch_id: str) -> dict:
             if stage == "stage1":
                 _ingest_stage1_message(item_id, message)
             elif stage == "stage2":
-                _ingest_stage2_message(item_id, message)
+                stored = _ingest_stage2_message(item_id, message)
+                if isinstance(stored, ItemRewrite) and stored.text_fallback is not None:
+                    fell_back += 1
             else:
                 log.warning("ingest_batch: unknown stage=%r on batch %s; skipping",
                             stage, anthropic_batch_id)
@@ -406,8 +417,10 @@ def ingest_batch(anthropic_batch_id: str) -> dict:
         )
 
     log.info(
-        "ingest_batch: %s stage=%s succeeded=%d errored=%d skipped=%d cost_usd=$%.4f",
-        anthropic_batch_id, stage, succeeded, errored, skipped, total_cost_usd,
+        "ingest_batch: %s stage=%s succeeded=%d errored=%d skipped=%d "
+        "fell_back=%d cost_usd=$%.4f",
+        anthropic_batch_id, stage, succeeded, errored, skipped, fell_back,
+        total_cost_usd,
     )
     return {
         "anthropic_batch_id": anthropic_batch_id,
@@ -415,6 +428,7 @@ def ingest_batch(anthropic_batch_id: str) -> dict:
         "succeeded": succeeded,
         "errored": errored,
         "skipped": skipped,
+        "fell_back": fell_back,
     }
 
 
@@ -470,12 +484,15 @@ def poll_and_ingest() -> IngestSummary:
             summary.items_succeeded += result.get("succeeded", 0)
             summary.items_errored += result.get("errored", 0)
             summary.items_skipped += result.get("skipped", 0)
+            summary.items_fell_back += result.get("fell_back", 0)
         except Exception:
             log.exception("ingest_batch failed for %s; continuing", batch_id)
 
     log.info(
-        "poll_and_ingest: polled=%d ingested=%d items succeeded=%d errored=%d skipped=%d",
+        "poll_and_ingest: polled=%d ingested=%d items succeeded=%d errored=%d "
+        "skipped=%d fell_back=%d",
         summary.batches_polled, summary.batches_ingested,
         summary.items_succeeded, summary.items_errored, summary.items_skipped,
+        summary.items_fell_back,
     )
     return summary

@@ -60,6 +60,23 @@ Added by the session of M1 (2026-12-19 UTC; Claude, a `cycle-run` milestone sess
 - Observation: no existing test outside the six files in hand depended on the old examples, on a required `why_it_matters`, or on the description line of an item with no description.
   Evidence: the closing `./tools/verify` passed with no test restated (Artifacts and Notes, M1).
 
+Added by the session of M2 (2026-12-19 UTC; Claude, a `cycle-run` milestone session).
+
+- Observation: a line over its cap hides the cross-field rules from the first validation, so "only length remains" is not known until the fallback payload is validated.
+  Evidence: printed by the session, `ItemRewrite.model_validate` on a substantive answer with a 90-character headline and null scores reports one error, `('string_too_long', ('headline',))`, and no assertion: Pydantic does not run the `procedural_consistency` validator when a field has failed. The second validation the Plan of Work asks for (the last payload with both lines set to `None`) is what refuses such a row; `test_overlong_second_answer_with_null_scores_fails_the_row` pins it.
+- Observation: most of `ItemRewrite`'s assertions carry no words, so "a validator assertion is stated in its own words" gives nothing for them.
+  Evidence: printed by the session, a substantive answer with null scores gives `[('assertion_error', 'Assertion failed, ')]`. The feedback line then reads "the answer's fields contradict each other." followed by the rule; an assertion that has words ("substantive items must have a headline >= 10 chars") is given in them (Decision Log).
+- Observation: the batch path repaired literal `'null'` and `'None'` strings before its Stage 2 ladder and the worker path never did; the Plan of Work names only enum coercion for `settle_rewrite`.
+  Evidence: `_validate_stage2_payload` at `acbe433` calls `_normalize_string_nulls` before `_coerce_unknown_enums`; `rewrite_item` at the same commit does not. Kept on the batch path only (Decision Log).
+- Observation: the acceptance search for the deleted helper covers `tests`, so a test that names the helper to assert it is gone would itself fail the acceptance.
+  Evidence: with a test named after the helper, `git grep -c "_truncate_overlong_strings" -- src tests` printed `tests/unit/test_rewrite.py:3`. The test now asserts that no name holding "truncat" is left in the three modules, and the search prints nothing.
+- Observation: the over-length headline the old worker-path test used is 96 characters, where its comment said 95.
+  Evidence: the session's first run of the restated test failed `assert 96 == 95` on `len(OVERLONG_HEADLINE)`; the test and its expected sentence ("headline is 96 characters; the limit is 80.") were corrected before the code commit.
+- Observation: a bare `?` passes through psycopg2 in `MEETING_ITEM_ROWS_SQL` as the Plan of Work expected; `jsonb_exists` was not needed.
+  Evidence: the two meeting-summary input tests run the statement with a parameter and pass (Artifacts and Notes, M2).
+- Observation: `python -m docket.ai.cli --process-batches` prints its own summary line from `IngestSummary` and does not print the fallback count.
+  Evidence: `src/docket/ai/cli.py` lines 250 to 256 print `items_succeeded`, `items_errored` and `items_skipped`. The Plan of Work names `ingest_batch`'s result and `poll_and_ingest`'s log line, which now carry the count, and `IngestSummary.items_fell_back` holds it; the CLI's line is left as it was.
+
 ## Decision Log
 
 - Decision: an item is "title-only" when its description and its raw text are both empty after stripping white space, and for such an item code removes `why_it_matters` whatever the model returned; the prompt and the user message also say so.
@@ -143,11 +160,36 @@ The entries from here to the end of this section were made by the session of M1 
 - Decision: no prompt version was raised and no document under `docs/` was edited.
   Rationale: both are M6's. Until then an unchanged item with a cached answer gets the answer written under the old prompt, as Context says.
 
+The entries from here to the end of this section were made by the session of M2 on 2026-12-19 UTC (Claude, a `cycle-run` milestone session).
+
+- Decision: the session made the starting `./tools/verify` run and did not read it from the plan.
+  Rationale: the plan gives M1's closing run but names no commit for it (it was made before M1's last commit). The run is in Artifacts and Notes, M2.
+- Decision: `settle_rewrite` is a thin front of a private `_settle`, which also returns the payload of the answer that was accepted, or `None` for the fallback; `rewrite_item` calls `_settle` on a fresh answer and caches that payload.
+  Rationale: the signature in Interfaces and Dependencies returns an `ItemRewrite` only, and the Plan of Work says `rewrite_item` "caches the payload of the answer that was accepted" and applies the title-only rule inside `settle_rewrite`. Caching a dump of the returned rewrite would store the answer after the title-only rule, against M1's decision that the cache keeps the model's answer as it came. Both functions run the same code, so there is still one place that turns an answer into an `ItemRewrite`.
+- Decision: a problem is a small record (`_Problem` in `src/docket/ai/rewrite.py`: `kind`, `sentence`, `reason`), and the set `_FALLBACK_KINDS` names the kinds whose second failure takes the fallback; in M2 it holds `length` only, and the other kind is `assertion`.
+  Rationale: M3 adds two kinds (an unsupported figure, a bracket) with the same retry and fallback rule; it adds them to `_examine`'s list after an answer validates and to that set, and changes nothing else in `_settle`.
+- Decision: the retry's feedback is the text of Interfaces and Dependencies and does not repeat the rejected answer; the old feedback printed the bad payload as JSON and the raw Pydantic error.
+  Rationale: the plan gives the text word for word, and its first line says nothing from the answer was stored. A length line gives the field, its length and the cap. An assertion line gives the assertion's own words when it has any and "the answer's fields contradict each other" when it has none (Surprises), then the rule for both kinds of item in one sentence: "If is_substantive is true, both significance_score and consent_placement_score must be numbers from 0 to 10 and the headline must be at least 10 characters; if it is false, headline, why_it_matters and both scores are null and suggested_badge_slugs is empty." The plan states the substantive half; the procedural half was added because the assertions that fire on a procedural answer have no words either.
+- Decision: the fallback reason joins one fragment per problem. After a retry each fragment ends "after one retry" and they are joined by "; " ("headline over 80 characters after one retry; why_it_matters over 280 characters after one retry"). When no retry was made the fragments are joined by "; " and the sentence ends once with "; the retry could not be made" ("headline over 80 characters; the retry could not be made").
+  Rationale: Interfaces and Dependencies gives the one-problem forms and says the words "after one retry" are replaced; for two problems a literal replacement would say the retry could not be made twice. `settle_rewrite(..., retry=False)` uses the second form whoever calls it; on a cache hit the result is thrown away as a miss, so the wording is seen only from the batch path.
+- Decision: on the batch path `_validate_stage2_payload` still repairs literal `'null'` and `'None'` strings, on a copy, when the answer does not validate as it came, and then hands the payload to `settle_rewrite`; the worker path does not gain the repair.
+  Rationale: the repair was the batch path's behaviour before this plan (Surprises) and deleting it would fail rows that pass today. Moving it into `settle_rewrite` would change the worker path, which the milestone does not ask for. The cost is one validation whose result is discarded; a test pins the repair.
+- Decision: on a cache hit only `AIPermanentRowError` from `settle_rewrite` is treated as a miss.
+  Rationale: the Plan of Work says "an exception or a `text_fallback` result". With `retry=False` no model call is made, so the one exception `settle_rewrite` raises by design is that one; a cache row of the wrong shape is a code fault and still surfaces.
+- Decision: `ingest_batch` counts a fallback row under `succeeded` as well as under `fell_back`, and `IngestSummary` gains `items_fell_back`, which `poll_and_ingest` sums and prints in its closing log line.
+  Rationale: a fallback row is written by `finalize_from_rewrite` with status `completed` and its batch result was billed, so it belongs in the usage total that `succeeded` rows feed. `_ingest_stage2_message` now returns the rewrite it stored so the loop can tell.
+- Decision: in `MEETING_ITEM_ROWS_SQL` the comment above the statement says why the `?` is safe, and a fourth test, not named by the Plan of Work, pins the `processing_status = 'completed'` half of the new alternative.
+  Rationale: the removal check needs a test that tells the clause from its absence: a fallback row the operator has set back to `pending` keeps its old `score_overrides` until it is rewritten and must stay out.
+- Decision: `src/docket/ai/cli.py` is not edited.
+  Rationale: its printed summary is not named by the Plan of Work (Surprises); the count is in the log line and in `IngestSummary` for a later change to print.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-18, nothing has been executed and there is no outcome to report. The closing milestone (M6) records what the six milestones delivered against the Purpose; the retrospective itself and the move to `plans/completed/` belong to the retro stage that runs after the last milestone, not to any milestone here.
 
 After M1 (2026-12-19 UTC). Delivered against the Purpose: the two Stage 2 prompts hold placeholder examples only and the rule block; the Stage 1 prompt returns "unknown" for the method unless the text states it; a substantive `ItemRewrite` may have no `why_it_matters`; an item with no description and a title under 100 characters has its `why_it_matters` removed by code on the worker path and the batch-ingest path, and its user message says the title is its only text. Not yet delivered: the retry in place of the cut (M2), the dollar and bracket checks (M3), the batch path's voice and the whole CivicClerk description (M4), the golden set (M5), the versions, spec and decisions (M6). No carve-out against M1's acceptance. Nothing was measured on a real model: what the new prompts do to real items is the operator's comparison (step 2).
+
+After M2 (2026-12-19 UTC). Delivered against the Purpose: a headline or "why it matters" that is too long is sent back to the model once, with the length and the cap stated, and is never cut, on the worker path and the batch-ingest path through the one function `settle_rewrite`; a second answer still too long is stored with no headline and no "why it matters", the model's scores, and the reason under `text_fallback` in `score_overrides`, so the card shows the city's title; such a row reaches the meeting summary's input by its title; an API error during the batch path's live retry settles the row without the retry and the batch goes on; `_truncate_overlong_strings` is deleted. Not yet delivered: the dollar and bracket checks (M3), the batch path's voice and the whole CivicClerk description (M4), the golden set (M5), the versions, spec and decisions (M6). Nothing was measured on a real model: how often a real answer is retried or falls back is the operator's comparison (step 2).
 
 ## Context and Orientation
 
@@ -313,7 +355,7 @@ printed eleven lines (126, 127, 144, 145, 155, 157, 160, 260, 261, 280, 283);
 
     git grep -c "_truncate_overlong_strings" -- src tests
 
-printed `src/docket/ai/batch_ingest.py:2`, `src/docket/ai/extraction.py:1`, `src/docket/ai/rewrite.py:2`, `tests/unit/test_rewrite.py:3`;
+printed `src/docket/ai/batch_ingest.py:2`, `src/docket/ai/extraction.py:1`, `src/docket/ai/rewrite.py:2`, `tests/unit/test_rewrite.py:3` (after M2, observed on 2026-12-19 UTC: it prints nothing and exits 1);
 
     git grep -n 'os.environ' -- src/docket/ai/batches.py
 
@@ -551,6 +593,85 @@ The restated and new tests before any change under `src/`, by the by-hand line o
     43 failed, 86 passed, 1 warning in 4.36s
 
 The 43 are: 24 in `tests/unit/test_rewrite.py` (the two cache-miss tests of `TestRewriteItemCacheBehavior`, all thirteen of `TestOverLengthIsSentBackNeverCut` counting both cases of the prefix test, all five of `TestSettleRewrite`, `test_truncate_overlong_strings_is_gone`, the two restated tests of `TestRewriteItemAssertionRetry`, and `test_retry_feedback_does_not_require_why_it_matters`, which now reads the retry's message and not a function's source); eleven in `tests/unit/test_batch_ingest.py` (the six `_validate_stage2_payload` tests of length, the required context and the API error, the restated `test_validate_stage2_payload_raises_when_retry_also_fails`, `test_ingest_stage2_fallback_reaches_finalize`, the two `ingest_batch` counts and `test_poll_and_ingest_reports_fallbacks`); five in `tests/unit/test_rewrite_schema.py` (four of `TestItemRewriteTextFallback` and `test_rationales_have_no_length_cap`); three in `tests/integration/test_pipeline_e2e.py` (`test_fallback_rewrite_stores_no_lines_and_the_reason` and the two `MEETING_ITEM_ROWS_SQL` tests, which at this commit fail at building a fallback `ItemRewrite`; the run that isolates the query's edit is below). Every test of `settle_rewrite` imports it inside the test, so each file collects.
+
+With every change under `src/` in place except the edit to `MEETING_ITEM_ROWS_SQL` in `src/docket/ai/worker.py`, the same line over the same four files. This is the run that shows the meeting-summary input tests failing before the query's edit for the query's reason:
+
+    exit 1
+    5 failed, 124 passed, 1 warning in 3.10s
+
+Two of the five are the meeting-summary input tests: `test_meeting_item_rows_sql_keeps_a_fallback_row_by_its_title` failed `assert 1 == 2` with the one row returned being the row that has a headline, and `test_meeting_item_rows_sql_leaves_out_a_fallback_row_that_is_not_completed` failed `assert 0 == 1`; in both the fallback row was stored and the query left it out. The other three were a mistake in the session's own tests, not in the code: the over-length headline is 96 characters and three tests expected "95" (Surprises).
+
+After the edit to the query and the correction of the three tests, the same line over the same four files:
+
+    exit 0
+    129 passed, 1 warning in 3.27s
+
+and with `tests/unit/test_ai_worker_run.py` added, which holds the existing test of the same statement (`test_meeting_item_rows_sql_headline_variants`), `137 passed`.
+
+The second search of Concrete Steps, `git grep -c "_truncate_overlong_strings" -- src tests`, printed nothing and exited 1.
+
+What the retry's message says for the two assertion cases, printed by the session from `_examine` and `_feedback_text`:
+
+    Your previous answer was rejected and nothing from it was stored:
+      - substantive items must have a headline >= 10 chars. If is_substantive is true, both significance_score and consent_placement_score must be numbers from 0 to 10 and the headline must be at least 10 characters; if it is false, headline, why_it_matters and both scores are null and suggested_badge_slugs is empty.
+    Answer again with every problem fixed. A cost the text does not give is left out.
+
+and, for null scores, the same with the first sentence "the answer's fields contradict each other."
+
+The removal check `skills/plan-execute/SKILL.md` asks for, made with a scratch pytest plugin (not committed) that loads one module from an altered copy of its source in memory, one removal a run, over the same four files. 48 removals; 47 failed at least one test on the first pass; the one that did not (`batch-stage2-message-returns-nothing`) got an assertion in the helper `_ingest_stage2_with_item` of `tests/unit/test_batch_ingest.py` (the value `_ingest_stage2_message` returns is the rewrite handed to `finalize_from_rewrite`) and then failed four tests. That assertion is the only one added after the commit that holds the tests failing (`5bbef12`); the three "95" corrections above changed an expected number and added no assertion.
+
+    settle-keeps-model-text_fallback: 1 failed, 128 passed
+    settle-no-enum-coercion: 2 failed, 127 passed
+    length-is-a-schema-mismatch: 18 failed, 111 passed
+    assertion-is-a-schema-mismatch: 8 failed, 121 passed
+    schema-mismatch-is-retried: 1 failed, 128 passed
+    retry-flag-ignored: 6 failed, 123 passed
+    never-retries: 22 failed, 107 passed
+    settle-no-title-only: 5 failed, 124 passed
+    fallback-for-assertions-too: 1 failed, 128 passed
+    no-fallback-for-length: 12 failed, 117 passed
+    fallback-payload-not-coerced: 12 failed, 117 passed
+    fallback-is-cached: 2 failed, 127 passed
+    cache-holds-first-answer: 1 failed, 128 passed
+    cache-hit-serves-fallback: 1 failed, 128 passed
+    cache-hit-error-not-a-miss: 1 failed, 128 passed
+    cache-hit-retries: 1 failed, 128 passed
+    feedback-drops-extra-instruction: 1 failed, 128 passed
+    retry-not-given-extra-instruction: 1 failed, 128 passed
+    reason-always-after-one-retry: 2 failed, 127 passed
+    reason-always-retry-not-made: 7 failed, 122 passed
+    no-info-line-on-retry: 1 failed, 128 passed
+    no-warning-on-fallback: 1 failed, 128 passed
+    callers-payload-changed: 1 failed, 128 passed
+    length-sentence-without-will-not-be-cut: 1 failed, 128 passed
+    schema-fallback-on-procedural: 1 failed, 128 passed
+    schema-fallback-with-headline: 1 failed, 128 passed
+    schema-fallback-with-why: 1 failed, 128 passed
+    schema-fallback-without-scores: 3 failed, 126 passed
+    schema-fallback-without-consent-score: 1 failed, 128 passed
+    schema-fallback-without-significance-score: 1 failed, 128 passed
+    schema-no-fallback-branch: 18 failed, 111 passed
+    schema-significance-rationale-capped: 1 failed, 128 passed
+    schema-consent-rationale-capped: 1 failed, 128 passed
+    batch-api-error-not-caught: 2 failed, 127 passed
+    batch-api-error-retries-again: 2 failed, 127 passed
+    batch-never-retries: 8 failed, 121 passed
+    batch-no-string-null-repair: 1 failed, 128 passed
+    batch-retry-ctx-optional: 1 failed, 128 passed
+    batch-fallbacks-not-counted: 1 failed, 128 passed
+    batch-result-without-fell_back: 2 failed, 127 passed
+    batch-summary-not-added: 1 failed, 128 passed
+    batch-log-line-without-fell_back: 1 failed, 128 passed
+    batch-stage2-message-returns-nothing: 129 passed     (then, with the added assertion: 4 failed, 125 passed)
+    pipeline-reason-not-stored: 3 failed, 126 passed
+    pipeline-key-always-stored: 1 failed, 128 passed
+    query-no-title-arm: 1 failed, 128 passed
+    query-no-fallback-alternative: 2 failed, 127 passed
+    query-fallback-any-status: 1 failed, 128 passed
+
+One clause was not put to the check because nothing can tell it from its absence: in `_examine`, the test that an over-length error is on `headline` or `why_it_matters`. Since the rationales lost their cap those are the only two strings that can be too long.
+
+What M2 left for the later sessions to reuse. In `src/docket/ai/rewrite.py`: `settle_rewrite` (the signature of Interfaces and Dependencies) and the private `_settle`, which returns `(rewrite, accepted_payload_or_None)`; `_examine(payload, item_id, log_prefix)`, which returns `(payload, rewrite_or_None, problems)` and is where M3 adds its figure and bracket problems after an answer validates; `_Problem(kind, sentence, reason)` and `_FALLBACK_KINDS`, to which M3 adds its kinds; `_feedback_text(problems)`, `_fallback_reason(problems, retried)` and `_retry_with_feedback(item, facts, enabled_policy_badges, problems, *, model, extra_instruction=None)`. `_retry_with_assertion_feedback` and `_is_assertion_only_error` are gone. In `src/docket/ai/batch_ingest.py`: `_validate_stage2_payload(payload, item_id, *, retry_ctx)` with the context required, `_ingest_stage2_message` returns the stored `ItemRewrite`, `IngestSummary.items_fell_back`. In the tests: `_run_rewrite(payloads, item=None, **kw)` and `_user_msg(client, n)` in `tests/unit/test_rewrite.py` run `rewrite_item` on a list of stubbed answers and read the n-th call's user message; `_retry_ctx(**item_kw)` and `_api_error()` in `tests/unit/test_batch_ingest.py`; `_fallback_rewrite()` and `FALLBACK_REASON` in `tests/integration/test_pipeline_e2e.py`. M3's note on fixtures still holds: once the dollar check runs, `VALID_SUBSTANTIVE_RESPONSE` ("Council awards $4.2M HVAC contract to Acme") and the over-length headline of the new tests ("City awards $326,741 drainage ...") sit over items whose text holds neither figure.
 
 ## Interfaces and Dependencies
 
