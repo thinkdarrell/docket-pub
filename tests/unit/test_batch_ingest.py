@@ -1030,3 +1030,47 @@ def test_ingest_batch_passes_the_chicago_date_of_submitted_at():
     assert out["succeeded"] == 1
     assert "submitted_at" in select_sql
     ingest_msg.assert_called_once_with(101, msg, datetime.date(2026, 3, 1))
+
+
+def test_ingest_batch_cost_holds_the_live_retry():
+    """The live retry of a batch answer that failed a check is a full-price
+    call outside the batch's own results (the review of 2026-12-19). Its
+    usage is emitted by `_retry_with_feedback` through `track_usage`;
+    ingest_batch must capture it into ai_batches.cost_usd."""
+    from docket.ai.batch_ingest import ingest_batch
+    from docket.ai.pricing import Usage, track_usage
+
+    model = "claude-haiku-4-5-20251001"
+    msg = _mock_stage2_message({})
+    msg.model = model
+    usage = MagicMock()
+    usage.input_tokens = 1000
+    usage.output_tokens = 200
+    usage.cache_creation_input_tokens = 0
+    usage.cache_read_input_tokens = 0
+    msg.usage = usage
+
+    def _ingest_with_a_retry(item_id, message, voice_as_of):
+        # What rewrite._retry_with_feedback does after its live call.
+        track_usage(model, Usage(input_tokens=3000, cache_creation_input_tokens=0,
+                                 cache_read_input_tokens=0, output_tokens=400))
+        return None
+
+    captured_sql = []
+    with patch("docket.ai.batch_ingest.db") as mock_db, \
+         patch("docket.ai.batch_ingest.anthropic.Anthropic") as anthropic_cls, \
+         patch("docket.ai.batch_ingest._ingest_stage2_message",
+               side_effect=_ingest_with_a_retry):
+        cur = mock_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+        cur.fetchone.return_value = (42, "stage2", None, _SUBMITTED_AT)
+        cur.execute.side_effect = lambda *args, **kwargs: captured_sql.append(args)
+        anthropic_cls.return_value.messages.batches.results.return_value = iter(
+            [_mock_succeeded_result("stage2-101-v5", msg)])
+
+        out = ingest_batch("msgbatch_retry_cost")
+
+    assert out["succeeded"] == 1
+    updates = [c for c in captured_sql if "UPDATE ai_batches" in c[0]]
+    assert len(updates) == 1
+    expected = (1000 + 3000) * (1.0 / 1_000_000) + (200 + 400) * (5.0 / 1_000_000)
+    assert abs(updates[0][1][0] - expected) < 1e-9

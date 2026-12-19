@@ -424,7 +424,7 @@ OVERLONG_HEADLINE = (
     'City awards citywide drainage and stormwater management contract '
     'to Southeastern Sealcoating Inc'
 )
-OVERLONG_WHY = 'Residents along the corridor will see ' + 'more work ' * 30  # 338
+OVERLONG_WHY = 'Residents along the corridor will see ' + 'more work ' * 30 + '.'  # 339
 
 
 def _run_rewrite(payloads, item=None, **kw):
@@ -1118,3 +1118,27 @@ class TestPlaceholderBracketsAreRefused:
         assert rewrite.text_fallback == (
             "dollar figure $1.3M in headline not in the item's text after one retry; "
             "placeholder [Vendor] in headline after one retry")
+
+
+class TestWhiteSpaceAroundALineDoesNotCount:
+    """White space around a line is not part of it (the review of
+    2026-12-19): a headline that fits must not spend the retry, or end as
+    the fallback, for two trailing spaces."""
+
+    def test_a_headline_that_fits_with_trailing_space_is_stored_stripped(self):
+        fits = 'Acme Paving wins street contract for work on several city streets, council says'
+        assert len(fits) == 79
+        padded = dict(VALID_SUBSTANTIVE_RESPONSE, headline=fits + '  \n')
+        rewrite, client, _put = _run_rewrite([padded])
+
+        assert client.messages.create.call_count == 1
+        assert rewrite.headline == fits
+        assert rewrite.text_fallback is None
+
+    def test_an_overlong_line_is_measured_without_its_white_space(self):
+        overlong = dict(VALID_SUBSTANTIVE_RESPONSE, headline=OVERLONG_HEADLINE + '   ')
+        second = dict(VALID_SUBSTANTIVE_RESPONSE,
+                      headline='City awards citywide drainage contract')
+        _rewrite, client, _put = _run_rewrite([overlong, second])
+
+        assert 'headline is 96 characters; the limit is 80.' in _user_msg(client, 1)

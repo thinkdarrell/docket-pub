@@ -533,6 +533,11 @@ def _examine(payload: dict, item, log_prefix: str):
     # `text_fallback` is set by code. A model that writes the key has it
     # removed, so it cannot store a row with no lines by asking to.
     payload.pop("text_fallback", None)
+    # White space around a line is not part of it: it must not count toward
+    # the cap and spend the retry, and it is not stored.
+    for field in _CAPPED_FIELDS:
+        if isinstance(payload.get(field), str):
+            payload[field] = payload[field].strip()
     try:
         rewrite = ItemRewrite.model_validate(payload)
         return payload, rewrite, _text_problems(rewrite, item)
@@ -626,8 +631,9 @@ def _retry_with_feedback(
         ],
         messages=[{"role": "user", "content": user_msg}],
     )
-    # Issue #33: track the retry's cost so the budget cap sees every
-    # billable call, not just the first one.
+    # Issue #33: emit the retry's usage. The worker's item path counts it
+    # toward the day's spend; batch ingest adds it to ai_batches.cost_usd,
+    # which the daily budget does not read (D232).
     _emit_usage(response, getattr(response, "model", model))
     return _extract_tool_input(response, STAGE2_TOOL["name"])
 

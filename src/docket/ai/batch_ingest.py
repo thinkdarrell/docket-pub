@@ -56,7 +56,7 @@ from docket.ai.extraction import (
     _coerce_unknown_enums,
     _normalize_string_nulls,
 )
-from docket.ai.pricing import Usage, calculate_cost_usd, usage_add
+from docket.ai.pricing import Usage, calculate_cost_usd, usage_add, usage_capture
 from docket.ai.extraction_schema import StructuredFacts
 from docket.ai.pipeline import finalize_from_rewrite
 from docket.ai.rewrite import STAGE2_TOOL, settle_rewrite
@@ -393,7 +393,20 @@ def ingest_batch(anthropic_batch_id: str) -> dict:
             if stage == "stage1":
                 _ingest_stage1_message(item_id, message)
             elif stage == "stage2":
-                stored = _ingest_stage2_message(item_id, message, voice_as_of)
+                # The live retry of a line that failed a check is a
+                # full-price call outside the batch's own results. Capture
+                # its usage so ai_batches.cost_usd holds it too; kept even
+                # when the row then fails.
+                with usage_capture() as retry_emissions:
+                    try:
+                        stored = _ingest_stage2_message(item_id, message, voice_as_of)
+                    finally:
+                        for r_model, r_usage in retry_emissions:
+                            if r_model in total_usage_by_model:
+                                total_usage_by_model[r_model] = usage_add(
+                                    total_usage_by_model[r_model], r_usage)
+                            else:
+                                total_usage_by_model[r_model] = r_usage
                 if isinstance(stored, ItemRewrite) and stored.text_fallback is not None:
                     fell_back += 1
             else:
