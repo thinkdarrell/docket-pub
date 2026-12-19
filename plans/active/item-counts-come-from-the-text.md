@@ -39,6 +39,10 @@ M1, 2026-12-19, observed by the milestone session:
   Evidence: with `if not is_title_only(item):` replaced by `if True:` every test passed (`186 passed`), because `_examine` now sets that line to None before `_text_problems` reads it. The clause was left as it stands: it is not this milestone's, and it still says what the function does when called by itself.
 - Observation: the answer that is cached for a title-only item now holds `why_it_matters` null, where it held the model's line before.
   Evidence: `_examine` returns the payload it examined and `rewrite_item` caches that payload. No reader is affected: a cached answer is examined again on the way out and `apply_title_only` removed the line there as well.
+- Observation: the authoring's breakdown of the prototype's 12 refusals does not add up as worded: "seven nuisance lists with a self-made count (162, 129, 134, 154, 115 twice, 104, 97)" names eight numbers, and seven, three and one make eleven.
+  Evidence: the second authoring entry above, read by the M1 session, which has no production database and could not recount. Decision record `0151` gives the eight numbers, the three weed items and the one range, which make twelve, and does not say "seven".
+- Observation: identifiers taken. The decision record is `0151` and the debt row is `D235`.
+  Evidence: on 2026-12-19 `git ls-tree --name-only origin/main docs/decisions/` ended at `0150`, the highest row of `origin/main`'s `docs/DEBT.md` was `D234`, and `gh pr list` printed nothing with exit 0.
 
 ## Decision Log
 
@@ -68,6 +72,9 @@ M1, 2026-12-19, observed by the milestone session:
   Date/Author: 2026-12-19, the M1 session (Claude).
 - Decision: `docs/birmingham/04-ai-summaries.md` is not edited.
   Rationale: Context says to add a sentence only if its section "Where prose meets numbers: the dollar check" lists the item checks. Read on 2026-12-19, the section is one paragraph about the city page's `passes_dollar_check` and names no item check.
+  Date/Author: 2026-12-19, the M1 session (Claude).
+- Decision: in `docs/specs/item-summaries.md` the list of checks points to the new section as "the section after the dollar check", not by its name.
+  Rationale: the acceptance wants `grep -n "The count check" docs/specs/item-summaries.md` to print one heading line; with the name in the list it printed two lines.
   Date/Author: 2026-12-19, the M1 session (Claude).
 
 ## Outcomes & Retrospective
@@ -193,6 +200,20 @@ The passing run, same command, with `unsupported_counts` in `src/docket/ai/rewri
     520:                kind="count",
 
 With the four cases the rule-removal check added (Surprises), the same command printed `194 passed, 1 warning in 1.28s`.
+
+The documents, after they were written:
+
+    $ grep -n "The count check" docs/specs/item-summaries.md
+    66:## The count check
+    $ grep -c "A code check on counts, dates and names" docs/specs/item-summaries.md
+    0
+    $ ls docs/decisions | tail -2
+    0151-a-count-of-properties-in-an-item-summary-must-be-a-number-the-items-text-states-and-code-does-not-count-the-list.md
+    DECISION_FORMAT.md
+    $ grep -c "^| D235 .*| The pull request merges" docs/DEBT.md
+    1
+
+`D234` now reads "Six small faults, four still open", with (a) marked mended as (b) is and the dated sentence on (c). The throwaway database was removed with `tools/test-db --drop --suffix counts`.
 
 ## Interfaces and Dependencies
 
