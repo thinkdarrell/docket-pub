@@ -21,7 +21,7 @@ Two things the operator should know before reprocessing anything, both read from
 - [x] (2026-12-19 05:40Z) M3: every rewrite's dollar figures are checked in code against the item's title and description by `src/docket/ai/rewrite_guard.py`, a figure the text does not hold is one more reason for the single retry, and a second failure stores the title-only fallback with the reason; `./tools/verify` passes.
 - [x] (2026-12-19 05:49Z) M4: the batch path chooses the Stage 2 voice by meeting date as the worker does and stores the voice and version of the prompt it sent, `src/docket/ai/batches.py` reads its API key through `docket.config`, and the CivicClerk adapter returns an item's description whole, which `docs/specs/civicclerk-ingest.md` says; `./tools/verify` passes.
 - [x] (2026-12-19 06:29Z) M5: the golden set `tests/fixtures/golden_summaries/cases.json` holds the cases the two research documents name, and `scripts/golden_summaries.py` checks it, captures each case's item from a database, and with `--limit` writes old and new output side by side with a count per failure type, proved on stubbed model calls; `./tools/verify` passes.
-- [ ] M6: the close: the three prompt versions each rise by one, `docs/specs/item-summaries.md` states the item pipeline's behaviour and is listed in `docs/specs/index.md`, `docs/birmingham/04-ai-summaries.md` agrees with it, the durable decisions are graduated to `docs/decisions/`, and `docs/DEBT.md` holds the operator's steps and the rows this plan answers; `./tools/verify` passes.
+- [x] (2026-12-19 06:37Z) M6: the close: the three prompt versions each rise by one, `docs/specs/item-summaries.md` states the item pipeline's behaviour and is listed in `docs/specs/index.md`, `docs/birmingham/04-ai-summaries.md` agrees with it, the durable decisions are graduated to `docs/decisions/`, and `docs/DEBT.md` holds the operator's steps and the rows this plan answers; `./tools/verify` passes.
 
 ## Surprises & Discoveries
 
@@ -117,6 +117,17 @@ Added by the session of M5 (2026-12-19 UTC; Claude, a `cycle-run` milestone sess
   Evidence: `docket.services.golden_summaries` imports `docket.ai.rewrite_guard`, and `src/docket/ai/__init__.py` imports the worker. With `ANTHROPIC_API_KEY` unset in the shell and no `.env` in the worktree (`env | grep -c ANTHROPIC_API_KEY` printed 0), `venv/bin/python scripts/golden_summaries.py check` printed its line and exited 0.
 - Observation: a capture that finds nothing writes the checked-in file back byte for byte.
   Evidence: on a throwaway database (the seeded city `birmingham`, no meetings) and a copy of the file, `capture --city birmingham --cases <copy>` printed `not found <id>` for each of the 25 cases and exited 0, and `cmp` of the copy against `tests/fixtures/golden_summaries/cases.json` reported no difference. So the operator's commit after the real capture shows only the items.
+
+Added by the session of M6 (2026-12-19 UTC; Claude, a `cycle-run` milestone session).
+
+- Observation: no test pins any of the three version numbers, as the author's search said.
+  Evidence: the closing `./tools/verify` passed with the versions at 5, 101 and 2 and no test restated; its totals are M5's to the test (`4498 passed, 5 skipped, 4 xfailed`, `1216 passed`). The one line a search for a pinned number printed, `tests/unit/test_list_agenda_items.py:720` (`assert v3.ai_extraction_version == 1`), reads a value the test itself stored.
+- Observation: the closing sentence of `docs/specs/index.md` never held the words "AI pipeline", which the Plan of Work says to remove from it.
+  Evidence: the sentence reads "Present-tense behaviour specs do not exist yet for the areas `D9` in `docs/DEBT.md` lists, except ..." and names only the exceptions; `D9` holds the list. The item pipeline was added as an exception there and `D9` was edited (Decision Log).
+- Observation: the golden capture's transaction is not a read-only transaction; it holds two SELECT statements and no write.
+  Evidence: `grep -n "readonly\|read_only\|READ ONLY" src/docket/services/golden_summaries.py` printed nothing, and line 333 opens `db_cursor()`. The session's first wording of the spec said "one read-only transaction" and was corrected before it was committed (Decision Log).
+- Observation: M6 adds no test and no rule of code, so there is nothing for the removal check of `skills/plan-execute/SKILL.md` to remove; what stands in for it is a check that every path the new documents name resolves.
+  Evidence: Artifacts and Notes, M6.
 
 ## Decision Log
 
@@ -335,6 +346,14 @@ After M4 (2026-12-19 UTC). Delivered against the Purpose: the batch path chooses
 
 After M5 (2026-12-19 UTC). Delivered against the Purpose: a checked-in golden set, `tests/fixtures/golden_summaries/cases.json`, of the twenty-five cases with a rule for fifteen controls beside them, and a README saying where the cases come from and what was left out; a test that every quoted faulty line fails its own case's check; and the command `scripts/golden_summaries.py`, whose `check` prints the size of the set, whose `capture` fills the items and the controls from a database without writing to it, and whose `compare` refuses to run without `--limit`, runs each captured item through Stage 1 and Stage 2 as the code stands without reading or writing the response cache, and writes the stored lines beside the new ones with a count per kind of fault, the three ways an item can have no new headline shown apart, the controls' counts, the model calls, the retries, the fallbacks as a share, and the cost. Not yet delivered: the versions, spec, decisions and debt rows (M6). What has not been seen, and is the operator's: the set holds no item until the operator's capture (step 1), so no real caption has been matched to a case and nothing says yet how many of the 25 are found by their fragments; and no model has been called, so the comparison has run only on stubbed answers and the retry and fallback rates that decide whether the strict dollar rule ships are still unknown (step 2). One difference from the worker the operator should read the counts with: the comparison does not make the second Stage 2 call the worker makes when Stage 2 calls an item procedural against Stage 1's facts, so `marked_procedural` and the controls' `became_procedural` can count an item the worker would have asked about again (Surprises). No carve-out against M5's acceptance. Next is M6, the close.
 
+After M6 (2026-12-19 UTC), the last milestone: what the six delivered against the Purpose. The Purpose names seven changes; each is in the code, held by tests on stubbed model answers, and stated in `docs/specs/item-summaries.md`. (1) Both Stage 2 prompts hold placeholder examples only and the only-what-the-text-says rule block, and the Stage 1 prompt returns "unknown" for how a purchase was made unless the text says (M1). (2) An item with no description and a title under 100 characters has a headline and no "why it matters", by code (M1; decision `0146`). (3) A line that is too long is sent back to the model once and never cut (M2; `0147`). (4) Code checks every dollar figure in the two lines against the item's title and description with no tolerance and refuses a bracketed placeholder; a second failure stores no headline and no "why it matters", the card shows the city's title, and the row still reaches the meeting summary's input by its title (M2, M3; `0147`, `0148`). (5) The batch path chooses the voice by the meeting's date, judged as of the day the batch was submitted, and names the city (M4; `0149`). (6) A CivicClerk description is stored whole (M4). (7) A golden set of twenty-five cases with a rule for fifteen controls, and a command that checks it, captures its items and compares old against new with a count per kind of fault (M5; `0150`). M6 raised the three prompt versions to 5, 101 and 2, so a row written from here on says which prompts wrote it and no answer cached under the old prompts is returned; wrote the spec and listed it; brought `docs/birmingham/04-ai-summaries.md` into agreement; graduated five decisions (`0146` to `0150`); and wrote the debt rows (`D229` to `D231`; `D9`, `D34`, `D49` edited).
+
+What the Purpose promises that is not delivered by any session, and is the operator's (`D229`): "the operator can measure whether that is so" is built and not yet done. No real model has been called under the new prompts, so nothing observed says the named faults are gone from real lines; the golden set holds no item until the operator's capture; and the Purpose's own second warning stands unanswered, that 115 of 273 stored lines with a figure would fail the strict dollar check, with the retry and fallback rates of the real comparison being the evidence that decides whether the rule ships as written. No production row is changed and none holds the new versions. The cards of the ten Birmingham meetings show the old lines until the operator's step 5.
+
+What remains as debt: the batch request sends no policy badge list (`D230`); CivicClerk items stored earlier keep their cut descriptions (`D231`); the score pin is re-deferred (`D49`); and the things the Revision note lists as left out on purpose (outcomes from the minutes, counting and summing in code, amount roles in the schema, checks on counts, dates and names), which the spec's "What is not built" repeats. The comparison differs from the worker in not making the second Stage 2 call of `reconcile_stages` (after M5, above).
+
+No carve-out against M6's acceptance. No milestone is next: M6 is the plan's last. The retrospective and the move to `plans/completed/` are the retro stage's, and this session did neither.
+
 ## Context and Orientation
 
 ### The repository, for a reader new to it
@@ -483,7 +502,7 @@ A milestone session starts and ends with the check command and records the last 
 
     ./tools/verify
 
-Expected on success, not yet observed for any milestone: a line `verify: <N>s of the 360 s budget (AGENTS.md Commands).` followed by `verify: all 6 checks passed in <N>s.` Observed by M1's session at its start (79s) and at its close (80s); Artifacts and Notes, M1, has both. Observed by M2's session at its start (80s) and at its close (79s); Artifacts and Notes, M2, has both. Observed by M3's session at its close (79s); it made no starting run (Decision Log), and Artifacts and Notes, M3, has the closing run. Observed by M4's session at its close (78s); it made no starting run (Decision Log), and Artifacts and Notes, M4, has the closing run. Observed by M5's session at its close (79s); it made no starting run (Decision Log), and Artifacts and Notes, M5, has the closing run.
+Expected on success, not yet observed for any milestone: a line `verify: <N>s of the 360 s budget (AGENTS.md Commands).` followed by `verify: all 6 checks passed in <N>s.` Observed by M1's session at its start (79s) and at its close (80s); Artifacts and Notes, M1, has both. Observed by M2's session at its start (80s) and at its close (79s); Artifacts and Notes, M2, has both. Observed by M3's session at its close (79s); it made no starting run (Decision Log), and Artifacts and Notes, M3, has the closing run. Observed by M4's session at its close (78s); it made no starting run (Decision Log), and Artifacts and Notes, M4, has the closing run. Observed by M5's session at its close (79s); it made no starting run (Decision Log), and Artifacts and Notes, M5, has the closing run. Observed by M6's session at its close (78s); it made no starting run (Decision Log), and Artifacts and Notes, M6, has the closing run.
 
 To run chosen test files by hand on a database of their own, keeping the whole output (replace `m1` with the milestone and the paths with the files in hand):
 
@@ -1010,6 +1029,33 @@ The closing `./tools/verify`, run on commit `db4f2f4` with a clean tree, exit 0;
     verify: all 6 checks passed in 79s.
 
 No carve-out against M5's acceptance. The Progress tick carries `2026-12-19 06:29Z`, printed by `date -u` after that run.
+
+### M6, as observed on 2026-12-19 UTC
+
+The session of M6 (Claude, a `cycle-run` milestone session) ran these in the worktree. It made no starting `./tools/verify` run (Decision Log). M6 adds no test: its changes are three constants and documents.
+
+Its commits, each of which also changes this plan file: `46eca96` (the three versions), `ab86be8` (the spec, its row in the index, the Birmingham chapter), `2afb5a6` (decisions `0146` to `0150`), `da5d494` (the debt rows), and the commit that holds this section and the Progress tick.
+
+The acceptance checks, each run by the session after `da5d494`:
+
+    $ git grep -n -E "PROMPT(_UPCOMING)?_VERSION = " -- src/docket/ai/rewrite.py src/docket/ai/extraction.py
+    src/docket/ai/extraction.py:138:EXTRACTION_PROMPT_VERSION = 2
+    src/docket/ai/rewrite.py:40:ITEM_REWRITE_PROMPT_VERSION = 5
+    src/docket/ai/rewrite.py:46:ITEM_REWRITE_PROMPT_UPCOMING_VERSION = 101
+
+`grep -n '^| `item-summaries.md` |' docs/specs/index.md` printed one line, line 37. `grep -n -E '^\| D229 ' docs/DEBT.md | grep -c "The pull request merges"` printed 1, and a search of that row for its numbered steps printed `(1)` to `(8)` in order (capture, compare, the live smoke test, merge and deploy, reprocess one meeting at a time, look after the first meeting, re-queue the rows whose retry could not be made, later ranges). The Decision Log names the five decision files. `ls docs/decisions` ends `0146`, `0147`, `0148`, `0149`, `0150`, `DECISION_FORMAT.md`. `venv/bin/python scripts/golden_summaries.py check` still printed `golden summaries: 25 cases, 0 with captured items, 0 items, 0 controls` and exited 0.
+
+In place of a removal check (Surprises): a scratch loop, not committed, took every back-quoted path ending `.md`, `.py`, `.json` or `.html` out of `docs/specs/item-summaries.md` and the five decision files and tested that it exists from the worktree root, under `src/docket/ai/`, or under `docs/specs/`; it printed no unresolved path. What the spec says of the code was read against the code by the session and not by a test: the four kinds of problem, the feedback and reason sentences and the order of `_examine` and `_settle` in `src/docket/ai/rewrite.py`; `select_item_voice`; the handling of `anthropic.APIError` in `_validate_stage2_payload`; `MEETING_ITEM_ROWS_SQL`; the arguments of `scripts/golden_summaries.py` and of `src/docket/ai/cli.py` (`--items`, `--limit`); and that `build_stage2_request(item, facts)` is called with no badge list.
+
+The closing `./tools/verify`, run on commit `da5d494` with a clean tree, exit 0; after it only this plan file changed (unit, web and services `4498 passed, 5 skipped, 4 xfailed`, integration `1216 passed`, both M5's totals; judge fixtures 12 of 12; the producer suite `147 passed`). No test had to be restated for the raised versions:
+
+    verify: plans ... ok (0s)
+    verify: 78s of the 360 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 78s.
+
+What M6 leaves for the retro stage and the operator. The numbers `0146` to `0150` and `D229` to `D231` were taken without reading open pull requests (Decision Log); a pull request that merged first with the same numbers means these are renumbered, in the files' names and headings, in `docs/specs/item-summaries.md`, in `docs/birmingham/04-ai-summaries.md`, in `docs/DEBT.md` and in this plan. Three files name this plan by its slug and never by its path: `docs/DEBT.md`, the decision files, and `tests/fixtures/golden_summaries/README.md`. `D229` and the spec hold the operator's steps; steps 1 to 3 come before the merge.
+
+No carve-out against M6's acceptance. The Progress tick carries `2026-12-19 06:37Z`, printed by `date -u` after that run.
 
 ## Interfaces and Dependencies
 
