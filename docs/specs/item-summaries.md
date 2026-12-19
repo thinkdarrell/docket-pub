@@ -46,6 +46,8 @@ The reason is stored under the key `text_fallback` in `agenda_items.score_overri
      WHERE ai.score_overrides ? 'text_fallback'
      GROUP BY 1 ORDER BY 2 DESC;
 
+The count has no test of status, and a row keeps the key until it is rewritten: neither the re-queue statement of step 7 below nor `_mark_failed_permanent` in `batch_ingest.py` clears it. So a fallback row that was re-queued and is still `pending`, or that the batch path then marked failed, is counted with its old reason although its card is no longer the fallback's.
+
 A fallback row reaches the meeting summary's input by its title: `MEETING_ITEM_ROWS_SQL` in `worker.py` selects a `completed` row whose `score_overrides` holds `text_fallback` and passes `title` as its text. A `completed` row with no headline and no such key (Stage 2's procedural verdict) stays out, as before.
 
 The response cache (`ai_response_cache`) holds the model's answer as it came, and only an answer that was accepted; a fallback is not cached, so the item is asked afresh the next time it is processed. A cached answer is examined like a fresh one, with no model call, and one that no longer passes is a miss.
