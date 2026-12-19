@@ -197,6 +197,14 @@ class TestDollarFigures:
         ("Paving for $14,962.36", [Decimal("14962.36")]),
         ("Cost of $ unknown", []),
         ("no figure here, 31,000 residents", []),
+        # Spaces may follow the dollar sign.
+        ("a fee of $ 500 a day", [Decimal("500")]),
+        # The comma that ends the number is dropped before the comma-cents
+        # test, so comma-cents followed by a comma is still cents.
+        ("liens of $50,000,00, and more", [Decimal("50000")]),
+        # A number that is the tail of a word is not an amount in words.
+        ("on lot A5 dollars were spent", []),
+        ("a grant of 5 Million Dollars", [Decimal("5000000")]),
         ("", []),
         (None, []),
     ])
@@ -253,6 +261,9 @@ class TestUnsupportedFigures:
         got = unsupported_figures(
             "From $10 to $20, then $30 and 40 dollars", None, "a fee of $20")
         assert [f.text for f in got] == ["$10", "$30", "40 dollars"]
+        # A bare dollar sign takes its place among the figures.
+        got = unsupported_figures("From $ to $30 or $TBD", None, "a fee of $20")
+        assert [f.text for f in got] == ["$", "$30", "$TBD"]
 
     def test_a_bare_dollar_sign_is_returned_with_what_follows_it(self):
         from docket.ai.rewrite_guard import Figure, unsupported_figures

@@ -77,6 +77,19 @@ Added by the session of M2 (2026-12-19 UTC; Claude, a `cycle-run` milestone sess
 - Observation: `python -m docket.ai.cli --process-batches` prints its own summary line from `IngestSummary` and does not print the fallback count.
   Evidence: `src/docket/ai/cli.py` lines 250 to 256 print `items_succeeded`, `items_errored` and `items_skipped`. The Plan of Work names `ingest_batch`'s result and `poll_and_ingest`'s log line, which now carry the count, and `IngestSummary.items_fell_back` holds it; the CLI's line is left as it was.
 
+Added by the session of M3 (2026-12-19 UTC; Claude, a `cycle-run` milestone session).
+
+- Observation: the reader and the wiring passed every new test on the first run of the code, so the failing-first commit alone showed little about which rule each test holds; the removal check found eight of 48 removals that no test failed.
+  Evidence: Artifacts and Notes, M3. Six of the eight got an assertion (spaces after the dollar sign, the comma dropped before the comma-cents test in both of its forms, the look-behind of an amount in words, its letter case, the place of a bare dollar sign among the figures, and the check of an answer that needed enum coercion). Two cannot be told from their absence: the reader's condition that comma-cents is read only in a number with no decimal point (the number pattern allows no comma after a decimal point, so a number with a point never ends in a comma and two digits), and `_text_problems`' test that the answer is substantive (a procedural answer has no headline and no `why_it_matters`, so there is nothing to check).
+- Observation: an answer that is too long is not checked for figures or brackets at all, because the two checks run on an answer that validated.
+  Evidence: read from `_examine` in `src/docket/ai/rewrite.py`: `_text_problems` is called only where `ItemRewrite.model_validate` returned. A first answer with an over-length headline that also carries an unsupported figure is sent back for its length alone; if the second answer is short enough and still carries the figure, it takes the fallback for the figure (`test_length_first_then_a_figure_takes_the_fallback_for_the_figure`). The single retry is not spent twice.
+- Observation: `placeholder_brackets` returns spans, so an opening bracket with no closing bracket after it is not refused, where the Decision Log's entry on brackets says "a line that contains a square bracket is refused".
+  Evidence: `placeholder_brackets("an opening [ alone")` returns `[]` (a case of `test_a_span_runs_to_the_next_closing_bracket`). Interfaces and Dependencies gives the contract ("every span of `text` from a `[` to the next `]`") and the session kept to it; every placeholder of the two prompts is a closed span (33 in the completed prompt and 28 in the upcoming one, counted by the session, each returned by the function).
+- Observation: the tests of `tests/integration/test_pipeline_e2e.py` never run the real `rewrite_item`, so its "$75K" headline needed no change to any item text.
+  Evidence: the file's own docstring says it replaces `docket.ai.pipeline.rewrite_item` by monkeypatch, and the run with the guard in place passed with that file untouched (Artifacts and Notes, M3). The Plan of Work said the item text must hold $75,000 "wherever the real `rewrite_item` runs under a stubbed client"; that is nowhere in that file. No test outside the three files in hand had to be restated.
+- Observation: the existing reader does read "$792K" (it misses "$1.15M" and "$20k", as the author found), and the city page's tolerant check accepts that headline over a text that gives $792,237.
+  Evidence: printed by the session: `extract_dollar_amounts("Paving contract for $792K")` gave `{792000.0}`, `extract_dollar_amounts("Program costs $1.15M")` gave `set()`, and `passes_dollar_check("Paving on two streets, $792,237 and a contingency of $10,000", None, "Paving contract for $792K", 792237)` gave `True`. The test of the two rules side by side asserts both.
+
 ## Decision Log
 
 - Decision: an item is "title-only" when its description and its raw text are both empty after stripping white space, and for such an item code removes `why_it_matters` whatever the model returned; the prompt and the user message also say so.
@@ -189,6 +202,17 @@ The entries from here to the end of this section were made by the session of M3 
   Rationale: the rule of `skills/plan-execute/SKILL.md`. Before any edit, `git status --short` printed nothing and `git diff --stat 10405b9 HEAD -- . ':(exclude)plans'` printed nothing, so only this plan file differs from the tree that run measured. The closing run of M3 is made.
 - Decision: the stock item of `tests/unit/test_rewrite.py` (`make_item`) has the title "Award of HVAC contract to Acme Industries for $4,200,000", the tests whose item has a title and nothing else build it with `_title(n)`, which begins with the same figure, and the over-length headline of M2's tests says "citywide" where it said "$326,741" (the same eight characters, so it is still 96 long).
   Rationale: the Plan of Work says `make_item`'s title gains the figure the stock headline "Council awards $4.2M HVAC contract to Acme" carries. The over-length tests are about length; with a figure the item's text lacks, their second answers would meet the dollar check as well and stop testing one rule.
+
+- Decision: the two checks live in one function of `src/docket/ai/rewrite.py`, `_text_problems(rewrite, item)`, which `_examine` calls on every answer that validated; `_examine` now takes the item where it took the item's id, and can return a rewrite and problems both. The kinds `figure` and `bracket` join `length` in `_FALLBACK_KINDS`, and nothing in `_settle` changed.
+  Rationale: M2 left `_examine` as the place and `_Problem` as the shape (Artifacts and Notes, M2). An answer accepted after enum coercion is checked like one accepted as it came.
+- Decision: the `why_it_matters` of a title-only item is not checked for figures or brackets.
+  Rationale: the Plan of Work says to run the checks on the headline and on `why_it_matters`; for a title-only item code removes that line whatever it says (`apply_title_only`, M1), so a figure in it would spend the retry, and on a second failure the item's headline, for text no reader will see. The headline of such an item is checked like any other. A test pins each half.
+- Decision: the check reads the item's `title` and `description` and not its `raw_text`.
+  Rationale: Interfaces and Dependencies gives `unsupported_figures(written, title, description)`, and the user message has never shown the model the raw text, so a figure found only there is not one the model was given.
+- Decision: the retry's figure line lists the figures the text gives as the text writes them, each once, in the order they occur, joined by "; " ("$1,314,000.00; $300,000."); the reason fragments are `dollar figure <as written> in <field> not in the item's text` and `placeholder <span> in <field>`, one per figure or span, joined as M2's are.
+  Rationale: Interfaces and Dependencies gives the sentences and one-problem forms. Giving the text's own spelling, cents included, is what the line then asks the model to write. An amount in words is named as written, so its fragment reads "dollar figure 7 dollars in why_it_matters ...", and a dollar sign with no number reads "dollar figure $ in headline ..."; both are plain enough for the operator's count of fallbacks and were left.
+- Decision: `dollar_figures` reads "dollar" as well as "dollars" after a number, and a `Figure`'s text for a dollar-sign figure with no scale leaves out the commas that end the number.
+  Rationale: the extended rule says `the word "dollar" or "dollars"`, where the reviser's scratch pattern had only the plural; the readings are the contract and none depends on it. The trailing comma belongs to the sentence ("$100,000, $200,000"), and the figure is named in a feedback line and a stored reason.
 
 ## Outcomes & Retrospective
 
@@ -698,6 +722,72 @@ The new tests before any change under `src/`, by the by-hand line of Concrete St
     99 failed, 86 passed, 1 warning in 2.11s
 
 The 99 are: 78 in `tests/unit/test_rewrite_guard.py` (all 28 cases of `test_expected_reading`, one per row of the two lists of Expected readings, 12 and 16; all 35 of `TestDollarFigures`; all seven of `TestUnsupportedFigures`; both of `TestTheTwoThatTellThisRuleFromTheOthers`; all five of `TestPlaceholderBrackets`; and the test that the module imports the standard library only, which also asserts the new names exist); 16 in `tests/unit/test_rewrite.py` (12 of the 16 of `TestDollarFiguresAreChecked` and all four of `TestPlaceholderBracketsAreRefused`); five in `tests/unit/test_batch_ingest.py` (the five tests at the foot of the file). Every test of the guard imports it inside the test, so the file collects; the one test of that file that passed is the count of the rows. Passing before the change, and so pinning behaviour that already held: in `TestDollarFiguresAreChecked`, that supported figures pass on the first call, that a figure in the title supports the line, that a procedural answer is not checked, and that the `why_it_matters` of a title-only item is not checked. Every test that existed before this session passed with the changed fixtures (Decision Log).
+
+With the reader and the checks in place, the same line over the same three files, with the assertions the removal check added (below):
+
+    exit 0
+    190 passed, 1 warning in 1.04s
+
+and over `tests/unit/test_rewrite_guard.py` alone, which is M3's stated acceptance: `83 passed, 1 warning in 0.68s`. Of the 83, 28 are `test_expected_reading`, one per row of Expected readings (`-k test_expected_reading` printed `28 passed, 55 deselected`): the 12 rows of the author's list and the 16 added on 2026-12-18, which a test of the two lists' lengths also asserts. The other 55: the count of the rows, 39 of `TestDollarFigures` (36 values and three of text and order), seven of `TestUnsupportedFigures`, the two that tell this rule from the city page's tolerant check and from the existing reader, five of `TestPlaceholderBrackets` (two of them one per prompt, that every bracketed span a regular expression finds in the prompt is returned), and the standard-library test. A wider run by the same line, adding `tests/unit/test_rewrite_schema.py`, `tests/unit/test_rewrite_prompts.py` and `tests/integration/test_pipeline_e2e.py`, was made before the assertions were added and printed `292 passed`.
+
+The removal check `skills/plan-execute/SKILL.md` asks for, made with a scratch pytest plugin (not committed) that compiles one module from an altered copy of its source in memory, one removal a run, over the three files. 48 removals; 40 failed at least one test on the first pass. Six of the other eight got an assertion and then failed one test each; two cannot be told from their absence (Surprises). The assertions added after the commit that holds the tests failing (`220d736`): four values in `TestDollarFigures.test_values` ("$ 500", "$50,000,00, and more", "lot A5 dollars", "5 Million Dollars"), a second assertion in `test_every_unsupported_figure_is_returned_in_order`, and the test `test_an_answer_that_needed_enum_coercion_is_checked_too` in `tests/unit/test_rewrite.py`.
+
+    guard-no-scale-word: 9 failed, 176 passed
+    guard-no-letter-scale: 43 failed, 142 passed
+    guard-no-MM: 2 failed, 183 passed
+    guard-letter-scale-before-a-letter: 3 failed, 182 passed
+    guard-sign-no-leading-decimal: 5 failed, 180 passed
+    guard-sign-case-sensitive: 3 failed, 182 passed
+    guard-no-spaces-after-sign: 185 passed               (then, with the added value: 1 failed, 189 passed)
+    guard-trailing-commas-kept: 185 passed               (then: 1 failed, 189 passed)
+    guard-cents-test-before-comma-drop: 185 passed       (then: 1 failed, 189 passed)
+    guard-no-comma-cents: 3 failed, 182 passed
+    guard-comma-cents-with-a-point-too: 185 passed       (then: 190 passed; Surprises says why nothing can tell)
+    guard-sign-scale-not-applied: 38 failed, 147 passed
+    guard-figure-text-keeps-commas: 1 failed, 184 passed
+    guard-no-amounts-in-words: 9 failed, 176 passed
+    guard-words-after-sign-read-twice: 1 failed, 184 passed
+    guard-words-no-lookbehind: 185 passed                (then: 1 failed, 189 passed)
+    guard-words-plural-only: 1 failed, 184 passed
+    guard-words-scale-not-applied: 5 failed, 180 passed
+    guard-words-case-sensitive: 185 passed               (then: 1 failed, 189 passed)
+    guard-figures-not-in-order: 1 failed, 184 passed
+    guard-whole-dollar-tolerance: 2 failed, 183 passed
+    guard-title-not-text: 15 failed, 170 passed
+    guard-description-not-text: 27 failed, 158 passed
+    guard-title-description-joined-bare: 1 failed, 184 passed
+    guard-bare-sign-not-returned: 4 failed, 181 passed
+    guard-bare-sign-value-zero: 1 failed, 184 passed
+    guard-bare-sign-text-is-sign-only: 1 failed, 184 passed
+    guard-unsupported-not-in-order: 185 passed           (then: 1 failed, 189 passed)
+    guard-no-brackets-found: 9 failed, 176 passed
+    guard-empty-brackets-not-found: 3 failed, 182 passed
+    rewrite-no-text-check: 21 failed, 164 passed
+    rewrite-procedural-checked-too: 185 passed           (then: 190 passed; Surprises says why nothing can tell)
+    rewrite-headline-not-checked: 19 failed, 166 passed
+    rewrite-why-not-checked: 3 failed, 182 passed
+    rewrite-title-only-why-checked: 1 failed, 184 passed
+    rewrite-no-figure-check: 17 failed, 168 passed
+    rewrite-no-bracket-check: 5 failed, 180 passed
+    rewrite-title-not-passed: 15 failed, 170 passed
+    rewrite-description-not-passed: 5 failed, 180 passed
+    rewrite-figure-fails-the-row: 11 failed, 174 passed
+    rewrite-bracket-fails-the-row: 4 failed, 181 passed
+    rewrite-given-figures-repeated: 1 failed, 184 passed
+    rewrite-given-from-description-only: 1 failed, 184 passed
+    rewrite-given-from-title-only: 2 failed, 183 passed
+    rewrite-never-says-text-gives-none: 1 failed, 184 passed
+    rewrite-figure-line-without-do-not-round: 2 failed, 183 passed
+    rewrite-first-validation-not-checked: 21 failed, 164 passed
+    rewrite-coerced-answer-not-checked: 185 passed       (then, with the added test: 1 failed, 189 passed)
+
+A `./tools/verify` run made with every change under `src/` and `tests/` in place and not yet committed, exit 0 (unit, web and services `4287 passed, 5 skipped, 4 xfailed`, which is M2's 4178 and the 109 new tests; integration `1216 passed`; judge fixtures 12 of 12; the producer suite `147 passed`):
+
+    verify: plans ... ok (0s)
+    verify: 82s of the 360 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 82s.
+
+What M3 left for the later sessions to reuse. In `src/docket/ai/rewrite_guard.py`: `Figure`, `dollar_figures`, `unsupported_figures` and `placeholder_brackets`, as Interfaces and Dependencies gives them; M5's computed type `unsupported_dollar_figure` is `unsupported_figures` on each stored line, and a title-only item's `why_it_matters` is left out of it by `is_title_only` if M5 wants the same verdict the pipeline gives. In `src/docket/ai/rewrite.py`: `_text_problems(rewrite, item)`, and `_examine(payload, item, log_prefix)`, which now takes the item. In the tests: `_title(n)`, `FIGURE_ITEM_KW`, `UNSUPPORTED_HEADLINE`, `SUPPORTED_HEADLINE` and `_answer(**kw)` in `tests/unit/test_rewrite.py`; `_FIGURE_TEXT` in `tests/unit/test_batch_ingest.py`. A test of M4 or M5 that runs the real `rewrite_item` or `settle_rewrite` on a stubbed answer whose headline carries a dollar figure needs an item whose title or description holds that figure.
 
 ## Interfaces and Dependencies
 

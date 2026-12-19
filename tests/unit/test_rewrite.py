@@ -996,6 +996,16 @@ class TestDollarFiguresAreChecked:
         assert rewrite.text_fallback == (
             "dollar figure $1.3M in headline not in the item's text after one retry")
 
+    def test_an_answer_that_needed_enum_coercion_is_checked_too(self):
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline=UNSUPPORTED_HEADLINE, confidence='very_high'),
+             _answer(headline=UNSUPPORTED_HEADLINE, confidence='very_high')],
+            item=make_item(**FIGURE_ITEM_KW))
+        assert client.messages.create.call_count == 2
+        assert '  - headline carries $1.3M, which' in _user_msg(client, 1)
+        assert rewrite.text_fallback == (
+            "dollar figure $1.3M in headline not in the item's text after one retry")
+
     def test_second_answer_with_null_scores_still_fails_the_row(self):
         from docket.ai.exceptions import AIPermanentRowError
         with pytest.raises(AIPermanentRowError):
