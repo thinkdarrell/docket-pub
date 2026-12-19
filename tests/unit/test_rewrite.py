@@ -22,7 +22,10 @@ def make_item(**kw):
     defaults = {
         'id': 1,
         'city_name': 'Birmingham',
-        'title': "Award of HVAC contract to Acme Industries",
+        # The title holds the figure the stock headline below carries: the
+        # dollar check (plan `item-summaries-say-only-the-text`, M3) refuses
+        # a figure the item's text lacks.
+        'title': "Award of HVAC contract to Acme Industries for $4,200,000",
         'description': "Long valid body content with full agenda item description text.",
         'sponsor': None,
         'dollars_amount': 4200000,
@@ -31,6 +34,14 @@ def make_item(**kw):
     }
     defaults.update(kw)
     return type('Item', (), defaults)()
+
+
+def _title(n: int) -> str:
+    """A title of exactly `n` characters that holds the stock headline's
+    figure, for the tests whose item has a title and nothing else."""
+    title = '$4,200,000 ' + 'T' * (n - 11)
+    assert len(title) == n
+    return title
 
 
 def make_facts(**kw) -> StructuredFacts:
@@ -407,9 +418,10 @@ class TestRewriteItemCacheBehavior:
 # `tests/unit/test_batch_ingest.py`.
 # ---------------------------------------------------------------------------
 
-# 96 characters; the cap is 80.
+# 96 characters; the cap is 80. It holds no dollar figure, so the tests of
+# length meet the length rule alone and not the dollar check (M3).
 OVERLONG_HEADLINE = (
-    'City awards $326,741 drainage and stormwater management contract '
+    'City awards citywide drainage and stormwater management contract '
     'to Southeastern Sealcoating Inc'
 )
 OVERLONG_WHY = 'Residents along the corridor will see ' + 'more work ' * 30  # 338
@@ -435,7 +447,7 @@ class TestOverLengthIsSentBackNeverCut:
         assert len(OVERLONG_HEADLINE) == 96
         overlong = dict(VALID_SUBSTANTIVE_RESPONSE, headline=OVERLONG_HEADLINE)
         second = dict(VALID_SUBSTANTIVE_RESPONSE,
-                      headline='City awards $326,741 drainage contract')
+                      headline='City awards citywide drainage contract')
         rewrite, client, mock_put = _run_rewrite([overlong, second])
 
         assert client.messages.create.call_count == 2
@@ -446,12 +458,12 @@ class TestOverLengthIsSentBackNeverCut:
         # The first message did not hold the feedback.
         assert 'rejected' not in _user_msg(client, 0)
         # The second answer is stored whole.
-        assert rewrite.headline == 'City awards $326,741 drainage contract'
+        assert rewrite.headline == 'City awards citywide drainage contract'
         assert rewrite.text_fallback is None
         # The cache holds the answer that was accepted, not the first one.
         assert mock_put.call_count == 1
         assert mock_put.call_args.kwargs['payload']['response']['headline'] == \
-            'City awards $326,741 drainage contract'
+            'City awards citywide drainage contract'
 
     def test_two_overlong_headlines_take_the_fallback(self):
         overlong = dict(VALID_SUBSTANTIVE_RESPONSE, headline=OVERLONG_HEADLINE)
@@ -611,7 +623,7 @@ class TestSettleRewrite:
 
     def test_applies_the_title_only_rule(self):
         rewrite = self._settle(dict(VALID_SUBSTANTIVE_RESPONSE),
-                               item=make_item(title='T' * 99, description=None))
+                               item=make_item(title=_title(99), description=None))
         assert rewrite.why_it_matters is None
         assert rewrite.headline == VALID_SUBSTANTIVE_RESPONSE['headline']
 
@@ -727,7 +739,7 @@ class TestTitleOnlyItems:
         return rewrite, user_msg
 
     def test_short_title_alone_loses_why_it_matters(self):
-        item = make_item(title="T" * 99, description=None)
+        item = make_item(title=_title(99), description=None)
         rewrite, user_msg = self._run(item)
         assert rewrite.is_substantive is True
         assert rewrite.headline == VALID_SUBSTANTIVE_RESPONSE['headline']
@@ -735,25 +747,25 @@ class TestTitleOnlyItems:
         assert TITLE_ONLY_LINE in user_msg
 
     def test_title_of_100_characters_keeps_why_it_matters(self):
-        item = make_item(title="T" * 100, description=None)
+        item = make_item(title=_title(100), description=None)
         rewrite, user_msg = self._run(item)
         assert rewrite.why_it_matters == VALID_SUBSTANTIVE_RESPONSE['why_it_matters']
         assert TITLE_ONLY_LINE in user_msg
 
     def test_empty_description_is_no_description(self):
-        item = make_item(title="T" * 99, description="   ")
+        item = make_item(title=_title(99), description="   ")
         rewrite, user_msg = self._run(item)
         assert rewrite.why_it_matters is None
         assert TITLE_ONLY_LINE in user_msg
 
     def test_item_with_description_keeps_why_it_matters(self):
-        item = make_item(title="T" * 20)
+        item = make_item(title=_title(20))
         rewrite, user_msg = self._run(item)
         assert rewrite.why_it_matters == VALID_SUBSTANTIVE_RESPONSE['why_it_matters']
         assert TITLE_ONLY_LINE not in user_msg
 
     def test_cache_hit_on_title_only_item_loses_why_it_matters(self):
-        item = make_item(title="T" * 99, description=None)
+        item = make_item(title=_title(99), description=None)
         cached = {'response': VALID_SUBSTANTIVE_RESPONSE, 'model': 'claude-haiku-4-5-20251001'}
         with patch('docket.ai.rewrite.anthropic_client') as mock_client, \
              patch('docket.ai.rewrite.cache_get', return_value=cached), \
@@ -780,7 +792,7 @@ class TestTitleOnlyItems:
     def test_apply_title_only_leaves_other_fields(self):
         from docket.ai.rewrite import apply_title_only
         rewrite = ItemRewrite.model_validate(VALID_SUBSTANTIVE_RESPONSE)
-        out = apply_title_only(rewrite, make_item(title="T" * 99, description=None))
+        out = apply_title_only(rewrite, make_item(title=_title(99), description=None))
         assert out.why_it_matters is None
         assert out.model_dump(exclude={'why_it_matters'}) == \
             rewrite.model_dump(exclude={'why_it_matters'})
@@ -797,7 +809,7 @@ def test_user_message_with_description_is_byte_for_byte_unchanged():
         "City: Birmingham",
         "Available policy badge slugs: (none)",
         "",
-        "Title: Award of HVAC contract to Acme Industries",
+        "Title: Award of HVAC contract to Acme Industries for $4,200,000",
         "Description: Long valid body content with full agenda item description text.",
         "Sponsor: unknown",
         "Dollar amount: 4200000",
@@ -832,3 +844,267 @@ def test_retry_feedback_does_not_require_why_it_matters():
     assert 'rejected' in retry_msg
     assert "why_it_matters must" not in retry_msg
     assert "why_it_matters is required" not in retry_msg
+
+
+# ---------------------------------------------------------------------------
+# Plan `item-summaries-say-only-the-text`, M3: every dollar figure of the two
+# lines is checked in code against the item's title and description, and a
+# line holding a bracketed placeholder is refused. Either is one more reason
+# for the single retry; a second failure stores the title-only fallback.
+# ---------------------------------------------------------------------------
+
+FIGURE_ITEM_KW = dict(
+    title='A Resolution amending the agreement with Acme Industries',
+    description=('Amending the agreement to an amount not to exceed '
+                 '$1,314,000.00, an increase of $300,000. (Submitted by the Mayor)'),
+)
+UNSUPPORTED_HEADLINE = 'Acme agreement grows by $1.3M for park work'
+SUPPORTED_HEADLINE = 'Acme agreement rises $300,000, up to $1,314,000'
+PLAIN_WHY = 'Park work under the agreement can go on.'
+
+
+def _answer(**kw):
+    return dict(VALID_SUBSTANTIVE_RESPONSE, **{'why_it_matters': PLAIN_WHY, **kw})
+
+
+class TestDollarFiguresAreChecked:
+    def test_unsupported_headline_figure_is_sent_back_once(self):
+        rewrite, client, mock_put = _run_rewrite(
+            [_answer(headline=UNSUPPORTED_HEADLINE), _answer(headline=SUPPORTED_HEADLINE)],
+            item=make_item(**FIGURE_ITEM_KW))
+
+        assert client.messages.create.call_count == 2
+        retry_msg = _user_msg(client, 1)
+        assert 'Your previous answer was rejected and nothing from it was stored:' in retry_msg
+        assert (
+            "  - headline carries $1.3M, which is not in the item's title or "
+            "description. The dollar figures the text gives are: $1,314,000.00; "
+            "$300,000. Write the figure exactly as the text gives it, cents "
+            "included, or leave it out; do not round."
+        ) in retry_msg
+        assert 'rejected' not in _user_msg(client, 0)
+        # The supported second answer is stored whole and is what is cached.
+        assert rewrite.headline == SUPPORTED_HEADLINE
+        assert rewrite.why_it_matters == PLAIN_WHY
+        assert rewrite.text_fallback is None
+        assert mock_put.call_count == 1
+        assert mock_put.call_args.kwargs['payload']['response']['headline'] == \
+            SUPPORTED_HEADLINE
+
+    def test_second_unsupported_answer_takes_the_fallback(self):
+        rewrite, client, mock_put = _run_rewrite(
+            [_answer(headline=UNSUPPORTED_HEADLINE),
+             _answer(headline='Acme agreement grows by $1.31M')],
+            item=make_item(**FIGURE_ITEM_KW))
+
+        assert client.messages.create.call_count == 2
+        assert rewrite.is_substantive is True
+        assert rewrite.headline is None
+        assert rewrite.why_it_matters is None
+        assert rewrite.significance_score == 7
+        assert rewrite.consent_placement_score == 2
+        assert rewrite.text_fallback == (
+            "dollar figure $1.31M in headline not in the item's text after one retry")
+        mock_put.assert_not_called()
+
+    def test_figure_in_why_it_matters_alone_is_caught(self):
+        bad_why = 'Adds $1.3M to the agreement for park work.'
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline='Acme agreement amended', why_it_matters=bad_why),
+             _answer(headline='Acme agreement amended', why_it_matters=bad_why)],
+            item=make_item(**FIGURE_ITEM_KW))
+
+        assert client.messages.create.call_count == 2
+        assert "  - why_it_matters carries $1.3M, which is not in" in _user_msg(client, 1)
+        assert 'headline carries' not in _user_msg(client, 1)
+        assert rewrite.headline is None and rewrite.why_it_matters is None
+        assert rewrite.text_fallback == (
+            "dollar figure $1.3M in why_it_matters not in the item's text after one retry")
+
+    def test_each_line_is_checked_and_each_figure_named(self):
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline='Acme gets $5 and $300,000',
+                     why_it_matters='Adds 7 dollars and $1,314,000.'),
+             _answer(headline='Acme gets $5 and $300,000',
+                     why_it_matters='Adds 7 dollars and $1,314,000.')],
+            item=make_item(**FIGURE_ITEM_KW))
+
+        retry_msg = _user_msg(client, 1)
+        assert '  - headline carries $5, which' in retry_msg
+        assert '  - why_it_matters carries 7 dollars, which' in retry_msg
+        assert 'carries $300,000' not in retry_msg
+        assert 'carries $1,314,000' not in retry_msg
+        assert rewrite.text_fallback == (
+            "dollar figure $5 in headline not in the item's text after one retry; "
+            "dollar figure 7 dollars in why_it_matters not in the item's text "
+            "after one retry")
+
+    def test_supported_figures_pass_on_the_first_call(self):
+        rewrite, client, mock_put = _run_rewrite(
+            [_answer(headline=SUPPORTED_HEADLINE,
+                     why_it_matters='The ceiling rises to $1.314M.')],
+            item=make_item(**FIGURE_ITEM_KW))
+
+        assert client.messages.create.call_count == 1
+        assert rewrite.headline == SUPPORTED_HEADLINE
+        assert rewrite.why_it_matters == 'The ceiling rises to $1.314M.'
+        assert mock_put.call_count == 1
+
+    def test_a_figure_in_the_title_supports_the_line(self):
+        item = make_item(title='Payment of $2,372.21 to Acme', description='body')
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline='Acme paid $2,372.21 for repairs')], item=item)
+        assert client.messages.create.call_count == 1
+        assert rewrite.headline == 'Acme paid $2,372.21 for repairs'
+
+    def test_text_with_no_figure_is_said_to_have_none(self):
+        item = make_item(title='Award of HVAC contract to Acme Industries')
+        _rewrite, client, _put = _run_rewrite(
+            [dict(VALID_SUBSTANTIVE_RESPONSE), _answer(headline='Acme wins HVAC contract')],
+            item=item)
+
+        assert client.messages.create.call_count == 2
+        assert (
+            "  - headline carries $4.2M, which is not in the item's title or "
+            "description. The text gives no dollar figure. Write the figure "
+            "exactly as the text gives it, cents included, or leave it out; "
+            "do not round."
+        ) in _user_msg(client, 1)
+
+    def test_the_figures_the_text_gives_are_listed_once_each(self):
+        item = make_item(title='Payment of $500 and $500 and $20', description=None)
+        _rewrite, client, _put = _run_rewrite(
+            [_answer(headline='Acme is paid $600 today'), _answer(headline='Acme is paid $500')],
+            item=item)
+        assert 'The dollar figures the text gives are: $500; $20. Write' in _user_msg(client, 1)
+
+    def test_a_bare_dollar_sign_is_sent_back(self):
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline='Acme agreement grows by $ unknown'),
+             _answer(headline='Acme agreement grows by $ unknown')],
+            item=make_item(**FIGURE_ITEM_KW))
+        assert '  - headline carries $, which is not in' in _user_msg(client, 1)
+        assert rewrite.text_fallback == (
+            "dollar figure $ in headline not in the item's text after one retry")
+
+    def test_length_first_then_a_figure_takes_the_fallback_for_the_figure(self):
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline=OVERLONG_HEADLINE), _answer(headline=UNSUPPORTED_HEADLINE)],
+            item=make_item(**FIGURE_ITEM_KW))
+        assert client.messages.create.call_count == 2
+        assert rewrite.headline is None
+        assert rewrite.text_fallback == (
+            "dollar figure $1.3M in headline not in the item's text after one retry")
+
+    def test_second_answer_with_null_scores_still_fails_the_row(self):
+        from docket.ai.exceptions import AIPermanentRowError
+        with pytest.raises(AIPermanentRowError):
+            _run_rewrite(
+                [_answer(headline=UNSUPPORTED_HEADLINE), dict(ASSERTION_FAILING_PAYLOAD)],
+                item=make_item(**FIGURE_ITEM_KW))
+
+    def test_a_procedural_answer_is_not_checked(self):
+        rewrite, client, _put = _run_rewrite(
+            [dict(VALID_PROCEDURAL_RESPONSE)], item=make_item(**FIGURE_ITEM_KW))
+        assert client.messages.create.call_count == 1
+        assert rewrite.is_substantive is False
+
+    def test_why_it_matters_of_a_title_only_item_is_not_checked(self):
+        """Code removes that line whatever it says, so a figure in it is no
+        reason to ask the model again."""
+        item = make_item(title='Payment of $500 to Acme Industries', description=None)
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline='Acme is paid $500',
+                     why_it_matters='Costs each household $12 and [amount].')],
+            item=item)
+        assert client.messages.create.call_count == 1
+        assert rewrite.headline == 'Acme is paid $500'
+        assert rewrite.why_it_matters is None
+
+    def test_headline_of_a_title_only_item_is_checked(self):
+        item = make_item(title='Payment of $500 to Acme Industries', description=None)
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline='Acme is paid $600'), _answer(headline='Acme is paid $600')],
+            item=item)
+        assert client.messages.create.call_count == 2
+        assert rewrite.text_fallback == (
+            "dollar figure $600 in headline not in the item's text after one retry")
+
+    def test_cached_answer_with_an_unsupported_figure_is_a_miss(self):
+        cached = {'response': _answer(headline=UNSUPPORTED_HEADLINE),
+                  'model': 'claude-haiku-4-5-20251001'}
+        with patch('docket.ai.rewrite.anthropic_client') as mock_client, \
+             patch('docket.ai.rewrite.cache_get', return_value=cached), \
+             patch('docket.ai.rewrite.cache_put') as mock_put:
+            mock_client.messages.create.return_value = _mock_api_response(
+                _answer(headline=SUPPORTED_HEADLINE))
+            rewrite, _ = rewrite_item(make_item(**FIGURE_ITEM_KW), make_facts(), [])
+
+        assert mock_client.messages.create.call_count == 1
+        assert rewrite.headline == SUPPORTED_HEADLINE
+        assert mock_put.call_count == 1
+
+    def test_without_retry_an_unsupported_figure_takes_the_fallback_at_once(self):
+        from docket.ai.rewrite import settle_rewrite
+        with patch('docket.ai.rewrite.anthropic_client') as mock_client:
+            rewrite = settle_rewrite(
+                _answer(headline=UNSUPPORTED_HEADLINE), make_item(**FIGURE_ITEM_KW),
+                make_facts(), [], model='claude-haiku-4-5-20251001', retry=False)
+            mock_client.messages.create.assert_not_called()
+        assert rewrite.headline is None
+        assert rewrite.text_fallback == (
+            "dollar figure $1.3M in headline not in the item's text; "
+            "the retry could not be made")
+
+
+class TestPlaceholderBracketsAreRefused:
+    def test_bracket_in_headline_is_sent_back_then_takes_the_fallback(self):
+        rewrite, client, mock_put = _run_rewrite(
+            [_answer(headline='Acme wins [amount] contract'),
+             _answer(headline='Acme wins contract for [purpose]')],
+            item=make_item(**FIGURE_ITEM_KW))
+
+        assert client.messages.create.call_count == 2
+        assert (
+            "  - headline carries the placeholder [amount]. Write the value "
+            "from the item's text or write the line without it."
+        ) in _user_msg(client, 1)
+        assert rewrite.headline is None and rewrite.why_it_matters is None
+        assert rewrite.significance_score == 7
+        assert rewrite.text_fallback == 'placeholder [purpose] in headline after one retry'
+        mock_put.assert_not_called()
+
+    def test_second_answer_without_a_bracket_is_stored_whole(self):
+        rewrite, client, mock_put = _run_rewrite(
+            [_answer(headline='Acme wins [amount] contract'),
+             _answer(headline='Acme wins park contract')],
+            item=make_item(**FIGURE_ITEM_KW))
+        assert client.messages.create.call_count == 2
+        assert rewrite.headline == 'Acme wins park contract'
+        assert rewrite.text_fallback is None
+        assert mock_put.call_count == 1
+
+    def test_bracket_in_why_it_matters_is_caught(self):
+        bad_why = 'Lets [agency] go on with the work at [address].'
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline='Acme agreement amended', why_it_matters=bad_why),
+             _answer(headline='Acme agreement amended', why_it_matters=bad_why)],
+            item=make_item(**FIGURE_ITEM_KW))
+        retry_msg = _user_msg(client, 1)
+        assert '  - why_it_matters carries the placeholder [agency].' in retry_msg
+        assert '  - why_it_matters carries the placeholder [address].' in retry_msg
+        assert rewrite.text_fallback == (
+            'placeholder [agency] in why_it_matters after one retry; '
+            'placeholder [address] in why_it_matters after one retry')
+
+    def test_a_figure_and_a_bracket_are_both_stated(self):
+        rewrite, client, _put = _run_rewrite(
+            [_answer(headline='[Vendor] agreement grows by $1.3M'),
+             _answer(headline='[Vendor] agreement grows by $1.3M')],
+            item=make_item(**FIGURE_ITEM_KW))
+        retry_msg = _user_msg(client, 1)
+        assert '  - headline carries $1.3M, which' in retry_msg
+        assert '  - headline carries the placeholder [Vendor].' in retry_msg
+        assert rewrite.text_fallback == (
+            "dollar figure $1.3M in headline not in the item's text after one retry; "
+            "placeholder [Vendor] in headline after one retry")

@@ -183,6 +183,13 @@ The entries from here to the end of this section were made by the session of M2 
 - Decision: `src/docket/ai/cli.py` is not edited.
   Rationale: its printed summary is not named by the Plan of Work (Surprises); the count is in the log line and in `IngestSummary` for a later change to print.
 
+The entries from here to the end of this section were made by the session of M3 on 2026-12-19 UTC (Claude, a `cycle-run` milestone session).
+
+- Decision: the session did not make the starting `./tools/verify` run; it reads M2's closing run, made on commit `10405b9`, in its place.
+  Rationale: the rule of `skills/plan-execute/SKILL.md`. Before any edit, `git status --short` printed nothing and `git diff --stat 10405b9 HEAD -- . ':(exclude)plans'` printed nothing, so only this plan file differs from the tree that run measured. The closing run of M3 is made.
+- Decision: the stock item of `tests/unit/test_rewrite.py` (`make_item`) has the title "Award of HVAC contract to Acme Industries for $4,200,000", the tests whose item has a title and nothing else build it with `_title(n)`, which begins with the same figure, and the over-length headline of M2's tests says "citywide" where it said "$326,741" (the same eight characters, so it is still 96 long).
+  Rationale: the Plan of Work says `make_item`'s title gains the figure the stock headline "Council awards $4.2M HVAC contract to Acme" carries. The over-length tests are about length; with a figure the item's text lacks, their second answers would meet the dollar check as well and stop testing one rule.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-18, nothing has been executed and there is no outcome to report. The closing milestone (M6) records what the six milestones delivered against the Purpose; the retrospective itself and the move to `plans/completed/` belong to the retro stage that runs after the last milestone, not to any milestone here.
@@ -680,6 +687,17 @@ The closing `./tools/verify`, run on commit `10405b9` with a clean tree, exit 0;
 No carve-out against M2's acceptance. The Progress tick carries `2026-12-19 05:25Z`, printed by `date -u` after that run.
 
 What M2 left for the later sessions to reuse. In `src/docket/ai/rewrite.py`: `settle_rewrite` (the signature of Interfaces and Dependencies) and the private `_settle`, which returns `(rewrite, accepted_payload_or_None)`; `_examine(payload, item_id, log_prefix)`, which returns `(payload, rewrite_or_None, problems)` and is where M3 adds its figure and bracket problems after an answer validates; `_Problem(kind, sentence, reason)` and `_FALLBACK_KINDS`, to which M3 adds its kinds; `_feedback_text(problems)`, `_fallback_reason(problems, retried)` and `_retry_with_feedback(item, facts, enabled_policy_badges, problems, *, model, extra_instruction=None)`. `_retry_with_assertion_feedback` and `_is_assertion_only_error` are gone. In `src/docket/ai/batch_ingest.py`: `_validate_stage2_payload(payload, item_id, *, retry_ctx)` with the context required, `_ingest_stage2_message` returns the stored `ItemRewrite`, `IngestSummary.items_fell_back`. In the tests: `_run_rewrite(payloads, item=None, **kw)` and `_user_msg(client, n)` in `tests/unit/test_rewrite.py` run `rewrite_item` on a list of stubbed answers and read the n-th call's user message; `_retry_ctx(**item_kw)` and `_api_error()` in `tests/unit/test_batch_ingest.py`; `_fallback_rewrite()` and `FALLBACK_REASON` in `tests/integration/test_pipeline_e2e.py`. M3's note on fixtures still holds: once the dollar check runs, `VALID_SUBSTANTIVE_RESPONSE` ("Council awards $4.2M HVAC contract to Acme") and the over-length headline of the new tests ("City awards $326,741 drainage ...") sit over items whose text holds neither figure.
+
+### M3, as observed on 2026-12-19 UTC
+
+The session of M3 (Claude, a `cycle-run` milestone session) ran these in the worktree. It made no starting `./tools/verify` run (Decision Log).
+
+The new tests before any change under `src/`, by the by-hand line of Concrete Steps (suffix `m3`) over `tests/unit/test_rewrite_guard.py` (new), `tests/unit/test_rewrite.py` and `tests/unit/test_batch_ingest.py`, as they stand in the commit that holds them failing:
+
+    exit 1
+    99 failed, 86 passed, 1 warning in 2.11s
+
+The 99 are: 78 in `tests/unit/test_rewrite_guard.py` (all 28 cases of `test_expected_reading`, one per row of the two lists of Expected readings, 12 and 16; all 35 of `TestDollarFigures`; all seven of `TestUnsupportedFigures`; both of `TestTheTwoThatTellThisRuleFromTheOthers`; all five of `TestPlaceholderBrackets`; and the test that the module imports the standard library only, which also asserts the new names exist); 16 in `tests/unit/test_rewrite.py` (12 of the 16 of `TestDollarFiguresAreChecked` and all four of `TestPlaceholderBracketsAreRefused`); five in `tests/unit/test_batch_ingest.py` (the five tests at the foot of the file). Every test of the guard imports it inside the test, so the file collects; the one test of that file that passed is the count of the rows. Passing before the change, and so pinning behaviour that already held: in `TestDollarFiguresAreChecked`, that supported figures pass on the first call, that a figure in the title supports the line, that a procedural answer is not checked, and that the `why_it_matters` of a title-only item is not checked. Every test that existed before this session passed with the changed fixtures (Decision Log).
 
 ## Interfaces and Dependencies
 

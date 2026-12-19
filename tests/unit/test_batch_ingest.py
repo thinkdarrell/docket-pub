@@ -733,3 +733,92 @@ def test_ingest_batch_writes_zero_cost_when_no_successful_results():
     _, params = updates[0]
     assert params[0] == 0.0  # cost_usd
     assert params[1] == 43  # batch_pk
+
+
+# ---------------------------------------------------------------------------
+# Plan `item-summaries-say-only-the-text`, M3: the dollar check and the
+# bracket check reach the batch path through the same `settle_rewrite`.
+# ---------------------------------------------------------------------------
+
+_FIGURE_TEXT = dict(
+    title='A Resolution amending the agreement with Acme Industries',
+    description='Amending the agreement to an amount not to exceed $1,314,000.00.',
+)
+
+
+def test_validate_stage2_payload_sends_unsupported_figure_back_once():
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    first = dict(_VALID_STAGE2, headline='Acme agreement grows to $1.3M')
+    second = dict(_VALID_STAGE2, headline='Acme agreement grows to $1.314M')
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.return_value = _mock_stage2_message(second)
+        rewrite = _validate_stage2_payload(
+            first, item_id=42, retry_ctx=_retry_ctx(**_FIGURE_TEXT))
+        retry_msg = mock_client.messages.create.call_args.kwargs['messages'][0]['content']
+
+    assert mock_client.messages.create.call_count == 1
+    assert (
+        "headline carries $1.3M, which is not in the item's title or description. "
+        "The dollar figures the text gives are: $1,314,000.00."
+    ) in retry_msg
+    assert rewrite.headline == 'Acme agreement grows to $1.314M'
+    assert rewrite.text_fallback is None
+
+
+def test_validate_stage2_payload_two_unsupported_figures_take_the_fallback():
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    bad = dict(_VALID_STAGE2, headline='Acme agreement grows to $1.3M')
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.return_value = _mock_stage2_message(bad)
+        rewrite = _validate_stage2_payload(
+            bad, item_id=42, retry_ctx=_retry_ctx(**_FIGURE_TEXT))
+
+    assert mock_client.messages.create.call_count == 1
+    assert rewrite.headline is None and rewrite.why_it_matters is None
+    assert rewrite.significance_score == 7
+    assert rewrite.text_fallback == (
+        "dollar figure $1.3M in headline not in the item's text after one retry")
+
+
+def test_validate_stage2_payload_bracket_is_sent_back_then_takes_the_fallback():
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    bad = dict(_VALID_STAGE2, headline='Acme wins [amount] contract')
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.return_value = _mock_stage2_message(bad)
+        rewrite = _validate_stage2_payload(
+            bad, item_id=42, retry_ctx=_retry_ctx(**_FIGURE_TEXT))
+        retry_msg = mock_client.messages.create.call_args.kwargs['messages'][0]['content']
+
+    assert mock_client.messages.create.call_count == 1
+    assert "headline carries the placeholder [amount]." in retry_msg
+    assert rewrite.headline is None
+    assert rewrite.text_fallback == 'placeholder [amount] in headline after one retry'
+
+
+def test_validate_stage2_payload_api_error_on_figure_retry_gives_fallback():
+    from docket.ai.batch_ingest import _validate_stage2_payload
+
+    bad = dict(_VALID_STAGE2, headline='Acme agreement grows to $1.3M')
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.side_effect = _api_error()
+        rewrite = _validate_stage2_payload(
+            bad, item_id=42, retry_ctx=_retry_ctx(**_FIGURE_TEXT))
+
+    assert rewrite.headline is None
+    assert rewrite.text_fallback == (
+        "dollar figure $1.3M in headline not in the item's text; "
+        "the retry could not be made")
+
+
+def test_ingest_stage2_unsupported_figure_reaches_finalize_as_the_fallback():
+    bad = dict(_VALID_STAGE2, headline='Acme agreement grows to $1.3M')
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.return_value = _mock_stage2_message(bad)
+        rewrite = _ingest_stage2_with_item(_stage2_item(**_FIGURE_TEXT), bad)
+    assert mock_client.messages.create.call_count == 1
+    assert rewrite.headline is None
+    assert rewrite.text_fallback == (
+        "dollar figure $1.3M in headline not in the item's text after one retry")
