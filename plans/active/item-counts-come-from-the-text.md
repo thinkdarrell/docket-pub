@@ -152,6 +152,19 @@ Every step of M1 is an edit to files under git and can be redone. `./tools/verif
 
 The author's measurements are in Surprises & Discoveries. Nothing has been run by a milestone session yet; M1 records its failing run, its passing run and its `./tools/verify` line here.
 
+M1, 2026-12-19, observed by the milestone session. The starting state, on the tree at `0640967` before any edit:
+
+    $ ./tools/verify
+    verify: 78s of the 360 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 78s.
+
+The failing run, with the new tests in place and no change under `src/` (the commit that adds the tests), by the command of Concrete Steps with its output kept in the session scratchpad:
+
+    exit 1
+    ================== 24 failed, 166 passed, 1 warning in 1.54s ===================
+
+The 24 are: the 17 cases of `test_count_reading` (`ImportError: cannot import name 'unsupported_counts'`) and `test_count_constants` in `tests/unit/test_rewrite_guard.py`; four of the seven tests of `TestCountsComeFromTheText` (the count in the headline sent back, the fallback after two, the count in `why_it_matters` alone, the settle without a retry); and two of the three of `TestTitleOnlyWhyIsNotMeasured` (the 300-character line accepted on the first call, and an over-long headline sent back for itself alone). The new tests that pass before the change are the ones that say what must stay as it is: a count the title states, a count under ten, a count in a title-only item's `why_it_matters`, a procedural answer that sets `why_it_matters` still refused, and the id-list re-queue statement of `tests/unit/test_requeue_current_version_rows.py`, which tests a statement and not code this plan changes.
+
 ## Interfaces and Dependencies
 
 No new dependency. In `src/docket/ai/rewrite_guard.py`, at the end of M1, these exist with exactly these values:

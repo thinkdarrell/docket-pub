@@ -142,3 +142,27 @@ def test_the_documented_requeue_statement_leaves_other_rows_alone(seed):
                     "AND ai_rewrite_version = %s",
                     ([other_reason, no_fallback], ITEM_REWRITE_PROMPT_VERSION))
         assert cur.fetchone()[0] == 2
+
+
+# The statement of plan `item-counts-come-from-the-text` (the operator's
+# step 3): rows named by id, whatever they hold under `text_fallback`.
+REQUEUE_BY_ID_SQL = """
+    UPDATE agenda_items
+       SET processing_status  = 'pending'::processing_status_enum,
+           ai_rewrite_version = NULL
+     WHERE id = ANY(%s::int[])
+       AND processing_status = 'completed'::processing_status_enum
+"""
+
+
+def test_the_id_list_requeue_statement_gets_a_current_version_row_claimed(seed):
+    completed = seed(extraction=EXTRACTION_PROMPT_VERSION,
+                     rewrite=ITEM_REWRITE_PROMPT_VERSION, fallback=None)
+    upcoming = seed(extraction=EXTRACTION_PROMPT_VERSION,
+                    rewrite=ITEM_REWRITE_PROMPT_UPCOMING_VERSION, fallback=None)
+    not_named = seed(extraction=EXTRACTION_PROMPT_VERSION,
+                     rewrite=ITEM_REWRITE_PROMPT_VERSION, fallback=None)
+
+    _run(REQUEUE_BY_ID_SQL, [completed, upcoming])
+
+    assert _claimed([completed, upcoming, not_named]) == {completed, upcoming}
