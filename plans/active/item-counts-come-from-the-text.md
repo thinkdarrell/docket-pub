@@ -16,7 +16,7 @@ The plan also mends one small fault a debt row obliges it to mend because it edi
 
 ## Progress
 
-- [ ] M1: a count of ten or more properties (or the other nouns the plan lists) in a headline or why_it_matters that the item's title and description do not state is refused by `src/docket/ai/rewrite_guard.py`, is one more reason for the single retry and for the title-only fallback, on the worker path and the batch path through `settle_rewrite`; a title-only item's why_it_matters is removed before the length check; `docs/specs/item-summaries.md` states the count check, one decision record says why, and `docs/DEBT.md` holds the operator's steps and what became of `D234` (a) and (c); `./tools/verify` passes.
+- [x] (2026-12-19 16:27Z) M1: a count of ten or more properties (or the other nouns the plan lists) in a headline or why_it_matters that the item's title and description do not state is refused by `src/docket/ai/rewrite_guard.py`, is one more reason for the single retry and for the title-only fallback, on the worker path and the batch path through `settle_rewrite`; a title-only item's why_it_matters is removed before the length check; `docs/specs/item-summaries.md` states the count check, one decision record says why, and `docs/DEBT.md` holds the operator's steps and what became of `D234` (a) and (c); `./tools/verify` passes.
 
 ## Surprises & Discoveries
 
@@ -80,6 +80,14 @@ M1, 2026-12-19, observed by the milestone session:
 ## Outcomes & Retrospective
 
 As authored on 2026-12-19, nothing has been executed and there is no outcome to report. The retrospective and the move to `plans/completed/` belong to the retro stage that runs after the milestone, not to the milestone.
+
+M1, 2026-12-19 (the M1 session). Achieved: `unsupported_counts` exists in `src/docket/ai/rewrite_guard.py` with the constants and patterns of Interfaces and Dependencies, unchanged; `_text_problems` reports each unsupported count as a `count` problem, which is a reason for the one retry and, through `_FALLBACK_KINDS`, for the title-only fallback, on the worker path and the batch path, since both come through `settle_rewrite`; a title-only item's `why_it_matters` is removed before the length check (`D234` (a)); the spec, decision `0151`, and rows `D234` and `D235` of `docs/DEBT.md` are written. Every acceptance clause of Validation and Acceptance was run and is recorded under Artifacts and Notes: 24 failed before the code, 194 pass after it, and `./tools/verify` printed `verify: all 6 checks passed in 78s.` No acceptance clause is unmet and nothing was carved out.
+
+What remains: nothing a session can do. Every test stubs the model, so how often a real model, told once not to count, still writes the count (the share of refused lines that end as the fallback) is not known; the operator's four steps (`D235`) are where it is seen. The known miss stands: a wrong count whose number stands alone in the text passes.
+
+Lessons: the plan's seventeen readings, each obtained by running the patterns, still left four clauses of the three patterns that no reading told from their absence; the rule-removal check found them in seventeen runs of under a second each. And a mend placed earlier in a function (`_examine`) can make a later guard (`_text_problems`' title-only skip) untestable through the public path, which is worth knowing before someone removes the guard as dead.
+
+Next: the plan has no further milestone; the retro stage and the move to `plans/completed/` are not this session's.
 
 ## Context and Orientation
 
@@ -214,6 +222,18 @@ The documents, after they were written:
     1
 
 `D234` now reads "Six small faults, four still open", with (a) marked mended as (b) is and the dated sentence on (c). The throwaway database was removed with `tools/test-db --drop --suffix counts`.
+
+The closing run, on the tree at `cce6f95` (every file but this plan as committed there), started 2026-12-19 16:26Z:
+
+    $ ./tools/verify
+    verify: unit+web+services ... ok (39s)
+    verify: integration ... ok (27s)
+    verify: judge-fixtures ... ok (1s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (11s)
+    verify: plans ... ok (0s)
+    verify: 78s of the 360 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 78s.
 
 ## Interfaces and Dependencies
 
