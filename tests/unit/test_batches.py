@@ -163,6 +163,81 @@ class TestBuildRequest:
         assert 'flock-cameras' in user_content
 
 
+    # Plan `item-summaries-say-only-the-text`, M4: the batch request takes
+    # its Stage 2 prompt by the meeting's date, as the daily worker does.
+
+    def test_stage2_request_for_a_meeting_tomorrow_carries_the_upcoming_prompt(self):
+        import datetime as dt
+        from docket.ai.rewrite import SYSTEM_PROMPT, SYSTEM_PROMPT_UPCOMING
+
+        item = make_item(meeting_date=dt.date.today() + dt.timedelta(days=1))
+        req = build_stage2_request(item, make_facts())
+        assert len(req['system']) == 1
+        assert req['system'][0]['text'] == SYSTEM_PROMPT_UPCOMING
+        assert req['system'][0]['text'] != SYSTEM_PROMPT
+        assert req['system'][0]['cache_control'] == {'type': 'ephemeral'}
+
+    def test_stage2_request_for_a_past_meeting_carries_the_completed_prompt(self):
+        import datetime as dt
+        from docket.ai.rewrite import SYSTEM_PROMPT
+
+        item = make_item(meeting_date=dt.date.today() - dt.timedelta(days=7))
+        req = build_stage2_request(item, make_facts())
+        assert req['system'][0]['text'] == SYSTEM_PROMPT
+
+    def test_stage2_request_for_an_item_with_no_date_carries_the_completed_prompt(self):
+        from docket.ai.rewrite import SYSTEM_PROMPT
+
+        item = make_item()
+        assert not hasattr(item, 'meeting_date')
+        assert build_stage2_request(item, make_facts())['system'][0]['text'] == SYSTEM_PROMPT
+        item = make_item(meeting_date=None)
+        assert build_stage2_request(item, make_facts())['system'][0]['text'] == SYSTEM_PROMPT
+
+    def test_stage2_request_for_a_yielded_item_names_the_city(self):
+        """An item as `iterate_pending_items` yields it gives a request whose
+        user message begins with the city's name, not `City: Unknown`, and
+        whose prompt follows the meeting's date (today: upcoming)."""
+        import datetime as dt
+        from docket.ai.backfill_driver import iterate_pending_items
+        from docket.ai.rewrite import SYSTEM_PROMPT_UPCOMING
+
+        meeting_ids, item_ids = [], []
+        try:
+            with db() as conn, conn.cursor() as cur:
+                m_id, i_id = _insert_meeting_and_item(cur, "City name batch item")
+                meeting_ids.append(m_id)
+                item_ids.append(i_id)
+                cur.execute(
+                    "UPDATE agenda_items SET processing_status = 'extracted' WHERE id = %s",
+                    [i_id],
+                )
+                cur.execute("SELECT meeting_date FROM meetings WHERE id = %s", [m_id])
+                meeting_date = cur.fetchone()[0]
+
+            chunks = iterate_pending_items(
+                (meeting_date - dt.timedelta(days=1), meeting_date + dt.timedelta(days=1)),
+                stage='stage2',
+            )
+            (item,) = [it for chunk in chunks for it in chunk if it.id == i_id]
+            req = build_stage2_request(item, make_facts())
+            content = req['messages'][0]['content']
+            assert content.startswith("City: Test Batches\n")
+            assert "City: Unknown" not in content
+            # The database's CURRENT_DATE and Chicago's today can differ by
+            # a day around midnight; a meeting dated tomorrow cannot.
+            item.meeting_date = dt.date.today() + dt.timedelta(days=1)
+            assert build_stage2_request(item, make_facts())['system'][0]['text'] == (
+                SYSTEM_PROMPT_UPCOMING)
+        finally:
+            with db() as conn, conn.cursor() as cur:
+                if item_ids:
+                    cur.execute("DELETE FROM agenda_items WHERE id = ANY(%s)", [item_ids])
+                if meeting_ids:
+                    cur.execute("DELETE FROM meetings WHERE id = ANY(%s)", [meeting_ids])
+                cur.execute("DELETE FROM municipalities WHERE slug = 'test_batches_muni'")
+
+
 # ---------------------------------------------------------------------------
 # TestSubmitBatch
 # ---------------------------------------------------------------------------
@@ -177,19 +252,40 @@ class TestSubmitBatch:
 
         with patch('docket.ai.batches.anthropic.Anthropic') as mock_cls, \
              patch('docket.ai.batches.record_batch') as mock_record, \
-             patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}):
+             patch('docket.config.ANTHROPIC_API_KEY', 'test-key'):
             mock_client = mock_cls.return_value
             mock_client.messages.batches.create.return_value = mock_batch
 
             result = submit_batch(items, 'stage1', 'wave0')
 
         assert result == 'msgbatch_test001'
+        # The key is the one `docket.config` holds (plan
+        # `item-summaries-say-only-the-text`, M4; debt row D34).
+        mock_cls.assert_called_once_with(api_key='test-key')
         call_kwargs = mock_client.messages.batches.create.call_args
         requests_arg = call_kwargs[1]['requests'] if call_kwargs[1] else call_kwargs[0][0]
         assert len(requests_arg) == 2
         custom_ids = [r['custom_id'] for r in requests_arg]
         assert 'item-10-stage1' in custom_ids
         assert 'item-11-stage1' in custom_ids
+
+    def test_submit_without_a_key_raises_and_builds_no_client(self):
+        """Plan `item-summaries-say-only-the-text`, M4: the key is read
+        through `docket.config`, and a missing one is said plainly."""
+        with patch('docket.ai.batches.anthropic.Anthropic') as mock_cls, \
+             patch('docket.ai.batches.record_batch') as mock_record, \
+             patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'in-the-environment-only'}), \
+             patch('docket.config.ANTHROPIC_API_KEY', None):
+            with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY is not set"):
+                submit_batch([make_item(id=10)], 'stage1', 'wave0')
+        assert mock_cls.call_count == 0
+        assert mock_record.call_count == 0
+
+    def test_the_module_does_not_read_the_environment(self):
+        import docket.ai.batches as batches
+
+        assert not hasattr(batches, 'os')
+        assert not hasattr(batches, 'REWRITE_SYSTEM_PROMPT')
 
     def test_submit_records_batch_in_db(self):
         """submit_batch writes ai_batches + ai_batch_items rows with correct metadata."""
@@ -213,7 +309,7 @@ class TestSubmitBatch:
             mock_batch.id = _batch_id
 
             with patch('docket.ai.batches.anthropic.Anthropic') as mock_cls, \
-                 patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}):
+                 patch('docket.config.ANTHROPIC_API_KEY', 'test-key'):
                 mock_client = mock_cls.return_value
                 mock_client.messages.batches.create.return_value = mock_batch
 
@@ -284,7 +380,7 @@ class TestSubmitBatch:
             mock_batch.id = _batch_id
 
             with patch('docket.ai.batches.anthropic.Anthropic') as mock_cls, \
-                 patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}):
+                 patch('docket.config.ANTHROPIC_API_KEY', 'test-key'):
                 mock_cls.return_value.messages.batches.create.return_value = mock_batch
                 submit_batch(items, 'stage2', 'wave2')
 
@@ -356,7 +452,7 @@ class TestSubmitBatch:
             mock_batch.id = _batch_id
 
             with patch('docket.ai.batches.anthropic.Anthropic') as mock_cls, \
-                 patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}):
+                 patch('docket.config.ANTHROPIC_API_KEY', 'test-key'):
                 mock_cls.return_value.messages.batches.create.return_value = mock_batch
                 submit_batch([item_with_facts, item_without_facts], 'stage2', 'wave2')
 
@@ -417,7 +513,7 @@ class TestSubmitBatch:
             item_no_facts = make_item(id=item_ids[0])
 
             with patch('docket.ai.batches.anthropic.Anthropic') as mock_cls, \
-                 patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}):
+                 patch('docket.config.ANTHROPIC_API_KEY', 'test-key'):
                 mock_cls.return_value.messages.batches.create.return_value = MagicMock()
 
                 with pytest.raises(ValueError, match="no items to submit"):

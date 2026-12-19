@@ -214,6 +214,13 @@ The entries from here to the end of this section were made by the session of M3 
 - Decision: `dollar_figures` reads "dollar" as well as "dollars" after a number, and a `Figure`'s text for a dollar-sign figure with no scale leaves out the commas that end the number.
   Rationale: the extended rule says `the word "dollar" or "dollars"`, where the reviser's scratch pattern had only the plural; the readings are the contract and none depends on it. The trailing comma belongs to the sentence ("$100,000, $200,000"), and the figure is named in a feedback line and a stored reason.
 
+The entries from here to the end of this section were made by the session of M4 on 2026-12-19 UTC (Claude, a `cycle-run` milestone session).
+
+- Decision: the session did not make the starting `./tools/verify` run; it reads M3's closing run, made on commit `4c59649`, in its place.
+  Rationale: the rule of `skills/plan-execute/SKILL.md`. Before any edit, `git status --short` printed nothing and `git diff --stat 4c59649 HEAD -- . ':(exclude)plans'` printed nothing, so only this plan file differs from the tree that run measured. The closing run of M4 is made.
+- Decision: M4's tests are committed failing before any change under `src/`; the by-hand run over the five files in hand printed `22 failed, 143 passed` (Artifacts and Notes, M4, has the list once the milestone closes).
+  Rationale: `skills/plan-execute/SKILL.md` asks that the before state be readable from git.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-18, nothing has been executed and there is no outcome to report. The closing milestone (M6) records what the six milestones delivered against the Purpose; the retrospective itself and the move to `plans/completed/` belong to the retro stage that runs after the last milestone, not to any milestone here.

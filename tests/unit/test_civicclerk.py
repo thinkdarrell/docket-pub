@@ -141,9 +141,10 @@ class TestFlattenItems:
         result = self._flatten(items)
         assert result[0].title == "Item & Thing"
 
-    # --- Description truncation ---------------------------------------------
+    # --- The description is stored whole -------------------------------------
 
-    def test_long_description_truncated(self):
+    def test_long_description_is_kept_whole(self):
+        """Plan `item-summaries-say-only-the-text`, M4: no cut at 300."""
         items = [
             {
                 "id": 50,
@@ -153,7 +154,8 @@ class TestFlattenItems:
             },
         ]
         result = self._flatten(items)
-        assert len(result[0].description) == 300
+        assert len(result[0].description) == 500
+        assert result[0].description == "x" * 500
 
     # --- Alternative field names --------------------------------------------
 
@@ -993,13 +995,13 @@ class TestItemsOfAnAgenda:
         assert item.title == "Item"
         assert item.description == "Renews the lease. Submitted by Jane Roe, Clerk."
 
-        # The 300-character cut is applied last, over the joined text.
+        # The joined text is stored whole; nothing is cut.
         item = described(
             agendaObjectItemName="Item (submitted by Jane Roe, Clerk)",
             agendaObjectItemDescription="x" * 290,
         )
-        assert item.description == ("x" * 290 + " Submitted by Jane Roe, Clerk.")[:300]
-        assert len(item.description) == 300
+        assert item.description == "x" * 290 + " Submitted by Jane Roe, Clerk."
+        assert len(item.description) == 320
 
 
 # --- The Minutes files (plan mobile-votes-from-minutes, M4) ----------------------

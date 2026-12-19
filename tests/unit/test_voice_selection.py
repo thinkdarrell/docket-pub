@@ -64,6 +64,69 @@ def test_select_item_voice_missing_attribute_returns_completed():
     assert voice == "completed"
 
 
+# --- voice_as_of (plan `item-summaries-say-only-the-text`, M4) ---------------
+#
+# The batch path sets `voice_as_of` to the day the batch was submitted, and
+# that day stands in for today.
+
+
+def test_voice_as_of_before_a_past_meeting_gives_upcoming():
+    today = _dt.date.today()
+    item = SimpleNamespace(
+        meeting_date=today - _dt.timedelta(days=3),
+        voice_as_of=today - _dt.timedelta(days=4),
+    )
+    prompt, voice, version = select_item_voice(item)
+    assert prompt is SYSTEM_PROMPT_UPCOMING
+    assert voice == "upcoming"
+    assert version == ITEM_REWRITE_PROMPT_UPCOMING_VERSION
+
+
+def test_voice_as_of_after_a_future_meeting_gives_completed():
+    today = _dt.date.today()
+    item = SimpleNamespace(
+        meeting_date=today + _dt.timedelta(days=3),
+        voice_as_of=today + _dt.timedelta(days=4),
+    )
+    prompt, voice, version = select_item_voice(item)
+    assert prompt is SYSTEM_PROMPT
+    assert voice == "completed"
+    assert version == ITEM_REWRITE_PROMPT_VERSION
+
+
+def test_voice_as_of_on_the_meeting_day_gives_upcoming():
+    day = _dt.date.today() - _dt.timedelta(days=10)
+    item = SimpleNamespace(meeting_date=day, voice_as_of=day)
+    _, voice, _ = select_item_voice(item)
+    assert voice == "upcoming"
+
+
+def test_voice_as_of_none_falls_back_to_today():
+    today = _dt.date.today()
+    future = SimpleNamespace(meeting_date=today + _dt.timedelta(days=2), voice_as_of=None)
+    past = SimpleNamespace(meeting_date=today - _dt.timedelta(days=7), voice_as_of=None)
+    assert select_item_voice(future)[1] == "upcoming"
+    assert select_item_voice(past)[1] == "completed"
+
+
+def test_voice_as_of_that_is_not_a_date_falls_back_to_today():
+    today = _dt.date.today()
+    item = SimpleNamespace(
+        meeting_date=today - _dt.timedelta(days=7), voice_as_of="2000-01-01")
+    assert select_item_voice(item)[1] == "completed"
+    # A datetime is not a day and cannot be compared with one.
+    item = SimpleNamespace(
+        meeting_date=today - _dt.timedelta(days=7),
+        voice_as_of=_dt.datetime(2000, 1, 1, 12, 0),
+    )
+    assert select_item_voice(item)[1] == "completed"
+
+
+def test_voice_as_of_with_no_meeting_date_gives_completed():
+    item = SimpleNamespace(meeting_date=None, voice_as_of=_dt.date(2000, 1, 1))
+    assert select_item_voice(item)[1] == "completed"
+
+
 # --- select_meeting_voice ---------------------------------------------------
 
 

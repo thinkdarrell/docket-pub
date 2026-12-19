@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -17,6 +18,12 @@ VALID_STAGE1_TOOL_INPUT = {
     "parcels_affected": None,
     "acres_affected": None,
 }
+
+
+# `ai_batches.submitted_at` as the database returns it. 03:00 UTC on
+# 2026-03-02 is 21:00 on 2026-03-01 in Chicago, so a test can tell the
+# Chicago date from the UTC one.
+_SUBMITTED_AT = datetime.datetime(2026, 3, 2, 3, 0, tzinfo=datetime.timezone.utc)
 
 
 def _mock_stage1_message(tool_input: dict = None) -> MagicMock:
@@ -442,7 +449,7 @@ def test_ingest_batch_counts_fallbacks():
          patch("docket.ai.batch_ingest.anthropic.Anthropic") as anthropic_cls, \
          patch("docket.ai.batch_ingest._ingest_stage2_message") as ingest_msg:
         cur = mock_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
-        cur.fetchone.return_value = (42, "stage2", None)
+        cur.fetchone.return_value = (42, "stage2", None, _SUBMITTED_AT)
         anthropic_cls.return_value.messages.batches.results.return_value = iter(results)
         ingest_msg.side_effect = [fallback, plain, fallback]
         out = ingest_batch("msgbatch_fallbacks")
@@ -461,7 +468,7 @@ def test_ingest_batch_stage1_reports_no_fallbacks():
          patch("docket.ai.batch_ingest.anthropic.Anthropic") as anthropic_cls, \
          patch("docket.ai.batch_ingest._ingest_stage1_message", return_value=None):
         cur = mock_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
-        cur.fetchone.return_value = (42, "stage1", None)
+        cur.fetchone.return_value = (42, "stage1", None, _SUBMITTED_AT)
         anthropic_cls.return_value.messages.batches.results.return_value = iter(
             [_mock_succeeded_result("stage1-101-v1", m)])
         out = ingest_batch("msgbatch_stage1")
@@ -630,7 +637,7 @@ def test_ingest_batch_writes_cost_usd_from_message_usage():
          patch("docket.ai.batch_ingest._ingest_stage1_message") as ingest_msg:
         cur = mock_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
         # Initial SELECT for the ai_batches row: returns (batch_pk, stage, ingested_at=None)
-        cur.fetchone.return_value = (42, "stage1", None)
+        cur.fetchone.return_value = (42, "stage1", None, _SUBMITTED_AT)
         # Capture every cur.execute call so we can assert on the UPDATE.
         cur.execute.side_effect = lambda *args, **kwargs: captured_sql.append(args)
 
@@ -683,7 +690,7 @@ def test_ingest_batch_captures_anthropic_error_message_on_errored_result():
          patch("docket.ai.batch_ingest._mark_failed_permanent",
                side_effect=_capture_mark):
         cur = mock_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
-        cur.fetchone.return_value = (44, "stage1", None)
+        cur.fetchone.return_value = (44, "stage1", None, _SUBMITTED_AT)
 
         anthropic_client = MagicMock()
         anthropic_cls.return_value = anthropic_client
@@ -717,7 +724,7 @@ def test_ingest_batch_writes_zero_cost_when_no_successful_results():
          patch("docket.ai.batch_ingest.anthropic.Anthropic") as anthropic_cls, \
          patch("docket.ai.batch_ingest._mark_failed_permanent"):
         cur = mock_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
-        cur.fetchone.return_value = (43, "stage1", None)
+        cur.fetchone.return_value = (43, "stage1", None, _SUBMITTED_AT)
         cur.execute.side_effect = lambda *args, **kwargs: captured_sql.append(args)
 
         anthropic_client = MagicMock()
@@ -822,3 +829,203 @@ def test_ingest_stage2_unsupported_figure_reaches_finalize_as_the_fallback():
     assert rewrite.headline is None
     assert rewrite.text_fallback == (
         "dollar figure $1.3M in headline not in the item's text after one retry")
+
+
+# ---------------------------------------------------------------------------
+# Plan `item-summaries-say-only-the-text`, M4: the batch path chooses the
+# voice by the meeting's date, as of the day the batch was submitted, and
+# stores the voice and version of the prompt it sent.
+# ---------------------------------------------------------------------------
+
+_M4_MUNI_SLUG = 'test_batch_ingest_voice_muni'
+
+
+def _m4_seed(meeting_date):
+    """One city, one meeting on `meeting_date`, one extracted item with
+    Stage 1 facts. Returns (meeting_id, item_id)."""
+    import json
+    from docket.db import db
+
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO municipalities (slug, name, state, adapter_class, active)
+            VALUES (%s, 'Test Batch Voice', 'AL', 'granicus', TRUE)
+            ON CONFLICT (slug) DO UPDATE SET active = TRUE
+            RETURNING id
+            """,
+            [_M4_MUNI_SLUG],
+        )
+        muni_id = cur.fetchone()[0]
+        cur.execute(
+            """
+            INSERT INTO meetings (municipality_id, meeting_type, meeting_date, source_url, title)
+            VALUES (%s, 'council', %s, 'http://test.batchvoice.example', 'Test Voice Meeting')
+            RETURNING id
+            """,
+            [muni_id, meeting_date],
+        )
+        meeting_id = cur.fetchone()[0]
+        cur.execute(
+            """
+            INSERT INTO agenda_items
+                (meeting_id, title, description, is_consent, processing_status, extracted_facts)
+            VALUES (%s, 'A Resolution approving an agreement for HVAC service',
+                    'An agreement with Acme Industries for HVAC service at City Hall.',
+                    FALSE, 'extracted', %s::jsonb)
+            RETURNING id
+            """,
+            [meeting_id, json.dumps(VALID_STAGE1_TOOL_INPUT)],
+        )
+        item_id = cur.fetchone()[0]
+    return meeting_id, item_id
+
+
+def _m4_cleanup(meeting_id, item_id):
+    from docket.db import db
+
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM agenda_items WHERE id = %s", [item_id])
+        cur.execute("DELETE FROM meetings WHERE id = %s", [meeting_id])
+        cur.execute("DELETE FROM municipalities WHERE slug = %s", [_M4_MUNI_SLUG])
+
+
+def _m4_stored(item_id):
+    from docket.db import db
+
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT ai_rewrite_voice, ai_rewrite_version, processing_status::text, headline "
+            "FROM agenda_items WHERE id = %s",
+            [item_id],
+        )
+        return cur.fetchone()
+
+
+def _chicago_today():
+    from zoneinfo import ZoneInfo
+
+    return datetime.datetime.now(ZoneInfo("America/Chicago")).date()
+
+
+def test_load_item_view_returns_meeting_date_and_voice_as_of():
+    from docket.ai.batch_ingest import _load_item_view
+
+    meeting_id, item_id = _m4_seed(datetime.date(2026, 3, 1))
+    try:
+        item, facts = _load_item_view(item_id, datetime.date(2026, 2, 28))
+        assert facts is not None
+        assert item.meeting_date == datetime.date(2026, 3, 1)
+        assert item.voice_as_of == datetime.date(2026, 2, 28)
+        assert item.city_name == 'Test Batch Voice'
+
+        item, _ = _load_item_view(item_id)
+        assert item.meeting_date == datetime.date(2026, 3, 1)
+        assert item.voice_as_of is None
+    finally:
+        _m4_cleanup(meeting_id, item_id)
+
+
+def test_batch_submitted_before_the_meeting_and_ingested_after_stores_upcoming():
+    """A batch submitted the day before a meeting and ingested the day after
+    sent the upcoming prompt, so the row is stored with voice `upcoming` and
+    the upcoming version; `recast_post_meeting_ai` then finds it."""
+    from docket.ai import batch_ingest
+    from docket.ai.rewrite import (
+        ITEM_REWRITE_PROMPT_UPCOMING_VERSION,
+        ITEM_REWRITE_PROMPT_VERSION,
+    )
+
+    today = _chicago_today()
+    meeting_day = today - datetime.timedelta(days=1)
+    submitted_day = today - datetime.timedelta(days=2)
+    meeting_id, item_id = _m4_seed(meeting_day)
+    try:
+        rewrite = batch_ingest._ingest_stage2_message(
+            item_id, _mock_stage2_message(dict(_VALID_STAGE2)), submitted_day)
+        assert rewrite.headline == _VALID_STAGE2["headline"]
+        voice, version, status, headline = _m4_stored(item_id)
+        assert status == "completed"
+        assert headline == _VALID_STAGE2["headline"]
+        assert voice == "upcoming"
+        assert version == ITEM_REWRITE_PROMPT_UPCOMING_VERSION
+        assert version != ITEM_REWRITE_PROMPT_VERSION
+    finally:
+        _m4_cleanup(meeting_id, item_id)
+
+
+def test_batch_submitted_after_the_meeting_stores_completed():
+    from docket.ai import batch_ingest
+    from docket.ai.rewrite import ITEM_REWRITE_PROMPT_VERSION
+
+    today = _chicago_today()
+    meeting_id, item_id = _m4_seed(today - datetime.timedelta(days=3))
+    try:
+        batch_ingest._ingest_stage2_message(
+            item_id, _mock_stage2_message(dict(_VALID_STAGE2)),
+            today - datetime.timedelta(days=2))
+        voice, version, status, _ = _m4_stored(item_id)
+        assert status == "completed"
+        assert voice == "completed"
+        assert version == ITEM_REWRITE_PROMPT_VERSION
+    finally:
+        _m4_cleanup(meeting_id, item_id)
+
+
+def test_ingest_stage2_message_hands_voice_as_of_to_the_item_view():
+    from docket.ai import batch_ingest
+
+    day = datetime.date(2026, 3, 1)
+    with patch.object(batch_ingest, "_load_item_view", return_value=(None, None)) as load:
+        with pytest.raises(batch_ingest.AIPermanentRowError):
+            batch_ingest._ingest_stage2_message(7, _mock_stage2_message(dict(_VALID_STAGE2)), day)
+    load.assert_called_once_with(7, day)
+
+
+def test_batch_retry_is_sent_in_the_voice_of_the_first_request():
+    """The live retry of a batch row goes through `select_item_voice` with
+    the same item view, so it carries the prompt the batch request did."""
+    from docket.ai.rewrite import SYSTEM_PROMPT_UPCOMING
+
+    today = _chicago_today()
+    item = _stage2_item(
+        description='The caption again.',
+        meeting_date=today - datetime.timedelta(days=1),
+        voice_as_of=today - datetime.timedelta(days=2),
+    )
+    overlong = dict(_VALID_STAGE2, headline="x" * 90)
+    with patch("docket.ai.rewrite.anthropic_client") as mock_client:
+        mock_client.messages.create.return_value = _mock_stage2_message(dict(_VALID_STAGE2))
+        rewrite = _ingest_stage2_with_item(item, overlong)
+    assert rewrite.headline == _VALID_STAGE2["headline"]
+    assert mock_client.messages.create.call_count == 1
+    system = mock_client.messages.create.call_args.kwargs["system"]
+    assert system[0]["text"] == SYSTEM_PROMPT_UPCOMING
+
+
+def test_ingest_batch_passes_the_chicago_date_of_submitted_at():
+    """`ingest_batch` reads `ai_batches.submitted_at` and hands each Stage 2
+    row its Chicago date: 03:00 UTC on 2026-03-02 is 2026-03-01 there."""
+    from docket.ai.batch_ingest import ingest_batch
+    from docket.ai.rewrite_schema import ItemRewrite
+
+    plain = ItemRewrite(
+        is_substantive=True, headline="Council approves new HVAC contract",
+        why_it_matters=None, significance_rationale="r", significance_score=7,
+        consent_placement_rationale="r", consent_placement_score=2,
+        suggested_badge_slugs=[], confidence="high")
+    msg = _mock_stage2_message(_VALID_STAGE2)
+    msg.usage = None
+    with patch("docket.ai.batch_ingest.db") as mock_db, \
+         patch("docket.ai.batch_ingest.anthropic.Anthropic") as anthropic_cls, \
+         patch("docket.ai.batch_ingest._ingest_stage2_message", return_value=plain) as ingest_msg:
+        cur = mock_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+        cur.fetchone.return_value = (42, "stage2", None, _SUBMITTED_AT)
+        anthropic_cls.return_value.messages.batches.results.return_value = iter(
+            [_mock_succeeded_result("stage2-101-v4", msg)])
+        out = ingest_batch("msgbatch_voice")
+        select_sql = cur.execute.call_args_list[0].args[0]
+
+    assert out["succeeded"] == 1
+    assert "submitted_at" in select_sql
+    ingest_msg.assert_called_once_with(101, msg, datetime.date(2026, 3, 1))
