@@ -52,7 +52,7 @@ from docket.ai.extraction import (
 from docket.ai.pricing import Usage, calculate_cost_usd, usage_add
 from docket.ai.extraction_schema import StructuredFacts
 from docket.ai.pipeline import finalize_from_rewrite
-from docket.ai.rewrite import STAGE2_TOOL
+from docket.ai.rewrite import STAGE2_TOOL, apply_title_only
 from docket.ai.rewrite_schema import ItemRewrite
 from docket.db import db
 
@@ -264,6 +264,10 @@ def _ingest_stage2_message(item_id: int, message) -> None:
         payload, item_id,
         retry_ctx=(item, facts, enabled_slugs),
     )
+
+    # An item whose only text is a short title has no why_it_matters,
+    # whatever the model returned (as `rewrite_item` does on the worker path).
+    rewrite = apply_title_only(rewrite, item)
 
     # Shared with the sync worker path. No new LLM calls.
     finalize_from_rewrite(item, facts, rewrite)

@@ -25,6 +25,7 @@ from docket.ai.cache import cache_get, cache_key, cache_put
 from docket.ai.exceptions import AIPermanentRowError
 from docket.ai.extraction import _coerce_unknown_enums, _emit_usage, _truncate_overlong_strings
 from docket.ai.extraction_schema import StructuredFacts
+from docket.ai.rewrite_guard import has_no_description, is_title_only
 from docket.ai.rewrite_schema import ItemRewrite
 
 log = logging.getLogger(__name__)
@@ -73,6 +74,59 @@ STAGE2_TOOL = {
 }
 
 
+# Said once before the examples of each prompt. Every example below is a
+# pattern with bracketed placeholders, never a filled-in line: a filled-in
+# example is a specific the model can copy into an item whose text does
+# not hold it (plan `item-summaries-say-only-the-text`, M1).
+PLACEHOLDER_NOTE = """\
+    The words in [brackets] are placeholders. Fill each one only from the
+    item's title or description; if the text does not give it, write the
+    line without it. Never output a bracket.
+"""
+
+# The same block, word for word, in both voices. The upcoming prompt's
+# VOICE block governs tense; this governs content.
+ONLY_TEXT_RULES = """\
+ONLY WHAT THE TEXT SAYS — HARD RULES:
+  - Every description, cost, count and date you write must be in the item's
+    title or description. If it is not there, leave it out. Do not estimate,
+    round, add up or count: a total or a count the text does not state is
+    left out.
+  - Do not characterize. Words such as "abandoned", "blighted", "sole-source",
+    "competitive", "downtown" or "first-time" are used only when the title or
+    description uses them.
+  - Write the stage the text states and no later one. A first reading is not
+    adopted. A resolution that sets a public hearing has set a hearing; it has
+    not approved what the hearing is about. An authorization to apply for a
+    grant is an application; nothing has been received or awarded.
+  - Name what an amount is. An amount "not to exceed" or "up to" is a ceiling:
+    say "up to". A running or cumulative total is a total, not new money: say
+    what this item adds if the text says it, and call the larger figure the
+    total. An amount applied for or requested is requested, not received.
+  - Write each dollar figure with exactly the value the text gives. Never
+    round a figure and never drop its cents: an amount the text gives to the
+    cent is written to the cent. Shorten a figure with K or M only when the
+    short form is exactly the text's value; an uneven amount is written out
+    in full. If the exact figure does not fit, shorten the other words or
+    leave the figure out. Write a figure with a dollar sign and digits, not
+    in words, and write both ends of a range in full. A figure that is not
+    in the title or description is rejected by a check.
+  - The Stage 1 facts and the "Dollar amount" line are a machine's reading
+    of the same title and description, and they can be wrong. They are not a
+    source. Write a count, a method, a date or an amount only when you can
+    find it in the Title or the Description yourself.
+  - If the Description line says the title is this item's only text and the
+    title is a short label (under 100 characters), write the headline as a
+    plain restatement of the title and set why_it_matters to null. A longer
+    title with no description is the city's whole caption: every rule here
+    applies to it as the text.
+  - If the text gives no consequence you can state without adding to it, set
+    why_it_matters to null.
+  - A headline over 80 characters or a why_it_matters over 280 is rejected,
+    not shortened for you.
+"""
+
+
 SYSTEM_PROMPT = """You are rewriting a single agenda item for citizens reading docket.pub.
 
 You receive:
@@ -99,7 +153,7 @@ reading of communications, recess, executive session close-out. For these:
 IMPORTANT — DO NOT MARK PROCEDURAL:
   - Routine consent-agenda vendor payments / invoices / claims for
     purchases, even if small dollar (e.g. "Resolution approving
-    payment to Acme Industries, $367 for office supplies"). These
+    payment to [vendor], [amount] for [goods]"). These
     items HAVE a counterparty and a funding source — they are
     substantive spending decisions on rubber-stamp consent. Mark
     them is_substantive=true with low significance (typically 1–3,
@@ -121,49 +175,52 @@ citizens deserve to know. For these:
     Aim for 50-70 chars when you can; the 80-char cap is breathing
     room for dense items (vendor name + dollar amount + purpose).
 
+""" + PLACEHOLDER_NOTE + """
     Good headlines:
-      "Council awards $4.2M HVAC contract to Acme Industries"
-      "Settlement: City pays $250K for 2024 use-of-force claim"
-      "Sole-source: Flock licenses extended 5 years for $1.8M"
-      "BPRA: 14 blighted properties move toward demolition"
-      "Land Bank acquires 6 tax-delinquent parcels in District 4"
-      "Body-cam footage release rules tighten to 30 days"
-      "Annexation: Hidden Lake parcel joins city limits"
+      "[Vendor] wins [amount] contract for [purpose]"
+      "City settles [case name] for [amount]"
+      "[Board] moves [count] properties toward demolition"
+      "City to apply for [amount] [program] grant"
+      "Hearing set for [date] on rezoning at [address]"
+      "First reading: [subject of the ordinance]"
+      "[Program] spending capped at up to [amount]"
 
     Bad headlines (would fail validation or quality bar):
       "Approval"                    ← too short (<10 chars)
       "Item passed"                 ← lazy, no info
-      "Resolution No. 2026-0142"    ← procedural identifier, not content
+      "Resolution No. [number]"     ← procedural identifier, not content
       "Authorizes Mayor"            ← city-first framing
       "Whereas the Council..."      ← banned legalese
-      "$1.8M contract"              ← missing what/who
+      "[amount] contract"           ← missing what/who
       "Important decision today"    ← vague, no actor or consequence
+      "City wins [amount] grant"    ← the text only authorizes applying
+      "Abandoned structure at [address] to be demolished"
+                                    ← "abandoned" is not in the text
 
-(2) Write WHY IT MATTERS (≤280 chars; one or two sentences. Use the
-    second sentence for items with multiple impact vectors or to
-    add a specific data point — "Affects ~3,400 households" /
-    "Project finishes summer 2027").
+(2) Write WHY IT MATTERS (≤280 chars; one or two sentences. Use a
+    second sentence only for a second fact the text states).
 
-    Identify the DIRECT CONSEQUENCE for residents. Ask: will this change
-    their taxes, their commute, their property rights, their utility costs,
-    or their neighborhood's safety? If no direct consequence exists,
-    describe the specific change to public services or city operations.
+    Identify the DIRECT CONSEQUENCE for residents that the text states.
+    Ask: will this change their taxes, their commute, their property
+    rights, their utility costs, or their neighborhood's safety? If no
+    direct consequence exists, describe the specific change to public
+    services or city operations that the text states. If the text
+    states neither, set why_it_matters to null (see the hard rules
+    below).
 
     Use RESIDENT-first framing, not CITY-first framing.
 
-    Good (resident-first): "Higher water rates for homes in Wards 4 and 7
-      starting August. Affects ~3,400 households."
-    Good (resident-first): "Smoother commute on Highway 280; project
-      finishes summer 2027."
-    Good (resident-first): "Body-cam footage rules tighten — police must
-      release video within 30 days of force incidents."
-    Good (resident-first): "Land Bank takes over abandoned house at 123
-      Main; clears tax debt to make it sale-ready."
+    Good (resident-first): "[Who the text names] will [what changes],
+      starting [date the text gives]."
+    Good (resident-first): "Lets [agency] [action the text names] at
+      [address]."
+    Bad (not in the text): "Helps stabilize surrounding property values."
     Bad (city-first):      "Authorizes the Mayor to enter into an agreement
-      to fund operations of the Birmingham Water Works."
-    Bad (procedure-first): "Approves contract amendment #4 with vendor X."
+      to fund operations of [agency]."
+    Bad (procedure-first): "Approves contract amendment [number] with
+      [vendor]."
     Bad (vague):           "Important policy change affecting residents."
-    Bad (jargon-laden):    "Whereas, pursuant to Section 2.31, hereby
+    Bad (jargon-laden):    "Whereas, pursuant to Section [number], hereby
       authorizing said procurement of aforesaid services."
 
 (3) Score significance_score 0-10 (0 = trivial, 10 = major impact).
@@ -177,6 +234,7 @@ citizens deserve to know. For these:
     in the user message. Include only badges you are reasonably confident
     apply. Empty list is acceptable.
 
+""" + ONLY_TEXT_RULES + """
 BANNED WORDS — HARD (avoid entirely):
   Whereas, Heretofore, Hereinafter, Hereby, Hereto, Hereof, Notwithstanding,
   Aforesaid, Aforementioned, Pursuant to, Be it resolved, In the matter of,
@@ -255,34 +313,39 @@ annexations, and routine spending. For these:
 (1) Write a HEADLINE (≤80 chars) in forward-looking voice.
     Must be ≥10 characters with substantive content.
 
+""" + PLACEHOLDER_NOTE + """
     Good upcoming headlines:
-      "Council to consider $4.2M HVAC contract with Acme Industries"
-      "Proposed settlement: $250K payout for 2024 use-of-force claim"
-      "Sole-source: Flock license extension up for 5-year, $1.8M vote"
-      "BPRA to vote on 14 blighted properties for demolition"
-      "Land Bank acquisition: 6 tax-delinquent parcels in District 4"
-      "Body-cam release rules would tighten to 30 days"
-      "Annexation request: Hidden Lake parcel weighs joining city"
+      "Council to consider [amount] contract with [vendor] for [purpose]"
+      "Proposed settlement of [case name] for [amount]"
+      "[Board] to vote on [count] properties for demolition"
+      "Council to consider applying for [amount] [program] grant"
+      "Hearing to be set on rezoning at [address]"
+      "First reading: proposed [subject of the ordinance]"
+      "[Program] spending would be capped at up to [amount]"
 
     Bad upcoming headlines:
-      "Council awards $4.2M contract"  ← past-tense, decision implied
-      "City pays $250K settlement"     ← past-tense, decision implied
-      "$1.8M contract approved"        ← past-tense
-      "Important decision today"       ← vague
+      "Council awards [amount] contract"  ← past-tense, decision implied
+      "City pays [amount] settlement"     ← past-tense, decision implied
+      "[amount] contract approved"        ← past-tense
+      "Important decision today"          ← vague
+      "City to win [amount] grant"        ← the text only proposes applying
+      "Abandoned structure at [address] up for demolition"
+                                          ← "abandoned" is not in the text
 
 (2) Write WHY IT MATTERS (≤280 chars) in forward-looking voice.
-    Identify the DIRECT CONSEQUENCE for residents IF the council
-    approves the item. Use phrasings like "would", "if approved",
-    "the proposed change".
+    Identify the DIRECT CONSEQUENCE for residents, as the text states
+    it, IF the council approves the item. Use phrasings like "would",
+    "if approved", "the proposed change". Use a second sentence only
+    for a second fact the text states. If the text states no
+    consequence, set why_it_matters to null (see the hard rules below).
 
     Good (forward, resident-first):
-      "Would raise water rates for Wards 4 and 7 starting in August.
-       Affects ~3,400 households if approved."
-      "If approved, would tighten body-cam release rules — police
-       would have to release video within 30 days of force incidents."
-      "Land Bank would take over an abandoned house at 123 Main and
-       clear tax debt to make it sale-ready."
-    Bad (past-tense): "Higher water rates for homes in Wards 4 and 7."
+      "If approved, [who the text names] would [what changes],
+       starting [date the text gives]."
+      "Would let [agency] [action the text names] at [address]."
+    Bad (not in the text): "Would help stabilize surrounding property
+      values."
+    Bad (past-tense): "[Agency] took over the property at [address]."
     Bad (city-first): "Authorizes the Mayor to enter into an agreement…"
 
 (3) Score significance_score 0-10 (0 = trivial, 10 = major impact).
@@ -295,6 +358,7 @@ annexations, and routine spending. For these:
 (5) Suggest BADGE SLUGS from the per-city policy badge list provided
     in the user message. Empty list is acceptable.
 
+""" + ONLY_TEXT_RULES + """
 BANNED WORDS — HARD: same legalese list as the standard prompt
 (Whereas, Heretofore, Hereinafter, Hereby, Pursuant to, Be it resolved,
 Aforesaid, etc.).
@@ -424,12 +488,20 @@ def build_user_message(
     policy_slugs_csv = ", ".join(enabled_policy_badges) if enabled_policy_badges else "(none)"
     facts_json = json.dumps(facts.model_dump(mode='json'), indent=2)
 
+    # An item with no description gets a line saying so; for every other
+    # item the message is byte for byte what it was, which keeps its
+    # cache key.
+    if has_no_description(item):
+        description_line = "Description: (none; the title is this item's only text)"
+    else:
+        description_line = f"Description: {item.description or ''}"
+
     parts = [
         f"City: {city_name}",
         f"Available policy badge slugs: {policy_slugs_csv}",
         "",
         f"Title: {item.title or ''}",
-        f"Description: {item.description or ''}",
+        description_line,
         f"Sponsor: {item.sponsor or 'unknown'}",
         f"Dollar amount: {item.dollars_amount or 0}",
         f"Topic (legacy): {item.topic or 'uncategorized'}",
@@ -444,6 +516,20 @@ def build_user_message(
         parts.append(extra_instruction)
 
     return "\n".join(parts).rstrip()
+
+
+def apply_title_only(rewrite: ItemRewrite, item) -> ItemRewrite:
+    """Remove ``why_it_matters`` from a substantive rewrite of an item whose
+    only text is a short title (``rewrite_guard.is_title_only``), whatever
+    the model returned; every other rewrite is returned unchanged.
+
+    A line about consequences cannot be written from a label alone. The
+    prompt and the user message tell the model so as well; deciding it
+    here makes the result certain.
+    """
+    if rewrite.is_substantive and is_title_only(item):
+        return rewrite.model_copy(update={"why_it_matters": None})
+    return rewrite
 
 
 def rewrite_item(
@@ -477,7 +563,8 @@ def rewrite_item(
     if cached is not None:
         log.debug("stage 2 cache hit for item %s", getattr(item, 'id', '?'))
         # Re-validate via Pydantic in case schema tightened across versions
-        return ItemRewrite.model_validate(cached['response']), cached['model']
+        rewrite = ItemRewrite.model_validate(cached['response'])
+        return apply_title_only(rewrite, item), cached['model']
 
     # Cache miss — call the API using tool-use to enforce the ItemRewrite schema
     response = anthropic_client.messages.create(
@@ -550,4 +637,6 @@ def rewrite_item(
         log.warning("stage 2 cache_put failed for item %s; result still returned",
                     getattr(item, 'id', '?'), exc_info=True)
 
-    return rewrite, served_model
+    # The cache holds the model's answer; the title-only rule is applied
+    # to what is returned, on this path and on a cache hit alike.
+    return apply_title_only(rewrite, item), served_model

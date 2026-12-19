@@ -38,8 +38,13 @@ class ItemRewrite(BaseModel):
             # Density validation (decision #87): headline must be >= 10 chars
             assert self.headline and len(self.headline.strip()) >= 10, \
                 "substantive items must have a headline >= 10 chars"
-            assert self.why_it_matters and len(self.why_it_matters.strip()) > 0, \
-                "substantive items must have a non-empty why_it_matters"
+            # A substantive item may have no why_it_matters: an item whose
+            # only text is a short title, or one whose text gives no
+            # consequence. A rule that every substantive item has one is a
+            # standing instruction to invent one. When present it is not
+            # blank.
+            assert self.why_it_matters is None or len(self.why_it_matters.strip()) > 0, \
+                "a substantive item's why_it_matters is null or non-empty"
             assert self.significance_score is not None
             assert self.consent_placement_score is not None
         return self

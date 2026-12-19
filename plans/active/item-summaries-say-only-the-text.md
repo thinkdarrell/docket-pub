@@ -16,7 +16,7 @@ Two things the operator should know before reprocessing anything, both read from
 
 ## Progress
 
-- [ ] M1: both Stage 2 prompts in `src/docket/ai/rewrite.py` hold placeholder examples and the only-what-the-text-says rules, the Stage 1 prompt in `src/docket/ai/extraction.py` returns procurement_method "unknown" unless the text states the method, and an item whose only text is its title is stored with a headline and no why_it_matters, which `ItemRewrite` and the card accept; the new unit tests pass and `./tools/verify` passes.
+- [x] (2026-12-19 05:07Z) M1: both Stage 2 prompts in `src/docket/ai/rewrite.py` hold placeholder examples and the only-what-the-text-says rules, the Stage 1 prompt in `src/docket/ai/extraction.py` returns procurement_method "unknown" unless the text states the method, and an item whose only text is its title is stored with a headline and no why_it_matters, which `ItemRewrite` and the card accept; the new unit tests pass and `./tools/verify` passes.
 - [ ] M2: an over-length headline or why_it_matters is rejected and Stage 2 is asked once more with the failure stated, on the worker path and the batch-ingest path through one shared function; nothing is cut; a second failure stores no headline and no why_it_matters with the reason in `score_overrides`; `_truncate_overlong_strings` is gone; `./tools/verify` passes.
 - [ ] M3: every rewrite's dollar figures are checked in code against the item's title and description by `src/docket/ai/rewrite_guard.py`, a figure the text does not hold is one more reason for the single retry, and a second failure stores the title-only fallback with the reason; `./tools/verify` passes.
 - [ ] M4: the batch path chooses the Stage 2 voice by meeting date as the worker does and stores the voice and version of the prompt it sent, `src/docket/ai/batches.py` reads its API key through `docket.config`, and the CivicClerk adapter returns an item's description whole, which `docs/specs/civicclerk-ingest.md` says; `./tools/verify` passes.
@@ -48,6 +48,17 @@ Added on 2026-12-18 by the revision that followed the team review. The reviser (
   Evidence: the twelve shortest titles are the 71- and 72-character "A Resolution approving the itemized (or advanced) expense accounts of city employees." Their stored lines include "improving cash flow for employee reimbursements" and "from the general fund", which the caption does not say. Each has a description (the caption and its submitter), so the code rule does not reach them; the prompt's null rule must, and golden case `sparse-expense-accounts` measures it.
 - Observation: Stage 1 hands Stage 2 a count, and the batch-ingest retry can stop a whole batch.
   Evidence: `StructuredFacts` in `src/docket/ai/extraction_schema.py` has no dollar field but has `parcels_affected`, a count the Stage 1 model makes, and `build_user_message` in `src/docket/ai/rewrite.py` prints the facts as JSON beside the line `Dollar amount: <agenda_items.dollars_amount>`, the regex-read figure. In `ingest_batch` (`src/docket/ai/batch_ingest.py`) only `AIPermanentRowError` is caught per row; the Stage 2 client is built with `max_retries=0`, so a rate-limit error raised by the live retry leaves the loop, the batch stays un-ingested, and the next poll starts it again from its first row.
+
+Added by the session of M1 (2026-12-19 UTC; Claude, a `cycle-run` milestone session).
+
+- Observation: the rule block as the plan gives it, word for word, breaks two of the phrases M1's test looks for across a line: "Never" ends one line and "round" begins the next, and "not a" and "source" likewise.
+  Evidence: the block's lines "Write each dollar figure with exactly the value the text gives. Never" and "round a figure and never drop its cents" in Interfaces and Dependencies. A test of `phrase in prompt.lower()` fails on the block as written; the test reads the prompt with white space collapsed (Decision Log).
+- Observation: one clause of `apply_title_only` cannot be told from its absence by any test: the `rewrite.is_substantive` condition.
+  Evidence: of 22 removals made one at a time on an in-memory copy of the source (Artifacts and Notes, M1), 21 failed at least one test and this one failed none (`150 passed`). A rewrite that is not substantive already has `why_it_matters` None by `ItemRewrite`'s validator, so setting it to None again changes nothing. The clause is kept because the plan's text of the function states it and because it leaves a procedural rewrite the same object.
+- Observation: both prompts now hold the bracketed spans `[]` (in "Set suggested_badge_slugs = []") and `[brackets]` beside the placeholders, which M3's test of `placeholder_brackets` over every span of the prompts will meet.
+  Evidence: `re.findall(r"\[[^\]]*\]", prompt)` run by the session over both prompts printed `'[]'` and `'[brackets]'` in each list.
+- Observation: no existing test outside the six files in hand depended on the old examples, on a required `why_it_matters`, or on the description line of an item with no description.
+  Evidence: the closing `./tools/verify` passed with no test restated (Artifacts and Notes, M1).
 
 ## Decision Log
 
@@ -113,9 +124,30 @@ The entries from here to the end of this section were added on 2026-12-18 by the
 - Decision: five of the review's suggestions are not taken. `src/docket/ai/transcripts/cards.py` is not changed. `ai_batches.submitted_at` gets no None guard. `settle_rewrite` is not moved into M1. No Python reader of `ItemRewrite` needs a guard. Card CSS for a long fallback title is not a session's check.
   Rationale: each was checked against the code on 2026-12-18. `cards.py` prints `site headline:` on its own line above `site summary:`, so an item with a headline and no "why it matters" already sends its headline, and `site summary: none` is then true. `submitted_at` is `TIMESTAMPTZ NOT NULL DEFAULT NOW()` (migration 013). Moving the two validation ladders into one function in M1 would add a refactor to the plan's largest milestone to save one line that M2 deletes. `git grep` for `rewrite.` over `src/docket/ai/reconcile.py`, `pipeline.py` and `badges_process.py` shows `reconcile_stages` reads only `is_substantive` and `finalize_from_rewrite` passes `headline` and `why_it_matters` to the UPDATE as values; nothing calls a method on either. A session has no browser; the look at a fallback card at phone width is the operator's step 6, and rows with no headline (procedural items) already print whole titles in the same card.
 
+The entries from here to the end of this section were made by the session of M1 on 2026-12-19 UTC (Claude, a `cycle-run` milestone session).
+
+- Decision: the session made the starting `./tools/verify` run and did not read it from the plan.
+  Rationale: the plan named no commit on which a whole run had passed; the authoring baseline is a by-hand run over nine test files. The run is in Artifacts and Notes, M1.
+- Decision: the rule block and the sentence that introduces the examples are two module constants of `src/docket/ai/rewrite.py`, `ONLY_TEXT_RULES` and `PLACEHOLDER_NOTE`, joined into both `SYSTEM_PROMPT` and `SYSTEM_PROMPT_UPCOMING`; the block is the plan's text with the Markdown indent of four spaces removed.
+  Rationale: "word for word, to both prompts" is certain when there is one copy. Two pasted copies would drift at the first edit. The prompts are still plain strings and every importer reads them as before.
+- Decision: M1's phrase test reads each prompt lower-cased with white space collapsed to single spaces.
+  Rationale: the block wraps "Never round" and "not a source" across lines (Surprises). The other choice was to re-wrap the block, which the plan gives word for word; the test's purpose, that the rule is stated, does not depend on where a line ends.
+- Decision: in the why-it-matters task of both prompts, the sentences around the examples were changed as well as the examples: the completed prompt's "If no direct consequence exists, describe the specific change to public services or city operations" now ends "that the text states. If the text states neither, set why_it_matters to null (see the hard rules below)", and the upcoming prompt's task says "as the text states it" and the same null sentence.
+  Rationale: the Plan of Work names the examples and the parenthetical, not these sentences, but left as they were they tell the model always to write a line, against the rule block's "set why_it_matters to null" a screen later. The ambiguity is inside the milestone (the prompts' text) and is resolved toward the rule the plan adds. The structure (five tasks, resident-first framing, the question about taxes and commute) stands.
+- Decision: beyond the placeholder lists the plan gives, the upcoming prompt carries forward-voice forms of the first-reading and the ceiling headlines, of the two new bad headlines, and of the "not in the text" bad line; the names "Birmingham Water Works", "vendor X", "#4" and "Section 2.31" in the bad why-it-matters examples became `[agency]`, `[vendor]`, `[number]`.
+  Rationale: the plan says "the same lists in forward voice" and "names and numbers replaced by placeholders", and quotes five of the upcoming headlines; the rest are the session's wording of the same lists.
+- Decision: `build_user_message` prints the title-only line by `has_no_description`, which is true only when the description and the raw text are both empty; an item with an empty description and a raw text keeps the line `Description: ` as before.
+  Rationale: the Plan of Work names that function for the line. The message never showed the raw text, so for such an item it is unchanged and so is its cache key.
+- Decision: the cache keeps the model's answer as it came; `apply_title_only` is applied to what `rewrite_item` returns, on a hit and on a miss.
+  Rationale: the Plan of Work says both paths. Storing the altered answer would make the cache depend on a rule of code that M2 moves into `settle_rewrite`.
+- Decision: no prompt version was raised and no document under `docs/` was edited.
+  Rationale: both are M6's. Until then an unchanged item with a cached answer gets the answer written under the old prompt, as Context says.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-18, nothing has been executed and there is no outcome to report. The closing milestone (M6) records what the six milestones delivered against the Purpose; the retrospective itself and the move to `plans/completed/` belong to the retro stage that runs after the last milestone, not to any milestone here.
+
+After M1 (2026-12-19 UTC). Delivered against the Purpose: the two Stage 2 prompts hold placeholder examples only and the rule block; the Stage 1 prompt returns "unknown" for the method unless the text states it; a substantive `ItemRewrite` may have no `why_it_matters`; an item with no description and a title under 100 characters has its `why_it_matters` removed by code on the worker path and the batch-ingest path, and its user message says the title is its only text. Not yet delivered: the retry in place of the cut (M2), the dollar and bracket checks (M3), the batch path's voice and the whole CivicClerk description (M4), the golden set (M5), the versions, spec and decisions (M6). No carve-out against M1's acceptance. Nothing was measured on a real model: what the new prompts do to real items is the operator's comparison (step 2).
 
 ## Context and Orientation
 
@@ -265,7 +297,7 @@ A milestone session starts and ends with the check command and records the last 
 
     ./tools/verify
 
-Expected on success, not yet observed for any milestone: a line `verify: <N>s of the 360 s budget (AGENTS.md Commands).` followed by `verify: all 6 checks passed in <N>s.`
+Expected on success, not yet observed for any milestone: a line `verify: <N>s of the 360 s budget (AGENTS.md Commands).` followed by `verify: all 6 checks passed in <N>s.` Observed by M1's session at its start (79s) and at its close (80s); Artifacts and Notes, M1, has both.
 
 To run chosen test files by hand on a database of their own, keeping the whole output (replace `m1` with the milestone and the paths with the files in hand):
 
@@ -461,6 +493,48 @@ The new tests before any change under `src/`, by the by-hand line of Concrete St
     66 failed, 84 passed, 1 warning in 1.21s
 
 The 66 are: seven in `tests/unit/test_rewrite.py` (six of `TestTitleOnlyItems` and `test_user_message_without_description_says_title_is_only_text`), 56 in `tests/unit/test_rewrite_prompts.py` (19 of the 22 invented-specific cases, both no-dollar-figure cases, all 24 rule-phrase cases, both cases of the caps-and-null test, and all nine of `TestIsTitleOnly`, each of which imports `docket.ai.rewrite_guard` inside the test), `test_why_it_matters_none_accepted` in `test_rewrite_schema.py`, `test_stage1_prompt_returns_unknown_method_unless_text_states_it` in `test_extraction.py`, and `test_ingest_stage2_title_only_item_loses_why_it_matters` in `test_batch_ingest.py`. The three invented-specific cases that passed are strings the old upcoming prompt (or, for "123 Main", the old completed prompt's wrapped line) did not hold. Passing before the change, and so pinning behaviour that already held: the three new card tests in `tests/unit/test_card_shell.py`, the byte-for-byte user message test, the test that the retry text does not call `why_it_matters` required, the two batch-ingest tests of items that keep their line, and four tests of `test_rewrite.py` and `test_rewrite_schema.py` about answers that were already accepted or refused.
+
+A note on the heading above: 2026-12-18 is the machine's local date (`date` printed `Fri Dec 18 23:08:28 CST 2026`); in UTC the later runs fell on 2026-12-19 (`date -u` printed `2026-12-19 05:07Z` after the closing run), which is the date the Progress tick and the other M1 entries carry.
+
+After the change, the same by-hand line over the same six files:
+
+    exit 0
+    150 passed, 1 warning in 0.98s
+
+The first search of Concrete Steps, `git grep -n -e 'Sole-source:' -e 'abandoned house' -e 'use-of-force claim' -e '3,400 households' -e 'summer 2027' -- src/docket/ai/rewrite.py`, printed nothing and exited 1. `STAGE2_TOOL` is unchanged: `git diff origin/main -- src/docket/ai/rewrite.py` names it only in a hunk header, and a scratch script that loaded `git show origin/main:src/docket/ai/rewrite.py` as a module printed `STAGE2_TOOL equal to origin/main: True`.
+
+The removal check `skills/plan-execute/SKILL.md` asks for, made with a scratch pytest plugin (not committed) that loads one module from an altered copy of its source in memory, one removal a run, over the same six files. 22 removals, 21 failed at least one test, no assertion was added after the commit that holds the tests failing (`c0fe6b9`):
+
+    guard-no-description-test: 5 failed, 145 passed
+    guard-no-rawtext-test: 1 failed, 149 passed
+    guard-description-not-stripped: 2 failed, 148 passed
+    guard-rawtext-not-stripped: 1 failed, 149 passed
+    guard-no-length-test: 4 failed, 146 passed
+    guard-length-inclusive: 3 failed, 147 passed
+    guard-title-not-stripped: 1 failed, 149 passed
+    guard-no-description-half: 5 failed, 145 passed
+    apply-ignores-substantive: 150 passed          (Surprises says why nothing can tell)
+    apply-never: 5 failed, 145 passed
+    apply-not-on-cache-hit: 1 failed, 149 passed
+    apply-not-on-cache-miss: 2 failed, 148 passed
+    apply-not-in-batch-ingest: 1 failed, 149 passed
+    message-no-title-only-line: 4 failed, 146 passed
+    message-line-for-title-only-items-only: 2 failed, 148 passed
+    schema-why-required: 2 failed, 148 passed
+    schema-why-may-be-blank: 2 failed, 148 passed
+    prompt-completed-no-rule-block: 10 failed, 140 passed
+    prompt-upcoming-no-rule-block: 11 failed, 139 passed
+    prompt-completed-no-placeholder-note: 2 failed, 148 passed
+    prompt-upcoming-no-placeholder-note: 2 failed, 148 passed
+    stage1-old-paragraph: 1 failed, 149 passed
+
+The closing `./tools/verify`, run with every change under `src/` and `tests/` in place and before this evidence was written into the plan; after it only this plan file changed, and `tools/check-plans` run on the plan as committed printed `plans: 1 of 1 ok` (unit, web and services `4141 passed, 5 skipped, 4 xfailed`; integration `1212 passed`; judge fixtures 12 of 12; the producer suite `147 passed`):
+
+    verify: plans ... ok (0s)
+    verify: 80s of the 360 s budget (AGENTS.md Commands).
+    verify: all 6 checks passed in 80s.
+
+What M1 left for the later sessions to reuse. `src/docket/ai/rewrite_guard.py` exists with `TITLE_ONLY_MAX_CHARS`, `has_no_description` and `is_title_only`; M3 adds to it. `src/docket/ai/rewrite.py` has `PLACEHOLDER_NOTE`, `ONLY_TEXT_RULES` and `apply_title_only(rewrite, item)`. `_ingest_stage2_message` in `src/docket/ai/batch_ingest.py` calls `apply_title_only` after `_validate_stage2_payload`; M2 removes that call when `settle_rewrite` applies the rule. The prompt tests are in the new `tests/unit/test_rewrite_prompts.py`; `tests/unit/test_batch_ingest.py` has the helpers `_stage2_item(**kw)` and `_ingest_stage2_with_item(item, payload)`, which run `_ingest_stage2_message` on a stubbed item view and return the rewrite handed to `finalize_from_rewrite`.
 
 ## Interfaces and Dependencies
 

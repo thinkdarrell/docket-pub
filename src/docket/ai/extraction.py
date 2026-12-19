@@ -259,8 +259,13 @@ For action_type='appointment*', also classify the appointment as one of:
   - appointment_advisory: citizen advisory committees, task forces,
     ad-hoc bodies, ceremonial proclamation honorees
 
-For procurement_method, choose the most specific applicable value:
-  - competitive, sole_source, no_bid, rfp, emergency, unknown, not_applicable
+For procurement_method, return "unknown" unless the item's text states how the
+purchase was made. Choose competitive, sole_source, no_bid, rfp or emergency
+only when the text says so in words (for example "sole source", "competitive
+bid", "request for proposals", "emergency purchase", "no bids received").
+Use not_applicable when the item buys nothing (a proclamation, an
+appointment, a zoning case). Never infer the method from the vendor, the
+amount or the kind of purchase.
 
 For next_steps, extract ONLY explicitly-stated future actions.
 Do not infer. If the resolution doesn't say "set for public hearing on June 5,"
