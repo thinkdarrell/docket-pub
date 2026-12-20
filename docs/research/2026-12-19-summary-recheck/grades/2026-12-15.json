@@ -1,0 +1,2394 @@
+[
+ {
+  "id": 70251,
+  "item_number": "1",
+  "title": "A Resolution relative to the application of Surf & Turf Enterprises, Inc., for a Restaurant Retail Liquor License to be used at Joe’s Uptown, 2217 Richard Arrington Jr. Boulevard North, Birmingham, Alabama 35203, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Surf & Turf Enterprises seeks liquor license for Joe's Uptown",
+   "why": "Surf & Turf Enterprises is applying for a restaurant retail liquor license at Joe's Uptown on Richard Arrington Jr. Boulevard North. City Council will hear from all interested parties before deciding whether to approve the license.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Surf & Turf Enterprises seeks restaurant liquor license at Joe's Uptown",
+   "why": "Surf & Turf Enterprises is applying for a restaurant retail liquor license to operate at Joe's Uptown, 2217 Richard Arrington Jr. Boulevard North. This sets a public hearing where interested parties can comment.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the item sets a public hearing; the item is the application itself, with its hearing, listed for final passage at this meeting.",
+   "quote": "CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE"
+  },
+  "better": "old"
+ },
+ {
+  "id": 70252,
+  "item_number": "2",
+  "title": "A Resolution relative to the application of Chelsea Blues Liquor 2, LLC for a Consumable Hemp Products Retailer License to be used at Chelsea Blues Liquor 2, 1312 3rd Avenue West, Suite B, Birmingham, Alabama 35208, and the hearing of all interested parties. (Submitted and Recommended by Councilor Tate, Chair, Public Safety Committee) INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Chelsea Blues Liquor 2 applies for hemp retailer license at 3rd Ave",
+   "why": "Chelsea Blues Liquor 2 is seeking a Consumable Hemp Products Retailer License for its location at 1312 3rd Avenue West, Suite B. A public hearing will be held for interested parties to comment.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Chelsea Blues Liquor 2 applies for hemp retailer license at 3rd Ave West",
+   "why": "New consumable hemp products retailer would operate in Avondale area. Public hearing will allow neighbors to weigh in on the license.",
+   "verdict": "unsupported_detail",
+   "note": "Places the retailer in the \"Avondale area\"; the document gives only the address on 3rd Avenue West, 35208, and names no neighborhood.",
+   "quote": "Blues Liquor 2, 1312 3rd Avenue West, Suite B, Birmingham, Alabama 35208"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70253,
+  "item_number": "3",
+  "title": "An Ordinance “TO FURTHER AMEND THE GRANTS FUND BUDGET” for the fiscal year ending June 30, 2027, by appropriating $50,000.00 to the Mayor’s Office for Youth Climate Action Fund Grant per award supported by Bloomberg Philanthropies.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Mayor's Office receives $50K Bloomberg grant for youth climate action",
+   "why": "Birmingham secures $50,000 from Bloomberg Philanthropies to fund youth-led climate initiatives through the Mayor's Office, supporting local environmental education and action programs for young residents.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Bloomberg Philanthropies grant of $50,000 for youth climate action",
+   "why": "The city is accepting a $50,000 grant from Bloomberg Philanthropies to fund the Mayor's Office for Youth Climate Action Fund, adding resources for youth-led climate initiatives.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70254,
+  "item_number": "4",
+  "title": "An Ordinance to amend Ordinance No. 97-183, Article 1, “Schedule of Business Licenses”, as amended, to amend NAICS 531, “Real Estate”, Schedule 213B, “Real Estate Lease or Rental; Selfstorage”, to clarify that schedule 213B applies to rooms of lodgings provided for 180 or more continuous days, as well as commercial or nonresidential spaces; and to add new schedules 213D, 213E, and 213F to NAICS 721, “Accommodation” to identify businesses subject to the lodging tax, including Short Term Rentals as defined in Ordinance No. 26-153. [First Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "First reading: lodging tax rules for short-term rentals",
+   "why": "Clarifies which short-term rental businesses must pay lodging tax and obtain licenses. Applies to rooms rented 180+ continuous days and new short-term rental categories.",
+   "verdict": "accurate_informative",
+   "note": "Labels the first reading; the 180-day sentence is loosely worded.",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Lodging tax rules clarified for long-term rentals and short-term rentals",
+   "why": "New tax classifications for rental properties and short-term rentals will determine which landlords and operators owe lodging taxes. Affects property owners and rental businesses citywide.",
+   "verdict": "accurate_informative",
+   "note": "Does not say it is a first reading but does not claim adoption.",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70255,
+  "item_number": "5",
+  "title": "An Ordinance authorizing the Chief of Police to execute a 2026 Interlocal Cooperation Agreement for a period not to exceed three (3) years, between the Federal Bureau of Investigation (“FBI”) and the City of Birmingham, for its Police Department (“BPD”), for participation of BPD Officers in the FBI’s Render Safe Task Force. The FBI and BPD will share available personnel, equipment, resources, and expertise in the Northern District of Alabama with each other and with other law enforcement members of the Render Safe Task Force, regarding Render Safe Procedures (RSPs) (including weapons of mass destruction and explosives in all phases, such as disposal or disassembly), and investigation of explosive- related incidents as necessary. The Chief of Police is further authorized to execute all documents necessary to accomplish the purpose of the Agreement. [First Reading] [Funding Source: BPD Operating Budget]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "BPD joins FBI Render Safe Task Force for 3 years",
+   "why": "Birmingham police officers will work with FBI experts to respond to weapons of mass destruction and explosive threats across North Alabama. No new funding required; uses existing BPD resources.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "BPD joins FBI's Render Safe Task Force for explosives response",
+   "why": "Birmingham police officers will participate in FBI-led training and response operations for weapons of mass destruction and explosives incidents across the Northern District of Alabama, strengthening the city's emergency response capability.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70256,
+  "item_number": "6",
+  "title": "An Ordinance approving and authorizing the Mayor to execute an Affordable Housing Redevelopment Agreement with Smithfield Phase VII, LP, under which the City will transfer title to certain property located north of and adjacent to former AH Parker High School in the Smithfield community on 10th Avenue North, 3rd Street North, and 10th Court North for a purchase price of $1,000.00, and Smithfield Phase VII, LP will develop 175 affordable multi-family housing units on the property. [First Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City transfers Smithfield property to build 175 affordable housing units",
+   "why": "Smithfield Phase VII, LP will develop 175 affordable multi-family housing units on city property north of former AH Parker High School in the Smithfield community.",
+   "verdict": "missed_key_fact",
+   "note": "Omits that the city land is transferred for a purchase price of $1,000.",
+   "quote": "for a purchase price of $1,000.00, and Smithfield Phase VII, LP will develop 175 affordable multi-family housing units on the property."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City transfers Smithfield property to developer for 175 affordable apartments",
+   "why": "Birmingham will transfer vacant land near former AH Parker High School to Smithfield Phase VII, LP, which will build 175 affordable apartments in the Smithfield neighborhood. This adds much-needed affordable housing stock to the community.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the land \"vacant\", which the document does not say; also omits the $1,000 purchase price.",
+   "quote": "the City will transfer title to certain property located north of and adjacent to former AH Parker High School in the Smithfield community on 10th Avenue North, 3rd Street North, and 10th Court North for a purchase price of $1,000.00"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70257,
+  "item_number": "7",
+  "title": "An Ordinance approving and authorizing the Mayor to execute a Second Amendment to Affordable Housing Redevelopment Agreement with Smithfield Phase II, LP, under which the Affordable Housing Redevelopment Agreement dated February 18, 2026, between the City and Smithfield Phase II, LP, as amended, will be further amended (i) to add certain recitals thereto to confirm the City’s urban renewal and redevelopment authority with respect to the Choice Neighborhoods Implementation Grant Phase II project, (ii) to extend the closing deadline to October 31, 2027, (iii) to add remedies under which the City may recover the property or a portion of the proceeds from a sale thereof if Smithfield Phase II, LP breaches the Agreement, and (iv) to modify the description of the subject property to reflect that the property is being subdivided to create a lot which will be used as part of Choice Neighborhoods Implementation Grant Phase VII and that the size of the Redevelopment Property is 4.63 acres, and further authorizing the Mayor to execute a deed and such other documents and instruments as are required to finalize the sale of the property. [First Reading]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Smithfield Phase II affordable housing deal: deadline extended to October 2027",
+   "why": "City and Smithfield Phase II finalize 4.63-acre affordable housing redevelopment under federal Choice Neighborhoods grant. Amendment locks in October 31, 2027 closing and adds protections so the City can recover the property if the developer breaches.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Smithfield Phase II affordable housing deal extended to Oct. 31, 2027",
+   "why": "The City is amending its affordable housing redevelopment agreement with Smithfield Phase II, LP to extend the closing deadline to October 31, 2027, and add protections allowing the City to recover the property or proceeds if the developer breaches the agreement.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70258,
+  "item_number": "8",
+  "title": "An Ordinance accepting the dedication of all streets, alleys, and public grounds as shown on the plat or map of The Redding Ridge Phase 1-B, located at 1770 Lakeshore Parkway, Birmingham, Case No. SUB2026- 08067.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City accepts Redding Ridge Phase 1-B streets and public grounds",
+   "why": "The city officially takes ownership of streets, alleys, and public grounds at Redding Ridge Phase 1-B, making them city-maintained public property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City accepts public streets and grounds at Redding Ridge Phase 1-B",
+   "why": "The city takes over maintenance of new streets, alleys, and green spaces in the Redding Ridge Phase 1-B development at 1770 Lakeshore Parkway. This formalizes the transition from private developer responsibility to public infrastructure.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70259,
+  "item_number": "9",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Software as a Service Agreement (SaaS) with Camino Technologies, Inc. dba Clariti Cloud USA, Inc., (Clariti Cloud) under which Clariti Cloud will supply software as service relating to the Permit Guide software, used by contractors and business owners to aid in obtaining permits and licenses from the City of Birmingham for a term ending December 31, 2027 for an amount not to exceed $50,000.00. [Funding Source: 001.03701922.531020]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Sole-source: Permit Guide software extended to Dec 2027 for $50K",
+   "why": "Clariti Cloud continues powering the city's online permit system for contractors and business owners through 2027. Streamlines how local builders and entrepreneurs get construction and business licenses.",
+   "verdict": "unsupported_detail",
+   "note": "Headline says \"Sole-source\" and the line says the software is \"extended\" and \"continues\"; the document states no procurement method and says only that Clariti Cloud will supply the software.",
+   "quote": "Clariti Cloud will supply software as service relating to the Permit Guide software, used by contractors and business owners to aid in obtaining permits and licenses from the City of Birmingham"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Clariti Cloud wins up to $50K contract for permit software through 2027",
+   "why": "Contractors and business owners will use Clariti Cloud's Permit Guide software to apply for city permits and licenses.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70260,
+  "item_number": "10",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver an agreement between the City of Birmingham and Coco’s Tea Media, LLC, under which Coco’s Tea Media, LLC will organize community activities for the City of Birmingham which will support the city in its effort to assist the residents in Council District 1 for a term ending on June 30, 2027, in an amount not to exceed $5,000.00. [Funding Source: 001- 00004210-542001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City hires Coco's Tea Media for District 1 community activities",
+   "why": "District 1 residents will benefit from organized community programs funded through June 2027. The city is spending $5,000 from the general fund on this engagement.",
+   "verdict": "accurate_informative",
+   "note": "\"General fund\" is not stated in words; the document gives account code 001-00004210-542001.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Coco's Tea Media wins $5,000 for community activities in District 1",
+   "why": "Coco's Tea Media will organize community activities for residents in Council District 1 through June 30, 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70261,
+  "item_number": "11",
+  "title": "A Resolution authorizing the Mayor to execute an agreement between the City of Birmingham and Interpersonal Frequency, LLC., under which Interpersonal Frequency will provide remediation tools to redesign the City’s website and its content ADA compliant. The City shall pay Interpersonal Frequency an additional fee of $243,555.00 for FY27, $97,718.40 for FY28, and $101,627.14 for FY29, for a total contract amount not to exceed $442,900.54. [Funding Source: 001-03701922- 527050]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City hires Interpersonal Frequency for $442,900 ADA website overhaul",
+   "why": "Birmingham's website will become accessible to residents with disabilities; city pays contractor $243,555 in FY27, $97,718 in FY28, and $101,627 in FY29 from general funds.",
+   "verdict": "accurate_informative",
+   "note": "\"General funds\" is not stated in words; the document gives account code 001-03701922-527050. Amounts are rounded to whole dollars.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City hires Interpersonal Frequency to make website ADA compliant",
+   "why": "The city will pay Interpersonal Frequency $442,900.54 over three years to redesign its website and content to meet accessibility standards, making city services easier to access for residents with disabilities.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70262,
+  "item_number": "12",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Funding Agreement between the City of Birmingham and McWane Science Center d/b/a McWane Center, (“McWane”), under which McWane will provide services in the City to promote public understanding of science, technology and the environment by making learning an adventure by providing hands-on exhibits and programs for students, teachers and the general public for a term of one (1) year and the City will provide financial incentives to McWane, pursuant to Amendment No. 772, in an amount not to exceed $159,104.00. [Funding Source: 001_400_96500_96510.550-005 Annual Contributions Youth Programs]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds McWane Science Center with $159K annual education grant",
+   "why": "McWane will provide hands-on science and environmental learning programs for Birmingham students and teachers through exhibits and public workshops for one year. The grant supports youth education and science literacy across the city.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "McWane Center gets up to $159,104 for science programs",
+   "why": "McWane will provide hands-on science exhibits and programs for students, teachers and the public for one year starting with this funding commitment.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70263,
+  "item_number": "13",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver an agreement between the City of Birmingham and Prosper Foundation under which Prosper Foundation will organize programming and training community activities which will support the City of Birmingham in its effort to assist the residents in Council District 1 for local for a term ending on June 30, 2027, in an amount not to exceed $50,000.00. [Funding Source: 031-20504210-542001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Prosper Foundation to lead $50,000 community programs in District 1",
+   "why": "Prosper Foundation will provide programming and training activities supporting residents in Council District 1 through June 30, 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds Prosper Foundation $50K for District 1 community programs through 202",
+   "why": "Prosper Foundation will organize training and community activities to help residents in Council District 1. The $50,000 commitment runs through June 2027.",
+   "verdict": "truncated",
+   "note": "Headline is cut off mid-word (\"through 202\").",
+   "quote": "ending on June 30, 2027, in an amount not to exceed $50,000.00."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70264,
+  "item_number": "14",
+  "title": "A Resolution authorizing and approving the Mayor to execute an agreement between the City of Birmingham and SHI International Corp. (SHI), under which SHI will continue to supply DocuSign software and services for a term not to exceed three (3) years FY27 $74,973.50, FY28 $74,973.50, and FY29 $74,973.50, for a total amount not to exceed $224,920.50. [Funding Source: 001-03701922-526001- System Support- Technology Maintenance Software Maintenance]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "DocuSign software contract renewed with SHI for 3 years, $224,921",
+   "why": "City renews digital signature software license through 2029. DocuSign is used across city departments for document processing and workflow management.",
+   "verdict": "unsupported_detail",
+   "note": "Says DocuSign is \"used across city departments for document processing and workflow management\"; the document says only that SHI will continue to supply DocuSign software and services.",
+   "quote": "under which SHI will continue to supply DocuSign software and services for a term not to exceed three (3) years"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "SHI International to supply DocuSign software for 3 years, $224,920.50",
+   "why": "The city will commit $224,920.50 over three fiscal years to continue using DocuSign software for document processing and signing.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70265,
+  "item_number": "15",
+  "title": "A Resolution authorizing the Mayor to execute a short-term agreement in connection with food services for the Birmingham City Jail with appropriate merchandise and food products of good quality at prices as agreed upon by the parties and further set forth in the bid submitted by Trinity Services Group, Inc. Such Services shall meet or exceed the State and Federal Correctional Food Service Standards as well as the standards for adult holding and detention facilities as established by the American Correctional Association regarding food service and all applicable requirements. This Agreement will provide services during the renovation of City facilities for a term starting July 1, 2026, through December 31, 2026.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Trinity Services Group gets food contract for City Jail through Dec. 2026",
+   "why": "Trinity Services Group will provide meals meeting state and federal correctional food service standards at the Birmingham City Jail starting July 1, 2026, during facility renovations.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Jail food services contract awarded to Trinity Services Group",
+   "why": "Trinity Services Group will supply meals meeting federal standards to Birmingham City Jail during facility renovations through end of 2026. Ensures inmates receive quality nutrition during construction period.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70266,
+  "item_number": "16",
+  "title": "A Resolution authorizing the Mayor to execute a short-term agreement in connection with food services for the Birmingham City Jail with appropriate merchandise and food products of good quality at prices as agreed upon by the parties and further set forth in the bid submitted by Trinity Services Group, Inc. Such Services shall meet or exceed the State and Federal Correctional Food Service Standards as well as the standards for adult holding and detention facilities as established by the American Correctional Association regarding food service and all applicable requirements. This Agreement will provide services during the renovation of City facilities for a term beginning January 1, 2027, through March 31, 2027.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Jail food services contract awarded to Trinity Services Group",
+   "why": "Birmingham City Jail will get food services from Trinity Services Group starting January 2027 during facility renovations. The contract runs through March 31, 2027, and must meet state, federal, and American Correctional Association standards.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Trinity Services Group gets jail food contract through March 2027",
+   "why": "Inmates at Birmingham City Jail will receive food services meeting state, federal, and American Correctional Association standards during facility renovation from January through March 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70267,
+  "item_number": "17",
+  "title": "A Resolution authorizing the Mayor to enter into a Façade Improvement Program Loan Agreement between the City of Birmingham and AP Equity II LLC d/b/a Birmingham Apothecary, for a Community Development Block Grant five-year forgivable loan under which Birmingham Apothecary, will undertake a project to improve the façade of the building located at 1032 20TH Street South, Birmingham, Alabama 35205. The façade improvement loan amount will be $50,000.00 and is provided pursuant to Amendment No. 772.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "$50K forgivable loan funds façade upgrade at Birmingham Apothecary",
+   "why": "Federal block grant money backs storefront improvements on 20th Street South, revitalizing a neighborhood retail space and demonstrating city investment in downtown corridor recovery.",
+   "verdict": "unsupported_detail",
+   "note": "Describes the project as \"downtown corridor recovery\"; the document gives only the address on 20th Street South, 35205, and names no area or corridor.",
+   "quote": "of the building located at 1032 20TH Street South, Birmingham, Alabama 35205."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Birmingham Apothecary gets $50K façade loan at 1032 20th St S",
+   "why": "Birmingham Apothecary will receive a five-year forgivable loan of $50,000 from federal community development funds to improve the building's exterior at 1032 20th Street South.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70268,
+  "item_number": "18",
+  "title": "A Resolution authorizing the Mayor to enter into a Façade Improvement Program Loan Agreement between the City of Birmingham and The Firehouse Community Arts Center, LLC, for a Community Development Block Grant five-year forgivable loan under which The Firehouse Community Arts Center, LLC, will undertake a project to improve the façade of the building located at 412 41st Street South, Birmingham, Alabama 35222. The façade improvement loan amount will be $50,000.00 and is provided pursuant to Amendment No. 772.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "$50K façade loan helps Firehouse Community Arts Center refresh 41st Street South",
+   "why": "Firehouse Community Arts Center gets five-year forgivable loan to improve its building's exterior at 412 41st Street South, funded through state Community Development Block Grant money.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the money \"state\" Community Development Block Grant money; the document names the block grant and does not call it a state fund.",
+   "quote": "for a Community Development Block Grant five-year forgivable loan under which The Firehouse Community Arts Center, LLC, will undertake"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Firehouse Community Arts gets $50,000 façade loan",
+   "why": "The Firehouse Community Arts Center will receive a five-year forgivable loan to improve the façade of its building at 412 41st Street South, using federal Community Development Block Grant funds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70269,
+  "item_number": "19",
+  "title": "A Resolution authorizing the Mayor to enter into a Façade Improvement Program Loan Agreement between the City of Birmingham and Lambert Realty & Associates, LLC, for a Community Development Block Grant five-year forgivable loan under which Lambert Realty & Associates, LLC, will undertake a project to improve the façade of the building located at 1801 19TH Street Ensley, Birmingham, Alabama 35218. The façade improvement loan amount will be $50,000.00 and is provided pursuant to Amendment No. 772.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Lambert Realty gets $50K façade loan for 1801 19th Street",
+   "why": "Lambert Realty & Associates will receive a five-year forgivable Community Development Block Grant loan to improve the building's exterior at 1801 19th Street in Ensley.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "$50K façade loan improves building at 1801 19th Street in Ensley",
+   "why": "Federal grant money funds a five-year forgivable loan to Lambert Realty & Associates for storefront improvements in Ensley, spurring neighborhood revitalization.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70270,
+  "item_number": "20",
+  "title": "A Resolution authorizing the Mayor to enter into a Façade Improvement Program Loan Agreement between the City of Birmingham and Redemptive Cycles, Inc., for a Community Development Block Grant five-year forgivable loan under which Redemptive Cycles, Inc. will undertake a project to improve the façade of the building located at 906 1st Avenue North, Birmingham, Alabama 35203. The façade improvement loan amount will be $50,000.00 and is provided pursuant to Amendment No. 772.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Redemptive Cycles gets $50,000 facade loan at 906 1st Ave N",
+   "why": "Redemptive Cycles, Inc. will use a five-year forgivable loan to improve the building's facade at 906 1st Avenue North, funded through a federal Community Development Block Grant.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "$50K façade loan to Redemptive Cycles for 906 1st Ave project",
+   "why": "Federal grant money improves a downtown building's exterior. Five-year forgivable loan supports commercial revitalization on 1st Avenue North.",
+   "verdict": "unsupported_detail",
+   "note": "Calls it a \"downtown building\"; the document gives only the address, 906 1st Avenue North, 35203, and names no area.",
+   "quote": "improve the façade of the building located at 906 1st Avenue North, Birmingham, Alabama 35203."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70271,
+  "item_number": "21",
+  "title": "A Resolution approving and authorizing the Mayor to execute a BOLD Program Agreement with BBT Connects through the BOLD funding program to allow BBT Connects to expand its Tech Works Academy through the Digital Workforce Readiness Initiative, serving Birmingham adults with comprehensive training in digital productivity, AI literacy, cybersecurity, applied technology, career exploration, and workforce readiness, for a term of twelve (12) months, for an amount not to exceed $112,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds $112K workforce tech training with BBT Connects",
+   "why": "BBT Connects gets funding to expand digital skills training for Birmingham adults, covering AI literacy, cybersecurity, and career readiness. Serves workforce development for one year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "BBT Connects gets up to $112,000 for Tech Works Academy expansion",
+   "why": "BBT Connects will expand its Tech Works Academy through the Digital Workforce Readiness Initiative, offering Birmingham adults training in digital productivity, AI literacy, cybersecurity, applied technology, career exploration, and workforce readiness for twelve months.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70272,
+  "item_number": "22",
+  "title": "A Resolution approving and authorizing the Mayor to execute a BOLD Program Agreement with Birthwell Partners through the BOLD funding program to allow Birthwell Partners to expand access to doula services and train a skilled, community-based doula workforce. Through this project, Service Provider will provide free prenatal, birth, postpartum, telehealth, and lactation support to Medicaid-eligible families, with a particular focus on residents of East Lake, Smithfield/Elyton, and Titusville who face barriers to accessing maternal healthcare, for a term of twelve (12) months, for an amount not to exceed $100,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds doula services for East Lake, Smithfield/Elyton, Titusville residents",
+   "why": "Medicaid-eligible pregnant people in three underserved neighborhoods get free prenatal, birth, postpartum, and lactation support. Program runs 12 months with Birthwell Partners providing culturally-competent doulas and telehealth care to reduce maternal health disparities.",
+   "verdict": "unsupported_detail",
+   "note": "Adds \"culturally-competent doulas\" and a purpose \"to reduce maternal health disparities\" that the document does not state; also omits the $100,000 ceiling.",
+   "quote": "and train a skilled, community-based doula workforce. Through this project, Service Provider will provide free prenatal, birth, postpartum, telehealth, and lactation support to Medicaid-eligible families"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Birthwell Partners wins up to $100,000 for doula services",
+   "why": "Medicaid-eligible families in East Lake, Smithfield/Elyton, and Titusville will get free prenatal, birth, postpartum, telehealth, and lactation support for 12 months.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70273,
+  "item_number": "23",
+  "title": "A Resolution approving and authorizing the Mayor to execute a BOLD Program Agreement with Community Care Development Network through the BOLD funding program to allow Community Care Development Network to provide workforce training and support services through its Inspire Education Academy to help adults facing employment barriers earn industry-recognized credentials in fields such as construction, healthcare, manufacturing, and logistics, while also supporting high school diploma completion when needed. Participants will receive coaching, case management, transportation, childcare assistance, job placement support, and retention service, for a term of twelve (12) months, for an amount not to exceed $120,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Community Care Development Network gets $120,000 for workforce training",
+   "why": "Adults facing employment barriers will receive job training in construction, healthcare, manufacturing, and logistics, plus coaching, childcare assistance, and job placement support for 12 months.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds workforce training for 120K through BOLD program",
+   "why": "Birmingham commits $120,000 to job training for adults in construction, healthcare, manufacturing, and logistics through Community Care Development Network's Inspire Education Academy. Program includes childcare, transportation, and job placement support over 12 months.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70274,
+  "item_number": "24",
+  "title": "A Resolution approving and authorizing the Mayor to execute a BOLD Program Agreement with Creed Foundation through the BOLD funding program under which Creed Foundation will provide Creed Foundation’s PACE (Providing Access to Capital Equality) Program, a 16-week business development curriculum designed for historically underserved small-business owners which closes critical gaps in financial literacy, credit readiness, legal compliance, and operational capacity through group instruction and one-on-one mentorship, for a term of twelve (12) months, for an amount not to exceed $125,650.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds $125K PACE business training for underserved entrepreneurs",
+   "why": "Creed Foundation will deliver a 16-week curriculum to help small-business owners close gaps in financial literacy and credit readiness. Program runs 12 months and serves historically underserved entrepreneurs.",
+   "verdict": "accurate_informative",
+   "note": "Headline shortens $125,650.00 to \"$125K\".",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Creed Foundation wins $125,650 contract for small-business mentorship",
+   "why": "Historically underserved small-business owners will get a 16-week curriculum covering financial literacy, credit readiness, legal compliance, and operational capacity through group instruction and one-on-one mentorship over 12 months.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70275,
+  "item_number": "25",
+  "title": "A Resolution approving and authorizing the Mayor to execute a BOLD Program Agreement with The Dannon Project through the BOLD funding program to allow The Dannon Project to implement its Pathways to Prosperity Initiative, which will serve youth, adults, dislocated workers, and justice-impacted individuals with career assessments, individualized service planning, case management, and supportive services. Participants will receive industry-recognized credentials in healthcare, construction, transportation and logistics, and information technology, as well as digital credentials and job placement and retention support to help secure and maintain employment, for a term of twelve (12) months, for an amount not to exceed $150,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Dannon Project to deliver career training and job placement for 12 months",
+   "why": "The Dannon Project will provide career assessments, industry credentials in healthcare, construction, transportation, logistics, and IT, plus job placement help to youth, adults, dislocated workers, and justice-impacted individuals for up to $150,000.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds Dannon Project career training program for $150K",
+   "why": "The Dannon Project will provide career training, job placement, and credentials in healthcare, construction, IT, and logistics to justice-impacted individuals and dislocated workers in Birmingham for 12 months.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70276,
+  "item_number": "26",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a BOLD Program Agreement with GLAMM, LLC, under which GLAMM, LLC will operate the GLAMM Rising Beauty Workforce Academy to launch 24 beauty microenterprises in Birmingham through professional makeup artistry and entrepreneurship training. Participants will gain technical, business and financial skills needed to start and sustain their beauty enterprises, The program will include beauty and special effects artistry, sanitation, customer service, marketing and financial literacy that includes business development, and provide a successful pathway to business ownership and economic mobility for a term of one year in an amount not to exceed $100,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds GLAMM Rising Beauty Academy: $100K for 24 new beauty businesses",
+   "why": "Birmingham is investing $100,000 to launch 24 beauty microenterprises through a one-year workforce program. Participants get training in makeup artistry, business, and financial skills to build sustainable enterprises and gain economic mobility.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "GLAMM, LLC gets up to $100,000 to launch beauty microenterprises",
+   "why": "GLAMM Rising Beauty Workforce Academy will train 24 participants in makeup artistry, business and financial skills to start their own beauty enterprises, offering a pathway to business ownership and economic mobility.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says the academy \"will train 24 participants\"; the document's 24 is the number of beauty microenterprises to be launched and no participant count is given.",
+   "quote": "Academy to launch 24 beauty microenterprises in Birmingham through professional makeup artistry and entrepreneurship training."
+  },
+  "better": "old"
+ },
+ {
+  "id": 70277,
+  "item_number": "27",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a BOLD Program Agreement with Hispanic and Immigrant Center of Alabama, Inc. (\"HICA\"), under which HICA will work to prioritize Titusville and bring workforce development, small-business support and services that address barriers to success. HICA will assist residents with navigating available resources and make progress toward their career, financial and business goals for a term of one year in an amount not to exceed $100,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "HICA wins $100,000 for Titusville workforce and business support",
+   "why": "Hispanic and Immigrant Center of Alabama will provide workforce development, small-business support, and services to help Titusville residents advance their careers and business goals for one year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds HICA workforce and small-business support in Titusville for $100K",
+   "why": "Hispanic and Immigrant Center of Alabama will provide workforce development, small-business coaching, and barrier-removal services to Titusville residents over one year. Helps residents advance careers, financial stability, and business ownership in a historically underserved nei",
+   "verdict": "unsupported_detail",
+   "note": "Calls Titusville a \"historically underserved\" neighborhood, which the document does not say; the line is also cut off mid-word (\"nei\").",
+   "quote": "prioritize Titusville and bring workforce development, small-business support and services that address barriers to success."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70278,
+  "item_number": "28",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a BOLD Program Agreement with King Enterprises Corporation dba King Boys Towing and Recovery Services under which King Boys Towing and Recovery Services will lead the Birmingham Commercial Driver, Towing and Recovery Workforce Academy in collaboration with One Stop CDL Training and Radicandd Foundation, Inc. The Academy will equip Birmingham residents with commercial driver safety, towing, recovery and employment-readiness training for a term of one year in an amount not to exceed $150,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "King Boys Towing to lead $150,000 workforce academy",
+   "why": "Birmingham residents will receive commercial driver safety, towing, recovery and employment-readiness training through the year-long academy, equipping them for jobs in the towing and recovery industry.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "King Boys Towing launches CDL training academy for Birmingham residents",
+   "why": "Birmingham residents can earn commercial driver licenses and towing certifications through a one-year workforce program. The city commits $150,000 to equip job seekers with industry credentials and employment-ready skills.",
+   "verdict": "unsupported_detail",
+   "note": "Says residents \"can earn commercial driver licenses and towing certifications\" and \"industry credentials\"; the document promises training only, not licenses or certifications.",
+   "quote": "will equip Birmingham residents with commercial driver safety, towing, recovery and employment-readiness training for a term of one year"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70279,
+  "item_number": "29",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a BOLD Program Agreement with Lambert Financial, LLC, under which Lambert Financial, LLC shall deliver the Financial Preparedness and Government Procurement Readiness Accelerator Program equipping Birmingham small businesses in Ensley with the financial knowledge, infrastructure, and procurement readiness needed to pursue government contracting opportunities for a term of one year in an amount not to exceed $97,500.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Lambert Financial to run $97,500 small-business training in Ensley",
+   "why": "Ensley small businesses will get free training in financial management and government contracting through a one-year program funded by the city.",
+   "verdict": "unsupported_detail",
+   "note": "Says the training is \"free\"; the document does not say what participants pay.",
+   "quote": "infrastructure, and procurement readiness needed to pursue government contracting opportunities for a term of one year in an amount not to exceed $97,500.00."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds $97,500 BOLD Program to prep Ensley businesses for government contrac",
+   "why": "Lambert Financial will equip Birmingham small businesses in Ensley with financial and procurement skills to compete for city and government contracts. Aims to expand economic opportunity in the neighborhood.",
+   "verdict": "truncated",
+   "note": "Headline is cut off mid-word (\"government contrac\").",
+   "quote": "Government Procurement Readiness Accelerator Program equipping Birmingham small businesses in Ensley with the financial knowledge,"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70280,
+  "item_number": "30",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a BOLD Program Agreement with Leaders of Excellence, Inc., under which Leaders of Excellence, Inc. will provide career readiness training, mentoring and life skills education to help participants build confidence and provide youth with soft skills training, ACT Work Keys credentials and connect the youth with internships, employment and career pathways for a term of one year in an amount not to exceed $60,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Leaders of Excellence gets $60,000 for youth job training",
+   "why": "Leaders of Excellence, Inc. will provide career readiness training, mentoring, life skills education and ACT Work Keys credentials to youth, connecting them with internships and employment pathways for one year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards $60K to Leaders of Excellence for youth job training",
+   "why": "Birmingham youth will access free career readiness training, mentoring, and internship connections through a new partnership. The program provides soft skills, ACT Work Keys credentials, and direct pathways to employment.",
+   "verdict": "unsupported_detail",
+   "note": "Says the training is \"free\" and the arrangement a \"new partnership\"; the document states neither.",
+   "quote": "under which Leaders of Excellence, Inc. will provide career readiness training, mentoring and life skills education to help participants build confidence"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70281,
+  "item_number": "31",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a BOLD Program Agreement with Prosper Foundation, under which Prosper Foundation will launch the Small Business Triage and Infrastructure Initiative (SBTII), a comprehensive business support program that will connect small businesses to critical resources, technical assistance and implementation support through targeted workshops, triage days and customized Business Growth Plans and ongoing accountability meetings. In addition, established businesses will receive intensive individualized assistance focused on building operational capacity and infrastructure and acerating sustainable growth for a term of one year in an amount not to exceed $150,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Prosper Foundation wins $150,000 for small business support program",
+   "why": "Small businesses will receive free technical assistance, workshops, and customized growth plans through the Small Business Triage and Infrastructure Initiative for one year.",
+   "verdict": "unsupported_detail",
+   "note": "Says the assistance is \"free\"; the document does not say what businesses pay.",
+   "quote": "program that will connect small businesses to critical resources, technical assistance and implementation support through targeted workshops, triage days and customized Business Growth Plans"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds Prosper Foundation small-business support program ($150K)",
+   "why": "Birmingham small businesses get free consulting, workshops, and growth plans through a one-year Prosper Foundation program. The city is spending $150,000 to connect entrepreneurs to technical assistance and operational support.",
+   "verdict": "unsupported_detail",
+   "note": "Says the consulting, workshops and plans are \"free\"; the document does not say what businesses pay.",
+   "quote": "program that will connect small businesses to critical resources, technical assistance and implementation support through targeted workshops, triage days and customized Business Growth Plans"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70282,
+  "item_number": "32",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a BOLD Program Agreement with Urban Impact, Inc., under which Urban Impact, Inc. will assist entrepreneurs with accessing commercial spaces in priority areas, while providing entrepreneurship education, business coaching, technical assistance, placemaking opportunities and access to capital the City of Birmingham for a term of one year in an amount not to exceed $158,000.00. [Funding Source: 001_003_00900.545-001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City hires Urban Impact to help entrepreneurs access commercial spaces, $158K",
+   "why": "Urban Impact will assist entrepreneurs in priority neighborhoods with commercial real estate access, business coaching, and capital connections. One-year contract funds startup support in underserved areas.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Urban Impact, Inc. wins $158,000 contract for entrepreneur support",
+   "why": "Urban Impact, Inc. will help entrepreneurs in priority areas access commercial spaces, receive business coaching, and connect to capital for one year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70283,
+  "item_number": "33",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Sub- Recipient Microgrant Consulting Agreement through the Youth Climate in Action Fund Grant Program to allow BuildUP Bhm, to provide its “BuildUP Air Quality in Birmingham” project which will assess indoor air quality in 10 Birmingham homes in the Titusville area of the City of Birmingham for an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "BuildUP Bhm to assess indoor air quality in 10 Titusville homes",
+   "why": "BuildUP Bhm will evaluate indoor air quality in 10 Birmingham homes in the Titusville area as part of a city-funded air quality project.",
+   "verdict": "missed_key_fact",
+   "note": "Leaves out the amount, not to exceed $5,000.",
+   "quote": "air quality in 10 Birmingham homes in the Titusville area of the City of Birmingham for an amount not to exceed $5,000.00."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "BuildUP Bhm gets $5K grant to test indoor air quality in Titusville homes",
+   "why": "Ten Titusville households will have their indoor air quality assessed through a city-funded project. Results may identify health risks and inform future neighborhood improvements.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 70284,
+  "item_number": "34",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Sub- Recipient Microgrant Consulting Agreement through the Youth Climate in Action Fund Grant Program to allow The Greedy House, Inc., to provide its “Waste Less, Feed More” project which will provide 50 Birmingham families with food storage and food safety resources in the City of Birmingham for an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds Greedy House food waste project for 50 families",
+   "why": "The city is committing $5,000 in grant funds to help 50 Birmingham families improve food storage and safety through Greedy House's \"Waste Less, Feed More\" program.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Greedy House gets up to $5,000 for food storage project serving 50 families",
+   "why": "The Greedy House, Inc. will provide food storage and food safety resources to 50 Birmingham families through its \"Waste Less, Feed More\" project using grant funds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70285,
+  "item_number": "35",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Sub- Recipient Microgrant Consulting Agreement through the Youth Climate in Action Fund Grant Program to allow Lighthouse Charity, Inc. to provide its Green Futures Birmingham: Youth Climate & Community Action Project which will organize three youth-led community cleanup events and conduct environmental education workshops. The proposed project will involve purchasing and installing approximately 50 native plants at various approved locations to support community beautification in the City of Birmingham for an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Lighthouse Charity gets up to $5,000 for youth climate action project",
+   "why": "Lighthouse Charity will organize three community cleanup events and environmental education workshops, plus plant approximately 50 native plants at approved locations around Birmingham.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards $5K grant to Lighthouse Charity for youth climate project",
+   "why": "Birmingham funds youth-led cleanup events and environmental education, with 50 native plants planted around the city. Engages young people in community beautification and climate action.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70286,
+  "item_number": "36",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Sub- Recipient Microgrant Consulting Agreement through the Youth Climate in Action Fund Grant Program to allow Our House of Veterans Foundation, Inc. to provide its “Vacca Campus, Roebuck….Recycle or Refuse” project which will coordinate youth-led campus cleanups at Vacca Campus and McNeel School in the City of Birmingham for an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds $5K youth climate project: campus cleanups at Vacca and McNeel",
+   "why": "Youth-led cleanup initiative at two city campuses promotes environmental stewardship while engaging young residents. Grant-funded project creates volunteer opportunities for local youth.",
+   "verdict": "missed_key_fact",
+   "note": "Never names the recipient, Our House of Veterans Foundation, Inc.; \"two city campuses\" is also not how the document describes the sites.",
+   "quote": "in Action Fund Grant Program to allow Our House of Veterans Foundation, Inc. to provide its"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Our House of Veterans Foundation wins $5,000 for youth campus cleanups",
+   "why": "Our House of Veterans Foundation will use the grant to coordinate youth-led cleanups at Vacca Campus and McNeel School.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70287,
+  "item_number": "37",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Sub- Recipient Microgrant Consulting Agreement through the Youth Climate in Action Fund Grant Program to allow Our House of Veterans Foundation, Inc. to provide its Old Elyton Roots of Resilience Project which will establish a youth-led community garden at Arlington Historic House to engage youth in garden planning, planning, and maintenance, as well as conduct neighborhood workshops on urban agriculture, seed saving, and urban heat mitigation in the City of Birmingham for an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Our House of Veterans gets $5,000 for youth climate garden project",
+   "why": "Our House of Veterans Foundation will establish a youth-led community garden at Arlington Historic House in Old Elyton, with neighborhood workshops on urban agriculture and urban heat mitigation.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Youth climate grant: $5K community garden in Old Elyton",
+   "why": "Arlington Historic House gets a youth-led community garden with neighborhood workshops on urban agriculture and heat mitigation. Engages young people in environmental and community resilience work in Old Elyton.",
+   "verdict": "missed_key_fact",
+   "note": "Never names the recipient, Our House of Veterans Foundation, Inc.",
+   "quote": "in Action Fund Grant Program to allow Our House of Veterans Foundation, Inc. to provide its Old Elyton Roots of Resilience Project"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70288,
+  "item_number": "38",
+  "title": "A Resolution pursuant to §§ 11-40-1; 11-47-130; 22-3-11, Code of Alabama (1975), determining that Bush Hills Community Connections proposes to provide hands-on environmental education and activities focused on composting, waste reduction, native plants, and water conservation, then supporting youth in selecting and implementing one climate action project serves a public purpose and that the City of Birmingham funds an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds $5K environmental education grant to Bush Hills Community Connections",
+   "why": "Youth in Birmingham will receive hands-on training in composting, waste reduction, native plants, and water conservation—then lead their own climate action projects. Builds climate literacy and community green leadership.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Bush Hills gets $5,000 for youth climate action projects",
+   "why": "Bush Hills Community Connections will provide environmental education in composting, waste reduction, native plants, and water conservation, with youth selecting and implementing a climate action project.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70289,
+  "item_number": "39",
+  "title": "A Resolution pursuant to §§ 11-40-1; 11-47-130; 22-3-11, Code of Alabama (1975), determining that through the Youth Climate Action Fund ‘Ethans Heart Bags4Blessings’ “Climate Care Birmingham Youth-Led Extreme Weather Readiness for Unhoused Neighbors” project, which will address extreme weather readiness for unhoused people through three youth-led community outreach events, including assembling and distributing Climate Care Kits serves a public purpose and that the City of Birmingham funds an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds $5K youth project for unhoused people's extreme weather kits",
+   "why": "Birmingham youth volunteers will assemble and distribute emergency weather kits to unhoused neighbors through three community events, funded by state grant money.",
+   "verdict": "unsupported_detail",
+   "note": "Says the project is \"funded by state grant money\"; the document says Fund 35, Grant Funds, and does not call it state money. The organisation is not named.",
+   "quote": "Birmingham funds an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City funds up to $5,000 for unhoused extreme weather readiness",
+   "why": "Youth-led outreach through Ethans Heart Bags4Blessings will assemble and distribute Climate Care Kits to help unhoused people prepare for extreme weather.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70290,
+  "item_number": "40",
+  "title": "A Resolution pursuant to §§ 11-40-1; 11-47-130; 22-3-11, Code of Alabama (1975), determining that through the Youth Climate Action Fund Girls Inc. of Central Alabama’s “Tune In: Birmingham Youth Voices” project, which will engage and assist youth in researching local environmental issues and climate action and interviewing community leaders through a six episode youth-led podcast serves a public purpose and that the City of Birmingham funds an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City funds $5,000 for Girls Inc. youth climate podcast",
+   "why": "Girls Inc. of Central Alabama will use the grant to produce a six-episode youth-led podcast where young people research local environmental issues and interview community leaders about climate action.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds $5K youth climate podcast with Girls Inc.",
+   "why": "Birmingham youth will research local environmental issues and climate action in a six-episode podcast led by young people. The project pairs youth voices with community leaders to explore solutions that may affect the city's environmental future.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70291,
+  "item_number": "41",
+  "title": "A Resolution pursuant to §§ 11-40-1; 11-47-130; 22-3-11, Code of Alabama (1975), determining that through the Youth Climate Action Fund Grace Klein Community, Inc.’s “Youth-Led At-Home Composting” project, which will recruit, train, and assist youth in managing and installing composters, tracking food waste and compost produced, and educating the community about at-home composting and food waste reduction, serves a public purpose and that the City of Birmingham funds an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Grace Klein Community gets $5,000 for youth composting project",
+   "why": "Youth will be trained to install home composters and educate neighbors about food waste reduction.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds $5K youth composting project with Grace Klein Community",
+   "why": "Youth will get paid training to install home composters and teach neighbors about food waste reduction. Grant money supports both youth employment and environmental education in Birmingham.",
+   "verdict": "unsupported_detail",
+   "note": "Says youth get \"paid training\" and that the grant supports \"youth employment\"; the document says youth are recruited, trained and assisted, and mentions no pay or jobs.",
+   "quote": "project, which will recruit, train, and assist youth in managing and installing composters, tracking food waste and compost produced"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70292,
+  "item_number": "42",
+  "title": "A Resolution pursuant to §§ 11-40-1; 11-47-130; 22-3-11, Code of Alabama (1975), determining that Kings Kids Outreach Services will conduct climate education and leadership activities with youth participants serves a public purpose and that the City of Birmingham funds an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds Kings Kids Outreach $5K for youth climate education",
+   "why": "The city is spending $5,000 from state grant funds to support climate education and youth leadership programs delivered by Kings Kids Outreach Services.",
+   "verdict": "unsupported_detail",
+   "note": "Says the $5,000 comes \"from state grant funds\"; the document says Fund 35, Grant Funds, and does not call it state money.",
+   "quote": "serves a public purpose and that the City of Birmingham funds an amount not to exceed $5,000.00. [Funding Source: Fund 35 – Grant Funds]"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City funds climate education at Kings Kids Outreach, up to $5,000",
+   "why": "Youth in Birmingham will receive climate education and leadership activities through this grant-funded program.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70293,
+  "item_number": "43",
+  "title": "A Resolution authorizing the Mayor to enter into a Right of Way Agreement with Alabama Power Company for their Daniel Payne Drive from Highway 77 - Acipco TS – Boyles TS 230KV TL Transmission Line Project, whereby Alabama Power Company will pay the City of Birmingham $89,495.00 for the right to construct and install a transmission line that will affect several tracts of land owned by the City of Birmingham, in the vicinity of Republic Street and Daniel Payne Drive. The transmission lines to carry electrical power from their generating plant and thereby provide electrical service to residents in the North Birmingham Community, located in the vicinity of Daniel Payne Drive, abutting or adjacent to 450 Republic Street, Birmingham.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Alabama Power pays $89,495 for transmission line across city land",
+   "why": "Alabama Power will build a high-voltage transmission line across city-owned parcels in North Birmingham near Republic Street and Daniel Payne Drive. The $89,495 payment compensates the city for the right to use that land to deliver power to the North Birmingham community.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Alabama Power wins $89,495 for transmission line right of way",
+   "why": "Alabama Power Company will build a transmission line across city-owned land near Daniel Payne Drive and Republic Street to supply power to North Birmingham residents, and the city receives $89,495.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Headline says Alabama Power \"wins $89,495\"; the document has Alabama Power paying the city that amount (the why line gets it right).",
+   "quote": "Alabama Power Company will pay the City of Birmingham $89,495.00 for the right to construct and install a transmission line"
+  },
+  "better": "old"
+ },
+ {
+  "id": 70295,
+  "item_number": "45",
+  "title": "A Resolution determining that the building or structure located at 2200 33rd Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2200 33rd Ave. N declared unsafe; demolition directed",
+   "why": "The city will demolish a building at 2200 33rd Avenue North deemed unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 2200 33rd Ave N",
+   "why": "Unsafe building at 2200 33rd Avenue North will be demolished, removing a neighborhood hazard. Property will be cleared for potential redevelopment or stabilization.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the property \"will be cleared for potential redevelopment or stabilization\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 2200 33rd Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70296,
+  "item_number": "46",
+  "title": "A Resolution determining that the building or structure located 528 5th Way, Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 528 5th Way ordered demolished",
+   "why": "City declares this building a public nuisance and unsafe, ordering its demolition. Removes a blight hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 528 5th Way ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70297,
+  "item_number": "47",
+  "title": "A Resolution determining that the building or structure located at 600 5th Way, Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 600 5th Way",
+   "why": "Unsafe structure at 600 5th Way will be demolished, removing a blighted property from the neighborhood and addressing a public safety hazard.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 600 5th Way ordered demolished as unsafe",
+   "why": "The city will demolish the building at 600 5th Way, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70298,
+  "item_number": "48",
+  "title": "A Resolution determining that the building or structure located at 529 Avenue T, Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 529 Avenue T ordered demolished",
+   "why": "City has determined this structure is unsafe and a public nuisance, and will demolish it. Removal of blighted properties improves neighborhood safety and clears the path for land recovery.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 529 Avenue T ordered demolished",
+   "why": "The city will demolish a building at 529 Avenue T that has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70299,
+  "item_number": "49",
+  "title": "A Resolution determining that the building or structure located at 524 Avenue T, Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 524 Avenue T declared unsafe; demolition ordered",
+   "why": "The city will demolish the building at 524 Avenue T, which has been deemed unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 524 Avenue T ordered demolished",
+   "why": "An unsafe structure on Avenue T will be torn down, removing a neighborhood blight and public hazard in this area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70300,
+  "item_number": "50",
+  "title": "A Resolution determining that the building or structure located at 927 3rd Way, Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 927 3rd Way",
+   "why": "An unsafe, blighted structure in the 35214 zip code will be demolished, clearing a property that poses a public safety and neighborhood risk.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 927 3rd Way ordered demolished",
+   "why": "The city will demolish the building at 927 3rd Way, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70301,
+  "item_number": "51",
+  "title": "A Resolution determining that the building or structure located at 7412 Naples Avenue, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered: Unsafe building at 7412 Naples Avenue",
+   "why": "An unsafe, blighted house at 7412 Naples Avenue will be torn down. Removes a public hazard and blight from the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "The line calls the building a \"house\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 7412 Naples Avenue, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 7412 Naples Avenue ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will be demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70302,
+  "item_number": "52",
+  "title": "A Resolution determining that the building or structure located at 7333 Naples Avenue, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City demolishes unsafe building at 7333 Naples Avenue",
+   "why": "Unsafe structure at 7333 Naples Avenue will be torn down, removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 7333 Naples Ave ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70303,
+  "item_number": "53",
+  "title": "A Resolution determining that the building or structure located at 2122 34th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2122 34th Ave. N declared unsafe; demolition ordered",
+   "why": "The city will demolish the building at 2122 34th Avenue North, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 2122 34th Ave. North",
+   "why": "Clearing a blighted structure removes a public safety hazard and neighborhood eyesore. Demolition is a key step toward reclaiming abandoned properties.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70304,
+  "item_number": "54",
+  "title": "A Resolution determining that the building or structure located at 1231 32nd Street North, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1231 32nd St. N declared unsafe; demolition ordered",
+   "why": "The city will demolish a property declared unsafe and a public nuisance, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered: Unsafe building at 1231 32nd St N",
+   "why": "City declares property at 1231 32nd Street North unsafe and orders demolition, clearing a neighborhood hazard and removing a blighted structure.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70305,
+  "item_number": "55",
+  "title": "A Resolution determining that the building or structure located at 3612 42nd Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 3612 42nd Ave N",
+   "why": "Unsafe structure at 3612 42nd Avenue North will be demolished, removing a public hazard from the neighborhood. Demolition clears the way for potential redevelopment and improves community safety.",
+   "verdict": "unsupported_detail",
+   "note": "The line says demolition \"clears the way for potential redevelopment\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 3612 42nd Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "3612 42nd Ave. North ordered demolished as public nuisance",
+   "why": "The building at this address will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70306,
+  "item_number": "56",
+  "title": "A Resolution determining that the building or structure located at 808 42nd Street North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 808 42nd St. North to be demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 808 42nd Street North ordered demolished",
+   "why": "City declares the structure a public nuisance and will remove it, clearing a blight hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70307,
+  "item_number": "57",
+  "title": "A Resolution determining that the building or structure located at 4112 7th Avenue, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4112 7th Ave declared unsafe; demolition ordered",
+   "why": "The building will be demolished after being deemed unsafe and a public nuisance, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 4112 7th Avenue ordered demolished",
+   "why": "An unsafe, blighted structure in the city will be demolished to remove a public nuisance and improve neighborhood safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70308,
+  "item_number": "58",
+  "title": "A Resolution determining that the building or structure located at 4201 Inglenook Street, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 4201 Inglenook Street",
+   "why": "City declares the structure a public nuisance and will demolish it. Removes blight and potential safety hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4201 Inglenook Street ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70309,
+  "item_number": "59",
+  "title": "A Resolution determining that the building or structure located at 400 1st Street South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City demolishes unsafe building at 400 1st Street South",
+   "why": "An unsafe, blighted structure in downtown Birmingham will be torn down, clearing the parcel for redevelopment and removing a public hazard from the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "The line places the building in \"downtown Birmingham\" and says the parcel is cleared \"for redevelopment\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 400 1st Street South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 400 1st Street South ordered demolished",
+   "why": "The city will demolish the structure at 400 1st Street South, which the city determines to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70310,
+  "item_number": "60",
+  "title": "A Resolution determining that the building or structure located at 2422 26th Avenue North, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2422 26th Ave. N to be demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 2422 26th Ave North",
+   "why": "An unsafe, blighted structure in Birmingham will be demolished, clearing a public nuisance from the neighborhood and potentially freeing the parcel for future development or stabilization.",
+   "verdict": "unsupported_detail",
+   "note": "The line says demolition may free \"the parcel for future development or stabilization\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 2422 26th Avenue North, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70311,
+  "item_number": "61",
+  "title": "A Resolution determining that the building or structure located at 2424 26th Avenue North, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2424 26th Avenue North to be demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will have it demolished to remove the hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 2424 26th Avenue North",
+   "why": "An unsafe, blighted building in your neighborhood will be demolished, removing a public safety hazard and clearing the parcel for future development or greening.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the parcel is cleared \"for future development or greening\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 2424 26th Avenue North, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70312,
+  "item_number": "62",
+  "title": "A Resolution determining that the building or structure located at 1544 Meadow Court, Birmingham, 35228, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "1544 Meadow Court ordered demolished as unsafe nuisance",
+   "why": "Unsafe building at 1544 Meadow Court will be demolished after city determination it poses a public hazard. Removal improves neighborhood safety and reduces blight.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1544 Meadow Court ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70313,
+  "item_number": "63",
+  "title": "A Resolution determining that the building or structure located at 36 4th Avenue South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 36 4th Avenue South ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 36 4th Avenue South",
+   "why": "Removes a blighted property flagged as a public nuisance and safety hazard from the neighborhood. Clears the parcel for potential redevelopment or stabilization.",
+   "verdict": "unsupported_detail",
+   "note": "The line says it \"clears the parcel for potential redevelopment or stabilization\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 36 4th Avenue South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70314,
+  "item_number": "64",
+  "title": "A Resolution determining that the building or structure located at 41 4th Avenue South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 41 4th Avenue South",
+   "why": "Unsafe structure at 41 4th Avenue South will be demolished to remove a public nuisance. Clears blighted property from downtown Birmingham neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "The line places the building in a \"downtown Birmingham neighborhood\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 41 4th Avenue South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 41 4th Avenue South ordered demolished",
+   "why": "The city will demolish a building determined unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70315,
+  "item_number": "65",
+  "title": "A Resolution determining that the building or structure located at 420 1st Street South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 420 1st Street South ordered demolished",
+   "why": "The building will be demolished after being declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 420 1st Street South ordered demolished",
+   "why": "City declares this downtown property unsafe and a public nuisance, ordering its demolition. Removes a blighted structure from the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "The line calls it a \"downtown property\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 420 1st Street South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70316,
+  "item_number": "66",
+  "title": "A Resolution determining that the building or structure located at 700 Idlewood Road, Birmingham, 35235, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "700 Idlewood Road ordered demolished as unsafe nuisance",
+   "why": "Unsafe building at 700 Idlewood Road will be demolished, removing a neighborhood hazard. The property has been declared unfit for occupancy and a public safety risk.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the property \"has been declared unfit for occupancy\"; the document says only that the building or structure is unsafe, a public nuisance, and is to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 700 Idlewood Road, Birmingham, 35235, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "700 Idlewood Road ordered demolished",
+   "why": "The building at 700 Idlewood Road will be demolished after the city deemed it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70317,
+  "item_number": "67",
+  "title": "A Resolution determining that the building or structure located at 800 19th Street SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 800 19th St SW ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 800 19th St SW ordered demolished",
+   "why": "City declares the structure a public nuisance and orders demolition to clear the blighted property from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70318,
+  "item_number": "68",
+  "title": "A Resolution determining that the building or structure located at 803 19th Street SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered: Unsafe building at 803 19th Street SW",
+   "why": "City declares property unsafe and directs demolition to remove blight from the neighborhood. Clearing deteriorated structures improves public safety and neighborhood conditions.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 803 19th Street SW directed for demolition",
+   "why": "The building will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70319,
+  "item_number": "69",
+  "title": "A Resolution determining that the building or structure located at 803 19th Street SW (Rear), Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 803 19th Street SW",
+   "why": "City declares this property unsafe and a public nuisance, ordering its removal. Demolition reduces neighborhood blight and hazards.",
+   "verdict": "accurate_informative",
+   "note": "Neither headline nor why says this is the (Rear) structure, so the line reads the same as item 68.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 803 19th Street SW to be demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance in the area.",
+   "verdict": "accurate_informative",
+   "note": "Neither headline nor why says this is the (Rear) structure, so the line reads the same as item 68.",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70320,
+  "item_number": "70",
+  "title": "A Resolution determining that the building or structure located at 1844 Steiner Avenue SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "1844 Steiner Avenue SW ordered demolished as unsafe nuisance",
+   "why": "Unsafe building at this address will be torn down, clearing a blighted property from the neighborhood. Demolition removes a hazard to residents and surrounding properties.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1844 Steiner Avenue SW ordered demolished",
+   "why": "The city will remove a structure deemed unsafe and a public nuisance from this neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70321,
+  "item_number": "71",
+  "title": "A Resolution determining that the building or structure located at 737 18th Place SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 737 18th Place SW ordered demolished",
+   "why": "City declares this blighted structure unsafe and will tear it down, clearing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 737 18th Place SW ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance and ordered it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70322,
+  "item_number": "72",
+  "title": "A Resolution determining that the building or structure located at 2215 Main Street, Birmingham, 35210, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2215 Main Street approved for demolition",
+   "why": "The city will demolish the building at 2215 Main Street, which has been deemed unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 2215 Main Street",
+   "why": "Unsafe structure at 2215 Main Street will be demolished, removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70323,
+  "item_number": "73",
+  "title": "A Resolution fixing a special assessment in the amount of $8,685.60, against the property located at 830 45th Place North, Birmingham, 35212 (Front), for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $8,685.60 for demolition at 830 45th Place North",
+   "why": "Property owner at 830 45th Place North will be charged $8,685.60 to cover the city's cost for tearing down an unsafe building on their parcel. This is a lien against the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the charge \"is a lien against the property until paid\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $8,685.60, against the property located at 830 45th Place North, Birmingham, 35212 (Front), for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "830 45th Place North: $8,685.60 demolition cost assessment",
+   "why": "Property owner at 830 45th Place North will be charged $8,685.60 for the city's demolition of an unsafe building at that address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70324,
+  "item_number": "74",
+  "title": "A Resolution fixing a special assessment in the amount of $3,113.61, against the property located at 830 45th Place North, Birmingham, 35212 (Rear), for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $3,113.61 for demolition at 830 45th Place North",
+   "why": "Property owner at 830 45th Place North will be charged $3,113.61 to cover demolition costs of an unsafe building. The cost is recovered through a special tax assessment against the parcel.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment of $3,113.61 for demolition at 830 45th Place North",
+   "why": "Property owners at 830 45th Place North will be charged $3,113.61 to cover the cost of demolishing an unsafe building or structure on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70325,
+  "item_number": "75",
+  "title": "A Resolution fixing a special assessment in the amount of $5,345.76, against the property located at 5113 5th Avenue South, Birmingham, 35212, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Property owner billed $5,345.76 for demolition at 5113 5th Avenue South",
+   "why": "The property owner at 5113 5th Avenue South will be charged $5,345.76 to cover the city's cost of demolishing an unsafe structure on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: $5,345.76 for demolition at 5113 5th Avenue South",
+   "why": "Property owner faces a one-time bill for the city's cost to demolish an unsafe building on their lot at 5113 5th Avenue South.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70326,
+  "item_number": "76",
+  "title": "A Resolution fixing a special assessment in the amount of $5,121.20, against the property located at 612 63rd Street South, Birmingham, 35212, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $5,121 demolition cost for 612 63rd Street South",
+   "why": "Unsafe building demolished; property owner charged $5,121 for removal costs under city abatement authority.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Property owner billed $5,121.20 for demolition at 612 63rd St S",
+   "why": "The property owner at 612 63rd Street South will be charged $5,121.20 to cover the city's cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70327,
+  "item_number": "77",
+  "title": "A Resolution fixing a special assessment in the amount of $14,962.36, against the property located at 579 63rd Street South, Birmingham, 35212, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $14,962 demolition cost for 579 63rd Street South",
+   "why": "Property owner will be charged $14,962.36 to cover the city's cost to demolish an unsafe building on this lot. The bill becomes a lien against the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the bill \"becomes a lien against the property until paid\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $14,962.36, against the property located at 579 63rd Street South, Birmingham, 35212, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Property owner billed $14,962.36 for demolition of unsafe building",
+   "why": "The property owner at 579 63rd Street South will be assessed $14,962.36 to cover the city's cost for demolishing an unsafe structure on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70328,
+  "item_number": "78",
+  "title": "A Resolution fixing a special assessment in the amount of $10,149.28, against the property located at 825 79th Place South, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment of $10,149.28 for demolition at 825 79th Pl S",
+   "why": "Property owner at 825 79th Place South will be billed $10,149.28 for the cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: $10,149 demolition cost at 825 79th Place South",
+   "why": "Property owner faces a $10,149 charge to cover the city's cost to tear down an unsafe building at their address. The assessment becomes a lien against the property.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the assessment \"becomes a lien against the property\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $10,149.28, against the property located at 825 79th Place South, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70329,
+  "item_number": "79",
+  "title": "A Resolution fixing a special assessment in the amount of $6,955.80, against the property located at 524 68th Street North, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Property owner billed $6,955.80 for demolition at 524 68th St N",
+   "why": "The property owner at 524 68th Street North will be charged $6,955.80 to cover the city's cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: $6,956 demolition cost billed to 524 68th St North",
+   "why": "Property owner at 524 68th Street North will be charged $6,955.80 to cover the city's cost for demolishing an unsafe building. The bill will be recorded as a lien against the property.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the bill \"will be recorded as a lien against the property\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $6,955.80, against the property located at 524 68th Street North, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70330,
+  "item_number": "80",
+  "title": "A Resolution fixing a special assessment in the amount of $7,154.12, against the property located at 301 68th Place North, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment of $7,154.12 for demolition at 301 68th Place North",
+   "why": "Property owner at 301 68th Place North will be charged $7,154.12 to cover the city's cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: $7,154 demolition cost for unsafe building at 301 68th Place",
+   "why": "Property owner at 301 68th Place North is charged $7,154.12 for the city's demolition of an unsafe structure. This cost will be collected as a special tax assessment against the property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70331,
+  "item_number": "81",
+  "title": "A Resolution fixing a special assessment in the amount of $15,718.48, against the property located at 313 72nd Street North, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment of $15,718.48 set for demolition at 313 72nd St N",
+   "why": "Property owners at 313 72nd Street North will be charged $15,718.48 to cover the city's cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: $15,718 demolition cost on 72nd Street North property",
+   "why": "Property owner at 313 72nd Street North will be charged $15,718.48 to cover the city's cost to tear down an unsafe building. The charge becomes a lien against the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the charge \"becomes a lien against the property until paid\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $15,718.48, against the property located at 313 72nd Street North, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70332,
+  "item_number": "82",
+  "title": "A Resolution fixing a special assessment in the amount of $7,673.84, against the property located at 225 68th Place North, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment of $7,673.84 for demolition at 225 68th Place North",
+   "why": "The property owner will be charged $7,673.84 to cover the cost of demolishing an unsafe structure at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: $7,673.84 charged to 225 68th Place North for demolition",
+   "why": "Property owner will be billed $7,673.84 for the city's cost to demolish an unsafe building at this address. The charge becomes a lien against the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the charge \"becomes a lien against the property until paid\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $7,673.84, against the property located at 225 68th Place North, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70333,
+  "item_number": "83",
+  "title": "A Resolution fixing a special assessment in the amount of $7,316.00, against the property located at 6507 4th Avenue North, Birmingham, 35212, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $7,316 demolition cost for 6507 4th Ave N",
+   "why": "Property owner receives bill for demolition of unsafe building at their address. The $7,316 cost is added to the property tax record.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the cost \"is added to the property tax record\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $7,316.00, against the property located at 6507 4th Avenue North, Birmingham, 35212, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment of $7,316 set for demolition at 6507 4th Avenue North",
+   "why": "Property owner at 6507 4th Avenue North will be charged $7,316 to cover the city's cost for demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70334,
+  "item_number": "84",
+  "title": "A Resolution fixing a special assessment in the amount of $9,298.00, against the property located at 1121 Lawson Road, Birmingham, 35217, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $9,298 demolition cost for 1121 Lawson Road",
+   "why": "Property owner at 1121 Lawson Road will be charged $9,298 to cover the city's cost of tearing down an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment of $9,298.00 for demolition at 1121 Lawson Road",
+   "why": "The property owner at 1121 Lawson Road will be charged $9,298.00 for the city's demolition of an unsafe building on the property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70335,
+  "item_number": "85",
+  "title": "A Resolution fixing a special assessment in the amount of $6,009.80, against the property located at 452 Lawson Road, Birmingham, 35217, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $6,009.80 charged to 452 Lawson Road for demolition",
+   "why": "Property owner at 452 Lawson Road will be billed $6,009.80 to recover the city's cost for demolishing an unsafe building. The assessment attaches to the property and may affect its value or future sale.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the assessment \"may affect its value or future sale\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $6,009.80, against the property located at 452 Lawson Road, Birmingham, 35217, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Demolition cost of $6,009.80 charged to 452 Lawson Road",
+   "why": "The property owner at 452 Lawson Road will be billed $6,009.80 for demolishing an unsafe building on their property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70336,
+  "item_number": "86",
+  "title": "A Resolution fixing a special assessment in the amount of $5,527.88, against the property located at 7141 Naples Avenue, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment of $5,527.88 for demolition at 7141 Naples Avenue",
+   "why": "The property owner at 7141 Naples Avenue will be assessed $5,527.88 to cover the city's cost for demolishing an unsafe building on the property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: Property owner billed $5,528 for demolition at 7141 Naples A",
+   "why": "Property owner at 7141 Naples Avenue will owe $5,528 to cover the city's cost of demolishing an unsafe building. This is a lien against the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the charge \"is a lien against the property until paid\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $5,527.88, against the property located at 7141 Naples Avenue, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70337,
+  "item_number": "87",
+  "title": "A Resolution fixing a special assessment in the amount of $15,444.32, against the property located at 7321 Sparta Avenue, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment of $15,444.32 set for 7321 Sparta Avenue demolition",
+   "why": "Property owner at 7321 Sparta Avenue will be charged $15,444.32 to cover the city's cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: $15.4K demolition cost charged to 7321 Sparta Ave",
+   "why": "Property owner at 7321 Sparta Avenue will be charged $15,444.32 to cover the city's cost of demolishing an unsafe building. This assessment becomes a lien on the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the assessment \"becomes a lien on the property until paid\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $15,444.32, against the property located at 7321 Sparta Avenue, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70338,
+  "item_number": "88",
+  "title": "A Resolution fixing a special assessment in the amount of $16,442.80, against the property located at 7432 Sparta Avenue, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment of $16,442.80 set for demolition at 7432 Sparta Avenue",
+   "why": "The property owner at 7432 Sparta Avenue will be billed $16,442.80 to cover the city's cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: $16,443 demolition cost for 7432 Sparta Ave",
+   "why": "Property owner at 7432 Sparta Avenue will be billed $16,443 for the city's cost to demolish an unsafe building. This is a lien against the property that must be paid or will carry forward to any future sale.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the charge is \"a lien against the property that must be paid or will carry forward to any future sale\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $16,442.80, against the property located at 7432 Sparta Avenue, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70339,
+  "item_number": "89",
+  "title": "A Resolution fixing a special assessment in the amount of $7,046.00, against the property located at 740 76th Street South, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $7,046 demolition cost for 740 76th St South",
+   "why": "Property owner at 740 76th St South will be billed $7,046 to cover the city's cost for demolishing an unsafe building. The assessment becomes a lien on the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the assessment \"becomes a lien on the property until paid\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $7,046.00, against the property located at 740 76th Street South, Birmingham, 35206, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Property owner billed $7,046 for demolition at 740 76th Street South",
+   "why": "The property owner at 740 76th Street South will be assessed $7,046 to cover the city's cost for demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70340,
+  "item_number": "90",
+  "title": "A Resolution fixing a special assessment in the amount of $12,118.08, against the property located at 5020 9th Avenue North, Birmingham, 35212, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Property owner charged $12,118.08 for unsafe building demolition",
+   "why": "The owner of 5020 9th Avenue North will be billed $12,118.08 to cover the city's cost of demolishing an unsafe structure on their property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: $12,118 demolition cost for 5020 9th Ave N",
+   "why": "Property owner at 5020 9th Avenue North is charged $12,118.08 to cover the city's cost for demolishing an unsafe building. The bill becomes a lien against the property.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the bill \"becomes a lien against the property\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $12,118.08, against the property located at 5020 9th Avenue North, Birmingham, 35212, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70341,
+  "item_number": "91",
+  "title": "A Resolution fixing a special assessment in the amount of $10,772.60, against the property located at 301 Lawson Road, Birmingham, 35215, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $10,773 for demolition at 301 Lawson Road",
+   "why": "Property owner at 301 Lawson Road will be charged $10,773 to cover the city's cost of demolishing an unsafe building. The charge becomes a lien on the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the charge \"becomes a lien on the property until paid\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $10,772.60, against the property located at 301 Lawson Road, Birmingham, 35215, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment of $10,772.60 imposed for demolition at 301 Lawson Road",
+   "why": "The property owner at 301 Lawson Road will be charged $10,772.60 to cover the city's cost for demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70342,
+  "item_number": "92",
+  "title": "A Resolution fixing a special assessment in the amount of $8,542.00, against the property located at 908 18th Way SW, Birmingham, 35211, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $8,542 for demolition at 908 18th Way SW",
+   "why": "Property owner will be charged $8,542 to cover the cost of demolishing an unsafe building on the parcel. The city recovers demolition expenses through special assessments tied to the property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment of $8,542 for demolition at 908 18th Way SW",
+   "why": "Property owner at 908 18th Way SW will be charged $8,542 to cover the cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70343,
+  "item_number": "93",
+  "title": "A Resolution fixing a special assessment in the amount of $10,444.80, against the property located at 645 18th Street SW, Birmingham, 35211, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $10,444 demolition cost assigned to 645 18th St SW",
+   "why": "Property owner at 645 18th Street SW will owe $10,444.80 to cover the city's cost for demolishing an unsafe building. The assessment becomes a lien on the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the assessment \"becomes a lien on the property until paid\" (the headline also cuts $10,444.80 to \"$10,444\"); the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $10,444.80, against the property located at 645 18th Street SW, Birmingham, 35211, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment of $10,444.80 set for demolition at 645 18th Street SW",
+   "why": "Property owners at 645 18th Street SW will be assessed $10,444.80 to cover the cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70344,
+  "item_number": "94",
+  "title": "A Resolution fixing a special assessment in the amount of $8,222.40, against the property located at 821 18th Way SW, Birmingham, 35211, for the cost incurred for the demolition of an unsafe building or structure.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: $8,222 demolition cost for 821 18th Way SW",
+   "why": "Property owner receives bill for unsafe building demolition. The $8,222 cost becomes a lien against the parcel at 821 18th Way SW until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The line says the cost \"becomes a lien against the parcel ... until paid\"; the document only fixes a special assessment for the demolition cost and states no lien or later consequence.",
+   "quote": "A Resolution fixing a special assessment in the amount of $8,222.40, against the property located at 821 18th Way SW, Birmingham, 35211, for the cost incurred for the demolition of an unsafe building or structure."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment of $8,222.40 set for demolished building at 821 18th Way SW",
+   "why": "Property owner at 821 18th Way SW will be charged $8,222.40 to cover the city's cost of demolishing an unsafe building on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70345,
+  "item_number": "95",
+  "title": "A Resolution accepting Change Order #1 of the existing contract with Summit Sales & Service Co. Inc., 2320 Balsam Avenue SW, Birmingham 35211, in the amount of $5,042.11, for Equipment Management Fuel Dispenser Replacement (5 Points West), located at 4812 Avenue W, Birmingham 35208, and authorizing the Mayor to enter into a contract with Summit Sales & Service Co. Inc., in substantially the form contained within the change order documents and in accordance with said change order, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 003999]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Summit Sales & Service wins $5,042.11 for fuel dispenser replacement",
+   "why": "The city is spending $5,042.11 to replace a fuel dispenser at the 5 Points West equipment facility on Avenue W.",
+   "verdict": "missed_key_fact",
+   "note": "Presents $5,042.11 as the cost of the replacement; the document says it is Change Order #1 to an existing contract.",
+   "quote": "A Resolution accepting Change Order #1 of the existing contract with Summit Sales & Service Co. Inc., 2320 Balsam Avenue SW, Birmingham 35211, in the amount of $5,042.11"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Summit Sales gets $5,042 to replace fuel dispenser at 5 Points West",
+   "why": "City expends capital funds to maintain fueling equipment at municipal facility. Equipment replacement ensures continued operations of city services.",
+   "verdict": "missed_key_fact",
+   "note": "Presents $5,042 as what Summit gets to replace the dispenser; the document says it is Change Order #1 to an existing contract.",
+   "quote": "A Resolution accepting Change Order #1 of the existing contract with Summit Sales & Service Co. Inc., 2320 Balsam Avenue SW, Birmingham 35211, in the amount of $5,042.11"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70346,
+  "item_number": "96",
+  "title": "A Resolution accepting Change Order #1 of the existing contract with Summit Sales & Service Co. Inc., 2320 Balsam Avenue SW, Birmingham 35211, in the amount of $3,896.60, for Equipment Management Fuel Dispenser Replacement (1710 Building), located at 1710 1st Avenue North, Birmingham 35203, and authorizing the Mayor to enter into a contract with Summit Sales & Service Co. Inc., in substantially the form contained within the change order documents and in accordance with said change order, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 003999]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Summit Sales & Service wins $3,896.60 for fuel dispenser replacement",
+   "why": "The city is spending $3,896.60 to replace a fuel dispenser at the 1710 Building.",
+   "verdict": "missed_key_fact",
+   "note": "Presents $3,896.60 as the cost of the replacement; the document says it is Change Order #1 to an existing contract.",
+   "quote": "A Resolution accepting Change Order #1 of the existing contract with Summit Sales & Service Co. Inc., 2320 Balsam Avenue SW, Birmingham 35211, in the amount of $3,896.60"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fuel dispenser upgrade at 1710 Building costs $3,897",
+   "why": "City approves additional $3,897 to replace fuel dispensers at municipal building downtown. Part of routine equipment maintenance funded through capital improvements.",
+   "verdict": "unsupported_detail",
+   "note": "Says the building is \"downtown\" and the work \"routine equipment maintenance\"; the document gives only the address and names a change order (\"additional\" does reflect that).",
+   "quote": "Management Fuel Dispenser Replacement (1710 Building), located at 1710 1st Avenue North, Birmingham 35203"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70347,
+  "item_number": "97",
+  "title": "A Resolution authorizing the Mayor to execute a contract with Kemp Management Solutions, LLC, 3029 2nd Avenue South, Birmingham, in an amount not to exceed $350,000.00, for program and project management services for the Birmingham Civil Rights Crossroads RAISE Project, located in Birmingham, and authorizing the Mayor to execute an emergency contract with Kemp Management Solutions, LLC, in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 003999]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City hires Kemp Management for $350K Civil Rights Crossroads project",
+   "why": "Birmingham is funding program and project management for the Civil Rights Crossroads RAISE Project, a federal grant initiative. The contract uses emergency procurement authority.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Kemp Management wins up to $350,000 for Civil Rights Crossroads project",
+   "why": "Kemp Management Solutions will manage the Birmingham Civil Rights Crossroads RAISE Project, a federal-funded initiative, under an emergency contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70348,
+  "item_number": "98",
+  "title": "A Resolution accepting the lump sum proposal of Summit Sales & Service, Co. Inc., 2320 Balsam Avenue SW, Birmingham, in the amount of $39,502.63, for Equipment Management Fuel Dispenser Replacement (Avenue W) located at 1044 Avenue W, Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Summit Sales & Services, Co. Inc., in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 004042]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City hires Summit Sales for $39,502 fuel dispenser at Avenue W",
+   "why": "The city replaces aging fuel equipment at a city maintenance facility on Avenue W. Only one bid was received for this equipment upgrade.",
+   "verdict": "accurate_informative",
+   "note": "Headline cuts $39,502.63 to \"$39,502\".",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Summit Sales wins $39,502.63 contract for fuel dispenser replacement",
+   "why": "The city will replace fuel dispensers at 1044 Avenue W with equipment from Summit Sales & Service, Co. Inc.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70349,
+  "item_number": "99",
+  "title": "A Resolution accepting and approving the bid of Everlast Climbing Industries, Inc. dba Colorado Time Systems, Loveland, Colorado, for competition grade aquatic timing equipment, and related competitive aquatic products and services, as needed at unit prices on file in the office of the Purchasing Agent, for a period of one (1) year contingent upon Council approval, for the City of Birmingham Crossplex, per the TIPS Purchasing Cooperative contract #260203. [G/L Account: 001- 00200703-511024-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Crossplex awards aquatic timing equipment contract to Colorado Time Systems",
+   "why": "Birmingham Crossplex swimmers and competitive events will have upgraded timing technology. One-year contract with Colorado Time Systems for competition-grade aquatic equipment and services.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Crossplex awards aquatic timing equipment contract to Colorado Time Systems",
+   "why": "The city will purchase competition-grade aquatic timing equipment and services for the Birmingham Crossplex over one year through Colorado Time Systems.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70350,
+  "item_number": "100",
+  "title": "A Resolution accepting and approving the bid of MAK Environmental, LLC, Northport, Alabama, for asbestos abatement, as needed at unit prices on file in the office of the Purchasing Agent, for a period of one (1) year, for the Planning, Engineering and Permits Department, this being the most responsive and responsible bid submitted. [Appropriated in FY 2026-2027 Budget; G/L Account: 103- 00000001.513025.0000000.00000000.000.00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "MAK Environmental wins asbestos abatement contract",
+   "why": "MAK Environmental will handle asbestos abatement work for the city's Planning, Engineering and Permits Department over the next year at unit prices to be determined as needed.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says unit prices are \"to be determined as needed\"; the document says the work is as needed at unit prices already on file with the Purchasing Agent.",
+   "quote": "LLC, Northport, Alabama, for asbestos abatement, as needed at unit prices on file in the office of the Purchasing Agent, for a period of one (1) year, for the Planning, Engineering and Permits Department"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards asbestos abatement contract to MAK Environmental",
+   "why": "Ensures city buildings get professional asbestos removal when needed over the next year. Protects workers and residents from hazardous exposure during renovations or demolitions.",
+   "verdict": "unsupported_detail",
+   "note": "Says the contract covers \"city buildings\" and protects workers and residents \"during renovations or demolitions\"; the document says only asbestos abatement as needed for the Planning, Engineering and Permits Department.",
+   "quote": "LLC, Northport, Alabama, for asbestos abatement, as needed at unit prices on file in the office of the Purchasing Agent, for a period of one (1) year, for the Planning, Engineering and Permits Department"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70351,
+  "item_number": "101",
+  "title": "A Resolution approving the itemized expense account of an appointed official.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Approve official expense reimbursement from general fund",
+   "why": "City funds cover an appointed official's itemized expenses. Citizens deserve visibility into how public money reimburses city leadership.",
+   "verdict": "unsupported_detail",
+   "note": "Says the expenses are paid \"from general fund\"; the document names no fund.",
+   "quote": "A Resolution approving the itemized expense account of an appointed official. (Submitted by the Mayor) (Recommended by the Director of Finance)"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Approve appointed official's expense account",
+   "why": "This confirms an appointed city official's submitted expenses are approved for payment.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70352,
+  "item_number": "102",
+  "title": "A Resolution approving the itemized expense accounts of city employees.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Approve itemized employee expense accounts",
+   "why": "The city will reimburse employee business expenses from the general fund. This sets which expenses qualify for reimbursement and holds city spending to account.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the resolution \"sets which expenses qualify for reimbursement\" and pays \"from the general fund\"; the document only approves itemized expense accounts and names no fund.",
+   "quote": "A Resolution approving the itemized expense accounts of city employees. (Submitted by the Mayor) (Recommended by the Director of Finance)"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City approves employee expense reimbursements",
+   "why": "Routine approval of itemized employee expenses ensures timely reimbursement for work-related costs. This is standard budget oversight.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 70353,
+  "item_number": "103",
+  "title": "A Resolution approving the advanced expense accounts of city employees.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City approves employee expense account advances",
+   "why": "Reimburses city employees for out-of-pocket work expenses. Allows staff to submit advances for travel, supplies, and other job-related costs from the general fund.",
+   "verdict": "unsupported_detail",
+   "note": "Says it reimburses \"out-of-pocket\" expenses, covers \"travel, supplies, and other job-related costs\" and pays \"from the general fund\"; the document says only advanced expense accounts and names no fund or purpose.",
+   "quote": "A Resolution approving the advanced expense accounts of city employees. (Submitted by the Mayor) (Recommended by the Director of Finance)"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City approves employee expense account advances",
+   "why": "Authorizes reimbursement of advance expenses claimed by city employees from the general fund.",
+   "verdict": "unsupported_detail",
+   "note": "Says payment is \"from the general fund\"; the document names no fund.",
+   "quote": "A Resolution approving the advanced expense accounts of city employees. (Submitted by the Mayor) (Recommended by the Director of Finance)"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70354,
+  "item_number": "104",
+  "title": "A Resolution setting a public hearing January 26, 2027, to consider the adoption of a resolution assenting to the vacation of 1,202 square feet of the right of way that is located parallel to and between Snavely Avenue and Dawson Avenue and perpendicular to and between 24th Street Southwest and 26th Street Southwest, located at 1800 24th Street SW, Birmingham, on behalf of Corry Harris and Nabeel Ali Shairi, owners, so the owners can consolidate property, Case No. SUB2026-08069 [First Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Hearing set Jan. 26 on vacating right of way at 1800 24th St SW",
+   "why": "Harris and Shairi seek to consolidate their property by vacating 1,202 square feet of public right of way between Snavely and Dawson avenues. The public hearing will decide whether to allow this.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Right-of-way vacation approved for property consolidation at 1800 24th St SW",
+   "why": "Property owners Corry Harris and Nabeel Ali Shairi can consolidate adjacent parcels after the city vacates 1,202 sq ft of public right-of-way. Public hearing set for January 26, 2027.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Headline says the right-of-way vacation is \"approved\" and the line says the owners \"can consolidate\"; the item is a first reading that only sets the hearing to consider the vacation.",
+   "quote": "A Resolution setting a public hearing January 26, 2027, to consider the adoption of a resolution assenting to the vacation of 1,202 square feet"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70355,
+  "item_number": "105",
+  "title": "A Resolution finding that the following eighty-six (86) properties have noxious or dangerous weeds growing thereon declaring said properties to be a public nuisance and providing that notice shall be posted on each of said properties and notice sent by certified mail to the last person assessing these properties for state taxes and further providing for a public hearing January 19, 2027, to hear and consider all objections or protests to proposed abatement of these nuisances by the City:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "86 properties declared public nuisance for noxious weeds",
+   "why": "Properties with dangerous weeds will face abatement action by the city; owners will receive notice and may object at a public hearing on January 19, 2027.",
+   "verdict": "accurate_informative",
+   "note": "The count of 86 matches the 86 parcel lines in the list.",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "86 properties targeted for weed abatement; hearing January 19",
+   "why": "City declares 86 properties with overgrown weeds a public nuisance and will begin abatement. Property owners have until January 19 to object at a public hearing before the city removes the weeds.",
+   "verdict": "accurate_informative",
+   "note": "The count of 86 matches the 86 parcel lines in the list.",
+   "quote": ""
+  },
+  "better": "equal"
+ }
+]

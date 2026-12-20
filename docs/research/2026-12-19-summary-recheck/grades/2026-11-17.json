@@ -1,0 +1,1152 @@
+[
+ {
+  "id": 63171,
+  "item_number": "1",
+  "title": "An Ordinance authorizing the indefinite closure of approximately 900 feet of Woodcrest Road South to vehicular traffic from its intersection with Warwick Drive South and Warwick Court South to the intersection of 21st Way South and 15th Avenue South, Birmingham, due to the hazardous deterioration condition of the roadway, and the hearing of all interested parties. [Second Reading]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Woodcrest Road South closes indefinitely due to hazardous deterioration",
+   "why": "Roughly 900 feet of Woodcrest Road South will close to all vehicle traffic between Warwick Drive and 21st Way due to severe road damage. Residents and commuters in the area will need to find alternate routes.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Woodcrest Road South to close indefinitely due to deterioration",
+   "why": "Approximately 900 feet of Woodcrest Road South will close to vehicle traffic between Warwick Drive South and 21st Way South because of hazardous road conditions. This will affect residents' access to that route.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63172,
+  "item_number": "2",
+  "title": "A Resolution relative to the application of Hattie B’s of Alabama, LLC for a Restaurant Retail Liquor License to be used at Hattie B’s, 2808 7th Avenue South, Suite 101, Birmingham, Alabama 35233, and the hearing of all interested parties.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Hattie B's seeks restaurant liquor license at 2808 7th Ave South",
+   "why": "Hattie B's of Alabama, LLC is applying for a restaurant retail liquor license to serve alcohol at its location on 7th Avenue South. The City Council will hear from all interested parties on the application.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Hattie B's liquor license approved for 2808 7th Avenue South",
+   "why": "Hattie B's restaurant gains approval to serve beer, wine, and spirits at its downtown location. The Public Safety Committee recommended approval after hearing from interested parties.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Says the license was approved (and that the committee recommended it after a hearing, at a 'downtown' location serving beer, wine and spirits); the document only lists an application with a hearing of interested parties before the Council.",
+   "quote": "A Resolution relative to the application of Hattie B’s of Alabama, LLC for a Restaurant Retail Liquor License to be used at Hattie B’s, 2808 7th Avenue South, Suite 101, Birmingham, Alabama 35233, and the hearing of all interested parties."
+  },
+  "better": "new"
+ },
+ {
+  "id": 63173,
+  "item_number": "3",
+  "title": "A Resolution relative to the application of Urban Beverage 4, LLC for a Lounge Retail Liquor Class I License to be used at Manana Margarita Social, 708 29th Street South, Birmingham, Alabama 35233, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Lounge liquor license approved for Manana Margarita Social",
+   "why": "Urban Beverage 4, LLC receives permission to operate a lounge-class liquor bar at 708 29th Street South. The license allows alcohol sales at the new venue.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Says the license was approved and permission received for a 'new venue'; the document only lists an application with a hearing of interested parties.",
+   "quote": "A Resolution relative to the application of Urban Beverage 4, LLC for a Lounge Retail Liquor Class I License to be used at Manana Margarita Social, 708 29th Street South, Birmingham, Alabama 35233, and the hearing of all interested parties."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Urban Beverage 4 applies for liquor license at 708 29th Street South",
+   "why": "Urban Beverage 4, LLC is seeking a Lounge Retail Liquor Class I License for Manana Margarita Social at 708 29th Street South. The City Council will hold a public hearing where interested parties can comment on the application.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63174,
+  "item_number": "4",
+  "title": "A Resolution relative to the application of Theodore by Tre Luna, LLC for a Special Retail Liquor License 160 to be used Theodore by Tre Luna, 3211 2nd Avenue South, Birmingham, Alabama 35222, and the hearing of all interested parties.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Theodore by Tre Luna seeks Special Retail Liquor License 160",
+   "why": "Theodore by Tre Luna, LLC is applying for a liquor license to operate at 3211 2nd Avenue South. The Council will hold a hearing on the application and consider interested parties' comments.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special Retail Liquor License 160 approved for Theodore by Tre Luna",
+   "why": "New liquor retail license granted for 3211 2nd Avenue South. Allows Theodore by Tre Luna, LLC to operate a retail liquor establishment in this location.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Says the license was approved and granted; the document only lists an application with a hearing of interested parties.",
+   "quote": "A Resolution relative to the application of Theodore by Tre Luna, LLC for a Special Retail Liquor License 160 to be used Theodore by Tre Luna, 3211 2nd Avenue South, Birmingham, Alabama 35222, and the hearing of all interested parties."
+  },
+  "better": "new"
+ },
+ {
+  "id": 63175,
+  "item_number": "5",
+  "title": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Nuisance abatement on 238 properties; costs to become liens",
+   "why": "City will clear blighted/abandoned properties across Birmingham neighborhoods and charge cleanup costs as property tax liens. Property owners will receive notice and chance to appeal before liens attach.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 238 properties; the item's list holds 165 parcels (counted by script); it also adds 'property tax liens' and a notice-and-appeal step the document does not state.",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "104 properties to have nuisances abated, costs assessed as liens",
+   "why": "The city will abate nuisances on 104 properties across Birmingham, and owners will be billed for the costs, which will become liens on their properties if unpaid.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 104 properties; the item's list holds 165 parcels (counted by script).",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63176,
+  "item_number": "6",
+  "title": "A Resolution assenting to the vacation of 23,277 square feet of the right of way that is located parallel to and between 1st Avenue South and 2nd Avenue South and perpendicular to and between 28th Street South and 32nd Street South, so that the owner can consolidate property, and whether such vacation will deprive other property owners of such right as they may have to egress and ingress from their property, located at 3100 2nd Avenue South, Birmingham, on behalf of Marx Management, Sloss #2 Shaw, LLC, Sloss Overlook, LLC, and Seaboard Yard Townhomes Association, Inc., owners, and the hearing of all interested parties, Case No. SUB2026-00070 (08050) [Second Reading]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Right-of-way vacation approved for Sloss Overlook property consolidation",
+   "why": "The city vacates a street segment near 2nd Avenue South, letting four property owners consolidate land at 3100 2nd Avenue South. The move removes public access rights to the 23,277 sq ft right-of-way.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Right-of-way vacation at 3100 2nd Ave South approved at second reading",
+   "why": "Allows property owners to consolidate holdings by closing 23,277 square feet of public right-of-way, subject to confirmation that other property owners retain egress and ingress rights.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63177,
+  "item_number": "7",
+  "title": "An Ordinance in accordance with Act 1969-916 of the Acts of Alabama, authorizing the Mayor and/or the Chief of Police to execute and enter into a 2026 Cooperative Agreement related to the Project Safe Neighborhood for a term not to exceed three (3) years, between the Federal Bureau of Alcohol, Tobacco, Firearms and Explosives (“ATF”) and the City of Birmingham, for its Police Department (“BPD”), for participation of BPD Officers in the ATF Task Force (“TASK FORCE”) and for reimbursement to the City of Birmingham for overtime payments made to BPD officers assigned to work full time on TASK FORCE related matters. Forfeitures attributable to TASK FORCE investigations may be equitably shared with the agencies participating in the TASK FORCE. The Mayor and/or Chief of Police are further authorized to execute all documents necessary to accomplish the purpose of the Agreement. [First Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "BPD joins ATF task force on gun violence for 3 years",
+   "why": "Birmingham police officers will work full-time with the federal ATF on gun violence investigations, with the city reimbursed for overtime. Seized assets from task force investigations may be shared with participating agencies.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Written as done ('BPD joins') though the ordinance is at first reading; 'gun violence' is also not in the text.",
+   "quote": "accomplish the purpose of the Agreement. [First Reading] (Submitted by the Mayor) (Recommended by the Police Chief)"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "BPD joins ATF Task Force; feds will reimburse overtime costs",
+   "why": "Birmingham police officers will work full-time on federal gun and gang investigations under ATF supervision for up to 3 years, with the city recouping overtime costs and potentially sharing asset forfeitures from successful cases.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Written as done ('BPD joins') though the ordinance is at first reading; 'gun and gang investigations under ATF supervision' is also not in the text.",
+   "quote": "accomplish the purpose of the Agreement. [First Reading] (Submitted by the Mayor) (Recommended by the Police Chief)"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63178,
+  "item_number": "8",
+  "title": "A Resolution pursuant to §16-11-9.1 of the Code of Alabama, 1975, to authorize the Mayor to expend funds and execute agreements with the Birmingham Board of Education (the “Board”), in an amount not to exceed $1,500.00 to allow the Board to coordinate with Jackson Olin High School to provide services to Jackson Olin High School for expenses related to providing uniforms for the Jackson Olin High School band. Said funds to come from Thomas Neighborhood Association funds. [Funding Source: 031_20121368-540001-000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City to spend up to $1,500 on Jackson Olin High School band uniforms",
+   "why": "The city will pay up to $1,500 from Thomas Neighborhood Association funds to help Jackson Olin High School cover band uniform expenses.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds Jackson Olin High School band uniforms, $1,500",
+   "why": "Thomas Neighborhood Association funds support Jackson Olin High School band program through uniform expenses, strengthening school arts participation.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63179,
+  "item_number": "9",
+  "title": "A Resolution authorizing the Mayor to execute and deliver an agreement with City Vision, under which City Vision will provide direct mail services and consulting for constituents outreach and communications throughout District 2. The term of the Agreement shall end on June 30, 2027, and the City shall pay City Vision an amount not to exceed $13,675.00. [Funding Source: 001-00004220-542001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City hires City Vision for District 2 outreach, $13,675 through June 2027",
+   "why": "District 2 residents will receive direct mail updates on city services and policy changes. The sole-source contract runs through mid-2027.",
+   "verdict": "unsupported_detail",
+   "note": "Calls it a 'sole-source contract' and says the mail will carry 'updates on city services and policy changes'; neither is in the document.",
+   "quote": "City Vision will provide direct mail services and consulting for constituents outreach and communications throughout District 2."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City Vision to handle District 2 outreach mail and consulting through 2027",
+   "why": "The city will pay City Vision up to $13,675.00 for direct mail and constituent outreach services in District 2 through June 30, 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63180,
+  "item_number": "10",
+  "title": "A Resolution pursuant to §11-40-1, Code of Alabama, 1975, authorizing the Mayor to execute and deliver an agreement with Oak Tree Ministries, in an amount not to exceed $1,000.00, to allow Oak Tree Ministries to provide facilities for the Gate City Neighborhood Association’s regularly scheduled meetings, call meetings, and special events. Said funding to be paid from the Gate City Neighborhood Association Fund. [Funding Source: 031_20120639_540001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds Oak Tree Ministries $1,000 for Gate City Neighborhood meetings",
+   "why": "Gate City Neighborhood Association gets reliable meeting space to hold regular gatherings and community events. Funding comes from the neighborhood's dedicated tax fund.",
+   "verdict": "unsupported_detail",
+   "note": "Says the money comes from the neighborhood's 'dedicated tax fund'; the document names only the Gate City Neighborhood Association Fund.",
+   "quote": "Said funding to be paid from the Gate City Neighborhood Association Fund."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Oak Tree Ministries to host Gate City Neighborhood meetings for up to $1,000",
+   "why": "Gate City Neighborhood Association will have a facility to hold its regular meetings, call meetings, and special events.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63181,
+  "item_number": "11",
+  "title": "A Resolution authorizing the Mayor to execute and deliver an agreement with STREAM Innovations, under which STREAM Innovations will work to remove barriers that prevent students, particularly those living in underserved communities from accessing high-quality educational experiences and developing the knowledge, confidence, and skills needed to succeed. The term of the Agreement shall end on June 30, 2027, and the City shall pay STREAM Innovations an amount not to exceed $5,000.00. Said funds will come from District 4. [Funding Source: 001.00004240.542001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City commits up to $5,000 to STREAM Innovations for student education",
+   "why": "STREAM Innovations will work to help students in underserved communities access quality educational experiences, funded through District 4.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds STREAM Innovations $5K for student access in District 4",
+   "why": "District 4 students in underserved communities gain support removing barriers to quality education through June 2027. Covers tutoring, mentorship, and skills training to help young people succeed.",
+   "verdict": "unsupported_detail",
+   "note": "Says the agreement 'covers tutoring, mentorship, and skills training' and serves District 4 students; the document names no such services and says only that the funds come from District 4.",
+   "quote": "work to remove barriers that prevent students, particularly those living in underserved communities from accessing high-quality educational experiences and developing the knowledge, confidence, and skills needed to succeed."
+  },
+  "better": "new"
+ },
+ {
+  "id": 63182,
+  "item_number": "12",
+  "title": "A Resolution pursuant to the provisions of §2-3-27 of The General Code of the City of Birmingham, Alabama, as amended, authorizing the City Attorney, upon her recommendation, to settle the claims against the City of Birmingham and City employee Willie Sumlin in the matter of Lorraine Fancher v. Willie Sumline (sic.) and The City of Birmingham, et al., Case No. CV-2023-902881. This Resolution authorizes the Mayor, the City Attorney, or one of her assistants, to execute all documents necessary to accomplish the settlement of this claim in an amount not to exceed a total of $45,000.00 paid by the City of Birmingham and such other good and valuable consideration. Said funds to come from General Ledger Number: 001.02812000.534013.0000000.00000000.000.00000.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City settles Fancher v. Sumlin lawsuit for up to $45,000",
+   "why": "The City will pay up to $45,000 from its general fund to settle a lawsuit brought by Lorraine Fancher against the city and city employee Willie Sumlin.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Settlement: City pays $45K in Fancher v. Sumlin lawsuit",
+   "why": "The city settles a civil claim for $45,000 from general funds. The case involves city employee Willie Sumlin; details of the underlying claim are not disclosed in this resolution.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63183,
+  "item_number": "13",
+  "title": "A Resolution determining that the building or structure located at 352 16th Avenue North, Birmingham, 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 352 16th Ave N",
+   "why": "City declares the structure a public nuisance and will tear it down, removing a blighted property from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 352 16th Avenue North ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63184,
+  "item_number": "14",
+  "title": "A Resolution determining that the building or structure located at 415 12th Street SW Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 415 12th St SW",
+   "why": "Unsafe structure at 415 12th Street SW will be demolished after city determination it's a public nuisance. Removal reduces blight and safety hazards in the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 415 12th Street SW ordered demolished as unsafe nuisance",
+   "why": "The city will demolish a building declared unsafe and a public nuisance, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63185,
+  "item_number": "15",
+  "title": "A Resolution determining that the building or structure located at 1153 Woodslee Street, Birmingham, 35215, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 1153 Woodslee Street",
+   "why": "The city will demolish an abandoned or condemned structure deemed unsafe and a public nuisance. Removal clears blight from the neighborhood and reduces safety hazards for nearby residents.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the structure 'abandoned or condemned'; the document says only unsafe and a public nuisance.",
+   "quote": "A Resolution determining that the building or structure located at 1153 Woodslee Street, Birmingham, 35215, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "1153 Woodslee Street ordered demolished as unsafe",
+   "why": "The building at 1153 Woodslee Street will be demolished after being declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63186,
+  "item_number": "16",
+  "title": "A Resolution determining that the building or structure located at 1548 3rd Place North, Birmingham, 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 1548 3rd Place North",
+   "why": "Unsafe structure at 1548 3rd Place North will be demolished, removing a public nuisance from the neighborhood and clearing the way for future redevelopment or stabilization of the block.",
+   "verdict": "unsupported_detail",
+   "note": "Says demolition clears the way for 'future redevelopment or stabilization of the block'; the document says nothing of the site's future.",
+   "quote": "A Resolution determining that the building or structure located at 1548 3rd Place North, Birmingham, 35204, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1548 3rd Place North ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63187,
+  "item_number": "17",
+  "title": "A Resolution determining that the building or structure located at 321 3rd Street South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 321 3rd Street South ordered demolished",
+   "why": "The city is ordering demolition of a building at 321 3rd Street South deemed unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 321 3rd Street South",
+   "why": "Unsafe structure at 321 3rd Street South will be torn down, removing a public nuisance from the neighborhood. Demolition clears the site for future redevelopment or stabilization of the area.",
+   "verdict": "unsupported_detail",
+   "note": "Says demolition clears the site for 'future redevelopment or stabilization of the area'; the document says nothing of the site's future.",
+   "quote": "A Resolution determining that the building or structure located at 321 3rd Street South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 63188,
+  "item_number": "18",
+  "title": "A Resolution determining that the building or structure located at 201 4th Avenue South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered: Unsafe building at 201 4th Avenue South",
+   "why": "City declares this downtown building unsafe and orders its demolition. Removes a public nuisance from the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "Calls it a 'downtown building'; the document gives only the address.",
+   "quote": "A Resolution determining that the building or structure located at 201 4th Avenue South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 201 4th Ave South ordered demolished",
+   "why": "The city has declared the building unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63189,
+  "item_number": "19",
+  "title": "A Resolution determining that the building or structure located at 957 47th Street North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 957 47th Street North ordered demolished",
+   "why": "Blighted property at 957 47th Street North is declared unsafe and scheduled for demolition, clearing a nuisance from the neighborhood. Removes an abandoned structure that poses public safety and health risks.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the structure 'abandoned' and a health risk and the demolition 'scheduled'; the document says only unsafe, a public nuisance, to be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 957 47th Street North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 957 47th Street North declared unsafe, to be demolished",
+   "why": "The city will demolish the building at 957 47th Street North, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63190,
+  "item_number": "20",
+  "title": "A Resolution determining that the building or structure located at 1116 Appalachee Street, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "1116 Appalachee St. ordered demolished as unsafe public nuisance",
+   "why": "Unsafe building at 1116 Appalachee Street will be demolished. Removal of blighted structures improves neighborhood safety and property values in the surrounding area.",
+   "verdict": "unsupported_detail",
+   "note": "Says removal improves 'property values in the surrounding area'; not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 1116 Appalachee Street, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1116 Appalachee Street ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63191,
+  "item_number": "21",
+  "title": "A Resolution determining that the building or structure located at 4636 9th Terrace North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4636 9th Terrace North ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 4636 9th Terrace North ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, ordering its removal to improve neighborhood safety and blight recovery in the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63192,
+  "item_number": "22",
+  "title": "A Resolution determining that the building or structure located at 824 46th Street North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 824 46th Street North ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 824 46th Street North",
+   "why": "Abandoned or deteriorating structures attract crime, reduce property values, and pose safety risks to neighbors. This demolition removes a public nuisance from the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "The why line is about abandoned structures attracting crime and reducing property values; none of that is in the document.",
+   "quote": "A Resolution determining that the building or structure located at 824 46th Street North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 63193,
+  "item_number": "23",
+  "title": "A Resolution determining that the building or structure located at 4229 13th Avenue North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4229 13th Ave. North to be demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 4229 13th Ave. North ordered demolished",
+   "why": "City declares this property unsafe and a public nuisance, ordering its demolition. Removal of blighted structures improves neighborhood safety and reduces code violations.",
+   "verdict": "unsupported_detail",
+   "note": "Says removal 'reduces code violations'; not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 4229 13th Avenue North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 63194,
+  "item_number": "24",
+  "title": "A Resolution determining that the building or structure located at 4249 11th Court North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4249 11th Court North ordered demolished",
+   "why": "The city has declared this structure unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 4249 11th Court North ordered demolished",
+   "why": "City declares building unsafe and directs demolition to remove blight and public hazard from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63195,
+  "item_number": "25",
+  "title": "A Resolution determining that the building or structure located at 1518 31st Street North, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1518 31st Street North ordered demolished",
+   "why": "The city will demolish the building, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 1518 31st St. North ordered demolished",
+   "why": "The city will demolish a deteriorated structure deemed unsafe and a public nuisance. Removal clears blight and improves safety in the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63196,
+  "item_number": "26",
+  "title": "A Resolution determining that the building or structure located at 2520 38th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2520 38th Ave. North declared unsafe, to be demolished",
+   "why": "The city is tearing down the building at 2520 38th Avenue North, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 2520 38th Ave N ordered demolished",
+   "why": "City declares structure unsafe and a public nuisance, ordering its demolition. Removes hazard from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63197,
+  "item_number": "27",
+  "title": "A Resolution determining that the building or structure located at 912 3rd Street, Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 912 3rd Street",
+   "why": "Unsafe structure at 912 3rd Street will be torn down, removing a public nuisance from the neighborhood. Demolition clears blighted property and reduces safety hazards in the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 912 3rd Street ordered demolished",
+   "why": "The city will demolish the building at 912 3rd Street after determining it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63198,
+  "item_number": "28",
+  "title": "A Resolution determining that the building or structure located at 923 3rd Street, Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 923 3rd Street",
+   "why": "Unsafe structure at 923 3rd Street will be torn down to eliminate a public safety hazard and clear blighted property in the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "923 3rd Street declared unsafe; demolition directed",
+   "why": "The building at 923 3rd Street will be demolished after being declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63199,
+  "item_number": "29",
+  "title": "A Resolution determining that the building or structure located at 1206 16th Place SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1206 16th Place SW directed for demolition",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will have it demolished to remove the hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 1206 16th Place SW",
+   "why": "Unsafe structure at 1206 16th Place SW will be demolished to remove blight and reduce public hazard in the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63200,
+  "item_number": "30",
+  "title": "A Resolution determining that the building or structure located at 313 Avenue U, Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 313 Avenue U ordered demolished",
+   "why": "The city has determined the structure at 313 Avenue U is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 313 Avenue U",
+   "why": "Unsafe structure at 313 Avenue U will be torn down, removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63201,
+  "item_number": "31",
+  "title": "A Resolution determining that the building or structure located at 2462 39th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2462 39th Ave N ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance, ordering its removal to address blight and public safety concerns in the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 2462 39th Ave. ordered demolished",
+   "why": "City declares the structure a public nuisance and will demolish it. Removal of blighted properties improves neighborhood safety and can open the site for redevelopment.",
+   "verdict": "unsupported_detail",
+   "note": "Says removal 'can open the site for redevelopment'; not in the document (the headline also drops 'North' from the address).",
+   "quote": "A Resolution determining that the building or structure located at 2462 39th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 63202,
+  "item_number": "32",
+  "title": "A Resolution determining that the building or structure located at 1529 Bay Avenue, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "1529 Bay Avenue declared unsafe; demolition ordered",
+   "why": "The building at 1529 Bay Avenue will be demolished after the city determined it is unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "1529 Bay Avenue declared unsafe; demolition approved",
+   "why": "City will demolish a blighted building on Bay Avenue. Removes a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63203,
+  "item_number": "33",
+  "title": "A Resolution determining that the building or structure located at 105 18th Court South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 105 18th Court South ordered demolished",
+   "why": "City designates the structure as a public nuisance and directs its demolition to remove blight and public safety hazards from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 105 18th Court South ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance and will have it torn down.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63204,
+  "item_number": "34",
+  "title": "A Resolution determining that the building or structure located at 4024 41st Avenue North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 4024 41st Avenue North",
+   "why": "Birmingham is removing a building declared unsafe and a public nuisance. Demolition clears blighted property and reduces neighborhood hazards.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4024 41st Ave N ordered demolished",
+   "why": "A structure at 4024 41st Avenue North, Birmingham, 35217 will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63205,
+  "item_number": "35",
+  "title": "A Resolution determining that the building or structure located at 5431 11th Avenue, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 5431 11th Avenue ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 5431 11th Avenue ordered demolished",
+   "why": "City declares this building unsafe and a public nuisance, ordering its demolition. Removal of blighted structures improves neighborhood safety and property values.",
+   "verdict": "unsupported_detail",
+   "note": "Says removal improves 'property values'; not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 5431 11th Avenue, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 63206,
+  "item_number": "36",
+  "title": "A Resolution determining that the building or structure located at 4318 5th Avenue, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4318 5th Avenue ordered demolished",
+   "why": "The city will demolish a structure at 4318 5th Avenue deemed unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 4318 5th Avenue",
+   "why": "The city will tear down an unsafe structure declared a public nuisance. Removal clears blight from the neighborhood and reduces safety hazards.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63207,
+  "item_number": "37",
+  "title": "A Resolution determining that the building or structure located at 523 Lexington Street, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City demolishes unsafe building at 523 Lexington Street",
+   "why": "An unsafe, blighted structure in Birmingham will be torn down. Removal clears the parcel for future development and improves neighborhood safety and appearance.",
+   "verdict": "unsupported_detail",
+   "note": "Says removal 'clears the parcel for future development' and improves appearance; not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 523 Lexington Street, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 523 Lexington Street ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63208,
+  "item_number": "38",
+  "title": "A Resolution determining that the building or structure located at 519 Lexington Street, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 519 Lexington Street",
+   "why": "Blighted structure at 519 Lexington will be torn down, clearing a hazard from the neighborhood. Removes a public nuisance and opens the parcel for potential recovery or reuse.",
+   "verdict": "unsupported_detail",
+   "note": "Says demolition 'opens the parcel for potential recovery or reuse'; not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 519 Lexington Street, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 519 Lexington Street ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63209,
+  "item_number": "39",
+  "title": "A Resolution determining that the building or structure located at 5516 Avenue O, Birmingham, 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 5516 Avenue O ordered demolished",
+   "why": "City declares this property unsafe and a public nuisance, ordering its demolition to remove blight and safety risks from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 5516 Avenue O ordered demolished",
+   "why": "The city will demolish the structure at 5516 Avenue O, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63210,
+  "item_number": "40",
+  "title": "A Resolution determining that the building or structure located at 1400 11th Street South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1400 11th Street South ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "1400 11th Street South ordered demolished as unsafe nuisance",
+   "why": "Unsafe building at 1400 11th Street South will be torn down. Demolition removes a blighted property and public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63211,
+  "item_number": "41",
+  "title": "A Resolution determining that the building or structure located at 1152 2nd Street West, Birmingham, 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 1152 2nd Street West ordered demolished",
+   "why": "City declares this property unsafe and a public nuisance, ordering its demolition. Removal of blighted structures improves neighborhood safety and clears the path for redevelopment.",
+   "verdict": "unsupported_detail",
+   "note": "Says removal 'clears the path for redevelopment'; not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 1152 2nd Street West, Birmingham, 35204, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1152 2nd Street West deemed unsafe; demolition directed",
+   "why": "The city has determined this building poses a public safety hazard and will be demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63212,
+  "item_number": "42",
+  "title": "A Resolution determining that the building or structure located at 2310 21st Avenue North, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 2310 21st Ave N ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, ordering demolition to remove blight and improve neighborhood safety on 21st Avenue North.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 2310 21st Avenue North to be demolished",
+   "why": "The city is directing demolition of a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63213,
+  "item_number": "43",
+  "title": "A Resolution accepting and approving the bid of Mitchell Concrete Specialties, Saginaw, Alabama, for concrete inlet covers, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for a period of one (1) year guaranteed, for a term not to exceed three (3) years, subject to availability of funds, for the City of Birmingham Public Works Department, this being the lowest most responsive bid submitted. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001.04940395.513009.0000000.00000000.000.00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Mitchell Concrete Specialties wins inlet cover contract",
+   "why": "The city will buy concrete inlet covers from this vendor as needed over the next three years for Public Works maintenance and repair work.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards concrete inlet cover contract to Mitchell Concrete Specialties",
+   "why": "Public Works secures a 3-year supply of concrete inlet covers (storm drains, sewers) at competitive unit prices. Covers maintain drainage infrastructure and public safety.",
+   "verdict": "unsupported_detail",
+   "note": "Says 'competitive unit prices' and a secured '3-year supply' for 'storm drains, sewers'; the document records one bid, one year guaranteed within a term of up to three, and no such uses.",
+   "quote": "(Recommended by the Assistant Purchasing Agent and the Director of Public Works) (One Bid Submitted)"
+  },
+  "better": "new"
+ },
+ {
+  "id": 63214,
+  "item_number": "44",
+  "title": "A Resolution approving payment to Amazon Capital Services, Seattle, Washington, in the amount of $359.94, for the purchase of three (3) tower fan and space heater combo, for the Finance Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-01900093-534075-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Finance Department gets three tower fan-heater combos for $359.94",
+   "why": "Finance Department equipment purchase from FY 2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Finance Department: $360 for three combo fan-heater units from Amazon",
+   "why": "Routine office equipment purchase for city staff comfort and operational needs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63215,
+  "item_number": "45",
+  "title": "A Resolution approving payment to Creative Empire, LLC, Detroit, Michigan, in the amount of $20,616.98, for the Mango Languages Subscription, for the Birmingham Public Library, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-07755507-520001-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Creative Empire gets $20,616.98 for Mango Languages library subscription",
+   "why": "Birmingham Public Library residents will have access to language-learning tools via the Mango Languages subscription.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Library approves $20,617 Mango Languages subscription",
+   "why": "Birmingham Public Library renews its language-learning software subscription, helping residents improve skills in dozens of languages at no cost.",
+   "verdict": "unsupported_detail",
+   "note": "Says the library 'renews' the subscription and that it covers 'dozens of languages at no cost'; the document states only a payment for the Mango Languages Subscription.",
+   "quote": "in the amount of $20,616.98, for the Mango Languages Subscription, for the Birmingham Public Library"
+  },
+  "better": "new"
+ },
+ {
+  "id": 63216,
+  "item_number": "46",
+  "title": "A Resolution approving payment to Mobile Beacon, Lincoln, Rhode Island, in the amount of $12,225.00, for 4G wireless hotspot hardware and service, for the Birmingham Public Library, in accordance with Section 3- 1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-07755507-520001-0000000-00000000-000- 00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Mobile Beacon to provide 4G hotspot service for Public Library",
+   "why": "The city will pay $12,225.00 for wireless hotspot hardware and service at the Birmingham Public Library, expanding internet access for library users.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Library gets $12,225 for wireless hotspots",
+   "why": "Birmingham Public Library gains 4G wireless hotspot hardware and service to expand internet access. Increases connectivity for patrons, particularly those without home broadband.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63217,
+  "item_number": "47",
+  "title": "A Resolution approving payment to National Registry of Emergency Medical Technicians, Detroit, Michigan, in the amount of $12,815.00, for the purchase of national registry of emergency technicians vouchers, for the Birmingham Fire and Rescue Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-02212010-534030-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Fire Department to buy $12,815 EMT certification vouchers",
+   "why": "The Birmingham Fire and Rescue Department will purchase emergency medical technician certification vouchers from the National Registry, enabling current and future firefighters to obtain required professional credentials.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fire Rescue buys $12,815 EMT certification vouchers",
+   "why": "Birmingham Fire and Rescue buys national EMT registry certification vouchers needed for paramedics and emergency medical technicians to maintain credentials and serve residents.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63218,
+  "item_number": "48",
+  "title": "A Resolution approving the advanced expense accounts for appointed officials.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City approves advance expense accounts for appointed officials",
+   "why": "Allows appointed city officials to draw advance funds for expenses before submitting receipts, establishing spending authority and reimbursement procedures.",
+   "verdict": "unsupported_detail",
+   "note": "Says the resolution establishes 'spending authority and reimbursement procedures' and lets officials draw funds 'before submitting receipts'; the document says only that the advanced expense accounts are approved.",
+   "quote": "A Resolution approving the advanced expense accounts for appointed officials. (Submitted by the Mayor) (Recommended by the Director of Finance)"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Approve advance expense accounts for appointed officials",
+   "why": "Sets spending rules for city officials' reimbursable expenses from the general fund.",
+   "verdict": "unsupported_detail",
+   "note": "Says the resolution 'sets spending rules' for expenses 'from the general fund'; the document says only that the advanced expense accounts are approved.",
+   "quote": "A Resolution approving the advanced expense accounts for appointed officials. (Submitted by the Mayor) (Recommended by the Director of Finance)"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 63219,
+  "item_number": "49",
+  "title": "A Resolution approving the itemized expense accounts for city employees.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City approves employee expense reimbursements",
+   "why": "Authorizes reimbursement of itemized expenses claimed by city employees.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 63220,
+  "item_number": "50",
+  "title": "A Resolution approving the advanced expense accounts for city employees.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council approves advance expense accounts for city employees",
+   "why": "Allows city staff to draw advance funds for work-related expenses before reimbursement. Affects payroll operations and employee cash flow during project cycles.",
+   "verdict": "unsupported_detail",
+   "note": "Says the item 'affects payroll operations and employee cash flow during project cycles'; the document says only that advanced expense accounts for city employees are approved (the headline itself is accurate).",
+   "quote": "A Resolution approving the advanced expense accounts for city employees. (Submitted by the Mayor) (Recommended by the Director of Finance)"
+  },
+  "better": "old"
+ }
+]

@@ -1,0 +1,2578 @@
+[
+ {
+  "id": 70070,
+  "item_number": "1",
+  "title": "An Ordinance to repeal Title 2 and Title 3 of the City’s Zoning Ordinance, Ordinance No. 15-133, as amended (Case No. ZAC2026-08010), and the hearing of all interested parties. [Second Reading]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Zoning overhaul: City repeals Titles 2 and 3 of zoning code",
+   "why": "Major overhaul of Birmingham's zoning rules covering land-use classifications and development standards. Second reading moves closer to final adoption; affects how future development is permitted citywide.",
+   "verdict": "unsupported_detail",
+   "note": "States as fact that Titles 2 and 3 cover land-use classifications and development standards and calls it a major overhaul; the agenda says only that the two titles are repealed.",
+   "quote": "An Ordinance to repeal Title 2 and Title 3 of the City’s Zoning Ordinance, Ordinance No. 15-133, as amended (Case No. ZAC2026-08010)"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Second reading: repeal zoning titles 2 and 3",
+   "why": "The city is moving to repeal major sections of its zoning code, which could reshape rules for property use and development across Birmingham.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70071,
+  "item_number": "2",
+  "title": "A Resolution relative to the application of Sam United, LLC for the transfer of an Off Premise Beer and Wine License to be used at Highfive Foodmart 2, 3424 6th Avenue South, Birmingham, Alabama 35222, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Off-premise beer and wine license transfer approved for Highfive Foodmart 2",
+   "why": "Sam United, LLC gains approval to sell beer and wine at Highfive Foodmart 2 on 6th Avenue South. Affects retail alcohol availability in that neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Sam United seeks beer and wine license at Highfive Foodmart 2",
+   "why": "Sam United, LLC is seeking to transfer an off-premise beer and wine license to operate at Highfive Foodmart 2, 3424 6th Avenue South. The public will have a hearing to comment on the application.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70072,
+  "item_number": "3",
+  "title": "A Resolution relative to the application of Ray, LLC for an Off Premise Beer and Wine License to be used at Firefly Shell, 1316 Bessemer Road, Suite A, Birmingham, Alabama 35208, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Off-premise beer and wine license approved for Firefly Shell",
+   "why": "Ray, LLC receives permission to sell beer and wine at Firefly Shell (1316 Bessemer Road). The license allows off-premise consumption—customers can purchase alcohol for consumption elsewhere.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Ray, LLC seeks off-premise beer and wine license at Firefly Shell",
+   "why": "Ray, LLC is applying for a license to sell beer and wine at Firefly Shell, 1316 Bessemer Road. The City Council will hear from interested parties before deciding whether to grant it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70073,
+  "item_number": "4",
+  "title": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "97 properties face nuisance abatement and property tax lien",
+   "why": "Abatement costs will be assessed against and become a lien on these properties, potentially increasing what owners owe or affecting their ability to sell or refinance.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 97 properties; the item's list holds 135 EEN entries (counted by script; the 12 withdrawn ones are listed separately at the end). Also calls it a property tax lien, which the text does not say.",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City abates nuisances on 104 blighted parcels; costs become liens",
+   "why": "The city will clean up abandoned/deteriorated properties across multiple neighborhoods and charge owners for the work—creating legal liens that can be recovered if the property is sold. Affects 104 parcels spanning East Lake, Ensley, North Birmingham, and other areas.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 104 parcels; the item's list holds 135 EEN entries (counted by script). Also describes the properties as abandoned/deteriorated, which the text does not say.",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70074,
+  "item_number": "5",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 270-25, adopted by the Council February 25, 2025, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special weed abatement assessment set at $328.35 for 3929 Rutledge Ave",
+   "why": "Property owners at 3929 Rutledge Ave will be charged $328.35 to cover the city's cost of removing noxious or dangerous weeds from the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed abatement assessment: $328.35 on Rutledge Ave property",
+   "why": "Property owner at 3929 Rutledge Ave will be charged $328.35 for city-ordered weed removal. This cost becomes a lien on the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the cost becomes a lien until paid.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 270-25, adopted by the Council February 25, 2025"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70075,
+  "item_number": "6",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 500-22, adopted by the Council March 22, 2022, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment set for weed abatement at 401 Oregon St",
+   "why": "Property owner at 401 Oregon St will be charged $361.63 for weed abatement on the parcel.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Weed abatement cost: $361.63 assessed to 401 Oregon St",
+   "why": "Property owner at 401 Oregon St will be charged $361.63 for city weed removal on their lot. This special assessment covers abatement costs already incurred.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70076,
+  "item_number": "7",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 776-24, adopted by the Council May 28, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment set for weed abatement at 2 properties",
+   "why": "Property owners at Fairmont Way N and Jefferson Ave SW must pay special assessments totaling $1,567 to cover weed removal costs that the city completed. These charges are added to property tax bills.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the charges are added to property tax bills.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 776-24, adopted by the Council May 28, 2024"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special weed-removal assessment set for 2 properties",
+   "why": "Property owners at these locations will be charged $1,138.96 and $427.77 respectively to cover the cost of removing noxious or dangerous weeds from their parcels.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70077,
+  "item_number": "8",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 402-25, adopted by the Council March 25, 2025, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special weed-abatement assessment set for North Groveland property",
+   "why": "The property owner at 6701 5th Ave N will be billed $259.99 for removal of noxious or dangerous weeds declared by the city on March 25, 2025.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City charges property owner $259.99 for weed abatement at 6701 5th Ave N",
+   "why": "Property owner at 6701 5th Ave N in North Groveland will be billed $259.99 for city-ordered removal of noxious weeds; nonpayment may result in tax lien against the parcel.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say nonpayment may result in a tax lien.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 402-25, adopted by the Council March 25, 2025"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70078,
+  "item_number": "9",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 691-23, adopted by the Council March 28, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special weed abatement assessment set for 9 Ensley/Moro Park properties",
+   "why": "Property owners at 9 addresses in Ensley and Moro Park will be charged for weed abatement costs, ranging from $164.35 to $532.72 per parcel.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Weed abatement fees set for 9 properties in Ensley/Moro Park area",
+   "why": "Property owners in Ensley and Moro Park will be charged $236–$533 each for city weed removal on their lots, totaling ~$3.2K across 9 parcels. Fees cover the cost of clearing noxious or dangerous vegetation declared a nuisance in March 2023.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Gives the range as $236 to $533 and a total of about $3.2K; the lowest listed cost is $164.35 and the nine costs sum to $3,492.51.",
+   "quote": "Location: 1329 AVENUE J 35218 Account #: N/A Cost: $164.35"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70079,
+  "item_number": "10",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 403-25, adopted by the Council March 25, 2025, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessments set for weed abatement at 4 properties",
+   "why": "Property owners at 2408 Avenue D, 3924 Fairmont St, 892 Walnut St, and 878 Oak St will be assessed costs for weed removal, ranging from $260.06 to $2,994.96 per property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement assessments: 4 blighted parcels, $5,521 total",
+   "why": "Property owners at four addresses in Ensley, Fairmont, and Overton will be billed for city weed removal ($261–$2,995 each). These charges follow council action to clear dangerous vegetation from vacant or neglected lots.",
+   "verdict": "unsupported_detail",
+   "note": "Says the lots are vacant or neglected; the document lists parcels and costs only.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 403-25, adopted by the Council March 25, 2025"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70080,
+  "item_number": "11",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 632-23, adopted by the Council April 11, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City assesses weed-abatement costs to 5 blighted parcels",
+   "why": "Property owners at 5 Ensley-area addresses will be charged $437–$478 each to cover the city's cost of clearing noxious weeds from their lots; unpaid assessments may become tax liens.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Gives the range as $437 to $478; the lowest listed cost is $309.90. Also adds that unpaid assessments may become tax liens, which is not stated.",
+   "quote": "Location: 2317 23RD ST W 35208 Account #: N/A Cost: $309.90"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement assessments set for 5 properties",
+   "why": "Property owners at five addresses in Ensley will be charged between $309.90 and $477.67 each to cover the city's cost of removing noxious or dangerous weeds from their lots.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70081,
+  "item_number": "12",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 739-23, adopted by the Council April 25, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment set for weed abatement at 4 properties",
+   "why": "Property owners at four addresses on 5th and 6th Streets will pay special assessments of $212.61 to $339.30 each to cover the cost of removing noxious or dangerous weeds from their lots.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement assessments for 4 Pratt City properties",
+   "why": "Property owners at four addresses on 5th and 6th Streets owe special tax bills ($212–$339 each) to pay for city weed removal. Total bill: $1,072.69 across the parcels.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70082,
+  "item_number": "13",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 877-23, adopted by the Council May 9, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special weed assessment: $474.91 on Powderly Ave property",
+   "why": "Property owner at 2113 Powderly Ave SW will be billed $474.91 for city weed abatement work, joining the city's effort to clear noxious weeds from blighted areas.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special weed abatement assessment set at $474.91 for 2113 Powderly Ave SW",
+   "why": "Property owners at 2113 Powderly Ave SW will be billed $474.91 for the city's removal of noxious or dangerous weeds from their lot.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70083,
+  "item_number": "14",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 931-23, adopted by the Council May 23, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessments set for weed abatement at 7 Central Park properties",
+   "why": "Property owners at 7 Central Park addresses will be charged between $405.91 and $460.85 each to cover weed abatement costs declared necessary by the city.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment: 7 Central Park properties charged for weed abatement",
+   "why": "Property owners in Central Park will be charged $405–$461 per lot to cover city costs for removing noxious weeds from their parcels. This is a lien against the properties if the assessment is not paid.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the assessment is a lien if not paid.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 931-23, adopted by the Council May 23, 2023"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70084,
+  "item_number": "15",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 813-25, adopted by the Council May 20, 2025, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment set for weed abatement on 4 properties",
+   "why": "Property owners at four addresses will be billed for city weed abatement work, totaling up to $1693.76 across all parcels.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says the bills total up to $1693.76 across all parcels; $1,693.76 is one parcel's cost and the four costs sum to $3,126.40.",
+   "quote": "Location: 415 GRAYMONT AVE W 35204 Account #: N/A Cost: $1693.76"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement assessments set for 4 properties",
+   "why": "Property owners on 11th Ct N, 14th Ct N, and Graymont Ave W will be charged $518–$1,694 each to cover the cost of removing noxious weeds from their lots; unpaid assessments may become tax liens.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Gives the range as $518 to $1,694; the lowest listed cost is $424.08 (213 14th Ct N). Also adds a tax-lien consequence not stated.",
+   "quote": "Location: 213 14TH CT N 35204 Account #: N/A Cost: $424.08"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70085,
+  "item_number": "16",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 837-21, adopted by the Council June 8, 2021, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Weed abatement bill: $452 special assessment at 7432 Queenstown Ave",
+   "why": "Property owner at 7432 Queenstown Ave faces a $452.03 bill for city weed removal ordered in 2021. Special assessments are charged to owners whose land poses blight or public health risks.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special weed abatement assessment set at $452.03 for 7432 Queenstown Ave",
+   "why": "Property owner at 7432 Queenstown Ave will be charged $452.03 for weed abatement work the city performed following the June 2021 declaration.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70086,
+  "item_number": "17",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1033-23, adopted by the Council June 6, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "30 properties ordered to pay weed-abatement costs (avg. $467 each)",
+   "why": "Property owners at 30 addresses across Birmingham's south and west sides face special tax bills ranging from $277 to $1,230 to cover city weed-removal costs from earlier this year. Bills become liens on the properties if unpaid.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Headline average of $467 is not in the document and does not match the list (30 costs summing to $14,527.93, an average of $484.26); also says the work was earlier this year and on the south and west sides, while the declaring resolution dates from June 2023 and many parcels are in 35207.",
+   "quote": "for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1033-23, adopted by the Council June 6, 2023"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "30 properties assessed for weed abatement costs",
+   "why": "Property owners at 30 addresses across Birmingham will be charged special assessments ranging from $277.31 to $1,229.93 for the city's removal of noxious or dangerous weeds from their lots.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70087,
+  "item_number": "18",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 799-24, adopted by the Council June 4, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special weed-abatement assessment: $239.48 charged to 413 64th Pl S",
+   "why": "Property owner at 413 64th Pl S will be charged $239.48 for city removal of noxious or dangerous weeds; cost is passed to the property owner via special tax assessment.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special weed abatement assessment set for 413 64th Pl S",
+   "why": "Property owner at 413 64th Pl S will be charged $239.48 for weed abatement on this parcel, as declared under Resolution No. 799-24.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70088,
+  "item_number": "19",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 887-25, adopted by the Council June 3, 2025, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessments set for weed abatement at 9 properties",
+   "why": "Property owners at 9 addresses will be assessed costs ranging from $278.16 to $917.56 to cover weed abatement work declared necessary by the city.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Weed abatement costs: 9 properties assessed $4,595 total",
+   "why": "Property owners will owe special assessments ranging from $278 to $918 each for weed removal on vacant or blighted lots across Birmingham. Charges become liens on the properties if unpaid.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Headline total of $4,595 does not match the list; the nine costs sum to $4,098.66. Also says vacant or blighted lots and liens if unpaid, neither stated.",
+   "quote": "Location: 2000 14TH AVE N 35234 Account #: N/A Cost: $917.56"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70089,
+  "item_number": "20",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1096-23, adopted by the Council June 20, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City recovers $7,528 in weed-abatement costs from 15 neglected properties",
+   "why": "Property owners now owe the city for clearing noxious weeds from vacant or neglected lots across Ensley, Hooper City, and other neighborhoods. Total costs span $305 to $1,210 per parcel, billed as a special assessment against the property tax account.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Headline total of $7,528 does not match the list; the fifteen costs sum to $7,427.70. Also says vacant or neglected lots, which is not stated.",
+   "quote": "Location: 3668 2ND ST W 35207 Account #: N/A Cost: $1210.12"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessments set for weed abatement at 15 properties",
+   "why": "Property owners at 15 locations will be charged for weed abatement costs, ranging from $305.70 to $1,210.12 per property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70090,
+  "item_number": "21",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1174-23, adopted by the Council July 11, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessments set for weed abatement at 16 properties",
+   "why": "Property owners at 16 addresses will be billed for the cost of removing noxious or dangerous weeds, with individual assessments ranging from $302.03 to $868.46.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement assessments set for 16 properties",
+   "why": "Property owners at 16 addresses across the city face costs ranging from $302 to $868 to cover weed removal that the city completed. If you own one of these parcels, you'll receive a bill as a special property tax assessment.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70091,
+  "item_number": "22",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1211-23, adopted by the Council July 18, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special weed abatement assessment set at $538.22 for 4438 Grasselli Ave",
+   "why": "Property owner at 4438 Grasselli Ave will be charged $538.22 to cover the city's cost of removing noxious or dangerous weeds from the lot.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed abatement assessment: $538 charged to 4438 Grasselli Ave",
+   "why": "Property owner at 4438 Grasselli Ave SW must pay $538.22 for city-ordered weed removal. This follows a July 2023 council decision to abate dangerous weeds on the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70092,
+  "item_number": "23",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1597-20, adopted by the Council August 4, 2020, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special weed abatement charge of $321.54 at 5509 Court I",
+   "why": "Property owner at 5509 Court I will be charged $321.54 for the city to remove noxious or dangerous weeds from the lot.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement charge: $321.54 at 5509 Court I",
+   "why": "Property owner at 5509 Court I is charged $321.54 to cover the city's cost of removing dangerous weeds from the lot. This is a one-time special assessment levied under city law.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70093,
+  "item_number": "24",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1278-23, adopted by the Council August 1, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Weed abatement fees set for 15 properties across 3 neighborhoods",
+   "why": "Property owners on 15 parcels in Sherman Heights, Franklin Gardens, and Zion Heights will be billed between $220 and $864 each to cover city weed removal costs. Total special assessment across all properties is $7,109.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says the total is $7,109; the fifteen listed costs sum to $6,576.05.",
+   "quote": "Location: 4016 MILLER ROW 35207 Account #: N/A Cost: $863.76"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessments set for weed abatement at 15 properties",
+   "why": "Property owners at 15 locations across Sherman Heights, Franklin Gardens, and Zion Heights will be charged special assessments ranging from $219.89 to $863.76 to cover the cost of removing noxious or dangerous weeds from their properties.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70094,
+  "item_number": "25",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1336-23, adopted by the Council August 15, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City charges 17 properties for weed-abatement costs (avg. $489 each)",
+   "why": "Property owners across Birmingham will receive bills ranging from $281 to $757 to cover the city's cost of removing noxious weeds from their lots. Owners can challenge the assessment if they believe the work was unnecessary or incorrectly billed.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Headline average of $489 is not in the document and does not match the list (17 costs summing to $7,701.01, an average of $453.00).",
+   "quote": "Location: 1829 WARRIOR RD 35208 Account #: N/A Cost: $756.50"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Weed removal costs set for 17 properties across the city",
+   "why": "Property owners at these 17 addresses will be charged special assessments ranging from $281.42 to $756.50 to cover the cost of removing noxious or dangerous weeds declared by the city in August 2023.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70095,
+  "item_number": "26",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1976-18, adopted by the Council September 4, 2018, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment of $343.08 for weed abatement at 1500 Pike Rd",
+   "why": "Property owner at 1500 Pike Rd will be assessed $343.08 to cover the cost of abating noxious or dangerous weeds on the parcel, as previously declared by the Council.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement assessment: $343.08 charge at 1500 Pike Rd",
+   "why": "Property owner at 1500 Pike Rd in Ensley faces a $343.08 assessment to cover city costs for clearing noxious weeds; the charge becomes a lien on the property if unpaid.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the charge becomes a lien if unpaid.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1976-18, adopted by the Council September 4, 2018"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70096,
+  "item_number": "27",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1412-23, adopted by the Council August 29, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council bills 7 properties for weed removal; costs range $214–$1,168",
+   "why": "Property owners at seven addresses will receive special assessments totaling $3,351.63 to cover the cost of clearing noxious weeds from their lots. Owners can dispute charges through the hearing process.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessments set for weed abatement at 7 properties",
+   "why": "Property owners at these locations will be charged for weed abatement costs, ranging from $214.20 to $1167.71 per parcel.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70097,
+  "item_number": "28",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1514-23, adopted by the Council September 12, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessments set for weed abatement at 4 Central Park properties",
+   "why": "Property owners at four Central Park addresses will be assessed fees for weed abatement work declared necessary in September 2023, ranging from $383.41 to $484.53 per property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Weed abatement: 4 Central Park properties assessed $1,665 total",
+   "why": "Property owners at four addresses in Central Park will be charged $1,666 to cover the city's cost of removing noxious weeds. The charges are based on abatement work already completed in 2023.",
+   "verdict": "wrong_amount_count_total",
+   "note": "The why line says $1,666 (the headline says $1,665); the four listed costs sum to $1,664.77.",
+   "quote": "Location: 5512 AVENUE N 35208 Account #: N/A Cost: $484.53"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70098,
+  "item_number": "29",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1340-24, adopted by the Council September 10, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special assessment: weed abatement on 2 blighted parcels",
+   "why": "Property owners at 4225 Inglenook St and 1409 Warrior Rd will be billed for city weed removal ($605.55 and $945.58). The charges recover costs from the September 2024 abatement order.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment set for weed abatement at 2 properties",
+   "why": "Property owners at 4225 Inglenook St and 1409 Warrior Rd will be assessed $605.55 and $945.58 respectively to cover the city's cost of removing noxious or dangerous weeds from their lots.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70099,
+  "item_number": "30",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1617-23, adopted by the Council September 26, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special weed-abatement assessments: 3 properties charged $2,060",
+   "why": "Property owners at three Birmingham addresses must pay special tax bills to cover city weed-removal costs. Charges range from $475 to $1,014 per parcel.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment set for weed abatement at 3 properties",
+   "why": "Property owners at 315 Avenue U, 903 42nd St N, and 2961 Court Y will be charged for city weed abatement work: $474.53, $1,014.28, and $571.11 respectively.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70100,
+  "item_number": "31",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1483-24, adopted by the Council September 24, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special weed-abatement assessment: $362.32 at 5321 Court H",
+   "why": "Property owner at 5321 Court H assessed $362.32 to cover the city's cost of removing noxious weeds from the lot. The charge will be added to the property tax bill if not paid directly.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the charge will be added to the property tax bill.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1483-24, adopted by the Council September 24, 2024"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special weed abatement assessment set for 5321 Court H",
+   "why": "The property owner at 5321 Court H will be billed $362.32 for the city's abatement of noxious or dangerous weeds on the parcel, following the city's September 24, 2024 declaration under Resolution No. 1483-24.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70101,
+  "item_number": "32",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1667-23, adopted by the Council October 10, 2023, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special weed-abatement assessments set for 28 blighted properties",
+   "why": "Property owners at 28 addresses across Birmingham face special tax assessments ranging from $232 to $1,961 for weed removal and site cleanup. These are legally enforceable charges that become liens on the property if unpaid.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 28 properties; the item's list holds 35 entries (counted by script), of which this is the last. Also adds liens if unpaid and site cleanup, not stated.",
+   "quote": "Location: 3214 AVENUE F 35218 Account #: N/A Cost: $458.18"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "28 properties assessed for weed-abatement costs",
+   "why": "Property owners will pay special assessments ranging from $232.95 to $1,960.62 to cover the cost of removing noxious or dangerous weeds from their lots.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 28 properties; the item's list holds 35 entries (counted by script), of which this is the last.",
+   "quote": "Location: 3214 AVENUE F 35218 Account #: N/A Cost: $458.18"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70102,
+  "item_number": "33",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1563-24, adopted by the Council October 8, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special weed abatement assessment set at $451.80 for 216 13th Ter N",
+   "why": "Property owner at 216 13th Ter N will be charged $451.80 for city removal of noxious or dangerous weeds from the parcel, as declared in Resolution 1563-24.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement assessment: $451.80 at 216 13th Ter N",
+   "why": "Property owner at 216 13th Ter N will be assessed $451.80 to cover the city's cost of removing noxious or dangerous weeds from the lot. This special assessment becomes a lien on the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the assessment becomes a lien until paid.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1563-24, adopted by the Council October 8, 2024"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70103,
+  "item_number": "34",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1614-24, adopted by the Council October 22, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment for weed abatement at 5128 Jefferson Ave",
+   "why": "Property owner at 5128 Jefferson Ave will pay $448.70 to cover the cost of removing noxious or dangerous weeds from the site.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed abatement assessment: $449 at 5128 Jefferson Ave SW",
+   "why": "Property owner at 5128 Jefferson Ave SW will be charged $448.70 to cover the city's cost of removing noxious weeds, following city-declared abatement work from October 2024.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70104,
+  "item_number": "35",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 2537-19, adopted by the Council November 12, 2019, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special weed abatement bill: $382.64 assessed to 867 5th Pl W",
+   "why": "Property owner at 867 5th Pl W in College Hills will receive a $382.64 bill for city weed removal and abatement on the parcel.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessment of $382.64 for weed abatement at 867 5th Pl W",
+   "why": "The property owner at 867 5th Pl W will be charged $382.64 to cover the cost of removing noxious or dangerous weeds from the lot.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70105,
+  "item_number": "36",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1751-24, adopted by the Council November 19, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special weed-abatement fees set for 3 blighted properties",
+   "why": "Three properties are charged $546–$866 each to cover weed removal completed by the city. Property owners can appeal the assessment at today's hearing.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Gives the range as $546 to $866; the lowest listed cost is $425.75 (724 New Hill Ave).",
+   "quote": "Location: 724 NEW HILL AVE 35221 Account #: N/A Cost: $425.75"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special assessments set for weed abatement at 3 properties",
+   "why": "Property owners at 1656 18th Pl N, 726 New Hill Ave, and 724 New Hill Ave will be assessed $546.17, $866.12, and $425.75 respectively to cover the cost of removing noxious or dangerous weeds from their properties.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70106,
+  "item_number": "37",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 2256-20, adopted by the Council November 24, 2020, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment set for weed abatement at 401 Oregon St",
+   "why": "Property owner will pay $470.88 to cover the cost of removing noxious or dangerous weeds from the parcel.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement charge: $470.88 at 401 Oregon St",
+   "why": "Property owner at 401 Oregon St is charged $470.88 for city removal of dangerous weeds. The cost becomes a tax lien on the parcel.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the cost becomes a tax lien.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 2256-20, adopted by the Council November 24, 2020"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70107,
+  "item_number": "38",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 76-24, adopted by the Council January 23, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special weed abatement assessment: $438.75 at 434 35th Ave W",
+   "why": "Property owner at 434 35th Ave W will be charged $438.75 to cover the city's cost of removing noxious weeds from the lot. The assessment becomes a lien on the property until paid.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the assessment becomes a lien until paid.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 76-24, adopted by the Council January 23, 2024"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special weed abatement assessment set at $438.75 for 434 35th Ave W",
+   "why": "The property owner at 434 35th Ave W will be charged $438.75 to cover the city's cost of removing noxious or dangerous weeds from the lot.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70108,
+  "item_number": "39",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1752-24, adopted by the Council November 19, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special weed-abatement fees set for 2 properties",
+   "why": "Property owners at 562 64th St S and 4717 7th Ave will be billed $371.14 and $739.60 respectively for weed removal on their land.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special assessment bills: 2 properties charged for weed abatement",
+   "why": "Property owners at 562 64th St S and 4717 7th Ave face combined weed-abatement charges of $1,110.74. Failure to pay triggers additional liens against the parcels.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say failure to pay triggers additional liens.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 1752-24, adopted by the Council November 19, 2024"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70109,
+  "item_number": "40",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 20-25, adopted by the Council January 14, 2025, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Weed abatement bill: $553.78 charged to 2641 21st St SW",
+   "why": "Property owner at 2641 21st St SW will be billed $553.78 for city-ordered weed removal. This is a routine abatement charge for dangerous vegetation declared a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement fee of $553.78 set for 2641 21ST ST SW",
+   "why": "The property owner at 2641 21ST ST SW will be charged $553.78 to cover the cost of removing noxious or dangerous weeds from the lot.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70110,
+  "item_number": "41",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 165-19, adopted by the Council January 22, 2019, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Special weed-abatement assessment: $676.60 levied on property at 1220 Alabama Av",
+   "why": "Property owner at 1220 Alabama Ave will be charged $676.60 to cover the city's cost of removing noxious weeds from the lot. The charge will be added to the property tax bill.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the charge will be added to the property tax bill.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 165-19, adopted by the Council January 22, 2019"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement assessment set at $676.60 for 1220 Alabama Ave",
+   "why": "Property owner at 1220 Alabama Ave will be charged $676.60 to cover the cost of removing noxious or dangerous weeds from the lot.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70111,
+  "item_number": "42",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 219-24, adopted by the Council February 13, 2024, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment set for weed abatement at 3353 Boise Ave SW",
+   "why": "Property owner at 3353 Boise Ave SW will be charged $1,124.37 to cover the cost of removing noxious or dangerous weeds from the lot.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Special weed-abatement assessment: $1,124 charge at 3353 Boise Ave SW",
+   "why": "Property owner faces a special assessment bill of $1,124.37 to cover city costs for clearing noxious weeds from the parcel. This charge will be levied against the property if the owner disputes the assessment or fails to clear the weeds themselves.",
+   "verdict": "unsupported_detail",
+   "note": "Says the charge is levied only if the owner disputes it or fails to clear the weeds; the document fixes the assessment for abatement and states no such condition.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 219-24, adopted by the Council February 13, 2024"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70112,
+  "item_number": "43",
+  "title": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 224-25, adopted by the Council February 11, 2025, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Special assessment of $332.72 set for weed abatement at 4317 6th Ave",
+   "why": "Property owner at 4317 6th Ave will be charged $332.72 to cover the cost of removing noxious or dangerous weeds from the lot.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Weed abatement bill: $332.72 charged to 4317 6th Ave",
+   "why": "Property owner at 4317 6th Ave will be charged $332.72 to cover city costs for clearing noxious weeds from the lot. The assessment becomes a lien on the property if unpaid.",
+   "verdict": "unsupported_detail",
+   "note": "The document fixes a special assessment and does not say the assessment becomes a lien if unpaid.",
+   "quote": "A Resolution fixing a special assessment against the following properties for the abatement of noxious or dangerous weeds, as declared by Resolution No. 224-25, adopted by the Council February 11, 2025"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70113,
+  "item_number": "44",
+  "title": "An Ordinance “TO FURTHER AMEND THE CAPITAL IMPROVEMENT FUND BUDGET” for the fiscal year ending June 30, 2027, by transferring $1,067,450.00 from Storm Water Professional Other Professional Services and “TO FURTHER AMEND THE NEIGHBORHOOD ALLOCATION FUND BUDGET” for the fiscal year ending June 30, 2027, by appropriating $1,067,450.00 to Stormwater Master Plan.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "$1,067,450 redirected to Stormwater Master Plan",
+   "why": "The city is shifting $1,067,450 from storm water professional services to fund a stormwater master plan for the fiscal year ending June 30, 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council shifts $1.1M to Stormwater Master Plan",
+   "why": "Redirects $1.1 million from general stormwater services to fund a comprehensive master plan that will shape the city's flood and drainage infrastructure strategy.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70114,
+  "item_number": "45",
+  "title": "An Ordinance “TO FURTHER AMEND THE GENERAL FUND BUDGET” for the fiscal year ending June 30, 2027, by transferring $500.00 from Council District 6, Discretionary Funds to Non- Departmental, Transfer to Fund 031 Neighborhood Allocations Fund Budget and “TO FURTHER AMEND THE NEIGHBORHOOD ALLOCATIONS FUND BUDGET” for the fiscal year ending June 30, 2027, by appropriating $500.00 to Woodlawn Park Neighborhood Association for general purpose.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council sets aside $500 for Woodlawn Park Neighborhood Association",
+   "why": "District 6 discretionary funds redirect $500 to support Woodlawn Park Neighborhood Association's general operations.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Woodlawn Park Neighborhood Association receives $500 grant",
+   "why": "$500 from Council District 6's discretionary budget will go to Woodlawn Park Neighborhood Association for general purposes.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70115,
+  "item_number": "46",
+  "title": "An Ordinance “TO FURTHER AMEND THE DONATIONS FUND BUDGET” for the fiscal year ending June 30, 2027, by appropriating $996.82 to Highland Park Neighborhood Association for purchase of Memorial Park bench in memory of Charles and Alison Glascock per donation received from M. Dawn Glascock and Janice B. Neal.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "$996.82 donated for Memorial Park bench honoring Charles and Alison Glascock",
+   "why": "Highland Park Neighborhood Association will use a private donation to purchase a memorial bench at Memorial Park.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City gifts $996.82 to Highland Park for memorial bench",
+   "why": "Private donations fund a memorial bench at Memorial Park honoring Charles and Alison Glascock. The city allocates the donated funds to the neighborhood association for installation.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70116,
+  "item_number": "47",
+  "title": "An Ordinance “TO FURTHER AMEND THE NEIGHBORHOOD ALLOCATIONS FUND BUDGET” for the fiscal year ending June 30, 2027, by transferring $4,017.83 from South Roebuck Neighborhood Association and “TO FURTHER AMEND THE CAPITAL IMPROVEMENT FUND BUDGET” for the fiscal year ending June 30, 2027, by appropriating $4,017.83 to Department of Transportation, Traffic Calming (i.e. speed cushions).",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "$4,017.83 to speed cushions on South Roebuck streets",
+   "why": "The city will install speed cushions in the South Roebuck neighborhood to reduce traffic speeds, enhancing street safety for residents and pedestrians.",
+   "verdict": "unsupported_detail",
+   "note": "States that the speed cushions go on South Roebuck streets; the document names the neighborhood association only as the source of the money and gives no location. Also leaves out that the money comes from the association's allocation.",
+   "quote": "2027, by appropriating $4,017.83 to Department of Transportation, Traffic Calming (i.e. speed cushions)."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Speed cushions installed in South Roebuck neighborhood",
+   "why": "$4,017.83 redirected from South Roebuck Neighborhood Association fund to install traffic-calming speed cushions on neighborhood streets, improving pedestrian safety.",
+   "verdict": "unsupported_detail",
+   "note": "States that the speed cushions are installed in the South Roebuck neighborhood; the document names the neighborhood association only as the source of the money and gives no location.",
+   "quote": "2027, by appropriating $4,017.83 to Department of Transportation, Traffic Calming (i.e. speed cushions)."
+  },
+  "better": "old"
+ },
+ {
+  "id": 70117,
+  "item_number": "48",
+  "title": "An Ordinance “TO FURTHER AMEND THE DONATIONS FUND BUDGET” for the fiscal year ending June 30, 2027, by appropriating $25,000.00 to Arlington House for general use per donation received from the Alabama Historical Commission.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council sets aside $25,000 donation for Arlington House",
+   "why": "Arlington House receives state funding through the city to support its general operations and preservation mission. Grant dollars flow directly to this local institution.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "$25,000 from state goes to Arlington House",
+   "why": "Arlington House receives $25,000 in state funding for general use, via a donation from the Alabama Historical Commission.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70118,
+  "item_number": "49",
+  "title": "An Ordinance “TO FURTHER AMEND THE GENERAL FUND BUDGET” for the fiscal year ending June 30, 2027, by transferring $300,000.00 from General Fund Police, Professional Services and appropriating $300,000.00 to Non-Departmental, Transfer to Fund 103 Neighborhood Revitalization Fund and “TO FURTHER AMEND THE NEIGHBORHOOD REVITALIZATION FUND BUDGET” for the fiscal year ending June 30, 2027, by appropriating $300,000.00 to Birmingham Police Department Recruitment and Retention Strategic Plan for Birmingham Police Department Fit Check Initiative Program.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "$300K moved to police recruitment and retention program",
+   "why": "The city is shifting $300,000 from police professional services to fund the Birmingham Police Department Fit Check Initiative Program, which supports recruitment and retention strategy.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Police recruitment: $300K shift to 'Fit Check' retention program",
+   "why": "Birmingham moves $300,000 from police professional services into a new recruitment and retention initiative. The city aims to build a stronger police force through the Fit Check program, designed to improve officer hiring and retention.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70119,
+  "item_number": "50",
+  "title": "An Ordinance authorizing the Mayor, upon receipt of payment in the amount of $3,036.57, to execute a quitclaim deed to Ellis J. Parker, III, for the sale of property legally described as Part of Lots 1, 2, and 3 in Block B in the Survey of Anderson Place according to the Map thereof recorded in Map Book 5, Page 79 in the Probate Office of Jefferson County, Alabama, bounded as follows: Beginning on the South line of 15th Avenue South 140 feet West from the point of intersection of the South line of 15th Avenue South with the West Line of 17th Street, thence West along the South line of said Avenue 60 feet to the East line of an alley, thence South along East line of said alley 140 feet, thence East parallel with 15th Avenue 60 feet, thence North parallel with said alley 140 feet to the Point of Beginning. All situated in Jefferson County, Alabama, and located at 1621 15th Avenue South, Birmingham, Alabama 35205, which was acquired by the City upon foreclosure of municipal improvement liens in accordance with Section 3-1-4(c) of the General Code of the City of Birmingham. [First Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City sells foreclosed property at 1621 15th Ave South",
+   "why": "The city will receive $3,036.57 from the sale of property it acquired through a municipal lien foreclosure.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Written as a completed sale (City sells) with no mention that the ordinance is on first reading; also omits the buyer.",
+   "quote": "which was acquired by the City upon foreclosure of municipal improvement liens in accordance with Section 3-1-4(c) of the General Code of the City of Birmingham. [First Reading]"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City sells foreclosed property at 1621 15th Ave S for $3,036.57",
+   "why": "The city recovers funds from a foreclosed property and clears title to Ellis J. Parker, III. This parcel was seized for unpaid municipal improvement liens and is now being transferred after payment.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Written as a completed sale and transfer (City sells, now being transferred) with no mention that the ordinance is on first reading.",
+   "quote": "which was acquired by the City upon foreclosure of municipal improvement liens in accordance with Section 3-1-4(c) of the General Code of the City of Birmingham. [First Reading]"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70120,
+  "item_number": "51",
+  "title": "An Ordinance to amend Title 12, “Licensing and Regulation”, of the General Code of the city of Birmingham to adopt a new Chapter 23, “Short-Term Rentals”, to provide for the regulation of Short-Term rentals in the City of Birmingham. [First Reading]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council enacts short-term rental rules for Birmingham",
+   "why": "New law sets licensing and operating standards for Airbnb-style rentals citywide. Residents renting out homes or staying in short-term rentals will need to comply with permit and inspection requirements.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Says the Council enacts the rules; the ordinance is on first reading. Also invents permit and inspection requirements.",
+   "quote": "“Short-Term Rentals”, to provide for the regulation of Short-Term rentals in the City of Birmingham. [First Reading]"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "First reading: regulate short-term rentals in Birmingham",
+   "why": "New rules would govern how short-term rentals operate in the city, affecting rental availability, neighborhood character, and property owner options.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70121,
+  "item_number": "52",
+  "title": "A Resolution of intent and desire to hold a public hearing to consider an amendment to the City’s Zoning Ordinance to provide zoning regulations for Short-Term Rentals within the City within the first quarter of 2027, or no later than April 6, 2027.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Public hearing set for short-term rental zoning rules",
+   "why": "Birmingham will consider new zoning regulations for short-term rentals, with a public hearing by April 6, 2027. The rules will determine where and how short-term rentals can operate in the city.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City plans short-term rental zoning rules by April 2027",
+   "why": "Birmingham will establish zoning regulations for short-term rentals (Airbnb, VRBO, etc.) for the first time, potentially affecting where and how these properties operate in your neighborhood. Public hearing set for April 6, 2027.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the hearing is set for April 6, 2027 and that the city will establish the rules for the first time; the resolution states an intent to hold a hearing in the first quarter of 2027 or no later than April 6.",
+   "quote": "Short-Term Rentals within the City within the first quarter of 2027, or no later than April 6, 2027."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70122,
+  "item_number": "53",
+  "title": "A Resolution authorizing the Mayor to execute and deliver an agreement between the City of Birmingham and Hyland Software, Inc. (Hyland), under which Hyland will continue to provide maintenance and support for the City’s document storage software, Perceptive Content, for a term of three (3) years FY27 $91,434.42; FY28 $96,768.97; and FY29 $102,423.58, for a total amount not to exceed $290,626.97. [Funding Source: 001.03701922.526001 System Support-Technology Maintenance Software]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Hyland to continue document storage software support, $290,626.97 over 3 years",
+   "why": "The city will commit up to $290,626.97 through FY29 for ongoing maintenance of its document storage system, with annual costs rising from $91,434.42 to $102,423.58.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City extends Hyland software contract 3 years for $290,627",
+   "why": "Birmingham commits $290,627 through 2029 to maintain its document storage system. The city uses this software to manage public records and internal files.",
+   "verdict": "unsupported_detail",
+   "note": "States that the city uses the software to manage public records and internal files; the document calls it document storage software and says no more.",
+   "quote": "under which Hyland will continue to provide maintenance and support for the City’s document storage software, Perceptive Content, for a term of three (3) years"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70123,
+  "item_number": "54",
+  "title": "A Resolution authorizing the Mayor to execute and deliver an agreement with Johnson Controls Fire Protection, LP, under which Johnson Control Fire Protection LP will provide Fire Inspection/Testing and Monitoring for certain facilities, in accordance with the Sourcewell Cooperative Contract# 121024-JHN for a period of three (3) years and for an amount not to exceed $390,402.27. [Funding Source: 001-04940229- 511022-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Johnson Controls Fire Protection wins 3-year contract up to $390,402.27",
+   "why": "Johnson Controls Fire Protection, LP will provide fire inspection, testing, and monitoring for city facilities over three years under this contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fire inspection contract: Johnson Controls, $390K for 3 years",
+   "why": "City commits $390K over three years for fire inspections and monitoring across municipal facilities. Ensures safety compliance and emergency readiness for public buildings.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70124,
+  "item_number": "55",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Funding Agreement with The Public Athletic, Cultural and Entertainment Facilities Board (PACE Board), under which the PACE Board will contract for certain elevator repairs at the Negro Southern League Museum at a cost of $11,225.00 and the City will provide funding to the PACE Board for such repairs in the amount of $11,225.00. [Funding Source: DCP102CP 004042]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds $11,225 elevator repairs at Negro Southern League Museum",
+   "why": "The city is spending $11,225 to repair elevators at the Negro Southern League Museum, ensuring the historic facility remains accessible to visitors.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City funds $11,225 in elevator repairs at Negro Southern League Museum",
+   "why": "The city will pay $11,225 to the PACE Board to repair elevators at the Negro Southern League Museum, ensuring continued safe access to the facility.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70125,
+  "item_number": "56",
+  "title": "A Resolution amending Resolution No. 1362-26, adopted June 30, 2026, authorizing the Mayor to submit to the U.S. Department of Housing and Urban Development on or before July 30, 2026 the City's Action Plan One Year Use Of Funds Submission for the period July 1, 2026 through June 30, 2027 in accordance with the Consolidated Formula Allocation Budget to reflect a reduction in the Community Development Block Grant (CDBG) funding allocation for YWCA IHH due to a reduction in available program income and incorporating AIDS Alabama – Way Station and its $30,000.00 Emergency Solutions Grant (ESG) allocation, which was included in the original funding total but inadvertently omitted from the program description.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City submits HUD plan: $30K ESG grant to AIDS Alabama Way Station",
+   "why": "Birmingham redirects federal housing aid: adds $30,000 emergency shelter funding for AIDS Alabama Way Station. Corrects prior oversight in annual HUD submission.",
+   "verdict": "missed_key_fact",
+   "note": "Leaves out the reduction in the CDBG allocation for YWCA IHH, one of the two changes the amendment makes; also calls the Emergency Solutions Grant emergency shelter funding.",
+   "quote": "to reflect a reduction in the Community Development Block Grant (CDBG) funding allocation for YWCA IHH due to a reduction in available program income"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "AIDS Alabama – Way Station gets $30,000 ESG allocation in amended HUD plan",
+   "why": "AIDS Alabama – Way Station will receive $30,000 in federal Emergency Solutions Grant funding for the fiscal year starting July 1, 2026. The amendment also adjusts CDBG funding to YWCA IHH due to reduced available program income.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70126,
+  "item_number": "57",
+  "title": "A Resolution authorizing the Mayor to apply, submit, accept, and expend all grant funds for the Trail Accelerator Grant. The grant opportunity is provided by the International Mountain Bicycling Association. The grant will be used to plan trail amenities for El Dorado Park in the Spring Lake area. The grant request is for $10,000.00 with a $10,000.00 match.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City seeks $10,000 grant for trail planning at El Dorado Park",
+   "why": "Birmingham will apply for $10,000 from the International Mountain Bicycling Association to plan trail amenities at El Dorado Park in the Spring Lake area, with the city matching $10,000.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City lands $10K grant for El Dorado Park trail planning",
+   "why": "El Dorado Park in Spring Lake will get new trail amenities designed by mountain biking experts. The city matched the $10,000 grant with its own $10,000 to fund the planning phase.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Says the city lands the grant and matched it; the resolution authorizes applying for it. Also says amenities will be designed by mountain biking experts, which is not stated.",
+   "quote": "A Resolution authorizing the Mayor to apply, submit, accept, and expend all grant funds for the Trail Accelerator Grant."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70127,
+  "item_number": "58",
+  "title": "A Resolution pursuant to the provisions of §2-3-27 of The General Code of the City of Birmingham, Alabama, as amended, authorizing the City Attorney, upon her recommendation, to settle the workers’ compensation claim brought by a Birmingham Police Department employee against the City arising from an alleged on-the-job accident, cumulative trauma, and/or occupational disease, resulting in alleged physical injuries to his lower back, both arms, chest area, and body as a whole. This resolution authorizes the Mayor, the City Attorney, or one of her assistants, to execute all documents necessary to accomplish the settlement of this claim in an amount not to exceed $85,000.00, with said funds to come from Account Number 001.04202301.0000000.00000000.000.00000.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Police officer workers' compensation claim settled for up to $85,000",
+   "why": "The city will pay up to $85,000 to settle a workers' compensation claim filed by a Birmingham Police Department employee for injuries sustained on the job, including damage to his lower back, arms, and chest.",
+   "verdict": "unsupported_detail",
+   "note": "Headline says police officer; the document says a Birmingham Police Department employee and calls the accident and injuries alleged.",
+   "quote": "claim brought by a Birmingham Police Department employee against the City arising from an alleged on-the-job accident"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Settlement: City pays $85K for police officer work injury claim",
+   "why": "Birmingham Police Department employee receives $85,000 to settle a workers' compensation claim for on-the-job injuries to his back, arms, and chest. The city's general fund covers the payment.",
+   "verdict": "unsupported_detail",
+   "note": "Says police officer, a flat $85,000 and that the general fund pays; the document says a department employee, an amount not to exceed $85,000, and gives an account number without naming the fund.",
+   "quote": "claim in an amount not to exceed $85,000.00, with said funds to come from Account Number"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70128,
+  "item_number": "59",
+  "title": "A Resolution determining that the building or structure located at 2101 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 2101 Avenue E ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, directing its demolition to protect neighborhood safety and reduce blight.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 2101 Avenue E ordered demolished",
+   "why": "The city has determined the building at 2101 Avenue E is unsafe and a public nuisance and directed its demolition.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70129,
+  "item_number": "60",
+  "title": "A Resolution determining that the building or structure located at 2015 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2015 Avenue E declared unsafe; demolition ordered",
+   "why": "The building will be demolished after being determined unsafe and a public nuisance, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 2015 Avenue E",
+   "why": "Vacant or deteriorating buildings attract crime and reduce neighborhood safety. This demolition removes a public nuisance and clears the way for land recovery and future development.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that vacant buildings attract crime and that demolition clears the way for land recovery and future development; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 2015 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70130,
+  "item_number": "61",
+  "title": "A Resolution determining that the building or structure located at 1922 Avenue E, Ensley, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "1922 Avenue E in Ensley ordered demolished as unsafe nuisance",
+   "why": "The building at 1922 Avenue E will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 1922 Avenue E, Ensley",
+   "why": "Unsafe structure at 1922 Avenue E will be demolished, removing a public nuisance from the Ensley neighborhood. Clears blighted property and improves community safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70131,
+  "item_number": "62",
+  "title": "A Resolution determining that the building or structure located at 2012 Avenue E, Ensley, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Ensley: unsafe building at 2012 Avenue E ordered demolished",
+   "why": "Unsafe structure at 2012 Avenue E will be removed, clearing blight and hazard from the Ensley neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 2012 Avenue E, Ensley, ordered demolished",
+   "why": "The building at 2012 Avenue E, Ensley, has been declared unsafe and a public nuisance and will be demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70132,
+  "item_number": "63",
+  "title": "A Resolution determining that the building or structure located at 4435 41st Street North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4435 41st Street North directed for demolition",
+   "why": "The city has determined the building unsafe and a public nuisance and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 4435 41st St. North ordered demolished",
+   "why": "City demolishes condemned property deemed unsafe and a public nuisance. Removal clears blighted structure from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70133,
+  "item_number": "64",
+  "title": "A Resolution determining that the building or structure located at 4429 41st Street North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4429 41st Street North ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address in your neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 4429 41st Street North",
+   "why": "An unsafe, blighted structure in your neighborhood will be torn down. Demolition removes blight, improves public safety, and clears the path for redevelopment or stabilization of the area.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that demolition clears the path for redevelopment or stabilization of the area; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 4429 41st Street North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70134,
+  "item_number": "65",
+  "title": "A Resolution determining that the building or structure located at 4425 41st Street North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 4425 41st St North",
+   "why": "Blighted property at 4425 41st Street North will be demolished after being declared unsafe and a public nuisance, clearing the site for potential redevelopment or stabilization of the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that the site is cleared for potential redevelopment or stabilization; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 4425 41st Street North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4425 41st Street North ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70135,
+  "item_number": "66",
+  "title": "A Resolution determining that the building or structure located at 4412 41st Street North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4412 41st Street North ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address in Birmingham.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 4412 41st St N",
+   "why": "City declares this structure unsafe and a public nuisance, ordering its demolition to remove blight and improve neighborhood safety on Birmingham's north side.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70136,
+  "item_number": "67",
+  "title": "A Resolution determining that the building or structure located at 4415 41st Street North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4415 41st St North ordered demolished",
+   "why": "The city will demolish a building at 4415 41st Street North that the Mayor and Planning Director have declared unsafe and a public nuisance.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the Mayor and Planning Director declared the building unsafe; the determination is the Council's resolution, which the Mayor submitted and the director recommended.",
+   "quote": "A Resolution determining that the building or structure located at 4415 41st Street North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 4415 41st St. ordered demolished",
+   "why": "An unsafe, blighted structure in your neighborhood will be torn down. Demolition removes hazards and clears the way for the site to be developed or maintained.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that demolition clears the way for the site to be developed or maintained; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 4415 41st Street North, Birmingham, 35217, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70137,
+  "item_number": "68",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building A), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 5201 Messer-Airport Highway directed to be demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will proceed with demolition to remove the hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building demolished: 5201 Messer-Airport Highway",
+   "why": "Dangerous structure at 5201 Messer-Airport Highway will be demolished after council determination it's unsafe and a public nuisance. Removal clears blight and improves neighborhood safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70138,
+  "item_number": "69",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building B), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 5201 Messer-Airport marked for demolition",
+   "why": "The city will demolish a building declared unsafe and a public nuisance. Removal clears blight from the Messer-Airport area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 5201 Messer-Airport Highway directed to demolition",
+   "why": "The city has declared the building unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70139,
+  "item_number": "70",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building C), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 5201 Messer-Airport Highway to be demolished",
+   "why": "The city is ordering demolition of a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 5201 Messer-Airport Highway ordered demolished",
+   "why": "City declares Building C a public nuisance and safety hazard, authorizing its demolition. Removes a blighted structure from the Messer-Airport area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 70140,
+  "item_number": "71",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building D), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 5201 Messer-Airport marked for demolition",
+   "why": "City declares Building D unsafe and orders its demolition to remove blight from the airport corridor. Removes a public nuisance property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 5201 Messer-Airport Highway ordered demolished",
+   "why": "The city is directing demolition of a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 70141,
+  "item_number": "72",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building E), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 5201 Messer-Airport Highway directed for demolition",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 5201 Messer-Airport Highway ordered demolished",
+   "why": "City has determined the structure is unsafe and a public nuisance. Demolition removes a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70142,
+  "item_number": "73",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building F), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 5201 Messer-Airport Highway to be demolished",
+   "why": "The city will demolish a building at 5201 Messer-Airport Highway that it has determined unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at Messer-Airport",
+   "why": "Unsafe structure at 5201 Messer-Airport Highway will be torn down. Removal clears blighted property and improves public safety in the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70143,
+  "item_number": "74",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building G), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at Messer-Airport Highway",
+   "why": "Unsafe structure at 5201 Messer-Airport Highway will be torn down. Removal clears blighted property and reduces public health and safety risks in the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 5201 Messer-Airport Highway directed for demolition",
+   "why": "The city has determined the structure unsafe and a public nuisance and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70144,
+  "item_number": "75",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building H), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 5201 Messer-Airport Highway ordered demolished",
+   "why": "An abandoned or deteriorated structure near the airport will be removed, eliminating a public safety hazard and blight in the area.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that the structure is abandoned or deteriorated and near the airport; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building H), to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 5201 Messer-Airport Highway ordered demolished",
+   "why": "The city has declared the building unsafe and a public nuisance and is directing its demolition.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70145,
+  "item_number": "76",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building I), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 5201 Messer-Airport Highway directed for demolition",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at Messer-Airport Highway ordered demolished",
+   "why": "An unsafe structure at 5201 Messer-Airport Highway will be demolished to remove a public nuisance and clear blight from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70146,
+  "item_number": "77",
+  "title": "A Resolution determining that the building or structure located at 5201 Messer-Airport Highway, Birmingham, 35212 (Building J), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at Messer-Airport Highway",
+   "why": "Unsafe structure at 5201 Messer-Airport Highway will be demolished to remove a public nuisance from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building J at 5201 Messer-Airport Highway ordered demolished",
+   "why": "The city is directing demolition of a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70147,
+  "item_number": "78",
+  "title": "A Resolution determining that the building or structure located at 1312 Princeton Avenue SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "1312 Princeton Avenue declared unsafe; city will demolish building",
+   "why": "An unsafe structure at 1312 Princeton Avenue SW will be demolished, removing a blight hazard from the neighborhood. The demolition clears the property for potential reuse or stabilization.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that the property is cleared for potential reuse or stabilization; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1312 Princeton Avenue SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1312 Princeton Ave SW ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70148,
+  "item_number": "79",
+  "title": "A Resolution determining that the building or structure located at 1300 Princeton Avenue SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1300 Princeton Avenue SW ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at 1300 Princeton Avenue SW.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "1300 Princeton Ave: City orders demolition of unsafe building",
+   "why": "This property will be demolished after city inspectors found it unsafe and a public nuisance. Removal clears a blighted structure from the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that city inspectors found it unsafe; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1300 Princeton Avenue SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70149,
+  "item_number": "80",
+  "title": "A Resolution determining that the building or structure located at 3129 30th Court North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 3129 30th Court North",
+   "why": "Unsafe structure at 3129 30th Court North will be torn down, removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3129 30th Court North ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70150,
+  "item_number": "81",
+  "title": "A Resolution determining that the building or structure located at 3153 30th Court North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3153 30th Court North declared unsafe; demolition ordered",
+   "why": "The building will be demolished after being found unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 3153 30th Court North",
+   "why": "Unsafe structure at 3153 30th Court North will be demolished, removing a public health and safety hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70151,
+  "item_number": "82",
+  "title": "A Resolution determining that the building or structure located at 535 Cambridge Street, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 535 Cambridge Street declared unsafe, ordered demolished",
+   "why": "The city will remove a building declared unsafe and a public nuisance from your neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 535 Cambridge Street ordered demolished",
+   "why": "City declares this property unsafe and a public nuisance, ordering its demolition. Removes a blight hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70152,
+  "item_number": "83",
+  "title": "A Resolution determining that the building or structure located at 546 Buffalo Place, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 546 Buffalo Place ordered demolished",
+   "why": "The city has determined this building is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 546 Buffalo Place",
+   "why": "Unsafe structure at 546 Buffalo Place will be torn down to eliminate public health and safety hazards in the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70153,
+  "item_number": "84",
+  "title": "A Resolution determining that the building or structure located at 3806 7th Avenue, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe structure at 3806 7th Avenue ordered demolished",
+   "why": "City directs removal of a building deemed unsafe and a public nuisance in the 35224 neighborhood. Demolition clears blight and reduces neighborhood hazards.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3806 7th Avenue ordered demolished",
+   "why": "The city will demolish a structure at 3806 7th Avenue deemed unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70154,
+  "item_number": "85",
+  "title": "A Resolution determining that the building or structure located at 2012 36th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2012 36th Ave N ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will have it torn down.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 2012 36th Ave N",
+   "why": "Blighted property at this address will be torn down and cleared from the neighborhood. Removes a public safety hazard and opens the parcel for potential redevelopment or green space.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that the parcel is opened for potential redevelopment or green space; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 2012 36th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70155,
+  "item_number": "86",
+  "title": "A Resolution determining that the building or structure located at 275 Center Street, Birmingham, 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "275 Center Street building directed for demolition",
+   "why": "The building at 275 Center Street will be demolished after being declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 275 Center Street ordered demolished",
+   "why": "The city will demolish an unsafe structure declared a public nuisance. Removal clears blight and improves safety in the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70156,
+  "item_number": "87",
+  "title": "A Resolution determining that the building or structure located at 104 Powell Avenue, Birmingham, 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 104 Powell Avenue ordered demolished",
+   "why": "City declares a blighted structure unsafe and a public nuisance, ordering its demolition. Removes hazard from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 104 Powell Avenue declared unsafe, ordered demolished",
+   "why": "The building will be demolished after the city determined it is unsafe and a public nuisance, affecting conditions at that address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70157,
+  "item_number": "88",
+  "title": "A Resolution determining that the building or structure located at 7920 1st Avenue South, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 7920 1st Ave South",
+   "why": "This property has been declared unsafe and a public nuisance. Demolition removes a blighted structure from the neighborhood, improving safety and clearing the path for the site's recovery or redevelopment.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that demolition clears the path for the site's recovery or redevelopment; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 7920 1st Avenue South, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 7920 1st Ave South ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70158,
+  "item_number": "89",
+  "title": "A Resolution determining that the building or structure located at 6801 1st Avenue South, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 6801 1st Ave South ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, directing its demolition to clear blight and reduce neighborhood hazards.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 6801 1st Avenue South ordered demolished",
+   "why": "The city has determined the structure at this address is unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70159,
+  "item_number": "90",
+  "title": "A Resolution determining that the building or structure located at 107 Powell Avenue, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 107 Powell Avenue ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at 107 Powell Avenue.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 107 Powell Avenue",
+   "why": "Unsafe structure at 107 Powell Avenue will be demolished, clearing a neighborhood blight hazard and opening land for potential reuse or stabilization.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that land is opened for potential reuse or stabilization; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 107 Powell Avenue, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70160,
+  "item_number": "91",
+  "title": "A Resolution determining that the building or structure located at 3344 32nd Street North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3344 32nd St. North to be demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at 3344 32nd Street North.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 3344 32nd St N",
+   "why": "The city will demolish an abandoned or deteriorated structure deemed unsafe and a public nuisance, clearing a blighted property in the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that the structure is abandoned or deteriorated; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 3344 32nd Street North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70161,
+  "item_number": "92",
+  "title": "A Resolution determining that the building or structure located at 2317 Avenue R, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2317 Avenue R ordered demolished as unsafe nuisance",
+   "why": "The city will demolish the structure at 2317 Avenue R, which the city has determined is unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 2317 Avenue R ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, ordering its demolition to remove blight and improve neighborhood safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70162,
+  "item_number": "93",
+  "title": "A Resolution determining that the building or structure located at 122 59th Street North aka 120 59th Street North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 122 59th Street North directed for demolition",
+   "why": "The city has declared the building unsafe and a public nuisance, and will demolish it. This removes a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 122 59th St. North ordered demolished",
+   "why": "Property declared unsafe and a public nuisance; city will proceed with demolition to remove blight and safety hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70163,
+  "item_number": "94",
+  "title": "A Resolution determining that the building or structure located at 1127 Avenue G, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 1127 Avenue G ordered demolished",
+   "why": "An abandoned or deteriorated structure on Avenue G will be torn down after city officials determined it poses a public safety hazard. Demolition removes eyesores and reduces blight in affected neighborhoods.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that the structure is abandoned or deteriorated and an eyesore; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1127 Avenue G, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "1127 Avenue G ordered demolished as unsafe public nuisance",
+   "why": "The building at 1127 Avenue G will be demolished after the city determines it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70164,
+  "item_number": "95",
+  "title": "A Resolution determining that the building or structure located at 1529 90th Street North, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1529 90th Street North ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "1529 90th St. North deemed unsafe; city to demolish building",
+   "why": "An unsafe building at this address will be torn down, removing a neighborhood hazard. The property is marked for demolition under city blighting rules.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that the property is marked for demolition under city blighting rules; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1529 90th Street North, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70165,
+  "item_number": "96",
+  "title": "A Resolution determining that the building or structure located at 407 Theta Avenue South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 407 Theta Avenue South",
+   "why": "Unsafe structure at 407 Theta Avenue South will be torn down to remove a neighborhood hazard and blight. Clearing the lot reduces risks to nearby residents and properties.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 407 Theta Ave. South ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address, removing the building from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70166,
+  "item_number": "97",
+  "title": "A Resolution determining that the building or structure located at 405 Theta Avenue South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 405 Theta Avenue South",
+   "why": "Unsafe building at 405 Theta Avenue South will be demolished to remove a public nuisance and blight from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 405 Theta Avenue South ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70167,
+  "item_number": "98",
+  "title": "A Resolution determining that the building or structure located at 107 Omega Street South, Birmingham, 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 107 Omega Street South",
+   "why": "Unsafe structure at 107 Omega Street South will be demolished to remove a public hazard and blight from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 107 Omega Street South ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70168,
+  "item_number": "99",
+  "title": "A Resolution determining that the building or structure located at 1408 91st Street North, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1408 91st Street North deemed unsafe; demolition ordered",
+   "why": "The building will be demolished after the city determined it is unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "1408 91st Street declared unsafe; building marked for demolition",
+   "why": "An unsafe building at 1408 91st Street North will be demolished, reducing blight and hazards in the neighborhood. The property removal helps clear vacant structures from residential areas.",
+   "verdict": "unsupported_detail",
+   "note": "Adds that the removal clears vacant structures from residential areas; the resolution only determines the building unsafe and a public nuisance and directs demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1408 91st Street North, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70169,
+  "item_number": "100",
+  "title": "A Resolution determining that the building or structure located at 9117 14th Avenue North, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 9117 14th Ave. N demolished as unsafe nuisance",
+   "why": "The city will demolish a building declared unsafe and a public nuisance in the 35206 zip code.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered: Unsafe building at 9117 14th Avenue North",
+   "why": "City declares this property unsafe and will demolish it, removing a public nuisance from the neighborhood. Clears blight and improves safety on 14th Avenue North.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70170,
+  "item_number": "101",
+  "title": "A Resolution accepting the lump sum proposal of Sherrod Construction Company, Inc., Birmingham, in the amount of $99,300.00, for Oasis Park (Oasis Park Fence) located at 600 3rd Avenue North, Birmingham, and authorizing the Mayor to enter into a contract with Sherrod Construction Company, Inc., in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 004042]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council awards $99,300 fence contract to Sherrod Construction",
+   "why": "Oasis Park fence replacement at 600 3rd Avenue North. No competitive bidding was used; only one proposal received.",
+   "verdict": "unsupported_detail",
+   "note": "Says no competitive bidding was used and calls the work a fence replacement; the document says one proposal was received and names the project Oasis Park Fence.",
+   "quote": "(Recommended by the Deputy Director of Capital Projects) (One Proposal Received)"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Sherrod Construction wins $99,300 contract for Oasis Park fence",
+   "why": "The city will spend $99,300 to build a fence at Oasis Park, 600 3rd Avenue North.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70171,
+  "item_number": "102",
+  "title": "A Resolution accepting the lump sum bid of Global Construction and Engineering, Inc., 5511 Bankhead Highway, Birmingham, in the amount of $283,506.30, for Red Lane Road Sidewalk Improvements project located in Birmingham, and authorizing the Mayor to enter into a contract with Global Construction and Engineering, Inc., in substantially the form contained within the bid documents and in accordance with said bid, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP103CP 003741]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council awards $283.5K to Global Construction for Red Lane Road sidewalk improve",
+   "why": "Red Lane Road sidewalk project moves forward after competitive bidding among four contractors. Improvements make walking safer and more accessible on this Birmingham street.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Global Construction wins $283,506.30 contract for Red Lane Road sidewalk work",
+   "why": "Red Lane Road sidewalk improvements will be completed by Global Construction and Engineering, Inc. under a contract funded through capital improvement funds.",
+   "verdict": "unsupported_detail",
+   "note": "Says the contract is funded through capital improvement funds; the document gives only a funding source code.",
+   "quote": "exceed the appropriation. [Funding Source: DCP103CP 003741] (Submitted by the Mayor) (Recommended by the Deputy Director of Capital Projects) (Four Bids Received)"
+  },
+  "better": "old"
+ },
+ {
+  "id": 70172,
+  "item_number": "103",
+  "title": "A Resolution accepting and approving the bid of Carahsoft Technology Corporation, Reston, Virginia, for Cloud Services, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for a period of one (1) year contingent upon Council approval, for the Information Management Services Department, per the State of Alabama Master Agreement Contract #MA 999 190000000277. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-03701922-526001-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Carahsoft wins cloud services contract for city IT department",
+   "why": "The city will buy cloud computing services from Carahsoft Technology Corporation for one year under a state contract, with costs to be charged as needed.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Cloud-services contract awarded to Carahsoft for 1 year",
+   "why": "City buys cloud computing services from Carahsoft under a state master agreement. Contract covers Information Management Services for fiscal year 2026–2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70173,
+  "item_number": "104",
+  "title": "A Resolution accepting and approving the bid of Galls, LLC, Lexington, Kentucky, for first responder uniform items and related products and equipment, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for a period of one (1) year contingent upon Council approval, for the City of Birmingham Police and Fire and Rescue Departments, per the Buy Board Purchasing Cooperative contract #773- 25. [G/L Accounts: 518001 and 522001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Police and Fire uniform supplier contract renewed with Galls, LLC for 1 year",
+   "why": "Birmingham Police and Fire will get uniforms and equipment through this supplier for the next year. Contract uses competitive pricing through the Buy Board Purchasing Cooperative, keeping costs predictable.",
+   "verdict": "unsupported_detail",
+   "note": "Says the contract is renewed and that cooperative pricing keeps costs predictable; the document accepts a bid for one year under a cooperative contract and says neither.",
+   "quote": "for a period of one (1) year contingent upon Council approval, for the City of Birmingham Police and Fire and Rescue Departments, per the Buy Board Purchasing Cooperative contract #773- 25."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Galls, LLC wins contract for police and fire uniforms",
+   "why": "Police and Fire and Rescue will purchase uniforms and related equipment from Galls, LLC under a one-year contract through the Buy Board Purchasing Cooperative.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70174,
+  "item_number": "105",
+  "title": "A Resolution accepting and approving the bid of Safeware, Inc., Lanham, Maryland, for emergency preparedness equipment and related products and services, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for a period of one (1) year contingent upon Council approval, for various City of Birmingham Departments, per the Omnia Partners Purchasing Cooperative contract #4400008468. [G/L Account: 518001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Safeware, Inc. approved as emergency preparedness supplier",
+   "why": "City departments can now purchase emergency preparedness equipment and related products from Safeware, Inc. at set unit prices for one year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Emergency preparedness contract: Safeware, Inc. approved 1-year supply",
+   "why": "City buys emergency preparedness equipment and services from Safeware through a cooperative purchasing agreement. Contract is open-ended on price (unit rates negotiated annually), so actual costs and what departments order remain to be determined.",
+   "verdict": "unsupported_detail",
+   "note": "Says unit rates are negotiated annually; the document says unit prices are on file in the office of the Assistant Purchasing Agent.",
+   "quote": "as needed at unit prices on file in the office of the Assistant Purchasing Agent, for a period of one (1) year contingent upon Council approval, for various City of Birmingham Departments"
+  },
+  "better": "new"
+ },
+ {
+  "id": 70175,
+  "item_number": "106",
+  "title": "A Resolution approving payment to Intoprint Technologies, Roanoke, Virginia, in an amount not to exceed $10,000.00, for the purchase of OEM Inks for printing equipment, for the City of Birmingham Print Shop, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 524035]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City approves $10K printer ink purchase from Intoprint Technologies",
+   "why": "Routine printing supplies contract to keep the city print shop operational. Sole-source purchase of OEM inks funded from the FY 2026-2027 budget.",
+   "verdict": "unsupported_detail",
+   "note": "Calls it a sole-source purchase; the document states no procurement method beyond the code section.",
+   "quote": "Inks for printing equipment, for the City of Birmingham Print Shop, in accordance with Section 3-1-7 of the Birmingham City Code."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Intoprint Technologies wins up to $10,000 for printer inks",
+   "why": "The city will pay Intoprint Technologies up to $10,000 from the FY 2026-2027 budget for printer supplies for the Birmingham Print Shop.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 70176,
+  "item_number": "107",
+  "title": "A Resolution approving payment to Siteone Landscape Supply, Cleveland, Ohio, in the amount of $839.38, for the purchase of landscape materials, for the City of Birmingham Public Works Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated in FY 2026-2027 Budget; 001-04912001-513006- 0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Siteone Landscape Supply paid $839.38 for landscape materials",
+   "why": "Public Works will use landscape materials purchased from this vendor to maintain city grounds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City pays Siteone Landscape Supply $839.38 for materials",
+   "why": "Public Works buys landscape materials to maintain city grounds and green spaces. This routine vendor payment is on the consent agenda.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70177,
+  "item_number": "108",
+  "title": "A Resolution approving payment to Uline, Pleasant Prairie, Wisconsin, for the purchase of twenty-five (25) covers for portable safety barriers, in the amount of $1,927.17, at unit prices on file in the office of the Assistant Purchasing Agent, for the Boutwell Auditorium, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated in FY 2026- 2027 Budget; G/L Account: 001-00101521-511022-0000000-00000000- 000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City buys 25 safety barrier covers from Uline for $1,927",
+   "why": "Boutwell Auditorium purchases protective covers for portable safety barriers. Routine maintenance supply funded from FY 2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Uline to supply 25 safety barrier covers for Boutwell Auditorium, $1,927.17",
+   "why": "The city will purchase covers for portable safety barriers at Boutwell Auditorium.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70178,
+  "item_number": "109",
+  "title": "A Resolution approving the itemized expense accounts of an appointed and elected official.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Approve official expense accounts",
+   "why": "Documents how city officials spent taxpayer funds on approved business expenses.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council approves expense reimbursement for Mayor and appointed official",
+   "why": "Itemized expense accounts for city leadership are public records that show how taxpayer money is spent on official business. Reviewing and approving these expenditures ensures accountability in how elected and appointed officials use public funds.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Names the Mayor; the document says only an appointed and elected official.",
+   "quote": "A Resolution approving the itemized expense accounts of an appointed and elected official."
+  },
+  "better": "new"
+ },
+ {
+  "id": 70179,
+  "item_number": "110",
+  "title": "A Resolution approving the itemized expense accounts of city employees.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Approve itemized employee expense accounts",
+   "why": "The city will reimburse employee business expenses from the general fund. This sets which expenses qualify for reimbursement and holds city spending to account.",
+   "verdict": "unsupported_detail",
+   "note": "Says the money comes from the general fund and that the resolution sets which expenses qualify; the document says only that the itemized expense accounts are approved.",
+   "quote": "A Resolution approving the itemized expense accounts of city employees."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City approves employee expense reimbursements",
+   "why": "Routine approval of itemized employee expenses ensures timely reimbursement for work-related costs. This is standard budget oversight.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 70180,
+  "item_number": "111",
+  "title": "A Resolution approving the advanced expense accounts of city employees.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City approves employee expense account advances",
+   "why": "Reimburses city employees for out-of-pocket work expenses. Allows staff to submit advances for travel, supplies, and other job-related costs from the general fund.",
+   "verdict": "unsupported_detail",
+   "note": "Says the general fund pays and lists travel, supplies and out-of-pocket reimbursement; the document says only that advanced expense accounts are approved.",
+   "quote": "A Resolution approving the advanced expense accounts of city employees."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City approves employee expense account advances",
+   "why": "Authorizes reimbursement of advance expenses claimed by city employees from the general fund.",
+   "verdict": "unsupported_detail",
+   "note": "Says the money comes from the general fund; the document names no fund.",
+   "quote": "A Resolution approving the advanced expense accounts of city employees."
+  },
+  "better": "equal"
+ },
+ {
+  "id": 70181,
+  "item_number": "112",
+  "title": "A Resolution setting a public hearing January 12, 2027, to consider the adoption of an Ordinance “TO AMEND THE ZONING DISTRICT MAP OF THE CITY OF BIRMINGHAM” (Case No. ZAC2026-08015) to change zone district boundaries from D-5 Multiple Dwelling District to QMU-M Qualified Mixed-Use Medium District, in order to allow for a mixed-use development with the capacity for dwelling units, office space, and retail, filed by David Silverstein, Jr., applicant, on behalf of the property owner Sterling Capital, IV, for properties generally located at 1054 24th Street South, 2310 Highland Avenue and 2312 Highland Avenue South, and situated in Section 06, Township 18S, Range 02W, Birmingham, 35205. [First Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Hearing set Jan. 12 on rezoning for mixed-use at 1054 24th St. South",
+   "why": "Sterling Capital, IV seeks to rezone three properties from residential (D-5) to mixed-use (QMU-M), allowing dwellings, offices, and retail. A public hearing on January 12, 2027 will consider whether to approve the change.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Mixed-use zoning approved for 24th Street South; public hearing January 12",
+   "why": "Sterling Capital's three-property development at 24th Street South and Highland Avenue will add new housing, offices, and retail to that corridor. The city will hold a public hearing January 12, 2027, to decide whether to rezone from residential (D-5) to mixed-use (QMU-M).",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Headline says the mixed-use zoning is approved and the why says the development will add housing, offices and retail; the resolution only sets a hearing to consider the rezoning.",
+   "quote": "A Resolution setting a public hearing January 12, 2027, to consider the adoption of an Ordinance"
+  },
+  "better": "new"
+ }
+]

@@ -1,0 +1,853 @@
+[
+ {
+  "id": 61572,
+  "item_number": "1",
+  "title": "A Resolution authorizing the Mayor to accept the unconditional donation to the City of Birmingham of one (1) 2015 Ford Explorer from the Birmingham Emergency Communication District (BECD). The vehicle will be provided to the Birmingham Equipment Management Department. The quality of the vehicle has been verified as usable by City personnel for this purpose. The City will accept the donation to promote the health and welfare of the City. The Mayor is authorized to accept assistance to help facilitate the acceptance of the vehicle to the City of Birmingham.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City accepts 2015 Ford Explorer donation from BECD",
+   "why": "The city will receive a donated vehicle for the Equipment Management Department at no cost, adding to public safety resources.",
+   "verdict": "unsupported_detail",
+   "note": "'Adding to public safety resources' is not in the minutes; the vehicle goes to Equipment Management and no public-safety use is stated.",
+   "quote": "one (1) 2015 Ford Explorer, which will be provided to the Birmingham Equipment Management Department"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City accepts donated 2015 Ford Explorer from BECD",
+   "why": "The city gains a usable vehicle for Equipment Management at no cost, reducing public spending on fleet acquisition.",
+   "verdict": "unsupported_detail",
+   "note": "'Reducing public spending on fleet acquisition' is a consequence the minutes do not state.",
+   "quote": "one (1) 2015 Ford Explorer, which will be provided to the Birmingham Equipment Management Department"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61573,
+  "item_number": "2",
+  "title": "A Resolution granting an Operating Authority Permit with one (1) Certificate of Public Necessity and Convenience to Tucker Transport, 2496 Hampstead Drive, Birmingham, Alabama 35235, to be used in the operation of a Non-Emergency Medical transport upon the public streets of Birmingham and to and from locations within the City in accordance with the provisions of Title 12, Chapter 16 of the General Code of the City of Birmingham, as amended or may be amended.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Tucker Transport wins non-emergency medical transport permit",
+   "why": "Tucker Transport is now authorized to operate medical transport vehicles on Birmingham streets. This expands patient transport options for residents needing non-emergency medical services.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Tucker Transport wins permit for non-emergency medical transport service",
+   "why": "Tucker Transport is authorized to operate non-emergency medical transport on Birmingham's public streets and within city limits.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61574,
+  "item_number": "3",
+  "title": "A Resolution granting an Operating Authority Permit with one (1) Certificate of Public Necessity and Convenience to Loft Lane Valet, 816 Basswood Drive, Adamsville, Alabama 35005, to be used in the operation of a Limousine/Prearranged service upon the public streets of Birmingham and to and from locations within the City in accordance with the provisions of Title 12, Chapter 16 of the General Code of the City of Birmingham, as amended or may be amended.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Limousine license approved for Loft Lane Valet",
+   "why": "New ride-for-hire service becomes available for prearranged limousine pickups across Birmingham. Adds transportation option for residents and visitors.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Loft Lane Valet granted permit for limousine service in Birmingham",
+   "why": "Loft Lane Valet is now authorized to operate a limousine and prearranged car service on Birmingham's streets and to and from locations within the city.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61575,
+  "item_number": "4",
+  "title": "An Ordinance approving and authorizing the Mayor to execute and deliver an agreement between the City of Birmingham and Park Street Housing and Community Solutions Corporation (“Park Street”) under which the City will transfer the lot located at 507 3rd St. N., Birmingham, Alabama 35204 formerly known as Hill School to Park Street for a price of $1.00, and Park Street will develop thirty-one (31) single-family homes which include eleven (11) single family, affordable housing units, subject to an 80% AMI restriction and an additional twenty (20) single family homes, subject to an AMI restriction of up to 120%. In consideration for the Developer’s agreement to complete the Project and sell homes as affordable homes, the City hereby agrees to provide a lump sum payment in an amount not to exceed $633,393.00 and the City shall also provide HOME Program funds in an amount not to exceed $495,000.00 in the form of a loan with respect to the 80% units, for a total City Assistance in an amount not to exceed $1,128,393.00 (the “City Assistance”) in support of the Project. [First Reading] [Funding Source: 083_013_07500_07503.652- 099, 083.01307503.652099.0000000.00000000.000.00000 Home Fund_Community Development_HOME Program_Homebuyer Activities. CWIP Miscellaneous Projects ($495,000); and G/L 103.00000001.513025.1000335.0001228.001.000.00000 ($633,393.06)]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City transfers Hill School lot for 31-home development, including 11 affordable",
+   "why": "Park Street will develop 31 new homes at 507 3rd St. N., with 11 homes capped at 80% area median income and 20 at 120% AMI. The City invests $1.13M to subsidize construction and homebuyer assistance for lower-income residents.",
+   "verdict": "accurate_informative",
+   "note": "Adopted as Ordinance No. 26-118 by unanimous consent; figures match ($1,128,393 total, 31 homes, 11 at 80% AMI, 20 up to 120%).",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 61576,
+  "item_number": "5",
+  "title": "A Resolution approving and authorizing the Mayor to enter into a Community Development Block Grant Public Service Agreement between the City of Birmingham and Faith Chapel Cares, LLC, under which Faith Chapel Cares, LLC, will purchase a transport van to be used in furtherance of the wraparound services provided in the Homes for All program to reduce COVID-19 exposure among unhoused individuals, and ensure timely access to healthcare, vaccination services, and other supportive services. The City will provide funding to Faith Chapel Cares, LLC, to purchase a transport van to be used for such services, in accordance with all applicable Department of Housing and Urban Development guidance and regulations, in an amount not to exceed $82,600.00, pursuant to Ala. Code §§ 38-2-9 and 11-45-1. [Funding Source: 035.01300001.536001.0000000.00000000.000.00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds $82.6K transport van for unhoused services",
+   "why": "Unhoused individuals in Birmingham gain faster access to healthcare, vaccination, and support services through a new transport van funded by federal grant money. The van supports the Homes for All wraparound program and reduces COVID-19 exposure risk.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Faith Chapel Cares gets up to $82,600 for van in Homes for All program",
+   "why": "Unhoused individuals will have improved access to healthcare, vaccination services, and other supportive services through a new transport van in the Homes for All program.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61577,
+  "item_number": "6",
+  "title": "A Resolution pursuant to §11-40-1 and §11-48-81, Code of Alabama, authorizing the Mayor to execute and deliver an installment and maintenance agreement with Johnson Controls Security Solutions, LLC, for installation, maintenance and repair of the Aiphone system, including materials and equipment, for the Birmingham Fire and Rescue Service Station 1. The term of this Agreement shall not exceed three years (the “Term”). The contract to be awarded is let in compliance with Title 39, Code of Alabama, 1975, as amended, and all other applicable provisions of law. The total amount to be paid by the City pursuant to this Agreement shall not exceed $1,800.00. Said funds to come GL Account No. 001-02212011-527050-0000000-00000000-000-00000 (Professional Services).",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Fire Station 1 Aiphone system: $1,800 maintenance contract with Johnson Controls",
+   "why": "Birmingham Fire and Rescue maintains the intercom system at Station 1 for building communication and emergency coordination. This 3-year service agreement covers repairs and upgrades.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the Aiphone system an intercom 'for building communication and emergency coordination' and says the agreement covers 'upgrades'; the minutes state only installation, maintenance and repair.",
+   "quote": "for installation, maintenance and repair of the Aiphone system, including materials and equipment, for the Birmingham Fire and Rescue Service Station 1."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Johnson Controls wins $1,800 contract for Fire Station 1 phone system",
+   "why": "Johnson Controls Security Solutions, LLC will install, maintain and repair the Aiphone system at Birmingham Fire and Rescue Service Station 1 for up to three years under a contract not to exceed $1,800.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61578,
+  "item_number": "7",
+  "title": "A Resolution approving and authorizing the Mayor to enter into a Down Payment Assistance Agreement between the City of Birmingham and Neighborhood Housing Services of Birmingham, Inc., under which Neighborhood Housing Services of Birmingham, Inc., will perform administrative, management, and operational services in support of the City’s Ready to Own Birmingham, down payment and closing costs assistance program for a term of two (2) years. In support of the program, the City will provide HOME Funds to Neighborhood Housing Services of Birmingham, Inc. in an amount not to exceed $1,000,000.00 pursuant to Ala. Code § 11-96A-3. [Funding Source: 083.01307521.536001.0000000.00000000.000.00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City commits $1M to down payment assistance for first-time homebuyers",
+   "why": "The city is funding a two-year program to help eligible residents cover down payments and closing costs on their first home purchase. This expands homeownership opportunity in Birmingham neighborhoods.",
+   "verdict": "unsupported_detail",
+   "note": "'First-time homebuyers' and 'first home purchase' are not in the minutes, which speak only of homebuyers; the administering party is also left out.",
+   "quote": "which is a down payment and closing costs assistance program that provides homebuyers with flexible gap financing to put homeownership within reach"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Ready to Own Birmingham: $1M down payment aid program",
+   "why": "Prospective homebuyers in Birmingham can get help with down payments and closing costs through a new 2-year assistance program run by Neighborhood Housing Services.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61579,
+  "item_number": "8",
+  "title": "A Resolution approving and authorizing the Mayor to enter into a Funding Agreement between the City of Birmingham and Southbound Food Festival, under which Southbound Food Festival will organize and operate its annual food festival in the City of Birmingham from September 18-27, 2026, at Pepper Place, Sloss Furnace and other venues across the City. The event will showcase the City’s dynamic culinary industry and provide a table where people across the country can come together to learn about the region’s rich culture and discuss issues of deeper cultural significance. The City will provide financial incentives in support of the event in an amount not to exceed $50,000.00 and in-kind services pursuant to Amendment No. 772. [Funding Source: 057_000.690-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Southbound Food Festival gets up to $50K in city support",
+   "why": "The city will spend up to $50,000 and provide in-kind services to support the Southbound Food Festival, running Sept. 18–27, 2026 at Pepper Place, Sloss Furnace and other venues.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds Southbound Food Festival with $50K for Sept. 2026 event",
+   "why": "The city is spending $50,000 to bring a multi-day food festival to Birmingham venues including Pepper Place and Sloss Furnace. The event aims to celebrate local culinary talent and draw regional tourism.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61580,
+  "item_number": "9",
+  "title": "A Resolution authorizing the Mayor to execute an Amendment to the Development and Program Funding Agreement with Southern Research Institute, under which Southern Research Institute will provide services to the City by implementing a Project (“the Project”) to develop a unique public health data system program to connect personalized medical data, including genomic, transcriptomics, proteomics, metabolomics, and other forms of data to clinical data to support the public health (the “Program”) creating over 50 new jobs over a five year period and the City will provide City Assistance to Southern Research Institute in an amount not to exceed $5,000,000.00, to extend the term by which funds must be expended to a term to end on or before November 1, 2026.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Southern Research Institute to develop public health data system",
+   "why": "Birmingham will commit up to $5,000,000 to support development of a public health data system by Southern Research Institute, creating over 50 new jobs over five years.",
+   "verdict": "missed_key_fact",
+   "note": "Reads as a new $5,000,000 commitment; what was decided is an amendment extending the time by which the funds must be spent to November 1, 2026.",
+   "quote": "to extend the term by which funds must be expended to a term to end on or before November 1, 2026."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City extends $5M Southern Research health data project to November 2026",
+   "why": "Contract extension funds a public health data system linking medical and clinical records to support city health initiatives; project targets 50+ new jobs over five years.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 61581,
+  "item_number": "10",
+  "title": "A Resolution authorizing the Mayor to enter into a Right-of-Way Encroachment License Agreement whereby 2129 Yeilding, LLC, is allowed to install one (1) blade sign, for the purpose of a new residential and retail space. The sign will project from the exterior of the building located at 2129 – 2nd Avenue North, Birmingham.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "2129 Yeilding LLC allowed blade sign at 2nd Avenue North",
+   "why": "The company can install a projecting blade sign on the building at 2129–2nd Avenue North for its new residential and retail space.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Right-of-way permit: 2129 Yeilding signs off on blade sign",
+   "why": "Business at 2129–2nd Avenue North gets approval to install a projecting blade sign on the building exterior. Allows mixed-use development to proceed with exterior signage.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Headline says 2129 Yeilding 'signs off on' the sign; the Council authorized the Mayor to license it, and Yeilding is the party allowed to install it.",
+   "quote": "the Mayor be authorized to enter into a Right of Way Encroachment License Agreement whereby 2129 Yeilding, LLC, is allowed to install one (1) blade sign"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61582,
+  "item_number": "11",
+  "title": "A Resolution authorizing the Mayor to execute a “Settlement and Release Agreement” on behalf of the City of Birmingham where the City would join a multidistrict settlement related to Hyundai Motor America and Kia America, Inc. Under the settlement, the City will receive settlement funds relating to public nuisance claims involving the distribution and/or sale of vehicles that were unreasonably susceptible to theft.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City joins Hyundai and Kia vehicle-theft settlement",
+   "why": "Birmingham will receive settlement funds from Hyundai Motor America and Kia America, Inc. related to vehicles found to be unreasonably susceptible to theft.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City joins settlement with Hyundai, Kia over theft-prone vehicles",
+   "why": "Birmingham recovers settlement funds from manufacturers who sold cars with weak anti-theft technology. The payout compensates residents and the city for costs tied to vehicle thefts.",
+   "verdict": "unsupported_detail",
+   "note": "'Weak anti-theft technology' and a payout that 'compensates residents' are not in the minutes; only the City receives settlement funds.",
+   "quote": "Under the settlement, the City will receive settlement funds relating to public nuisance claims involving the distribution and/or sale of vehicles that were unreasonably susceptible to theft."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61583,
+  "item_number": "12",
+  "title": "A Resolution authorizing the settlement of an automobile insurance claim that the City of Birmingham has against Progressive Direct Insurance Company (“Progressive”). On or about May 18, 2026, a Progressive insured driver collided with, and caused damage to, property owned by the City. This resolution authorizes the City to accept $14,976.35 in payment for the full settlement of the claim against Progressive related to the incident and authorizes the Mayor to execute all documents necessary to accomplish the settlement of the claim. This settlement has been reviewed and approved by the Department of Equipment Management and the Office of the City Attorney.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City settles vehicle damage claim with Progressive for $14,976",
+   "why": "A Progressive-insured driver damaged city property in a May 2026 collision. The settlement recovers $14,976 in repair costs with no further liability.",
+   "verdict": "unsupported_detail",
+   "note": "'Repair costs' and 'with no further liability' are not stated; the minutes say only that the City accepts payment in full settlement of its claim.",
+   "quote": "This resolution authorizes the City to accept $14,976.35 in payment for the full settlement of the claim against Progressive related to the incident"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City settles insurance claim with Progressive for $14,976.35",
+   "why": "Progressive will pay the city $14,976.35 to settle a claim for damage caused by a collision on May 18, 2026 involving a Progressive-insured driver and city property.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61584,
+  "item_number": "13",
+  "title": "A Resolution approving and authorizing the Mayor to accept the amount of $3,500.00, as civil costs, from Jasdeep Singh, a property owner within the State of Alabama, in the matter of City of Birmingham v. Jasdeep Singh, in the Circuit Court of Jefferson County, bearing the case number CV-2026-903139. Said funds shall be used to assist the City of Birmingham in neighborhood revitalization. No matching funds are due from the City. The Mayor is authorized to take all actions and to execute such other documents as are appropriate and necessary to accept and expend said funds on behalf of the City of Birmingham. Said funds are to be deposited into General Ledger Number: 001.02812000.534013.0000000.00000000.000.00000.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City settles case with property owner for $3,500",
+   "why": "The City wins $3,500 in civil costs from a property owner in a court case and will use the funds for neighborhood revitalization.",
+   "verdict": "accurate_informative",
+   "note": "Calls the acceptance of civil costs a settlement, as B's why line also does; the minutes say only that $3,500 in civil costs is accepted.",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City collects $3,500 civil costs from property owner Singh",
+   "why": "Settlement from a court case adds funds to neighborhood revitalization efforts at no cost to taxpayers.",
+   "verdict": "accurate_informative",
+   "note": "'Settlement' is not the minutes' word; 'no cost to taxpayers' rests on 'No matching funds are due from the City'.",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61585,
+  "item_number": "14",
+  "title": "A Resolution pursuant to the provisions of §2-3-27 of The General Code of the City of Birmingham, Alabama, as amended, authorizing the City Attorney, upon her recommendation, to settle the workers’ compensation claim brought by a Department of Public Works employee against the City arising from an alleged on-the-job accident, cumulative trauma, and/or occupational disease, resulting in alleged physical injuries to his skull, head, and body as a whole. This resolution authorizes the Mayor, the City Attorney, or one of her assistants, to execute all documents necessary to accomplish the settlement of this claim in an amount not to exceed $15,000.00, with said funds to come from Account Number 001.04202301.527045.0000000.00000000.000.00000.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City settles workers' comp claim for $15,000",
+   "why": "Public Works employee receives $15,000 settlement for on-the-job injuries to head and body. Injury claim arose from alleged workplace accident, cumulative trauma, or occupational disease.",
+   "verdict": "accurate_informative",
+   "note": "States $15,000 flat where the minutes say not to exceed $15,000.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City settles workers' compensation claim for up to $15,000",
+   "why": "The City is paying up to $15,000 to settle a workers' compensation claim from a Department of Public Works employee over an on-the-job accident or occupational disease causing physical injuries.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61586,
+  "item_number": "15",
+  "title": "A Resolution pursuant to the provisions of §2-3-27 of The General Code of the City of Birmingham, Alabama, as amended, authorizing the City Attorney, upon her recommendation, to settle the matter of Erika Latrice Thomas, et al v. City of Birmingham, et al., Case No. CV-2023-901874. This Resolution authorizes the Mayor, the City Attorney, or one of her assistants, to execute all documents necessary to accomplish the settlement of this claim in an amount not to exceed a total of 15,000.00. Said funds to come from General Ledger Number: 001.02812000.534013.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City settles Thomas lawsuit for $15,000",
+   "why": "The city pays $15,000 from its general fund to resolve a claim brought by Erika Latrice Thomas and others against Birmingham and city officials.",
+   "verdict": "accurate_informative",
+   "note": "'General fund' rests on the 001 ledger number only and 'city officials' on 'et al.'; the amount is a cap.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City settles Thomas v. City of Birmingham case",
+   "why": "The city will pay a settlement to resolve the lawsuit Erika Latrice Thomas, et al v. City of Birmingham, et al.",
+   "verdict": "missed_key_fact",
+   "note": "Leaves out the settlement amount, which the minutes give.",
+   "quote": "settlement of this claim in an amount not to exceed a total of 15,000.00."
+  },
+  "better": "old"
+ },
+ {
+  "id": 61587,
+  "item_number": "16",
+  "title": "A Resolution accepting the emergency contract of TK Elevator Corporation, 301D Cahaba vValley Parkway North, Pelham, Alabama 35124, in an amount not to exceed $364,925.77, to repair two passenger elevators which have become inoperable and require replacement for the Birmingham Central Library Passenger Elevators Repairs project located at the Birmingham Central Library located at 2100 Park Place, Birmingham, Alabama, and authorizing the Mayor to execute an emergency contract with TK Elevator Corporation, in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation, under the terms of the agreement. TK Elevator Corporation’s quote being the most responsive and cost-effective. [Funding Source: LIB102CP 003980; LIB102CP 003982; LIB102CP 003983]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City approves $364.9K emergency elevator repair at Central Library",
+   "why": "Two broken passenger elevators at Birmingham Central Library will be repaired, restoring access for patrons with mobility challenges and elderly visitors. Repairs are funded through capital improvement budgets.",
+   "verdict": "accurate_informative",
+   "note": "Vendor TK Elevator is not named; 'capital improvement budgets' and 'elderly visitors' are inferred, the minutes give fund codes and 'individuals with mobility issues'.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "TK Elevator wins $364,925.77 emergency contract for Central Library repairs",
+   "why": "Two inoperable passenger elevators at Birmingham Central Library will be repaired and replaced, restoring access to the library at 2100 Park Place.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61588,
+  "item_number": "17",
+  "title": "A Resolution accepting the lump sum proposal of Bulls Construction Group, LLC, 5330 Stadium Trace Parkway, Suite 102, Hoover, Alabama, 35244, in the amount of $50,295.00, for the 12th Avenue North at RR Bridge-Street Improvement (Norwood Streetscape Adjunct), this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Bulls Construction Group, LLC in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: Bond Funds]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Bulls Construction wins $50,295 contract for 12th Avenue North streetscape",
+   "why": "The city will improve 12th Avenue North at the railroad bridge in the Norwood area through street and public realm upgrades, funded by bond proceeds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards $50.3K street-improvement contract to Bulls Construction",
+   "why": "Norwood neighborhood gets streetscape upgrades at 12th Avenue North near the railroad bridge. Project funded by bond money.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61589,
+  "item_number": "18",
+  "title": "A Resolution accepting the lump sum proposal of Gillespie Construction, LLC, 1212 Studdard Road, Jasper, Alabama, 35503, in the amount of $47,872.00, for the Traffic Calming Citywide 2026 project located in Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Gillespie Construction, LLC in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DOT102CP 004051]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Gillespie Construction wins $47,872 contract for traffic calming",
+   "why": "The city will pay Gillespie Construction $47,872 to implement traffic calming improvements citywide in 2026, addressing neighborhood safety concerns through street design changes.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards $47,872 traffic-calming contract to Gillespie Construction",
+   "why": "Citywide traffic-calming improvements funded by federal grant will roll out in 2026. Project aims to slow vehicle speeds in neighborhoods across Birmingham.",
+   "verdict": "unsupported_detail",
+   "note": "'Funded by federal grant' is not in the minutes, which give only a fund code.",
+   "quote": "appropriation. [Funding Source: DOT102CP 004051] (Submitted by the Mayor)"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61590,
+  "item_number": "19",
+  "title": "A Resolution accepting the lump sum bid of Tecta America Southeast, LLC, 5578 Morgan Street, Irondale, Alabama, 35210, in the amount of $250,000.00, for the 2026 Roof Repair IDIQ Work Order Contract project located in Birmingham, this being the lowest responsible and responsive bid submitted, and authorizing the Mayor to enter into a contract with Tecta America Southeast, LLC, in substantially the form contained within the bid documents and in accordance with said bid, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 003999]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Tecta America Southeast awarded $250,000 roof repair contract",
+   "why": "The city is spending $250,000 on roof repairs at a Birmingham property through a competitive bidding process.",
+   "verdict": "unsupported_detail",
+   "note": "Says the repairs are 'at a Birmingham property'; the minutes describe an indefinite work-order contract located in Birmingham, with no single property named.",
+   "quote": "for the 2026 Roof Repair IDIQ Work Order Contract project located in Birmingham, this being the lowest responsible and responsive bid submitted"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards $250K roof repair contract to Tecta America Southeast",
+   "why": "Addresses aging building maintenance across city properties through a competitive bid process. Lowest of two bids submitted ensures cost efficiency.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61591,
+  "item_number": "20",
+  "title": "A Resolution accepting and approving the bid of Armor Pest Control, Bessemer, Alabama, for Pest Control Service, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Public Works Department and various other City departments, for a period of one (1) year, this being the lowest, most responsible and responsive bid submitted. [Appropriated in FY2026-2027 Budget; G/L Account: 001- 04940229-511022-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Armor Pest Control wins one-year contract for city services",
+   "why": "The city will pay Armor Pest Control for pest control service on an as-needed basis across Public Works and other departments for one year, starting in fiscal year 2026–2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards 1-year pest control contract to Armor Pest Control",
+   "why": "Public Works and other city departments will use Armor Pest Control for pest management services over the next year. The contract went to the lowest responsive bidder after competitive bidding.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61592,
+  "item_number": "21",
+  "title": "A Resolution accepting and approving the bid of Blue Plains Technology, Wetumpka, Alabama, for Premise Distribution System, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Information Management Services Department, for a period of one (1) year, contingent upon Council approval, per the State of Alabama Contract #MA260000006247. [Appropriated for in FY2026- 2027 Budget; G/L Account: 001-03701932-512004-0000000-00000000- 000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Blue Plains Technology wins contract for Premise Distribution System",
+   "why": "The city will buy Premise Distribution System equipment and services from Blue Plains Technology for one year to support the Information Management Services Department's operations.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards Premise Distribution System contract to Blue Plains Technology",
+   "why": "Information Management Services will use this system to manage the city's network infrastructure for one year. The contract was competitively bid and is funded through the FY2026–2027 general fund budget.",
+   "verdict": "unsupported_detail",
+   "note": "Purpose 'to manage the city's network infrastructure' and 'competitively bid' are not in the minutes; the purchase is made per a State of Alabama contract.",
+   "quote": "for a period of one (1) year, contingent upon Council approval, per the State of Alabama Contract #MA260000006247."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61593,
+  "item_number": "22",
+  "title": "A Resolution accepting and approving the bid of Cintas Corporation, Bessemer, Alabama, for work boots and shoes (Workplace Solutions), as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Public Works Department and various other City departments, for a period of one (1) year, contingent upon Council approval, per the Omnia Partners Cooperative Contract #001229. [Appropriated for in the FY2026-2027 Budget; G/L Account: 001- 01900094-522004-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Cintas wins 1-year contract for work boots and shoes",
+   "why": "Public Works and other City departments will buy work boots and shoes from Cintas Corporation under this competitive contract through the Omnia Partners cooperative purchasing program.",
+   "verdict": "unsupported_detail",
+   "note": "'Competitive contract' is not stated; the minutes say only that the purchase is per the Omnia Partners cooperative contract.",
+   "quote": "for a period of one (1) year, contingent upon Council approval, per the Omnia Partners Cooperative Contract #001229."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards 1-year work boots contract to Cintas",
+   "why": "Public Works and other city departments will get work boots and shoes through a competitive contract. Unit prices are on file with the Purchasing Agent.",
+   "verdict": "unsupported_detail",
+   "note": "'Competitive contract' is not stated; the minutes say only that the purchase is per the Omnia Partners cooperative contract.",
+   "quote": "for a period of one (1) year, contingent upon Council approval, per the Omnia Partners Cooperative Contract #001229."
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61594,
+  "item_number": "23",
+  "title": "A Resolution accepting and approving the bid of Ferrellgas, Liberty, Missouri, for Fuels - Propane, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Equipment Management Department, for a period of one (1) year, contingent upon Council approval, per the Buy Board Cooperative Contract #TEC-108. [Appropriated for in the FY2026-2027 Budget; G/L Account: 001- 03401715-516004-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council approves 1-year propane contract with Ferrellgas",
+   "why": "Equipment Management Department will buy propane at negotiated rates through a cooperative purchasing agreement. FY2026-2027 budget already covers this routine fuel purchase.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Ferrellgas awarded propane contract for city equipment",
+   "why": "City will buy propane from Ferrellgas for the Equipment Management Department over one year at unit prices negotiated through a cooperative buying agreement.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61595,
+  "item_number": "24",
+  "title": "A Resolution accepting and approving the bid of North American Fire Equipment Company, Inc. (NAFECO), Decatur, Alabama, for the purchase of Holmatro Hydraulic Equipment and Systems Solutions, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Birmingham Fire and Rescue Department, for a period of one (1) year, in accordance with the National Purchasing Partners (NPPGov) Contract #PS26180. [Appropriated for in FY2026-2027 Budget; G/L Account: 001-02212009-600010-0000000-00000000-000- 00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Fire Rescue approves $0 Holmatro hydraulic equipment contract with NAFECO",
+   "why": "Fire and Rescue gains flexible access to critical hydraulic tools needed for extrication and emergency response over the next year through this national purchasing partnership agreement.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Headline states a '$0' contract; the minutes give no dollar amount, only unit prices on file (and the Council, not Fire Rescue, approved it).",
+   "quote": "for the purchase of Holmatro Hydraulic Equipment and Systems Solutions, as needed at unit prices on file in the office of the Assistant Purchasing Agent"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "NAFECO awarded contract for fire department equipment",
+   "why": "Birmingham Fire and Rescue will use this one-year contract to purchase Holmatro Hydraulic Equipment and Systems Solutions as needed.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61596,
+  "item_number": "25",
+  "title": "A Resolution accepting and approving the bid of Stivers Ford Lincoln, Montgomery, Alabama, for Ford Vehicle, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Equipment Management Department, for a period of one (1) year, contingent upon Council approval, per the State of Alabama Contract #MA220000003128. [Appropriated for in the FY2026-2027 Budget; G/L Account: 048- 0160000-600007-0000000-00000000-000-0000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Stivers Ford Lincoln wins vehicle supply contract for city fleet",
+   "why": "The city will buy Ford vehicles as needed from Stivers Ford Lincoln for one year under a state contract, using funds budgeted for FY2026-2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards 1-year Ford vehicle contract to Stivers Ford Lincoln",
+   "why": "Equipment Management Department gets approved vendor for as-needed vehicle purchases over the next year. Spending is pre-authorized in the FY2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61597,
+  "item_number": "26",
+  "title": "A Resolution accepting and approving the bid of The W. W. Williams Company, Birmingham, for the purchase of radiators (new and repaired), as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Equipment Management Department, for a period of one (1) year. [Appropriated for in the FY2026-2027 Budget; G/L Account: 001-00000000-151004-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Equipment Management: 1-year radiator supply contract awarded to W. W. Williams",
+   "why": "City fleet and equipment get replacement radiators on an as-needed basis through this competitive bid. Ensures steady supply for vehicle maintenance and repairs.",
+   "verdict": "accurate_informative",
+   "note": "'Competitive bid' rests on the minutes' 'bid of' wording and 'Bid # 26-11'.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "W. W. Williams wins bid for radiator repairs and replacements",
+   "why": "The city will buy radiators from The W. W. Williams Company, Birmingham for equipment maintenance over one year. Costs are covered by the FY2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61598,
+  "item_number": "27",
+  "title": "A Resolution approving payment to Heritage-Crystal Clean, Inc., Birmingham, in the amount of $16,500.00, to purchase parts, washer rental, maintenance and chemical exchange for parts washers, and services, for the Department of Equipment Management, for a period of one (1) year, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-03401715-527050-00000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Heritage-Crystal Clean wins $16,500 contract for parts washer services",
+   "why": "The city will pay $16,500 over one year to Heritage-Crystal Clean, Inc. for parts washer rental, maintenance, chemicals, and services that the Department of Equipment Management needs to operate.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds parts-washer service contract with Heritage-Crystal Clean for $16,500",
+   "why": "Department of Equipment Management will pay Heritage-Crystal Clean $16,500 annually for parts-washer rental, maintenance, and chemical services needed to keep city equipment clean and operational.",
+   "verdict": "accurate_informative",
+   "note": "'Annually' slightly overreads a payment for a period of one year.",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61599,
+  "item_number": "28",
+  "title": "A Resolution approving payment to The Hon Company, LLC, Muscatine, Iowa, for the purchase of eight (8) office chairs in the amount of $4,947.36, at unit prices on file in the office of the Assistant Purchasing Agent, for the Park and Recreation Department, in accordance with bid contract awarded by the State of Alabama, Master Agreement #MA220000002845 and Section 3-1-7 of the Birmingham City Code. [Appropriated in FY 2026-2027 Budget; G/L Account: 001_08312009- 525005-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Hon Company paid $4,947.36 for office chairs",
+   "why": "Park and Recreation Department receives eight office chairs purchased under a state contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Park & Rec: City buys 8 office chairs from Hon Company for $4,947",
+   "why": "Park and Recreation Department receives new office furniture to support daily operations. Purchase uses competitive bid pricing from State of Alabama contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61600,
+  "item_number": "29",
+  "title": "A Resolution approving payment to Integrated Environmental Technology, Lakeland, Florida, in the amount of $13,400.00, for the inspection of four leachate systems, for City of Birmingham Public Works Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001- 04940403-513013-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City pays $13,400 to inspect four leachate systems",
+   "why": "Public Works conducts routine inspections of leachate systems—underground structures that manage runoff and waste seepage—to ensure they function safely and protect groundwater and neighborhoods.",
+   "verdict": "unsupported_detail",
+   "note": "Describes the inspections as 'routine' and leachate systems as underground structures protecting groundwater and neighborhoods; none of that is in the minutes, and the vendor is left out.",
+   "quote": "in the amount of $13,400.00, for the inspection of four leachate systems, for City of Birmingham Public Works Department"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Pay $13,400 to inspect four leachate systems",
+   "why": "The city will pay Integrated Environmental Technology $13,400 to inspect four leachate systems for the Public Works Department.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61601,
+  "item_number": "30",
+  "title": "A Resolution approving payment to Midwest Tape, LLC, Cincinnati, Ohio, in the amount of $1,951.37, for the purchase of books, for the Birmingham Public Library, in accordance Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-07755507-520001-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Midwest Tape wins $1,951.37 for books for Public Library",
+   "why": "Birmingham Public Library will receive books purchased from general fund allocation in the FY 2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Library purchases $1,951 in books from Midwest Tape",
+   "why": "Birmingham Public Library expands collection with new books funded from the FY 2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61602,
+  "item_number": "31",
+  "title": "A Resolution approving payment to Strickland Paper Company, Inc., Birmingham, for the purchase of one (1) office chair, in the amount of $367.00, at unit the price on file in the office of the Assistant Purchasing Agent, for the Boutwell Auditorium, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated in FY 2026-2027 Budget; G/L Account: 001-00101521-511022-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City buys office chair for Boutwell Auditorium, $367",
+   "why": "Routine furniture purchase for the city's auditorium using budget funds already set aside for operations.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Strickland Paper wins $367 for office chair at Boutwell Auditorium",
+   "why": "The city will spend $367 from the general fund to buy one office chair for Boutwell Auditorium.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61603,
+  "item_number": "32",
+  "title": "A Resolution approving payment Williams Fire Apparatus, Ashland, Alabama, in an amount not to exceed $12,599.62, for ladder repair on equipment number 162203, a 2016 Sutphen SL75 Aerial Fire Truck, for the Department Equipment Management, in accordance with Section 3-1- 7 of the Birmingham City Code. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-151004-0000000-00000000-000- 00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City approves $12,600 ladder repair for fire truck 162203",
+   "why": "Fire Department maintenance keeps aerial rescue equipment ready for emergency response. This repair ensures ladder functionality on a critical piece of firefighting apparatus.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Williams Fire Apparatus paid up to $12,599.62 for aerial truck ladder repair",
+   "why": "The city spends up to $12,599.62 to repair the ladder on a 2016 aerial fire truck, keeping firefighting equipment operational.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61604,
+  "item_number": "33",
+  "title": "A Resolution approving the advanced expense accounts of appointed and elected officials.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council approves expense reimbursement for city officials",
+   "why": "Routine vote to reimburse elected and appointed officials for business expenses from the city budget. Citizens deserve transparency on how public funds flow to officials' expense accounts.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Calls these expense reimbursements; the minutes approve advance accounts for upcoming travel, paid before the trips.",
+   "quote": "accounts of the following be and the same is hereby approved for payment: Wardine Alexander, Councilor, City Council, $2,141.73 Nashville, TN November 17-21, 2026, to attend NLC City Summit 2026"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Approve advance expense accounts for city officials",
+   "why": "Allows appointed and elected officials to draw advanced funds from the general fund for expenses they will later document and settle.",
+   "verdict": "unsupported_detail",
+   "note": "'From the general fund' and 'they will later document and settle' are not in the minutes, which give no account and no settlement procedure.",
+   "quote": "A Resolution approving the advanced expense accounts of appointed and elected officials. (Submitted by the Mayor) (Recommended by the Director of Finance)"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61605,
+  "item_number": "34",
+  "title": "A Resolution approving the itemized expense accounts for city employees.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City approves employee expense reimbursements",
+   "why": "Authorizes reimbursement of itemized expenses claimed by city employees.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61606,
+  "item_number": "35",
+  "title": "A Resolution approving the advanced expense accounts for city employees.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City approves advanced expense accounts for employees",
+   "why": "Employees can draw advances on their expense reimbursements from city accounts.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61607,
+  "item_number": "36",
+  "title": "A Resolution setting a public hearing October 20, 2026, to consider the adoption of an Ordinance for a change in zone district boundaries for all properties in the Southern Area Framework Plan including: the Crestline Community, Crestwood Community, and Red Mountain Community pursuant to the Southern Area Framework Plan (Case No. ZAC2025- 00026) filed by City of Birmingham, for all properties located within the Southern Framework Area Communities. [First Reading]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Rezoning hearing set for three South Birmingham neighborhoods",
+   "why": "October 20 public hearing will decide whether to rezone properties across Crestline, Crestwood, and Red Mountain communities under the Southern Area Framework Plan. Changes could affect property values, what can be built, and how these neighborhoods develop.",
+   "verdict": "accurate_informative",
+   "note": "The minutes show the resolution first NOT adopted (0 to 8), then reconsidered and adopted as Resolution No. 1895-26; the hearing was set as the summary says.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Hearing set Oct. 20 on zoning changes in Southern Area communities",
+   "why": "The city will consider rezoning all properties in Crestline, Crestwood, and Red Mountain communities under the Southern Area Framework Plan. How properties can be used could change based on new zone district boundaries.",
+   "verdict": "accurate_informative",
+   "note": "The minutes show the resolution first NOT adopted (0 to 8), then reconsidered and adopted as Resolution No. 1895-26; the hearing was set as the summary says.",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61608,
+  "item_number": "37",
+  "title": "A Resolution finding that the following two hundred seventy-four (274) properties have noxious or dangerous weeds growing thereon declaring said properties to be a public nuisance and providing that notice shall be posted on each of said properties and notice sent by certified mail to the last person assessing these properties for state taxes and further providing for a public hearing October 13, 2026, to hear and consider all objections or protests to proposed abatement of these nuisances by the City:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "274 properties declared public nuisance for noxious weeds; hearing Oct. 13",
+   "why": "City begins formal process to clear overgrown properties that pose safety and blight risks. Property owners have until October 13 to object before abatement work starts.",
+   "verdict": "accurate_informative",
+   "note": "274 is the count the minutes state; the parcel list itself holds 270 entries.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "274 properties declared public nuisance for noxious weeds",
+   "why": "Property owners will receive notice and have a chance to object at a public hearing October 13, 2026, before the city abates weeds on their properties.",
+   "verdict": "accurate_informative",
+   "note": "274 is the count the minutes state; the parcel list itself holds 270 entries.",
+   "quote": ""
+  },
+  "better": "equal"
+ }
+]

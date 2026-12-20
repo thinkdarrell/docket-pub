@@ -1,0 +1,1359 @@
+[
+ {
+  "id": 66470,
+  "item_number": "1",
+  "title": "An Ordinance to amend Title 12, “Licensing and Regulation”, of the General Code of the city of Birmingham to adopt a new Chapter 23, “Short-Term Rentals”, to provide for the regulation of Short-Term rentals in the City of Birmingham. [Second Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Second reading: short-term rental regulations",
+   "why": "New rules will govern how short-term rentals operate in Birmingham, affecting both property owners renting homes and neighbors in affected areas.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council advances short-term rental rules (second reading)",
+   "why": "New licensing rules will govern Airbnb-style rentals across Birmingham, affecting what residents can do with their homes and setting standards for safety and neighborhood impact. Vote continues after being held from November 24.",
+   "verdict": "unsupported_detail",
+   "note": "'Airbnb-style' and 'setting standards for safety and neighborhood impact' describe ordinance content the agenda does not give; it says only that short-term rentals are to be regulated.",
+   "quote": "to provide for the regulation of Short-Term rentals in the City of Birmingham."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66471,
+  "item_number": "2",
+  "title": "An Ordinance approving, and authorizing the Mayor to execute, an Amendment to an Intergovernmental Agreement with Jefferson County, Alabama, under which Jefferson County agreed to undertake a project make certain public infrastructure improvements to portions of Edwards Lake Road located in the City, and the City agreed to provide $550,000.00 in funding in support of the project, which amount was forty percent of the estimated project cost of $1,375,000.00, to expand the scope of the work to include additional pavement reconstruction consisting of milling and replacement of existing roadway materials requested by the City at an additional cost to the City of $242,237.16, for a total cost to the City of $792,237.16. [First Reading]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Edwards Lake Road: City adds $242K to county road project",
+   "why": "Birmingham is committing an additional $242,237 to expand road repairs on Edwards Lake Road, bringing the city's total cost to $792,237. The expanded work will include extra milling and pavement replacement on the roadway.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Written as done ('City adds', 'is committing') with no sign that this is a first reading still awaiting passage.",
+   "quote": "additional cost to the City of $242,237.16, for a total cost to the City of $792,237.16. [First Reading]"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Edwards Lake Road expansion costs City additional $242,237.16",
+   "why": "The City will spend $792,237.16 total (up from $550,000) on Edwards Lake Road pavement work, including new milling and replacement requested by the City, requiring approval of an amended agreement with Jefferson County.",
+   "verdict": "accurate_informative",
+   "note": "Does not say first reading but does say approval of the amended agreement is required.",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66472,
+  "item_number": "3",
+  "title": "A Resolution, pursuant to §11-40-1 and §11-40-22, Code of Alabama, 1975, approving and authorizing the Mayor to cause awards to be presented to individual employees from various City departments in recognition of exemplary performance and years of service, as recommended by their Directors during the presentation of awards at \"The Work Anniversary Milestones Program,\" which will include a breakfast and ceremony on February 18, 2027, at the Boutwell Auditorium, and the total cost of the awards, exhibitions, and breakfast program will not exceed a total value of $1,000.00 for each employee receiving an award, and authorizing the Mayor to execute such contracts as may be necessary for the purchase of awards, use of facilities, equipment and catering of the program, in accordance with Birmingham General City Code §3-1-7, the total amount to be expended for the event shall not equal or exceed a total of $20,000.00. [G/L 001.04202301.524042 (Supplies - Other Souvenirs), G/L 001.04202301.523006 (Supplies - Food Banquet), G/L 001.04202301.524015 (Supplies -Other General Office)]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City spends $20K on employee awards ceremony Feb. 18",
+   "why": "The city is using $20,000 in public funds to host a breakfast and awards ceremony recognizing city employees for years of service and performance. The event takes place February 18, 2027, at Boutwell Auditorium.",
+   "verdict": "wrong_amount_count_total",
+   "note": "States $20,000 as the amount spent; the document sets a ceiling the spending must stay below, not an amount.",
+   "quote": "the total amount to be expended for the event shall not equal or exceed a total of $20,000.00."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City to spend up to $20,000 on employee awards ceremony Feb. 18",
+   "why": "The city will spend up to $20,000 on awards, breakfast, and facilities for a Work Anniversary Milestones Program honoring employees from various departments for exemplary performance and years of service on February 18, 2027, at Boutwell Auditorium.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66473,
+  "item_number": "4",
+  "title": "A Resolution pursuant to §11-47-19, of the Code of Alabama, 1975 to authorize the Mayor to expend funds and execute agreements with Friends Foundation of the Birmingham Public Library (“Friends Foundation”), in an amount not to exceed $500.00, to allow the Friends Foundation to support the Woodlawn Branch of the Birmingham Public Library by providing a popcorn machine to inspire reading and develop an environment of collaboration and participation at the Birmingham Public Library’s Woodlawn Branch. Said funds shall come from the South Woodlawn Neighborhood Association. [Funding Source: 031_20122139_540001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Friends Foundation gets $500 for popcorn machine at Woodlawn library",
+   "why": "South Woodlawn neighborhood funds will support a popcorn machine at the Woodlawn Branch library to encourage reading and community participation.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Woodlawn Library gets $500 popcorn machine from Friends Foundation",
+   "why": "South Woodlawn neighborhood funds support the Woodlawn Branch Library with a new popcorn machine to encourage reading and community engagement.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66474,
+  "item_number": "5",
+  "title": "A Resolution pursuant to §11-40-1 and §11-47-19, Codes of Alabama 1975, authorizing the Mayor to expend funds and execute an agreement with Just Rite Inc. dba Alpha Graphics Birmingham (“Just Rite”), in an amount not to exceed $2,000.00 to allow Just Rite to provide services to the City by providing and installing five (5) two-sided 24-inch by 24- inch sign toppers for use in the Killough Springs Neighborhood. Said funds to come from the Killough Springs Neighborhood Association Funds. [Funding Source: 031_2012129_540001_0000000.00000000.000.00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Just Rite Inc. wins $2,000 contract for Killough Springs signs",
+   "why": "Just Rite Inc. will provide and install five two-sided sign toppers in the Killough Springs Neighborhood, funded from neighborhood association funds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City hires Alpha Graphics to install 5 sign toppers in Killough Springs for $2K",
+   "why": "Neighborhood wayfinding signs for Killough Springs will be installed using local neighborhood association funds, improving community visibility and navigation in the area.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the sign toppers 'wayfinding signs' that improve 'navigation'; the document says only two-sided sign toppers.",
+   "quote": "providing and installing five (5) two-sided 24-inch by 24- inch sign toppers for use in the Killough Springs Neighborhood."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66475,
+  "item_number": "6",
+  "title": "A Resolution pursuant to §11-40-1 et. seq. and §11-47-19 Codes of Alabama, 1975, authorizing the Mayor to expend funds in an amount not to exceed $240.00 for the purchase of four (4) double sided meeting sign inserts for messenger boards for use by the Gate City Neighborhood of the City of Birmingham. Said funds to come from the Gate City Neighborhood Association funds. [Funding Source: 031_20120639_540001_0000000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Gate City Neighborhood gets $240 for meeting sign inserts",
+   "why": "Neighborhood association receives funding for messenger board signs to support community meetings and events in Gate City.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the neighborhood association receives funding; the money comes out of the association's funds, and 'events' is not in the document.",
+   "quote": "Said funds to come from the Gate City Neighborhood Association funds."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Gate City Neighborhood gets $240 for messenger board signs",
+   "why": "The city will spend up to $240 from Gate City Neighborhood Association funds to buy four double-sided meeting sign inserts for the neighborhood's messenger boards.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66476,
+  "item_number": "7",
+  "title": "A Resolution pursuant to §11-40-1 et. seq. and §11-47-19 Codes of Alabama, 1975, authorizing the Mayor to expend funds in an amount not to exceed $300.00 for the purchase of lighting and supplies to refurbish one (1) neighborhood sign. Said funds to come from the Liberty Highlands Neighborhood Association funds. [Funding Source: 031 20122139_540001_0000000.00000000.000.00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Liberty Highlands gets up to $300 for neighborhood sign refurbish",
+   "why": "The city will spend Liberty Highlands Neighborhood Association funds on lighting and supplies to refurbish a neighborhood sign.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Liberty Highlands: $300 for neighborhood sign refurbishment",
+   "why": "Neighborhood sign lighting and supplies get replaced in Liberty Highlands using community association funds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66477,
+  "item_number": "8",
+  "title": "A Resolution determining that the building or structure located at 425 12th Street SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 425 12th St SW ordered for demolition",
+   "why": "City declares this structure unsafe and a public nuisance, ordering its demolition to remove hazards from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 425 12th St SW ordered demolished",
+   "why": "The City is ordering demolition of a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66478,
+  "item_number": "9",
+  "title": "A Resolution determining that the building or structure located at 3301 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 3301 Avenue E ordered demolished",
+   "why": "City declares this structure unsafe and a public nuisance, ordering demolition to remove blight from the neighborhood and protect residents nearby.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3301 Avenue E ordered demolished as public nuisance",
+   "why": "The city will demolish the building at 3301 Avenue E, which it has determined to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66479,
+  "item_number": "10",
+  "title": "A Resolution determining that the building or structure located at 3200 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 3200 Avenue E",
+   "why": "Unsafe structure at 3200 Avenue E will be demolished, removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3200 Avenue E ordered demolished",
+   "why": "The building will be demolished after being declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66480,
+  "item_number": "11",
+  "title": "A Resolution determining that the building or structure located at 2112 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2112 Avenue E ordered demolished as public nuisance",
+   "why": "The city has declared the structure unsafe and a public nuisance, and will demolish it. Removal may improve neighborhood conditions and safety at that location.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 2112 Avenue E ordered demolished",
+   "why": "An unsafe structure on Avenue E will be torn down, clearing blight and removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66481,
+  "item_number": "12",
+  "title": "A Resolution determining that the building or structure located at 2508 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2508 Avenue E ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 2508 Avenue E ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, ordering its demolition to remove blight and safety hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66482,
+  "item_number": "13",
+  "title": "A Resolution determining that the building or structure located at 2109 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2109 Avenue E ordered demolished as unsafe nuisance",
+   "why": "The city is directing demolition of a structure at 2109 Avenue E determined to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered: Unsafe building at 2109 Avenue E",
+   "why": "City declares building unsafe and orders demolition, clearing a blight property from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66483,
+  "item_number": "14",
+  "title": "A Resolution determining that the building or structure located at 500 5th Street, Birmingham, 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 500 5th Street ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, ordering its demolition. Removal clears a blighted property and improves neighborhood safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 500 5th Street ordered demolished",
+   "why": "The city has determined the building unsafe and a public nuisance and is directing its demolition.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66484,
+  "item_number": "15",
+  "title": "A Resolution determining that the building or structure located at 2118 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2118 Avenue E ordered demolished as unsafe nuisance",
+   "why": "The city will demolish the building at 2118 Avenue E, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 2118 Avenue E ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, ordering its demolition. Removes blight from the neighborhood and protects public safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66485,
+  "item_number": "16",
+  "title": "A Resolution determining that the building or structure located at 2107 Avenue E, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 2107 Avenue E",
+   "why": "Clearing a declared public nuisance from the neighborhood. Removes a blighted property that posed safety risks to residents and surrounding blocks.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 2107 Avenue E ordered demolished as unsafe nuisance",
+   "why": "The city will demolish the building at 2107 Avenue E, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66486,
+  "item_number": "17",
+  "title": "A Resolution determining that the building or structure located at 3304 27th Court North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3304 27th Court North directed to be demolished",
+   "why": "The city will demolish a building at 3304 27th Court North deemed unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 3304 27th Court North",
+   "why": "Unsafe structure at 3304 27th Court North will be demolished, removing a blight hazard from the neighborhood and clearing the property for redevelopment or stabilization.",
+   "verdict": "unsupported_detail",
+   "note": "'clearing the property for redevelopment or stabilization' is not in the document, which only orders demolition.",
+   "quote": "A Resolution determining that the building or structure located at 3304 27th Court North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66487,
+  "item_number": "18",
+  "title": "A Resolution determining that the building or structure located at 322 Irving Street, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Structure at 322 Irving Street ordered demolished",
+   "why": "The building will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 322 Irving Street approved for demolition",
+   "why": "City declares property unsafe and a public nuisance; demolition removes blight and potential safety hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66488,
+  "item_number": "19",
+  "title": "A Resolution determining that the building or structure located at 3204 27th Court North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3204 27th Ct N ordered demolished",
+   "why": "The building at 3204 27th Court North will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 3204 27th Court North",
+   "why": "Unsafe building at this address will be demolished to remove a public nuisance and improve neighborhood safety. Property clearing is a step toward property recovery in areas with blight.",
+   "verdict": "unsupported_detail",
+   "note": "'a step toward property recovery in areas with blight' is not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 3204 27th Court North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66489,
+  "item_number": "20",
+  "title": "A Resolution determining that the building or structure located at 1348 Edwards Street, Birmingham, 35061, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "1348 Edwards Street declared unsafe, ordered demolished",
+   "why": "An abandoned or deteriorated building at 1348 Edwards Street will be torn down. Demolition removes blight and reduces safety hazards in the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "'abandoned or deteriorated building' is not stated; the document says only unsafe and a public nuisance.",
+   "quote": "A Resolution determining that the building or structure located at 1348 Edwards Street, Birmingham, 35061, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1348 Edwards Street ordered demolished",
+   "why": "The city will demolish the structure at this address, which the city has found to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66490,
+  "item_number": "21",
+  "title": "A Resolution determining that the building or structure located at 813 Vanderbilt Street, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 813 Vanderbilt Street ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 813 Vanderbilt Street",
+   "why": "An unsafe, blighted structure in Birmingham is slated for demolition. Removal of dangerous buildings improves neighborhood safety and clears the path for land recovery or redevelopment.",
+   "verdict": "unsupported_detail",
+   "note": "'clears the path for land recovery or redevelopment' is not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 813 Vanderbilt Street, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66491,
+  "item_number": "22",
+  "title": "A Resolution determining that the building or structure located at 3013 33rd Street North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 3013 33rd St. N declared public nuisance; demolition ordered",
+   "why": "Deteriorated structure on 33rd Street will be torn down to clear neighborhood blight and safety hazard. Property removal helps stabilize the area.",
+   "verdict": "unsupported_detail",
+   "note": "'Deteriorated structure' and 'helps stabilize the area' are not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 3013 33rd Street North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3013 33rd Street North declared unsafe; demolition ordered",
+   "why": "The building will be demolished after the city determined it is unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66492,
+  "item_number": "23",
+  "title": "A Resolution determining that the building or structure located at 3232 30th Court North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 3232 30th Court North ordered demolished",
+   "why": "City declares this building unsafe and a public nuisance, ordering its demolition. Removes a blighted property from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3232 30th Court North declared unsafe; demolition ordered",
+   "why": "The city will demolish the structure at 3232 30th Court North, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66493,
+  "item_number": "24",
+  "title": "A Resolution determining that the building or structure located at 5620 Avenue K, Birmingham, 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 5620 Avenue K ordered demolished",
+   "why": "An unsafe structure deemed a public nuisance will be demolished, clearing a blight hazard from the neighborhood. Demolition removes a building posing risks to nearby residents and properties.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 5620 Avenue K ordered demolished",
+   "why": "The city will demolish the building at 5620 Avenue K, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66494,
+  "item_number": "25",
+  "title": "A Resolution determining that the building or structure located at 5609 Avenue K, Birmingham, 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 5609 Avenue K ordered demolished",
+   "why": "Property at 5609 Avenue K is declared unsafe and a public nuisance; city will proceed with demolition to remove blight and improve neighborhood safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 5609 Avenue K ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66495,
+  "item_number": "26",
+  "title": "A Resolution determining that the building or structure located at 1552 Bessemer Road, Birmingham, 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1552 Bessemer Rd. ordered demolished",
+   "why": "The city has ordered demolition of a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 1552 Bessemer Road ordered demolished",
+   "why": "An unsafe structure on Bessemer Road will be demolished to remove a public nuisance and blight hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66496,
+  "item_number": "27",
+  "title": "A Resolution determining that the building or structure located at 7443 Naples Avenue, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 7443 Naples Avenue",
+   "why": "Condemned structure in 35206 will be torn down, removing a blight hazard and improving neighborhood safety. Property will then move toward recovery.",
+   "verdict": "unsupported_detail",
+   "note": "'Property will then move toward recovery' is not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 7443 Naples Avenue, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 7443 Naples Avenue ordered demolished",
+   "why": "The city will demolish a building determined to be unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66497,
+  "item_number": "28",
+  "title": "A Resolution determining that the building or structure located at 1328 Woodland Avenue, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "1328 Woodland Avenue ordered demolished as public nuisance",
+   "why": "Unsafe building at 1328 Woodland Avenue will be demolished to remove blight and protect neighborhood safety. Property is now subject to city demolition order.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1328 Woodland Ave. ordered demolished as unsafe nuisance",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and is directing its demolition to remove the hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66498,
+  "item_number": "29",
+  "title": "A Resolution determining that the building or structure located at 1316 Woodland Avenue, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1316 Woodland Ave ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance, and will have it torn down.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "1316 Woodland Avenue ordered demolished as public nuisance",
+   "why": "Unsafe building at 1316 Woodland Avenue will be demolished to remove blight and public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66499,
+  "item_number": "30",
+  "title": "A Resolution determining that the building or structure located at 1317 Woodland Avenue, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 1317 Woodland Ave ordered demolished",
+   "why": "City declares the building unsafe and a public nuisance, ordering its demolition to clear blight from the neighborhood and reduce safety risks to nearby residents.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1317 Woodland Avenue ordered demolished",
+   "why": "The city has ordered demolition of the structure at this address, which it determined to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66500,
+  "item_number": "31",
+  "title": "A Resolution determining that the building or structure located at 1232 Woodland Avenue, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "1232 Woodland Ave marked for demolition as unsafe nuisance",
+   "why": "City will demolish the blighted building at 1232 Woodland Avenue, removing a safety hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1232 Woodland Avenue ordered demolished",
+   "why": "The city is directing demolition of a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66501,
+  "item_number": "32",
+  "title": "A Resolution determining that the building or structure located at 330 11th Street SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 330 11th Street SW ordered demolished",
+   "why": "City declares this abandoned structure a public safety hazard and will tear it down. Removes blight from the neighborhood and prevents potential injuries or crime.",
+   "verdict": "unsupported_detail",
+   "note": "'abandoned structure' and 'prevents potential injuries or crime' are not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 330 11th Street SW, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 330 11th Street SW ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66502,
+  "item_number": "33",
+  "title": "A Resolution determining that the building or structure located at 4620 Norway Court, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4620 Norway Court ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 4620 Norway Court",
+   "why": "Unsafe structure at 4620 Norway Court will be demolished, reducing neighborhood blight and removing a public hazard. Property recovery efforts continue as part of citywide response to abandoned or deteriorated buildings.",
+   "verdict": "unsupported_detail",
+   "note": "'Property recovery efforts continue as part of citywide response to abandoned or deteriorated buildings' is not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 4620 Norway Court, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66503,
+  "item_number": "34",
+  "title": "A Resolution determining that the building or structure located at 404 Lexington Street, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 404 Lexington",
+   "why": "Unsafe structure at 404 Lexington Street will be demolished, removing a public hazard from the neighborhood. Clearing blighted properties helps stabilize surrounding property values and safety.",
+   "verdict": "unsupported_detail",
+   "note": "'helps stabilize surrounding property values' is not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 404 Lexington Street, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 404 Lexington Street to be demolished",
+   "why": "The city will demolish the building at 404 Lexington Street, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66504,
+  "item_number": "35",
+  "title": "A Resolution determining that the building or structure located at 4616 7th Avenue, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 4616 7th Ave to be demolished",
+   "why": "Property declared a public nuisance and safety hazard; city will tear down the structure to eliminate the threat to neighboring residents and property values.",
+   "verdict": "unsupported_detail",
+   "note": "A threat to 'property values' is not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 4616 7th Avenue, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4616 7th Ave ordered demolished",
+   "why": "The city has declared the building unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66505,
+  "item_number": "36",
+  "title": "A Resolution determining that the building or structure located at 3429 29th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3429 29th Avenue North ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 3429 29th Ave N",
+   "why": "Unsafe structure at 3429 29th Avenue North will be demolished after city determination it's a public nuisance. Removal clears blight and reduces neighborhood hazard.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66506,
+  "item_number": "37",
+  "title": "A Resolution determining that the building or structure located at 8048 5th Avenue North, Birmingham, 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 8048 5th Avenue North ordered demolished",
+   "why": "The city will demolish the building at 8048 5th Avenue North, which the city has determined to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 8048 5th Avenue North",
+   "why": "Vacant or blighted structures create safety hazards and drag down neighborhood conditions. This demolition removes an unsafe public nuisance from your neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "Opens with a general statement about vacant or blighted structures; no specific unsupported claim about this building.",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66507,
+  "item_number": "38",
+  "title": "A Resolution determining that the building or structure located at 3226 28th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 3226 28th Ave N",
+   "why": "City declares the property unsafe and a public nuisance, ordering its demolition to remove blight from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3226 28th Ave N declared unsafe; demolition directed",
+   "why": "The city will demolish the structure at this address, removing what officials determined is unsafe and a public nuisance from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66508,
+  "item_number": "39",
+  "title": "A Resolution determining that the building or structure located at 3206 29th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 3206 29th Avenue North ordered demolished",
+   "why": "City declares the structure a public nuisance and will demolish it. Removal of blighted properties improves neighborhood safety and can open the site for redevelopment.",
+   "verdict": "unsupported_detail",
+   "note": "'can open the site for redevelopment' is not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 3206 29th Avenue North, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3206 29th Avenue North ordered demolished",
+   "why": "The city will demolish the building at 3206 29th Avenue North, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66509,
+  "item_number": "40",
+  "title": "A Resolution determining that the building or structure located at 1837 Princeton Court, Birmingham, 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1837 Princeton Court directed for demolition",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "1837 Princeton Court demolition approved as public nuisance",
+   "why": "Unsafe building at 1837 Princeton Court will be demolished. Removes a blight hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66510,
+  "item_number": "41",
+  "title": "A Resolution determining that the building or structure located at 2306 Avenue I, Birmingham, 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2306 Avenue I declared unsafe; demolition ordered",
+   "why": "The city will demolish a building at 2306 Avenue I that it has found to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 2306 Avenue I ordered demolished",
+   "why": "City declares property unsafe and directs demolition to remove blight and public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66511,
+  "item_number": "42",
+  "title": "A Resolution determining that the building or structure located at 4624 7th Avenue, Birmingham, 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 4624 7th Avenue ordered demolished",
+   "why": "City Council declares a blighted structure unsafe and a public nuisance, ordering its demolition. Removes hazard from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4624 7th Ave. ordered demolished",
+   "why": "The city has determined the structure at 4624 7th Avenue is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66512,
+  "item_number": "43",
+  "title": "A Resolution determining that the building or structure located at 3752 2nd Place West, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "3752 2nd Place West: unsafe building ordered demolished",
+   "why": "City declares property at 3752 2nd Place West unsafe and a public nuisance, ordering its demolition to remove blight and improve neighborhood safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3752 2nd Place West ordered demolished",
+   "why": "The city is directing demolition of a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66513,
+  "item_number": "44",
+  "title": "A Resolution determining that the building or structure located at 1136 Kawanda Lane, Birmingham, 35215, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1136 Kawanda Lane to be demolished",
+   "why": "The city will demolish the building at 1136 Kawanda Lane, which the city has determined to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 1136 Kawanda Lane",
+   "why": "Blighted structure designated for removal to improve neighborhood safety and reduce hazards. Part of ongoing effort to clear abandoned properties.",
+   "verdict": "unsupported_detail",
+   "note": "'Part of ongoing effort to clear abandoned properties' is not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 1136 Kawanda Lane, Birmingham, 35215, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66514,
+  "item_number": "45",
+  "title": "A Resolution determining that the building or structure located at 1400 34th Street North, Birmingham, 35234, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 1400 34th Street North",
+   "why": "Unsafe structure at 1400 34th Street North will be demolished after city determination it poses a public nuisance and safety risk. Removes blight and hazard from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1400 34th Street North ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66515,
+  "item_number": "46",
+  "title": "A Resolution determining that the building or structure located at 3137 Jefferson Avenue SW, Birmingham, 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3137 Jefferson Ave SW ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "3137 Jefferson Ave. SW demolished as unsafe public nuisance",
+   "why": "An unsafe building at 3137 Jefferson Avenue SW will be torn down, removing a blighted property from the neighborhood and reducing public safety risks in the area.",
+   "verdict": "accurate_informative",
+   "note": "Headline says 'demolished' where the resolution only directs demolition; the why line ('will be torn down') has it right.",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66516,
+  "item_number": "47",
+  "title": "A Resolution determining that the building or structure located at 3147 Jefferson Avenue SW (Front), Birmingham, 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 3147 Jefferson Ave SW ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, authorizing demolition to clear blight and improve neighborhood safety.",
+   "verdict": "accurate_informative",
+   "note": "Neither candidate says this is the (Front) structure, so it reads the same as item 48.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3147 Jefferson Ave SW ordered demolished",
+   "why": "The city has declared the building unsafe and a public nuisance and directed its demolition.",
+   "verdict": "accurate_informative",
+   "note": "Neither candidate says this is the (Front) structure, so it reads the same as item 48.",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66517,
+  "item_number": "48",
+  "title": "A Resolution determining that the building or structure located at 3147 Jefferson Avenue SW (Rear), Birmingham, 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3147 Jefferson Ave SW ordered demolished",
+   "why": "The city is directing demolition of a structure deemed unsafe and a public nuisance, removing a hazardous property from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "Does not say this is the (Rear) structure.",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 3147 Jefferson Ave SW",
+   "why": "This blighted structure will be torn down, clearing a hazard from the neighborhood and freeing the land for potential redevelopment or stabilization.",
+   "verdict": "unsupported_detail",
+   "note": "'freeing the land for potential redevelopment or stabilization' is not in the document; also omits (Rear).",
+   "quote": "A Resolution determining that the building or structure located at 3147 Jefferson Avenue SW (Rear), Birmingham, 35221, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66518,
+  "item_number": "49",
+  "title": "A Resolution determining that the building or structure located at 3140 Park Avenue, Birmingham, 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "3140 Park Avenue demolished as unsafe public nuisance",
+   "why": "Unsafe building at 3140 Park Avenue will be torn down. Demolition removes a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "Headline says 'demolished' where the resolution only directs demolition; the why line ('will be torn down') has it right.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3140 Park Avenue ordered demolished",
+   "why": "The city will demolish the structure at 3140 Park Avenue, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 66519,
+  "item_number": "50",
+  "title": "A Resolution determining that the building or structure located at 3132 Park Avenue, Birmingham, 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "3132 Park Avenue declared unsafe; demolition ordered",
+   "why": "This building will be torn down after being deemed a public nuisance. The property's future status and any neighborhood impact depend on what gets built or left vacant afterward.",
+   "verdict": "accurate_informative",
+   "note": "Second sentence is speculation about the lot's future rather than a claim of fact.",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3132 Park Avenue ordered demolished",
+   "why": "The city will demolish the structure at 3132 Park Avenue after determining it is unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66520,
+  "item_number": "51",
+  "title": "A Resolution determining that the building or structure located at 4930 2nd Avenue North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 4930 2nd Ave. North",
+   "why": "Unsafe structure at 4930 2nd Avenue North will be demolished to remove a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4930 2nd Avenue North declared unsafe, to be demolished",
+   "why": "The city is ordering demolition of a structure it has declared unsafe and a public nuisance at this North Birmingham address.",
+   "verdict": "unsupported_detail",
+   "note": "Places the address in 'North Birmingham'; the document names no neighborhood (the 'North' is the avenue's directional, ZIP 35212).",
+   "quote": "A Resolution determining that the building or structure located at 4930 2nd Avenue North, Birmingham, 35212, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "old"
+ },
+ {
+  "id": 66521,
+  "item_number": "52",
+  "title": "A Resolution determining that the building or structure located at 420 34th Avenue West, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 420 34th Ave W ordered demolished as unsafe nuisance",
+   "why": "The building at 420 34th Avenue West will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 420 34th Ave W",
+   "why": "Unsafe structure at 420 34th Avenue West will be demolished, removing a public hazard from the neighborhood. Property will be cleared for potential redevelopment or stabilization.",
+   "verdict": "unsupported_detail",
+   "note": "'Property will be cleared for potential redevelopment or stabilization' is not in the document.",
+   "quote": "A Resolution determining that the building or structure located at 420 34th Avenue West, Birmingham, 35207, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66522,
+  "item_number": "53",
+  "title": "A Resolution determining that the building or structure located at 3708 Mineral Avenue, Birmingham, 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3708 Mineral Avenue ordered demolished",
+   "why": "The city is directing demolition of a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Mineral Avenue building ordered demolished as public nuisance",
+   "why": "Unsafe building at 3708 Mineral Avenue will be demolished to remove blight and improve neighborhood safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66523,
+  "item_number": "54",
+  "title": "A Resolution determining that the building or structure located at 3828 Jefferson Avenue SW, Birmingham, 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 3828 Jefferson Ave SW ordered demolished",
+   "why": "City declares the structure unsafe and a public nuisance, directing demolition to clear a deteriorating property from the neighborhood and reduce blight.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "3828 Jefferson Ave SW ordered demolished",
+   "why": "The city will demolish a building at 3828 Jefferson Avenue SW that has been deemed unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66524,
+  "item_number": "55",
+  "title": "A Resolution accepting the lump sum bid of Sherrod Construction Company, Inc., Birmingham, in the amount of $181,811.00, for Arlington Kitchen Building Renovations project located at 331 Cotton Avenue SW, Birmingham, and authorizing the Mayor to enter into a contract with Sherrod Construction Company, Inc., in substantially the form contained within the bid documents and in accordance with said bid, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 004042]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council awards $181.8K to Sherrod Construction for Arlington Kitchen renovations",
+   "why": "Arlington Kitchen Building at 331 Cotton Avenue SW moves forward with renovation work. Competitive bid process (three bids received) locked in contractor and final cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Sherrod Construction wins $181,811 contract for Arlington Kitchen renovation",
+   "why": "The city will renovate the Arlington Kitchen building at 331 Cotton Avenue SW through this competitive bid process.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66525,
+  "item_number": "56",
+  "title": "A Resolution accepting and approving the bid of ODP Business Solutions, LLC, Boca Raton, Florida, for toner/ink cartridges, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for a period of one (1) year contingent upon Council approval, for various City of Birmingham Departments, per the State of Alabama Master Agreement Contract #MA230000003907. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-152002-0000000-00000000-000- 00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "ODP Business Solutions wins toner/ink contract for city departments",
+   "why": "ODP Business Solutions will supply toner and ink cartridges to various City of Birmingham departments for one year under a state master agreement contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "ODP Business Solutions awarded 1-year toner/ink contract",
+   "why": "City departments will get toner and ink cartridges through a competitive bid at set unit prices for the next year. Spending amount tracked in budget account 152002.",
+   "verdict": "unsupported_detail",
+   "note": "Says 'competitive bid'; the document shows a purchase under a State of Alabama master agreement and names no competitive bidding.",
+   "quote": "for various City of Birmingham Departments, per the State of Alabama Master Agreement Contract #MA230000003907."
+  },
+  "better": "new"
+ },
+ {
+  "id": 66526,
+  "item_number": "57",
+  "title": "A Resolution approving payment to Amazon Capital Services, Seattle, Washington, in the amount of $700.00, for the purchase of car battery jump starters, for the Mayor’s Office, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-03112000-512002-0000000-00000000-000- 00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Mayor's Office to buy car battery jump starters for $700",
+   "why": "The Mayor's Office will spend $700 from the city's general fund to purchase car battery jump starters.",
+   "verdict": "unsupported_detail",
+   "note": "'general fund' is not stated; the document gives only a budget year and an account number.",
+   "quote": "[Appropriated for in FY 2026-2027 Budget; G/L Account: 001-03112000-512002-0000000-00000000-000- 00000]"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Mayor's Office buys car battery jump starters from Amazon for $700",
+   "why": "Routine office equipment purchase for the Mayor's Office approved from the general fund.",
+   "verdict": "unsupported_detail",
+   "note": "'general fund' is not stated, and jump starters are called 'office equipment'; the document gives only a budget year and an account number.",
+   "quote": "[Appropriated for in FY 2026-2027 Budget; G/L Account: 001-03112000-512002-0000000-00000000-000- 00000]"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 66527,
+  "item_number": "58",
+  "title": "A Resolution approving payment to Paul Pierce Paint & Body, Birmingham, in the amount of $5,903.50, for wreck repair on a 2025 Toyota Camry, vehicle number 254425, for the Department of Equipment Management, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in the FY 2026-2027 Budget; 001-00000000- 511031-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City pays Paul Pierce Paint & Body $5,903.50 for vehicle repair",
+   "why": "Paul Pierce Paint & Body receives city funds to repair a 2025 Toyota Camry damaged in a wreck. The repair cost is covered by existing FY 2026-2027 equipment management budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Paul Pierce Paint & Body paid $5,903.50 for city vehicle repair",
+   "why": "The city is spending $5,903.50 from the general fund to repair a 2025 Toyota Camry that was wrecked.",
+   "verdict": "unsupported_detail",
+   "note": "'general fund' is not stated; the document gives only a budget year and an account number.",
+   "quote": "[Appropriated for in the FY 2026-2027 Budget; 001-00000000- 511031-0000000-00000000-000-00000]"
+  },
+  "better": "old"
+ },
+ {
+  "id": 66528,
+  "item_number": "59",
+  "title": "A Resolution finding that the following two hundred ninety-one (291) properties have noxious or dangerous weeds growing thereon declaring said properties to be a public nuisance and providing that notice shall be posted on each of said properties and notice sent by certified mail to the last person assessing these properties for state taxes and further providing for a public hearing January 5, 2027, to hear and consider all objections or protests to proposed abatement of these nuisances by the City:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "291 properties targeted for weed abatement",
+   "why": "The city will post notices on 291 properties with noxious or dangerous weeds and send certified mail to owners, declaring them public nuisances. A public hearing on January 5, 2027, will consider objections before abatement begins.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "291 properties flagged for weed abatement; public hearing Jan. 5",
+   "why": "City declares 291 properties a public nuisance due to noxious weeds. Property owners will receive notice and can object at a hearing January 5, 2027, before the city proceeds with cleanup.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ }
+]
