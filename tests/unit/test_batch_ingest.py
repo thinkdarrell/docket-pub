@@ -193,7 +193,7 @@ def test_validate_stage2_payload_sends_overlong_headline_back_once():
         retry_msg = mock_client.messages.create.call_args.kwargs['messages'][0]['content']
 
     assert mock_client.messages.create.call_count == 1
-    assert 'headline is 90 characters; the limit is 80.' in retry_msg
+    assert 'headline is 90 characters, 10 over the limit of 80.' in retry_msg
     assert rewrite.headline == _VALID_STAGE2["headline"]
     assert rewrite.text_fallback is None
 

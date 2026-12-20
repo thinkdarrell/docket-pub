@@ -455,6 +455,11 @@ _FALLBACK_KINDS = frozenset({"length", "figure", "bracket", "count"})
 
 _CAPPED_FIELDS = ("headline", "why_it_matters")
 
+# How far under its cap the retry asks for a line that came back over it.
+# The model does not count characters exactly: asked for the cap, it
+# returned 84 for a cap of 80 (decision `0152`).
+LENGTH_RETRY_MARGIN = 15
+
 _ASSERTION_RULE = (
     "If is_substantive is true, both significance_score and "
     "consent_placement_score must be numbers from 0 to 10 and the headline "
@@ -462,6 +467,25 @@ _ASSERTION_RULE = (
     "why_it_matters and both scores are null and suggested_badge_slugs is "
     "empty."
 )
+
+
+def _null_scores(payload: dict) -> list[str]:
+    """The score fields a substantive answer left null, in schema order."""
+    if payload.get("is_substantive") is not True:
+        return []
+    return [f for f in ("significance_score", "consent_placement_score")
+            if payload.get(f) is None]
+
+
+def _null_score_problem(missing: list[str]) -> _Problem:
+    """The problem that names each null score of a substantive answer."""
+    said = (
+        f"{' and '.join(missing)} {'is' if len(missing) == 1 else 'are'} null. "
+        "A substantive item always has both scores as numbers from 0 to 10. "
+        "When the text is thin, score from what the title states and keep "
+        "confidence low; never answer null"
+    )
+    return _Problem(kind="assertion", sentence=f"{said}. {_ASSERTION_RULE}")
 
 
 def _text_problems(rewrite: ItemRewrite, item) -> list[_Problem]:
@@ -539,7 +563,11 @@ def _examine(payload: dict, item, log_prefix: str):
     come back with a rewrite and problems both. The why_it_matters of a
     substantive answer for a title-only item is removed before the first
     validation: code removes that line whatever it says
-    (``apply_title_only``), so its length is not measured. A validation error that
+    (``apply_title_only``), so its length is not measured. A substantive
+    answer with a null score is reported, each null score by name
+    (``_null_score_problem``), whether or not a line is also over its cap:
+    ``ItemRewrite`` tests its cross-field rules only when every field
+    validated, so the payload is read for it here. A validation error that
     holds anything other than an over-length headline or why_it_matters
     and validator assertions is a schema mismatch and raises
     ``AIPermanentRowError`` at once.
@@ -571,32 +599,47 @@ def _examine(payload: dict, item, log_prefix: str):
         return payload, rewrite, _text_problems(rewrite, item)
     except ValidationError as e:
         problems: list[_Problem] = []
+        unnamed_assertion = False
         for err in e.errors():
             loc = tuple(err.get("loc") or ())
             kind = err.get("type")
             if kind == "string_too_long" and len(loc) == 1 and loc[0] in _CAPPED_FIELDS:
                 field = loc[0]
                 cap = (err.get("ctx") or {}).get("max_length")
+                n = len(payload[field])
                 problems.append(_Problem(
                     kind="length",
                     sentence=(
-                        f"{field} is {len(payload[field])} characters; the limit "
-                        f"is {cap}. Write a shorter {field}; it will not be cut "
-                        f"for you."
+                        f"{field} is {n} characters, {n - cap} over the limit of {cap}. "
+                        f"Write it again in {cap - LENGTH_RETRY_MARGIN} characters or fewer: "
+                        f"use a shorter form of a long name, or leave a detail out. "
+                        f"It will not be cut for you."
                     ),
                     reason=f"{field} over {cap} characters",
                 ))
             elif kind == "assertion_error":
                 said = (err.get("msg") or "").removeprefix("Assertion failed,").strip()
-                said = (said or "the answer's fields contradict each other").rstrip(".")
+                if not said:
+                    # Named after the loop: a null score when that is what
+                    # it is, the general sentence otherwise.
+                    unnamed_assertion = True
+                    continue
                 problems.append(_Problem(
                     kind="assertion",
-                    sentence=f"{said}. {_ASSERTION_RULE}",
+                    sentence=f"{said.rstrip('.')}. {_ASSERTION_RULE}",
                 ))
             else:
                 raise AIPermanentRowError(
                     f"stage2 validation failed after coercion for item {item_id}: {e}"
                 ) from e
+        missing = _null_scores(payload)
+        if missing:
+            problems.append(_null_score_problem(missing))
+        elif unnamed_assertion:
+            problems.append(_Problem(
+                kind="assertion",
+                sentence=f"the answer's fields contradict each other. {_ASSERTION_RULE}",
+            ))
         return payload, None, problems
 
 

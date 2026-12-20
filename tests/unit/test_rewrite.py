@@ -452,8 +452,8 @@ class TestOverLengthIsSentBackNeverCut:
 
         assert client.messages.create.call_count == 2
         retry_msg = _user_msg(client, 1)
-        assert 'headline is 96 characters; the limit is 80.' in retry_msg
-        assert 'it will not be cut for you' in retry_msg
+        assert 'headline is 96 characters, 16 over the limit of 80.' in retry_msg
+        assert 'It will not be cut for you.' in retry_msg
         assert 'Your previous answer was rejected and nothing from it was stored:' in retry_msg
         # The first message did not hold the feedback.
         assert 'rejected' not in _user_msg(client, 0)
@@ -485,8 +485,8 @@ class TestOverLengthIsSentBackNeverCut:
         rewrite, client, _put = _run_rewrite([overlong, VALID_SUBSTANTIVE_RESPONSE])
 
         assert client.messages.create.call_count == 2
-        assert f'why_it_matters is {len(OVERLONG_WHY)} characters; the limit is 280.' \
-            in _user_msg(client, 1)
+        assert (f'why_it_matters is {len(OVERLONG_WHY)} characters, '
+                f'{len(OVERLONG_WHY) - 280} over the limit of 280.') in _user_msg(client, 1)
         assert rewrite.why_it_matters == VALID_SUBSTANTIVE_RESPONSE['why_it_matters']
         assert rewrite.headline == VALID_SUBSTANTIVE_RESPONSE['headline']
 
@@ -533,8 +533,9 @@ class TestOverLengthIsSentBackNeverCut:
 
     def test_overlong_second_answer_with_null_scores_fails_the_row(self):
         """A too-long line hides the cross-field rules from the first
-        validation; the fallback payload is validated again and a row with
-        no scores has nothing to store."""
+        validation; the null scores are read from the payload all the same
+        (plan `item-retries-name-the-fault`, M1) and a row with no scores
+        has nothing to store."""
         from docket.ai.exceptions import AIPermanentRowError
         overlong = dict(VALID_SUBSTANTIVE_RESPONSE, headline=OVERLONG_HEADLINE)
         no_scores = dict(ASSERTION_FAILING_PAYLOAD, headline=OVERLONG_HEADLINE)
@@ -1141,7 +1142,7 @@ class TestWhiteSpaceAroundALineDoesNotCount:
                       headline='City awards citywide drainage contract')
         _rewrite, client, _put = _run_rewrite([overlong, second])
 
-        assert 'headline is 96 characters; the limit is 80.' in _user_msg(client, 1)
+        assert 'headline is 96 characters, 16 over the limit of 80.' in _user_msg(client, 1)
 
 
 # The count check (plan `item-counts-come-from-the-text`, M1): a count of
@@ -1287,7 +1288,7 @@ class TestTitleOnlyWhyIsNotMeasured:
             item=make_item(**self.TITLE_ONLY_KW))
         assert client.messages.create.call_count == 2
         retry_msg = _user_msg(client, 1)
-        assert 'headline is 98 characters; the limit is 80.' in retry_msg
+        assert 'headline is 98 characters, 18 over the limit of 80.' in retry_msg
         assert 'why_it_matters is' not in retry_msg
         assert rewrite.headline == 'Acme is paid $500'
 
@@ -1298,3 +1299,114 @@ class TestTitleOnlyWhyIsNotMeasured:
         bad = dict(VALID_PROCEDURAL_RESPONSE, why_it_matters='Something.')
         with pytest.raises(AIPermanentRowError):
             _run_rewrite([bad, bad], item=make_item(title='Roll call', description=None))
+
+
+# ---------------------------------------------------------------------------
+# Plan `item-retries-name-the-fault`, M1: the one retry says how far over its
+# cap a line is and gives a target under the cap, and tells a substantive
+# answer which score it left null, also when a line of the same answer is
+# too long.
+# ---------------------------------------------------------------------------
+
+HEADLINE_LENGTH_SENTENCE = (
+    'headline is 96 characters, 16 over the limit of 80. Write it again in '
+    '65 characters or fewer: use a shorter form of a long name, or leave a '
+    'detail out. It will not be cut for you.'
+)
+NULL_SCORE_ADVICE = (
+    'A substantive item always has both scores as numbers from 0 to 10. '
+    'When the text is thin, score from what the title states and keep '
+    'confidence low; never answer null.'
+)
+
+
+def _assertion_rule() -> str:
+    from docket.ai.rewrite import _ASSERTION_RULE
+    return _ASSERTION_RULE
+
+
+class TestTheRetryNamesTheFault:
+    def test_an_overlong_headline_is_told_its_overage_and_a_target(self):
+        assert len(OVERLONG_HEADLINE) == 96
+        overlong = dict(VALID_SUBSTANTIVE_RESPONSE, headline=OVERLONG_HEADLINE)
+        _rewrite, client, _put = _run_rewrite([overlong, VALID_SUBSTANTIVE_RESPONSE])
+
+        assert f'  - {HEADLINE_LENGTH_SENTENCE}\n' in _user_msg(client, 1)
+
+    def test_an_overlong_why_it_matters_is_told_its_overage_and_a_target(self):
+        assert len(OVERLONG_WHY) == 339
+        item = make_item()
+        assert item.description  # not title-only: the line is measured
+        overlong = dict(VALID_SUBSTANTIVE_RESPONSE, why_it_matters=OVERLONG_WHY)
+        _rewrite, client, _put = _run_rewrite(
+            [overlong, VALID_SUBSTANTIVE_RESPONSE], item=item)
+
+        assert (
+            '  - why_it_matters is 339 characters, 59 over the limit of 280. '
+            'Write it again in 265 characters or fewer: use a shorter form of '
+            'a long name, or leave a detail out. It will not be cut for you.\n'
+        ) in _user_msg(client, 1)
+
+    def test_a_null_score_is_named(self):
+        one_null = dict(VALID_SUBSTANTIVE_RESPONSE,
+                        significance_score=None, consent_placement_score=5)
+        rewrite, client, _put = _run_rewrite([one_null, VALID_SUBSTANTIVE_RESPONSE])
+
+        assert client.messages.create.call_count == 2
+        retry_msg = _user_msg(client, 1)
+        assert (f'  - significance_score is null. {NULL_SCORE_ADVICE} '
+                f'{_assertion_rule()}\n') in retry_msg
+        assert 'contradict each other' not in retry_msg
+        assert rewrite.significance_score == 7
+
+    def test_two_null_scores_are_both_named(self):
+        _rewrite, client, _put = _run_rewrite(
+            [dict(ASSERTION_FAILING_PAYLOAD), VALID_SUBSTANTIVE_RESPONSE])
+
+        retry_msg = _user_msg(client, 1)
+        assert ('  - significance_score and consent_placement_score are null. '
+                f'{NULL_SCORE_ADVICE} {_assertion_rule()}\n') in retry_msg
+        assert 'contradict each other' not in retry_msg
+
+    def test_a_null_score_is_named_when_a_line_is_also_too_long(self):
+        both = dict(VALID_SUBSTANTIVE_RESPONSE, headline=OVERLONG_HEADLINE,
+                    consent_placement_score=None)
+        rewrite, client, _put = _run_rewrite([both, VALID_SUBSTANTIVE_RESPONSE])
+
+        assert client.messages.create.call_count == 2
+        retry_msg = _user_msg(client, 1)
+        assert f'  - {HEADLINE_LENGTH_SENTENCE}\n' in retry_msg
+        assert f'  - consent_placement_score is null. {NULL_SCORE_ADVICE}' in retry_msg
+        assert rewrite.headline == VALID_SUBSTANTIVE_RESPONSE['headline']
+        assert rewrite.consent_placement_score == 2
+        assert rewrite.text_fallback is None
+
+    def test_a_null_score_beside_a_long_line_twice_fails_naming_the_score(self):
+        from docket.ai.exceptions import AIPermanentRowError
+        both = dict(VALID_SUBSTANTIVE_RESPONSE, headline=OVERLONG_HEADLINE,
+                    consent_placement_score=None)
+        with pytest.raises(AIPermanentRowError) as raised:
+            _run_rewrite([both, both])
+
+        text = str(raised.value)
+        assert 'stage2 validation failed after one retry' in text
+        assert 'consent_placement_score is null' in text
+        assert 'text fallback failed validation' not in text
+
+    def test_an_assertion_with_a_message_is_stated_as_before(self):
+        bad = dict(VALID_PROCEDURAL_RESPONSE, headline='Council approves the minutes')
+        _rewrite, client, _put = _run_rewrite([bad, VALID_PROCEDURAL_RESPONSE])
+
+        retry_msg = _user_msg(client, 1)
+        assert (f'  - procedural items must have null headline. '
+                f'{_assertion_rule()}\n') in retry_msg
+        assert 'is null.' not in retry_msg
+
+    def test_a_messageless_assertion_that_is_no_null_score_is_stated_as_before(self):
+        bad = dict(VALID_PROCEDURAL_RESPONSE, significance_score=3)
+        _rewrite, client, _put = _run_rewrite([bad, VALID_PROCEDURAL_RESPONSE])
+
+        retry_msg = _user_msg(client, 1)
+        assert (f"  - the answer's fields contradict each other. "
+                f'{_assertion_rule()}\n') in retry_msg
+        assert 'is null.' not in retry_msg
