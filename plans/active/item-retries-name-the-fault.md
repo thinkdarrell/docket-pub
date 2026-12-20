@@ -19,7 +19,7 @@ How to see it working: the new unit tests named under Validation and Acceptance 
 
 ## Progress
 
-- [ ] M1: the retry's line for an over-long headline or why_it_matters gives the overage and a target fifteen under the cap; a substantive answer with a null score is told which score is null and that a thin item is still scored, also when a line of the same answer is too long; the tests of the old wording are restated; `docs/specs/item-summaries.md` says what the retry says, one decision record says why no prompt changed, and `docs/DEBT.md` loses row `D235`, has row `D229` cut down to what is still open, and gains this plan's operator steps; `./tools/verify` passes.
+- [x] (2026-12-20 16:10Z) M1: the retry's line for an over-long headline or why_it_matters gives the overage and a target fifteen under the cap; a substantive answer with a null score is told which score is null and that a thin item is still scored, also when a line of the same answer is too long; the tests of the old wording are restated; `docs/specs/item-summaries.md` says what the retry says, one decision record says why no prompt changed, and `docs/DEBT.md` loses row `D235`, has row `D229` cut down to what is still open, and gains this plan's operator steps; `./tools/verify` passes.
 
 ## Surprises & Discoveries
 
@@ -44,6 +44,12 @@ As authored on 2026-12-20, no milestone has been executed. What follows is what 
 
 - Observation: a shorter headline can lose a word that mattered. Not measured.
   Evidence: in arm `new`, item 68705 ("Declare the structure at 855 S. Washington Avenue a public nuisance and order it demolished.") once came back as "Structure at 855 S. Washington demolished", which states as done what the text orders; its other two runs kept "ordered demolished" and "demolition ordered". Item 2574 once came back as "Mayor to sign agreement with Soil and Water group". The author did not read all 84 headlines of either arm against their items, and no grader did. The same hazard exists in the `base` arm's retries; whether the lower target makes it more frequent is not known.
+
+- Observation (M1): a sentence of the spec outside the section the plan lists cited `D235`, and one test's docstring described the failure path the change removes.
+  Evidence: `grep -rn "D235" docs/specs` printed `docs/specs/item-summaries.md:74`, the count check's "What it does not do"; the docstring is that of `TestOverLengthIsSentBackNeverCut::test_overlong_second_answer_with_null_scores_fails_the_row`. Both are mended and each has a Decision Log entry. The plan's Context was built from a grep for the old wording, which finds neither.
+
+- Observation (M1): the throwaway-database command of Concrete Steps works for the two files as written.
+  Evidence: it was run four times in this session (the failing run, the passing run twice, the removal check); `tools/test-db --suffix retry` printed the URL `postgresql://docket:docket_dev@localhost:5432/docket_test_3b0e71c8_retry` as its last line and `--drop --suffix retry` removed it. The session wrote the output to its scratchpad and not to `/tmp/retry-tests.txt`.
 
 ## Decision Log
 
@@ -94,6 +100,14 @@ As authored on 2026-12-20, no milestone has been executed. What follows is what 
 ## Outcomes & Retrospective
 
 As authored on 2026-12-20, nothing has been executed and there is no outcome to record.
+
+M1, 2026-12-20 (the M1 session). Achieved: in `src/docket/ai/rewrite.py`, `LENGTH_RETRY_MARGIN`, `_null_scores` and `_null_score_problem` exist as Interfaces and Dependencies gives them, and `_examine` builds the length sentence and the null-score sentence in the two measured texts, character for character; a substantive answer with a null score is reported whether or not a line is over its cap, and a second such answer fails the row with `stage2 validation failed after one retry ... <score> is null` in place of the fallback's message that named no field. The six old assertions are restated and `TestTheRetryNamesTheFault` holds the seven tests in eight methods: 11 failed and 123 passed before the code, 134 passed after, and each of twelve removals of a rule failed a test. The spec, decision `0152` and the three debt rows are as the Plan of Work says. `./tools/verify` passed before the first edit (80s) and after the last (79s). Every acceptance clause a session can run was run and met; none is carved out.
+
+What remains: nothing a session can do. Every test stubs the model; the wording's effect on a real model is the author's measurement in Surprises & Discoveries, not this session's, and the session called no model. The operator's four steps are `D236`. The hazard of the last authoring observation stands unmeasured: a shortened headline can lose a word that mattered.
+
+Not done by design: this file is not moved to `plans/completed/`, nothing is pushed and no pull request is opened; those are the author's.
+
+Next: the plan has no further milestone.
 
 ## Context and Orientation
 
@@ -192,6 +206,7 @@ M1's runs, by the M1 session on 2026-12-20, all from the worktree root.
 - The passing run, the same command on the tree of the commit that changes `src/docket/ai/rewrite.py`: `134 passed, 1 warning in 1.28s`, exit 0. Run again after the one docstring edit named in the Decision Log, it printed `134 passed, 1 warning in 1.35s`, exit 0. `tools/test-db --drop --suffix retry` then removed the throwaway database, and `grep -rn "the limit is" src/docket/ai/rewrite.py tests/unit/test_rewrite.py tests/unit/test_batch_ingest.py` printed nothing (exit 1).
 - The removal check of `skills/plan-execute/SKILL.md`: twelve copies of `src/docket/ai/rewrite.py` compiled in memory by a pytest plugin in the session scratchpad, each with one rule taken out, and `TestTheRetryNamesTheFault` run against each (`-k TestTheRetryNamesTheFault`, 8 selected). Twelve removals tried, twelve failed at least one test, no assertion added after the commit that holds the tests failing. The removals and the number of the eight that failed: the old length sentence (3); the margin 10 in place of 15 (3); `_null_scores` without its test of `is_substantive` (1); a null score reported only when a message-less assertion was seen, so not beside a long line (2); the general sentence said as well as the null-score sentence (2); no general sentence (1); an assertion with a message dropped (1); "is" for two scores (1); the two scores in the other order (1); the sentence about thin text left out (3); the null-score problem given a fallback kind (1); no `_ASSERTION_RULE` after the null-score sentence (2).
 - The documents. Identifiers: `ls docs/decisions | tail` showed `0151` as the highest and `gh pr list --state open` printed nothing, so the decision record is `0152` (`docs/decisions/0152-the-one-retry-of-an-item-summary-names-the-fault-and-no-prompt-changes-for-it.md`); the highest row of `docs/DEBT.md` was `D235`, so the new row is `D236`. After the edits: `grep -c "^| D235 " docs/DEBT.md` printed 0, `grep -c "^| D229 " docs/DEBT.md` printed 1, `grep -c "^| D236 " docs/DEBT.md` printed 1, and `grep -c "for its length alone" docs/specs/item-summaries.md` printed 0. `grep -rn "D235" docs AGENTS.md ARCHITECTURE.md GOALS.md src tests skills` printed nothing.
+- The closing run: `./tools/verify` on the tree of commit `a12271b` (the documents; the three commits before the tick are `cb43e4b` tests, `4c51640` code, `a12271b` documents), exit 0, last two lines `verify: 79s of the 360 s budget (AGENTS.md Commands).` and `verify: all 6 checks passed in 79s.` The commit that ticks M1 changes this file alone; the session ran `./tools/verify` once more on it and reports that line in its handoff, since writing it here would make another commit.
 
 What was run on production, by the plan's author with the operator's go-ahead for each write, through `python -m docket.ai.cli --items` on the worker. These are the facts `D229` and `D235` are rewritten from.
 
