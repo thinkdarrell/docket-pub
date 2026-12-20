@@ -533,8 +533,9 @@ class TestOverLengthIsSentBackNeverCut:
 
     def test_overlong_second_answer_with_null_scores_fails_the_row(self):
         """A too-long line hides the cross-field rules from the first
-        validation; the fallback payload is validated again and a row with
-        no scores has nothing to store."""
+        validation; the null scores are read from the payload all the same
+        (plan `item-retries-name-the-fault`, M1) and a row with no scores
+        has nothing to store."""
         from docket.ai.exceptions import AIPermanentRowError
         overlong = dict(VALID_SUBSTANTIVE_RESPONSE, headline=OVERLONG_HEADLINE)
         no_scores = dict(ASSERTION_FAILING_PAYLOAD, headline=OVERLONG_HEADLINE)
