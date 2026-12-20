@@ -67,6 +67,14 @@ As authored on 2026-12-20, no milestone has been executed. What follows is what 
   Rationale: the change is one function and its tests and documents. `cycle-run`'s preflight needs a worktree named for the plan; the operator asked for speed and the branch lives in an existing worktree.
   Date/Author: 2026-12-20, the plan's author.
 
+- Decision: the M1 session made the opening run of `./tools/verify` instead of reading it from the plan.
+  Rationale: the plan's own run was made one documents-only commit behind `origin/main`, so the plan names no commit whose tree differs from this one by the plan file alone (`skills/plan-execute/SKILL.md`, Execute). The run on `3362f97` printed `verify: all 6 checks passed in 80s.`
+  Date/Author: 2026-12-20, the M1 session.
+
+- Decision: `TestTheRetryNamesTheFault` has eight test methods for the plan's seven tests; the plan's test 3 is two methods, one for a single null score and one for both.
+  Rationale: test 3 states two first answers, and each needs its own run of `rewrite_item`; two methods let a failure name which. The new assertions match the whole feedback line (from its `  - ` to the newline), so a sentence that merely begins correctly does not pass.
+  Date/Author: 2026-12-20, the M1 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-20, nothing has been executed and there is no outcome to record.
@@ -160,6 +168,11 @@ Every step of M1 is an edit to files under git and can be redone. `./tools/verif
 ## Artifacts and Notes
 
 Nothing has been run by a milestone session yet; M1 records its failing run, its passing run and its `./tools/verify` line here.
+
+M1's runs, by the M1 session on 2026-12-20, all from the worktree root.
+
+- Before any edit, `./tools/verify` on `3362f97` with a clean tree: `verify: all 6 checks passed in 80s.`
+- The failing run, on the tree of the commit that adds the tests and before any change to `src/`. Command: `URL=$(tools/test-db --suffix retry | tail -1)` then `DATABASE_URL="$URL" venv/bin/python -m pytest -rfE tests/unit/test_rewrite.py tests/unit/test_batch_ingest.py -p no:cacheprovider`. Last line: `11 failed, 123 passed, 1 warning in 1.72s`. The eleven: the five tests that hold the six restated assertions (`TestOverLengthIsSentBackNeverCut::test_overlong_headline_is_sent_back_once_and_never_cut`, which holds two of them, and `::test_overlong_why_it_matters_is_sent_back_once`; `TestWhiteSpaceAroundALineDoesNotCount::test_an_overlong_line_is_measured_without_its_white_space`; `TestTitleOnlyWhyIsNotMeasured::test_an_overlong_headline_is_still_sent_back`; `test_batch_ingest.py::test_validate_stage2_payload_sends_overlong_headline_back_once`) and six of the eight methods of `TestTheRetryNamesTheFault`. The two of that class that passed are the plan's tests 6 and 7 (`test_an_assertion_with_a_message_is_stated_as_before`, `test_a_messageless_assertion_that_is_no_null_score_is_stated_as_before`), as the acceptance says.
 
 What was run on production, by the plan's author with the operator's go-ahead for each write, through `python -m docket.ai.cli --items` on the worker. These are the facts `D229` and `D235` are rewritten from.
 
