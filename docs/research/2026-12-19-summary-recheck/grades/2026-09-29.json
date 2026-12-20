@@ -1,0 +1,1911 @@
+[
+ {
+  "id": 62029,
+  "item_number": "1",
+  "title": "A Resolution relative to the application of S & M Meat & Grocery, Inc., for the transfer of an Off Premise Beer and Wine License to be used at Graymont Foods, 541 Unit A Graymont Avenue West Birmingham, Alabama 35204, and the hearing of all interested parties.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "S & M Meat & Grocery seeks off-premise beer & wine license transfer",
+   "why": "S & M Meat & Grocery, Inc. is applying to transfer an off-premise beer and wine license for use at Graymont Foods, 541 Unit A Graymont Avenue West. The Public Safety Committee made no recommendation on the application.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "S & M Meat & Grocery seeks beer/wine license transfer to Graymont Foods",
+   "why": "S & M Meat & Grocery is applying to move an off-premise beer and wine license to 541 Graymont Avenue West. The Public Safety Committee has not made a recommendation, indicating potential questions about the application.",
+   "verdict": "unsupported_detail",
+   "note": "'Indicating potential questions about the application' is an inference the minutes do not make; they record only that the committee made no recommendation, and the resolution was adopted.",
+   "quote": "Councilor Tate, Chair, Public Safety Committee) (No Recommendation by the Public Safety Committee)**"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62030,
+  "item_number": "2",
+  "title": "A Resolution relative to the application of Shiv Krupa 2620, LLC, for the transfer of an Off Premise Beer and Wine License to be used at Welcome Mart, 9917 Parkway East Suite A, Birmingham, Alabama 35215, and the hearing of all interested parties.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Shiv Krupa 2620, LLC seeks off-premise beer and wine license for Welcome Mart",
+   "why": "Allows Shiv Krupa 2620, LLC to sell beer and wine at Welcome Mart on Parkway East if approved after public hearing.",
+   "verdict": "accurate_informative",
+   "note": "Conditional wording states no outcome; the minutes show the item withdrawn, which the line neither says nor contradicts.",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Beer and wine license transfer approved for Welcome Mart at 9917 Parkway East",
+   "why": "Welcome Mart receives permission to sell beer and wine after Public Safety Committee hearing. Off-premise retail licenses affect neighborhood alcohol availability and local business operations.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Says the transfer was approved and that the hearing was the committee's; the minutes list this resolution only under the withdrawn matters.",
+   "quote": "NOTE: The following matters were withdrawn:"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62031,
+  "item_number": "3",
+  "title": "A Resolution relative to the application of Bargoods, LLC for an Off Premise Beer and Wine License to be used at Bargoods, 1557 Bessemer Road Suite 101, Birmingham, Alabama 35208, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Bargoods, LLC seeks off-premise beer & wine license at 1557 Bessemer Road",
+   "why": "Bargoods applied for a retail beer and wine license at a Bessemer Road location; the Public Safety Committee did not recommend approval. Council will hold a public hearing where residents can comment on the application.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Bargoods, LLC seeks off-premise beer and wine license at 1557 Bessemer Road",
+   "why": "Bargoods, LLC has applied for an off-premise beer and wine license for retail sale at 1557 Bessemer Road. City Council will hear from interested parties before deciding whether to issue the license.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62032,
+  "item_number": "4",
+  "title": "A Resolution relative to the application of Bargoods, LLC for a Lounge Retail Liquor Class II License to be used at Bargoods, 1557 Bessemer Road Suite 102, Birmingham, Alabama 35208, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Bargoods, LLC applies for lounge liquor license at Bessemer Road location",
+   "why": "Bargoods seeks approval to operate a Class II lounge liquor license at 1557 Bessemer Road. The Public Safety Committee made no recommendation; residents can speak for or against the license at the council hearing.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Bargoods, LLC seeks Class II liquor license for lounge at 1557 Bessemer Road",
+   "why": "The city will hold a public hearing on Bargoods, LLC's application to operate a lounge serving alcohol at this location. Interested residents and businesses may attend and comment.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62033,
+  "item_number": "5",
+  "title": "A Resolution relative to the application of Picnics, LLC for a Restaurant Retail Liquor License to be used at Rock N Roll Sushi 280, 3431 Colonnade Parkway Suite 400, Birmingham, Alabama 35243, and the hearing of all interested parties.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Picnics, LLC seeks restaurant liquor license for Rock N Roll Sushi 280",
+   "why": "Picnics, LLC has applied for a restaurant retail liquor license to serve alcohol at Rock N Roll Sushi 280 located at 3431 Colonnade Parkway Suite 400. The City Council will hold a public hearing where interested parties can speak for or against the application.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Picnics, LLC seeks restaurant liquor license for Rock N Roll Sushi 280",
+   "why": "Liquor license application for new sushi restaurant at Colonnade Parkway. Council will hear public comment before voting.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62034,
+  "item_number": "6",
+  "title": "A Resolution relative to the application of La Cabana, LLC, for a Special Retail Liquor License 160 to be used at La Cabana, 1185 Centerpoint Parkway, Birmingham, Alabama 35215, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "La Cabana liquor license application: public hearing required",
+   "why": "Council will hear arguments for and against a new retail liquor license at 1185 Centerpoint Parkway. The Public Safety Committee forwarded no recommendation, leaving the decision to the full Council.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "La Cabana, LLC seeks Special Retail Liquor License 160",
+   "why": "La Cabana, LLC is applying for a liquor license to operate at 1185 Centerpoint Parkway. The City Council will hold a public hearing where interested parties can speak for or against the license.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62035,
+  "item_number": "7",
+  "title": "A Resolution relative to the application of Greenawalt Hospitality, LLC, for a Special Retail Liquor License 160 to be used at Legion Field, 400 Graymont Avenue West, Birmingham, Alabama 35204, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Greenawalt Hospitality seeks liquor license for Legion Field",
+   "why": "Greenawalt Hospitality is applying to sell alcohol at Legion Field events. The Public Safety Committee has not yet recommended the application, and the full Council will hear from interested parties before deciding whether to grant the license.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Greenawalt Hospitality seeks liquor license at Legion Field",
+   "why": "Greenawalt Hospitality, LLC is applying to sell alcohol at Legion Field, 400 Graymont Avenue West. The Council will hear from interested parties on the application.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62036,
+  "item_number": "8",
+  "title": "A Resolution granting an Operating Authority Permit with one (1) Certificate of Public Necessity and Convenience to DK’s Event Transportation, 831 4th Avenue North, Birmingham, Alabama 35203, to be used in the operation of a Low-Speed Vehicle service upon the public streets of Birmingham and to and from locations within the City in accordance with the provisions of Title 12, Chapter 16 of the General Code of the City of Birmingham, as amended or may be amended. (Submitted and Recommended by Councilor O’Quinn, Chairman, Transportation and Infrastructure Committee)",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City grants low-speed vehicle permit to DK's Event Transportation",
+   "why": "DK's Event Transportation now licensed to operate low-speed electric vehicles on Birmingham streets for event shuttles and point-to-point service. Expands transportation options for residents and visitors.",
+   "verdict": "unsupported_detail",
+   "note": "'Electric' vehicles, 'event shuttles and point-to-point service' and expanded options are not in the minutes, which say only a Low-Speed Vehicle service.",
+   "quote": "to be used in the operation of a Low-Speed Vehicle service upon the public streets of"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "DK's Event Transportation gets permit for low-speed vehicle service",
+   "why": "DK's Event Transportation can now legally operate low-speed vehicles on Birmingham streets and between city locations.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62037,
+  "item_number": "9",
+  "title": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City to abate nuisances on 154 properties; costs become liens",
+   "why": "The city will remove nuisances from 154 properties across Birmingham and charge the owners for the cost. If owners don't pay, the city can place a lien on their property.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 154 properties; the adopted resolution in the minutes lists 252 EEN case numbers (91 more were withdrawn).",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Weed abatement authorized on 285 properties across Birmingham",
+   "why": "City will clear nuisances on blighted properties and charge cleanup costs to owners as a lien. Affects neighborhoods across all districts including Woodlawn, North Birmingham, Ensley, and others.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 285 properties; the adopted resolution in the minutes lists 252 EEN case numbers (91 more were withdrawn).",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62038,
+  "item_number": "10",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City authorizes removal of abandoned yellow Olds at 1624 55th St",
+   "why": "Abandoned vehicle removal clears neighborhood blight. Owner will be billed for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "1977 Oldsmobile to be removed from 1624 55th St",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and charge the owner for the cost.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Calls the car a '1977 Oldsmobile'; 1977 is part of the tag ID, and no model year is given.",
+   "quote": "OLDS CUTLASS SUPREME 2-DOOR Color: YELLOW Tag ID: 1DJ1977 Vin: UNKNOWN"
+  },
+  "better": "old"
+ },
+ {
+  "id": 62039,
+  "item_number": "11",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders removal of abandoned vehicle at 1624 55th St",
+   "why": "City will remove an inoperable silver Dodge Ram truck sitting on the property and bill the registered owner for the cost. Clears neighborhood blight and safety hazard.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Silver Dodge Ram at 1624 55th St. ordered removed as public nuisance",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and charge the owner the cost of removal.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62040,
+  "item_number": "12",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City to remove inoperable Mercedes from 1624 55th St",
+   "why": "Abandoned vehicle cluttering your neighborhood gets removed at registered owner's cost. Property at 1624 55th St will be cleared of public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Remove inoperable car at 1624 55th St as public nuisance",
+   "why": "The city will remove an inoperable green 4-door Mercedes at 1624 55th St (parcel 013000023010016000) and charge the registered vehicle owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62041,
+  "item_number": "13",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Inoperable vehicle at 1624 55th St. to be removed as nuisance",
+   "why": "The city will remove a black 4-door Mercedes Benz abandoned at this address, and the registered owner will pay the removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned Mercedes from 55th Street; owner pays cost",
+   "why": "Inoperable vehicle declared public nuisance at 1624 55th Street will be removed; repair or removal costs assessed to the registered owner. Clears blight from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62042,
+  "item_number": "14",
+  "title": "An Ordinance authorizing the Mayor to execute a three-year Interlocal Cooperation Agreement pursuant to §11-102-1, et seq., Code of Alabama, between the City of Birmingham and the City of Mountain Brook, for joint patrol and enforcement of laws at the Alabama Veterans Memorial Park, a 22 acre park at 100 Overton Access Road, Birmingham, Alabama, 35243, which is owned and operated by the City of Mountain Brook and located wholly or partially within the city limits of the City of Birmingham. [First Reading] (Submitted and Recommended by the Mayor) ** P",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "3-year joint patrol agreement for Alabama Veterans Memorial Park",
+   "why": "Birmingham and Mountain Brook will share law enforcement at the 22-acre park at 100 Overton Access Road, which Mountain Brook owns but sits in Birmingham's city limits.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Birmingham, Mountain Brook sign 3-year patrol pact for Veterans Memorial Park",
+   "why": "Joint law enforcement at the 22-acre Alabama Veterans Memorial Park will improve safety and coordination in a park that straddles both cities' boundaries. The agreement clarifies which city handles patrols and emergency response.",
+   "verdict": "unsupported_detail",
+   "note": "'Straddles both cities' boundaries' and 'clarifies which city handles patrols and emergency response' are not in the minutes, which say joint patrol and enforcement at a park wholly or partially within Birmingham.",
+   "quote": "which is owned and operated by the City of Mountain Brook and located wholly or partially within the city limits of the City of Birmingham"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62043,
+  "item_number": "15",
+  "title": "An Ordinance authorizing the Mayor, upon receipt of payment in the amount of $7,565.48, to execute a quitclaim deed to Saracorp Properties, LLC, for the sale of property legally described as Part of Lots 1 and 2, in Block 656, according to the Map of Elyton Land Company, in the City of Birmingham, Alabama, more particularly described as follows: Begin at the intersection of the West line of 30th Street and the North line of 12th Avenue North, running thence in a Westerly direction along the North line of 12th Avenue North 190 feet to a 20 foot alley; thence in a Northerly direction along the East line of said alley 60 feet; thence in an Easterly direction parallel to 12th Avenue North 190 feet to the West line of 30th Street; thence in a Southerly direction along the West line of 30th Street 60 feet to the Point of Beginning. All situated in Jefferson County, Alabama and located at 1220 30th Street North, Birmingham, Alabama 35234, which was acquired by the City upon foreclosure of municipal improvement liens in accordance with Section 3-1-4(c) of the General Code of the City of Birmingham. [First Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City sells foreclosed property at 1220 30th Street North for $7,565.48",
+   "why": "The city will receive $7,565.48 from the sale of property it acquired through a foreclosure of municipal improvement liens.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City sells foreclosed property at 1220 30th St to Saracorp for $7,565",
+   "why": "Foreclosed parcel acquired for unpaid municipal liens returns to private ownership. Clears city liability on vacant land at 1220 30th Street North.",
+   "verdict": "unsupported_detail",
+   "note": "'Vacant land' and 'clears city liability' are not stated; the minutes say only how the City acquired the property and the price.",
+   "quote": "which was acquired by the City upon foreclosure of municipal improvement liens in accordance with Section 3-1-4(c) of the General Code of the City of Birmingham"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62044,
+  "item_number": "16",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Vendor Agreement between the City of Birmingham and Birmingham Zoo, Inc., under which Birmingham Zoo Inc. shall provide community-based educational workshops, exhibits, and presentations to families to promote awareness and engagement in the areas of science, animals, nature, and other educational opportunities, thereby enhancing the quality of life for underserved and disadvantaged communities. The City agrees to provide funding in the amount of $50,000.00, allocated from District 3. [Funding Source: District 3: 031-20504230-542001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City gives Birmingham Zoo $50,000 for educational workshops",
+   "why": "Birmingham Zoo will provide science, nature, and animal education workshops to families in District 3, enhancing learning opportunities in underserved communities.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds Birmingham Zoo educational programs: $50K for District 3",
+   "why": "District 3 families gain access to science and nature workshops at the Birmingham Zoo. The $50,000 investment brings educational exhibits and community presentations to underserved neighborhoods.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62045,
+  "item_number": "17",
+  "title": "A Resolution authorizing the Mayor to execute and deliver an agreement with Birmingham Times Media Group, LLC, under which Birmingham Times Media Group, LLC will provide weekly print and online advertisements to inform and educate the citizens of the City of Birmingham about City codes, Ordinances, programs and services to positively support the citizens of Birmingham, for an amount not to exceed $40,000.00. In addition, Birmingham Times Media Group will deliver and distribute weekly copies of the Birmingham Times Newspaper for a sum of $40,000.00 to be paid in two equal installments of $20,000.00, for a term beginning December 2026 and ending June 30, 2027. [Funding Source: 001-00004009.527050]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City buys $80K media contract with Birmingham Times for ads and newspapers",
+   "why": "City will spend $80,000 over seven months on weekly print and online ads in the Birmingham Times to inform residents about city codes, programs, and services. The sole-source contract runs December 2026 through June 2027.",
+   "verdict": "unsupported_detail",
+   "note": "Calls it a 'sole-source contract'; the minutes state no procurement method (the $80K total is the sum of the two $40,000 parts).",
+   "quote": "will provide weekly print and online advertisements to inform and educate the citizens of the City of Birmingham about City codes, Ordinances, programs and services"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City to pay Birmingham Times Media $40,000 for public notices",
+   "why": "The city will spend $40,000 over six months to publish weekly advertisements and distribute newspapers informing residents about city codes, ordinances, programs and services.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Gives $40,000 for advertisements and newspaper distribution together; the minutes give $40,000 for each (and the term runs December to June 30, about seven months, not six).",
+   "quote": "In addition, Birmingham Times Media Group will deliver and distribute weekly copies of the Birmingham Times Newspaper for a sum of $40,000.00"
+  },
+  "better": "old"
+ },
+ {
+  "id": 62046,
+  "item_number": "18",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver a Software agreement between the City of Birmingham and Carahsoft Technology Corporation, (Carahsoft), under which Carahsoft will provide Canva for Government use, which tailors a secure solution to create accessible, consistent and impactful communications for several city departments, for a term of one (1) year, for an amount not to exceed $17,608.50. [Funding Source: 001.03701922.531020- General Fund - System Support - Rental Software Leases]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Carahsoft wins $17,608.50 contract for Canva for Government software",
+   "why": "City departments will use Carahsoft's Canva platform to create accessible communications for the next year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City renews Canva software license for $17,608/year",
+   "why": "Multiple city departments will use Canva for creating accessible, consistent communications. The one-year license is funded from the general fund's software rental budget.",
+   "verdict": "unsupported_detail",
+   "note": "'Renews' is not supported; the minutes describe a one-year software agreement, not a renewal.",
+   "quote": "execute and deliver a Software agreement between the City of Birmingham and Carahsoft Technology Corporation, (Carahsoft), under which Carahsoft will provide Canva for Government use"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62047,
+  "item_number": "19",
+  "title": "A Resolution authorizing the Mayor execute a Second Amendment to the Agreement with Greenlining Realty USA Birmingham, LLC in an amount not to exceed $167,245.00, under which Greenlining Realty USA Birmingham, LLC will provide services to the City by implementing a Project (“the Project”) to develop a 35-40-unit residential development in the Druid Hills area, with at least ten (10) percent of the units to be reserved for providing housing for qualifying residents of the City of Birmingham at or below 100% of Area Median Income (AMI), to extend the term of the agreement to a term to end on or before October 31, 2026.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Greenlining Realty: $167K extension for Druid Hills affordable housing",
+   "why": "City extends partnership with Greenlining to build 35–40 homes in Druid Hills, with at least 10% reserved for residents earning up to 100% of area median income. Agreement runs through October 2026.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Greenlining gets up to $167,245 to develop 35–40 homes in Druid Hills",
+   "why": "At least 10% of the new units will be reserved for Birmingham residents earning at or below the area median income, adding affordable housing to the neighborhood through October 2026.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62048,
+  "item_number": "20",
+  "title": "A Resolution pursuant to §11-40-1 and §11-45-1, Code of Alabama (1975), authorizing the Mayor to enter and execute an Agreement with Interface Studio, LLC, under which Interface Studio, LLC will develop implementable, community-supported plans for designated urban village areas in connection with the “Urban Villages Initiative”, for a period of up to ten months. The total compensation to be paid under this Agreement shall not exceed $299,980.00. [Funding Source: Fund 103, Award 1000664, Project 200001856]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City hires Interface Studio for $300K urban villages planning project",
+   "why": "Interface Studio will spend 10 months developing neighborhood-focused plans for designated urban village areas across the city. Plans are intended to guide future community development and improvements.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Interface Studio wins $299,980 for urban villages planning",
+   "why": "Interface Studio will develop community-supported plans for designated urban village areas under the city's Urban Villages Initiative, with work to be completed over up to ten months.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62049,
+  "item_number": "21",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a first amendment to the sub-recipient Agreement with the Jefferson County Family Resource Center, Incorporated (“JCFRC”), under the terms of the grant awarded to the City from the U.S. Department of Justice (“DOJ”), Office of Justice Programs, Bureau of Justice Assistance for the FY 23 Office of Justice Programs Community Based Violence Intervention and Prevention Initiative Grant (the “Grant”), in the amount of $1,135,282.20, and JCFRC via RESTORE shall expand program re- entry services to youth ages 16 to 19, and develop and implement program services to include youth ages 11 to 15, to reduce criminal activity involving young people in the City, and extend the term of the Agreement to a term to end on October 30, 2027. The Mayor is further authorized to take all actions and execute such other documents as are appropriate and necessary in accordance with the terms of the grant and the Agreement. [Funding Source: G/L 001_400_96500_96517.550-009]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "JCFRC youth violence prevention expands to ages 11–19",
+   "why": "The city will commit $1,135,282.20 in federal funding to expand youth re-entry and prevention services, reaching ages 11–15 for the first time, through October 30, 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City expands youth violence prevention: JCFRC contract extended to 2027",
+   "why": "Birmingham commits $1.1M in federal violence-prevention funds to expand re-entry and life-skills services for youth ages 11–19, aimed at reducing criminal activity involving young people. Program extends through October 2027.",
+   "verdict": "unsupported_detail",
+   "note": "'Life-skills services' are not named in the minutes, which say re-entry services and program services for younger youth.",
+   "quote": "JCFRC via RESTORE shall expand program re-entry services to youth ages 16 to 19, and develop and implement program services to include youth ages 11 to 15"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62050,
+  "item_number": "22",
+  "title": "A Resolution pursuant to §11-40-1, §11-43-55, §11-43-140, and §41-16- 51(a)(18), Code of Alabama, 1975 authorizing the Mayor to execute and deliver an agreement with Motorola Solutions, Inc. to provide Mobile Radio Maintenance Service and related accessories, repair parts, software and components at the unit prices under the same terms and conditions as provided in the Alabama Buys e-procurement system statewide contract (State Contract Number: MA230000003341-2). The term of the service agreement shall not exceed two years and shall end on June 30, 2028 (the “Term”). The total compensation to be paid to Motorola Solutions Inc. under this Agreement shall not exceed $731,643.37, and available Motorola Credit shall be used to cover this entire purchase resulting in no municipal funds due to be paid by the City to Vendor under this Agreement. [Funding Source: G/L No. 001.00404510.512003.0000000.0000000.000.00000 (Radio M&R)]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Motorola wins $731,643.37 contract for mobile radio maintenance",
+   "why": "The city will receive mobile radio maintenance service and parts from Motorola Solutions through June 30, 2028 at no cost, as the vendor credit covers the entire contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Motorola radio maintenance contract: $731K through June 2028",
+   "why": "City secures two-year maintenance for mobile police and fire radio systems. Motorola credit covers full cost—no city budget impact.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62051,
+  "item_number": "23",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, an Agreement with Offender Alumni Association (OAA) under which OAA shall perform services to address the social and economic concerns of Birmingham citizens by supporting severely injured victims of gun violence admitted into UAB's Trauma and Acute Care Division by providing care to victims and their families utilizing violence interruptive activities and mentorship programs like the Hospital-Based Violence Intervention Program (HVIP) that is sensitive to the past traumas and triggers of these victims, for a term of one year in an amount not to exceed $585,000.00. [Funding Source: Community Violence Reduction initiative: 001.400096838.550008]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Council to fund hospital violence intervention program with OAA for $585K",
+   "why": "Would provide care and mentorship to gunshot victims at UAB trauma center and their families. If approved, the city would fund OAA's Hospital-Based Violence Intervention Program for one year to support recovery and reduce community violence.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council to fund hospital violence intervention program with OAA for $585K",
+   "why": "Would provide care and mentorship to gunshot victims at UAB trauma center and their families. If approved, the city would fund OAA's Hospital-Based Violence Intervention Program for one year to support recovery and reduce community violence.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62052,
+  "item_number": "24",
+  "title": "A Resolution repealing Resolution No. 1987-26, adopted on September 15, 2026, and replacing it with this Resolution supporting the rebate of state lodging taxes to Parkside Hotel Partners LP pursuant to the Sweet Home Alabama Tourism Investment Act with respect to the development of a hotel project and expressing the intent of the City of Birmingham to rebate retail sales taxes generated by the project in an amount sufficient to satisfy the applicable local contribution requirement under the Tourism Investment Act, up to $1,500,000.00.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Hotel tax rebate: City commits $1.5M to Parkside project",
+   "why": "Birmingham commits up to $1.5M in local sales-tax rebates to support a new hotel project by Parkside Hotel Partners. The rebate is tied to state tourism incentives and aims to attract hospitality investment to the city.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Parkside Hotel Partners gets up to $1.5M in tax rebates",
+   "why": "The city will rebate state lodging taxes and retail sales taxes to a developer for a hotel project, reducing the taxes returned to residents and other public programs by up to $1.5M over the project's life.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the city will rebate state lodging taxes and that the rebates reduce money returned to residents and programs; the council only supports the developer's state rebate application, and the $1.5M cap is on the city's retail sales tax rebate.",
+   "quote": "The City Council hereby supports the application by Parkside Hotel Partners LP for a state lodging tax rebate pursuant to the Tourism Investment Act."
+  },
+  "better": "old"
+ },
+ {
+  "id": 62053,
+  "item_number": "25",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, an Amendment to the to the American Rescue Plan Act of 2021 Coronavirus State and Local Fiscal Recover Funds Agreement with Rebirth Community Corporation under which Rebirth Community Corporation will provide services to the City by administering initiatives focused on financial empowerment, community building, neighborhood beautification, and provide access to educational resources, all aimed at fostering a resilient community post-pandemic, in an amount not to exceed $172,500.00, to extend the term of the agreement to a term to end on or before October 31 2026.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City extends Rebirth Corp. contract $172.5K through October 2026",
+   "why": "Birmingham commits pandemic-recovery funds to financial empowerment, neighborhood beautification, and educational access through October 2026, supporting community resilience initiatives funded by federal ARPA grants.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Rebirth Community Corporation gets up to $172,500 through 2026",
+   "why": "The city is extending its contract with Rebirth Community Corporation to continue initiatives in financial empowerment, community building, neighborhood beautification, and educational resources through October 31, 2026, using federal pandemic relief funds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62054,
+  "item_number": "26",
+  "title": "A Resolution pursuant to §11-40-1 and §11-45-1, Code of Alabama (1975), authorizing the Mayor to enter and execute an Agreement with Tunnell, Spangler & Associates, Inc., dba TSW, under which TSW will develop implementable, community-supported plans for three (3) designated urban village areas in connection with the “Urban Villages Initiative”, for a period of up to fourteen months. The total compensation to be paid under this Agreement shall not exceed $299,575.00. [Funding Source: Fund 103, Award 1000664, Project 200001856]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "TSW to develop plans for 3 urban villages, up to $299,575",
+   "why": "The city will pay up to $299,575 for a consulting firm to create community-supported plans for three designated urban village areas over up to 14 months.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City hires TSW for $299K Urban Villages planning across three neighborhoods",
+   "why": "TSW will spend 14 months developing community-backed neighborhood improvement plans for three designated urban villages in Birmingham. The plans will shape future development, services, and investment in those areas.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62055,
+  "item_number": "27",
+  "title": "A Resolution to authorize the Mayor, in accordance with §11-43-140, Code of Alabama, to execute a one-year Agreement with the University of Alabama Health Services Foundation, P.C., to provide consultant services of professionally trained medical personnel to assist the BFRS regarding public health, community paramedicine and other means of improving the health and well-being of citizens. The term of the Agreement shall begin on October 1, 2026, and end on September 30, 2027. The City is authorized to expend an amount not to exceed $93,000.00 for said consultant services. [Funding Source: G/L No. 001.02212011.527050.0000000.00000000.000.00000 (Professional Services)]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "BFRS hires UA Health for paramedicine consulting, $93K",
+   "why": "Birmingham Fire-Rescue will partner with trained medical consultants to expand community paramedicine and public health services. The one-year agreement, starting October 2026, aims to improve health outcomes for residents through non-emergency medical support and prevention prog",
+   "verdict": "truncated",
+   "note": "The why line is cut off mid-word ('prevention prog').",
+   "quote": "to provide consultant services of professionally trained medical personnel to assist the BFRS regarding public health, community paramedicine and other means of improving the health and well-being of citizens"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "BFRS gets medical consultants for community paramedicine",
+   "why": "Birmingham Fire and Rescue Service will get trained medical personnel to help improve public health and community paramedicine, starting Oct. 1, 2026.",
+   "verdict": "missed_key_fact",
+   "note": "Leaves out the $93,000 cost and the provider's name.",
+   "quote": "The City is authorized to expend an amount not to exceed $93,000.00 for said consultant services."
+  },
+  "better": "old"
+ },
+ {
+  "id": 62056,
+  "item_number": "28",
+  "title": "A Resolution authorizing the Mayor to execute a Joint Funding Agreement for Water Resources Investigations with the U.S. Geological Survey, United States Department of the Interior (USGS), under which USGS will assist the City in maintaining a program for the continued operation and maintenance of the USGS streamflow gaging stations 02423571, 02458148, 02458190, 02458502, 02461130, and 02461192; continuous monitoring of water temperature and quality at stations 02423571, 02458148, 02458502, 02461130, and 02461192; and continuous precipitation monitoring at stations 02461130, 02461192 (333103086524501), and 02458148 (33343708646430801). USGS will contribute an amount of $41,710.00 and the City will contribute an amount of $95,240.00 for services performed during the period October 1, 2026, through September 30, 2027. [Funding Source: 048-016.527-050]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City commits $95K to water quality monitoring partnership with USGS",
+   "why": "Birmingham will spend $95,240 on streamflow, temperature, and precipitation monitoring across six gaging stations for one year. This data supports flood prevention, drought planning, and watershed management decisions that affect drinking water safety and flood risk.",
+   "verdict": "unsupported_detail",
+   "note": "Flood prevention, drought planning and drinking water safety are purposes the minutes do not state.",
+   "quote": "under which USGS will assist the City in maintaining a program for the continued operation and maintenance of the USGS streamflow gaging stations"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City and USGS partner on water monitoring, 10/1/26–9/30/27",
+   "why": "Birmingham will commit $95,240 to partner with the U.S. Geological Survey on streamflow, water quality, temperature, and precipitation monitoring at six stations across the city through September 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62057,
+  "item_number": "29",
+  "title": "A Resolution pursuant to §11-40-1 and §11-45-1, Code of Alabama (1975), authorizing the Mayor to enter and execute an Agreement with Wilbron Industries, LLC dba Wilbron, under which Wilbron will develop community engagement strategies and project narratives for designated urban village areas to support urban planning efforts in connection with the “Urban Villages Initiative”, for a period of up to one (1) year. The total compensation to be paid under this Agreement shall be in an amount not to exceed $8,300.00 monthly and shall not exceed a total of $99,600.00. [Funding Source: Fund 103, Award 1000664, Project 200001856]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Wilbron to develop Urban Villages engagement strategy for up to $99,600",
+   "why": "Birmingham will pay Wilbron Industries up to $99,600 over one year to create community engagement strategies and narratives for designated urban village areas as part of the city's urban planning efforts.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City hires Wilbron for urban village engagement strategy",
+   "why": "Wilbron will shape how city communicates urban planning changes to neighborhoods designated as \"urban villages.\" The $99,600 contract over one year supports engagement and messaging for the initiative.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62058,
+  "item_number": "30",
+  "title": "A Resolution authorizing the Mayor to apply, submit, accept, and expend all grant funds for ADECA's Volkswagen Settlement Eligible Mitigation Action Item Projects. The request will be up to $3,500,000.00. The funds will be utilized to reduce nitrogen oxide emissions through the installation of electric vehicle charging stations and the addition of electric vehicles to the City’s fleet. There is a 20% local match.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City seeks up to $3.5M grant for EV charging and fleet vehicles",
+   "why": "The city will apply for state funds to install electric vehicle charging stations and add electric vehicles to its fleet, reducing nitrogen oxide emissions. A 20% local match is required.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City secures $3.5M federal grant for EV charging and fleet electrification",
+   "why": "Birmingham wins federal settlement funds to expand EV charging infrastructure and transition city fleet to electric vehicles, reducing emissions. Requires 20% local match ($700K).",
+   "verdict": "wrong_amount_count_total",
+   "note": "States a $700K match the minutes do not give, and says the city 'secures' and 'wins' a 'federal' grant; the minutes only authorize applying for up to $3.5M of ADECA Volkswagen settlement funds.",
+   "quote": "authorized to apply, submit, accept, and expend all grant funds for ADECA's Volkswagen Settlement Eligible Mitigation Action Item Projects. The request will be up to $3,500,000.00."
+  },
+  "better": "new"
+ },
+ {
+  "id": 62059,
+  "item_number": "31",
+  "title": "A Resolution, pursuant to the provisions of §2-3-27 of the General Code of the City of Birmingham, as amended, authorizing the City Attorney, upon her recommendation, to settle the matter of Outpatient Services East, LTD v. City of Birmingham, Case No. CV-2023-903374. This Resolution authorizes the Mayor, the City Attorney, or one of her assistants, to execute all documents necessary to accomplish the settlement of this claim in an amount not to exceed a total of $90,000.00. [Funding Source: Sellers Use: GL 001.01900054.415011.0000000.00000000.000.00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City settles Outpatient Services East suit for $90,000",
+   "why": "The city will pay $90,000 from its general fund to resolve a legal claim by Outpatient Services East, LTD.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Settlement: City pays $90K to Outpatient Services East",
+   "why": "City taxpayers fund $90,000 settlement of a lawsuit brought by Outpatient Services East, LTD. The case details and underlying claims are not disclosed in this resolution.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62060,
+  "item_number": "32",
+  "title": "A Resolution authorizing the settlement of an automobile insurance claim that the City of Birmingham has against State Farm Fire and Casualty Company (“State Farm”). On or about June 29, 2025, a State Farm insured driver collided with, and caused damage to, property owned by the City. This resolution authorizes the City to accept $10,333.53 in payment for the full settlement of the claim against State Farm related to the incident and authorizes the Mayor to execute all documents necessary to accomplish the settlement of the claim. This settlement has been reviewed and approved by the Department of Equipment Management and the Office of the City Attorney.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "State Farm settles vehicle damage claim for $10,333.53",
+   "why": "City recovers insurance payment for June 2025 vehicle collision damage. Settlement resolves claim against State Farm–insured driver.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City settles State Farm vehicle damage claim for $10,333.53",
+   "why": "The City recovers $10,333.53 from State Farm for damage caused by an insured driver's vehicle collision on June 29, 2025.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62061,
+  "item_number": "33",
+  "title": "A Resolution confirming the appointment of five (5) Regular members for six (6) years, expiring August 31, 2032, and five (5) Annual members for one (1) year, expiring August 31, 2027, to the Birmingham Museum of Art Board.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council appoints 10 members to Museum of Art Board",
+   "why": "Appointments shape the Museum's governance and vision for arts programming in Birmingham over the next six years.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Ten appointments confirmed to Birmingham Museum of Art Board",
+   "why": "Five regular members will serve six-year terms through August 31, 2032, and five annual members will serve one-year terms through August 31, 2027, shaping the museum's governance and direction.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62062,
+  "item_number": "34",
+  "title": "A Resolution appointing three (4) members to the Design Review Committee for terms expiring July 30, 2028.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Three members appointed to Design Review Committee through July 2028",
+   "why": "Fills Design Review Committee seats with members whose terms run through July 30, 2028, shaping decisions on the design of new construction and renovations in Birmingham.",
+   "verdict": "accurate_informative",
+   "note": "The minutes' title reads 'three (4) (3) members' (adopted as amended) while the appended text reappoints four named people; 'three' follows the amended title.",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62063,
+  "item_number": "35",
+  "title": "A Resolution determining that the building or structure located at 117 22nd Avenue West, Birmingham, Alabama 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City to demolish unsafe building at 117 22nd Avenue West",
+   "why": "Condemned structure will be removed from the neighborhood. Building declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 117 22nd Ave W ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62064,
+  "item_number": "36",
+  "title": "A Resolution determining that the building or structure located at 1742 Matt Leonard Drive SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1742 Matt Leonard Drive SW directed for demolition",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 1742 Matt Leonard Drive demolished",
+   "why": "City will demolish a condemned building declared unsafe and a public nuisance, removing a blight hazard from the neighborhood.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Headline says the building was 'demolished'; the minutes only declare it unsafe and direct that it be demolished.",
+   "quote": "A Resolution determining that the building or structure located at 1742 Matt Leonard Drive SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62065,
+  "item_number": "37",
+  "title": "A Resolution determining that the building or structure located at 3108 Avenue F, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3108 Avenue F ordered demolished as unsafe nuisance",
+   "why": "The city will demolish a building at 3108 Avenue F that has been declared unsafe and a public nuisance, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 3108 Avenue F",
+   "why": "Dangerous structure coming down improves neighborhood safety and clears a blighted property. Building at 3108 Avenue F designated unsafe and will be torn down.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62066,
+  "item_number": "38",
+  "title": "A Resolution determining that the building or structure located at 3113 Avenue F, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 3113 Avenue F ordered demolished",
+   "why": "City council is ordering demolition of a condemned property deemed unsafe and a public nuisance. Removal of blighted structures improves neighborhood safety and can open land for redevelopment.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3113 Avenue F ordered demolished",
+   "why": "The building will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62067,
+  "item_number": "39",
+  "title": "A Resolution determining that the building or structure located at 2840 Lynch Avenue, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 2840 Lynch Ave",
+   "why": "Unsafe structure at 2840 Lynch Avenue will be demolished after being declared a public nuisance. Removal clears the property for future development or stabilization in the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "The line states a later use of the land (redevelopment, community use, remediation) as fact; the minutes only find the structure unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 2840 Lynch Avenue, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 2840 Lynch Ave. ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62068,
+  "item_number": "40",
+  "title": "A Resolution determining that the building or structure located at 3730 Viola Avenue, Birmingham, Alabama 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 3730 Viola Avenue",
+   "why": "Birmingham will demolish an unsafe, blighted structure, removing a public nuisance from the neighborhood and clearing the path for land recovery and redevelopment.",
+   "verdict": "unsupported_detail",
+   "note": "The line states a later use of the land (redevelopment, community use, remediation) as fact; the minutes only find the structure unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 3730 Viola Avenue, Birmingham, Alabama 35221, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3730 Viola Ave. declared unsafe and ordered demolished",
+   "why": "The city will demolish the building at 3730 Viola Avenue after determining it is unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62069,
+  "item_number": "41",
+  "title": "A Resolution determining that the building or structure located at 5428 6th Court South, Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 5428 6th Court South ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 5428 6th Court South",
+   "why": "Unsafe or blighted properties reduce neighborhood safety and property values. This building will be demolished to remove the hazard and clear the land for future development or green space.",
+   "verdict": "unsupported_detail",
+   "note": "The line states a later use of the land (redevelopment, community use, remediation) as fact; the minutes only find the structure unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 5428 6th Court South, Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62070,
+  "item_number": "42",
+  "title": "A Resolution determining that the building or structure located at 123 4th Court North, Birmingham, Alabama 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 123 4th Court North",
+   "why": "Unsafe structure at 123 4th Court North will be demolished, removing a public hazard and blighted property from the neighborhood. Clears the way for potential land reuse or stabilization.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 123 4th Court North ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62071,
+  "item_number": "43",
+  "title": "A Resolution determining that the building or structure located at 1772 Ethel Avenue SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 1772 Ethel Avenue SW",
+   "why": "Property deemed a public nuisance will be torn down, clearing a blighted structure from the neighborhood. Removes hazard and supports property recovery in the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1772 Ethel Avenue SW ordered demolished",
+   "why": "The city has determined the building at 1772 Ethel Avenue SW is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62072,
+  "item_number": "44",
+  "title": "A Resolution determining that the building or structure located at 1240 Knoxville Street, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1240 Knoxville Street to be demolished",
+   "why": "The building at 1240 Knoxville Street will be demolished after the city determined it is unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 1240 Knoxville Street ordered demolished",
+   "why": "City will remove a dangerous, abandoned structure from the neighborhood. Demolition clears the property for potential reuse and reduces blight.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the structure 'abandoned'; the minutes say only unsafe and a public nuisance.",
+   "quote": "A Resolution determining that the building or structure located at 1240 Knoxville Street, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62073,
+  "item_number": "45",
+  "title": "A Resolution determining that the building or structure located at 4245 11th Avenue North, Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 4245 11th Ave N",
+   "why": "This blighted structure will be torn down, removing a public safety hazard and clearing the way for neighborhood recovery. The property at 4245 11th Avenue North has been deemed unsafe and a nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4245 11th Ave North ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62074,
+  "item_number": "46",
+  "title": "A Resolution determining that the building or structure located at 1217 Steiner Avenue, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1217 Steiner Ave ordered demolished",
+   "why": "The city has determined this building is unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 1217 Steiner Avenue",
+   "why": "The city will tear down a condemned structure on Steiner Avenue that poses a safety hazard and blight to the neighborhood. Removal clears the way for future redevelopment or community use of the lot.",
+   "verdict": "unsupported_detail",
+   "note": "The line states a later use of the land (redevelopment, community use, remediation) as fact; the minutes only find the structure unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1217 Steiner Avenue, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62075,
+  "item_number": "47",
+  "title": "A Resolution determining that the building or structure located at 111 78th Street South, Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition approved for unsafe building at 111 78th Street South",
+   "why": "City will tear down an abandoned or deteriorating structure deemed unsafe and a public nuisance. Removes blight and potential hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 111 78th Street South ordered demolished",
+   "why": "The city has determined the structure at this address is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62076,
+  "item_number": "48",
+  "title": "A Resolution determining that the building or structure located at 4516 6th Avenue, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 4516 6th Ave",
+   "why": "Unsafe structure at 4516 6th Avenue will be demolished, removing a public nuisance from the neighborhood and addressing a blight concern.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4516 6th Avenue ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62077,
+  "item_number": "49",
+  "title": "A Resolution determining that the building or structure located at 4405 6th Avenue, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 4405 6th Avenue ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 4405 6th Ave. ordered demolished",
+   "why": "Property deemed unsafe and a public nuisance will be torn down, clearing the parcel for redevelopment or community use.",
+   "verdict": "unsupported_detail",
+   "note": "The line states a later use of the land (redevelopment, community use, remediation) as fact; the minutes only find the structure unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 4405 6th Avenue, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62078,
+  "item_number": "50",
+  "title": "A Resolution determining that the building or structure located at 4317 6th Avenue, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 4317 6th Avenue",
+   "why": "City will tear down a vacant, unsafe structure declared a public nuisance. Removal clears the property for potential redevelopment and reduces blight in the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the structure 'vacant'; the minutes say only unsafe and a public nuisance.",
+   "quote": "A Resolution determining that the building or structure located at 4317 6th Avenue, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4317 6th Avenue ordered demolished",
+   "why": "The city will demolish the building at 4317 6th Avenue, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62079,
+  "item_number": "51",
+  "title": "A Resolution determining that the building or structure located at 524 1st Street North, Birmingham, Alabama 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 524 1st St North",
+   "why": "Unsafe structure at 524 1st Street North will be torn down, removing a public hazard from downtown. Demolition clears the way for site remediation and future development.",
+   "verdict": "unsupported_detail",
+   "note": "Places the building 'downtown' and says demolition clears the way for 'site remediation and future development'; neither is in the minutes.",
+   "quote": "A Resolution determining that the building or structure located at 524 1st Street North, Birmingham, Alabama 35204, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "524 1st St. North ordered demolished as public nuisance",
+   "why": "The building at 524 1st Street North will be demolished after the city determined it is unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62080,
+  "item_number": "52",
+  "title": "A Resolution determining that the building or structure located at 1584 Bessemer Road, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1584 Bessemer Road ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance, and will have it torn down.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 1584 Bessemer Road",
+   "why": "Blighted structure on Bessemer Road will be torn down, removing a public safety hazard and eyesore from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62081,
+  "item_number": "53",
+  "title": "A Resolution determining that the building or structure located at 8216 3rd Avenue South, Birmingham, Alabama 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 8216 3rd Ave South ordered demolished",
+   "why": "The city will demolish the building at this address, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City declares 8216 3rd Ave S unsafe; orders demolition",
+   "why": "An unsafe building at 8216 3rd Avenue South will be demolished, removing a public nuisance from the neighborhood and clearing the way for possible redevelopment or stabilization of the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62082,
+  "item_number": "54",
+  "title": "A Resolution determining that the building or structure located at 442 1st Street North, aka 446 1st Street North, Birmingham, Alabama 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 442 1st Street North directed for demolition",
+   "why": "The city has determined the structure unsafe and a public nuisance and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 442 1st Street North marked for demolition",
+   "why": "Council voted to demolish a condemned structure deemed unsafe and a public nuisance. Removal clears a blighted property from the downtown corridor.",
+   "verdict": "unsupported_detail",
+   "note": "Places the property in 'the downtown corridor'; the minutes give only the street address.",
+   "quote": "A Resolution determining that the building or structure located at 442 1st Street North, aka 446 1st Street North, Birmingham, Alabama 35204, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62083,
+  "item_number": "55",
+  "title": "A Resolution determining that the building or structure located at 3108 Steiner Avenue SW, Birmingham, Alabama 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3108 Steiner Ave. SW ordered demolished",
+   "why": "The building at 3108 Steiner Avenue SW will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 3108 Steiner Avenue SW",
+   "why": "Unsafe structure at this address will be torn down, clearing a public nuisance from the neighborhood and reducing blight in the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62084,
+  "item_number": "56",
+  "title": "A Resolution determining that the building or structure located at 2012 21st Avenue South, Birmingham, Alabama 35209, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2012 21st Avenue South ordered demolished",
+   "why": "The city is directing demolition of a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 2012 21st Ave S",
+   "why": "Unsafe structure at 2012 21st Avenue South will be torn down, removing a public hazard from the neighborhood. Demolition clears the way for potential future redevelopment.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62085,
+  "item_number": "57",
+  "title": "A Resolution determining that the building or structure located at 1436 35th Street, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1436 35th Street ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition approved: unsafe building at 1436 35th Street",
+   "why": "City will tear down a condemned building deemed unsafe and a public nuisance in your neighborhood. Removes blight and eliminates a hazard.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62086,
+  "item_number": "58",
+  "title": "A Resolution determining that the building or structure located at 3052 33rd Terrace North, Birmingham, Alabama 35207, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 3052 33rd Terrace North ordered demolished",
+   "why": "An unsafe, blighted structure in your neighborhood will be removed, reducing blight and improving public safety on the block.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3052 33rd Terrace North directed for demolition",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will proceed with demolition.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62087,
+  "item_number": "59",
+  "title": "A Resolution determining that the building or structure located at 1821 26th Street, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1821 26th St. ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will have it torn down.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City declares building at 1821 26th St unsafe; orders demolition",
+   "why": "Unsafe structure at 1821 26th Street will be demolished to remove public hazard. Property will then be cleared for potential redevelopment or remediation.",
+   "verdict": "unsupported_detail",
+   "note": "The line states a later use of the land (redevelopment, community use, remediation) as fact; the minutes only find the structure unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1821 26th Street, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62088,
+  "item_number": "60",
+  "title": "A Resolution determining that the building or structure located at 2105 Warrior Road, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2105 Warrior Road ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Demolition ordered for unsafe building at 2105 Warrior Road",
+   "why": "City is removing an unsafe structure deemed a public nuisance in your neighborhood. Demolition will clear the blighted property and improve safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62089,
+  "item_number": "61",
+  "title": "A Resolution determining that the building or structure located at 1401 Steiner Avenue SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1401 Steiner Ave SW ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 1401 Steiner Ave SW",
+   "why": "Council will remove a blighted structure declared unsafe and a public nuisance. Demolition clears the property for redevelopment and reduces neighborhood blight.",
+   "verdict": "unsupported_detail",
+   "note": "The line states a later use of the land (redevelopment, community use, remediation) as fact; the minutes only find the structure unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1401 Steiner Avenue SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62090,
+  "item_number": "62",
+  "title": "A Resolution determining that the building or structure located at 1425 Steiner Avenue SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 1425 Steiner Ave. SW ordered demolished",
+   "why": "City will demolish a structure deemed unsafe and a public nuisance. Clearing blighted properties helps stabilize neighborhoods and removes hazards.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1425 Steiner Ave SW ordered demolished",
+   "why": "The city has determined the building unsafe and a public nuisance and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62091,
+  "item_number": "63",
+  "title": "A Resolution determining that the building or structure located at 1117 Escambia Street, Birmingham, Alabama 35234, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 1117 Escambia Street",
+   "why": "Unsafe building at 1117 Escambia Street will be demolished to remove a public hazard and blight from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1117 Escambia St. ordered demolished",
+   "why": "The city has declared the building unsafe and a public nuisance and directed its demolition.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62092,
+  "item_number": "64",
+  "title": "A Resolution determining that the building or structure located at 3907 Richard Arrington Jr. Boulevard North, Birmingham, Alabama 35222, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 3907 Richard Arrington Jr. Blvd",
+   "why": "City declares this building unsafe and a public nuisance, ordering its demolition. Removes blight and potential hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3907 Richard Arrington Jr. Boulevard North ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will be demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62093,
+  "item_number": "65",
+  "title": "A Resolution determining that the building or structure located at 4200 Richard Arrington Jr. Boulevard North, (Building B), Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building B at 4200 Richard Arrington Jr. Boulevard North ordered demolished",
+   "why": "The city is directing demolition of a building deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 4200 Richard Arrington Jr. Blvd.",
+   "why": "The city will demolish a building deemed unsafe and a public nuisance in north Birmingham, removing a blighted structure from the neighborhood.",
+   "verdict": "missed_key_fact",
+   "note": "Does not say which building; the minutes carry separate resolutions for Building B and Building C at this address (and 'north Birmingham' is not stated).",
+   "quote": "A Resolution determining that the building or structure located at 4200 Richard Arrington Jr. Boulevard North, (Building B), Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62094,
+  "item_number": "66",
+  "title": "A Resolution determining that the building or structure located at 4200 Richard Arrington Jr. Boulevard North, (Building C), Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Building C at 4200 Richard Arrington Jr. Blvd declared unsafe; demolition ordere",
+   "why": "Council declares the building unsafe and a public nuisance, directing its demolition to protect neighborhood safety and clear blight from the corridor.",
+   "verdict": "truncated",
+   "note": "Headline is cut off mid-word ('demolition ordere').",
+   "quote": "A Resolution determining that the building or structure located at 4200 Richard Arrington Jr. Boulevard North, (Building C), Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building C at 4200 Richard Arrington Jr. Blvd. ordered demolished",
+   "why": "The city is directing demolition of a building declared unsafe and a public nuisance, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62095,
+  "item_number": "67",
+  "title": "A Resolution accepting the emergency contract of Gillespie Construction, LLC, 1212 Studdard Road, Jasper, Alabama 35503, in an amount not to exceed $119,200.00, to repair a failing section of box culvert under 66th Street South near Interlaken Avenue Scope includes repair of a wall of the box culvert, construction of a bottom of the box culvert, backfill / roadway base, and roadway patching. Plans are not provided for this project. The area is in need of repair was much more extensive than originally investigated and grew during the original contract procurement period, located in Birmingham, and authorizing the Mayor to execute an emergency contract with Gillespie Construction, LLC, in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation, under the terms of the agreement. Gillespie Construction LLC’s quote being the most responsive and cost-effective. [Funding Source: DOT046CP 003048]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Emergency $119,200 contract to repair box culvert under 66th Street South",
+   "why": "Repair of a failing section of box culvert under 66th Street South near Interlaken Avenue will restore a roadway that deteriorated more than originally anticipated during the initial investigation period.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Emergency repair: $119K box culvert fix under 66th Street South",
+   "why": "Failing drainage infrastructure under 66th Street South near Interlaken Avenue poses safety and road collapse risks. Emergency repair ($119,200) begins immediately to prevent further damage.",
+   "verdict": "unsupported_detail",
+   "note": "'Begins immediately' and 'road collapse' are not in the minutes, which authorize an emergency contract and cite potential risk of harm if delayed.",
+   "quote": "due to the severity of the current road conditions and potential risk of harm if this repair is delayed"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62096,
+  "item_number": "68",
+  "title": "A Resolution accepting the lump sum proposal of Gillespie Construction, LLC, 1212 Studdard Road, Jasper, Alabama 35503, in the amount of $47,025.00, for 20th Avenue South Gate (Closure) project located in Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Gillespie Construction, LLC in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DOT046CP 003048]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City awards $47,025 to Gillespie Construction for 20th Avenue South gate closure",
+   "why": "The city is closing a gate at 20th Avenue South, completing traffic and safety work on that street section. Only one contractor bid on the project.",
+   "verdict": "unsupported_detail",
+   "note": "'Completing traffic and safety work on that street section' is not in the minutes, which name only the Gate (Closure) project.",
+   "quote": "for 20th Avenue South Gate (Closure) project located in Birmingham, Alabama received by the Department of Capital Projects on Tuesday, September 15, 2026"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Gillespie Construction wins $47,025 contract for 20th Avenue South Gate project",
+   "why": "The city will close a gate on 20th Avenue South using this lowest-bid contractor, funded by a state transportation grant.",
+   "verdict": "unsupported_detail",
+   "note": "'Funded by a state transportation grant' is not in the minutes, which give only a funding code.",
+   "quote": "appropriation. [Funding Source: DOT046CP 003048] (Submitted by the Mayor) (Recommended by the Interim Director of Capital Projects) (One Proposal Received)"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62097,
+  "item_number": "69",
+  "title": "A Resolution accepting the lump sum proposal of Alabama Guardrail, LLC, 60701 US Highway 231, Oneonta, Alabama 35121, in the amount of $95,270.40, for the 2026 Citywide Guardrail Repairs project located in Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Alabama Guardrail, LLC in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DOT046CP 003048]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City awards $95K guardrail repairs contract to Alabama Guardrail",
+   "why": "Citywide guardrail repairs improve road safety across Birmingham. Work funded by federal DOT grant; project finishes 2026.",
+   "verdict": "unsupported_detail",
+   "note": "'Funded by federal DOT grant' and 'project finishes 2026' are not in the minutes; DOT046CP is a funding code and 2026 is part of the project name.",
+   "quote": "for the 2026 Citywide Guardrail Repairs project located in Birmingham, this being the lowest responsible and responsive proposal submitted"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Alabama Guardrail wins $95,270.40 contract for citywide repairs",
+   "why": "The city will pay Alabama Guardrail $95,270.40 to repair guardrails throughout Birmingham in 2026.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62098,
+  "item_number": "70",
+  "title": "A Resolution accepting the lump sum bid of Gillespie Construction, LLC, 1212 Studdard Road, Jasper, Alabama 35503, in an amount not to exceed $560,615.00, for the 2026 Citywide ADA and Sidewalk Bond Package project, located in Birmingham, this being the lowest responsible and responsive bid submitted, and authorizing the Mayor to enter into a contract with Gillespie Construction, LLC Inc., in substantially the form contained within the bid documents and in accordance with said bid, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Sources: DCP103CP 003741 and DCP157CP 003741]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Gillespie Construction wins $560,615 ADA and sidewalk contract",
+   "why": "The city will improve sidewalk access for people with disabilities citywide using bond funding. Six contractors bid for this work.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council awards $560K to Gillespie for citywide ADA and sidewalk repairs",
+   "why": "Gillespie Construction will repair sidewalks and remove accessibility barriers across Birmingham using bond funds. The lowest of six competing bids, this project improves pedestrian safety and ADA compliance citywide.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62099,
+  "item_number": "71",
+  "title": "A Resolution approving payment to Cowin Equipment Company, Inc., Birmingham, for the purchase of miscellaneous Volvo repair parts and services, for a period of one (1) year, for the Department of Equipment Management, with the State Of Alabama Master Purchasing Agreement Contract Code Number MA230000003909 Sourcing Number SRC0000011495. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-151004-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Cowin Equipment wins 1-year Volvo repair parts contract",
+   "why": "The city will buy miscellaneous Volvo repair parts and services from Cowin Equipment Company for the Department of Equipment Management through the State of Alabama Master Purchasing Agreement.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Sole-source: Volvo repair parts & services contract with Cowin Equipment",
+   "why": "City commits general funds to a one-year sole-source contract for vehicle maintenance; ensures city fleet repairs stay on budget through the state master purchasing agreement.",
+   "verdict": "unsupported_detail",
+   "note": "Calls it 'sole-source' twice; the minutes say the purchase is under a State of Alabama master purchasing agreement.",
+   "quote": "for the purchase of miscellaneous Volvo repair parts and services, for a period of one (1) year, for the Department of Equipment Management, with the State Of Alabama Master Purchasing Agreement"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62100,
+  "item_number": "72",
+  "title": "A Resolution approving payment to Diamond Golf Carts, LLC, Birmingham, to purchase Cushman golf cart parts and services as needed, for a period of one (1) year, for the Department of Equipment Management, in accordance with Sourcewell Purchasing Program Contract #091024-CCR. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-151004-0000000-00000000-000- 00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City extends golf cart parts contract with Diamond Golf Carts 1 year",
+   "why": "Department of Equipment Management secures ongoing maintenance for Cushman golf carts through sole-source agreement with Diamond Golf Carts, LLC under Sourcewell contract.",
+   "verdict": "unsupported_detail",
+   "note": "'Extends' and 'sole-source agreement' are not in the minutes, which approve payment under a Sourcewell purchasing program contract.",
+   "quote": "Cushman golf cart parts and services as needed, for a period of one (1) year, for the Department of Equipment Management, in accordance with Sourcewell Purchasing Program Contract"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Diamond Golf Carts wins 1-year parts and service contract",
+   "why": "The city will buy Cushman golf cart parts and services from Diamond Golf Carts, LLC through the Sourcewell program for Equipment Management operations over the next year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62101,
+  "item_number": "73",
+  "title": "A Resolution approving payment to Emergency Equipment Professionals, Horn Lake, Mississippi, in the amount of $13,250.00, for SCBA Flow Testing, for the Birmingham Fire and Rescue Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001- 02217401-512009-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Fire Department pays $13,250 for SCBA equipment testing",
+   "why": "Ensures firefighter breathing apparatus meets safety standards. Part of routine maintenance to keep emergency response equipment operational.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Emergency Equipment Professionals paid $13,250 for fire equipment testing",
+   "why": "Birmingham Fire and Rescue will pay for SCBA (self-contained breathing apparatus) flow testing to ensure firefighting equipment meets safety standards.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62102,
+  "item_number": "74",
+  "title": "A Resolution approving payment to Gulf States Distributors, Inc., Montgomery, Alabama, in the amount of $69,782.00, for police ammunition, for the City of Birmingham Police Department in accordance with the State of Alabama Master Agreement #MA230000004087. [Appropriated in FY 2026-2027 Budget; G/L Account: 001-04326671- 518003-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Birmingham approves $69,782 for police ammunition",
+   "why": "The city will spend $69,782 from the FY 2026-2027 budget on ammunition for the police department, sourced through a state master agreement.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Police ammunition purchase: $69,782 to Gulf States Distributors",
+   "why": "Birmingham Police Department restocks ammunition through a state master agreement. Sole-source purchase from Alabama supplier at allocated FY 2026-2027 budget.",
+   "verdict": "unsupported_detail",
+   "note": "'Sole-source purchase' is not in the minutes, which say the purchase is under a State of Alabama master agreement.",
+   "quote": "for police ammunition, for the City of Birmingham Police Department in accordance with the State of Alabama Master Agreement #MA230000004087"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62103,
+  "item_number": "75",
+  "title": "A Resolution approving payment to Huffstutler Paint and Body, Birmingham, in the amount of $9,734.65, for wreck repair on vehicle number 254355, a 2025 Ford Explorer, for the Department of Equipment Management, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-511031-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Huffstutler Paint and Body gets $9,734.65 for vehicle repair",
+   "why": "The city will pay $9,734.65 to repair a 2025 Ford Explorer (vehicle 254355) damaged in a wreck, using general fund money already set aside in the FY 2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council approves $9,735 wreck repair for city vehicle",
+   "why": "Huffstutler Paint and Body receives payment for emergency repair of a 2025 Ford Explorer used by Equipment Management.",
+   "verdict": "unsupported_detail",
+   "note": "Calls it an 'emergency repair'; the minutes say wreck repair.",
+   "quote": "in the amount of $9,734.65, for wreck repair on vehicle number 254355, a 2025 Ford Explorer, for the Department of Equipment Management"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62104,
+  "item_number": "76",
+  "title": "A Resolution approving payment to Sansom Equipment Company, Inc., Birmingham, for the purchase of miscellaneous Vactor and Elgin Sweeper parts and supplies as needed, for a period of one (1) year, for the Department of Equipment Management, in accordance with Sourcewell Purchasing Program, Contract #021726-ELG. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-151004-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Sansom Equipment wins one-year contract for Vactor and Sweeper parts",
+   "why": "The city will buy miscellaneous Vactor and Elgin Sweeper parts and supplies from Sansom Equipment Company for the next year to maintain Department of Equipment Management operations.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Sole-source: Sansom Equipment supplies Vactor and sweeper parts 1 year",
+   "why": "City commits to buying equipment maintenance parts from one vendor for 12 months under a Sourcewell contract. Affects Department of Equipment Management operations.",
+   "verdict": "unsupported_detail",
+   "note": "'Sole-source' is not in the minutes, which say the purchase is under a Sourcewell purchasing program contract.",
+   "quote": "for the purchase of miscellaneous Vactor and Elgin Sweeper parts and supplies as needed, for a period of one (1) year, for the Department of Equipment Management, in accordance with Sourcewell"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62105,
+  "item_number": "77",
+  "title": "A Resolution approving payment to Southern Emergency & Rescue Vehicles dba SERVS, Baton Rouge, Louisiana, for the purchase of Emergency Vehicles and related parts and accessories, for a period of one (1) year, for the Department of Equipment Management, in accordance with H-GAC Purchasing Cooperative Contract #AM10-23. [Appropriated for in FY 2026-2027 Budget; G/L Account: 102- 00000001-600007-1012678-20001913-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Emergency vehicles and parts purchase approved for Equipment Management",
+   "why": "The city is spending capital funds to buy emergency vehicles and related parts through a one-year agreement with Southern Emergency & Rescue Vehicles, supporting public safety operations.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City approves 1-year emergency vehicle purchase agreement with SERVS",
+   "why": "Birmingham will stock fire and rescue equipment through a competitive purchasing cooperative. The annual contract ensures departments have current emergency response vehicles.",
+   "verdict": "unsupported_detail",
+   "note": "'Competitive' purchasing cooperative and 'fire and rescue equipment' are not in the minutes, which say emergency vehicles and parts under an H-GAC cooperative contract for Equipment Management.",
+   "quote": "for the purchase of Emergency Vehicles and related parts and accessories, for a period of one (1) year, for the Department of Equipment Management, in accordance with H-GAC Purchasing Cooperative Contract #AM10-23"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62106,
+  "item_number": "78",
+  "title": "A Resolution approving payment to Southern Tire Mart, LLC Columbia, Mississippi, for tire repair services as needed, for a period of one (1) year, at unit prices on file in the office of the Assistant Purchasing Agent, for the Department of Equipment Management. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 102-00000000-151004- 0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Southern Tire Mart gets tire repair contract for city vehicles",
+   "why": "The city will pay Southern Tire Mart to repair tires for Department of Equipment Management vehicles for one year at unit prices set in the purchasing office.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Tire repair services: Southern Tire Mart gets 1-year contract",
+   "why": "City commits to sole-source tire repair services for city vehicles through Southern Tire Mart for one year. Unit prices are on file but the total contract value is not disclosed in this resolution.",
+   "verdict": "unsupported_detail",
+   "note": "'Sole-source' is not in the minutes, which state no procurement method.",
+   "quote": "for tire repair services as needed, for a period of one (1) year, at unit prices on file in the office of the Assistant Purchasing Agent"
+  },
+  "better": "new"
+ },
+ {
+  "id": 62107,
+  "item_number": "79",
+  "title": "A Resolution approving the itemized expense accounts of appointed officials.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Approve expense accounts for appointed officials",
+   "why": "Authorizes payment of documented expenses incurred by appointed city officials from the general fund.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council approves expense accounts for appointed officials",
+   "why": "Approves reimbursement of work-related expenses for city officials. Ensures transparency in how public funds cover travel, meals, and other necessary costs of city business.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 62108,
+  "item_number": "80",
+  "title": "A Resolution approving the advanced expense accounts of appointed officials.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Approve advance expense accounts for appointed officials",
+   "why": "Authorizes reimbursement of expenses already incurred by city-appointed officials from the general fund.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the expenses were 'already incurred'; the advance accounts in the minutes are for travel after the meeting date.",
+   "quote": "Edward Fields, Senior Advisor and Chief Strategist, Mayor’s Office, $1,722.60 New York City, NY October 07-09, 2026, to attend Power to Place Conference 2026."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council approves advance expense accounts for appointed officials",
+   "why": "Appointed officials can now draw funds in advance for authorized expenses. This speeds up reimbursement but requires public oversight of spending from the general fund.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 62109,
+  "item_number": "81",
+  "title": "A Resolution approving the itemized expense account of a city employee.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council approves employee expense reimbursement",
+   "why": "City employee receives approval for documented business expenses from the general fund. Public record ensures transparency in how city staff spending is reviewed and authorized.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 62110,
+  "item_number": "82",
+  "title": "A Resolution approving the advanced expense accounts for city employees.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City approves advanced expense accounts for employees",
+   "why": "Employees can draw advances on their expense reimbursements from city accounts.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 62111,
+  "item_number": "83",
+  "title": "A Resolution setting a public hearing October 20, 2026, to consider adoption of proposed text amendments to the City’s Zoning Ordinance (Ordinance No.15-133) in Title 1, Chapter 3, Article I, Section 8, as amended, by removing D-5 from the Affordable Housing Density Bonus that will affect all property within the Corporate Boundaries of the City of Birmingham. (Case No. ZAC2026-08012). [First Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Hearing set October 20 on removing D-5 from affordable housing bonus",
+   "why": "Removing D-5 from the Affordable Housing Density Bonus will change zoning rules across all Birmingham properties, potentially affecting development incentives for affordable housing citywide.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Affordable housing density bonus removed from zoning code",
+   "why": "Birmingham will make it harder to build affordable multi-family housing across the city. Public hearing is October 20, 2026.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Headline says the density bonus was removed from the zoning code; the minutes show only a resolution setting an October 20 hearing on removing D-5 from the bonus, and 'harder to build' is not stated.",
+   "quote": "A Resolution setting a public hearing October 20, 2026, to consider adoption of proposed text amendments to the City’s Zoning Ordinance"
+  },
+  "better": "new"
+ }
+]

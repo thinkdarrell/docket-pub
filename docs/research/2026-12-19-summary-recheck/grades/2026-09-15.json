@@ -1,0 +1,2256 @@
+[
+ {
+  "id": 61786,
+  "item_number": "1",
+  "title": "A Resolution relative to the application of DDouble Cupp’s, LLC, for a Lounge Retail Liquor Class I License to be used at DDouble Cupp’s, 524 19th Street Ensley, Birmingham, Alabama 35218, and the hearing of all interested parties.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "DDouble Cupp's seeks liquor license for Ensley lounge",
+   "why": "DDouble Cupp's, LLC is applying for a Lounge Retail Liquor Class I License at 524 19th Street in Ensley. City Council will hear from interested residents before deciding whether to approve.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "DDouble Cupp's liquor license application hearing set",
+   "why": "Council will hear arguments for and against issuing a Class I lounge liquor license at 524 19th Street in Ensley. The outcome determines whether the business can legally sell alcohol at that location.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61787,
+  "item_number": "2",
+  "title": "A Resolution relative to the application of Webber Hospitality Group, LLC, for a Restaurant Retail Liquor License to be used at Iron & Oak Tavern, 2021 Park Place, Birmingham, Alabama 35203, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Webber Hospitality Group seeks restaurant liquor license for Iron & Oak Tavern",
+   "why": "Council will hold a public hearing on a liquor license application for a tavern at 2021 Park Place. Residents can testify for or against the license before Council votes.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Hearing set on liquor license for Iron & Oak Tavern",
+   "why": "Webber Hospitality Group seeks a restaurant retail liquor license for Iron & Oak Tavern at 2021 Park Place. The Public Safety Committee made no recommendation.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61788,
+  "item_number": "3",
+  "title": "A Resolution relative to the application of Trap KTCHXXN, LLC for a Restaurant Retail Liquor License to be used at Trap KTCHXXN, 1000 3rd Avenue West, Birmingham, Alabama 35204, and the hearing of all interested parties.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Trap KTCHXXN seeks restaurant liquor license at 1000 3rd Ave W",
+   "why": "Trap KTCHXXN, LLC is applying for a restaurant retail liquor license to operate at 1000 3rd Avenue West. The City Council will hold a public hearing on the application.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council considers liquor license for Trap KTCHXXN restaurant",
+   "why": "Decision on whether Trap KTCHXXN can serve alcohol at 1000 3rd Avenue West. Public hearing allows neighbors and residents to comment on the application.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61789,
+  "item_number": "4",
+  "title": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City to abate nuisances on 137 blighted properties, bill owners",
+   "why": "Abandoned or deteriorating homes in neighborhoods across Birmingham will be cleaned up at city expense, with costs assessed as liens against the properties. Owners will receive notice and a hearing opportunity before charges are finalized.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 137 properties; the adopted list in the minutes holds 233 parcels by script count (further parcels are listed separately as withdrawn); also calls them abandoned or deteriorating homes, which the minutes do not say.",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City to abate nuisances on 134 properties, assess costs as liens",
+   "why": "Property owners will owe costs to remove nuisances from their land, with those costs becoming liens against the properties if unpaid.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 134 properties; the adopted list in the minutes holds 233 parcels by script count (further parcels are listed separately as withdrawn).",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61790,
+  "item_number": "5",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned van from North Birmingham lot",
+   "why": "Inoperable vehicle at 2624 N 34th Ave will be cleared as a public nuisance. Removal costs will be charged to the vehicle's registered owner.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" and \"North Birmingham lot\" are not in the minutes, which give only an inoperable van and the street address.",
+   "quote": "NOP2026-00458 GMC 1500 SAVANA VAN Color: WHITE Tag ID: UNKNOWN Vin: 1GDFG15R0W1096360, Located at 2624 N 34 TH AVE 35207"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Remove inoperable van from 2624 N 34th Ave",
+   "why": "The city will remove a white 1995 GMC Savana van declared a public nuisance and charge the vehicle's owner for the removal costs.",
+   "verdict": "unsupported_detail",
+   "note": "The model year 1995 is not in the minutes.",
+   "quote": "NOP2026-00458 GMC 1500 SAVANA VAN Color: WHITE Tag ID: UNKNOWN Vin: 1GDFG15R0W1096360, Located at 2624 N 34 TH AVE 35207"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61791,
+  "item_number": "6",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City to remove abandoned pickup truck on N 33rd St, bill owner",
+   "why": "Blighted vehicles are neighborhood eyesores and safety hazards. City will remove this abandoned 2024 Chevrolet Silverado and send the bill to the registered owner.",
+   "verdict": "unsupported_detail",
+   "note": "The model year 2024 and \"abandoned\" are not in the minutes.",
+   "quote": "NOP2026-00524 CHEVROLET SILVERADO PICKUP TRUCK Color: BLACK Tag ID: 1A00RW3 Vin: UNKNOWN, Located at 3305 N 33RD ST 35207"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Black Chevrolet Silverado at 3305 N 33RD ST to be removed",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and charge the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61792,
+  "item_number": "7",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Black Chevrolet S10 to be removed from 3305 N 33rd St",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and bill the registered owner for the cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned truck at 3305 N 33rd St as public nuisance",
+   "why": "Inoperable black Chevrolet S10 removed from neighborhood; removal costs charged to vehicle owner. Cleanup reduces blight on residential street.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00525 CHEVROLET S10 PICKUP TRUCK Color: BLACK Tag ID: UNKNOWN Vin: UNKNOWN, Located at 3305 N 33RD ST 35207"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61793,
+  "item_number": "8",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Red Lincoln Navigator SUV declared public nuisance; removal costs to owner",
+   "why": "An inoperable red Lincoln Navigator SUV at 3118 N 33rd Pl will be removed as a public nuisance, and the owner will be charged for the removal cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned red Lincoln Navigator SUV from 33rd Place",
+   "why": "Abandoned vehicle at 3118 N 33rd Pl will be removed and costs charged to the registered owner. Clears neighborhood blight and public safety hazard.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00526 LINCOLN NAVIGATOR SUV Color: RED Tag ID: A0CPUNM Vin: UNKNOWN, Located at 3118 N 33RD PL 35207"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61794,
+  "item_number": "9",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes junk car from North 33rd Place; owner pays removal cost",
+   "why": "Abandoned blue Chevy Caprice at 3118 N 33rd Pl will be towed as a public nuisance. The registered owner will be charged for removal and disposal costs.",
+   "verdict": "unsupported_detail",
+   "note": "\"Junk\", \"abandoned\", towing and disposal costs are not in the minutes, which say an inoperable vehicle is removed and the cost of removal assessed.",
+   "quote": "NOP2026-00527 4-DOOR CHEVROLET CAPRICE Color: BLUE Tag ID: UNKNOWN Vin: 1G1BL52W2RR107048, Located at 3118 N 33RD PL 35207"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Blue Chevrolet Caprice at 3118 N 33rd Pl ordered for removal",
+   "why": "The city will remove an inoperable vehicle from a neighborhood address and bill the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61795,
+  "item_number": "10",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes junk car from North 33rd Place; owner pays removal cost",
+   "why": "Abandoned blue Chevy Caprice at 3118 N 33rd Pl will be towed as a public nuisance. The registered owner will be charged for removal and disposal costs.",
+   "verdict": "unsupported_detail",
+   "note": "\"Junk\", \"abandoned\", towing and disposal costs are not in the minutes, which say an inoperable vehicle is removed and the cost of removal assessed.",
+   "quote": "NOP2026-00527 4-DOOR CHEVROLET CAPRICE Color: BLUE Tag ID: UNKNOWN Vin: 1G1BL52W2RR107048, Located at 3118 N 33RD PL 35207"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Blue Chevrolet Caprice at 3118 N 33rd Pl ordered for removal",
+   "why": "The city will remove an inoperable vehicle from a neighborhood address and bill the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61796,
+  "item_number": "11",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes inoperable vehicle deemed public nuisance at 1115 Suncrest Ln",
+   "why": "An abandoned black Nissan pickup will be towed from your neighborhood and scrapped as a public nuisance. Removal costs will be billed to the registered vehicle owner.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\", towing and scrapping are not in the minutes.",
+   "quote": "NOP2026-00543 2-DOOR NISSAN NWD PICKUP Color: BLACK Tag ID: No Tag Vin: UNKNOWN, Located at 1115 SUNCREST LN 35215"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Inoperable vehicle at 1115 Suncrest Ln to be removed as nuisance",
+   "why": "The city will remove a 2-door Nissan pickup from the property and assess removal costs to its registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61797,
+  "item_number": "12",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes inoperable vehicle from London Ave; owner pays removal cost",
+   "why": "Burgundy Chevrolet Silverado (Tag: YCK004) declared a public nuisance at 7024 London Ave will be towed and scrapped; the registered owner will be billed for removal costs.",
+   "verdict": "unsupported_detail",
+   "note": "Towing and scrapping are not in the minutes, which say only removal.",
+   "quote": "NOP2026-00543 4-DOOR CHEVROLET SILVERADO Color: BURUGNDY Tag ID: YCK004 Vin: UNKNOWN, Located at 7024 LONDON AVE 35206"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Inoperable vehicle at 7024 London Ave ordered removed as nuisance",
+   "why": "The city will remove a 4-door Chevrolet Silverado from 7024 London Ave and charge the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61798,
+  "item_number": "13",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned silver Toyota 4Runner from Goldwire Street",
+   "why": "Inoperable vehicle on Goldwire Street will be removed as a public nuisance; owner will be charged for removal costs.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00555 TOYOTA 4RUNNER SUV Color: SILVER Tag ID: 1C04W9C Vin: UNKNOWN, Located at 1400 GOLDWIRE ST 35211"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Remove inoperable vehicle as public nuisance at 1400 Goldwire St",
+   "why": "Inoperable 2004 Toyota 4Runner parked at 1400 Goldwire St will be removed as a public nuisance; removal costs will be charged to the registered owner.",
+   "verdict": "unsupported_detail",
+   "note": "The model year 2004 is not in the minutes.",
+   "quote": "NOP2026-00555 TOYOTA 4RUNNER SUV Color: SILVER Tag ID: 1C04W9C Vin: UNKNOWN, Located at 1400 GOLDWIRE ST 35211"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61799,
+  "item_number": "14",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes inoperable car as public nuisance on Goldwire Street",
+   "why": "Gray Acura MDX at 1400 Goldwire St will be towed and dismantled; removal costs will be billed to the vehicle's registered owner. Clears blight from neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "Towing and dismantling are not in the minutes, which say only removal.",
+   "quote": "NOP2026-00556 ACURA MDX SUV Color: GRAY Tag ID: 1A13Y5Y Vin: UNKNOWN, Located at 1400 GOLDWIRE ST 35211"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Inoperable vehicle at 1400 Goldwire St to be removed as nuisance",
+   "why": "The city will remove an inoperable gray Acura MDX from 1400 Goldwire St, and the owner will be charged for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61800,
+  "item_number": "15",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned SUV at 1400 Goldwire; costs charged to owner",
+   "why": "Nuisance vehicle removal clears neighborhood blight. Removal costs will be assessed against the registered owner of the black Acura MDX (Tag D29970J).",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00557 ACURA MDX SUV Color: BLACK Tag ID: D29970J Vin: UNKNOWN, Located at 1400 GOLDWIRE ST 35211"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Black Acura MDX at 1400 Goldwire St to be removed as nuisance",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and charge the registered owner for the cost of removal.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61801,
+  "item_number": "16",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Remove inoperable GMC Envoy at 1400 Goldwire St",
+   "why": "An inoperable vehicle at this address will be removed as a public nuisance; the registered owner will pay the removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City to remove abandoned GMC Envoy at 1400 Goldwire St",
+   "why": "Inoperable vehicle blocking your neighborhood will be hauled away; owner will pay removal costs. Clears blight from District.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" and \"blocking your neighborhood\" are not in the minutes; the vehicle is on a parcel.",
+   "quote": "NOP2026-00558 GMC ENVOY SUV Color: GRAY Tag ID: 1A13W0M Vin: UNKNOWN, Located at 1400 GOLDWIRE ST 35211"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61802,
+  "item_number": "17",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City to remove abandoned silver Lincoln from Goldwire Street",
+   "why": "Abatement of inoperable vehicles improves neighborhood conditions and public safety. Removal costs will be charged to the registered owner; property at 1409 Goldwire St will be cleared of the nuisance.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00559 4-DOOR LINCOLN TOWNCAR Color: SILVER Tag ID: 1765BB6 Vin: UNKNOWN, Located at 1409 GOLDWIRE ST 35211"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Silver Lincoln Towncar at 1409 Goldwire St to be removed",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and charge the owner for the removal cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61803,
+  "item_number": "18",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Inoperable vehicle at 1409 Goldwire St to be removed",
+   "why": "The city will remove a black 4-door Nissan Sentra and charge the registered owner for the removal cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes inoperable vehicle from Goldwire Street lot",
+   "why": "Abandoned black Nissan Sentra at 1409 Goldwire St will be towed and removed; costs billed to the registered owner. Clears public nuisance from neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" and \"lot\" are not in the minutes.",
+   "quote": "NOP2026-00560 4-DOOR NISSAN SENTRA Color: BLACK Tag ID: UNKNOWN Vin: 3N1AB7AP1EY322214, Located at 1409 GOLDWIRE ST 35211"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61804,
+  "item_number": "19",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Red 2-door Infinity at 1409 Goldwire St. to be removed",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and bill the registered owner for the removal cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Remove inoperable vehicle at 1409 Goldwire St as public nuisance",
+   "why": "Inoperable red Infinity sedan will be removed from neighborhood; removal costs charged to vehicle owner. Helps clear blight from residential areas.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the vehicle a sedan; the minutes describe a 2-door.",
+   "quote": "NOP2026-00561 2-DOOR INFINITY G5 Color: RED Tag ID: 1FN5195 Vin: JNKC5YE95M429593, Located at 1409 GOLDWIRE ST 35211"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61805,
+  "item_number": "20",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned car from Goldwire Street; owner pays removal costs",
+   "why": "Abandoned blue Oldsmobile at 1408 Goldwire Street will be towed and removed as a public nuisance. The registered owner will be billed for removal and disposal costs.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\", towing and disposal costs are not in the minutes.",
+   "quote": "NOP2026-00562 OLDSMOBILE CUTLASS SUPREME Color: BLUE Tag ID: UNKNOWN Vin: UNKNOWN, Located at 1408 GOLDWIRE ST 35211"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Blue Oldsmobile at 1408 Goldwire St to be removed as nuisance",
+   "why": "An inoperable vehicle parked at this address will be towed and scrapped; removal costs will be charged to the registered owner.",
+   "verdict": "unsupported_detail",
+   "note": "Towing and scrapping are not in the minutes, which say only removal.",
+   "quote": "NOP2026-00562 OLDSMOBILE CUTLASS SUPREME Color: BLUE Tag ID: UNKNOWN Vin: UNKNOWN, Located at 1408 GOLDWIRE ST 35211"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61806,
+  "item_number": "21",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned truck at 212 Omega St as public nuisance",
+   "why": "City removes inoperable yellow Freightline truck cab abandoned at 212 Omega St. Removal costs will be charged to the registered vehicle owner.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00565 FREIGHT LINE 600 TRUCK CAB Color: YELLOW Tag ID: 1173021 Vin: UNKNOWN, Located at 212 OMEGA ST 35205"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Inoperable truck cab at 212 Omega St to be removed",
+   "why": "The city will remove an inoperable yellow truck cab from 212 Omega St, with removal costs charged to the vehicle's registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61807,
+  "item_number": "22",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Inoperable vehicle at 512 SW 6th St authorized for removal",
+   "why": "The city will remove an inoperable 2004-door Chevy Impala from your neighborhood and bill the registered vehicle owner for the costs.",
+   "verdict": "wrong_party_or_fact",
+   "note": "\"2004-door Chevy Impala\" garbles the minutes' 4-door description.",
+   "quote": "NOP2026-00566 4-DOOR CHEVY IMPALA Color: BLACK Tag ID: UNKNOWN Vin: UNKNOWN, Located at 512 SW 6TH ST 35211"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes inoperable car at 512 SW 6th St as public nuisance",
+   "why": "Inoperable vehicle will be removed from neighborhood; owner will be billed for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 61808,
+  "item_number": "23",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Remove inoperable Ford Explorer from 512 SW 6th St as public nuisance",
+   "why": "Removal costs for the grey 4-door vehicle will be charged to the registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City to remove abandoned car at 512 SW 6th St; costs billed to owner",
+   "why": "Inoperable vehicle declared a public nuisance will be towed and disposed of. Owner of the grey 4-door Ford Explorer will be charged for removal costs.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\", towing and disposal are not in the minutes.",
+   "quote": "NOP2026-00567 4-DOOR FORD EXPLORER Color: GREY Tag ID: UNKNOWN Vin: UNKNOWN, Located at 512 SW 6TH ST 35211"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61809,
+  "item_number": "24",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Inoperable truck at 715 Avenue H to be removed as nuisance",
+   "why": "An inoperable 2-door Isuzu truck at 715 Avenue H will be removed and the cost of removal assessed to the registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned truck at 715 Avenue H as public nuisance",
+   "why": "Inoperable vehicle will be towed from the property; removal costs are charged to the registered owner. Addresses neighborhood blight and public safety concerns.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00570 2-DOOR ISUZUI TRUCK Color: WHITE Tag ID: UNKNOWN Vin: UNKNOWN, Located at 715 AVENUE H 35214"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61810,
+  "item_number": "25",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Inoperable vehicle at 1624 55th St authorized for removal",
+   "why": "The city will remove a tan 4-door Buick from 1624 55th St and charge the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes tan 4-door Buick as public nuisance at 1624 55th St",
+   "why": "Inoperable vehicle will be removed from neighborhood; removal costs charged to registered owner. Reduces blight and improves street conditions for residents nearby.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61811,
+  "item_number": "26",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Inoperable vehicle removed from 1624 55th St; owner billed for costs",
+   "why": "City removes abandoned white 4-door Chevrolet Impala from residential property and charges the registered owner for removal costs to recover public cleanup expenses.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00575 4-DOOR CHEVROLET IMPALA Color: WHITE Tag ID: UNKNOWN Vin: UNKNOWN, Located at 1624 55TH ST 35064"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Remove inoperable car at 1624 55th St",
+   "why": "The city will remove an inoperable white Chevrolet Impala from 1624 55th St and charge the registered owner for the removal cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61812,
+  "item_number": "27",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Remove inoperable vehicle at 1624 55th St, assess cost to owner",
+   "why": "The city will remove an inoperable brown Chevrolet van from 1624 55th St and charge the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned brown Chevrolet van from 55th Street",
+   "why": "Inoperable vehicle at 1624 55th St will be removed as a public nuisance; removal costs will be billed to the registered owner. Addresses blight and neighborhood quality-of-life concerns.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00576 CHEVROLET VAN Color: BROWN Tag ID: 1AB3895 Vin: UNKNOWN, Located at 1624 55TH ST 35064"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61813,
+  "item_number": "28",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned tan Mercedes from 55th Street as public nuisance",
+   "why": "Inoperable vehicle at 1624 55th Street will be towed and removed; costs charged to the registered owner. Clears blight and hazard from the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00577 4-DOOR MERCEDES BENZ C240 Color: TAN Tag ID: UNKNOWN Vin: UNKNOWN, Located at 1624 55TH ST 35064"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Remove inoperable vehicle at 1624 55th St",
+   "why": "The city will remove a tan 2004 Mercedes-Benz C240 declared a public nuisance from 1624 55th St, with costs charged to the registered vehicle owner.",
+   "verdict": "unsupported_detail",
+   "note": "The model year 2004 is not in the minutes.",
+   "quote": "NOP2026-00577 4-DOOR MERCEDES BENZ C240 Color: TAN Tag ID: UNKNOWN Vin: UNKNOWN, Located at 1624 55TH ST 35064"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61814,
+  "item_number": "29",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City to remove abandoned car at 1624 55th St; owner pays costs",
+   "why": "Abandoned vehicles attract crime and lower neighborhood property values. This removal clears a public nuisance from a residential block; the registered owner will be billed for removal costs.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" and the claim that such vehicles attract crime and lower property values are not in the minutes.",
+   "quote": "NOP2026-00578 4-DOOR HYUNDAI SONOTA Color: SILVER Tag ID: UNKNOWN Vin: UNKNOWN, Located at 1624 55TH ST 35064"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Remove inoperable vehicle as public nuisance at 1624 55th St",
+   "why": "Removal costs for the silver 4-door Hyundai Sonata will be charged to the registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61815,
+  "item_number": "30",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Silver Infinity Q30T to be removed from 1624 55th St",
+   "why": "An inoperable vehicle at this address will be removed and costs assessed to the registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Inoperable vehicle removal: 1624 55th St (costs billed to owner)",
+   "why": "City will remove an abandoned silver Infinity Q30T from 1624 55th St and bill the registered owner for removal costs. Keeps neighborhoods free of blighted vehicles.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which describe only an inoperable motor vehicle.",
+   "quote": "NOP2026-00579 4-DOOR INFINITY Q30T Color: SILVER Tag ID: UNKNOWN Vin: UNKNOWN, Located at 1624 55TH ST 35064"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61816,
+  "item_number": "31",
+  "title": "An Ordinance authorizing the Mayor or the Chief of Police to execute a three (3) year Interlocal Cooperative Agreement between the Drug Enforcement Agency (DEA) and the City of Birmingham for its Police Department (BPD), for participation of two BPD Officers in the DEA’s High Intensity Drug Trafficking Areas (HITDA) Task Force Program and Synthetics Precursors Enforcement and Regulation (SPEAR) Task Force Program, with disbursement of HIDTA and SPEAR resource funds to the City of Birmingham and reimbursement to the City for qualified salary and benefits as well as qualified expenses. The Agreement will cover the period beginning October 1, 2026, and ending September 30, 2029. [First Reading] [Funding Source: BPD Operating Budget]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "BPD deploys 2 officers to DEA drug task forces through 2029",
+   "why": "Two Birmingham police officers will join federal DEA teams targeting high-volume drug trafficking and synthetic drug precursors for three years. The city receives federal reimbursement for their salaries and expenses, with program beginning October 2026.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "BPD to assign 2 officers to DEA drug-trafficking task forces through 2029",
+   "why": "Two Birmingham police officers will join federal task forces targeting drug trafficking and synthetic drug precursors through September 2029, with the city receiving federal reimbursement for their salary, benefits, and expenses.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61817,
+  "item_number": "32",
+  "title": "An Ordinance authorizing the Mayor to execute and deliver a Cooperative Maintenance Agreement with the Alabama Department of Transportation (ALDOT), as the Cooperative Maintenance of a Public Right-of-Way Agreement and a permit to provide access to a State highway for the proposed 3rd Avenue West (AL-5 MP 131.05 – 131.68) Streetscape Improvements Construction Project, regarding the installation of roadway improvements, with curbs and gutters and stormwater drainage improvements and to execute any other documents necessary to effectuate the same.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "3rd Avenue West streetscape improvements get ALDOT permit",
+   "why": "City secures permission to install curbs, gutters, and stormwater drainage on 3rd Avenue West (AL-5 corridor). Project improves pedestrian safety and manages runoff in this section.",
+   "verdict": "unsupported_detail",
+   "note": "Pedestrian safety is not a stated purpose; the ordinance authorizes a cooperative maintenance agreement and permit for roadway, curb, gutter and drainage work.",
+   "quote": "regarding the installation of roadway improvements, with curbs and gutters and stormwater drainage improvements and to execute any other documents necessary to effectuate the same."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "3rd Avenue West streetscape improvements to add curbs, gutters, drainage",
+   "why": "Streetscape improvements including curbs, gutters, and stormwater drainage will be installed along 3rd Avenue West (AL-5 MP 131.05–131.68), requiring a cooperative agreement with ALDOT for access to the state highway.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61818,
+  "item_number": "33",
+  "title": "A Resolution amending Resolution No. 1290-25, adopted by the Council on August 12, 2025, under which the Council of the City of Birmingham, Alabama authorized the Mayor to execute all documents required for the City to enter into an Agreement with the State of Alabama, Administrative Director of Courts (ADC), Judicial Branch, “Mandatory Treatment Act of 1990” at Section 12-23-1 through 12-23-19, Code of Alabama 1975, for Court Referral Officers services in Birmingham Municipal Courts. Under the terms of the Amended Agreement, the Resolution is amended by striking the award and reimbursable not to exceed amount to the City from $42,684.00 and inserting the correct award and reimbursable to an amount not to exceed of $60,504.00, for Court Referral Officers services in the Birmingham Municipal Courts. The Mayor is further authorized to take all actions and execute such other documents as are appropriate and necessary in accordance with the terms of the Agreement. [Funding Source: The Court Referral Grant Fund 035]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Court Referral Officers grant increases to $60.5K for Municipal Courts",
+   "why": "State grant boost funds expanded court diversion and treatment referral services in Birmingham Municipal Courts, helping connect defendants to recovery support instead of jail time.",
+   "verdict": "unsupported_detail",
+   "note": "Expanded services and diversion \"instead of jail time\" are not in the minutes, which say the amount was corrected.",
+   "quote": "inserting the correct award and reimbursable to an amount not to exceed of $60,504.00, for Court Referral Officers services in the Birmingham Municipal Courts."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Court Referral Officers grant rises to $60,504",
+   "why": "The state will reimburse Birmingham up to $60,504 to fund Court Referral Officers in Municipal Courts, an increase from the prior agreement's $42,684.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61819,
+  "item_number": "34",
+  "title": "A Resolution authorizing the Mayor to execute and deliver an agreement with Altamont Park Conservancy to design hardscapes for the capital improvement project, in which Altamont Park Conservancy will provide a walking path and retaining walls in an amount not to exceed $10,000.00. $5,000.00 shall come from District 3 Discretionary Funds and $5,000.00 from Redmont Park Neighborhood Association Funds. [Funding Source: 001-00004231-542001 & 031 & 200_12140_12143_15198.540-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Altamont Park Conservancy gets $10,000 to build walking path and walls",
+   "why": "Altamont Park Conservancy will design and install a walking path and retaining walls at Altamont Park, funded by District 3 Discretionary Funds and Redmont Park Neighborhood Association Funds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Altamont Park gets $10K for walking path and retaining walls",
+   "why": "Altamont Park in Redmont Park (District 3) will gain a new walking path and retaining walls as part of a capital improvement project. Funded by District discretionary money and neighborhood association funds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61820,
+  "item_number": "35",
+  "title": "A Resolution authorizing the Mayor to enter into a Façade Improvement Program Loan Agreement between the City of Birmingham and Ashford’s Enterprise, LLC, for a Community Development Block Grant five-year forgivable loan under which Ashford’s Enterprise, LLC will undertake a project to improve the façade of the building located at 1224 Graymont Avenue West, Birmingham, AL 35208. The façade improvement loan amount will be $50,000.00 and is provided pursuant to Amendment No. 772. [Funding Source: DCP103CP 003932- Community Development Façade]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Ashford's Enterprise gets $50,000 façade loan for Graymont Avenue",
+   "why": "Ashford's Enterprise, LLC will receive a five-year forgivable Community Development Block Grant loan to improve the building façade at 1224 Graymont Avenue West.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards $50K façade-improvement loan to Ashford's Enterprise at 1224 Graymon",
+   "why": "Building exterior renovation at a long-vacant or deteriorated property improves neighborhood appearance and property values. Forgivable five-year loan means no repayment if the project succeeds, reducing barriers to local business investment.",
+   "verdict": "unsupported_detail",
+   "note": "\"Long-vacant or deteriorated property\", property values and \"no repayment if the project succeeds\" are not in the minutes; the headline is also cut off at \"Graymon\".",
+   "quote": "project to improve the façade of the building located at 1224 Graymont Avenue West, Birmingham, AL 35208. The façade improvement loan amount will be $50,000.00"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61821,
+  "item_number": "36",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver an agreement between the City of Birmingham and Brenda’s Brown Bosom Buddies, Inc., to provide educational material that focuses on education and community health activity forums to empower those in the City of Birmingham under which Brenda's Brown Bosom Buddies, Inc. will organize and host the “Sistah Strut” 5K Run Walk and Stroll; the Pink Hat and Tie Luncheon honoring Breast Cancer Survivors; and organize and coordinate with Ascension St. Vincent (Birmingham and East) and Princeton/Brookwood Diagnostic Center to provide donated mammogram services for a term of (1) one year for an amount not to exceed $8,000.00. Funds shall be allocated from District 6 in the amount of $2,500.00, District 7 in the amount of $3,000.00 and District 9 in the amount of $2,500.00. [Funding Source: (District 6) 001-00004260- 542001, (District 7) 001-00004270-542001 & (District 9) 001- 00004290-542001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds breast cancer awareness: $8K to Brenda's Brown Bosom Buddies",
+   "why": "Funds educational programs, a 5K run-walk, and free mammogram screenings across Districts 6, 7, and 9. Community members get health services and wellness education at no cost.",
+   "verdict": "unsupported_detail",
+   "note": "Districts 6, 7 and 9 are the funding sources, not a stated service area, and \"at no cost\" is stated only for the donated mammograms.",
+   "quote": "Funds shall be allocated from District 6 in the amount of $2,500.00, District 7 in the amount of $3,000.00 and District 9 in the amount of $2,500.00."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City funds breast cancer education, screening programs for $8,000",
+   "why": "Brenda's Brown Bosom Buddies will organize health forums, a 5K walk, and a survivor luncheon, and coordinate free mammogram services through Ascension St. Vincent and Princeton/Brookwood Diagnostic Center for one year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61822,
+  "item_number": "37",
+  "title": "A Resolution approving and authorizing the Mayor to execute and deliver an agreement between the City of Birmingham and Central Alabama Redevelopment Alliance in an amount not to exceed $219,500.00, to implement the Nonprofit Accelerator Program to strengthen the capacity, sustainability, and long-term impact of nonprofit organizations throughout Alabama by supporting grassroots, emerging, and community-based nonprofits through training, technical assistance, leadership development, and strategic partnerships under which under which Central Alabama Redevelopment Alliance will provide nonprofit capacity-building workshops, one-on-one technical assistance and coaching, grant readiness and compliance, support financial management and sustainability guidance, board governance and leadership development, partnership and ecosystem connections, and program evaluation and impact tracking though community engagement initiatives. $72,000.00 shall come from District 5, $122,500.00 from District 6, and $25,000.00 from District 9. [Funding Source: (District 5) 001-00004250-542001, (District 6) 001- 00004260-542001, and (District 9) 031-20504290-542001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds nonprofit capacity-building program for $219,500",
+   "why": "Birmingham partners with Central Alabama Redevelopment Alliance to train and support local nonprofits in fundraising, financial management, and leadership. Funding split across Districts 5, 6, and 9 strengthens grassroots organizations' ability to serve communities.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City funds nonprofit capacity-building program for $219,500",
+   "why": "Central Alabama Redevelopment Alliance will provide training, technical assistance, and leadership development to grassroots and emerging nonprofits across Alabama.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61823,
+  "item_number": "38",
+  "title": "A Resolution pursuant to §11-40-1, §11-47-11, §11-43-55 and §41-16- 51.(b)(9), Code of Alabama, authorizing the Mayor to execute an Agreement with Crime Stoppers of Metro Alabama, Inc. (“Crime Stoppers”), an Alabama non-profit corporation, under which Crime Stoppers agrees to provide to the City of Birmingham, recurring advertising and promotion of the resources of BPD via multiple media sources including, but not be limited to such media sources as fliers, signs, webpages, social media, newspapers, radio or television, for the purpose of aiding BPD in the prevention and detection of criminal activity. The term of the Agreement shall not exceed one (1) year and shall end on June 30, 2027. For said services the City will pay Crime Stoppers a total sum not to exceed $100,000.00. [Funding Source: G/L# 001_400_96700_96835.550-008 General Fund_Boards & Agencies_Boards & Agencies Other Servs_Crime Stoppers Annual Contributions-Other Services] (Submitted and",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City commits $100K to Crime Stoppers for BPD promotion",
+   "why": "Crime Stoppers will run ads across print, social media, radio, and TV to boost community tips on criminal activity through June 2027. The program helps Birmingham police solve and prevent crimes with public cooperation.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Crime Stoppers gets up to $100,000 for BPD promotion",
+   "why": "The city will spend up to $100,000 through June 30, 2027 to have Crime Stoppers advertise Birmingham Police Department resources through fliers, social media, newspapers, radio and television to help prevent and detect criminal activity.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61824,
+  "item_number": "39",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver a Software Agreement between the City of Birmingham and Environmental Systems Research Institute, Inc. (ESRI), under which ESRI shall provide updated hardware, software, maintenance, and support for the GIS Platform systems used by the Planning, Engineering and Permits Department for a term of three (3) years, FY27 - $180,400.00, FY28 - $180,400.00, and FY29- $180,400.00, for a total amount not to exceed $541,200.00. [Funding Source: 001.03701922.526001- System Support - Technology Maintenance Software Maintenance]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "ESRI wins $541,200 contract for GIS platform support",
+   "why": "The city will pay for updated hardware, software, maintenance and support for GIS systems used by Planning, Engineering and Permits over three years, starting FY27.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "GIS platform contract with ESRI renewed 3 years for $541K",
+   "why": "Planning, Engineering, and Permits Department maintains city mapping and zoning tools through this software. Ensures continuity of permit processing and development review systems.",
+   "verdict": "unsupported_detail",
+   "note": "A renewal, zoning tools, and permit processing and development review are not in the minutes.",
+   "quote": "under which ESRI shall provide updated hardware, software, maintenance, and support for the GIS Platform systems used by the Planning, Engineering and Permits Department"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61825,
+  "item_number": "40",
+  "title": "A Resolution pursuant to §11-40-1 and §11-43-55, Code of Alabama, 1975, authorizing the Mayor to enter and execute an Agreement with Galls, LLC, under which Galls, LLC will provide uniform items and related equipment to the Birmingham Police Department, as needed, for a period of up to three years. Galls, LLC is an authorized Vendor, licensed in the State of Alabama, under the BuyBoard national purchasing cooperative (BuyBoard Vendor Agreement #773-25). The total compensation to be paid for purchased goods under this Agreement shall not exceed $2,500,000.00 annually and shall not exceed a total of $7,500,000.00. [Funding Source: G/L # 001.04326001-522001 (Supplies and Clothing) and G/L # 001.04326001-518001 (Supplies and Public Safety Drafting)]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Police uniforms & gear: $7.5M three-year contract with Galls, LLC",
+   "why": "City commits $7.5M over three years to supply police uniforms, equipment, and related gear. This sole-source contract funds essential officer attire and tools from an authorized vendor through the BuyBoard cooperative.",
+   "verdict": "unsupported_detail",
+   "note": "Calls it a sole-source contract; the minutes say Galls is a vendor under the BuyBoard purchasing cooperative.",
+   "quote": "Galls, LLC is an authorized Vendor, licensed in the State of Alabama, under the BuyBoard national purchasing cooperative (BuyBoard Vendor Agreement #773-25)."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Galls, LLC wins $7.5M contract for police uniforms and equipment",
+   "why": "Birmingham Police Department will buy uniforms and related equipment from Galls, LLC for up to three years, spending up to $2.5M annually from city funds.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61826,
+  "item_number": "41",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver an agreement between the City of Birmingham and Governmentjobs.com dba NEOGOV, (“NEOGOV”), under which NEOGOV will provide maintenance and support for PowerDMS, which is currently being used by the Birmingham Police Department for a term of three (3) years; FY 2027 $47,485.25, FY 2028 $50,095.94, and FY 2029 $52,852.27, for a total not to exceed of $150,433.46. [Funding Source: 001.03701922.531020- System Support - Rental Software Leases]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "NEOGOV wins $150,433.46 contract for police software support",
+   "why": "Birmingham Police Department will continue using PowerDMS case management software under a three-year maintenance agreement funded through the general fund.",
+   "verdict": "unsupported_detail",
+   "note": "Calls PowerDMS case management software; the minutes do not say what it is.",
+   "quote": "NEOGOV will provide maintenance and support for PowerDMS, which is currently being used by the Birmingham Police Department for a term of three (3) years"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Police PowerDMS software: 3-year contract with NEOGOV for $150K",
+   "why": "Birmingham Police will continue using PowerDMS document-management system under a three-year maintenance agreement. Annual costs rise from $47,485 to $52,852 by 2029.",
+   "verdict": "unsupported_detail",
+   "note": "Calls PowerDMS a document-management system; the minutes do not say what it is.",
+   "quote": "NEOGOV will provide maintenance and support for PowerDMS, which is currently being used by the Birmingham Police Department for a term of three (3) years"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61827,
+  "item_number": "42",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver an agreement between the City of Birmingham and Granicus, LLC (Granicus), under which Granicus will provide software licensing for paperless production, viewing and streaming webcast distribution of the City Council Agenda and related activities for the City Clerk’s Office, for a term ending June 30, 2027, for an amount not to exceed $83,549.58. [Funding Source: 001.03701922.526001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Granicus gets $83,549.58 contract for City Council webcast software",
+   "why": "The City Clerk's Office will use Granicus software to stream and display City Council meetings online through June 30, 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Granicus software license: $83,550 for City Council webcasts through 2027",
+   "why": "City Clerk's Office gets streaming software for Council meetings and agendas. Keeps public sessions viewable online.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61828,
+  "item_number": "43",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a Tax Revenue Enhancement Agreement - Revenue Administration with HdL Companies, under which HdL Companies will provide annual software usage, processing, and support services to the Tax & License Division of Finance for the City of Birmingham for a term of one (1) year, in an amount not to exceed $600,000.00. [Funding Source: G/L 001.01900001. 527050]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "HdL Companies to provide tax software services for up to $600,000",
+   "why": "The city will commit up to $600,000 to HdL Companies for tax revenue administration software and support services for one year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City renews tax software contract with HdL Companies for $600K",
+   "why": "HdL Companies will continue processing tax licenses and payments for Birmingham residents and businesses. The one-year sole-source deal funds core Tax & License Division operations.",
+   "verdict": "unsupported_detail",
+   "note": "A renewal, a sole-source deal and processing of payments are not in the minutes.",
+   "quote": "HdL Companies will provide annual software usage, processing, and support services to the Tax & License Division of Finance for the City of Birmingham for a term of one (1) year"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61829,
+  "item_number": "44",
+  "title": "A Resolution approving and authorizing the Mayor to execute a Funding Agreement with Jefferson County Greenways Commission, an agency of the State of Alabama, under which the City will make an appropriation to Jefferson County Greenways Commission in an amount not to exceed $250,000.00, to support the operations of Red Mountain Park. The term of the Agreement will continue through June 30, 2027, subject to annual appropriation of funds by the City. [Funding Source: 001_400_96500_96546.550-006]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City commits $250K annually to Red Mountain Park operations through 2027",
+   "why": "Birmingham funds Red Mountain Park operations with up to $250,000 per year through mid-2027, supporting a major public recreation area. City Council must approve funds each year to continue the agreement.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says $250,000 annually or per year; the minutes state one appropriation not to exceed $250,000 for a term through June 30, 2027.",
+   "quote": "City will make an appropriation to Jefferson County Greenways Commission in an amount not to exceed $250,000.00, to support the operations of Red Mountain Park."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City commits up to $250K annually to Red Mountain Park operations",
+   "why": "The City will spend up to $250,000 per year to support Red Mountain Park operations through June 2027, subject to annual approval.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says $250,000 annually or per year; the minutes state one appropriation not to exceed $250,000 for a term through June 30, 2027.",
+   "quote": "City will make an appropriation to Jefferson County Greenways Commission in an amount not to exceed $250,000.00, to support the operations of Red Mountain Park."
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61830,
+  "item_number": "45",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver an agreement between the City of Birmingham and Jones Valley Teaching Farm, under which Jones Valley Teaching Farm shall provide community-based educational workshops, exhibits, and presentations to families (i.e., children, parents, etc.) using food as a foundation so that young people can lead, create, & grow a healthy future for themselves and their community. Funding shall come from District 5 in an amount not to exceed $50,000.00. [Funding Source: 031-20504250-542001]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds Jones Valley Teaching Farm $50K for youth food & education program",
+   "why": "District 5 residents support community workshops teaching kids healthy eating and leadership through food-based learning. Program runs on $50,000 set aside from District 5 special tax funds.",
+   "verdict": "unsupported_detail",
+   "note": "\"District 5 special tax funds\" is not in the minutes, which say only that funding comes from District 5.",
+   "quote": "Funding shall come from District 5 in an amount not to exceed $50,000.00."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Jones Valley Teaching Farm gets up to $50,000 for youth food workshops",
+   "why": "District 5 funds will pay Jones Valley Teaching Farm to run educational workshops and exhibits for families using food as the foundation for youth leadership and healthy community building.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61831,
+  "item_number": "46",
+  "title": "A Resolution pursuant to §11-40-1, §11-43-140 and §41-16-51(a)(16) of the Code of Alabama, 1975, authorizing the Mayor to execute and deliver a purchase agreement, for a period of not more than one (1) year with Lexipol, LLC for reference manuals and an annual subscription to Fire Policy subscription services for use by the Fire Department, with the City paying an amount not to exceed $35,331.37. Said funds to come from Account G/L# 001.02212011.527050 (Professional Services).",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Fire Department gets Lexipol policy subscription, up to $35,331.37",
+   "why": "The Fire Department will use Lexipol's reference manuals and policy subscription service for the next year to manage operational procedures.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fire Department renews Lexipol policy subscription for $35K",
+   "why": "Fire Department continues access to Lexipol's reference manuals and policy platform, which guides operational and safety procedures. One-year sole-source contract covering training and procedural compliance.",
+   "verdict": "unsupported_detail",
+   "note": "A renewal, a sole-source contract and training coverage are not in the minutes.",
+   "quote": "purchase agreement, for a period of not more than one (1) year with Lexipol, LLC for reference manuals and an annual subscription to Fire Policy subscription services"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61832,
+  "item_number": "47",
+  "title": "A Resolution pursuant to §11-40-1 and §38-2-9 of the Code of Alabama, to authorize the Mayor to expend funds and execute agreements for the 2026 Magic City Toy Drive. The Mayor is authorized to solicit generically, donations and participation of citizens and local vendors, through such means as billboards, radio ads or other indirect means. The City is authorized to receive and distribute donations of toys and other items, to provide for the care and emotional support of poor and needy children residing within the City, for the 2026 Magic City Toy Drive. The Mayor shall be authorized to execute such contracts as may be necessary for the hosting of the 2026 Magic City Toy Drive, promotion of the associated resources of the City and providing for vendor/sponsor participation in the event, in accordance with Birmingham General City Code §3-1-7 and the provisions of the Alabama Competitive Bid laws. Expenditure of City funds for the 2026 Magic City Toy drive shall not exceed $2,000.00. [G/L No. 001_061_01000.524-040 (General Fund Youth Services Administration Supplies - Other Small Equipment)]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City to spend up to $2,000 for 2026 Magic City Toy Drive",
+   "why": "The city will collect and distribute donated toys to poor and needy children in Birmingham as part of the annual Magic City Toy Drive.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City spends $2K to support 2026 Magic City Toy Drive",
+   "why": "Birmingham allocates $2,000 to collect and distribute toys to low-income children, with the Mayor authorized to solicit donations from residents and local vendors.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61833,
+  "item_number": "48",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver an agreement between the City of Birmingham and MCM Technology, LLC., under which MCM will provide annual support, maintenance, and evidence tracking software services used by the Birmingham Police Department (BPD) for a term of three (3) years; FY 2026 $12,174.00; FY 2027 $12,783.00, and FY 2028 $13,423.00, for a total amount not to exceed $38,380.00. [Funding Source: 001.03701922.526001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "MCM Technology wins $38,380 contract for police evidence software",
+   "why": "The Birmingham Police Department will pay MCM Technology $38,380 over three years for support, maintenance, and evidence tracking software services.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Police evidence tracking software: $38K, 3-year renewal with MCM",
+   "why": "BPD gets continued access to evidence management software critical for maintaining chain-of-custody records in criminal cases. Three-year renewal ensures uninterrupted digital record-keeping for investigations and prosecutions.",
+   "verdict": "unsupported_detail",
+   "note": "A renewal and chain-of-custody records for prosecutions are not in the minutes.",
+   "quote": "MCM will provide annual support, maintenance, and evidence tracking software services used by the Birmingham Police"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61834,
+  "item_number": "49",
+  "title": "A Resolution authorizing the Mayor to execute an Agreement between the City of Birmingham and the Offender Alumni Association (“Consultant”) for the continued administration of the Jefferson County Hospital-linked Violence Intervention Program (HVIP). Under the Agreement, the Consultant will provide case management, education, employment support, housing, food, utility, and transportation services to Program participants through June 30, 2027, in an amount not to exceed $1,154,574.00.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds violence intervention program $1.15M through 2027",
+   "why": "Birmingham continues funding the hospital-linked Violence Intervention Program, which provides case management, employment, housing, and food support to at-risk participants. Program runs through June 2027 with Offender Alumni Association as administrator.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 61835,
+  "item_number": "50",
+  "title": "A Resolution, pursuant to §11-40-1 and §38-2-9, Code of Alabama 1975, authorizing the Mayor to execute and deliver an agreement with Reach One Foundation to provide youth mentoring, academic tutoring, and life- skills programming to at-risk youth in the Birmingham metro area, with services delivered through a combination of in-school, after-school, and community-based settings, for a term of (1) year. Funding shall come from District 2 in an amount not to exceed $500.00. [Funding Source: 001-00004220-542001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Reach One Foundation to provide youth mentoring for 1 year",
+   "why": "District 2 will fund mentoring, tutoring, and life-skills programs for at-risk youth in Birmingham through in-school, after-school, and community settings.",
+   "verdict": "missed_key_fact",
+   "note": "Leaves out the amount, which is $500.",
+   "quote": "Funding shall come from District 2 in an amount not to exceed $500.00."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "District 2 funds $500 youth mentoring deal with Reach One Foundation",
+   "why": "At-risk youth in Birmingham metro area gain access to tutoring, mentoring, and life-skills programs through school and community settings. One-year program starts immediately.",
+   "verdict": "unsupported_detail",
+   "note": "\"Starts immediately\" is not in the minutes, which give a one-year term and no start date.",
+   "quote": "settings, for a term of (1) year. Funding shall come from District 2 in an amount not to exceed $500.00."
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61836,
+  "item_number": "51",
+  "title": "A Resolution approving and authorizing the Mayor to execute, for and as the act of said City, an agreement with Rebirth Community Corporation, under which Rebirth Community Corporation will organize, plan, and facilitate the following: District 1 Initiatives- Be Litter Free Events, Youth Enrichment Activities, Financial Literacy, and Community Outreach for a term ending on June 30, 2027, in an amount not to exceed $50,000.00. [Funding Source: 001-01004211-527014]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City funds community programs in District 1 through $50K grant",
+   "why": "District 1 residents gain access to litter cleanup events, youth activities, and financial literacy classes through a $50,000 partnership with Rebirth Community Corporation running through June 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Rebirth Community Corp wins $50K for District 1 youth and outreach",
+   "why": "Rebirth Community Corporation will run litter cleanup events, youth enrichment, financial literacy classes, and community outreach in District 1 through June 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61837,
+  "item_number": "52",
+  "title": "A Resolution approving and authorizing the Mayor to execute and deliver a Professional Services Agreement between the City of Birmingham and REV Birmingham, Inc. for a term ending on June 30, 2028, in an amount not to exceed $125,000.00, under which REV Birmingham, Inc. will develop and manage a public engagement process and will develop and manage a request-for-proposal process and planning regarding the Richard Arrington Jr. Bridge and 22nd Street Bridge. [Funding Source: Account No. DCP157CP 003817]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City hires REV Birmingham for $125K bridge planning and community engagement",
+   "why": "REV Birmingham will lead the public input process and planning for repairs or improvements to the Richard Arrington Jr. Bridge and 22nd Street Bridge, two major east-west crossings. The work runs through mid-2028.",
+   "verdict": "unsupported_detail",
+   "note": "Repairs or improvements and \"two major east-west crossings\" are not in the minutes, which describe a public engagement and request-for-proposal process.",
+   "quote": "under which REV Birmingham, Inc. will develop and manage a public engagement process and will develop and manage a request-for-"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "REV Birmingham wins $125,000 contract for bridge planning",
+   "why": "The city will pay up to $125,000 for public engagement and planning work on the Richard Arrington Jr. Bridge and 22nd Street Bridge through June 2028.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61838,
+  "item_number": "53",
+  "title": "A Resolution approving the abatement of state, county and municipal non- educational ad valorem taxes for a period of ten years to induce Parkside Hotel Partners, LP, to develop a brownfield site located at 1625, 1627 and 1631 First Avenue South, Birmingham, for use as a 140-room hotel with a signature restaurant and retail space, pursuant to the Alabama Land Recycling and Economic Redevelopment Act, Chapter 30E of Title 22 of the Code of Alabama (1975), and the Brownfield Development Tax Abatement Act, Chapter 9C of Title 40 of the Code of Alabama (1975), and authorizing the Mayor to execute a Brownfield Development Tax Abatement Agreement with Parkside Hotel Partners, LP.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "10-year tax abatement approved for 140-room hotel on brownfield site",
+   "why": "Parkside Hotel Partners will develop an abandoned brownfield at First Avenue South into a hotel, restaurant, and retail space. The city forgoes property taxes for 10 years to make cleanup and development financially viable.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" and cleanup viability are not in the minutes, and the abatement is of non-educational ad valorem taxes at three levels, not the city's property taxes alone.",
+   "quote": "A Resolution approving the abatement of state, county and municipal non-educational ad valorem taxes for a period of ten years to induce Parkside Hotel Partners, LP, to develop a brownfield site"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Parkside Hotel Partners gets 10-year tax break for brownfield development",
+   "why": "Parkside Hotel Partners will develop a 140-room hotel with restaurant and retail at three First Avenue South properties, with state, county and municipal taxes abated for ten years to induce the project.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61839,
+  "item_number": "54",
+  "title": "A Resolution supporting the rebate of state lodging taxes to Parkside Hotel Partners LP pursuant to the Sweet Home Alabama Tourism Investment Act.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City endorses lodging tax rebate for Parkside Hotel Partners",
+   "why": "City backs a state tax incentive program designed to spur hotel development and tourism investment. The outcome affects whether Parkside Hotel Partners qualifies for lodging tax rebates under Alabama's tourism law.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Parkside Hotel Partners LP approved for state lodging tax rebate",
+   "why": "The city supports a state tax rebate to Parkside Hotel Partners LP under the Sweet Home Alabama Tourism Investment Act.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "The headline says the firm was approved for the rebate; the Council adopted only a resolution supporting a state rebate.",
+   "quote": "A Resolution supporting the rebate of state lodging taxes to Parkside Hotel Partners LP pursuant to the Sweet Home Alabama Tourism Investment Act."
+  },
+  "better": "old"
+ },
+ {
+  "id": 61840,
+  "item_number": "55",
+  "title": "A Resolution authorizing the Mayor to apply, submit, accept, and expend all grant funds for the Alternative Fuels Transition Program. The grant opportunity is provided by Alabama Partners for Clean Air, the Alabama Clean Fuels Coalition. The request will be up to $32,000.00. Applications are on a first-come, first-serve basis.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City pursues $32K state grant for vehicle fuel-conversion program",
+   "why": "Birmingham is seeking funding to help vehicles switch to cleaner fuels, reducing air pollution. The state grant is first-come, first-served, so timing matters.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Calls it a state grant; the minutes name Alabama Partners for Clean Air and the Alabama Clean Fuels Coalition as the provider, and do not describe a vehicle conversion program.",
+   "quote": "The grant opportunity is provided by Alabama Partners for Clean Air, the Alabama Clean Fuels Coalition. The request will be up to $32,000.00."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City seeks up to $32,000 grant for Alternative Fuels Transition Program",
+   "why": "If awarded, the grant will fund the city's alternative fuels transition efforts, which help reduce emissions and air pollution in Birmingham.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61841,
+  "item_number": "56",
+  "title": "A Resolution authorizing the Mayor to apply, submit, accept, and expend all grant funds for the Birmingham MPO Transportation Improvement Program (TIP) for fiscal years 2028 to 2031. The request will be up to $4,006,440.40. The funds will be utilized to replace the bridges on West Blvd and 1st Ct N next to Roebuck Golf Course. There is a 20% local match.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City seeks $4,006,440.40 grant to replace bridges on West Blvd and 1st Ct N",
+   "why": "If approved, the city will apply for federal transportation funds to replace two bridges near Roebuck Golf Course, with the city covering 20% of the project cost through a local match.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Federal grant: $4M for bridge replacements on West Blvd and 1st Ct N",
+   "why": "City secures $4M federal grant to replace aging bridges near Roebuck Golf Course, improving safety and traffic flow. Local cost: ~$801K (20% match).",
+   "verdict": "wrong_amount_count_total",
+   "note": "Gives a local cost of about $801K that the minutes do not state, and says the grant is secured when the resolution authorizes applying for up to $4,006,440.40.",
+   "quote": "The request will be up to $4,006,440.40. The funds will be utilized to replace the bridges on West Blvd and 1st Ct N next to Roebuck Golf Course. There is a 20% local match."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61842,
+  "item_number": "57",
+  "title": "A Resolution authorizing the Mayor to apply, submit, accept, and expend all grant funds for the Birmingham MPO Transportation Improvement Program (TIP) for fiscal years 2028 to 2031. The request will be up to $5,000,000.00. The funds will be utilized for the Red Rock Trail Action Plan Corridor C: Robert Jemison Rd to the western end of Vulcan Trail. There is a 20% local match.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City seeks up to $5M grant for Vulcan Trail expansion",
+   "why": "If awarded, the grant will fund improvements to the Red Rock Trail corridor from Robert Jemison Road to Vulcan Trail's western end over fiscal years 2028–2031, with Birmingham providing 20% of the project cost locally.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City secures $5M federal grant for Red Rock Trail expansion 2028–2031",
+   "why": "New pedestrian and cycling infrastructure will connect Robert Jemison Road to Vulcan Trail, improving neighborhood access and recreation. City must commit $1.25M in matching funds.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Gives a $1.25M match that the minutes do not state, and says the grant is secured when the resolution authorizes applying for up to $5,000,000.",
+   "quote": "The request will be up to $5,000,000.00. The funds will be utilized for the Red Rock Trail Action Plan Corridor C: Robert Jemison Rd to the western end of Vulcan Trail. There is a 20% local match."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61843,
+  "item_number": "58",
+  "title": "A Resolution authorizing the Mayor to apply, submit, accept, and expend all grant funds for the Bureau of Justice Assistance, FY26 Edward Byrne Memorial Justice Assistance Grant Program (JAG). The grant opportunity is provided by the U.S. Department of Justice (DOJ). The 2026 allocation is $349,930.00 (Birmingham $280,634.00 and Jefferson County $69,296.00). There is no match required.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City secures $280,634 federal grant for 2026 public safety programs",
+   "why": "Birmingham receives federal funding from the U.S. Department of Justice to support law enforcement and criminal justice initiatives citywide with no local match required.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Birmingham to seek $280,634 federal justice grant",
+   "why": "The city will apply for federal funds to support public safety operations and programs through the Edward Byrne Memorial Justice Assistance Grant Program, with no local matching funds required.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61844,
+  "item_number": "59",
+  "title": "A Resolution determining that the building or structure located at 1715 Avenue F, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1715 Avenue F ordered demolished",
+   "why": "The building will be demolished after being declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "1715 Avenue F ordered demolished as unsafe nuisance",
+   "why": "Building declared unsafe and a public nuisance; demolition removes blight and hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61845,
+  "item_number": "60",
+  "title": "A Resolution determining that the building or structure located at 7620 2nd Avenue South, Birmingham, Alabama 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 7620 2nd Ave S",
+   "why": "Unsafe structure at 7620 2nd Avenue South will be torn down, removing a public safety and blight hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 7620 2nd Avenue South ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will have it torn down.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61846,
+  "item_number": "61",
+  "title": "A Resolution determining that the building or structure located at 712 29th Street SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 712 29th Street SW ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 712 29th Street SW ordered demolished",
+   "why": "A blighted property deemed unsafe and a public nuisance will be removed from the neighborhood, clearing the way for future development or land recovery.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment, land recovery or reuse of the parcel is not in the minutes, which only find the building unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 712 29th Street SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61847,
+  "item_number": "62",
+  "title": "A Resolution determining that the building or structure located at 248 Munger Avenue, Birmingham, Alabama 35211 (Building A), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 248 Munger Ave",
+   "why": "Unsafe structure at 248 Munger Avenue will be demolished, removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 248 Munger Ave ordered demolished",
+   "why": "The city is directing demolition of a building deemed unsafe and a public nuisance at 248 Munger Avenue.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61848,
+  "item_number": "63",
+  "title": "A Resolution determining that the building or structure located at 248 Munger Avenue, Birmingham, Alabama 35211 (Building B), to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 248 Munger Ave",
+   "why": "Blighted structure at 248 Munger Avenue will be torn down, removing a hazard from the neighborhood and opening the parcel for redevelopment.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment, land recovery or reuse of the parcel is not in the minutes, which only find the building unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 248 Munger Avenue, Birmingham, Alabama 35211 (Building B), to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 248 Munger Ave ordered demolished",
+   "why": "The city is directing demolition of a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61849,
+  "item_number": "64",
+  "title": "A Resolution determining that the building or structure located at 761 30th Street SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 761 30th Street SW ordered demolished",
+   "why": "The city has declared the building unsafe and a public nuisance, and will have it torn down.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 761 30th Street SW",
+   "why": "A condemned building in southwest Birmingham will be torn down after city officials determined it poses a safety hazard. Removal of blighted structures improves neighborhood safety and property values.",
+   "verdict": "unsupported_detail",
+   "note": "Improved property values are not in the minutes.",
+   "quote": "A Resolution determining that the building or structure located at 761 30th Street SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61850,
+  "item_number": "65",
+  "title": "A Resolution determining that the building or structure located at 2616 15th Street, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2616 15th St. ordered demolished",
+   "why": "The city will demolish the building at 2616 15th Street, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 2616 15th Street",
+   "why": "Removes a condemned structure deemed unsafe and a public nuisance from the neighborhood. Demolition clears the site for potential redevelopment or land recovery.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment, land recovery or reuse of the parcel is not in the minutes, which only find the building unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 2616 15th Street, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61851,
+  "item_number": "66",
+  "title": "A Resolution determining that the building or structure located at 1629 30th Street, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 1629 30th Street",
+   "why": "Unsafe building at 1629 30th Street will be demolished to remove a public hazard and blight from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1629 30th Street to be demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61852,
+  "item_number": "67",
+  "title": "A Resolution determining that the building or structure located at 1527 Dennison Avenue SW, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1527 Dennison Ave SW to be demolished",
+   "why": "The city will demolish the structure at this address, which it has determined to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 1527 Dennison Ave SW",
+   "why": "Blighted structure at 1527 Dennison Avenue will be torn down, removing an unsafe public nuisance from the neighborhood. Demolition clears the path for potential redevelopment and improves safety.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment, land recovery or reuse of the parcel is not in the minutes, which only find the building unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1527 Dennison Avenue SW, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61853,
+  "item_number": "68",
+  "title": "A Resolution determining that the building or structure located at 1020 Jersey Street, Birmingham, Alabama 35224, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 1020 Jersey Street ordered demolished",
+   "why": "City declares the structure a public nuisance and will demolish it. Removes a blighted property from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "1020 Jersey Street building ordered demolished",
+   "why": "The building at 1020 Jersey Street will be demolished after the City determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61854,
+  "item_number": "69",
+  "title": "A Resolution determining that the building or structure located at 2434 Brookhaven Avenue SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 2434 Brookhaven Ave SW",
+   "why": "Unsafe structure at 2434 Brookhaven Avenue SW will be demolished to remove a public health and safety hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 2434 Brookhaven Ave SW ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61855,
+  "item_number": "70",
+  "title": "A Resolution determining that the building or structure located at 1236 18th Place SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 1236 18th Place SW",
+   "why": "Unsafe structure declared public nuisance and marked for removal. Demolition clears blight from residential area and reduces neighborhood safety risks.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1236 18th Place SW to be demolished",
+   "why": "The city is ordering demolition of a structure deemed unsafe and a public nuisance at this address in your neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61856,
+  "item_number": "71",
+  "title": "A Resolution determining that the building or structure located at 720 64th Place South, Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 720 64th Place South",
+   "why": "Removes a condemned structure deemed unsafe and a public nuisance from the neighborhood. Demolition clears the path for potential redevelopment or land recovery.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment, land recovery or reuse of the parcel is not in the minutes, which only find the building unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 720 64th Place South, Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 720 64th Place South ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance, and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61857,
+  "item_number": "72",
+  "title": "A Resolution determining that the building or structure located at 4920 Avenue R, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 4920 Avenue R",
+   "why": "Removes a blighted, unsafe structure from the neighborhood. Addresses public safety and neighborhood blight in the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 4920 Avenue R declared unsafe and ordered demolished",
+   "why": "The city will demolish the structure at 4920 Avenue R, which has been determined to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61858,
+  "item_number": "73",
+  "title": "A Resolution determining that the building or structure located at 541 64th Street South, Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 541 64th Street South ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 541 64th Street South",
+   "why": "An unsafe, abandoned structure in your neighborhood will be torn down. Demolition removes blight, improves safety, and clears the way for potential reuse of the parcel.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" and reuse of the parcel are not in the minutes.",
+   "quote": "A Resolution determining that the building or structure located at 541 64th Street South, Birmingham, Alabama 35212, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61859,
+  "item_number": "74",
+  "title": "A Resolution determining that the building or structure located at 1560 Bessemer Road, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1560 Bessemer Road ordered demolished",
+   "why": "The City Council has determined the building is unsafe and a public nuisance, and ordered its demolition to remove a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 1560 Bessemer Road ordered demolished",
+   "why": "Property declared unsafe and a public nuisance will be demolished to clear blight and improve neighborhood safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61860,
+  "item_number": "75",
+  "title": "A Resolution determining that the building or structure located at 1836 47th Street, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 1836 47th Street",
+   "why": "Unsafe building at 1836 47th Street will be demolished, removing a public hazard from the neighborhood. Property clearance is the first step toward redevelopment or land recovery.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment, land recovery or reuse of the parcel is not in the minutes, which only find the building unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1836 47th Street, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1836 47th Street ordered demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will have it torn down.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61861,
+  "item_number": "76",
+  "title": "A Resolution determining that the building or structure located at 1601 51st Street, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 1601 51st Street",
+   "why": "Unsafe structure declared public nuisance; city will demolish building. Clears blight and hazard from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1601 51st Street to be demolished",
+   "why": "The city will demolish a building at 1601 51st Street that it has determined to be unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61862,
+  "item_number": "77",
+  "title": "A Resolution determining that the building or structure located at 1208 31st Street SW, Birmingham, Alabama 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 1208 31st St SW",
+   "why": "Unsafe structure deemed a public nuisance will be removed, improving neighborhood safety and blight conditions in the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1208 31st Street SW directed for demolition",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61863,
+  "item_number": "78",
+  "title": "A Resolution determining that the building or structure located at 3113 Wesley Avenue SW, Birmingham, Alabama 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition ordered for unsafe building at 3113 Wesley Avenue SW",
+   "why": "City declares vacant or blighted structure unsafe and orders removal, clearing the property for potential future development or stabilization of the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "\"Vacant\" and future development are not in the minutes.",
+   "quote": "A Resolution determining that the building or structure located at 3113 Wesley Avenue SW, Birmingham, Alabama 35221, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3113 Wesley Avenue SW directed to be demolished",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61864,
+  "item_number": "79",
+  "title": "A Resolution determining that the building or structure located at 3112 Wesley Avenue SW, Birmingham, Alabama 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3112 Wesley Ave SW ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance and ordered it demolished, which will remove a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 3112 Wesley Ave SW ordered demolished",
+   "why": "City will demolish a condemned structure deemed unsafe and a public nuisance. Removal improves neighborhood safety and reduces blight in the area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61865,
+  "item_number": "80",
+  "title": "A Resolution determining that the building or structure located at 828 27th Street SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 828 27th Street SW",
+   "why": "This abandoned structure will be torn down to eliminate a public nuisance and safety hazard in the neighborhood. Demolition helps clear blight and protect residents from dangerous conditions.",
+   "verdict": "unsupported_detail",
+   "note": "\"Abandoned\" is not in the minutes, which find the building unsafe and a public nuisance.",
+   "quote": "A Resolution determining that the building or structure located at 828 27th Street SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 828 27th Street SW directed for demolition",
+   "why": "The city has determined the building is unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61866,
+  "item_number": "81",
+  "title": "A Resolution determining that the building or structure located at 1737 Jefferson Avenue, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1737 Jefferson Avenue ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will be demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 1737 Jefferson Ave",
+   "why": "Unsafe structure at 1737 Jefferson Avenue will be demolished, removing a public safety hazard and blight from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61867,
+  "item_number": "82",
+  "title": "A Resolution determining that the building or structure located at 1766 Lincoln Place, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 1766 Lincoln Place ordered demolished",
+   "why": "City will demolish a condemned property deemed unsafe and a public nuisance. Removal of blighted structures improves neighborhood safety and may clear the path for redevelopment or land recovery.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment, land recovery or reuse of the parcel is not in the minutes, which only find the building unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1766 Lincoln Place, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1766 Lincoln Place ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance, and will proceed with demolition to remove the hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61868,
+  "item_number": "83",
+  "title": "A Resolution determining that the building or structure located at 1829 14th Avenue North, Birmingham, Alabama 35234, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 1829 14th Avenue North",
+   "why": "Eliminates a blighted property designated as a public nuisance and safety hazard. Clears the way for potential redevelopment or stabilization of the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment, land recovery or reuse of the parcel is not in the minutes, which only find the building unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1829 14th Avenue North, Birmingham, Alabama 35234, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1829 14th Ave N deemed unsafe, ordered demolished",
+   "why": "The building will be demolished after the city determined it is unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61869,
+  "item_number": "84",
+  "title": "A Resolution determining that the building or structure located at 517 Avenue Y, Birmingham, Alabama 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 517 Avenue Y ordered demolished",
+   "why": "City will tear down a blighted structure deemed unsafe and a public nuisance in your neighborhood. Demolition removes a blight hazard and clears the way for potential redevelopment or green space.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment or green space is not in the minutes.",
+   "quote": "A Resolution determining that the building or structure located at 517 Avenue Y, Birmingham, Alabama 35214, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 517 Avenue Y ordered demolished as unsafe nuisance",
+   "why": "The city will demolish a building declared unsafe and a public nuisance, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61870,
+  "item_number": "85",
+  "title": "A Resolution determining that the building or structure located at 1808 9th Street NW, Birmingham, Alabama 35215, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council orders demolition of unsafe building at 1808 9th Street NW",
+   "why": "Unsafe structure at 1808 9th Street NW will be torn down, removing a blighted property from the neighborhood. Demolition clears the way for land recovery and improved public safety.",
+   "verdict": "unsupported_detail",
+   "note": "Redevelopment, land recovery or reuse of the parcel is not in the minutes, which only find the building unsafe and direct demolition.",
+   "quote": "A Resolution determining that the building or structure located at 1808 9th Street NW, Birmingham, Alabama 35215, to be unsafe, a public nuisance, and directing that it be demolished."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "1808 9th Street NW building ordered demolished",
+   "why": "The building at 1808 9th Street NW is being demolished after being determined unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61871,
+  "item_number": "86",
+  "title": "A Resolution determining that the building or structure located at 8517 2nd Avenue South, Birmingham, Alabama 35206, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 8517 2nd Avenue South",
+   "why": "Unsafe structure at 8517 2nd Avenue South will be demolished to eliminate public hazard and blight from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 8517 2nd Avenue South ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61872,
+  "item_number": "87",
+  "title": "A Resolution accepting the lump sum proposal of T&F, Inc., Birmingham in the amount of $28,750.00, at the East Pinson Valley Recreation Center to replace wiring and light fixtures located at 3000 Jefferson State Parkway, Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with T&F, Inc., in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: PR102CP 003970-001]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "T&F, Inc. wins $28,750 contract for East Pinson Valley Recreation Center wiring",
+   "why": "The city will pay T&F, Inc. $28,750 to replace wiring and light fixtures at the East Pinson Valley Recreation Center on Jefferson State Parkway.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards $28,750 contract to T&F, Inc. for recreation center electrical work",
+   "why": "East Pinson Valley Recreation Center will get new wiring and light fixtures at 3000 Jefferson State Parkway. Improves facility safety and usability for residents.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61873,
+  "item_number": "88",
+  "title": "A Resolution accepting and approving the bid of Budget Janitorial Supply, Pelham, Alabama, for janitorial products and supplies, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the City of Birmingham Purchasing Division-Central Warehouse Stores, for a period of one (1) year, this being the lowest, most responsive bid submitted. [G/L Account: 001-00000000-152003-0000000-00000000- 000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Janitorial supply contract awarded to Budget Janitorial Supply",
+   "why": "City commits to a one-year janitorial supply agreement with Budget Janitorial Supply (Pelham, AL) as the lowest responsive bidder after competitive review of three submissions.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Budget Janitorial Supply wins janitorial supplies contract",
+   "why": "Budget Janitorial Supply will supply janitorial products and supplies to the city's warehouse for one year at unit prices set through competitive bid.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61874,
+  "item_number": "89",
+  "title": "A Resolution accepting and approving the bid of United Rentals (North America), Alex City, Alabama, for equipment rental, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the City of Birmingham Public Works Department, for a period of one (1) year, contingent upon Council approval, per the State of Alabama Master Agreement #MA240000004942. [Appropriated in FY2026-2027 Budget; G/L Account: 001-04940229-531005-0000000-00000000-000- 00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City approves equipment rental contract with United Rentals",
+   "why": "Public Works will rent construction and maintenance equipment as needed for one year through a competitive state contract. Citizens fund this essential city operations support.",
+   "verdict": "unsupported_detail",
+   "note": "\"Construction and maintenance equipment\" and a \"competitive\" state contract are not in the minutes, which cite a State master agreement.",
+   "quote": "for equipment rental, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the City of Birmingham Public Works Department"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "United Rentals wins equipment rental contract for Public Works",
+   "why": "The city will rent equipment from United Rentals for Public Works operations over one year at negotiated unit prices.",
+   "verdict": "unsupported_detail",
+   "note": "\"Negotiated\" unit prices are not in the minutes, which say unit prices on file.",
+   "quote": "for equipment rental, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the City of Birmingham Public Works Department"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61875,
+  "item_number": "90",
+  "title": "A Resolution approving payment to Amazon Capital Services, Seattle, Washington, in the amount of $4,014.40, for the purchase of tablecloths, for the Boutwell Auditorium, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-00101521-511022-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Amazon Capital Services paid $4,014.40 for Boutwell Auditorium tablecloths",
+   "why": "The city is spending $4,014.40 on tablecloths for the Boutwell Auditorium.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City approves $4,014 for tablecloths at Boutwell Auditorium",
+   "why": "Boutwell Auditorium receives supplies needed for events and public gatherings.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61876,
+  "item_number": "91",
+  "title": "A Resolution approving payment to Knox Associates, Inc. dba Knox Company, Phoenix, Arizona, in the amount of $128,430.00, for the purchase of sixty (60) rapid access KeySecure eLocks, and related parts and accessories, for the Birmingham Fire Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated in the FY 2026-2027 Budget; G/L Account: 001-02212009-525010-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Fire Department buys 60 KeySecure eLocks from Knox Company for $128,430",
+   "why": "Birmingham Fire Department is purchasing rapid-access locking equipment for $128,430 from general funds budgeted in FY 2026-2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fire Department buys 60 rapid-access KeySecure eLocks for $128K",
+   "why": "Firefighters get faster entry to secure buildings during emergencies. Equipment purchase is funded through the FY 2026-2027 budget.",
+   "verdict": "unsupported_detail",
+   "note": "Faster entry to secure buildings during emergencies is not a purpose the minutes state.",
+   "quote": "for the purchase of sixty (60) rapid access KeySecure eLocks, and related parts and accessories, for the Birmingham Fire Department"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61877,
+  "item_number": "92",
+  "title": "A Resolution approving payment to Summit Sales & Service Co., Inc., Birmingham, in the amount of $9,849.20, to purchase miscellaneous fuel dispenser parts, as needed, for the Department of Equipment Management, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-151004-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Summit Sales & Service wins $9,849.20 for fuel dispenser parts",
+   "why": "The city will pay Summit Sales & Service Co., Inc. $9,849.20 for miscellaneous fuel dispenser parts needed by the Department of Equipment Management.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City spends $9,849 on fuel dispenser parts from Summit Sales",
+   "why": "Department of Equipment Management buys replacement parts for fuel dispensers used by city vehicles and equipment. Routine maintenance purchase approved for FY 2026-2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61878,
+  "item_number": "93",
+  "title": "A Resolution authorizing the Chief Financial Officer to make four (4) refunds in the total amount of $113,198.07.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City issues $113,198 in refunds from general fund",
+   "why": "Four taxpayers receive refunds totaling $113,198, reducing city revenue. The refunds come from the general fund, which supports basic services like police, fire, and infrastructure.",
+   "verdict": "unsupported_detail",
+   "note": "The general fund and \"taxpayers\" are not in the minutes, which give only four refunds and the total.",
+   "quote": "A Resolution authorizing the Chief Financial Officer to make four (4) refunds in the total amount of $113,198.07."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City approves four refunds totaling $113,198.07",
+   "why": "The city will return $113,198.07 to four parties through refunds approved by the Chief Financial Officer.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61879,
+  "item_number": "94",
+  "title": "A Resolution approving the itemized expense accounts of appointed and elected officials.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council approves expense accounts for appointed and elected officials",
+   "why": "City officials' spending on travel, meals, and other expenses becomes public record. Ensures transparency in how public funds reimburse officials for authorized business costs.",
+   "verdict": "unsupported_detail",
+   "note": "Travel, meals and becoming public record are not in the minutes.",
+   "quote": "A Resolution approving the itemized expense accounts of appointed and elected officials."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Approve expense accounts for elected and appointed officials",
+   "why": "The city will reimburse itemized expenses claimed by elected and appointed officials.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61880,
+  "item_number": "95",
+  "title": "A Resolution approving the advanced expense accounts of appointed and elected officials.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council approves expense reimbursement for city officials",
+   "why": "Routine vote to reimburse elected and appointed officials for business expenses from the city budget. Citizens deserve transparency on how public funds flow to officials' expense accounts.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Describes reimbursement of expenses; the resolution approves advanced expense accounts.",
+   "quote": "A Resolution approving the advanced expense accounts of appointed and elected officials."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Approve advance expense accounts for city officials",
+   "why": "Allows appointed and elected officials to draw advanced funds from the general fund for expenses they will later document and settle.",
+   "verdict": "unsupported_detail",
+   "note": "The general fund and later documenting and settling are not in the minutes.",
+   "quote": "A Resolution approving the advanced expense accounts of appointed and elected officials."
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61881,
+  "item_number": "96",
+  "title": "A Resolution approving the itemized expense accounts for city employees.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City approves employee expense reimbursements",
+   "why": "Authorizes reimbursement of itemized expenses claimed by city employees.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61882,
+  "item_number": "97",
+  "title": "A Resolution approving the advanced expense accounts for city employees.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City approves advanced expense accounts for employees",
+   "why": "Employees can draw advances on their expense reimbursements from city accounts.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61883,
+  "item_number": "98",
+  "title": "A Resolution setting a public hearing October 13, 2026, to consider the adoption of an Ordinance “TO AMEND THE ZONING DISTRICT MAP OF THE CITY OF BIRMINGHAM” (Case No. ZAC2026-08007) to change zone district boundaries from D-3 Single-Family Residential District to C-1 Neighborhood Commercial District in order to allow a new Boys & Girls Club of Central Alabama, filed by Tosh Design, LLC, applicant, for the property owner Boys & Girls Club of Central Alabama, for the property generally located at 1259 Huffman Road, situated in Section 30, Township 16S, Range 1W, Birmingham. [First Reading]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Zoning change approved: Boys & Girls Club to open at 1259 Huffman Road",
+   "why": "Neighborhood commercial zoning allows a new Boys & Girls Club to open in the Huffman Road area, expanding youth services. City Council will hold a public hearing October 13, 2026, to vote on the zoning change from single-family residential to neighborhood commercial.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "The headline says the zoning change was approved; the Council adopted only a resolution setting a hearing for October 13, 2026.",
+   "quote": "A Resolution setting a public hearing October 13, 2026, to consider the adoption of an Ordinance “TO AMEND THE ZONING DISTRICT MAP OF THE CITY OF BIRMINGHAM”"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Public hearing set Oct. 13 on Boys & Girls Club zoning at Huffman Road",
+   "why": "Birmingham will hold a public hearing to consider rezoning 1259 Huffman Road from single-family residential to neighborhood commercial to allow a new Boys & Girls Club of Central Alabama location.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ }
+]

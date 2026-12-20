@@ -1,0 +1,1474 @@
+[
+ {
+  "id": 61904,
+  "item_number": "1",
+  "title": "An Ordinance “TO AMEND THE ZONING DISTRICT MAP OF THE CITY OF BIRMINGHAM” (Case No. ZAC2025-00027) to change zone district boundaries for all properties in the Pratt-Ensley Framework Plan area located in the Pratt Community and Ensley Community, filed by the City of Birmingham, and the hearing of all interested parties. [Second Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Pratt-Ensley zoning map amendment — second reading",
+   "why": "Changes to zoning rules in the Pratt and Ensley communities will affect what can be built, how land is used, and future development in these neighborhoods.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Pratt-Ensley zoning redesignation moves to final vote",
+   "why": "Large zoning changes across two neighborhoods affect what can be built and where. The redesignation supports the Pratt-Ensley Framework Plan's vision for community development.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61905,
+  "item_number": "2",
+  "title": "A Resolution rescinding Resolution No. 1861-26, granting one CPNC for a Limousine/Prearranged Service to Loft Lane Valet, 816 Basswood Drive, Adamsville, Alabama 35005 due to being issued in error in the wrong name and wrong CPNC type.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Loft Lane Valet CPNC permit rescinded due to issuance error",
+   "why": "Rescinds an incorrect limousine/prearranged service permit issued to Loft Lane Valet in the wrong name and type.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Permit rescission: Loft Lane Valet CPNC cancelled due to issuance error",
+   "why": "City is cancelling a limousine license originally issued to Loft Lane Valet in error. The permit was granted under the wrong business name and wrong permit type, and must be reissued correctly.",
+   "verdict": "unsupported_detail",
+   "note": "Says the permit 'must be reissued correctly'; the resolution only rescinds the earlier grant.",
+   "quote": "is hereby rescinded, due to Resolution No. 1861-26 being issued in error in the wrong name and wrong CPNC type"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61906,
+  "item_number": "3",
+  "title": "A Resolution granting an Operating Authority Permit with one (1) Certificate of Public Necessity and Convenience to Left Lane Valet, 816 Basswood Drive, Adamsville, Alabama 35005, to be used in the operation of a Low-Speed Vehicle service upon the public streets of Birmingham and to and from locations within the City in accordance with the provisions of Title 12, Chapter 16 of the General Code of the City of Birmingham, as amended or may be amended.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Left Lane Valet wins permit for low-speed vehicle service",
+   "why": "Left Lane Valet can now operate a low-speed vehicle service on Birmingham's public streets and between locations within the City.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Left Lane Valet gets permit to operate low-speed vehicles in Birmingham",
+   "why": "New valet service can now use golf carts and similar low-speed vehicles on Birmingham streets for parking and transportation. Check local regulations if you use valet services downtown.",
+   "verdict": "unsupported_detail",
+   "note": "Golf carts, 'parking and transportation', 'downtown' and the advice to check regulations are not in the minutes, which grant one certificate for a Low-Speed Vehicle service.",
+   "quote": "to be used in the operation of a Low-Speed Vehicle service, upon the public streets of Birmingham"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61907,
+  "item_number": "4",
+  "title": "An Ordinance “TO FURTHER AMEND THE DEBT RESERVE BUDGET” for the fiscal year ending June 30, 2027, by appropriating $4,187,640.00 to Non-Departmental, Transfer to Fund 102 Capital Improvement, and “TO FURTHER AMEND THE CAPITAL FUND BUDGET” for the fiscal year ending June 30, 2027, by appropriating $4,187,640.00 for 2.8 mil (MAGI) – Court Refresh Project.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "$4,187,640.00 budgeted for Court Refresh Project",
+   "why": "The city is spending $4,187,640.00 on refreshing the courthouse, funded through capital bonds.",
+   "verdict": "unsupported_detail",
+   "note": "Says a 'courthouse' is refreshed and that the money is 'capital bonds'; the minutes name only a 'Court Refresh Project' funded by a debt reserve transfer to the capital fund.",
+   "quote": "by appropriating $4,187,640.00 to Non-Departmental, Transfer to Fund 102 Capital Improvement"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Court Refresh Project: $4.2M from bond fund",
+   "why": "City commits $4.2 million in bond funds to refresh the courthouse facility. Project details and timeline to follow.",
+   "verdict": "unsupported_detail",
+   "note": "Says 'bond funds', a 'courthouse facility' and 'details and timeline to follow'; the minutes name only a 'Court Refresh Project' funded by a debt reserve transfer to the capital fund.",
+   "quote": "by appropriating $4,187,640.00 to Non-Departmental, Transfer to Fund 102 Capital Improvement"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61908,
+  "item_number": "5",
+  "title": "An Ordinance “TO FURTHER AMEND THE GENERAL FUND BUDGET” for the fiscal year ending June 30, 2027, by appropriating $25,000.00 to the Department of Public Works, for general use per insurance received from National General.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City spends $25K insurance payout on public works",
+   "why": "The city received an insurance settlement from National General and is putting $25,000 toward general public works operations. This is part of the fiscal 2027 budget update.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City gets $25,000 insurance payout for Public Works",
+   "why": "The city received $25,000 from National General insurance and will add it to the budget for general Department of Public Works use.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61909,
+  "item_number": "6",
+  "title": "An Ordinance approving, and authorizing the Mayor to execute, an Intergovernmental Agreement with City of Mountain Brook, Alabama, pursuant to which the City of Mountain Brook will install a public art sculpture at the center of a public roundabout located on Cahaba Road within Birmingham’s corporate limits near the Mountain Brook boundary and the City of Birmingham will grant the City of Mountain Brook access to the right-of-way for installation and maintenance of the sculpture. [First Reading]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Mountain Brook to install public art sculpture on Cahaba Road roundabout",
+   "why": "Mountain Brook will install and maintain a public art sculpture in a roundabout on Cahaba Road within Birmingham's city limits. Birmingham grants right-of-way access for installation and upkeep at no cost to the city.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Mountain Brook to install public art sculpture at Cahaba Road roundabout",
+   "why": "Mountain Brook will install and maintain a public art sculpture at the roundabout on Cahaba Road within Birmingham, with Birmingham granting access to the right-of-way for installation and ongoing maintenance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61910,
+  "item_number": "7",
+  "title": "An Ordinance approving, and authorizing the Mayor to execute, an Intergovernmental Agreement with Jefferson County, Alabama, under which Jefferson County will grant the City access to portions of the Roosevelt City Pedestrian Bridge over Valley Creek located outside the city limits, which Bridge connects a Birmingham neighborhood to Roosevelt City Park and Recreation Center, and the City will undertake repairs and maintenance of the Bridge.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City gains access to Roosevelt Bridge; takes on repair responsibility",
+   "why": "Gives Birmingham residents continued access to Roosevelt City Park across a pedestrian bridge that connects a neighborhood to the recreation center. City will now handle all repairs and maintenance of the bridge span outside city limits.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City gains bridge repair rights over Valley Creek",
+   "why": "Birmingham will maintain the Roosevelt City Pedestrian Bridge connecting a neighborhood to Roosevelt City Park and Recreation Center, ensuring continued pedestrian access across Valley Creek.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61911,
+  "item_number": "8",
+  "title": "A Resolution authorizing the Mayor to execute an Agreement with Alabama High Schools Athletic Association, (AHSAA), under which AHSAA shall plan, implement and host its AHSAA Regional Cheerleading Competition at the Birmingham CrossPlex and related activities in the Birmingham CrossPlex and Bill Harris Arena in Birmingham, Alabama on September 24, 2026, the AHSAA will create and foster community pride while providing recreation, entertainment and opportunities for attendees. The AHSAA is expected to bring jobs and have a significant economic benefit to the City. In accordance with Section 772, the City will contribute an amount not to exceed $25,000.00 in financial incentives towards hosting the AHSAA Regional Cheerleading Competition in Birmingham. [Funding Source: G/L 001_400_96400_96434.550-002]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City contributes up to $25,000 to host AHSAA Regional Cheerleading Competition",
+   "why": "Birmingham CrossPlex and Bill Harris Arena will host the AHSAA Regional Cheerleading Competition on September 24, 2026, expected to bring jobs and economic benefit to the city.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds AHSAA Regional Cheerleading Competition with $25K incentive",
+   "why": "Birmingham hosts AHSAA Regional Cheerleading Competition on Sept. 24, 2026 at CrossPlex and Bill Harris Arena. City contributes $25,000 to attract event expected to boost local economy and jobs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61912,
+  "item_number": "9",
+  "title": "A Resolution approving and authorizing the Mayor to execute and deliver an Amendment to the Funding Agreement between the City and the Birmingham Land Bank Authority, under which the City provided American Rescue Plan Act (ARPA) funding to the Birmingham Land Bank Authority in the total amount of $950,000.00, with such funding to consist of $500,000.00 of ARPA funding for City Council District 5 to be used to acquire and if necessary, clear title to properties in the Smithfield, College Hills and Graymont Neighborhoods in support of the Choice Neighborhoods Initiative, and $450,000.00 of ARPA funding for City Council District 8 to be used for the acquisition and title clearance of properties in support of the Belview Heights Gateway project, to add additional funding in an amount not to exceed $259,500.00 to cover additional costs associated with certain improvements in the Belview Heights neighborhood necessary to accomplish the purposes of the Belview Heights Gateway Project, bringing the total provided in support of the Belview Heights Gateway project to $709,500.00 and the total award amount to $1,209,500.00. [Funding Source: ARPA-Dist. 8: G/L 039_010.445-035]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Land Bank gets $259.5K more for Belview Heights improvements",
+   "why": "City adds $259,500 in federal rescue funds to clear property titles and improve neighborhoods in Belview Heights and Smithfield. Total support for these blighted-property recovery projects now reaches $1.2M.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the added $259,500 also clears titles and improves Smithfield; the added money is for improvements in Belview Heights only.",
+   "quote": "to cover additional costs associated with certain improvements in the Belview Heights neighborhood necessary to accomplish the purposes of the Belview Heights Gateway Project"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Land Bank Authority gets $259,500 more for Belview Heights",
+   "why": "The city is adding $259,500 to its support for the Belview Heights Gateway project, bringing total funding to $709,500. This covers property acquisition, title clearance, and neighborhood improvements in Belview Heights.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61913,
+  "item_number": "10",
+  "title": "A Resolution authorizing the Mayor to execute an Amended Scope of Work to the Amendment to the Services Agreement with Ernst & Young LLP, under which Ernst & Young LLP Southern Research Institute will provide advisory services in connection with the provision of consulting services for American Rescue Plan Act (“ARPA”) and State Local Fiscal Recovery Funds (\"SLFRF\"), to extend the term of the Agreement to a term ending on April 30, 2027 and to provide compensation in an amount not to exceed $1,193,117.00 for services provided during the extended term for a total amount not to exceed $6,745,117.00. [Funding Source: 039-1000277-20001012 (ARPA Grants & Professional Services)]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Ernst & Young contract extended to April 2027; $1.2M additional ARPA spending",
+   "why": "City commits $6.7M total (including prior spending) through April 2027 for pandemic relief consulting. This extends advisory support for deploying federal American Rescue Plan and State Local Fiscal Recovery funds in Birmingham.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 61914,
+  "item_number": "11",
+  "title": "A Resolution authorizing the Mayor to execute, for and as the act of said City, a Third Amendment to the Agreement with Neighborhood Housing Services of Birmingham, Inc. (NHSB), under which the City will provide funding for the Healthy Housing Initiative program for the repairs and replacement of major housing systems and structures, ADA compliance, site improvements, and utility connections, in an amount not to exceed $800,000.00, to extend the term of the agreement to a term to end on or before October 31 2026.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "NHSB gets up to $800K for housing repairs through 2026",
+   "why": "Neighborhood Housing Services of Birmingham will receive up to $800,000 to repair and replace major housing systems, improve ADA compliance, and upgrade utility connections in city homes through October 2026.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds $800K housing repair program through October 2026",
+   "why": "Neighborhood Housing Services will use the money to fix major home systems, improve accessibility for disabled residents, and add utilities in Birmingham homes. Program continues through fall 2026.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61915,
+  "item_number": "12",
+  "title": "A Resolution authorizing and approving the Mayor to execute and deliver an agreement between the City of Birmingham and VertiGIS North America Ltd., (“VertiGIS”), under which VertiGIS will provide software used by GISWeb, necessary for accessing the City’s GIS (Geographical Information Systems) data, for a term of three (3) years; FY27 $44,500.00, FY28 $46,725.00, and FY29 $49,061.00, for a total amount not to exceed $140,286.00. [Funding Source: 01.03701922.526001 -System Support - Technology Maintenance Software Maintenance]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "VertiGIS to provide GIS mapping software for 3 years at $140,286",
+   "why": "The city will commit $140,286 over three years to maintain GISWeb software that provides access to the city's mapping data, funding from the general fund technology maintenance budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City signs 3-year GIS software contract with VertiGIS for $140,286",
+   "why": "City maintains access to geographic data systems that support planning, permitting, and infrastructure decisions affecting all residents and neighborhoods.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61916,
+  "item_number": "13",
+  "title": "A Resolution authorizing the Mayor to enter into a Right-of-Way Encroachment License Agreement whereby 2129 Yeilding, LLC, is allowed to install one (1) sampling vault and two (2) grease traps, for the purpose of a new residential and retail space. The sign will project from the exterior of the building located at 2129 – 2nd Avenue North, Birmingham.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "2129 Yeilding permitted to install vault and grease traps at 2nd Ave North",
+   "why": "2129 Yeilding, LLC will be allowed to install equipment on public right-of-way for a new residential and retail building at 2129–2nd Avenue North.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Right-of-way permit: 2129 Yielding adds grease traps at 2nd Ave site",
+   "why": "New restaurant/retail space at 2129–2nd Avenue North will need public right-of-way access for utilities. City approves installing grease traps and sampling vault in sidewalk/street area.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Calls the project a 'restaurant/retail space' and misspells the licensee; the minutes say residential and retail space for 2129 Yeilding, LLC.",
+   "quote": "is allowed to install one (1) sampling vault and two (2) grease traps, for the purpose of a new residential and retail space"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61917,
+  "item_number": "14",
+  "title": "A Resolution pursuant to §11-40-1 et. seq. and §11-47-19 Codes of Alabama, 1975, authorizing the Mayor to allocate and expend funds in an amount not to exceed $500.00 for the purchase of twenty-five (25) double faced yard signs for use by the East Avondale Neighborhood of the City of Birmingham. Said funds to come from the East Avondale Neighborhood Association funds. [Funding Source: 031_20122119_540001_0000000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "East Avondale gets up to $500 for 25 neighborhood yard signs",
+   "why": "Funds the East Avondale Neighborhood Association to purchase and display yard signs in their area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "East Avondale gets $500 for 25 neighborhood yard signs",
+   "why": "Funds neighborhood association's marketing materials to promote East Avondale identity and community engagement through yard signage.",
+   "verdict": "unsupported_detail",
+   "note": "Describes the signs as marketing materials to promote neighborhood identity and engagement; the minutes state no purpose beyond use by the neighborhood.",
+   "quote": "for the purchase of twenty-five (25) double faced yard signs for use by the East Avondale Neighborhood of the City of Birmingham"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61918,
+  "item_number": "15",
+  "title": "A Resolution pursuant to the provisions of §2-3-27 of The General Code of the City of Birmingham, Alabama, as amended, authorizing the City Attorney, upon her recommendation, to settle the matter of the Affidavit of Claim of Christopher Holmes. This Resolution authorizes the Mayor, the City Attorney, or one of her assistants, to execute all documents necessary to accomplish the settlement of this claim in an amount not to exceed a total of $24,225.00. Said funds to come from General Ledger Number: 001.02812000.534013.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City settles Holmes claim for $24,225.00",
+   "why": "The city will pay Christopher Holmes $24,225.00 to settle an affidavit of claim, with funds drawn from the general fund.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City settles Christopher Holmes claim for $24,225",
+   "why": "The city will pay $24,225 from its general fund to settle a claim filed by Christopher Holmes. Details of the underlying claim are not disclosed in this public summary.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61919,
+  "item_number": "16",
+  "title": "A Resolution determining that the building or structure located at 475 Iota Avenue, Birmingham, Alabama 35205, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 475 Iota Avenue",
+   "why": "Condemned property at 475 Iota Avenue will be demolished to remove a safety hazard and public nuisance from the neighborhood. Clearing blighted structures improves neighborhood appearance and reduces blight-related risks.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 475 Iota Avenue ordered demolished as public nuisance",
+   "why": "The city will demolish a building at 475 Iota Avenue deemed unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61920,
+  "item_number": "17",
+  "title": "A Resolution determining that the building or structure located at 1623 49th Street, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1623 49th Street to be demolished",
+   "why": "The city will demolish a building at 1623 49th Street declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 1623 49th St. declared public nuisance; demolition ordered",
+   "why": "A condemned building in your neighborhood will be torn down. The property at 1623 49th Street is unsafe and poses a public hazard.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61921,
+  "item_number": "18",
+  "title": "A Resolution determining that the building or structure located at 1628 50th Street, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 1628 50th Street",
+   "why": "Unsafe or blighted buildings can drag down neighborhoods and create public hazards. This demolition removes a structure deemed a nuisance and clears the way for potential redevelopment.",
+   "verdict": "unsupported_detail",
+   "note": "The 'why' asserts a consequence for the parcel (redevelopment, reuse, recovery) that the minutes do not state; they only find the structure unsafe and direct demolition.",
+   "quote": "to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "1628 50th Street building declared unsafe, demolition ordered",
+   "why": "The city will demolish the building at 1628 50th Street, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61922,
+  "item_number": "19",
+  "title": "A Resolution determining that the building or structure located at 301 4th Court West, Birmingham, Alabama 35204, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 301 4th Court West",
+   "why": "Dangerous structure at 301 4th Court West will be torn down, removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 301 4th Court West ordered demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61923,
+  "item_number": "20",
+  "title": "A Resolution determining that the building or structure located at 3012 Dowell Avenue SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City demolishes unsafe building at 3012 Dowell Avenue SW",
+   "why": "Unsafe structure at 3012 Dowell Avenue SW will be demolished, removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 3012 Dowell Ave SW declared unsafe, demolished",
+   "why": "The city will demolish the building at this address, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61924,
+  "item_number": "21",
+  "title": "A Resolution determining that the building or structure located at 3012 Dowell Avenue SW, Birmingham, Alabama 35211, aka 3000 Dowell Avenue SW, Birmingham, Alabama 35211, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3012 Dowell Ave SW ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 3012 Dowell Ave SW",
+   "why": "Unsafe structure at 3012 Dowell Avenue SW will be torn down, removing a blight risk from the neighborhood and clearing the parcel for potential redevelopment or land recovery.",
+   "verdict": "unsupported_detail",
+   "note": "The 'why' asserts a consequence for the parcel (redevelopment, reuse, recovery) that the minutes do not state; they only find the structure unsafe and direct demolition.",
+   "quote": "to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61925,
+  "item_number": "22",
+  "title": "A Resolution determining that the building or structure located at 2033 Cedar Street, Birmingham, Alabama 35217, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 2033 Cedar Street to be demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "2033 Cedar St ordered demolished as unsafe nuisance",
+   "why": "Unsafe building at 2033 Cedar Street will be demolished to eliminate blight and public safety hazard in the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61926,
+  "item_number": "23",
+  "title": "A Resolution determining that the building or structure located at 1301 2nd Avenue West, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1301 2nd Avenue West directed for demolition",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 1301 2nd Avenue West",
+   "why": "Building declared unsafe and a public nuisance; demolition will remove a blight hazard from the neighborhood and clear the parcel for future development or stabilization.",
+   "verdict": "unsupported_detail",
+   "note": "The 'why' asserts a consequence for the parcel (redevelopment, reuse, recovery) that the minutes do not state; they only find the structure unsafe and direct demolition.",
+   "quote": "to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61927,
+  "item_number": "24",
+  "title": "A Resolution determining that the building or structure located at 1609 2nd Court West, Birmingham, Alabama 35208, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 1609 2nd Court West",
+   "why": "Unsafe building at 1609 2nd Court West will be demolished, removing a public hazard from the neighborhood and clearing the way for potential redevelopment or land recovery.",
+   "verdict": "unsupported_detail",
+   "note": "The 'why' asserts a consequence for the parcel (redevelopment, reuse, recovery) that the minutes do not state; they only find the structure unsafe and direct demolition.",
+   "quote": "to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 1609 2nd Court West directed for demolition",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61928,
+  "item_number": "25",
+  "title": "A Resolution determining that the building or structure located at 3448 Ellis Avenue, Birmingham, Alabama 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3448 Ellis Ave ordered demolished",
+   "why": "The city has determined the structure unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe house at 3448 Ellis Ave ordered demolished",
+   "why": "The city will demolish an unsafe structure on Ellis Avenue. Removal of blighted buildings improves neighborhood safety and clears the path for property recovery.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the structure a 'house' and says removal 'clears the path for property recovery'; the minutes say only building or structure, unsafe, to be demolished.",
+   "quote": "to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61929,
+  "item_number": "26",
+  "title": "A Resolution determining that the building or structure located at 2321 Avenue I, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City orders demolition of unsafe building at 2321 Avenue I",
+   "why": "Building declared unsafe and public nuisance; demolition removes hazard from neighborhood. Clears tax-delinquent or abandoned property for potential redevelopment.",
+   "verdict": "unsupported_detail",
+   "note": "Says the demolition clears 'tax-delinquent or abandoned property for potential redevelopment'; the minutes say nothing of tax status, abandonment or redevelopment.",
+   "quote": "to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 2321 Avenue I ordered demolished",
+   "why": "An unsafe structure at this address will be demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61930,
+  "item_number": "27",
+  "title": "A Resolution determining that the building or structure located at 3313 Hickory Avenue, Birmingham, Alabama 35221, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 3313 Hickory Avenue ordered demolished",
+   "why": "The city has declared the building unsafe and a public nuisance and will demolish it.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City orders demolition of unsafe building at 3313 Hickory Avenue",
+   "why": "Unsafe building at 3313 Hickory Avenue will be demolished. This removes a public hazard and blighted property from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61931,
+  "item_number": "28",
+  "title": "A Resolution determining that the building or structure located at 2718 Avenue F, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 2718 Avenue F ordered demolished",
+   "why": "City is removing a condemned structure that poses a safety hazard to the neighborhood. Demolition clears the way for future reuse of the lot.",
+   "verdict": "unsupported_detail",
+   "note": "The 'why' asserts a consequence for the parcel (redevelopment, reuse, recovery) that the minutes do not state; they only find the structure unsafe and direct demolition.",
+   "quote": "to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 2718 Avenue F ordered demolished as unsafe nuisance",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61932,
+  "item_number": "29",
+  "title": "A Resolution determining that the building or structure located at 1025 Penfield Drive, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1025 Penfield Drive ordered demolished",
+   "why": "The city has determined the structure is unsafe and a public nuisance, and will have it demolished.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "1025 Penfield Drive ordered demolished as unsafe public nuisance",
+   "why": "This blighted property will be removed from the neighborhood, clearing a public safety hazard and opening the parcel for redevelopment or Land Bank recovery.",
+   "verdict": "unsupported_detail",
+   "note": "The 'why' asserts a consequence for the parcel (redevelopment, reuse, recovery) that the minutes do not state; they only find the structure unsafe and direct demolition.",
+   "quote": "to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61933,
+  "item_number": "30",
+  "title": "A Resolution determining that the building or structure located at 811 22nd Street, Birmingham, Alabama 35218, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 811 22nd Street ordered demolished",
+   "why": "The city has declared the structure unsafe and a public nuisance and directed its demolition.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council orders demolition of unsafe building at 811 22nd St",
+   "why": "Unsafe building at 811 22nd Street will be torn down to eliminate public hazard and blight. Removes threat to neighborhood safety and property values.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61934,
+  "item_number": "31",
+  "title": "A Resolution determining that the building or structure located at 2032 Cedar Street, Birmingham, Alabama 35217, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition approved for unsafe building at 2032 Cedar St",
+   "why": "Unsafe structure at 2032 Cedar Street will be demolished, removing a public hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 2032 Cedar Street ordered demolished",
+   "why": "The city will demolish a building declared unsafe and a public nuisance at this address, removing a hazard from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61935,
+  "item_number": "32",
+  "title": "A Resolution determining that the building or structure located at 640 Avenue F, Birmingham, Alabama 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Unsafe building at 640 Avenue F approved for demolition",
+   "why": "City will demolish a condemned building deemed unsafe and a public nuisance. Removes blight and potential hazard from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Building at 640 Avenue F ordered demolished",
+   "why": "The city will demolish the building at 640 Avenue F, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61936,
+  "item_number": "33",
+  "title": "A Resolution determining that the building or structure located at 1200 2nd Street, Birmingham, Alabama 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1200 2nd Street to be demolished",
+   "why": "The city will demolish the structure at 1200 2nd Street, which has been declared unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council directs demolition of unsafe building at 1200 2nd Street",
+   "why": "Unsafe property at 1200 2nd Street will be demolished to remove a public hazard from the neighborhood. Eliminates risk to residents and addresses blight.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61937,
+  "item_number": "34",
+  "title": "A Resolution determining that the building or structure located at 1204 2nd Street, Birmingham, Alabama 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Building at 1204 2nd Street to be demolished",
+   "why": "The city will demolish a structure deemed unsafe and a public nuisance at this address.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Unsafe building at 1204 2nd Street ordered demolished",
+   "why": "City will remove a condemned structure deemed unsafe and a public nuisance, clearing the lot for future development or green space in the neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "The 'why' asserts a consequence for the parcel (redevelopment, reuse, recovery) that the minutes do not state; they only find the structure unsafe and direct demolition.",
+   "quote": "to be unsafe, a public nuisance, and directing that it be demolished"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61938,
+  "item_number": "35",
+  "title": "A Resolution determining that the building or structure located at 805 Avenue E, Birmingham, Alabama 35214, to be unsafe, a public nuisance, and directing that it be demolished.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Demolition approved: Unsafe building at 805 Avenue E",
+   "why": "City will demolish an unsafe structure deemed a public nuisance on Avenue E. Removal clears blight and hazards from the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "805 Avenue E building ordered demolished as public nuisance",
+   "why": "The building at 805 Avenue E will be demolished after the city determined it unsafe and a public nuisance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61939,
+  "item_number": "36",
+  "title": "A Resolution accepting the emergency contract of Gillespie Construction, LLC, 1212 Studdard Road, Jasper, Alabama 35503, in an amount not to exceed $54,275.00, for immediate repair to a sinkhole for the Roberts Industrial Drive Emergency Sinkhole Repair project, located in Birmingham, and authorizing the Mayor to execute an emergency contract with Gillespie Construction, LLC, in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation, under the terms of the agreement. Gillespie Construction LLC’s quote being the most responsive and cost- effective. [Funding Source: DOT046CP 003048]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Gillespie Construction wins $54,275 emergency sinkhole repair contract",
+   "why": "Repair work on Roberts Industrial Drive will begin immediately to address a sinkhole hazard affecting traffic and infrastructure at that location.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Emergency: $54.3K sinkhole repair on Roberts Industrial Drive",
+   "why": "City awards emergency contract to fix dangerous sinkhole on Roberts Industrial Drive. Immediate repair prevents safety hazards and potential traffic disruption in an industrial area.",
+   "verdict": "missed_key_fact",
+   "note": "Never names the contractor, Gillespie Construction, whose emergency contract is what the Council accepted.",
+   "quote": "A Resolution accepting the emergency contract of Gillespie Construction, LLC, 1212 Studdard Road, Jasper, Alabama 35503, in an amount not to exceed $54,275.00"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61940,
+  "item_number": "37",
+  "title": "A Resolution accepting the lump sum proposal of ADCO Companies, LTD, 3657 Pine Lane, Bessemer, Alabama 35022, in the amount of $13,506.00, for the Birmingham Museum of Art Boiler Motor Replacement project, located at 2000 Reverend Abraham Woods Jr. Boulevard, Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with ADCO Companies, LTD in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 004042]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City awards $13,506 contract to ADCO for Museum of Art boiler repair",
+   "why": "Birmingham Museum of Art gets its heating system repaired through a competitive bid process. The $13,506 project keeps the museum's operations running.",
+   "verdict": "unsupported_detail",
+   "note": "Says the award came 'through a competitive bid process'; the minutes show one proposal received under the informal-bid provision without advertising.",
+   "quote": "allowing the receipt of informal bids for work under $100,000.00 without the need to advertise or accept sealed bids"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "ADCO Companies wins $13,506 contract for Museum of Art boiler motor replacement",
+   "why": "The Birmingham Museum of Art will replace its boiler motor under this contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61941,
+  "item_number": "38",
+  "title": "A Resolution accepting the lump sum proposal of Interface Americas, Inc., 1503 Orchard Hill, Lagrange, Georgia 30240, in the amount of $20,960.32, to replace carpet at Fire Station 2 located at 600 11th Street South, and Fire Station 19 located at 7713 Division Avenue, Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Interface Americas, Inc., in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 004042]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City awards $20,960 carpet replacement contract to Interface Americas",
+   "why": "Fire Station 2 and Fire Station 19 will get new carpet as part of routine facility maintenance. The contract to Interface Americas was the only proposal received and the lowest responsible bid.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Interface Americas wins contract to replace carpet at two fire stations",
+   "why": "Interface Americas will replace carpet at Fire Station 2 and Fire Station 19 for $20,960.32.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61942,
+  "item_number": "39",
+  "title": "A Resolution accepting the lump sum proposal of Interface Americas, Inc., 1503 Orchard Hill, Lagrange, Georgia 30240, in the amount of $94,166.58, for the Southern Museum of Flight Renovations project, located at 4343 73rd Street North, Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Interface Americas, Inc., in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 004042]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council awards $94K contract to Interface Americas for Southern Museum of Flight",
+   "why": "Southern Museum of Flight renovation project moves forward with construction work. The only proposal received was $94,166.58.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Interface Americas wins $94,166.58 contract for museum renovations",
+   "why": "The Southern Museum of Flight at 4343 73rd Street North will undergo renovations under a contract with Interface Americas, Inc.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61943,
+  "item_number": "40",
+  "title": "A Resolution accepting the lump sum bid of APAC-Alabama, Inc., Birmingham, in the amount of $10,101,922.47, for the Resurfacing Citywide 2026 project, located in Birmingham, this being the lowest responsible and responsive bid submitted, and authorizing the Mayor to enter into a contract with APAC-Alabama, Inc., in substantially the form contained within the bid documents and in accordance with said bid, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Sources: DOT046CP 003048, DOT047CP 003048, and DOT058CP 003048]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City awards $10.1M contract for citywide road resurfacing",
+   "why": "Birmingham is spending $10.1 million to resurface streets across the city in 2026, improving road conditions and safety for commuters and residents citywide.",
+   "verdict": "missed_key_fact",
+   "note": "Never names APAC-Alabama, the bidder whose $10.1 million bid the Council accepted.",
+   "quote": "A Resolution accepting the lump sum bid of APAC-Alabama, Inc., Birmingham, in the amount of $10,101,922.47"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "APAC-Alabama wins $10,101,922.47 contract to resurface citywide roads",
+   "why": "Birmingham will commit $10,101,922.47 to resurface roads across the city in 2026, using competitive bidding that selected the lowest responsive bid.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61944,
+  "item_number": "41",
+  "title": "A Resolution amending Resolution No. 736-26 and the awarded bid, adopted by the Council on March 31, 2026 and Approved by the Mayor April 6, 2026, to update the name of the awarded supplier ProLogic ITS, LLC, due to a change in ownership of the business, and accepting the bid from LEHR Upfitters Southeast, LLC, Griffin, Georgia, for Emergency Vehicle Fleet Upfitting and Installation, as needed at the unit prices on file in the office of the Assistant Purchasing Agent, for a period of one (1) year guaranteed, for a term not to exceed three (3) years, subject to availability of funds, for the City of Birmingham Equipment Management Department. This being the lowest, most responsive bid submitted. [Appropriated for FY2026/2027 Budget; G/L Account: 102_000.525- 010]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Emergency vehicle upfitting contract awarded to LEHR Upfitters",
+   "why": "City police and fire vehicles get maintenance and equipment upgrades through this multi-year contract. Ensures emergency response fleet stays operational.",
+   "verdict": "missed_key_fact",
+   "note": "Presents a new multi-year award for police and fire vehicles; the action only renames the supplier on an existing award after a change of ownership, which the summary omits.",
+   "quote": "is hereby amended to update the name of the awarded supplier, ProLogic ITS, LLC, to LEHR Upfitters Southeast, LLC"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "LEHR Upfitters Southeast wins emergency vehicle upfitting contract",
+   "why": "The city will update its emergency vehicle fleet maintenance supplier following a change in ProLogic ITS's ownership. LEHR Upfitters Southeast, the lowest responsive bidder, will handle upfitting and installation services for up to three years.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61945,
+  "item_number": "42",
+  "title": "A Resolution accepting and approving the bid of Global Equipment Company, Inc., Port Washington, New York, for building maintenance, repair and operations products and supplies, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Park and Recreation Department, for a period of one (1) year, contingent upon Council approval, per the BuyBoard Bid Award #756-24. [Appropriated for in FY2026-2027 Budget; G/L Account: 001-08312002-534040- 0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Global Equipment wins bid for Parks maintenance supplies",
+   "why": "Parks and Recreation will buy building maintenance and repair supplies through this vendor for one year at unit prices negotiated in the BuyBoard bid process.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council awards maintenance supply contract to Global Equipment Co.",
+   "why": "Park and Recreation facilities will get building maintenance and repair supplies under a one-year agreement with Global Equipment Company. This ensures park facilities stay operational and well-maintained for public use.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61946,
+  "item_number": "43",
+  "title": "A Resolution accepting and approving the bid of Graybar Electric Company, Birmingham, for electrical, lighting, data communications and security products and related products, services and solutions, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Transportation Department, for a period of one (1) year, in accordance with Omnia Partners Cooperative Bid Contract Number EV2370. [Appropriated for in FY2026-2027 Budget; G/L Accounts: 001.05200841.513001.0000000.00000000.000.00000, 001.05200841.511014.0000000.00000000.000.00000, 001.05200842.511014.0000000.00000000.000.00000, 001.05200842.513003.0000000.00000000.000.00000 and 001.05200842.513002.0000000.00000000.000.00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Graybar Electric wins bid for city electrical and security supplies",
+   "why": "Transportation Department will buy electrical, lighting, data communications and security products from Graybar Electric for one year at negotiated unit prices.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards 1-year electrical supply contract to Graybar Electric",
+   "why": "Transportation Department secures electrical, lighting, data and security products at pre-negotiated unit prices through cooperative bid. Saves time and cost for city procurement.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61947,
+  "item_number": "44",
+  "title": "A Resolution accepting and approving the bid of McMichael Waste Services, LLC, Glencoe, Alabama, for portable toilet rental, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for various City Departments, for a period of one (1) year guaranteed, this being the lowest most responsive bid submitted. [Appropriated for the FY2026-2027 Budget]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City awards 1-year portable toilet contract to McMichael Waste Services",
+   "why": "City departments will now have guaranteed access to portable toilet rentals under a competitive contract. The award went to the lowest responsive bidder after three bids were reviewed.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "McMichael Waste Services wins portable toilet rental contract",
+   "why": "Various city departments will have portable toilets available as needed under this one-year contract with the lowest responsive bidder.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61948,
+  "item_number": "45",
+  "title": "A Resolution accepting and approving the bid of SHI International Corporation, Philadelphia, Pennsylvania, for software, Value Added Reseller, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Information Management Services Department, for a period of one (1) year, contingent upon Council approval, per the State of Alabama Master Agreement Contract #MA230000003919. [Appropriated for in FY2026-2027 Budget; G/L Account: 001- 03701922-526001-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City awards SHI software contract, as-needed pricing for IT services",
+   "why": "City commits to buying software from SHI International under a 1-year master agreement using variable pricing. This affects IT operations across city departments.",
+   "verdict": "unsupported_detail",
+   "note": "Speaks of 'variable pricing', 'IT services' and an effect 'across city departments'; the minutes say software at unit prices on file for the Information Management Services Department.",
+   "quote": "for software, Value Added Reseller, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Information Management Services Department"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "SHI International wins software reseller contract for city IT",
+   "why": "The city will buy software from SHI International as needed for one year under state contract pricing.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61949,
+  "item_number": "46",
+  "title": "A Resolution accepting and approving the bid of Southern Nameplate & Graphics, Bessemer, Alabama, for Law Enforcement and other vehicle graphics, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Equipment Management Department, for a period of one (1) year, contingent upon Council approval, per the PACA Bid Award #88-23. [Appropriated for in FY2026-2027 Budget; G/L Account: 001-00000000-151004-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City awards vehicle graphics contract to Southern Nameplate for 1 year",
+   "why": "Law enforcement and city vehicle graphics are updated under a competitive bid contract. The city commits funds from the general fund for graphics as needed over the next year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Southern Nameplate & Graphics wins vehicle graphics contract",
+   "why": "Law enforcement and city vehicles will display updated graphics under a one-year contract with Southern Nameplate & Graphics.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61950,
+  "item_number": "47",
+  "title": "A Resolution accepting and approving the cooperative bid of Stryker Sales, LLC, Chicago, Illinois, for EMS equipment, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Birmingham Fire and Rescue Department, for a period of one (1) year, in accordance with the Sourcewell Contract #041823-STY. [Appropriated for in FY2026-2027 Budget; G/L Account: 001-02217400-524025- 0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Stryker Sales wins EMS equipment contract for Fire/Rescue",
+   "why": "Birmingham Fire and Rescue will buy emergency medical supplies from Stryker Sales for one year under a competitive bid agreement.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fire Rescue secures EMS equipment contract with Stryker Sales",
+   "why": "Firefighters and paramedics get reliable medical equipment for emergency response. One-year contract under competitive Sourcewell agreement covers replacement and upgrades as needed.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61951,
+  "item_number": "48",
+  "title": "A Resolution approving payment to Amazon Capital Services, Seattle, Washington, in the amount of $255.99, for the purchase of two (2) tower fan and space heater combo, for the Finance Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-01900093-524040-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Finance Department to buy two tower fan and space heater combos for $255.99",
+   "why": "Amazon Capital Services will receive $255.99 for two tower fan and space heater combo units purchased for city use.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Finance Department buys 2 tower fans/heater combos for $256",
+   "why": "Routine office equipment purchase from city operating budget. Citizens can see how tax dollars are spent on departmental supplies.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61952,
+  "item_number": "49",
+  "title": "A Resolution approving payment to Amazon Capital Services, Seattle, Washington, in the amount of $258.99, for the purchase of audio over fiber optic converter and fiber patch cable, for the Information Management Services Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-03701932-512003-0000000-00000000-000- 00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City buys fiber optic converter and cable from Amazon for $258.99",
+   "why": "Information Management Services upgrades network infrastructure to support city operations. Item is on consent agenda.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Amazon to supply $258.99 audio and fiber equipment for city IT",
+   "why": "The city will pay Amazon Capital Services $258.99 for audio over fiber optic converter and fiber patch cable for the Information Management Services Department.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61953,
+  "item_number": "50",
+  "title": "A Resolution approving payment to Ebsco Industries, Dallas, Texas, in the amount of $31,000.00, for the purchase of and replenishment of library books, for the Birmingham Public Library, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-07755507-520001-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Library gets $31,000 for book purchase and replenishment",
+   "why": "Birmingham Public Library will use the funds to buy and refresh its book collection.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Library books: $31K replenishment from Ebsco Industries",
+   "why": "Birmingham Public Library refreshes its collection with 31,000 dollars for new and replacement books. Supports access to reading materials for all library cardholders.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61954,
+  "item_number": "51",
+  "title": "A Resolution approving payment to Gale/Cengage Learning, Atlanta, Georgia, in the amount of $20,000.00, for the purchase of and replenishment of library books, for the Birmingham Public Library, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001- 07755507-520001-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Library buys $20K in books from Gale/Cengage Learning",
+   "why": "Birmingham Public Library restocks its collection with $20,000 in books and digital resources for residents to borrow and access.",
+   "verdict": "unsupported_detail",
+   "note": "Adds 'digital resources'; the minutes say the payment is for library books.",
+   "quote": "in the amount of $20,000.00, for the purchase of and replenishment of library books, for the Birmingham Public Library"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Birmingham Public Library to spend $20,000 on books",
+   "why": "The city will buy new and replacement books for the Birmingham Public Library using $20,000 in general funds appropriated for fiscal year 2026-2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61955,
+  "item_number": "52",
+  "title": "A Resolution approving payment to Ingram Library Services, Atlanta, Georgia, in the amount of $250,000.00, for the purchase of and replenishment of library books, for the Birmingham Public Library, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001- 07755507-520001-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Birmingham Public Library to spend $250,000 on books",
+   "why": "$250,000 from the general fund will go to Ingram Library Services to purchase and replenish books for the Birmingham Public Library.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City commits $250K to replenish Birmingham Public Library books",
+   "why": "Library collection refresh expands access to reading materials and resources for residents across Birmingham.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61956,
+  "item_number": "53",
+  "title": "A Resolution approving payment to Midwest Tape, Cincinnati, Ohio, in the amount of $191,384.38, for the purchase of and replenishment of library books, for the Birmingham Public Library, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in FY 2026-2027 Budget; G/L Account: 001-07755507-520001-0000000- 00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Library book purchase: $191,384 from Midwest Tape",
+   "why": "Birmingham Public Library replenishes its collection with nearly $191,400 in new and replacement books for patrons.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Midwest Tape wins $191,384.38 for library book purchases",
+   "why": "Birmingham Public Library will use the funds to purchase and replenish library books.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61957,
+  "item_number": "54",
+  "title": "A Resolution approving payment to Huffstutler Paint and Body, Birmingham, in the amount of $243.55, for wreck repair on vehicle number 213403, a 2021 Toyota Corolla LE, this is an addition to Resolution No. 379-26, (which was in the amount of $1,333.70), supplier total for repair is $1,577.25 for the Department of Equipment Management, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-151004-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City pays $1,577 to Huffstutler for vehicle wreck repair",
+   "why": "General fund covers repair of city vehicle damaged in wreck. This is routine vehicle maintenance for Department of Equipment Management.",
+   "verdict": "missed_key_fact",
+   "note": "Headline gives the $1,577 repair total as the payment and calls it routine maintenance; what the Council approved is a $243.55 addition to an earlier resolution.",
+   "quote": "in the amount of $243.55, for wreck repair on vehicle number 213403, a 2021 Toyota Corolla LE, this is an addition to Resolution No. 379-26"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Huffstutler Paint and Body gets $243.55 for vehicle repair",
+   "why": "The city is paying an additional $243.55 to repair a city vehicle damaged in a wreck, bringing the total repair cost to $1,577.25.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61958,
+  "item_number": "55",
+  "title": "A Resolution approving payment to Indoff, Inc., Birmingham, for the purchase of three hundred (300) folding chairs, in the amount of $26,198.00, at unit prices on file in the office of the Assistant Purchasing Agent, for the Boutwell Auditorium, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated in FY 2026-2027 Budget; G/L Account: 001-02217401-512009-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Indoff, Inc. awarded $26,198 for 300 folding chairs at Boutwell",
+   "why": "Boutwell Auditorium will receive 300 new folding chairs for $26,198 from the FY 2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City buys 300 folding chairs for Boutwell Auditorium, $26K",
+   "why": "Boutwell Auditorium receives new seating capacity for public events and gatherings. Chairs funded through the FY 2026-2027 general fund budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61959,
+  "item_number": "56",
+  "title": "A Resolution approving payment to Mansfield Oil Company of Gainesville, Gainesville, Georgia, to purchase diesel exhaust fluid (DEF) and fuel products, as needed for a period of one (1) year, for the Department of Equipment Management, in accordance with Sourcewell Purchasing Program, Contract #121522-MNF. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-151004-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Mansfield Oil wins 1-year fuel contract for city fleet",
+   "why": "Mansfield Oil Company will supply diesel exhaust fluid and fuel products for the city's vehicles and equipment throughout fiscal year 2026-2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City approves fuel supply contract with Mansfield Oil for 1 year",
+   "why": "Keeps municipal vehicle fleet running—buses, trucks, and equipment. Fuel costs affect city budgets and service reliability.",
+   "verdict": "unsupported_detail",
+   "note": "Lists 'buses' among the vehicles fuelled; the minutes say only fuel products for the Department of Equipment Management.",
+   "quote": "to purchase diesel exhaust fluid (DEF) and fuel products, as needed for a period of one (1) year, for the Department of Equipment Management"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61960,
+  "item_number": "57",
+  "title": "A Resolution approving payment to W H Thomas Oil Co., Inc., Clanton, Alabama, to purchase diesel exhaust fluid (DEF) and fuel products as needed, for a period of one (1) year, for the Department of Equipment Management. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-00000000-151004-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "W H Thomas Oil Co. to supply diesel fuel and exhaust fluid for one year",
+   "why": "Birmingham's Department of Equipment Management will purchase diesel exhaust fluid and fuel products as needed from W H Thomas Oil Co., Inc. for one year, with costs covered by the FY 2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Sole-source: W H Thomas Oil supplies diesel fuel and exhaust fluid for 1 year",
+   "why": "City commits to buying diesel fuel and exhaust fluid from a single vendor for the next year to keep city vehicles and equipment running. No competing bids were sought.",
+   "verdict": "unsupported_detail",
+   "note": "Labels the purchase 'sole-source' and says no competing bids were sought; the minutes state no procurement method.",
+   "quote": "to purchase diesel exhaust fluid (DEF) and fuel products as needed, for a period of one (1) year, for the Department of Equipment Management"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61961,
+  "item_number": "58",
+  "title": "A Resolution approving payment to W H Thomas Oil Co., Inc., Clanton, Alabama, in the amount of $9,254.57, to purchase petroleum products (grease, oil, fluids, etc.), for the Department of Equipment Management, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001- 00000000-151003-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "W H Thomas Oil Co. wins $9,254.57 for petroleum products",
+   "why": "Birmingham spends $9,254.57 on grease, oil, and fluids for city vehicle and equipment maintenance from the general fund.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City pays $9,255 to W H Thomas Oil for Equipment Management",
+   "why": "Routine purchase of grease, oil, and fluids for city vehicle and equipment maintenance. Budget already allocated for FY 2026-2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61962,
+  "item_number": "59",
+  "title": "A Resolution authorizing the Chief Financial Officer to make three (3) refunds in the total amount of $47,152.61.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City approves three refunds totaling $47,152.61",
+   "why": "General fund money returns to citizens or entities. Details of the three refunds are not provided in the item description.",
+   "verdict": "unsupported_detail",
+   "note": "Says the refunds are 'general fund money'; the minutes name no fund (the appendix lists occupational tax refunds).",
+   "quote": "A Resolution authorizing the Chief Financial Officer to make three (3) refunds in the total amount of $47,152.61"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "CFO to refund three payments totaling $47,152.61",
+   "why": "$47,152.61 will be returned to residents or businesses who overpaid or submitted incorrect payments.",
+   "verdict": "unsupported_detail",
+   "note": "Says the money goes to 'residents or businesses who overpaid or submitted incorrect payments'; the minutes give no reason, only occupational tax refunds to named taxpayers.",
+   "quote": "is hereby authorized to make the following refund/refunds: Occupational Tax"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61963,
+  "item_number": "60",
+  "title": "A Resolution approving the itemized expense accounts of appointed officials.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council approves expense accounts for appointed officials",
+   "why": "Approves reimbursement of work-related expenses for city officials. Ensures transparency in how public funds cover travel, meals, and other necessary costs of city business.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Approve expense accounts for appointed officials",
+   "why": "Authorizes payment of documented expenses incurred by appointed city officials from the general fund.",
+   "verdict": "unsupported_detail",
+   "note": "Says payment is 'from the general fund'; the minutes name no funding source for the expense accounts.",
+   "quote": "A Resolution approving the itemized expense accounts of appointed officials."
+  },
+  "better": "old"
+ },
+ {
+  "id": 61964,
+  "item_number": "61",
+  "title": "A Resolution approving the advanced expense accounts of appointed officials.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Approve advance expense accounts for appointed officials",
+   "why": "Authorizes reimbursement of expenses already incurred by city-appointed officials from the general fund.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Describes reimbursement of expenses 'already incurred'; these are advance accounts paid ahead of travel, and no fund is named.",
+   "quote": "that the employee ‘ADVANCE’ accounts of the following be and the same is hereby approved for payment"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council approves advance expense accounts for appointed officials",
+   "why": "Appointed officials can now draw funds in advance for authorized expenses. This speeds up reimbursement but requires public oversight of spending from the general fund.",
+   "verdict": "unsupported_detail",
+   "note": "Says the approval 'speeds up reimbursement' and that the money is from the general fund; the minutes say only that the advance accounts are approved for payment.",
+   "quote": "that the employee ‘ADVANCE’ accounts of the following be and the same is hereby approved for payment"
+  },
+  "better": "old"
+ },
+ {
+  "id": 61965,
+  "item_number": "62",
+  "title": "A Resolution approving the itemized expense accounts for city employees.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City approves employee expense reimbursements",
+   "why": "Authorizes reimbursement of itemized expenses claimed by city employees.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": null,
+   "why": null,
+   "verdict": "no_line",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61966,
+  "item_number": "63",
+  "title": "A Resolution approving the advanced expense accounts for city employees.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council approves advanced expense accounts for city employees",
+   "why": "Allows city staff to receive advance payments for work-related expenses, improving cash flow for employee reimbursements.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City approves advanced expense accounts for employees",
+   "why": "Establishes how city employees may request reimbursement for business expenses.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the resolution 'establishes how' employees may request reimbursement; it approves specific employees' advance accounts for payment and sets no procedure.",
+   "quote": "that the employee ‘ADVANCE’ accounts of the following be and the same is hereby approved for payment"
+  },
+  "better": "old"
+ },
+ {
+  "id": 61967,
+  "item_number": "64",
+  "title": "A Resolution finding that the following two hundred eighty-nine (289) properties have noxious or dangerous weeds growing thereon declaring said properties to be a public nuisance and providing that notice shall be posted on each of said properties and notice sent by certified mail to the last person assessing these properties for state taxes and further providing for a public hearing October 27, 2026, to hear and consider all objections or protests to proposed abatement of these nuisances by the City:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City targets 289 blighted properties for weed abatement",
+   "why": "The city is declaring 289 properties citywide as public nuisances due to dangerous weed growth and will begin abatement. Property owners can object at a public hearing October 27, 2026.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Says the city 'will begin abatement'; the minutes show only a nuisance finding, notice, and a hearing set on the proposed abatement (borderline: the summary does mention the hearing).",
+   "quote": "to hear and consider all objections or protests to proposed abatement of these nuisances"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "289 properties with noxious weeds headed toward abatement",
+   "why": "The city is moving toward removing noxious or dangerous weeds from 289 properties it has declared public nuisances. A public hearing is set for October 27, 2026, where owners can object before the city abates the nuisances.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ }
+]

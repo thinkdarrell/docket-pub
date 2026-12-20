@@ -1,0 +1,1152 @@
+[
+ {
+  "id": 61330,
+  "item_number": "1",
+  "title": "An Ordinance to consider an amendment to Title 1, Chapter 8, Article II, Section 11, C #3-4 (Floodplain Zone Overlay) of the Zoning Ordinance of the City of Birmingham, Ordinance No. 15-133, as amended, that will ensure the City's floodplain regulations remain consistent with the requirements of the Federal Emergency Management Agency's Community Rating System (CRS) (Case No. ZAC2026-08008), and the hearing of all interested parties. [Second Reading]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Floodplain zoning rules updated to match federal standards",
+   "why": "The city is updating its floodplain zone rules to align with Federal Emergency Management Agency requirements. This protects flood-prone properties and may lower flood insurance costs for residents in those areas.",
+   "verdict": "unsupported_detail",
+   "note": "Says the change protects properties and may lower flood insurance costs; the minutes state only consistency with FEMA's Community Rating System.",
+   "quote": "ensure the City's floodplain regulations remain consistent with the requirements of the Federal Emergency Management Agency's Community Rating System (CRS)"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Floodplain overlay rules updated to align with federal flood-insurance standards",
+   "why": "City zoning rules for flood-prone areas must match Federal Emergency Management Agency requirements to keep property insurance rates stable. This second reading finalizes changes to keep Birmingham compliant.",
+   "verdict": "unsupported_detail",
+   "note": "Says the rules must match FEMA requirements to keep property insurance rates stable; the minutes state only consistency with FEMA's Community Rating System.",
+   "quote": "ensure the City's floodplain regulations remain consistent with the requirements of the Federal Emergency Management Agency's Community Rating System (CRS)"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61331,
+  "item_number": "2",
+  "title": "A Resolution relative to the application of RK Foodmart, LLC for the transfer of an Off Premise Beer and Wine License to be used at Eastlake Shell, 313 Oporto Madrid Boulevard South, Birmingham, Alabama 35206, and the hearing of all interested parties.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "RK Foodmart seeks off-premise beer and wine license transfer at Eastlake Shell",
+   "why": "RK Foodmart, LLC wants to transfer an off-premise beer and wine license to the Eastlake Shell location at 313 Oporto Madrid Boulevard South. The city will hold a hearing for all interested parties to comment.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Written as a pending application with a hearing still to come; the minutes show the hearing held and the resolution adopted at this meeting.",
+   "quote": "The vote was then announced by the City Clerk, whereupon the Presiding Officer declared said resolutions and ordinances adopted."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Eastlake Shell: RK Foodmart gets beer/wine license transfer",
+   "why": "RK Foodmart takes over beer and wine sales at the Eastlake Shell station on Oporto Madrid Boulevard. Residents can now buy off-premise alcohol at this location.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 61332,
+  "item_number": "3",
+  "title": "A Resolution relative to the application of Washington Media Group, Inc., for a Lounge Retail Liquor Class I License to be used at P Legendary, 2206 31st Street Ensley, Birmingham, Alabama 35208, and the hearing of all interested parties.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Washington Media Group seeks liquor license for Ensley lounge",
+   "why": "Washington Media Group, Inc. is applying for a Lounge Retail Liquor Class I License to operate at P Legendary, 2206 31st Street in Ensley. The public hearing will allow residents to comment on the application.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Written as a pending application with a hearing still to come; the minutes show the hearing held and the resolution adopted at this meeting.",
+   "quote": "that the resolution be adopted, and upon the roll being called the vote was as follows: Ayes: Gunn, O’Quinn, Vasa, Woods, Alexander Nays: Smith, Smitherman"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Liquor license approved for P Legendary lounge in Ensley",
+   "why": "Washington Media Group's lounge at 2206 31st Street receives Class I retail liquor license. The Public Safety Committee recommended approval.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 61333,
+  "item_number": "4",
+  "title": "A Resolution relative to the application of Tre Luna Catering Corporation, for a Special Events Retail License 140 to be used at the 2026 UAB Art Block Party, on September 18, 2026, in the parking lot of 1200 10th Avenue South and the corner of 12th Street and 10th Avenue South to 13th Street South and 10th Avenue South, Birmingham, Alabama 35294, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "UAB Art Block Party: Tre Luna Catering gets special events license",
+   "why": "Tre Luna Catering is permitted to sell alcohol at the UAB Art Block Party on September 18, 2026, in the lot at 1200 10th Avenue South and surrounding blocks.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Tre Luna Catering gets license for UAB Art Block Party Sept. 18",
+   "why": "Tre Luna Catering Corporation can sell food and beverages at the 2026 UAB Art Block Party on September 18, 2026, in the parking lot and street area at 1200 10th Avenue South and surrounding blocks.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61334,
+  "item_number": "5",
+  "title": "A Resolution relative to the application of Magic City Organics, LLC for a Consumable Hemp Products Retailer License to be used at Magic City Organics, 701 37th Street South, Suite 9-10, Birmingham, Alabama 35222, and the hearing of all interested parties.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Magic City Organics hemp retail license approved at 701 37th Street South",
+   "why": "New hemp products retailer opens in Birmingham; location at 701 37th Street South after public hearing and review by Fire, Planning, Health, and Safety departments.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Magic City Organics seeks hemp retailer license at 701 37th St S",
+   "why": "Magic City Organics is applying to sell consumable hemp products at 701 37th Street South. The city will hold a public hearing on the application.",
+   "verdict": "stage_or_outcome_wrong",
+   "note": "Written as a pending application with a hearing still to come; the minutes show the hearing held and the resolution adopted at this meeting.",
+   "quote": "The vote was then announced by the City Clerk, whereupon the Presiding Officer declared said resolutions and ordinances adopted."
+  },
+  "better": "old"
+ },
+ {
+  "id": 61335,
+  "item_number": "6",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned white Ford F150 from 2008 NW 10th St",
+   "why": "Abandoned vehicles clutter neighborhoods and attract crime. This removal clears a nuisance from the area; costs are charged to the vehicle's owner.",
+   "verdict": "unsupported_detail",
+   "note": "Asserts abandoned vehicles attract crime; the minutes say only that the vehicle is inoperable and a public nuisance.",
+   "quote": "NOP2026-00503 4-DOOR FORD F150 Color: WHITE Tag ID: UNKNOWN Vin: UNKNOWN, Located at 2008 NW 10TH ST 35215"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "White Ford F150 at 2008 NW 10th St to be removed as nuisance",
+   "why": "An inoperable vehicle will be removed from the property at 2008 NW 10th St, with removal costs assessed to the vehicle's registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61336,
+  "item_number": "7",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes inoperable vehicle as public nuisance at 3119 Avenue E",
+   "why": "Abandoned black 2-door Mazda will be removed from neighborhood; removal costs charged to registered owner. Clears blight and nuisance hazard from residential area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Remove inoperable vehicle as public nuisance at 3119 Avenue E",
+   "why": "Authorizes removal of an abandoned inoperable 2-door Mazda B2200 from 3119 Avenue E; costs will be assessed against the registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61337,
+  "item_number": "8",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "White Nissan Xterra removal authorized at 3119 Avenue E",
+   "why": "An inoperable vehicle parked at this address will be removed as a public nuisance, and the removal costs will be charged to the vehicle's registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned vehicle at 3119 Avenue E as public nuisance",
+   "why": "Neighbors can get relief from an eyesore and potential safety hazard. The registered vehicle owner will be billed for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61338,
+  "item_number": "9",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Council removes inoperable vehicle at 4116 SW Jefferson Ave",
+   "why": "Abandoned silver Lexus will be removed as a public nuisance from a Southwest Birmingham neighborhood. Removal costs will be charged to the registered vehicle owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Silver 2006 Lexus IS230 at 4116 SW Jefferson Ave ordered removed",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and charge the registered owner for the costs of removal.",
+   "verdict": "unsupported_detail",
+   "note": "Gives a model year of 2006; the minutes state no model year.",
+   "quote": "NOP2026-00515 4-DOOR LEXUS IS230 Color: SILVER Tag ID: 1A06Y66 Vin: UNKNOWN, Located at 4116 SW JEFFERSON AVE 35221"
+  },
+  "better": "old"
+ },
+ {
+  "id": 61339,
+  "item_number": "10",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Silver Genesis at 2218 Avenue H to be removed as public nuisance",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and charge the registered owner for the removal cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City abates inoperable vehicle at 2218 Avenue H as public nuisance",
+   "why": "Removal of an abandoned silver 4-door Genesis from your neighborhood; costs assessed to the registered owner. Clears blight and improves public safety.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61340,
+  "item_number": "11",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "White GMC box truck at 2218 Avenue H authorized for removal",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and bill the registered owner for the cost of removal.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned box truck from Avenue H as public nuisance",
+   "why": "Inoperable vehicle cluttering 2218 Avenue H will be hauled away; removal costs charged to the owner. Clears blight and reclaims public space in the neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61341,
+  "item_number": "12",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Remove inoperable Jeep at 2218 Avenue H as public nuisance",
+   "why": "The vehicle's owner will be charged for removal costs. The city will remove the inoperable 4-door Patriot Jeep from your neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Abandoned Jeep removal ordered at 2218 Avenue H",
+   "why": "City will remove an inoperable vehicle declared a public nuisance and charge the registered owner for removal costs. Clears blighted property hazard from neighborhood.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61342,
+  "item_number": "13",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Inoperable vehicle at 1634 Boise Ave to be removed as public nuisance",
+   "why": "An inoperable vehicle on Boise Ave will be removed, with removal costs assessed to the registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes inoperable vehicle from Boise Ave as public nuisance",
+   "why": "Neighborhood cleanup: inoperable white mobile home at 1634 Boise Ave will be towed and removed; owner will be billed for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 61343,
+  "item_number": "14",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned vehicle as public nuisance",
+   "why": "An inoperable 2004 Ford Explorer at 911 Avenue E will be removed; the owner will be billed for removal costs. Clearing abandoned vehicles improves neighborhood conditions and safety.",
+   "verdict": "unsupported_detail",
+   "note": "Gives a model year of 2004; the minutes state no model year.",
+   "quote": "NOP2026-00529 4-DOOR FORD EXPLORER Color: BLACK Tag ID: 1CA7015 Vin: UNKNOWN, Located at 911 AVENUE E 35214"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Inoperable vehicle at 911 Avenue E to be removed as nuisance",
+   "why": "The city will remove a black 2004 Ford Explorer from 911 Avenue E and bill the registered owner for the removal cost.",
+   "verdict": "unsupported_detail",
+   "note": "Gives a model year of 2004; the minutes state no model year.",
+   "quote": "NOP2026-00529 4-DOOR FORD EXPLORER Color: BLACK Tag ID: 1CA7015 Vin: UNKNOWN, Located at 911 AVENUE E 35214"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61344,
+  "item_number": "15",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Remove inoperable vehicle at 1044 Avenue E as public nuisance",
+   "why": "The City will remove an inoperable vehicle from your neighborhood and charge the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City to remove abandoned INFINITI from Avenue E; owner pays costs",
+   "why": "An inoperable grey INFINITI at 1044 Avenue E will be removed as a public nuisance. The vehicle's registered owner will be charged for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61345,
+  "item_number": "16",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned Ford from 2221 Avenue E, bills owner",
+   "why": "Inoperable vehicle at 2221 Avenue E will be removed as a public nuisance. The registered owner will be charged for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Inoperable vehicle at 2221 Avenue E to be removed",
+   "why": "The city will remove a 2-door white Ford XLT at 2221 Avenue E (Parcel 012200313051007000) and bill the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61346,
+  "item_number": "17",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "White Nissan pickup at 1115 Suncrest Ln ordered for removal",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and charge the registered owner for the cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned pickup truck from Suncrest Lane",
+   "why": "Abandoned vehicle will be towed from the neighborhood; removal costs charged to the registered owner. Clears blight and improves block appearance.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61347,
+  "item_number": "18",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Inoperable pickup truck at 1115 Suncrest Ln to be removed",
+   "why": "The city will remove a black 2-door Nissan pickup truck from 1115 Suncrest Ln and bill the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned pickup truck from Suncrest Lane",
+   "why": "Inoperable 2-door Nissan pickup at 1115 Suncrest Ln will be removed as a public nuisance; removal costs assessed to the registered vehicle owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61348,
+  "item_number": "19",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Inoperable vehicle at 1115 Suncrest Ln to be removed as nuisance",
+   "why": "The city will remove a 2-door Nissan Pathfinder from the property and bill the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Abate inoperable vehicle as public nuisance at 1115 Suncrest Ln",
+   "why": "City removes abandoned 2-door Nissan Pathfinder from residential property. Removal costs will be charged to the vehicle's registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61349,
+  "item_number": "20",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "White 2-door Isuzu Rodeo at 1115 Suncrest Ln ordered removed",
+   "why": "The city will remove an inoperable vehicle from your neighborhood and charge the registered owner for the removal cost.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City removes abandoned 2-door Isuzu Rodeo from Suncrest Lane",
+   "why": "Inoperable vehicle deemed a public nuisance will be removed from the property at 1115 Suncrest Lane; removal costs will be billed to the registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61350,
+  "item_number": "21",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Green Volkswagen Beetle ordered removed from Suncrest Ln",
+   "why": "An inoperable vehicle at 1115 Suncrest Ln will be removed as a public nuisance, with removal costs charged to the vehicle's registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Junked Volkswagen ordered removed as public nuisance on Suncrest Ln",
+   "why": "Inoperable vehicle declared a public nuisance and will be towed from 1115 Suncrest Ln; owner will pay removal costs. Clears blight from residential area.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61351,
+  "item_number": "22",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned vehicle at 1115 Suncrest Ln; costs billed to owner",
+   "why": "Inoperable vehicles are declared public nuisances and removed from neighborhoods. The registered owner will be charged for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Inoperable vehicle ordered removed from 1115 Suncrest Ln",
+   "why": "The city will remove an inoperable 2-door Chrysler 300 from the property and charge the registered owner for removal costs.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61352,
+  "item_number": "23",
+  "title": "A Resolution authorizing the abatement and removal of the following inoperable motor vehicle as a public nuisance existing on the following property and the costs of removal to be assessed against the registered owner of the vehicle, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City removes abandoned vehicle from Suncrest Lane property",
+   "why": "Inoperable black Nissan Pathfinder blocking 1115 Suncrest Ln will be removed as a public nuisance; costs charged to the vehicle's owner. Clears blight from neighborhood.",
+   "verdict": "unsupported_detail",
+   "note": "Says the vehicle is blocking 1115 Suncrest Ln; the minutes say only that it is located at that address.",
+   "quote": "NOP2026-00544 2-DOOR NISSAN PATHFINDER Color: BLACK Tag ID: NO TAG Vin: UNKNOWN, Located at 1115 SUNCREST LN 35215"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Inoperable vehicle at 1115 Suncrest Ln to be removed",
+   "why": "The black 2-door Nissan Pathfinder will be towed from the property, and removal costs will be billed to the vehicle's registered owner.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61353,
+  "item_number": "24",
+  "title": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties, and the hearing of all interested parties:",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Weed abatement on 166 blighted parcels citywide",
+   "why": "City will clear overgrown weeds and debris from abandoned properties across multiple neighborhoods and assess costs as liens. Affects residents living near blighted lots in College Park, East Woodlawn, Ensley, Smithfield, and other areas.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 166 parcels; the list adopted in the minutes has 196 EEN case entries (counted by script).",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Nuisance abatement approved at 129 properties",
+   "why": "The city will abate nuisances on 129 properties across Birmingham, with abatement costs becoming liens on those properties.",
+   "verdict": "wrong_amount_count_total",
+   "note": "Says 129 properties; the list adopted in the minutes has 196 EEN case entries (counted by script).",
+   "quote": "A Resolution authorizing the abatement of the nuisances existing on the following properties and the costs of such abatement to be assessed against and constitute a lien upon such properties"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61354,
+  "item_number": "25",
+  "title": "A Resolution to authorize the Mayor, pursuant to §11-40-1 and §11-43- 55, Code of Alabama, to execute a Ballroom Lease Agreement between Birmingham-Jefferson Civic Center Authority (BJCC) and the City, for the Birmingham Police Department to host their promotional ceremony scheduled for September 4, 2026. The Ballrooms are being provided to by BJCC at no cost to the City and no additional costs will be incurred by the City under this lease Agreement.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Birmingham Police Department to hold promotional ceremony Sept. 4",
+   "why": "The Birmingham Police Department will host its promotional ceremony at the BJCC Ballrooms at no cost to the City on September 4, 2026.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Police promotions ceremony moves to BJCC ballroom at no cost",
+   "why": "Birmingham Police Department will hold its September 4 promotional ceremony at the Birmingham-Jefferson Civic Center's ballroom, provided free by BJCC with no costs to the city.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61355,
+  "item_number": "26",
+  "title": "A Resolution pursuant to §11-40-1 and §11-48-81, Code of Alabama, authorizing the Mayor to execute and deliver an installment and maintenance agreement with Johnson Controls Security Solutions, LLC, for installation, maintenance and repair of the Aiphone system, including materials and equipment, for the Birmingham Fire and Rescue Service Station 2. The term of this Agreement shall not exceed three years (the “Term”). The contract to be awarded is let in compliance with Title 39, Code of Alabama, 1975, as amended, and all other applicable provisions of law. The total amount to be paid by the City pursuant to this Agreement shall not exceed $5,692.74. Said funds to come GL Account No. 001-02212011-527050-0000000-00000000-000-00000 (Professional Services).",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Johnson Controls wins $5,692.74 contract for Fire Station 2 Aiphone system",
+   "why": "Johnson Controls Security Solutions will install and maintain the Aiphone intercom system at Birmingham Fire and Rescue Service Station 2 for up to three years under this contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fire Station 2 gets new Aiphone system; 3-year maintenance deal with Johnson Con",
+   "why": "Upgrades intercom/security system at Fire Station 2. Covers installation, maintenance, and repairs for up to three years.",
+   "verdict": "missed_key_fact",
+   "note": "Leaves out the $5,692.74 cap, and the headline is cut off mid-word ('Johnson Con').",
+   "quote": "The total amount to be paid by the City pursuant to this Agreement shall not exceed $5,692.74."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61356,
+  "item_number": "27",
+  "title": "A Resolution pursuant to §11-40-1 and §11-48-81, Code of Alabama, authorizing the Mayor to execute and deliver an installment and maintenance agreement with Johnson Controls Security Solutions, LLC, for installation, maintenance and repair of the Aiphone system, including materials and equipment, for the Birmingham Fire and Rescue Service Station 6. The term of this Agreement shall not exceed three years (the “Term”). The contract to be awarded is let in compliance with Title 39, Code of Alabama, 1975, as amended, and all other applicable provisions of law. The total amount to be paid by the City pursuant to this Agreement shall not exceed $1,800.00. Said funds to come GL Account No. 001-02212011-527050-0000000-00000000-000-00000 (Professional Services).",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Johnson Controls wins $1,800 contract for Fire Station 6 intercom system",
+   "why": "The city will pay up to $1,800 over three years to install, maintain and repair an Aiphone intercom system at Birmingham Fire and Rescue Service Station 6.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Sole-source: Johnson Controls gets $1.8K Aiphone system contract at Fire Station",
+   "why": "Fire Station 6 will have its intercom system maintained and repaired for up to three years under this agreement, ensuring communication equipment stays operational for emergency response.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the contract sole-source, which the minutes do not state; the headline is also cut off after 'Fire Station'.",
+   "quote": "The contract to be awarded is let in compliance with Title 39, Code of Alabama, 1975, as amended, and all other applicable provisions of law."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61357,
+  "item_number": "28",
+  "title": "A Resolution pursuant to §11-40-1, §11-43-140 and §41-16-51(a)(8) of the Code of Alabama, 1975, authorizing the Mayor to execute and deliver a purchase agreement with Lexipol, LLC, to provide access for all employees of the Birmingham Fire and Rescue Service to Lexipol’s Cordico Wellness App for a one-year period beginning November 1, 2026, and ending October 31, 2027, with the City paying an amount not to exceed $32,400.00. Said funds to come G/L No. 001.02212011.527050.0000000.00000000.000.00000 (Professional Services).",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Fire dept gets Cordico Wellness App through November 2027 for $32,400",
+   "why": "Birmingham Fire and Rescue employees gain access to a mental health and wellness tool for the next year. The city commits $32,400 in professional services funding to support firefighter wellbeing.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says access runs through November 2027; the minutes end the period on October 31, 2027.",
+   "quote": "for a one-year period beginning November 1, 2026, and ending October 31, 2027, with the City paying an amount not to exceed $32,400.00"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Lexipol Cordico Wellness App contract for fire staff, up to $32,400",
+   "why": "Birmingham Fire and Rescue Service employees will gain access to Lexipol's Cordico Wellness App for one year starting November 1, 2026.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61358,
+  "item_number": "29",
+  "title": "A Resolution authorizing the Mayor, pursuant to §11-43-55 and §41-16- 51(a)(15) of the Code of Alabama, to execute a First Amendment to the Installation & Monitoring Agreement with Vector Security, Inc., a three- year Agreement beginning September 13, 2024, for security system monitoring at multiple facilities of the City. This Amendment adds additional equipment and services to be provided to the City by Vector Security, Inc at the BPD Headquarters Building and at the Arlington Historic House and Gardens, for the remaining 12 months of the Installation and Monitoring Agreement. The total “not to exceed amount” to be paid by the City under the Agreement shall be increased from $343,725.84 to $378,855.84, beginning September 13, 2026. The Funding Source for the additional equipment and services costs as BPD Headquarters Building shall be G/L No. 001_04326210- 525010.0000000.00000000.000.00000 (Noncapital equipment). The Funding Source for the additional equipment and services costs as Arlington Historic House and Gardens shall be G/L No. 032.07400001.527050.00000000.000.00000 (Professional Services).",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Vector Security contract expanded for BPD and Arlington House",
+   "why": "Security system monitoring at Birmingham Police Department Headquarters and Arlington Historic House and Gardens will be expanded with additional equipment and services through September 2026.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the added services run through September 2026; the minutes have them begin September 13, 2026 and run the remaining 12 months, and the summary also omits the dollar increase.",
+   "quote": "shall be increased from $343,725.84 to $378,855.84, beginning September 13, 2026."
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City expands security monitoring at BPD HQ and Arlington House for $35K",
+   "why": "Additional security equipment and monitoring services at Birmingham Police Department Headquarters and the Arlington Historic House will strengthen facility protection over the next year.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "old"
+ },
+ {
+  "id": 61359,
+  "item_number": "30",
+  "title": "A Resolution pursuant to the provisions of §2-3-27 of The General Code of the City of Birmingham, Alabama, authorizing the City Attorney, upon her recommendation, to settle the matter of Donald M. Dodson v. City of Birmingham and Steven D. Turner; Case No.: 01-CV-2024-902169. This Resolution authorizes the Mayor, the City Attorney, or one of her assistants, to execute all documents necessary to accomplish the settlement of this claim in an amount not to exceed a total of $20,000.00. Said funds to come from General Ledger Number: 001-028-12000-534- 013.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Settlement: City pays $20K in Dodson v. City employment claim",
+   "why": "City resolves employment-related lawsuit with $20,000 payout from general funds. Settlement avoids further litigation costs.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the suit an employment claim; the minutes give no nature of the claim.",
+   "quote": "to settle the matter of Donald M. Dodson v. City of Birmingham and Steven D. Turner"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City settles Dodson v. Birmingham for $20,000",
+   "why": "The City will pay $20,000 to settle a lawsuit brought by Donald M. Dodson and Steven D. Turner against the City and an officer. The funds come from the general budget.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the suit was brought by Dodson and Steven D. Turner; Turner is a defendant alongside the City, and nothing calls him an officer.",
+   "quote": "to settle the matter of Donald M. Dodson v. City of Birmingham and Steven D. Turner"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61360,
+  "item_number": "31",
+  "title": "A Resolution pursuant to the provisions of §2-3-27 of The General Code of the City of Birmingham, Alabama, authorizing the City Attorney, upon her recommendation, to settle the matter of Gene Allen McLaurin v. City of Birmingham and Markeith Aaron Williams; Case No.: 01-CV- 2017-904029. This Resolution authorizes the Mayor, the City Attorney, or one of her assistants, to execute all documents necessary to accomplish the settlement of this claim in an amount not to exceed a total of $22,500.00. Said funds to come from General Ledger Number: 001-028- 12000-534-013.",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City settles use-of-force claim for $22,500",
+   "why": "The city will pay $22,500 to settle a lawsuit filed by Gene Allen McLaurin involving police conduct. The settlement resolves a civil claim and is funded from the city's general budget.",
+   "verdict": "unsupported_detail",
+   "note": "Calls it a use-of-force claim involving police conduct; the minutes give no nature of the claim.",
+   "quote": "matter of Gene Allen McLaurin v. City of Birmingham and Markeith Aaron Williams"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City settles McLaurin v. Birmingham lawsuit for $22,500",
+   "why": "Birmingham will pay $22,500 from the general fund to settle a lawsuit brought by Gene Allen McLaurin against the city and Officer Markeith Aaron Williams.",
+   "verdict": "unsupported_detail",
+   "note": "Calls Markeith Aaron Williams an officer; the minutes give him no title.",
+   "quote": "matter of Gene Allen McLaurin v. City of Birmingham and Markeith Aaron Williams"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61361,
+  "item_number": "32",
+  "title": "A Resolution appointing one (1) member to the Design Review Committee, as a Resident Member-at-Large, to fill the unexpired term of Gina Mallisham, said term to expire July 30, 2027.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Design Review Committee adds resident member through 2027",
+   "why": "Fills vacant seat on the committee that oversees design standards for new development in Birmingham.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Design Review Committee fills resident seat through July 2027",
+   "why": "One new resident joins the Design Review Committee to help shape planning and architectural standards for Birmingham development projects through mid-2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61362,
+  "item_number": "33",
+  "title": "A Resolution determining that the 2026 Picnic at Railroad Park on Sunday, September 27, 2026, at 1:00 p.m. at Railroad Park serves a public purpose and authorizing the Mayor to execute such contracts as may be necessary for the event, in an amount not to exceed $10,000.00, in accordance with Birmingham General City Code §3-1-7. There will be no cost to attend the event, which is designed to celebrate Birmingham's Neighborhood and Community Officers in appreciation of their service to the community.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "City spending up to $10,000 for 2026 Picnic at Railroad Park",
+   "why": "The city will spend up to $10,000 to host a free community picnic on September 27, 2026, at Railroad Park celebrating Neighborhood and Community Officers.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City funds $10K community picnic at Railroad Park Sept 27",
+   "why": "Free public event celebrating neighborhood police officers; funded from general budget.",
+   "verdict": "unsupported_detail",
+   "note": "Says the event celebrates neighborhood police officers and is funded from the general budget; the minutes say Neighborhood and Community Officers and name no fund.",
+   "quote": "which is designed to celebrate Birmingham's Neighborhood and Community Officers in appreciation of their service to the community"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61363,
+  "item_number": "34",
+  "title": "A Resolution accepting the lump sum proposal of Sherrod Construction, Company, Inc., Birmingham, 35266, in the amount of $74,950.00, for the Oasis Park fence project located at 600 3rd Avenue North, Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Sherrod Construction, Inc., in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 004042]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City awards $74,950 fence contract to Sherrod Construction for Oasis Park",
+   "why": "New fencing improves safety and security at Oasis Park (600 3rd Avenue North). The contract was awarded to the sole responsive bidder.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Sherrod Construction wins $74,950 contract for Oasis Park fence",
+   "why": "The city will build a new fence at Oasis Park, 600 3rd Avenue North, using this $74,950 contract with Sherrod Construction.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61364,
+  "item_number": "35",
+  "title": "A Resolution accepting the lump sum proposal of Southeastern Sealcoating, Inc., Birmingham, 35224, in the amount of $62,007.00, for Slayden Avenue Drainage and Road Repair project located in Birmingham, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Southeastern Sealcoating, Inc., in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DOT046CP 003048]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Southeastern Sealcoating wins $62,007 for Slayden Avenue repairs",
+   "why": "Slayden Avenue will get drainage and road repairs starting this year.",
+   "verdict": "unsupported_detail",
+   "note": "Says repairs start this year; the minutes give no schedule.",
+   "quote": "for Slayden Avenue Drainage and Road Repair project located in Birmingham, this being the lowest responsible and responsive proposal submitted"
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council awards $62K Slayden Avenue drainage and road repair contract",
+   "why": "Southeastern Sealcoating will fix drainage and repair roads on Slayden Avenue. Work is funded by federal transportation grants.",
+   "verdict": "unsupported_detail",
+   "note": "Says the work is funded by federal transportation grants; the minutes give only a funding source code.",
+   "quote": "Source: DOT046CP 003048] (Submitted by the Mayor) (Recommended by the Director of Capital Projects) (One Proposal Received)"
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61365,
+  "item_number": "36",
+  "title": "A Resolution accepting the lump sum proposal of Specialty Contractor, LLC, 8310 Wade Road, Warrior, Alabama, 35180, in the amount of $79,500.00, for former Shields School Asbestos Study and Abatement project located at 12th Avenue North and Escambia Street, Birmingham, 35209, this being the lowest responsible and responsive proposal submitted, and authorizing the Mayor to enter into a contract with Specialty Contractor, LLC, in substantially the form contained within the proposal documents and in accordance with said proposal, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 004042]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Specialty Contractor to remove asbestos from former Shields School",
+   "why": "Specialty Contractor, LLC will conduct asbestos study and abatement work at the former Shields School building at 12th Avenue North and Escambia Street for $79,500.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City awards $79.5K to remove asbestos from former Shields School",
+   "why": "Specialty Contractor will test and remove hazardous asbestos from the abandoned school building at 12th Avenue North and Escambia Street. Cleaning the site is the first step toward redevelopment or demolition.",
+   "verdict": "unsupported_detail",
+   "note": "Calls the building abandoned and says the work is the first step toward redevelopment or demolition; the minutes state neither.",
+   "quote": "for former Shields School Asbestos Study and Abatement project located at 12th Avenue North and Escambia Street, Birmingham, 35209"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61366,
+  "item_number": "37",
+  "title": "A Resolution accepting the lump sum bid of Advanced Roofing Solutions, LLC, 1001 30th Avenue, Northport, Alabama, 35476, in the amount of $410,000.00, for Birmingham Police Department North Precinct Roof Replacement located at 2600 31st Avenue North, Birmingham, this being the lowest responsible and responsive bid submitted, and authorizing the Mayor to enter into a contract with Advanced Roofing Solutions, LLC, in substantially the form contained within the bid documents and in accordance with said bid, providing that the total compensation payable under that contract not exceed the appropriation. [Funding Source: DCP102CP 003999]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Advanced Roofing Solutions wins $410,000 contract for North Precinct roof",
+   "why": "The city will replace the roof at the Birmingham Police Department North Precinct at 2600 31st Avenue North under this contract with Advanced Roofing Solutions, LLC.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council awards $410K roof contract to Advanced Roofing Solutions",
+   "why": "Police North Precinct gets new roof after competitive bidding. Project protects critical public safety facility from weather damage.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61367,
+  "item_number": "38",
+  "title": "A Resolution accepting and approving the bid of 3B Scientific, Tucker, Georgia, for Training Manikins, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Birmingham Fire and Rescue Department, for a period of one (1) year. [Appropriated for in FY2026-2027 Budget; G/L Account: 001-02218101-524007-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "3B Scientific wins bid for Fire Rescue training manikins",
+   "why": "The Fire and Rescue Department will buy training manikins from 3B Scientific at unit prices negotiated through competitive bid, starting in FY2026-2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fire Department awards training manikin contract to 3B Scientific",
+   "why": "Establishes supply source for firefighter training equipment over the next year. Supports ongoing training readiness for Birmingham Fire and Rescue.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61368,
+  "item_number": "39",
+  "title": "A Resolution accepting and approving the cooperative bid of Emergency Equipment Professionals (EEP), Southaven, Mississippi, for Fire Fighting Equipment, SCBA, and Protective Gear, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for the Birmingham Fire and Rescue Department, for a period of one (1) year, in accordance with the National Purchasing Partners (NPPGov) Contract #PS26140. [Appropriated for inFY2026-2027 Budget; G/L Account: 001-02217401-522004-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Emergency Equipment Professionals wins contract for firefighting gear",
+   "why": "Birmingham Fire and Rescue can now buy self-contained breathing apparatus, protective gear, and other firefighting equipment from EEP under a cooperative contract through fiscal year 2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fire Rescue gets 1-year contract for protective gear and equipment",
+   "why": "Birmingham Fire and Rescue Department secures firefighting equipment, breathing apparatus, and protective gear through a competitive cooperative purchasing agreement. Ensures reliable supply of safety equipment for emergency responders.",
+   "verdict": "missed_key_fact",
+   "note": "Does not name the vendor, Emergency Equipment Professionals, which is the main fact of an item that states no dollar amount.",
+   "quote": "A Resolution accepting and approving the cooperative bid of Emergency Equipment Professionals (EEP), Southaven, Mississippi"
+  },
+  "better": "new"
+ },
+ {
+  "id": 61369,
+  "item_number": "40",
+  "title": "A Resolution approving payment to Alabama Department of Forensic Sciences, Auburn, Alabama, in the amount of $15,000.00, to purchase one (1) DMT Intoximeter Breath Testing Instrument, for the Birmingham Police Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated in FY 2026-2027 Budget; G/L Account: 102- 00000001-527050-1000251-20001936-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Police Department buys $15K breath-test device for DUI enforcement",
+   "why": "Birmingham Police will use the new Intoximeter to test drivers suspected of DUI, supporting traffic safety enforcement. Device replaces or upgrades existing breathalyzer capability.",
+   "verdict": "unsupported_detail",
+   "note": "Says the device replaces or upgrades existing breathalyzer capability; the minutes say only that one instrument is purchased.",
+   "quote": "to purchase one (1) DMT Intoximeter Breath Testing Instrument, for the Birmingham Police Department"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Police Department gets $15,000 breath-test equipment",
+   "why": "Birmingham Police will use the new DMT Intoximeter to conduct breath tests for drunk-driving investigations.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61370,
+  "item_number": "41",
+  "title": "A Resolution approving payment to The Artcraft Group, Inc. dba Foremost Promotions, Moorestown, New Jersey, in the amount of $12,863.31, for Fire and Rescue Service community engagement and marketing materials, for the City of Birmingham Fire and Rescue Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated in FY 2026-2027 Budget; G/L Account: 001- 02212010-534040-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Fire Rescue: $12,863 for community engagement marketing",
+   "why": "Fire and Rescue Department spending $12,863 on community engagement and marketing materials to improve public awareness and recruitment.",
+   "verdict": "unsupported_detail",
+   "note": "Says the materials are to improve recruitment; the minutes say community engagement and marketing materials only.",
+   "quote": "for Fire and Rescue Service community engagement and marketing materials, for the City of Birmingham Fire and Rescue Department"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Fire and Rescue gets $12,863.31 for community engagement and marketing",
+   "why": "The city will pay Foremost Promotions for Fire and Rescue Department materials to engage residents about fire and rescue services.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61371,
+  "item_number": "42",
+  "title": "A Resolution approving payment to Brindlee Mountain Fire Apparatus, Union Grove, Alabama, in the amount of $6,507.79, for wreck repair supplement on a 2015 Pierce Arrow XT (Fire Truck) Unit #Q22, for the Department of Equipment Management, in accordance with Sourcewell Purchasing Program, Contract #101525-BLE. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-03401715-511031-0000000- 00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Fire Department pays $6,508 to repair wreck damage on Unit Q22",
+   "why": "Keeps emergency response equipment operational. Repair covered under the city's FY 2026-2027 budget.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Says the Fire Department pays; the minutes make the payment for the Department of Equipment Management.",
+   "quote": "Unit #Q22, for the Department of Equipment Management, in accordance with Sourcewell Purchasing Program, Contract #101525-BLE."
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Brindlee Mountain Fire Apparatus paid $6,507.79 for fire truck repair",
+   "why": "The city is spending $6,507.79 from the general fund to repair wreck damage on Fire Truck Unit #Q22.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "new"
+ },
+ {
+  "id": 61372,
+  "item_number": "43",
+  "title": "A Resolution approving payment to The Hon Company, LLC, Muscatine, Iowa, for the purchase of office furniture, in the amount of $4,994.16, at unit prices on file in the office of the Assistant Purchasing Agent, for the Community Development Department, in accordance with bid contract awarded by the State of Alabama, Master Agreement #MA220000002845 and Section 3-1-7 of the Birmingham City Code. [Appropriated in FY 2026-2027 Budget; G/L Account: 001_01305201- 525005-0000000-00000000-000-00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "City buys $4,994 office furniture from Hon Company",
+   "why": "Community Development Department receives office furniture through a competitive state contract. General fund spending appropriated in FY 2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "City approves $4,994.16 for office furniture from Hon Company",
+   "why": "The Community Development Department will receive new office furniture through a state contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61373,
+  "item_number": "44",
+  "title": "A Resolution approving payment to The Hon Company, LLC, Muscatine, Iowa, for the purchase of office furniture, in the amount of $34,292.72, at unit prices on file in the office of the Assistant Purchasing Agent, for the Police Department, in accordance with bid contract awarded by the State of Alabama, Master Agreement #MA220000002845 and Section 3-1-7 of the Birmingham City Code. [Appropriated in FY 2026-2027 Budget; G/L Account: 001_04326204-524040-0000000- 00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Police Department gets $34,292.72 in office furniture",
+   "why": "The city will spend $34,292.72 from the general fund to buy office furniture for the Police Department through a state contract.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Police Department office furniture: $34,293 to Hon Company",
+   "why": "Council approved a furniture purchase for Police Department operations using state competitive bidding. General Fund spending on equipment and workspace.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61374,
+  "item_number": "45",
+  "title": "A Resolution approving payment to Interface Americas, Inc., LaGrange, Georgia, in the amount of $76,252.09, for the purchase of window covering for Fire Stations #3, #13, #20, #25, and #28, for the Fire Department, in accordance with Sourcewell Contract #061323-IFA. [Appropriated in FY 2026-2027 Budget; G/L Account: 102_00000001- 511022-1000092-20000276-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Interface Americas wins $76,252.09 for window coverings at 5 fire stations",
+   "why": "The Fire Department will install new window coverings at Fire Stations #3, #13, #20, #25, and #28.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Fire Department buys window coverings for 5 stations for $76,252",
+   "why": "City spends $76,252 on window treatments for Fire Stations #3, #13, #20, #25, and #28. Routine maintenance purchase funded from FY 2026-2027 budget.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61375,
+  "item_number": "46",
+  "title": "A Resolution approving payment to Monday.Com, LTD, New York, New York, in the amount of $14,820.00, for Subscription Renewal Monday Work Management (Invoice #Inv01260019508), for the Finance Department, in accordance with Section 3-1-7 of the Birmingham City Code. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 001-01900001-527050-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Finance Department to pay $14,820 for Monday.com work management renewal",
+   "why": "The Finance Department will spend $14,820 from the city budget for a subscription renewal to manage work processes.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Finance Department renews Monday.com subscription for $14,820",
+   "why": "City commits $14,820 to renew its Monday.com work-management software subscription for the Finance Department through FY 2026-2027.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61376,
+  "item_number": "47",
+  "title": "A Resolution approving payment to NDS Sales, LLC dba CASPR Technologies, Mandeville, Louisiana, for various continuous air and surface pathogen reduction equipment and supplies, as needed at unit prices on file in the office of the Assistant Purchasing Agent, for a period of one (1) year, for the Birmingham Fire and Rescue Department, this being the only source of supply. [Appropriated for in FY2026-2027 Budget; G/L Account: 001-02217401-518001-0000000-00000000-000- 00000]",
+  "found": true,
+  "old": {
+   "shown_as": "A",
+   "headline": "Fire & Rescue approves sole-source air/surface pathogen equipment deal with CASP",
+   "why": "Birmingham Fire and Rescue will use specialized air and surface disinfection equipment for one year under a sole-source contract. The deal locks in unit pricing from NDS Sales, LLC's CASPR Technologies line, available as needed from the general fund.",
+   "verdict": "truncated",
+   "note": "Headline is cut off mid-word ('CASP').",
+   "quote": "A Resolution approving payment to NDS Sales, LLC dba CASPR Technologies, Mandeville, Louisiana"
+  },
+  "new": {
+   "shown_as": "B",
+   "headline": "Birmingham Fire wins pathogen-reduction equipment from CASPR Technologies",
+   "why": "The Fire and Rescue Department will buy continuous air and surface pathogen reduction equipment and supplies from CASPR Technologies for one year at unit prices already on file, as the sole source for this equipment.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "better": "equal"
+ },
+ {
+  "id": 61377,
+  "item_number": "48",
+  "title": "A Resolution approving payment to S & S Firestone, Inc., Chicago, Illinois, for tire repair services, as needed for a period of one (1) year, for the Department Equipment Management, in accordance with State of Abama Statewide Tire Bid, Master Agreement Contract Code MA230000004059. [Appropriated for in the FY 2026-2027 Budget; G/L Account: 102-00000000-151004-0000000-00000000-000-00000]",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "S & S Firestone, Inc. approved for tire repair services",
+   "why": "City vehicle maintenance will continue through tire repair services from S & S Firestone, Inc. for one year under the State of Alabama Statewide Tire Bid.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City approves tire repair contract with S & S Firestone for equipment fleet",
+   "why": "City Department of Equipment Management secures one-year tire repair services through state bid framework. No competitive bidding process; vendor selected from statewide contract.",
+   "verdict": "unsupported_detail",
+   "note": "Asserts there was no competitive bidding process; the minutes say the purchase is under the State's Statewide Tire Bid.",
+   "quote": "accordance with State of Abama Statewide Tire Bid, Master Agreement Contract Code MA230000004059."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61378,
+  "item_number": "49",
+  "title": "A Resolution approving the advanced expense accounts of appointed and elected officials.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Approve advance expense accounts for city officials",
+   "why": "Allows appointed and elected officials to draw advanced funds from the general fund for expenses they will later document and settle.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "Council approves expense reimbursement for city officials",
+   "why": "Routine vote to reimburse elected and appointed officials for business expenses from the city budget. Citizens deserve transparency on how public funds flow to officials' expense accounts.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Describes reimbursement of expenses; the minutes approve advanced expense accounts.",
+   "quote": "A Resolution approving the advanced expense accounts of appointed and elected officials."
+  },
+  "better": "new"
+ },
+ {
+  "id": 61379,
+  "item_number": "50",
+  "title": "A Resolution approving the advanced expense accounts for city employees.",
+  "found": true,
+  "new": {
+   "shown_as": "A",
+   "headline": "Approve advanced expense accounts for city employees",
+   "why": "Authorizes city employees to access advance accounts for expenses.",
+   "verdict": "accurate_informative",
+   "note": "",
+   "quote": ""
+  },
+  "old": {
+   "shown_as": "B",
+   "headline": "City approves advanced expense reimbursements for employees",
+   "why": "Employees receive reimbursement for work-related expenses they paid upfront. This is routine operational spending to settle accounts for city business.",
+   "verdict": "wrong_party_or_fact",
+   "note": "Describes reimbursement for expenses already paid upfront; the minutes approve advanced expense accounts.",
+   "quote": "A Resolution approving the advanced expense accounts for city employees."
+  },
+  "better": "new"
+ }
+]
