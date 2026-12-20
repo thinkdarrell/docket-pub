@@ -109,6 +109,8 @@ Not done by design: this file is not moved to `plans/completed/`, nothing is pus
 
 Next: the plan has no further milestone.
 
+Closing note (2026-12-20, the plan's author, after M1). The plan was run outside `cycle-run`: one fresh agent executed M1 under `skills/plan-execute/SKILL.md`, and the author read its diff of `src/docket/ai/rewrite.py` against Interfaces and Dependencies and found the two texts and the three definitions as specified. The author's `./tools/verify` on the commit that carries this note is recorded in the pull request. No review panel and no retro pass were run; the operator chose speed, and the measurement in Surprises & Discoveries is the evidence the change rests on. The milestone session called no model. What stays open is the operator's four steps on debt row `D236`, and with them the two things the measurement did not settle: the share of re-queued rows that still take the fallback on production, and whether a shortened headline drops a word that mattered. The file moves to `plans/completed/` with this note.
+
 ## Context and Orientation
 
 The item pipeline. Each `agenda_items` row is summarised by two model calls: Stage 1 (`src/docket/ai/extraction.py`) extracts facts, Stage 2 (`src/docket/ai/rewrite.py`) writes a headline (at most 80 characters) and a "why it matters" line (at most 280), two scores from 0 to 10 (`significance_score`, `consent_placement_score`), badge suggestions and a confidence. `docs/specs/item-summaries.md` is the present-tense description; read its section "A line is never cut: one retry, then the city's title" before editing.
