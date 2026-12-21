@@ -16,7 +16,7 @@ How to see it working: from the worktree, the commands under "Re-running the pro
 
 ## Progress
 
-- [ ] M1: the commissioned research is saved under `docs/research/2026-12-20-item-lineage/` with a README that says what was and was not checked, and `results.md` there holds the production figures of Milestone 1, each beside the statement or the fetch that printed it.
+- [x] (2026-12-21 05:14Z) M1: the commissioned research is saved under `docs/research/2026-12-20-item-lineage/` with a README that says what was and was not checked, and `results.md` there holds the production figures of Milestone 1, each beside the statement or the fetch that printed it.
 - [ ] M2: the prototype under `scripts/spikes/lineage/` runs against the throwaway database loaded from the export and prints its counts; the proposed links of tiers 1 to 3, the unlinked same-subject pairs, the largest matter and the five benchmark chains are graded in `docs/research/2026-12-20-item-lineage/grades/`, one verdict with quoted evidence per pair, and `check_grades` finds every quote.
 - [ ] M3: `results.md` states every figure and every graded count, and either the frozen rules with a go or no-go for each later plan and the decision record on same matter against related, or the stop condition that was met and what stays unfrozen; `docs/DEBT.md` rows `D87` (a), `D91` and `D158` say what was measured.
 
@@ -82,6 +82,9 @@ What follows was observed by the Milestone 1 session on 2026-12-21 UTC. The figu
 
 - Observation: two facts in Context and Orientation read differently in the stored rows, for Milestone 2's benchmarks.
   Evidence: P10 in `docs/research/2026-12-20-item-lineage/production/counts.txt`. Items 63109 and 63166 are stored at the council meetings of 2026-11-03 and 2026-11-10 (the dates the plan gives, 2026-12-08 and 2026-12-15, are not their meeting dates). Meeting 2613, which holds the copy 62832, is `event-2713`, typed `committee`, dated 2026-10-26, thirteen days after the meeting it copies; the linking rules link only council meetings, so that copy is left out by its type before the `duplicate_copy` rule sees it, and it also holds 62881, a copy of 62830.
+
+- Observation: Milestone 1's acceptance was run at commit `762bf83`, which holds all of the milestone's files; the commit after it changes this plan only.
+  Evidence: `./tools/verify` ended `verify: all 6 checks passed in 82s.` with exit 0; `sha256sum docs/research/2026-12-20-item-lineage/lineage-analysis.md` printed the hash beginning `8680076a7aa55e6a`; `m1_measure` printed the four lines under Artifacts and Notes, and each number on them is in `results.md` (30, 30, 30, 27; 10, 9, 0, 1; 1047 and 1047; 50, 7, 0, 40, 3); `results.md` has the eight numbered headings, each naming its statement (P1 to P9) or fetch log, with P5 and P10 under a ninth; `d91-identifiers.jsonl` has 50 lines, 40 `both`, 7 `agenda`, 3 `neither`, and no verdict but `neither` lacks a quote; `git status --porcelain` printed nothing; `git diff --name-only origin/main...HEAD` printed no path under `src/` and none containing `templates/`. No acceptance clause is carved out. Two things were done otherwise than the plan's prose said and are in the Decision Log or above: the marker forms removed before comparing (both counts reported), and seven holdover passages read where the plan said ten, because the export holds seven. Two figures are reported as not measured, with the reason, which the acceptance allows: minutes with the appendix by year, and the count of holdover declarations.
 
 ## Decision Log
 
