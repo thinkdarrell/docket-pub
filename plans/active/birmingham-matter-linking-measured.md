@@ -148,6 +148,18 @@ What follows was observed by the Milestone 1 session on 2026-12-21 UTC. The figu
   Rationale: the plan allowed "stored or saved texts"; the stored ones were not exported and a milestone session makes no request to production. A by-year count under the marker needs one more read-only statement against `minutes_texts`, which is the operator's to run if Milestone 3 finds it needs the figure.
   Date/Author: 2026-12-21 UTC, Milestone 1 session.
 
+- Decision: the Milestone 2 session did not make the opening run of `./tools/verify` and read it from the plan.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit a passing run was made on and nothing but the plan differs. The plan names `762bf83` (Milestone 1's closing run, `verify: all 6 checks passed in 82s.`). At HEAD `04e4a9e`, before any edit, `git status --short` printed nothing and `git diff --stat 762bf83 HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
+  Date/Author: 2026-12-21 UTC, Milestone 2 session.
+
+- Decision: `link.py` resolves an enacted number by two resolvers and records which in each link's evidence: `raw_text_rule`, the plan's (the last match of `_VOTE_RES_RE` before the first tally marker of `raw_text`), and `stored_column`, the vote's own `resolution_number` with its kind taken from the word before that number in `raw_text`. Made before any sample was drawn.
+  Rationale: the plan's rule finds a number in 135 of the export's 722 minutes votes and the stored column holds one for 384; the two agree on 108 and differ on 27 (observed with a scratch script). `raw_text` is a window that often opens inside the vote before, so the first tally marker is the earlier vote's and the cut removes this vote's own heading: vote 12236 prints `ORDINANCE NO. 26-50` after the earlier vote's "upon the roll being called". Under the plan's rule alone the Kelvyn Felder benchmark is not joined at tier 1 (2 enacted-number links in all); with the column it is. `report` prints the links by resolver so Milestone 3 can read either.
+  Date/Author: 2026-12-21 UTC, Milestone 2 session.
+
+- Decision: an item counts as enacted under a number only when its meeting's year is the year the number carries (an ordinance is written year-serial, `26-50`; a resolution serial-year, `1362-26`). A vote that fails this is counted `enacted_number_year_mismatch` and makes no link. Made before any sample was drawn.
+  Rationale: with the stored column and no such rule the prototype proposed 14 enacted-number links, and 8 of them joined an item to a 2026 item whose vote passage only names the old instrument it amends (`O:97-183`, the licence schedule; `O:15-133`, the zoning ordinance), which is the merge the Decision Log's entry on co-citers was written to prevent. The rule removed those 8 links and 11 `related` rows (19 mismatches) and left 6 links and 2 `related` rows. It is a fact about the number, not a tuning on graded pairs: no pair had been drawn or graded.
+  Date/Author: 2026-12-21 UTC, Milestone 2 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-21 UTC, nothing has been executed and there is no outcome to report. The closing milestone writes here what was measured and decided, compared against the Purpose above; the retrospective itself and the move of this file to `plans/completed/` belong to the retro stage that follows the last milestone, not to a milestone.
