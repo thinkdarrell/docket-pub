@@ -257,6 +257,10 @@ What follows was observed by the Milestone 3 session on 2026-12-21 UTC. The writ
   Rationale: the plan asks for each to be tied to the figure that supports it. One HTML file in ten, with at most 4 of 77 meetings of that range lacking stored minutes votes, supports a count and not a reader. The appendix count by year was never taken (Milestone 1's Decision Log). The stored `resolution_number` is behind both wrong `enacted_number` links and six of twelve misses, and the spot-check found the cause in `src/docket/analysis/minutes_parser.py`. Saying yes to all three would have gone past the measurements.
   Date/Author: 2026-12-21 UTC, Milestone 3 session.
 
+- Decision: the new debt row for what the operator must still do is `D237`, and no decision number is spent.
+  Rationale: the numbering rule under Interfaces and Dependencies (`D70`): the lowest id above every one spent on `origin/main` after a fetch and on any open pull request. The fetch and the list both ran (Surprises, Milestone 3): `D236` is the highest id spent, the one open pull request, 215, changes only `docs/specs/item-summaries.md`, and `D237` occurs nowhere in the worktree. The row holds four things: the choice to commission "fix the record" and the retest of linking after it, the GitHub issues for the four faults of the stored record (a session files none), the two counts not taken (minutes with the appendix line by year, HTML minutes among meetings with no stored votes), and the deletion of `data/lineage/`. The dated sentences on `D87`, `D91` and `D158` are appended to each row's last cell, so nothing already written in those rows is reworded. No decision record is written, the rules not being frozen, so `0153` stays unspent.
+  Date/Author: 2026-12-21 UTC, Milestone 3 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-21 UTC, nothing has been executed and there is no outcome to report. The closing milestone writes here what was measured and decided, compared against the Purpose above; the retrospective itself and the move of this file to `plans/completed/` belong to the retro stage that follows the last milestone, not to a milestone.
