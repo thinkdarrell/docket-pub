@@ -106,6 +106,27 @@ What follows was observed by the Milestone 2 session on 2026-12-21 UTC. The coun
 - Observation: the search cards propose few links: 89 of 858 cards have a `refers_to` sentence, 74 of those on council items name no date the rule reads, and 6 became links, 2 of them wrong.
   Evidence: `report`: `card_refers_to 6`, `refers_to_no_date 74`, `refers_to_no_candidate 8`; `grades/tier3.jsonl`. One wrong link matched the card variant `CAB` inside a word of a weed-lot list; the other matched a public speaker's name at two unrelated zoning hearings.
 
+- Observation: an item can be stored with the whole of the next item after it, when the next item's marker is written in a form the agenda parser does not take.
+  Evidence: item 60597 (2026-06-30) is "A Resolution approving the advanced expense accounts of city employees. ... (Recommended by the Director of Finance)** CONSENT ITEM 52 . A Resolution finding that the following four hundred four (404) properties ..."; the marker has a space before the full stop, the form Milestone 1 found `_ITEM_MARKER_RE` rejects. The expense-accounts item therefore carries 385 EEN cases and is linked by `case_id` to the abatement resolution 60980 (301 shared): a link between the right batch and the wrong row. The pair is not in the tier 1 sample; six pairs of `grades/unlinked.jsonl` meet item 60597 and their notes say so.
+
+- Observation: of the 60 tier 1 pairs graded, 45 are the same matter, 2 are wrong, and 13 are `partial`; both wrong links are `enacted_number` links made only by the resolver this session added.
+  Evidence: `check_grades` printed `grades: tier1 60 graded: 45 same_matter, 0 related, 2 different, 13 partial, 0 unreadable; quotes 120 of 120 found`. By method: `case_id` 51 (38 same matter, 13 partial, 0 wrong), `enacted_number` 6 (4 same matter, 2 different), `held_over_code_section` 3 (3 same matter). The two wrong pairs, (1173, 1673) and (404, 1673), rest on vote 1378. Of the six `enacted_number` links one was found by the plan's own rule (652, 61040) and is right. The 13 `partial` are 10 `subset` (a declaration and the abatement resolution of its own batch) and 3 `overlap` (two batches sharing one property).
+
+- Observation: single shared properties chain separate weed-lot batches into one matter.
+  Evidence: tier 1 matter 6 holds 61608 and 62782 (the batch declared 2026-09-08 and its abatement), 63166 (declared 2026-11-10) and 66528 (declared 2026-12-01); 66528 shares case EEN2026-04536 with the first two and EEN2026-05805 with 63166. Of the 16 `case_id` links on EEN cases, 3 share exactly one case. Benchmark 5's two items stay apart.
+
+- Observation: the prototype misses about one same-subject pair in five, and the misses are of two kinds.
+  Evidence: `grades: unlinked 60 graded: 12 same_matter (missed), 0 related, 48 different, 0 partial, 0 unreadable; quotes 120 of 120 found`, drawn from 123 candidate pairs. Six misses are an item that amends or rescinds a numbered resolution whose enacting item is in the export and whose number resolved to no vote (R:873-26, R:2193-26, R:1861-26, R:1536-26, R:1299-26, R:987-26); six are the same item printed again weeks later with no pointer the four fingerprints read (one is marked WITHDRAWN at its first appearance, five are the grader's inference). 27 of the 48 `different` pairs are two weed-lot lists that share street or subdivision names.
+
+- Observation: the largest tier 1 matter is one rezoning case stored as six rows at three meetings, and two of the six rows are second rows of one agenda item.
+  Evidence: `link matter 1` lists 360, 361, 58820, 58821, 58829, 59099, all `ZAC2026-00002`; 360 and 361 are both `P ITEM 96.` of 2026-03-31, and 58820 and 58821 both `P(ph) ITEM 1.` of 2026-05-05 (the second marked WITHDRAWN). `grades/largest-matter.jsonl` has the six readings, all `same_matter`. No matter has more than ten items.
+
+- Observation: the nine worked examples do not pin the citing-phrase clause of the role rule.
+  Evidence: a scratch script compiled `fingerprints.py` eight times with one rule taken out each time and ran the nine examples: seven removals failed at least one example; removing "a citing phrase after the last verb makes the role `cites`" failed none (example 2, "declared by", has no verb at all). In the export the clause changes the role of 3 mentions (items 46, 2691, 3591). No tenth example was added, because the acceptance is `selfcheck: 9 of 9 ok`.
+
+- Observation: `link.py`'s grader's aid can show the wrong passage of an agenda PDF.
+  Evidence: `agenda_passage` looks for the first 60, 40 or 25 characters of the stored title in the PDF's text, and many items open with the same words ("A Resolution setting a public hearing ..."); for item 1155 it printed the passage of another hearing-setting item. No grade quotes a passage found that way without the session having read it: the one `file:` quote (item 254, `sources/agenda-1971.txt`) was located by its item number.
+
 ## Decision Log
 
 - Decision: the production reads, the export and every request to the city's site are one operator step, O1, taken before Milestone 1, and Milestone 1 opens by checking that O1's files exist. A milestone session makes no request to production or to the city.
@@ -180,11 +201,33 @@ What follows was observed by the Milestone 2 session on 2026-12-21 UTC. The coun
   Rationale: with the stored column and no such rule the prototype proposed 14 enacted-number links, and 8 of them joined an item to a 2026 item whose vote passage only names the old instrument it amends (`O:97-183`, the licence schedule; `O:15-133`, the zoning ordinance), which is the merge the Decision Log's entry on co-citers was written to prevent. The rule removed those 8 links and 11 `related` rows (19 mismatches) and left 6 links and 2 `related` rows. It is a fact about the number, not a tuning on graded pairs: no pair had been drawn or graded.
   Date/Author: 2026-12-21 UTC, Milestone 2 session.
 
+- Decision: an item's text ends where the agenda's closing note begins ("NOTE: The following matters were withdrawn"); `link.py` cuts it before any fingerprint is read and `report` prints how many items were cut. Made before any sample was drawn.
+  Rationale: the note is the agenda's, not the item's, and it lists weed-lot cases, so the last item of 15 agendas shared cases with batches it has nothing to do with (Surprises has the counts before and after). The plan said the prototype need not correct a stored trailing heading because a heading holds no fingerprint; this trailing text does. Leaving it in would have graded the stored record's fault as the case rule's. The counts before the cut are kept in Surprises so Milestone 3 can say what "fix the record" must trim.
+  Date/Author: 2026-12-21 UTC, Milestone 2 session.
+
+- Decision: the benchmark texts were read after the prototype's first run, not before it, and `grades/benchmarks.md` says so.
+  Rationale: the session ran `link benchmarks` with the plan's own groupings as the expectation before reading the items. On reading, chain 1's sibling gained item 58989 and chain 4's companion resolution 70121 was set apart; `BENCHMARKS` in `link.py` was corrected to the grouping read. No linking rule was changed for a benchmark's outcome; the three rule changes made before the draw each have their own entry and reason here.
+  Date/Author: 2026-12-21 UTC, Milestone 2 session.
+
+- Decision: every `partial` verdict's note opens with `subset:` or `overlap:`, and a missed pair's note with `missed, enacted number unresolved:` or `missed, re-presented:`.
+  Rationale: the plan's `partial` covers two things the grading found to be different: a declaration and the abatement resolution for the properties still on its list (every case of the later item is in the earlier one), and two separate batches that share one property declared twice. Milestone 3 and the operator's spot-check need to count them apart without re-reading the pairs. The verdict itself stays the plan's.
+  Date/Author: 2026-12-21 UTC, Milestone 2 session.
+
+- Decision: an unlinked pair whose two texts are the same item word for word, or the same agreement with one figure changed, weeks apart, was graded `same_matter` with "Inferred by the grader: neither text refers to the other." in its note (pairs 7, 24, 31, 34 and 35 of `grades/unlinked.jsonl`, counting from 0).
+  Rationale: the grade's definition is "one piece of business at two stops", and a consent resolution printed twice a week apart is that on its face; but the city's text does not say so, and the plan's evidence rule is the city's own text. Marking the inference lets the operator overturn those five at O2 without touching the seven misses that rest on a printed number or a WITHDRAWN mark.
+  Date/Author: 2026-12-21 UTC, Milestone 2 session.
+
+- Decision: `link.py` has a sixth subcommand, `show <ids>`, and `sample` takes `--salt` and `--only <file>`; `check_grades.py` also tallies `largest-matter.jsonl` and reads `item:`, `vote:` and `card:` sources from `data/lineage/export/`, not from the database.
+  Rationale: `show` prints an item's stored text beside the agenda PDF's passage, which is what a grader reads; it changes no table. `--only` lets one tier be redrawn as the Decision Log's redraw rule requires. Reading the export's CSV files lets the tally run without the throwaway database, so `check_grades` works after `tools/test-db --drop --suffix lineage`; it does need `data/lineage/export/`, which is untracked, so after that directory is deleted only `file:` quotes can be checked.
+  Date/Author: 2026-12-21 UTC, Milestone 2 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-21 UTC, nothing has been executed and there is no outcome to report. The closing milestone writes here what was measured and decided, compared against the Purpose above; the retrospective itself and the move of this file to `plans/completed/` belong to the retro stage that follows the last milestone, not to a milestone.
 
 Milestone 1, 2026-12-21 UTC. The research is saved and the production figures are written, each beside its statement, in `docs/research/2026-12-20-item-lineage/results.md`. Against the Purpose: the eight measurements exist; two of them are partly unmeasured and say so (the count of minutes with the appendix by year, and the count of holdover declarations, which the stored `raw_text` cannot give). The second stop condition is not met: 27 of 30 sampled agenda PDFs parse cleanly (16 of 30 under the plan's narrower marker rule). What the figures say for the later milestones, without deciding anything: the agenda PDF holds the uncut text for every sampled meeting; the gaps are addendum items and the notes a clerk types into the player's markers; one of ten sampled minutes is HTML and has no stored votes; `D91`'s trigger fired on three agenda numbers that are chapter positions, and on no enacted or case number.
+
+Milestone 2, 2026-12-21 UTC. The prototype exists under `scripts/spikes/lineage/` and its counts and grades are in the research directory. Against the Purpose: the linker proposes 98 links over 6,607 council items of 121 meetings, 86 at tier 1, 6 at tier 2 and 6 at tier 3. Graded by hand: tier 1, 45 of 60 the same matter, 2 wrong, 13 `partial`; tier 2, 6 of 6 the same matter; tier 3, 4 of 6, 2 wrong; 12 of 60 unlinked same-subject pairs are the same matter and were missed. No benchmark chain merged siblings in any grouping; tier 1 alone misses the first appearance in chains 1 and 4, which tier 2 joins. What the figures say for Milestone 3, without deciding anything: the two wrong tier 1 links both come from reading a vote's stored `resolution_number`, a resolver this session added, and under the plan's own resolver the tier 1 sample holds no wrong link and benchmark 2 is not joined at tier 1, so the first stop condition turns on which resolver is counted; the case identifier is right every time it is a zoning, subdivision or vehicle case and needs a rule for weed-lot lists (subset against overlap); the held-over note and the enacted number, the two pointers the city itself writes, reach 3 and 6 links because titles are cut and minutes are late or unread (90 in-window numbers resolve to nothing); and three faults of the stored record (the closing note on the last item, an item swallowed by its neighbour, second rows of one item) each made or would have made a link that is about the record and not the matter. The operator's spot-check, O2, is next and is not a session's step.
 
 ## Context and Orientation
 
@@ -426,6 +469,30 @@ Milestone 1 as run, 2026-12-21 UTC, from the worktree root:
     d91: 50 identifiers read: 7 agenda, 0 transcript, 40 both, 3 neither
 
 The `pdftotext` loop of Concrete Steps was run over all 85 fetched files, not only the 30; it wrote 84 text files (the 404 page saved as `agenda-1972.pdf` gives none) under `data/lineage/agendas/`, where Milestone 2's graders will find them. The nine minutes PDFs were extracted the same way to `data/lineage/minutes-check/minutes-<clip>.txt`.
+
+Milestone 2 as run, 2026-12-21 UTC, from the worktree root, after `tools/test-db --suffix lineage` rebuilt the database and `load.sql` printed 6665 agenda items, 319 meetings, 858 search cards, 6184 vote links and 991 votes. `selfcheck` printed `selfcheck: 9 of 9 ok`; `link run` printed `run: 7759 fingerprints, 98 links, 2 related, 506 not linked, 51 copies`. The whole of `link report` is `docs/research/2026-12-20-item-lineage/prototype-report.txt`; its link lines:
+
+    tier 1: case_id 77, enacted_number 6, held_over_code_section 3, held_over_same_text 0
+    tier 2: code_section_90d 6
+    tier 3: card_refers_to 6
+    related: 2
+    not linked: held_over_ambiguous 0, held_over_unresolved 0, refers_to_ambiguous 0, refers_to_no_date 74, enacted_number_unresolved_in_window 90, enacted_number_outside_window 44
+    matters: tier 1 48 (largest 6); tiers 1-2 48 (largest 6); tiers 1-3 51 (largest 7)
+    late: of 6 enacted_number links, 4 had minutes adopted after the citing meeting, median 48.0 days
+    weekly: tier 1 median 0 max 9; tier 2 median 0 max 2; tier 3 median 0 max 1; not linked median 0 max 0 (over the 102 ISO weeks that hold a council meeting)
+
+`link benchmarks`, tier 1 alone: chain 1 `missed`, 2 `joined as expected`, 3 `joined as expected`, 4 `missed`, 5 `joined as expected`; tiers 1 and 2, and tiers 1 to 3: all five `joined as expected`. `MERGED SIBLINGS` was printed for no chain in any grouping.
+
+`link sample` (salt `2026-12-20`) drew 60 tier 1 pairs (case_id 51, enacted_number 6, held_over_code_section 3), all 6 tier 2 links, all 6 tier 3 links, and 60 of 123 unlinked candidates; run again after grading it printed, for each file, `holds a verdict; not overwritten`, and exited 1.
+
+    $ venv/bin/python -m scripts.spikes.lineage.check_grades
+    grades: tier1 60 graded: 45 same_matter, 0 related, 2 different, 13 partial, 0 unreadable; quotes 120 of 120 found
+    grades: tier2 6 graded: 6 same_matter, 0 related, 0 different, 0 partial, 0 unreadable; quotes 12 of 12 found
+    grades: tier3 6 graded: 4 same_matter, 0 related, 2 different, 0 partial, 0 unreadable; quotes 12 of 12 found
+    grades: unlinked 60 graded: 12 same_matter (missed), 0 related, 48 different, 0 partial, 0 unreadable; quotes 120 of 120 found
+    grades: largest-matter 6 graded: 6 same_matter, 0 related, 0 different, 0 partial, 0 unreadable; quotes 12 of 12 found
+
+Tiers 2 and 3 each proposed 6 links, fewer than 50, so each file holds every link the tier proposed and its first line says so.
 
 ## Interfaces and Dependencies
 
