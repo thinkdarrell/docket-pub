@@ -63,6 +63,7 @@ _ANY_MARKER_RE = re.compile(
     r"^\s*(?:(?:CONSENT|ADDEND?UM|P)\b)?\s*(?:\([a-z]+\))?\s*ITEM\s+\d+\s*\.",
     re.IGNORECASE,
 )
+_CLOSING_NOTE_RE = re.compile(r"\bNOTE:\s+The following matters were withdrawn", re.IGNORECASE)
 _GROUP_RE = re.compile(r"\[[^\]]*\]|\([^)]*\)")
 _RARE_WORD_RE = re.compile(r"[a-z0-9]{5,}")
 
@@ -130,7 +131,14 @@ class Data:
         for item in self.all_items.values():
             meeting = self.meetings[item["meeting_id"]]
             item["date"] = meeting["meeting_date"]
-            item["text"] = fp.item_text(item["title"], item["description"])
+            text = fp.item_text(item["title"], item["description"])
+            # The last item of an agenda read from the PDF is stored with the
+            # agenda's closing note after it ("NOTE: The following matters were
+            # withdrawn: ..."), which lists weed-lot cases of an earlier batch.
+            # It is not the item's text; the count of items cut is reported.
+            note = _CLOSING_NOTE_RE.search(text)
+            item["closing_note_cut"] = bool(note)
+            item["text"] = text[:note.start()].rstrip() if note else text
         cur.execute("SELECT * FROM lineage.votes ORDER BY id")
         self.votes = {r["id"]: r for r in cur.fetchall()}
         cur.execute("SELECT * FROM lineage.vote_agenda_items WHERE is_active ORDER BY id")
@@ -524,6 +532,11 @@ def cmd_report() -> int:
           f"({len(council_copies)} of them on council meetings; a copy shares the first "
           f"{COPY_CHARS} normalised characters of title with an item of a recorded meeting "
           f"within {COPY_DAYS} days)")
+
+    cut = [i for i in council_items if i["closing_note_cut"]]
+    print(f"items: {len(cut)} council items are stored with the agenda's closing note "
+          f"(\"NOTE: The following matters were withdrawn\") after their own text; the "
+          f"note is cut off before fingerprints are read")
 
     f = Counter()
     for kind, role, n in _fetch(cur, "SELECT kind, role, count(*) FROM lineage.fingerprints "
