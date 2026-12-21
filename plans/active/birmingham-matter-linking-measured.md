@@ -47,6 +47,10 @@ As authored on 2026-12-21 UTC (2026-12-20 Central), no milestone has been execut
 - Observation: one pull request is open and it is documentation only.
   Evidence: `gh pr list --state open --json number,title,headRefName` printed pull request 215, `docs/item-summaries-spec-after-the-operators-steps`, on 2026-12-21 UTC. The highest decision file on `origin/main` is `0152`; the scoping agent read `D236` as the highest debt id.
 
+- Observation: operator step O1 was run on 2026-12-21 UTC (2026-12-20 Central) by the operator session, once, as written.
+  Evidence: `data/lineage/production_counts.txt` begins with `on` (server 18.7, read at 2026-12-21 04:55 UTC) and holds no `ERROR` line. `production_lists.sql` printed `COPY 85` (agenda list), `COPY 10` (minutes list), `COPY 2549` (2024 items), `COPY 50` (D91 sample) and `COPY 2227` (D91 segments). `production_export.sql` printed `COPY 319` (meetings), `COPY 6665` (agenda items), `COPY 991` (votes), `COPY 6184` (vote links) and `COPY 858` (search cards). All 85 listed agendas were requested, not only the sample of 30: `data/lineage/agendas/fetch.log` holds 84 lines of `200 application/pdf` and one `404 text/html`. `data/lineage/minutes-check/fetch.log` holds ten lines of `200`, nine `application/pdf` and one `text/html` (clip 1844, whose file begins `<scri`). Both listings were saved (`view2.html` 1,492,038 bytes, `view6.html` 2,718,595 bytes).
+  Date/Author: 2026-12-21 UTC, operator session.
+
 ## Decision Log
 
 - Decision: the production reads, the export and every request to the city's site are one operator step, O1, taken before Milestone 1, and Milestone 1 opens by checking that O1's files exist. A milestone session makes no request to production or to the city.
