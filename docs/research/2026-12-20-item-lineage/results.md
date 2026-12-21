@@ -1,6 +1,8 @@
 # Results: item lineage measurements
 
-Plan `birmingham-matter-linking-measured`. This file is written in stages. Milestone 1 (2026-12-21 UTC) wrote the production figures below; the prototype's links, their grades and the decision are added by the later milestones and are not here yet.
+Plan `birmingham-matter-linking-measured`. This file was written in stages. Milestone 1 (2026-12-21 UTC) wrote the production figures of sections 1 to 8; Milestone 3 (2026-12-21 UTC) added sections 9 to 14 and the closing section from the prototype Milestone 2 ran and graded, and from the operator's spot-check.
+
+Stop condition for linking: met. Tier 1 was wrong on 5 of its 60 graded links, where the limit is 1 in 50. No linking rule is frozen. The closing section, "Stop condition met", says what the wrong links had in common and what follows.
 
 Stop condition for the agenda record: not met. 27 of the 30 sampled agenda PDFs parse cleanly under the measure as run, and 16 of 30 under the narrower marker rule the plan first wrote; both are above the line of 15 (section 2).
 
@@ -172,3 +174,123 @@ Source: P9. 437,958,335 bytes, 418 MB, 40.8 percent of the 1 GB volume, on 2026-
 Vote results (P5). Production holds `passed` (9,961 from minutes, 257 from video), `failed` (285 and 7) and `unknown` (5, video only). There is no `tabled`, which the research said was one of three values.
 
 The benchmark rows as stored (P10). All fifteen ids exist. Items 58824 and 58874 (the Kelvyn Felder pair) are cut at 256 and 255 characters with no description; 58874's stored text reaches "to recall from the Mayor Ordinance No. 26-50," before the cut. The parking items (58893, 58894, 58990, 59025, 59026) and the Huffman Road items (61883, 62781) carry descriptions. Items 62832 and 62881 are on meeting 2613, `event-2713`, typed `committee` and dated 2026-10-26, and repeat items 62781 and 62830 of the council meeting of 2026-10-13 at the same item numbers and title lengths. The two weed-lot items are stored at the meetings of 2026-11-03 (63109) and 2026-11-10 (63166), each a resolution naming 136 properties.
+
+## How the links were obtained and graded
+
+The prototype is `scripts/spikes/lineage/` (`fingerprints.py`, `link.py`, `check_grades.py`). It was run by Milestone 2 on 2026-12-21 UTC against a throwaway database loaded from the export, and what `link report` printed is saved whole as `prototype-report.txt`. It read 6,607 items of 121 council meetings of 2025 and 2026 and proposed 98 links: 86 at tier 1, 6 at tier 2 and 6 at tier 3, with 2 `related` rows. The hand grades are in `grades/`, one verdict with quoted evidence per pair, and `venv/bin/python -m scripts.spikes.lineage.check_grades`, run again by Milestone 3, printed:
+
+    grades: tier1 60 graded: 45 same_matter, 0 related, 2 different, 13 partial, 0 unreadable; quotes 120 of 120 found
+    grades: tier2 6 graded: 6 same_matter, 0 related, 0 different, 0 partial, 0 unreadable; quotes 12 of 12 found
+    grades: tier3 6 graded: 4 same_matter, 0 related, 2 different, 0 partial, 0 unreadable; quotes 12 of 12 found
+    grades: unlinked 60 graded: 12 same_matter (missed), 0 related, 48 different, 0 partial, 0 unreadable; quotes 120 of 120 found
+    grades: largest-matter 6 graded: 6 same_matter, 0 related, 0 different, 0 partial, 0 unreadable; quotes 12 of 12 found
+
+Those lines are the grader's verdicts as committed, and the grades files were not edited after the spot-check. The operator's spot-check, `grades/spot-check.md` (operator step O2, 2026-12-21 Central), overturned no `same_matter` or `different` verdict and gave a verdict to each of tier 1's 13 `partial` pairs: 10 the same matter and 3 different. Where the two differ, the counts below are the operator's, and each table says so.
+
+Three rules were added to the prototype by the Milestone 2 session before any sample was drawn, and every count below is with them: a second way of reading the number a vote enacted (the vote's stored `resolution_number`, beside the plan's reading of `raw_text`); the rule that an item counts as enacted under a number only at a meeting of the year the number carries; and cutting the agenda's closing note off the last item of an agenda before its fingerprints are read.
+
+## 9. Graded links by tier and method
+
+Tier 1: 86 links proposed, 60 graded.
+
+| Method | Proposed | Graded | Same matter (grader) | Different (grader) | Partial (grader) | Same matter (operator) | Wrong (operator) |
+|---|---|---|---|---|---|---|---|
+| `case_id` | 77 | 51 | 38 | 0 | 13 | 48 | 3 |
+| `enacted_number` | 6 | 6 | 4 | 2 | 0 | 4 | 2 |
+| `held_over_code_section` | 3 | 3 | 3 | 0 | 0 | 3 | 0 |
+| `held_over_same_text` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Tier 1 | 86 | 60 | 45 | 2 | 13 | 55 | 5 |
+
+`case_id`. The 13 `partial` pairs are all weed-lot lists of EEN cases. Ten are a declaration and the later abatement resolution of the same batch, every case of the later list being on the earlier one (for example items 59093 and 60598: all 200 of the later item's cases are among the earlier item's 252); the operator counts these as the same matter. Three join different batches through one property declared twice (items 63166 and 66528, 61608 and 66528, 62782 and 66528); the operator counts these as wrong. No graded `case_id` link on a zoning, subdivision or vehicle case is wrong. Of the 16 `case_id` links proposed on EEN cases, 3 share exactly one case (the plan's Surprises, Milestone 2).
+
+`enacted_number`. All six proposed links were graded. Five were made only by the stored-column reading and one by both readings (items 652 and 61040, right). The two wrong links, items 1173 and 1673 and items 404 and 1673, both rest on vote 1378: its passage is headed "RESOLUTION NO. 1970-25" and amends "Resolution No. 970-25", and its stored `resolution_number` is `970-25`, the number it cites. The spot-check confirmed in `src/docket/analysis/minutes_parser.py` that a vote's `resolution_number` is the last number matched in the text before the vote, so an amending resolution that cites the number it amends after its own heading stores the cited number; the fault is the stored column's and is not a single bad row.
+
+`held_over_code_section`. Three links, all right; the two parking links each chose the right one of two sibling ordinances that carry the same note. The note was read from only 3 items of the export, because it is printed at the end of an item and archived clips store titles cut at about 255 characters. `held_over_same_text` made no link.
+
+Tier 2, `code_section_90d`: 6 proposed, 6 graded, 6 the same matter. All six are in two benchmark chains (the two parking ordinances and the short-term rental ordinance), so the tier has been graded on no pair the benchmarks did not already name.
+
+Tier 3, `card_refers_to`: 6 proposed, 6 graded, 4 the same matter and 2 wrong. One wrong link (items 58979 and 59096) matched the card's name variant `CAB` inside a word of a weed-lot list; the other (items 52 and 363) matched a public speaker's name at two different zoning hearings. Of 89 cards with a `refers_to` sentence, 74 on council items name no date the rule reads and 8 name a date on which no item shares a name.
+
+Related rows: 2, both by the stored-column reading; neither was graded as a link, since a `related` row joins no matter.
+
+## 10. What the prototype missed
+
+Sixty unlinked pairs were drawn from 123 candidates (pairs of items at different council meetings within 90 days that share at least three rare words and have no link). 12 of the 60 are the same matter and were missed; 48 are different, 27 of them two weed-lot lists that share street or subdivision names (the grader's count; the operator's session did not check it).
+
+Six misses are an item that amends or rescinds a numbered resolution whose enacting item is in the export, where the number resolved to no vote (items 75 and 60725, 62163 and 63035, 61574 and 61905, 60883 and 61137, 59207 and 60540, 58852 and 59004).
+
+Six are the same item printed again one to six weeks later (items 60646 and 61038, 62989 and 63231, 60894 and 60972, 60714 and 61142, 62990 and 63084, 2267 and 2693). The grader marked five of them as inferred, neither text referring to the other, and the sixth as resting on a WITHDRAWN mark. The spot-check corrects one note: item 60972's stored text ends "(Delayed one (1) week from July 28, 2026, to August 4, 2026)", so the miss of items 60894 and 60972 is of a pointer the city printed. Across the export's 6,665 items the stored text holds "Held Over from" on 3, "(Delayed ... from" on 1 and "(Deferred from" on 1 (the operator session's count), so widening the pointer rule adds 2 items as the text is stored today.
+
+One pair the grader left to the operator stays `different`: items 61212 and 62033, a licence transfer and a new licence for one premises, neither text naming the other.
+
+## 11. The five benchmark chains
+
+`link benchmarks` printed `MERGED SIBLINGS` for no chain in any of the three groupings, so the second half of the stop condition is not met. The text read and the true grouping of each chain are in `grades/benchmarks.md`.
+
+| Chain | Tier 1 alone | Tiers 1 and 2 | Tiers 1 to 3 |
+|---|---|---|---|
+| 1. Parking fines and its sibling | missed | joined as expected | joined as expected |
+| 2. The Kelvyn Felder ordinance | joined as expected | joined as expected | joined as expected |
+| 3. Huffman Road rezoning | joined as expected | joined as expected | joined as expected |
+| 4. Short-term rentals | missed | joined as expected | joined as expected |
+| 5. Weed lots (kept apart) | joined as expected | joined as expected | joined as expected |
+
+Chains 1 and 4 are missed at tier 1 because the first appearance carries no pointer: the held-over note joins the second reading to the first reading a week before and nothing on that agenda points further back. Tier 2's shared code section joins them. Chain 2 is joined at tier 1 only by the stored-column reading of the enacted number; under the plan's own reading of `raw_text` it is not joined at tier 1, and the minutes that print the number were adopted 69 days after the recall was heard. Chain 5's two items are kept apart, and item 63166 nevertheless sits in a matter of four that joins three different batches through two properties declared twice (section 12).
+
+## 12. The largest matter
+
+Tier 1 alone gives 48 matters: 37 of two items, 5 of three, 3 of four, 2 of five and 1 of six. Tiers 1 and 2 give 48 (largest 6); tiers 1 to 3 give 51 (largest 7). No matter has more than ten items.
+
+The largest, read member by member in `grades/largest-matter.jsonl`, is one rezoning case, `ZAC2026-00002`, stored as six rows at three meetings: items 360, 361, 58820, 58821, 58829 and 59099. All six are the same matter. Two pairs of the six are second rows of one agenda item in one meeting (360 and 361; 58820 and 58821, the second marked WITHDRAWN), so the matter has six rows and four appearances. The spot-check confirmed six such pairs of rows in the export (360/361, 721/731, 50/52, 1669/1671, 3673/3674, 1436/1438).
+
+A matter of four is wrong: items 61608 and 62782 (the batch declared 2026-09-08 and its abatement), 63166 (declared 2026-11-10) and 66528 (declared 2026-12-01), joined because 66528 shares one case with the first two and another with 63166. It is the three wrong `case_id` links of section 9 seen as a group.
+
+Before the agenda's closing note was cut, the largest tier 1 matter had 9 items and held an expense-accounts resolution among weed-lot batches; 15 council items are stored with that note after their own text.
+
+## 13. Links a week
+
+Over the 102 ISO weeks that hold a council meeting: tier 1, median 0 links a week and at most 9; tier 2, median 0 and at most 2; tier 3, median 0 and at most 1; cases not linked that name a pointer the city wrote (an ambiguous or unresolved held-over note, an ambiguous `refers_to`), median 0 and at most 0. With 98 links in 102 weeks, a person reading every proposed link would have read about one a week, and nine in the heaviest week. The figure is small because the prototype proposes little, not because little is linkable: section 10 found one same-subject pair in five to be a missed link.
+
+## 14. Enacted numbers: unresolved and late
+
+Of 140 instrument mentions with a same-matter verb, 6 became links. 90 name a 2025 or 2026 number and resolved to no item (`enacted_number_unresolved_in_window`); 44 name an earlier year (`enacted_number_outside_window`). 19 mentions found a vote whose passage names the number at a meeting that is not of the number's year, and made no link under the year rule; each is also counted in the unresolved lines. Of mentions with role `cites`, 24 in the window and 247 outside it resolved to no item.
+
+Why so few resolve. 83 of the 121 council meetings have any minutes vote, and the last council meeting with one is 2026-09-29. The plan's reading of `raw_text` finds a number in 135 of the export's 722 minutes votes and the stored column holds one for 384 (Milestone 2's count, plan Decision Log); the stored column is the one that stores a cited number in place of the vote's own. Six of the twelve misses of section 10 are this kind.
+
+How late. Of the 6 `enacted_number` links, 4 rest on minutes adopted after the citing item's meeting, by 27, 48, 48 and 69 days (median 48); the other two rest on minutes adopted 57 and 78 days before it. So four of six could not have been made on the day the citing item was heard.
+
+Numbers cited with a same-matter verb by three or more items: `O:97-183` (the business licence schedule) by 6, `R:970-25` by 6, `O:15-133` (the zoning ordinance) by 5, and `R:2220-25`, `R:357-26` and `R:844-25` by 3 each. Co-citers are not linked to each other; the two wrong `enacted_number` links are two of the six items that amend `R:970-25`, joined to a third that also amends it.
+
+## Stop condition met
+
+The condition. The operator's outline stops the freezing of rules if tier 1 is wrong on more than 1 of its 50 graded links, or if any benchmark chain merges siblings. The first is met: tier 1 is wrong on 5 of 60 graded links by the operator's verdicts (the grader's own verdicts give 2 wrong and 13 `partial`, which already exceeds the limit). The second is not met (section 11). The condition is met whichever reading of enacted numbers is counted: setting aside the five graded links that only the stored-column reading made leaves 55 graded links, 3 of them wrong.
+
+The operator's direction, in `grades/spot-check.md`, is a strict stop: no linking rule is frozen, the per-method results are still written up, the go or no-go for "fix the record" is given on its own evidence, and linking is tested again after that work lands. No decision record on same matter against related is written, because none is written when rules are not frozen; the operator's decisions on that question stand in the plan's Decision Log as the rules the prototype was graded under.
+
+What the wrong links had in common. Neither kind is a wrong reading of the identifier in the item's own text.
+
+- The three wrong `case_id` links take one shared property for a shared batch. A weed-lot item lists hundreds of cases, a property can be declared in more than one batch, and "share at least one case ID" then joins batches that have nothing else in common. The rule fits an item that carries one case and does not fit a list.
+- The two wrong `enacted_number` links take a vote's stored `resolution_number` for the number the vote enacted, and vote 1378 stores the number its passage amends. The rule is right about the items' text and wrong about the stored record it resolves through.
+
+What is not frozen, and what the grading says about each, for the rethink. Nothing below is a rule.
+
+- `case_id` on a single case (ZAC, SUB, NOP): no graded link wrong.
+- `case_id` on weed-lot lists: right when the later list is a subset of the earlier, wrong when two lists share an isolated case. The operator confirmed the grading rule for shared case identifiers with that refinement. A rule that tells the two apart has not been written or graded.
+- `enacted_number`: 4 of 6 right; unusable through the stored column as it is, and the plan's own reading resolves 1 link.
+- `held_over_code_section`: 3 of 3 right, on the only 3 items whose stored text holds the note.
+- `held_over_same_text`: no link made, so nothing measured.
+- `code_section_90d`: 6 of 6 right, all inside two benchmark chains.
+- `card_refers_to`: 4 of 6 right; both wrong links come from matching a name inside other text.
+
+Fix the record: go, on its own evidence. The measurements say linking is limited first by what is stored, and that what is missing is in the city's documents.
+
+- The agenda PDF holds the text. 27 of 30 sampled agenda PDFs parse cleanly and 1,611 of 1,680 counted stored rows are found in them (section 2); 2,584 of the export's 6,665 items are stored cut with no description, and 302 rows of archived council meetings are a marker with no text (section 1).
+- The pointers the city prints are past the cut. The held-over note is read from 3 items in two years; "Delayed" and "Deferred" notes are stored on 1 item each (section 10).
+- Three faults of the stored rows each made a link that is about the record and not the matter, or would have: the agenda's closing note stored on the last item of 15 agendas; an item stored with the whole of the next item after it where the next marker is written `CONSENT ITEM 52 .` (item 60597, plan Surprises, Milestone 2); and one agenda item stored as two rows in one meeting (six pairs).
+- A vote's `resolution_number` stores a cited number in place of the vote's own. This must be corrected before any link is resolved through it: both wrong `enacted_number` links and the eight links the year rule removed come from it.
+
+Whether "fix the record" must include a reader of enacted numbers: yes, as far as correcting which number a vote is stored under, since 90 in-window citations resolve to nothing and six of twelve misses are of this kind. Whether it needs a reader of the appendix that prints full texts is not shown: how many stored minutes hold the appendix was not measured (section 4), and minutes arrive a median of 48 days after the citing meeting, so no reader of minutes makes these links on the day.
+
+Whether "fix the record" must include a reader of HTML minutes: not shown. One of ten sampled sets of minutes is HTML and has no stored votes (section 3); in that range 77 meetings have a minutes link and 73 have stored minutes votes, so at most 4 of the 77 lack them. That is a count to take before building a reader, not a reason to build one.
+
+Link and show: no-go. It waits on the rethink of the two tier 1 rules above and on a fresh test of linking after "fix the record" lands, graded on a new draw.

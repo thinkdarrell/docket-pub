@@ -134,6 +134,23 @@ What follows was observed by the Milestone 2 session on 2026-12-21 UTC. The coun
   Evidence: the file gives the pairs read in each grades file, a verdict for each of tier 1's 13 `partial` pairs (10 same matter, 3 different), one corrected note (items 60894 and 60972), the confirmed grading rule with its refinement for weed-lot lists, and the operator's direction that the stop condition is met and no linking rule is frozen.
   Date/Author: 2026-12-21 UTC, operator session.
 
+What follows was observed by the Milestone 3 session on 2026-12-21 UTC. The write-up is `docs/research/2026-12-20-item-lineage/results.md`, sections 9 to 14 and "Stop condition met".
+
+- Observation: the tree was sound before Milestone 3 edited anything, and the opening run of `./tools/verify` was made, not read from the plan.
+  Evidence: at `dc1dc2b`, `git status --short` printed nothing and `git diff --stat 04db194 HEAD -- . ':(exclude)plans'` printed one file, `grades/spot-check.md` (43 insertions), so the tree was not the one Milestone 2's closing run measured. `./tools/verify`, started at 2026-12-21 19:57 UTC before any edit, exited 0 and ended `verify: all 6 checks passed in 82s.`
+
+- Observation: the four opening commands of Milestone 3 all ran, and the network was not refused.
+  Evidence: `ls docs/research/2026-12-20-item-lineage/grades/spot-check.md` printed the path; `git fetch origin` exited 0 (`origin/main` at `0b44234`); `ls docs/decisions | tail -3` printed `0151-...`, `0152-...` and `DECISION_FORMAT.md`, the same as `git ls-tree origin/main docs/decisions/`; `gh pr list --state open --json number,title,headRefName` exited 0 and printed pull request 215, `docs/item-summaries-spec-after-the-operators-steps`, and `gh pr diff 215 --name-only` printed one path, `docs/specs/item-summaries.md`.
+
+- Observation: the highest row in the debt register is not the highest id spent.
+  Evidence: the last rows of `docs/DEBT.md`, here and on `origin/main`, are `D232` and `D234`; `D235` is named in `plans/completed/item-counts-come-from-the-text.md` and `plans/completed/item-retries-name-the-fault.md`, and `D236` in this plan and in the branch name of merged pull request 214 (`docs/d236-operator-steps-taken`). Closed rows are deleted and numbers never reused, so both are spent. A search of every Markdown file of the worktree for `D237` to `D249` printed nothing, and pull request 215 touches no debt row.
+
+- Observation: the plan's stop condition speaks of tier 1's 50 graded links and the tier 1 file holds 60.
+  Evidence: `check_grades` printed `grades: tier1 60 graded`. The draw took 60 so that pairs graded `unreadable` could be replaced, and none was. By the operator's verdicts 5 of the 60 are wrong; by the grader's own, 2 wrong and 13 `partial`. Either is more than 1 in 50, and so is 3 of the 55 that remain when the five graded links only the stored-column resolver made are set aside (the evidence field of each `enacted_number` line of `grades/tier1.jsonl` names its resolver: five `["stored_column"]`, one both).
+
+- Observation: all six tier 2 links are pairs of two benchmark chains.
+  Evidence: the six lines of `grades/tier2.jsonl` carry `CODE:8-3-10` (items 58893, 58990, 59026), `CODE:8-3-8` (58894, 58989, 59025) and `CODE:12-23` (63224, 66470, 70120). So "6 of 6 right" measures the rule on the chains it was adjusted on and on nothing else.
+
 ## Decision Log
 
 - Decision: the production reads, the export and every request to the city's site are one operator step, O1, taken before Milestone 1, and Milestone 1 opens by checking that O1's files exist. A milestone session makes no request to production or to the city.
@@ -227,6 +244,18 @@ What follows was observed by the Milestone 2 session on 2026-12-21 UTC. The coun
 - Decision: `link.py` has a sixth subcommand, `show <ids>`, and `sample` takes `--salt` and `--only <file>`; `check_grades.py` also tallies `largest-matter.jsonl` and reads `item:`, `vote:` and `card:` sources from `data/lineage/export/`, not from the database.
   Rationale: `show` prints an item's stored text beside the agenda PDF's passage, which is what a grader reads; it changes no table. `--only` lets one tier be redrawn as the Decision Log's redraw rule requires. Reading the export's CSV files lets the tally run without the throwaway database, so `check_grades` works after `tools/test-db --drop --suffix lineage`; it does need `data/lineage/export/`, which is untracked, so after that directory is deleted only `file:` quotes can be checked.
   Date/Author: 2026-12-21 UTC, Milestone 2 session.
+
+- Decision: Milestone 3 writes "Stop condition met" and, inside it, a go for "fix the record" and a no-go for "link and show", where the plan's Plan of Work says that under a stop "both later plans wait on a rethink".
+  Rationale: the operator's spot-check, which the plan tells Milestone 3 to count, gives the direction in its last section: strict stop, no linking rule frozen, "the per-method results are still written up, the go or no-go for 'fix the record' is still given on its own evidence, and linking is tested again after that work lands." The operator's later word on the operator's own stop condition governs the plan's earlier sentence. The acceptance is unchanged by it: it asks for a section "Stop condition met" naming the condition, which is written, and for no decision record, and none is written. What the session did not do is freeze any linking rule or call any method fit to link without review; the list of methods under "What is not frozen" reports grades only.
+  Date/Author: 2026-12-21 UTC, Milestone 3 session.
+
+- Decision: the graded counts in `results.md` are given twice where the two differ, the grader's as `check_grades` prints them and the operator's from `grades/spot-check.md`, and the grades files are not edited.
+  Rationale: the plan says a disagreement is not corrected silently and that Milestone 3 counts the operator's verdict and says so. Rewriting the 13 `partial` lines of `grades/tier1.jsonl` would make `check_grades` print the operator's count and lose the grader's; leaving the file and stating both keeps the tally reproducible and the correction visible. The stop condition is applied to the operator's count.
+  Date/Author: 2026-12-21 UTC, Milestone 3 session.
+
+- Decision: whether "fix the record" must include a reader of HTML minutes, and a reader of the minutes' appendix, is answered "not shown", and correcting which number a vote is stored under is answered yes.
+  Rationale: the plan asks for each to be tied to the figure that supports it. One HTML file in ten, with at most 4 of 77 meetings of that range lacking stored minutes votes, supports a count and not a reader. The appendix count by year was never taken (Milestone 1's Decision Log). The stored `resolution_number` is behind both wrong `enacted_number` links and six of twelve misses, and the spot-check found the cause in `src/docket/analysis/minutes_parser.py`. Saying yes to all three would have gone past the measurements.
+  Date/Author: 2026-12-21 UTC, Milestone 3 session.
 
 ## Outcomes & Retrospective
 
