@@ -51,7 +51,7 @@ The count has no test of status, and a row keeps the key until it is rewritten: 
 
 A fallback row reaches the meeting summary's input by its title: `MEETING_ITEM_ROWS_SQL` in `worker.py` selects a `completed` row whose `score_overrides` holds `text_fallback` and passes `title` as its text. A `completed` row with no headline and no such key (Stage 2's procedural verdict) stays out, as before.
 
-The response cache (`ai_response_cache`) holds the model's answer as it came, and only an answer that was accepted; a fallback is not cached, so the item is asked afresh the next time it is processed. A cached answer is examined like a fresh one, with no model call, and one that no longer passes is a miss.
+The response cache (`ai_response_cache`) holds the model's answer as it came, and only an answer that was accepted; a fallback is not cached, so the item is asked afresh the next time it is processed. A cached answer is examined like a fresh one, with no model call, and one that no longer passes is a miss. So a row whose stored line passed the checks gets the same line back when it is re-queued, at no cost and with no model call, for as long as its text and the prompt version stand; deleting that answer's row of `ai_response_cache` first is what makes the next processing ask the model (done by hand for five Birmingham items on 2026-12-20, whose headlines said a building was demolished where the item orders it demolished).
 
 ## The dollar check
 
@@ -107,7 +107,7 @@ The counts are heuristics. `forbid` matches a phrase anywhere, so a sound line c
 
 ## The operator's order
 
-None of this is run by a session; row `D229` of `docs/DEBT.md` holds the steps until they are taken.
+None of this is run by a session. The steps were taken on 2026-12-19 to 2026-12-21 for Birmingham and Mobile meetings from 2025 on; row `D229` of `docs/DEBT.md` holds the two that remain.
 
 1. Before anything is reprocessed, `capture --city birmingham` against production, read-only, and commit the file. Reprocessing replaces the old lines capture records.
 2. `compare --limit 70 --out <file>` with a real key, and a second run with `--as-upcoming`. This is a decision point before the merge: the retry count, the fallback share, and the controls' `became_procedural` and `lost_figure`.
@@ -141,7 +141,7 @@ None of this is run by a session; row `D229` of `docs/DEBT.md` holds the steps u
 - Counting and summing in code: a count of parcels or a total of charges is the model's, the prompt tells it to leave out one the text does not state, and the golden set's four count cases show whether it does.
 - Amount roles in the schema: a ceiling, a total and a requested amount are named by the prompt's wording only.
 - A code check on dates and names, and on a count under ten or one written in words.
-- A tolerance for rounded figures in the dollar check. It is strict; whether it stays so is decided on the comparison's retry and fallback rates (`D229`).
+- A tolerance for rounded figures in the dollar check. It is strict, and no decision has changed it. On 2026-12-21 it was the reason for 17 of the 23 fallback rows among 11,986 completed rows on the current prompts (4 of 5 in Birmingham, 13 of 18 in Mobile), most of them a rounded figure such as "$1.75M" written for an amount the text gives in full.
 - The batch path's badge list: a batch request is built with no enabled policy badge slugs, so its message reads `Available policy badge slugs: (none)` (`D230`).
 - A refill of CivicClerk descriptions stored cut at 300 characters before the adapter stored them whole (`D231`; `docs/specs/civicclerk-ingest.md`, Known limits).
 - A spec of the meeting summary, the score floors, the badges or the no-model checks; `docs/birmingham/04-ai-summaries.md` describes them and `D9` keeps the gap.
