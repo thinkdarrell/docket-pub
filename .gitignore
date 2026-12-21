@@ -44,3 +44,8 @@ _exports/
 # is what made the first wrapper deploy stamp "unknown"). If the wrapper
 # crashes mid-deploy and leaves a stale COMMIT_SHA, it will show up in
 # `git status` so you can `rm` it before the next commit.
+
+# Working files of plan birmingham-matter-linking-measured: production reads,
+# the export and fetched city PDFs. Extracted text and grades are committed
+# under docs/research/2026-12-20-item-lineage/; these are not.
+data/lineage/

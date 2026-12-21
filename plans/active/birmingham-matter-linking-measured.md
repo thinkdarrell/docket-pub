@@ -51,6 +51,38 @@ As authored on 2026-12-21 UTC (2026-12-20 Central), no milestone has been execut
   Evidence: `data/lineage/production_counts.txt` begins with `on` (server 18.7, read at 2026-12-21 04:55 UTC) and holds no `ERROR` line. `production_lists.sql` printed `COPY 85` (agenda list), `COPY 10` (minutes list), `COPY 2549` (2024 items), `COPY 50` (D91 sample) and `COPY 2227` (D91 segments). `production_export.sql` printed `COPY 319` (meetings), `COPY 6665` (agenda items), `COPY 991` (votes), `COPY 6184` (vote links) and `COPY 858` (search cards). All 85 listed agendas were requested, not only the sample of 30: `data/lineage/agendas/fetch.log` holds 84 lines of `200 application/pdf` and one `404 text/html`. `data/lineage/minutes-check/fetch.log` holds ten lines of `200`, nine `application/pdf` and one `text/html` (clip 1844, whose file begins `<scri`). Both listings were saved (`view2.html` 1,492,038 bytes, `view6.html` 2,718,595 bytes).
   Date/Author: 2026-12-21 UTC, operator session.
 
+What follows was observed by the Milestone 1 session on 2026-12-21 UTC. The figures themselves are in `docs/research/2026-12-20-item-lineage/results.md`; these entries are what a later session needs to know that the plan did not say.
+
+- Observation: the tree was sound before Milestone 1 edited anything, and O1's files were all there.
+  Evidence: `git status --short` printed nothing at `d5121dd`; `./tools/verify`, started at 2026-12-21 05:02 UTC before any edit, ended `verify: all 6 checks passed in 81s.`; the `ls` of Concrete Steps listed all thirteen files; `sha256sum docs/research/2026-12-20-item-lineage/lineage-analysis.md` printed `8680076a7aa55e6aa3e3ef26a61a3d630933990cc62abe5ea4762d63cade164e`; `diff -r data/lineage/sql scripts/spikes/lineage/sql` printed nothing, the committed four files having been cut from this plan's own text.
+
+- Observation: the stored titles of archived clips begin with more marker forms than the three the plan told `m1_measure.py` to remove, and the stop condition's count depends on which are removed.
+  Evidence: in the 30 sampled meetings the stored titles begin `CONSENT ITEM N.` (1,059), `CONSENT(ph) ITEM N.` (204), `CONSENT (ph) ITEM N.` (60), `P ITEM N.` (38), `ITEM N.` (23), `(ph) ITEM N.` (16), `P(ph)` or `P (ph) ITEM N.` (18), `ADDENDUM ITEM N.` (8), `ADDENDUM (ph) ITEM N.` (1), `ADDENUM ITEM N.` (1) and `CONSENT(ph) ITEM N .` with a space before the full stop (1), with tabs and runs of spaces between the words. With every form removed, 1,611 of 1,680 counted rows are found and 27 of 30 files are clean; with the plan's three forms, 1,540 and 16 of 30. Neither is below 15, so the second stop condition is not met either way.
+
+- Observation: no sampled agenda PDF failed for want of a text layer or of a marker the parser accepts; the rows not found are the video player's, not the PDF's.
+  Evidence: of 69 counted rows not found, 45 are chapter markers that are not agenda items (invocation, pledge, statement of conduct), 19 are items whose marker carries a clerk's note before the item's text ("WITHDRAWN PER P.E.P.", "[AMEND ...]", "CORRECTION: ..."), 4 are addendum items the agenda PDF does not hold, and 1 is a stored marker written `ITEM 13 .`. Of 1,856 marker-like lines in the 30 texts, `_ITEM_MARKER_RE` rejects one (`CONSENT ITEM 28` without a full stop, clip 1994). The three files below 0.9 are clips 1863 (23 of 26), 1895 (29 of 41) and 1945 (18 of 21).
+
+- Observation: some archived clips store an item as its marker and nothing else, which the cut-title count of P1 does not see.
+  Evidence: in the export, 79 rows of 2025 and 223 of 2026 have a title that is only a marker such as `CONSENT ITEM 20.`, in 13 meetings; clip 1945 (2026-01-27) has 137 of its 172 rows so, clip 1929 (2025-11-18) 69 of 126. They are why clip 1945's fraction rests on 21 rows and clip 1758's on 1. For Milestone 2 this means an item can hold no text at all, cut or uncut, and only the agenda PDF says what it is.
+
+- Observation: a vote's `raw_text` is a window of about 1,800 characters around the tally, not the vote's own passage, so none of P7's three patterns counts holdover declarations.
+  Evidence: vote 12206's `raw_text` opens with the declaration of the vote before it ("*The item was held over to the meeting of June 2, 2026 for a second reading.") and ends inside its own ("therefore needing unanimous c"); vote 12205, which was held over, matches no `over` pattern because its window ends at the same words; vote 12207 matches `both` and is an unrelated ordinance that passed. The export holds seven `over` matches, not the ten the plan asked the session to read, so all seven were read. Milestone 2's `enacted_number` method reads `raw_text` "cut at the tally" and takes the last match, which is the right half of the window; the holdover wording lies after the tally and is the half that is cut off.
+
+- Observation: the one HTML set of minutes in the sample is classed `other` by the plan's rule, and has no stored votes.
+  Evidence: `data/lineage/minutes-check/minutes-1844.bin` (clip 1844, 2025-03-25, served `text/html`) begins `<script async src="https://www.googletagmanager.com/gtag/js` and has neither `<html` nor `<!doctype` in its first 200 bytes; it holds the minutes as text with roll-call votes. `m1_measure` prints `9 PDF, 0 HTML, 1 other`. The export holds 0 votes for meeting 65, whose minutes were adopted 2025-07-08.
+
+- Observation: the appendix is marked by a line of its own, and P6's heading count cannot stand in for it.
+  Evidence: the five minutes texts under `docs/research/2026-12-19-summary-recheck/sources/` each hold one line `Appendix to the Minutes of <date>`, followed in four by 31 to 93 standalone heading lines and in `minutes-2008.txt` by nothing; the nine minutes PDFs fetched by O1 (2024-09-10 to 2026-02-17) hold 22 to 128 standalone headings and no such line. How many of production's 44 stored texts hold the line was not measured: P6 counted headings and `minutes_texts` was not exported.
+
+- Observation: three of the 50 card identifiers read for `D91` are in neither the agenda nor the transcript, and all three are chapter-marker positions.
+  Evidence: `d91-identifiers.jsonl`: `Item 1` on item 101 (INVOCATION) and `Item 3` on item 103 (ROLL CALL), both clip 1973, and `Item 3` on item 59096 (the public hearing chapter of the budget hearing, clip 1986). Each equals the stored `item_number`. No resolution, ordinance or case number was found in neither. `m1_measure` printed `d91: 50 identifiers read: 7 agenda, 0 transcript, 40 both, 3 neither`.
+
+- Observation: the `view_id=6` listing is the same archive as `view_id=2`.
+  Evidence: `m1_measure` printed `listing: view 2 lists 1047 clips, view 6 lists 1047; in view 6 only: none; in view 2 only: none`; the view 6 page is titled "iframe View".
+
+- Observation: two facts in Context and Orientation read differently in the stored rows, for Milestone 2's benchmarks.
+  Evidence: P10 in `docs/research/2026-12-20-item-lineage/production/counts.txt`. Items 63109 and 63166 are stored at the council meetings of 2026-11-03 and 2026-11-10 (the dates the plan gives, 2026-12-08 and 2026-12-15, are not their meeting dates). Meeting 2613, which holds the copy 62832, is `event-2713`, typed `committee`, dated 2026-10-26, thirteen days after the meeting it copies; the linking rules link only council meetings, so that copy is left out by its type before the `duplicate_copy` rule sees it, and it also holds 62881, a copy of 62830.
+
 ## Decision Log
 
 - Decision: the production reads, the export and every request to the city's site are one operator step, O1, taken before Milestone 1, and Milestone 1 opens by checking that O1's files exist. A milestone session makes no request to production or to the city.
@@ -93,9 +125,31 @@ As authored on 2026-12-21 UTC (2026-12-20 Central), no milestone has been execut
   Rationale: the operator approved three milestones, one session each. Milestone 2 writes the prototype and grades more than 200 pairs, which may not fit one session. `plans/PLANS.md` lets a session split an entry in place; the plan names where (after the prototype, the benchmarks and the largest matter; before the sampled grading), so a session that runs short does not choose its own seam.
   Date/Author: 2026-12-21 UTC, plan author.
 
+- Decision: `m1_measure.py` removes every leading marker form the sampled rows carry, not only the plan's three, and reports the count under the plan's three beside it.
+  Rationale: under the three forms a row stored as `P ITEM 14. An Ordinance ...` keeps `pitem14` at the head of its normalised title and cannot be found in any parsed item, whatever the PDF holds, so the fraction would measure the comparison and not the PDF. The parser itself searches for `ITEM N.` anywhere and so reads past those prefixes. Reporting only the wider rule would hide that the plan's own wording gives 16 of 30, one above the stop line; `results.md` and the report file carry both. The pattern is `_ANY_MARKER_RE` in `scripts/spikes/lineage/m1_measure.py`, and Milestone 2 should use it wherever it strips a stored title.
+  Date/Author: 2026-12-21 UTC, Milestone 1 session.
+
+- Decision: `m1_measure.py` reads the session's verdicts from `docs/research/2026-12-20-item-lineage/d91-identifiers.jsonl` for its fourth line, imports `parse_agenda`, and writes `data/lineage/agenda_sample_notfound.tsv` beside the report file.
+  Rationale: the plan says the script "reads only files under `data/lineage/`" and also that it prints the D91 reading, which is the session's judgement and is committed under `docs/research/`. Reading the committed file keeps the printed line and the evidence the same thing. The second file lists each counted row not found, which the plan requires the session to read for every file that is not clean.
+  Date/Author: 2026-12-21 UTC, Milestone 1 session.
+
+- Decision: for the D91 reading, "the agenda text" is the item's stored title and description, the agenda PDF's extracted text where it is on disk, and, for a row ingested from the PDF whose agenda was not fetched, the stored `item_number` column. Each line of `d91-identifiers.jsonl` names which (`agenda_source`), and transcript quotes cite `segment:<transcript_id>:<seq>` of `data/lineage/d91_segments.csv`.
+  Rationale: 36 of the 50 sampled identifiers are agenda numbers ("Item 9"). A row ingested from the PDF stores the number in `item_number` and not in its title, and O1 fetched only agendas of meetings with a cut title, so for 16 of them the column is the only trace of the agenda's marker on disk. Counting the column would be circular if a verdict rested on it alone; none does (all 16 are also said aloud). The alternative, calling them `transcript`, would say the agenda does not number its items. For an archived clip the column is the chapter position and was not accepted as agenda text, which is what the three `neither` verdicts are.
+  Date/Author: 2026-12-21 UTC, Milestone 1 session.
+
+- Decision: the minutes file of clip 1844 is reported in `results.md` as HTML, while the script keeps the plan's rule and prints it as `other`.
+  Rationale: the rule (the first 200 bytes hold `<html` or `<!doctype`) is the plan's and the file fails it only because the page opens with a script tag; changing the rule after seeing the file would be tuning it on the sample. Both the printed line and the reading are recorded.
+  Date/Author: 2026-12-21 UTC, Milestone 1 session.
+
+- Decision: the appendix marker was read in three of the five minutes texts the earlier research saved, and counted in those five and in the nine fetched PDFs; no by-year figure for production is given.
+  Rationale: the plan allowed "stored or saved texts"; the stored ones were not exported and a milestone session makes no request to production. A by-year count under the marker needs one more read-only statement against `minutes_texts`, which is the operator's to run if Milestone 3 finds it needs the figure.
+  Date/Author: 2026-12-21 UTC, Milestone 1 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-21 UTC, nothing has been executed and there is no outcome to report. The closing milestone writes here what was measured and decided, compared against the Purpose above; the retrospective itself and the move of this file to `plans/completed/` belong to the retro stage that follows the last milestone, not to a milestone.
+
+Milestone 1, 2026-12-21 UTC. The research is saved and the production figures are written, each beside its statement, in `docs/research/2026-12-20-item-lineage/results.md`. Against the Purpose: the eight measurements exist; two of them are partly unmeasured and say so (the count of minutes with the appendix by year, and the count of holdover declarations, which the stored `raw_text` cannot give). The second stop condition is not met: 27 of 30 sampled agenda PDFs parse cleanly (16 of 30 under the plan's narrower marker rule). What the figures say for the later milestones, without deciding anything: the agenda PDF holds the uncut text for every sampled meeting; the gaps are addendum items and the notes a clerk types into the player's markers; one of ten sampled minutes is HTML and has no stored votes; `D91`'s trigger fired on three agenda numbers that are chapter positions, and on no enacted or case number.
 
 ## Context and Orientation
 
@@ -327,6 +381,16 @@ The agenda list holds, for each of 2024, 2025 and 2026, the ten archived council
     SELECT 'meetings' AS t, count(*) FROM lineage.meetings UNION ALL SELECT 'agenda_items', count(*) FROM lineage.agenda_items UNION ALL SELECT 'votes', count(*) FROM lineage.votes UNION ALL SELECT 'vote_agenda_items', count(*) FROM lineage.vote_agenda_items UNION ALL SELECT 'search_cards', count(*) FROM lineage.search_cards ORDER BY 1;
 
 The export is kept in a schema of its own, `lineage`, with no foreign keys, inside the database `tools/test-db --suffix lineage` builds, so the prototype never reads the application's own (empty) tables there and a row whose parent lies outside the window still loads. The paths in every `\copy` are relative, which is why every command is run from the worktree root.
+
+Milestone 1 as run, 2026-12-21 UTC, from the worktree root:
+
+    $ venv/bin/python -m scripts.spikes.lineage.m1_measure
+    agenda sample: 30 listed, 30 fetched as PDF, 30 with a text layer, 27 clean (found/stored per clip in data/lineage/agenda_sample_report.tsv)
+    minutes check: 10 listed, 9 PDF, 0 HTML, 1 other
+    listing: view 2 lists 1047 clips, view 6 lists 1047; in view 6 only: none; in view 2 only: none
+    d91: 50 identifiers read: 7 agenda, 0 transcript, 40 both, 3 neither
+
+The `pdftotext` loop of Concrete Steps was run over all 85 fetched files, not only the 30; it wrote 84 text files (the 404 page saved as `agenda-1972.pdf` gives none) under `data/lineage/agendas/`, where Milestone 2's graders will find them. The nine minutes PDFs were extracted the same way to `data/lineage/minutes-check/minutes-<clip>.txt`.
 
 ## Interfaces and Dependencies
 
