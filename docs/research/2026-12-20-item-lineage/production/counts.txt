@@ -1,0 +1,131 @@
+Pager usage is off.
+== P0 read-only, server, time
+ read_only |            server             |            read_at            
+-----------+-------------------------------+-------------------------------
+ on        | 18.7 (Debian 18.7-1.pgdg13+5) | 2026-12-21 04:55:26.056034+00
+(1 row)
+
+== P1 Birmingham titles stored at 254 to 256 characters, by year
+  yr  | items | cut  | cut_null_description | null_description 
+------+-------+------+----------------------+------------------
+ 2008 |  2262 |  142 |                  142 |             2262
+ 2009 |  2813 |   94 |                   94 |             2813
+ 2010 |  2770 |  151 |                  151 |             2770
+ 2011 |  2797 | 1278 |                 1278 |             2797
+ 2012 |  3194 | 1686 |                 1686 |             3194
+ 2013 |  3485 | 1913 |                 1913 |             3485
+ 2014 |  3263 | 1823 |                 1823 |             3263
+ 2015 |  3010 | 1720 |                 1720 |             3010
+ 2016 |  3973 | 1856 |                 1856 |             3973
+ 2017 |  3980 | 2076 |                 2076 |             3980
+ 2018 |  3730 | 2189 |                 2189 |             3730
+ 2019 |  3903 | 2280 |                 2280 |             3903
+ 2020 |  3446 | 2000 |                 2000 |             3446
+ 2021 |  2939 | 1668 |                 1668 |             2939
+ 2022 |  3011 | 1609 |                 1609 |             3011
+ 2023 |  1063 |  617 |                  617 |             1063
+ 2024 |  2602 | 1480 |                 1480 |             2602
+ 2025 |  3270 | 1917 |                 1917 |             3270
+ 2026 |  3395 |  671 |                  667 |             1373
+(19 rows)
+
+== P2 archived council meetings 2024 to 2026 (numeric clip id), by year
+  yr  | meetings | with_agenda_url | with_minutes_url | with_items | with_cut_items 
+------+----------+-----------------+------------------+------------+----------------
+ 2024 |       50 |              49 |               45 |         42 |             41
+ 2025 |       52 |              49 |               50 |         49 |             49
+ 2026 |       67 |              66 |               38 |         52 |             20
+(3 rows)
+
+== P3 meetings with clip id 1793 to 1962: minutes link and stored minutes votes
+ meetings | with_minutes_url | with_minutes_votes |   oldest   |   newest   
+----------+------------------+--------------------+------------+------------
+       80 |               77 |                 73 | 2024-08-20 | 2026-03-10
+(1 row)
+
+== P4 Birmingham votes by year and source: resolution_number and active item link
+  yr  |    source    | votes | with_resolution_number | linked | numbered_and_linked 
+------+--------------+-------+------------------------+--------+---------------------
+ 2020 | minutes_text |   468 |                    153 |    271 |                 103
+ 2021 | minutes_text |   416 |                    122 |    294 |                  99
+ 2022 | minutes_text |   440 |                    148 |    285 |                 111
+ 2023 | minutes_text |   104 |                     26 |     60 |                  16
+ 2024 | minutes_text |   440 |                    136 |    265 |                 104
+ 2025 | minutes_text |   410 |                    164 |    281 |                 127
+ 2026 | minutes_text |   312 |                    220 |    242 |                 185
+ 2026 | video_ocr    |   269 |                      0 |    269 |                   0
+(8 rows)
+
+== P5 Birmingham votes by source and result
+    source    | result  | votes 
+--------------+---------+-------
+ minutes_text | failed  |   285
+ minutes_text | passed  |  9961
+ video_ocr    | failed  |     7
+ video_ocr    | passed  |   257
+ video_ocr    | unknown |     5
+(5 rows)
+
+== P6 stored minutes texts by city and year, with standalone RESOLUTION NO. or ORDINANCE NO. heading lines
+    slug    |  yr  | texts | with_20_or_more_headings | fewest | most 
+------------+------+-------+--------------------------+--------+------
+ birmingham | 2025 |     8 |                        8 |     23 |  106
+ birmingham | 2026 |    36 |                       35 |      0 |  188
+(2 rows)
+
+== P7 minutes votes whose raw_text speaks of unanimous consent or of holding over, linked and unlinked
+      pattern      | votes | linked | unlinked 
+-------------------+-------+--------+----------
+ both              |    60 |     37 |       23
+ over              |    91 |     63 |       28
+ unanimous consent |  5275 |   2737 |     2538
+(3 rows)
+
+== P8 search cards: refers_to and identifiers
+ cards | with_refers_to | with_identifiers | identifiers |   oldest   |   newest   
+-------+----------------+------------------+-------------+------------+------------
+   858 |             89 |              546 |         640 | 2025-10-28 | 2026-12-08
+(1 row)
+
+== P9 database size against the 1 GB volume, and the ten largest relations
+   bytes   | pretty | percent_of_1_gb 
+-----------+--------+-----------------
+ 437958335 | 418 MB |            40.8
+(1 row)
+
+               relname               |  total  
+-------------------------------------+---------
+ agenda_items                        | 163 MB
+ ai_response_cache                   | 62 MB
+ transcript_segments                 | 38 MB
+ agenda_item_badges                  | 38 MB
+ votes                               | 23 MB
+ vote_agenda_items                   | 19 MB
+ votes_backup_2026_05_04             | 15 MB
+ member_votes                        | 15 MB
+ vote_agenda_items_backup_2026_05_04 | 9256 kB
+ meetings                            | 5184 kB
+(10 rows)
+
+== P10 the benchmark rows as stored
+  id   | meeting_id | meeting_date | external_id | meeting_type | item_number | title_len | no_description |                                                                           title_start                                                                            
+-------+------------+--------------+-------------+--------------+-------------+-----------+----------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 58824 |       2224 | 2026-05-05   | 1978        | council      | 56          |       256 | t              | P ITEM 14.                                                                                                                                                      +
+       |            |              |             |              |             |           |                | An Ordinance to amend the "Kelvyn Felder Ordinance" in Article C of Chapter 10 in Title 12 of the General Code of the City of Birmingham, which regu
+ 58874 |       2231 | 2026-05-12   | 1980        | council      | 42          |       255 | t              | ITEM 31.                                                                                                                                                        +
+       |            |              |             |              |             |           |                | A Resolution, pursuant to Section 3.15 of the Mayor/Council Act of 1955 (§45-37A-52.64, Code of Alabama) to recall from the Mayor Ordinance No. 26-50, 
+ 58893 |       2232 | 2026-05-19   | 1982        | council      | 16          |       416 | f              | An Ordinance to Amend Title 8, Chapter 3, Section 10, “ Summary Disposition of Minor Traffic and Other Minor Offenses by Fine Schedule” to revise the fines for 
+ 58894 |       2232 | 2026-05-19   | 1982        | council      | 17          |       387 | f              | An Ordinance to Amend Title 8, “Municipal Court” Chapter 3, “Fines and Costs”, Section 8, “Administrative Adjudication of Certain Minor Offenses in Lieu of Tria
+ 58990 |       2237 | 2026-05-26   | 1983        | council      | 11          |       415 | f              | An Ordinance to amend Title 8, Chapter 3, Section 10, “Summary Disposition of Minor Traffic and Other Minor Offenses by Fine Schedule” to revise the fines for t
+ 59025 |       2238 | 2026-06-02   | 1985        | council      | 10          |       388 | f              | An Ordinance to amend Title 8, “Municipal Court” Chapter 3, “Fines and Costs”, Section 8, “Administrative Adjudication of Certain Minor Offenses in Lieu of Tria
+ 59026 |       2238 | 2026-06-02   | 1985        | council      | 11          |       416 | f              | An Ordinance to amend Title 8, Chapter 3, Section 10, “Summary Disposition of Minor Traffic and Other Minor Offenses by Fine Schedule” to revise the fines for t
+ 61883 |       2487 | 2026-09-15   | 2010        | council      | 98          |       595 | f              | A Resolution setting a public hearing October 13, 2026, to consider the adoption of an Ordinance “TO AMEND THE ZONING DISTRICT MAP OF THE CITY OF BIRMINGHAM” (C
+ 62781 |       2609 | 2026-10-13   | 2017        | council      | 1           |       545 | f              | An Ordinance “TO AMEND THE ZONING DISTRICT MAP OF THE CITY OF BIRMINGHAM” (Case No. ZAC2026-08007) to change zone district boundaries from D-3 Single-Family Res
+ 62830 |       2609 | 2026-10-13   | 2017        | council      | 50          |       714 | f              | A Resolution setting a public hearing November 17, 2026, to consider the adoption of a resolution assenting to the vacation of 23,277 square feet of the right o
+ 62832 |       2613 | 2026-10-26   | event-2713  | committee    | 1           |       545 | f              | An Ordinance “TO AMEND THE ZONING DISTRICT MAP OF THE CITY OF BIRMINGHAM” (Case No. ZAC2026-08007) to change zone district boundaries from D-3 Single-Family Res
+ 62881 |       2613 | 2026-10-26   | event-2713  | committee    | 50          |       714 | f              | A Resolution setting a public hearing November 17, 2026, to consider the adoption of a resolution assenting to the vacation of 23,277 square feet of the right o
+ 63108 |       3186 | 2026-11-03   | 2028        | council      | 62          |       374 | f              | A Resolution setting a public hearing December 8, 2026, to consider the adoption of an Ordinance repealing Title 2 and Title 3 of the Zoning Ordinance of the Ci
+ 63109 |       3186 | 2026-11-03   | 2028        | council      | 63          |       505 | f              | A Resolution finding that the following one hundred thirty-six (136) properties have noxious or dangerous weeds growing thereon declaring said properties to be 
+ 63166 |       3197 | 2026-11-10   | 2034        | council      | 57          |       506 | f              | A Resolution finding that the following one hundred thirty-six (136) properties have noxious or dangerous weeds growing thereon declaring said properties to be 
+(15 rows)
+

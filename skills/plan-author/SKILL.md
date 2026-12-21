@@ -68,6 +68,19 @@ constrains:
    query, the result the design assumes, and who runs it before merge; a
    result that breaks the assumption is a Surprises entry and a decision,
    not a silent fix.
+   A figure the plan grades on a sample is stated over the members that
+   could have failed. For each sample the plan names the members that
+   pass by construction (a row the code under test itself wrote, a case
+   the rule was adjusted on), and its acceptance counts the rest; a
+   sample with none left is reported as not measured, not as N of N.
+   Plan `birmingham-matter-linking-measured` reported 27 of 30 agenda
+   PDFs parsing cleanly where six of the 30 held rows the parser itself
+   had stored (21 of 24 over the rest, and 10 of 24 under the plan's own
+   marker rule, which is under the half its stop condition named), and 6
+   of 6 tier 2 links right where all six lay inside the two benchmark
+   chains the rule had been adjusted on. The closing review found the
+   first after the figure was in a debt row, and the closing milestone
+   the second.
    When the work changes the values a column may hold, or the transitions
    a status column makes, the research lists every reader of that column
    (a search for its name across the services, routes, templates, and any
