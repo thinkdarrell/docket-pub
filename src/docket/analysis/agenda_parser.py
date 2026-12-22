@@ -1,13 +1,26 @@
 """Parse Birmingham council agenda PDFs into structured items.
 
 The Granicus AgendaViewer page serves a PDF for upcoming meetings (before
-a clip_id is assigned). Each agenda item is introduced by one of:
+a clip_id is assigned). Each agenda item is introduced by a marker: the
+word ITEM in capitals, a number, and a full stop, with an optional prefix on
+the same line. The forms the clerk writes:
 
     ITEM N.                  — substantive, non-consent
+    P ITEM N.                — substantive, first reading or set aside
+    (ph) ITEM N.             — with a public hearing
+    P(ph) ITEM N.            — both; also written `P (ph) ITEM N.`
     CONSENT ITEM N.          — on the consent agenda
-    CONSENT(ph) ITEM N.      — consent with a public hearing
+    CONSENT(ph) ITEM N.      — consent with a public hearing; also written
+                               `CONSENT (ph) ITEM N.`
+    ADDENDUM ITEM N.         — added after the agenda was printed; the word
+                               (also misspelt ADDENUM) may stand before `P`
+                               or `CONSENT`
+    CONSENT ITEM N .         — a space before the full stop
+    CONSENT ITEM N           — no full stop, only at the end of a line
 
-Item body extends from the marker to the next marker. Page headers of the
+Item body extends from the marker to the next marker, and ends sooner at one
+of the clerk's closing headings or the closing note; a section heading left
+at its end belongs to the next section and is dropped. Page headers of the
 form "Agenda – Month DD, YYYY N" appear between items as noise and must
 be stripped. Sponsor is the content of "(Submitted by ...)".
 
@@ -23,16 +36,63 @@ from dataclasses import dataclass
 from docket.analysis.minutes_approval import MONTH_PATTERN, is_adoption_title
 
 
-# Item marker. Capture group 1 = item number; matches three variants:
-#   ITEM N.           (substantive)
-#   CONSENT ITEM N.   (consent)
-#   CONSENT(ph) ITEM N.  (consent with public hearing)
-# The optional leading whitespace + leading newline allows the marker to
-# appear at start-of-document or after any character.
+# Item marker. Group `prefix` is everything the clerk writes before the word
+# ITEM on the same line; group `num` is the item number. Every form:
+#   ITEM N.   P ITEM N.   (ph) ITEM N.   P(ph) ITEM N.   P (ph) ITEM N.
+#   CONSENT ITEM N.   CONSENT(ph) ITEM N.   CONSENT (ph) ITEM N.
+#   ADDENDUM ITEM N.   ADDENUM ITEM N.   ADDENDUM P ITEM N.
+#   ADDENDUM CONSENT ITEM N.   CONSENT ITEM N .   CONSENT ITEM N<end of line>
+# The rules, each pinned in tests/unit/test_agenda_parser.py:
+#   - the prefix is part of the match, so it is never left on the body before;
+#   - the parts of the prefix are separated by spaces and tabs only, so a
+#     prefix never reaches back over a line break ("Appendix P" / "ITEM 5.");
+#   - `P` is a prefix only when the character before it is not a letter or
+#     digit ("MAP ITEM 5." keeps its MAP);
+#   - case is ignored in the prefix and not in the word ITEM, so "pursuant to
+#     Item 5. The Director" in a body is not a marker;
+#   - the full stop may follow spaces or tabs; with no full stop the marker
+#     must end its line, so "as amended by CONSENT ITEM 28 of the budget" is
+#     not a marker.
+# The marker is not anchored to the start of a line: two markers in the
+# agendas of 2024 to 2026 carry scanning damage in front ("ONSENT ITEM 12.").
 _ITEM_MARKER_RE = re.compile(
-    r"((?:CONSENT(?:\([a-z]+\))?\s+)?)ITEM\s+(\d+)\.",
-    re.IGNORECASE,
+    r"(?P<prefix>(?i:"
+    r"(?:ADDEND?UM[ \t]+)?"
+    r"(?:(?:(?<![A-Za-z0-9])P|CONSENT)[ \t]*)?"
+    r"(?:\([ \t]*ph[ \t]*\)[ \t]*)?"
+    r"))"
+    r"\bITEM[ \t]+(?P<num>\d+)(?:[ \t]*\.|(?=[ \t]*(?:\n|$)))"
 )
+
+# The clerk's fixed headings, compared with a whole stripped line. They are a
+# fixed list and not "any line in capitals": weed-lot and vehicle lists inside
+# an item end in lines of capitals (street names, "BANFILL TRACT") that are
+# the item's own text.
+#
+# A closing heading ends the body: nothing after it belongs to the item. The
+# last of them is the title line of an addendum page, which some agendas
+# append after the closing note; the items on that page are found by their
+# own markers, the cut applies inside one item's body only.
+_CLOSING_HEADINGS = frozenset({
+    "OLD AND NEW BUSINESS",
+    "PRESENTATIONS",
+    "REQUEST FROM THE PUBLIC",
+    "ADJOURNMENT",
+    "REGULAR MEETING OF THE COUNCIL",
+})
+
+# The closing note lists matters withdrawn; it ends the body the same way.
+_CLOSING_NOTE_START = "NOTE: The following matters were withdrawn"
+
+# A section heading left at the end of a body introduces the next section and
+# is dropped; the same words inside a body are the item's and are kept.
+_SECTION_HEADINGS = frozenset({
+    "INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS",
+    "CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE",
+    "CONSIDERATION OF CONSENT AGENDA",
+    "COMMUNICATIONS FROM THE CITY CLERK",
+    "ADDENDUM",
+})
 
 # Page header lines like "Agenda – May 19, 2026 12". The em-dash variants
 # (– U+2013, — U+2014, plain hyphen) all appear in the wild depending on
@@ -90,8 +150,8 @@ def parse_agenda(text: str) -> list[ParsedAgendaItem]:
 
     items: list[ParsedAgendaItem] = []
     for i, m in enumerate(markers):
-        prefix = m.group(1) or ""
-        item_number = m.group(2)
+        prefix = m.group("prefix") or ""
+        item_number = m.group("num")
         is_consent = "consent" in prefix.lower()
 
         # Body: from end of this marker to start of next (or end of text)
@@ -151,13 +211,30 @@ def parse_minutes_approval(text: str) -> str | None:
 
 
 def _clean_body(raw: str) -> str:
-    """Strip page-header noise and normalize whitespace."""
+    """Strip page-header noise, end the body where the item ends, and
+    normalize whitespace."""
     # Remove page header lines
     cleaned = _PAGE_HEADER_RE.sub("", raw)
+    cleaned = "\n".join(_own_lines(cleaned.split("\n")))
     # Collapse runs of internal whitespace (incl. PDF-induced line breaks
     # mid-sentence) to single spaces, then trim.
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     return cleaned
+
+
+def _own_lines(lines: list[str]) -> list[str]:
+    """The lines of a raw body that are the item's own: everything before the
+    first closing heading or closing note, less any section headings (and
+    empty lines) left at the end."""
+    own: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped in _CLOSING_HEADINGS or stripped.startswith(_CLOSING_NOTE_START):
+            break
+        own.append(line)
+    while own and (not own[-1].strip() or own[-1].strip() in _SECTION_HEADINGS):
+        own.pop()
+    return own
 
 
 def _extract_title(body: str) -> str:

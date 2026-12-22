@@ -318,6 +318,7 @@ class TestMarkerPrefixes:
             ("CONSENT (ph) ITEM 2.", "2", True),
             ("CONSENT(ph) ITEM 2.", "2", True),
             ("CONSENT ( ph ) ITEM 2.", "2", True),
+            ("Consent (PH) ITEM 2.", "2", True),
         ],
     )
     def test_prefix_is_not_left_on_the_body_before(self, marker, number, consent):
@@ -366,6 +367,21 @@ class TestMarkerPrefixes:
         items = parse_agenda(text)
         assert [i.item_number for i in items] == ["4", "5"]
         assert items[0].body == "A Resolution about the MAP"
+
+    def test_addendum_at_the_end_of_the_line_before_stays_on_the_body(self):
+        text = (
+            "ITEM 4.\nA Resolution adopting the changes set out in the Addendum\n"
+            "ITEM 5.\nA Resolution about the fifth thing.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["4", "5"]
+        assert items[0].body == "A Resolution adopting the changes set out in the Addendum"
+
+    def test_item_at_the_end_of_a_longer_word_is_not_a_marker(self):
+        text = "ITEM 4.\nA Resolution amending budget LINEITEM 5. The rest follows.\n"
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["4"]
+        assert items[0].body == "A Resolution amending budget LINEITEM 5. The rest follows."
 
     def test_marker_with_damage_in_front_is_still_found(self):
         text = FIRST + "ONSENT ITEM 12.\nA Resolution about the twelfth thing.\n"
