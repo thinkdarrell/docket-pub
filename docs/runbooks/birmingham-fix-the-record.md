@@ -146,9 +146,9 @@ Compare with `hearings-before.txt`: hearings newly found, newly dated, and repla
 
 The count:
 
-    venv/bin/python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --list
+    venv/bin/python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --list
 
-Its last two lines are `meetings=<n> re-run=<n> not re-run=<n>` and `rows to queue in meetings not re-run=<n> left alone=<n> still pending=<n>`. The cost per item of the last full run:
+Its last two lines are `meetings=<n> re-run=<n> not re-run=<n>` and `rows to queue in meetings not re-run=<n> left alone=<n> still pending=<n>`. The `--queued` file need not exist at the first count. Give it every time: the listing calls a meeting re-run only when that file names it, so without the flag every meeting prints `not re-run` however much has been run. The cost per item of the last full run:
 
     psql "$DATABASE_URL" -c "SELECT SUM(cost_usd) AS cost, SUM(rows_processed) AS items, ROUND((SUM(cost_usd) / NULLIF(SUM(rows_processed), 0))::numeric, 4) AS per_item FROM ai_runs WHERE stage = 'items' AND started_at >= '2026-12-19' AND started_at < '2026-12-21';"
 
@@ -158,7 +158,7 @@ If authorised:
 
     venv/bin/python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --run --max-meetings 5 --yes
 
-It prints `rows already pending in the city=<n>`, then per meeting `<date> clip <clip> queued=<n> to run=<n>` and `<date> clip <clip> run; still pending=<n>; spent today=$<n>`, then `meetings run=<n>`. It queues one meeting and runs it before it queues the next. Read what it printed and run it again until `--list` shows every meeting re-run.
+It prints `rows already pending in the city=<n>`, then per meeting `<date> clip <clip> queued=<n> to run=<n>` and `<date> clip <clip> run; still pending=<n>; spent today=$<n>`, then `meetings run=<n>`. It queues one meeting and runs it before it queues the next. Read what it printed and run it again until the `--list` line above, with `--queued`, shows every meeting re-run.
 
 What makes it stop, and what to do:
 
