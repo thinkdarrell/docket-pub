@@ -133,6 +133,14 @@ Operator dry run from the branch, 2026-12-22 03:59Z (run for the operator, at th
 - Observation: No fault of the parser or of the match was found on 2024 or on any year. One value would become empty and it is the source's own text, not the reader's: row 4061 (clip 1837, 2025-02-18) holds `dollars_amount` 2222.77 from a title that reads `in the amount of $2,222.77`; the agenda PDF's text reads `in the amount of 2,222.77` with no dollar sign, so the amount is no longer read. The dry run lists it (`values that would become empty=1`) and does not stop. The operator may wish M4 to keep a stored amount the new text does not give; that is a choice for M4's rule on values that become empty, not a repair.
   Evidence: the `changes` entry of row 4061 in the output file, old and new title side by side.
 
+M4 session, second, 2026-12-22 04:10Z (observed by the session in this worktree):
+
+- Observation: The gate is open. This section holds the entry `Operator dry run from the branch`, dated 2026-12-22 03:59Z, made before this session began (commit `694f999`). It says the dry run exited 0 and not 4 (`"stop": false`), and that no fault of the parser or of the match was found on 2024 or on any year; so M4 is executed.
+  Evidence: the entry above; `git log --oneline -1` printed `694f999 plan: birmingham-items-match-city-documents, the operator's dry run from the branch is recorded: ...` and `git status --short` printed nothing.
+
+- Observation: The new tests of M4 fail before the code exists. 54 tests (50 test functions, some with parameters) were added to `tests/services/test_agenda_text.py`, which held 56 before; with `apply_window`, `requeue`, `requeue_listing` and `requeue_and_run` absent from `src/docket/services/agenda_text.py` and no `apply` or `requeue` sub-command in `scripts/match_agenda_text.py`, none of the 54 passes and the 56 earlier tests pass.
+  Evidence: `DATABASE_URL=<the database tools/test-db --suffix m4 built> venv/bin/python -m pytest tests/services/test_agenda_text.py -q -p no:cacheprovider -rfE` printed `rc=1` and `29 failed, 56 passed, 1 warning, 25 errors in 8.14s`; the 25 errors are the tests whose fixture calls `apply_window`. The session kept the one database built with suffix `m4` for its runs and dropped it at the end, where Concrete Steps builds and drops one per run.
+
 ## Decision Log
 
 - Decision: The text of an archived item is written onto the row that exists. A row that came from the video player keeps its `id`, `external_id` (the chapter id), `item_number` (its position in the player's list), and `video_timestamp_seconds`; its title becomes the stored marker and clerk's note, unchanged, followed by the agenda PDF's title, and its description becomes the PDF item's whole body.
@@ -261,6 +269,10 @@ Operator dry run from the branch, 2026-12-22 03:59Z (run for the operator, at th
 - Decision: The M4 session stopped at M4's gate and made neither a starting nor a closing `./tools/verify`.
   Rationale: The gate says a session that finds no entry `Operator dry run from the branch` ticks nothing, writes one line to the operator, commits and stops. At `1ea8fcd`, before the edit, `git status --short` printed nothing and `git diff --stat 686c3ad HEAD -- . ':(exclude)plans'` printed nothing, so the tree is the one M3's closing run measured; the session changed this file only, which the pre-commit hook's plan check reads. No milestone was executed, so there is no closing run to make. The next M4 session may read the starting run from M3's closing entry under the same two commands.
   Date/Author: 2026-12-22, M4 session.
+
+- Decision: The second M4 session did not make the starting `./tools/verify`; it reads the run from M3's closing entry, which names commit `686c3ad`.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when nothing but the plan differs from the tree the run measured. At `694f999`, before any edit, `git status --short` printed nothing and `git diff --stat 686c3ad HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
+  Date/Author: 2026-12-22, M4 session (second).
 
 ## Outcomes & Retrospective
 
