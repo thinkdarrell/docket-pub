@@ -163,7 +163,7 @@ It prints `rows already pending in the city=<n>`, then per meeting `<date> clip 
 What makes it stop, and what to do:
 
 - It refuses, queuing nothing, when rows of the city are already `pending` that it did not queue. The items step 5 inserted are new and `pending`, as is any newly ingested upcoming item: wait for the worker's own AI run to take them, or pass `--allow-other-pending`.
-- `STOPPED: the run of clip <clip> raised: <error>` (the daily budget included) or `... left <n> rows pending`: nothing further was queued. The worker's claim is not bound to a city, so a `pending` row of another city in a later-dated meeting is taken first and a row of this meeting is left. Run the command again; it resumes at that meeting. Before running it again for a meeting left part run, read row `D243` of `docs/DEBT.md`.
+- `STOPPED: the run of clip <clip> raised: <error>` (the daily budget included) or `... left <n> rows pending`: nothing further was queued. The worker's claim is not bound to a city, so a `pending` row of another city in a later-dated meeting is taken first and a row of this meeting is left. Run the command again; it resumes at that meeting: a meeting the `--queued` file already names is not queued again (it prints `queued=0 to run=<n>`), and only its rows still `pending` are run.
 
 One meeting by hand: `requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --meeting-date <date> --yes`, and at once `venv/bin/python -m docket.ai.cli --items --limit <the count it printed>`.
 

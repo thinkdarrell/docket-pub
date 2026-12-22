@@ -1651,14 +1651,13 @@ def test_run_stops_at_the_first_meeting_whose_run_raises_and_queues_nothing_afte
 
 
 def test_run_again_after_a_part_run_meeting_runs_only_its_rows_still_pending(applied, item_run):
-    """Debt row D243: the rows a stopped run already finished are not queued and paid for again."""
+    """Was debt row D243: the rows a stopped run already finished are not queued and paid for again."""
     s = applied
     calls = []
 
-    def part(limit):  # clip 1993's one row, then 10 of clip 1994's 24, then nothing
+    def part(limit):  # clip 1993's one row, then 10 of clip 1931's 24
         calls.append(limit)
-        if len(calls) <= 2:
-            item_run["completes"](limit)
+        item_run["completes"](min(limit, 10))
 
     item_run["does"] = part
     result = _run(s, 5)
@@ -1672,7 +1671,7 @@ def test_run_again_after_a_part_run_meeting_runs_only_its_rows_still_pending(app
     said: list = []
     result = _run(s, 5, said)
     assert [(m["queued"], m["still_pending"]) for m in result["meetings"]] == [(0, 0)]
-    assert [call["limit"] for call in item_run["calls"]] == [10, 4]
+    assert [call["limit"] for call in item_run["calls"]] == [14]
     assert said[1].endswith("queued=0 to run=14")
     assert _lines(s["queued"]) == lines
     assert "pending" not in {v[0] for v in _status(s["a_updated"]).values()}

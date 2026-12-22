@@ -71,6 +71,11 @@ def _no_enrichment(title: str, description: str | None, is_consent: bool) -> dic
     return {}
 
 
+# A player label with no word ITEM that still begins with a number and a full
+# stop after at most three words (`ADDENDUM 54.`); `ROLL CALL` does not.
+_NUMBERED_LABEL = re.compile(r"[^\S\n]*(?:[A-Za-z()]+[^\S\n]+){0,3}\d{1,3}[^\S\n]*\.")
+
+
 def _has_text(text: str) -> bool:
     return any(char.isalnum() for char in text)
 
@@ -299,27 +304,48 @@ class GranicusAdapter:
         first: dict[str, int] = {}
         titles: dict[int, str] = {}
         withheld: set[str] = set()
+        noted: set[str] = set()
+        later_notes = 0
         for index, row in enumerate(rows):
             if row.outcome in (TEXT_DIFFERS, TAIL_DIFFERS):
                 withheld.add(row.parsed.item_number)
-            if row.outcome not in MATCHED or row.parsed.item_number in first:
+            if row.outcome not in MATCHED:
+                continue
+            number = row.parsed.item_number
+            if number in first and number in noted:
                 continue
             values = new_values(row.row, row.parsed, row.outcome, _no_enrichment)
             if values is None:
                 # A PDF item with no text of its own: the point stays a player row.
-                withheld.add(row.parsed.item_number)
+                withheld.add(number)
                 continue
-            first[row.parsed.item_number] = index
             # What the clerk wrote on the label besides the marker is a note.
             label_kept = values["title"][: len(values["title"]) - len(row.parsed.title)]
             note = label_kept[: row.marker.start] + label_kept[row.marker.end:]
-            titles[index] = values["title"] if _has_text(note) else row.parsed.title
+            if number not in first:
+                first[number] = index
+                titles[index] = row.parsed.title
+            elif not _has_text(note):
+                continue
+            if _has_text(note):
+                # The first note the clerk wrote on any point of the item goes
+                # on its title (`CONSENT ITEM 2. WITHDRAWN` on a later point),
+                # with the first point's time and chapter id.
+                noted.add(number)
+                later_notes += first[number] != index
+                titles[first[number]] = values["title"]
 
         items: list[RawAgendaItem] = []
         with_text = player_rows = no_marker = later = 0
         for index, (point, row) in enumerate(zip(points, rows)):
             if row.marker is None:
-                no_marker += 1
+                if _NUMBERED_LABEL.match(point.title or ""):
+                    # A numbered point with no word ITEM (`ADDENDUM 54.`): an
+                    # item added on the floor, kept as the player gives it.
+                    player_rows += 1
+                    items.append(point)
+                else:
+                    no_marker += 1
             elif index in titles:
                 with_text += 1
                 items.append(
@@ -351,8 +377,9 @@ class GranicusAdapter:
         logger.info(
             "clip %s: %d items with agenda text and a player time, %d player rows the "
             "agenda does not match, %d agenda items no point names, %d points with no "
-            "item marker left out, %d later points of an item already taken left out",
-            clip_id, with_text, player_rows, len(unnamed), no_marker, later,
+            "item marker left out, %d later points of an item already taken left out "
+            "(%d gave its title a note)",
+            clip_id, with_text, player_rows, len(unnamed), no_marker, later, later_notes,
         )
         return items
 

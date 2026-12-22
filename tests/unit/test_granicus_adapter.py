@@ -815,7 +815,7 @@ class TestClipTakesItsItemsFromTheAgendaPdf:
         assert "" not in [i.title for i in items]
 
     def test_note_on_a_later_point_of_an_item_is_carried_to_its_title(self):
-        """Debt row D244: the clerk opens item 2 and later marks it withdrawn."""
+        """Was debt row D244: the clerk opens item 2 and later marks it withdrawn."""
         from docket.ai.wave0 import is_withdrawn_or_deferred
 
         later = (300.0, "371150", f"CONSENT ITEM 2. WITHDRAWN\n{TITLE_2}"[:120])
@@ -835,7 +835,7 @@ class TestClipTakesItsItemsFromTheAgendaPdf:
             f"CONSENT ITEM 2. WITHDRAWN\n{TITLE_2}"]
 
     def test_numbered_point_with_no_word_item_is_a_player_row(self):
-        """Debt row D245: an item added on the floor that the clerk labels `ADDENDUM 54.`."""
+        """Was debt row D245: an item added on the floor that the clerk labels `ADDENDUM 54.`."""
         label = "ADDENDUM 54.\nA Resolution authorizing the Mayor to accept a grant of $50,000.00"
         items, _, _, _ = _fetch_clip([ROLL_CALL, POINT_1, (400.0, "371160", label)])
         floor = [i for i in items if i.external_id == "371160"]

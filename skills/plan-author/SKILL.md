@@ -165,7 +165,7 @@ constrains:
    not have followed: a listing without the `--queued` file, which can
    never call a meeting re-run; a check on a count column that does not
    fall as the step says; and a resume that queues a meeting's finished
-   rows again (debt row `D243`).
+   rows again (mended on the branch before the merge).
    When the work changes a rule that prose states, the research greps the
    words the old rule is stated with (`stays public`, `is never cleared`)
    across code and documents alike, docstrings and comments included, and

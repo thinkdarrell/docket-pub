@@ -768,7 +768,9 @@ def requeue_and_run(applied_path: Path, queued_path: Path, since: date, max_meet
 
     The meetings are the applied ones dated `since` or later that are not
     re-run, newest first, at most `max_meetings`. For each: the statement of
-    `requeue`, then `docket.ai.worker.run_once(stage="items", limit=<rows of
+    `requeue` (not issued for a meeting the queued record already names,
+    whose rows still `pending` are run and whose finished rows are left as
+    they are), then `docket.ai.worker.run_once(stage="items", limit=<rows of
     the meeting now pending>)`, more than once when that count is above the
     batch size. The loop stops, leaving the meetings after it unqueued, at
     the first meeting whose run raises (the daily budget included) or leaves
@@ -808,8 +810,12 @@ def requeue_and_run(applied_path: Path, queued_path: Path, since: date, max_meet
     todo = [m for m in applied if m["meeting_id"] in not_rerun][:max(int(max_meetings), 0)]
     for meeting in todo:
         where = f"{meeting['date']} clip {meeting['clip']}"
-        ids = _queue_meeting(meeting, queued_path)
-        mine = queued.get(meeting["meeting_id"], set()) | set(ids)
+        # A meeting the queued record names was queued by an earlier run that
+        # stopped part way: its finished rows are not queued again, and only
+        # the rows still pending are run.
+        named = queued.get(meeting["meeting_id"])
+        ids = _queue_meeting(meeting, queued_path) if named is None else []
+        mine = (named or set()) | set(ids)
         to_run = _pending_among(mine)
         report(f"{where} queued={len(ids)} to run={to_run}")
         entry = {"meeting_id": meeting["meeting_id"], "clip": meeting["clip"], "date": str(meeting["date"]),
