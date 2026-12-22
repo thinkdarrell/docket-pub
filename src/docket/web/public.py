@@ -438,16 +438,13 @@ def item_detail(slug, item_id):
     if not item:
         # A row retired by a merge of rows that are one agenda item
         # (docket.services.item_merge): its address answers 301, for good, to
-        # the row that survived, when that row is this city's and can be seen.
+        # the row that survived, when that row is this city's and can be seen
+        # (query.get_agenda_item finds no item of a hidden meeting).
         from docket.services import item_merge
         survivor_id = item_merge.get_redirect(item_id)
         survivor = query.get_agenda_item(survivor_id) if survivor_id is not None else None
         survivor_meeting = query.get_meeting(survivor.meeting_id) if survivor else None
-        if (
-            survivor_meeting
-            and survivor_meeting.municipality_id == municipality["id"]
-            and not survivor_meeting.is_hidden
-        ):
+        if survivor_meeting and survivor_meeting.municipality_id == municipality["id"]:
             return redirect(url_for("public.item_detail", slug=slug, item_id=survivor_id), code=301)
         abort(404)
 

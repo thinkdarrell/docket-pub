@@ -232,10 +232,13 @@ def test_rows_with_no_description_agree_on_the_text_after_the_marker_line(city, 
     assert _find()["groups"][0]["ids"] == [a, b]
 
 
-def test_rows_with_no_description_and_different_text_are_not_merged(city):
+@pytest.mark.parametrize("empty", [None, "  \n"])
+def test_rows_with_no_description_and_different_text_are_not_merged(city, empty):
+    """A description of white space is no description, so two of them are not "equal descriptions"."""
     with db_cursor() as cur:
-        a = _row(cur, city["meeting"], "CONSENT ITEM 5.\n" + TITLE[:60])
-        b = _row(cur, city["meeting"], "CONSENT ITEM 5.\n" + "An Ordinance to amend the Zoning District Map")
+        a = _row(cur, city["meeting"], "CONSENT ITEM 5.\n" + TITLE[:60], description=empty)
+        b = _row(cur, city["meeting"], "CONSENT ITEM 5.\n" + "An Ordinance to amend the Zoning District Map",
+                 description=empty)
     found = _find()
     assert found["groups"] == [] and found["differing"][0]["ids"] == [[a], [b]]
 
@@ -353,6 +356,17 @@ def test_groups_are_listed_newest_meeting_first_and_then_by_number(clean):
     want = [(new, "9"), (new, "10"), (old, "2"), (old, "10")]
     assert [(g["meeting_id"], g["number"]) for g in found["groups"]] == want
     assert [(g["meeting_id"], g["number"]) for g in found["differing"]] == want
+
+
+def test_two_meetings_of_one_day_are_listed_higher_meeting_id_first(clean):
+    with db_cursor() as cur:
+        city_id = _city(cur, SLUG)
+        first = _meeting(cur, city_id, "1931", date(2025, 12, 2))
+        second = _meeting(cur, city_id, "1930", date(2025, 12, 2))
+        for meeting in (first, second):
+            _row(cur, meeting, "ITEM 5.\n" + TITLE, description=BODY)
+            _row(cur, meeting, "ITEM 5.\n" + TITLE, description=BODY, time=900)
+    assert [g["meeting_id"] for g in _find()["groups"]] == [second, first]
 
 
 def test_an_unknown_city_is_refused(clean):
@@ -723,11 +737,22 @@ def test_a_coverage_link_the_survivor_has_is_deleted_and_saved(hung):
             "INSERT INTO coverage_subject_links (coverage_id, subject_type, subject_id) VALUES (%s, 'meeting', %s) RETURNING id",
             (other, s["retired"]))
         not_an_item = cur.fetchone()["id"]
+        # The same again where a link of the item's kind would collide: the note the survivor is linked to also
+        # names a meeting numbered as the retired row, and the other note names one numbered as the survivor.
+        cur.execute(
+            """INSERT INTO coverage_subject_links (coverage_id, subject_type, subject_id)
+               VALUES (%s, 'meeting', %s), (%s, 'meeting', %s) RETURNING id""",
+            (s["coverage"], s["retired"], other, s["survivor"]))
+        meetings_named = [row["id"] for row in cur.fetchall()]
     result = _merge(s["survivor"], [s["retired"]])
-    assert _column("SELECT id FROM coverage_subject_links WHERE coverage_id = %s", s["coverage"]) == [own]
+    assert _column(
+        "SELECT id FROM coverage_subject_links WHERE coverage_id = %s AND subject_type = 'agenda_item'", s["coverage"]
+    ) == [own]
     assert _column("SELECT subject_id FROM coverage_subject_links WHERE id = %s", free) == [s["survivor"]]
     # A link of another kind that happens to hold the same number names a meeting, not this item.
     assert _column("SELECT subject_id FROM coverage_subject_links WHERE id = %s", not_an_item) == [s["retired"]]
+    assert _column("SELECT subject_id FROM coverage_subject_links WHERE id = ANY(%s) ORDER BY id", meetings_named) == [
+        s["retired"], s["survivor"]]
     saved = _redirect(s["retired"])["kept_back"]["coverage_subject_links"]
     assert [(row["id"], row["coverage_id"], row["subject_id"]) for row in saved] == [
         (s["coverage_link"], s["coverage"], s["retired"])]
@@ -758,6 +783,11 @@ def test_merge_refuses_a_survivor_among_the_retired(hung):
     with pytest.raises(ValueError, match="survivor"):
         _merge(hung["survivor"], [hung["retired"], hung["survivor"]])
     assert _item(hung["retired"]) is not None and _redirect(hung["retired"]) is None
+
+
+def test_an_id_given_twice_is_retired_once(hung):
+    result = _merge(hung["survivor"], [hung["retired"], hung["retired"]])
+    assert result["retired"] == [hung["retired"]] and result["moved"]["vote_agenda_items"] == 1
 
 
 def test_merge_refuses_a_survivor_that_is_no_row(hung):
