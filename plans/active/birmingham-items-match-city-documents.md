@@ -36,7 +36,7 @@ Each line below is one milestone, done in one session. A session ticks its line 
 - [x] (2026-12-22 04:38Z) M4. The matched text is written onto the existing rows, one statement per meeting, and the changed rows can be queued for the item pipeline.
 - [x] (2026-12-22 05:22Z) M5. A clip archived without ever being an upcoming row takes its items from the agenda PDF and their times from the player page.
 - [x] (2026-12-22 05:45Z) M6. Rows that are one agenda item are merged to one row, and a retired item address answers 301 to the survivor.
-- [ ] M7. The specs, three decision records, the operator's runbook and the debt register say what is now true.
+- [x] (2026-12-22 05:58Z) M7. The specs, three decision records, the operator's runbook and the debt register say what is now true.
 
 ## Surprises & Discoveries
 
@@ -248,6 +248,9 @@ M7 session, 2026-12-22 (observed by the session in this worktree):
 
 - Observation: The agendas the branch dry run fetched on 2026-12-22 are in this worktree and not in the main checkout the operator's steps run from, so step 3 as the plan writes it would ask the city again for the 63 it fetched and for the 17 that answered 404.
   Evidence: `ls data/archived_agendas/text-backfill | wc -l` printed `316` in this worktree; the fetch's `--cache` default is relative to the directory the command is run from (`--cache DIR  the cache directory (default data/archived_agendas/text-backfill)`), and `data/archived_agendas/` is ignored by git. The runbook's step 3 copies the directory first.
+
+- Observation: M7's acceptance, clause by clause, with no carve-out. `ls docs/specs/item-text.md docs/runbooks/birmingham-fix-the-record.md` prints both paths; `grep -c "item-text.md" docs/specs/index.md` prints `1`; `grep -c "is the last \`RESOLUTION\` or \`ORDINANCE\` number" docs/specs/votes.md` prints `0`; `git diff --stat origin/main...HEAD -- docs/decisions` lists three new files (`0153`, `0154`, `0155`; `3 files changed, 73 insertions(+)`) and no change to the files of `0107` and `0108`; `grep -c "birmingham-fix-the-record" docs/DEBT.md` prints `7`; the closing `./tools/verify`, run on commit `b79f60b` with a clean tree, passed, its sixth check included.
+  Evidence: `verify: plans ... ok (0s)`, `verify: 81s of the 360 s budget (AGENTS.md Commands).` and `verify: all 6 checks passed in 81s.`, exit status 0. M7 changed documents only: `docs/specs/item-text.md` (new), `docs/specs/index.md`, `votes.md`, `video-links.md`, `coming-up.md`, `item-summaries.md`, `crawlers.md` and `operations.md`, `docs/birmingham/02-ingest.md`, the three new records under `docs/decisions/`, the new `docs/runbooks/birmingham-fix-the-record.md`, `docs/DEBT.md`, and this plan; no file under `src/`, `tests/`, `scripts/` or `tools/`. Nothing was run against production or the city's site, the plan was not moved, and the closing retrospective is not written: those are the closing sequence's and the operator's. M7 is the last milestone; no milestone is next. What follows is the closing sequence of `/cycle-run` (review, retro, doc-garden, the pull request) and then the operator's steps of `docs/runbooks/birmingham-fix-the-record.md` (`D238`).
 
 ## Decision Log
 
