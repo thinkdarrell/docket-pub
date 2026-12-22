@@ -269,6 +269,7 @@ def test_own_number_without_a_tally_or_a_text_is_none():
         ("RESOLUTION NO. 2129-26 (ADOPTED AS AMENDED)", "2129-26"),
         ("RESOLUTION NO. 2129-26 (WITHDRAWN AND RECONSIDERED)", "2129-26"),
         ("RESOLUTION NO. 2129-26(ADOPTED AS AMENDED)", "2129-26"),
+        ("RESOLUTION NO. 2129-26 (ADOPTED AS AMENDED)  ", "2129-26"),
         ("RESOLUTION NO. 2129-26 Adopted as amended", "2129-26"),
         ("RESOLUTION NO. 2129-26 ADOPTED AS AMENDED", "2129-26"),
         ("RESOLUTION NO. 1970", "1970"),
