@@ -148,7 +148,7 @@ class TestBackfillUpdatesTimestamps:
     def test_all_three_items_get_timestamps(self, seeded):
         # Adapter returns 3 MediaPlayer items, one per agenda item
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = [
+        adapter.fetch_index_points.return_value = [
             _media_item(item_num=1, timestamp=10.0, position=1),
             _media_item(item_num=2, timestamp=50.0, position=2),
             _media_item(item_num=3, timestamp=120.0, position=3),
@@ -162,7 +162,7 @@ class TestBackfillUpdatesTimestamps:
         """If MediaPlayer has timestamps for items 1 and 3 but not 2 (e.g.,
         item 2 was withdrawn during the meeting), 1 and 3 still backfill."""
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = [
+        adapter.fetch_index_points.return_value = [
             _media_item(item_num=1, timestamp=10.0, position=1),
             _media_item(item_num=3, timestamp=120.0, position=2),
         ]
@@ -175,7 +175,7 @@ class TestBackfillUpdatesTimestamps:
         """Running backfill twice in a row doesn't double-update or fetch
         from the adapter on the second call (null_count is 0)."""
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = [
+        adapter.fetch_index_points.return_value = [
             _media_item(item_num=1, timestamp=10.0, position=1),
             _media_item(item_num=2, timestamp=50.0, position=2),
             _media_item(item_num=3, timestamp=120.0, position=3),
@@ -183,10 +183,10 @@ class TestBackfillUpdatesTimestamps:
         first = _backfill_video_timestamps(adapter, seeded["meeting_id"], _meeting())
         assert first == 3
         # Reset mock so we can assert the second call doesn't touch the adapter
-        adapter.fetch_agenda_items.reset_mock()
+        adapter.fetch_index_points.reset_mock()
         second = _backfill_video_timestamps(adapter, seeded["meeting_id"], _meeting())
         assert second == 0
-        adapter.fetch_agenda_items.assert_not_called()
+        adapter.fetch_index_points.assert_not_called()
 
 
     def test_unnumbered_item_does_not_force_a_refetch(self, seeded):
@@ -194,7 +194,7 @@ class TestBackfillUpdatesTimestamps:
         matched to a MediaPlayer index point. It must not keep the precheck
         from short-circuiting, or every ingest run re-fetches the page."""
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = [
+        adapter.fetch_index_points.return_value = [
             _media_item(item_num=1, timestamp=10.0, position=1),
             _media_item(item_num=2, timestamp=50.0, position=2),
             _media_item(item_num=3, timestamp=120.0, position=3),
@@ -208,10 +208,10 @@ class TestBackfillUpdatesTimestamps:
                 (seeded["meeting_id"],),
             )
             conn.commit()
-        adapter.fetch_agenda_items.reset_mock()
+        adapter.fetch_index_points.reset_mock()
 
         assert _backfill_video_timestamps(adapter, seeded["meeting_id"], _meeting()) == 0
-        adapter.fetch_agenda_items.assert_not_called()
+        adapter.fetch_index_points.assert_not_called()
 
 
 class TestBackfillEdgeCases:
@@ -219,7 +219,7 @@ class TestBackfillEdgeCases:
         """If the MediaPlayer fetch returns no items (e.g., page didn't load
         the way we expected), backfill is a no-op rather than crashing."""
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = []
+        adapter.fetch_index_points.return_value = []
         result = _backfill_video_timestamps(adapter, seeded["meeting_id"], _meeting())
         assert result == 0
         ts = _ts_by_item(seeded["meeting_id"])
@@ -230,7 +230,7 @@ class TestBackfillEdgeCases:
         """Procedural items like 'Roll Call' don't have 'ITEM N' in the title.
         Backfill skips them rather than guessing."""
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = [
+        adapter.fetch_index_points.return_value = [
             RawAgendaItem(
                 external_id="clip1981-0",
                 meeting_external_id="1981",
@@ -253,7 +253,7 @@ class TestIngestAgendaItemsRoutesToBackfill:
 
     def test_already_scraped_clip_meeting_triggers_backfill(self, seeded):
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = [
+        adapter.fetch_index_points.return_value = [
             _media_item(item_num=1, timestamp=10.0, position=1),
         ]
         # The meeting is already_scraped=TRUE and external_id is clip-shape
@@ -261,7 +261,7 @@ class TestIngestAgendaItemsRoutesToBackfill:
         updated = _ingest_agenda_items(seeded["muni_id"], adapter, _meeting())
         assert updated == 1
         # Adapter was called (to fetch MediaPlayer items)
-        adapter.fetch_agenda_items.assert_called_once()
+        adapter.fetch_index_points.assert_called_once()
 
 
 # ---------------------------------------------------------------------------
@@ -359,7 +359,7 @@ class TestBackfillWritesChapterIds:
         for n in range(4, 121):
             _add_item(meeting_id, f"event-2692-{n}", str(n))
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = (
+        adapter.fetch_index_points.return_value = (
             [_point(n, n * 10.0, str(371100 + n)) for n in range(1, 121)]
             # A later point that names item 1 again: the first point gives both columns.
             + [_point(1, 5000.0, "379999")]
@@ -383,9 +383,9 @@ class TestBackfillWritesChapterIds:
             assert cur.fetchone()["title"] == "Item 2 body text"
 
         # A second call finds no numbered item without a timestamp and asks nothing.
-        adapter.fetch_agenda_items.reset_mock()
+        adapter.fetch_index_points.reset_mock()
         assert _backfill_video_timestamps(adapter, meeting_id, _meeting()) == 0
-        adapter.fetch_agenda_items.assert_not_called()
+        adapter.fetch_index_points.assert_not_called()
 
     def test_item_that_has_its_timestamp_gets_its_chapter_id_when_the_pass_runs(self, seeded, caplog):
         meeting_id = seeded["meeting_id"]
@@ -395,7 +395,7 @@ class TestBackfillWritesChapterIds:
         _set(meeting_id, "1", video_timestamp_seconds=11.0)
         _set(meeting_id, "2", video_timestamp_seconds=50.0, external_id=None)
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = [
+        adapter.fetch_index_points.return_value = [
             _point(1, 10.0, "371101"),
             _point(2, 50.0, "371102"),
             _point(3, 120.0, "371103"),
@@ -418,7 +418,7 @@ class TestBackfillWritesChapterIds:
         meeting_id = seeded["meeting_id"]
         before = _rows(meeting_id)
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = [
+        adapter.fetch_index_points.return_value = [
             _point(1, 10.0, "1981-0"),      # the adapter's fallback id for a point with no data-id
             _point(2, 50.0, "371102"),
             _point(3, 120.0, "3711O3"),     # a letter O: not all digits
@@ -448,7 +448,7 @@ class TestBackfillWritesChapterIds:
         _add_item(meeting_id, "event-2692-4", "4")
         _add_item(meeting_id, "event-2692-5", "5")
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = [
+        adapter.fetch_index_points.return_value = [
             _point(1, 10.0, "371101"),
             _point(2, 50.0, "371102"),
             _point(3, 120.0, "371103"),
@@ -506,7 +506,7 @@ class TestForcedPassSaysWhyAnIdWasLeftAlone:
 
     def _forced(self, meeting_id, points, caplog, **kwargs) -> tuple[int, list[str]]:
         adapter = MagicMock()
-        adapter.fetch_agenda_items.return_value = points
+        adapter.fetch_index_points.return_value = points
         caplog.clear()
         with caplog.at_level(logging.INFO, logger="docket.services.ingest"):
             changed = _backfill_video_timestamps(
@@ -574,7 +574,7 @@ class TestForcedPassSaysWhyAnIdWasLeftAlone:
         for points in ([], [replace(_point(1, 10.0, "371101"), title="Roll Call")],
                        [_point(1, 10.0, "1981-0")]):
             adapter = MagicMock()
-            adapter.fetch_agenda_items.return_value = points
+            adapter.fetch_index_points.return_value = points
             with caplog.at_level(logging.INFO, logger="docket.services.ingest"):
                 _backfill_video_timestamps(adapter, meeting_id, _meeting())
         assert _messages(caplog, logging.WARNING) == []
@@ -624,7 +624,7 @@ class TestCorrectChapterIds:
             return points[raw_meeting.external_id]
 
         adapter = MagicMock()
-        adapter.fetch_agenda_items.side_effect = fetch
+        adapter.fetch_index_points.side_effect = fetch
         built = []
 
         def fake_get_adapter(adapter_class, slug, config):
@@ -634,7 +634,7 @@ class TestCorrectChapterIds:
         monkeypatch.setattr(ingest, "get_adapter", fake_get_adapter)
 
         def fetched() -> list[str]:
-            return [c.args[0].external_id for c in adapter.fetch_agenda_items.call_args_list]
+            return [c.args[0].external_id for c in adapter.fetch_index_points.call_args_list]
 
         untouched = {m: _rows(m) for m in (corrected, uncued, upcoming, elsewhere)}
         row_a = {"meeting_id": a, "external_id": "1981", "meeting_date": date(2026, 5, 19)}
@@ -660,7 +660,7 @@ class TestCorrectChapterIds:
             assert fetched() == ["1985", "1981", "1960"]
             assert built == [("GranicusAdapter", TEST_SLUG,
                               {"view_id": 2, "base_url": "https://bhamal.granicus.com"})]
-            raw = adapter.fetch_agenda_items.call_args_list[2].args[0]
+            raw = adapter.fetch_index_points.call_args_list[2].args[0]
             assert raw == RawMeeting(
                 external_id="1960", municipality_slug=TEST_SLUG,
                 title="Regular City Council Meeting", meeting_date=date(2026, 4, 1),
@@ -701,7 +701,7 @@ class TestCorrectChapterIds:
             assert {m: _rows(m) for m in (a, older, no_id)} == before
 
             # The real run rewrites.
-            adapter.fetch_agenda_items.reset_mock()
+            adapter.fetch_index_points.reset_mock()
             assert main(["--city", TEST_SLUG, "--limit", "1"]) == 0
             assert capsys.readouterr().out.splitlines() == [
                 f"meeting {no_id} clip 1985 2026-05-21: 1 rows changed",
@@ -709,7 +709,7 @@ class TestCorrectChapterIds:
             ]
             assert _rows(no_id) == [("1", "371401", 20.0)]
             assert {m: _rows(m) for m in (a, older)} == {m: before[m] for m in (a, older)}
-            adapter.fetch_agenda_items.reset_mock()
+            adapter.fetch_index_points.reset_mock()
             assert correct_chapter_ids(TEST_SLUG) == [
                 {**row_a, "changed": 3, "error": None},
                 {**row_older, "changed": 1, "error": None},
@@ -720,7 +720,7 @@ class TestCorrectChapterIds:
             assert {m: _rows(m) for m in untouched} == untouched
 
             # A second run lists no meeting and asks Granicus nothing.
-            adapter.fetch_agenda_items.reset_mock()
+            adapter.fetch_index_points.reset_mock()
             assert correct_chapter_ids(TEST_SLUG) == []
             assert fetched() == []
             assert main(["--city", TEST_SLUG]) == 0

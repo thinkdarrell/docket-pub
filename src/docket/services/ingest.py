@@ -516,7 +516,8 @@ def _backfill_video_timestamps(
     Runs when a meeting's items were inserted from the pre-recording
     agenda PDF (no timestamps, ids such as `event-2715-1`) and the meeting
     has since been recorded and reconciled to a clip_id. Fetches the
-    MediaPlayer index points and matches them to items by the `ITEM N`
+    MediaPlayer index points (through the adapter's `fetch_index_points`
+    when it has one, else `fetch_agenda_items`) and matches them to items by the `ITEM N`
     in each point's title (MediaPlayer's own RawAgendaItem.item_number is
     position-in-list, not the real agenda item number). The first point
     that names a number speaks for it.
@@ -565,8 +566,15 @@ def _backfill_video_timestamps(
         if null_count == 0:
             return 0
 
-    # Fetch MediaPlayer index points (have timestamps)
-    media_items = adapter.fetch_agenda_items(raw_meeting)
+    # Fetch MediaPlayer index points (have timestamps). An adapter that has
+    # a call for the points themselves is asked through it: its
+    # `fetch_agenda_items` may return the agenda PDF's titles for a clip,
+    # which hold no `ITEM N`, and would download the PDF besides.
+    fetch_points = (
+        adapter.fetch_index_points if hasattr(adapter, "fetch_index_points")
+        else adapter.fetch_agenda_items
+    )
+    media_items = fetch_points(raw_meeting)
     if not media_items:
         if force:
             logger.warning(
