@@ -1255,6 +1255,18 @@ def test_apply_stops_between_two_meetings_when_the_database_passes_800_mb(writte
     assert said[-1] == f"database size before={700 * MB} after={800 * MB + 1} bytes"
 
 
+def test_apply_reads_the_size_at_the_start_before_each_meeting_and_at_the_end(written_by_ai, tmp_path, monkeypatch):
+    from docket.services import agenda_text
+
+    sizes = iter([10, 20, 30, 40, 50])
+    monkeypatch.setattr(agenda_text, "_database_bytes", lambda: next(sizes))
+    said: list = []
+    result = _apply(_plan(written_by_ai), tmp_path / "applied.jsonl", said)
+    assert (result["bytes_before"], result["bytes_after"], result["updated"]) == (10, 50, 28)
+    assert said[0] == "database size before=10 bytes" and said[-1] == "database size before=10 after=50 bytes"
+    assert next(sizes, None) is None
+
+
 def test_apply_is_one_statement_for_a_meeting_of_any_size(clean, tmp_path, monkeypatch):
     from docket.services import agenda_text
     from docket.services.agenda_text import plan_window
@@ -1486,6 +1498,42 @@ def test_listing_without_a_queued_record_reads_none(applied):
     assert listing["totals"]["meetings_rerun"] == 0
 
 
+@pytest.fixture
+def statements(monkeypatch):
+    """Every statement the service issues, one list per connection it opens."""
+    from contextlib import contextmanager
+
+    import psycopg2.extensions
+
+    from docket.services import agenda_text
+
+    real, opened = agenda_text.db, []
+
+    @contextmanager
+    def recording():
+        made: list[str] = []
+        opened.append(made)
+
+        class Recording(psycopg2.extensions.cursor):
+            def execute(self, query, vars=None):
+                made.append(" ".join((query if isinstance(query, str) else query.decode()).split()))
+                return super().execute(query, vars)
+
+        with real() as conn:
+            conn.cursor_factory = Recording
+            yield conn
+
+    monkeypatch.setattr(agenda_text, "db", recording)
+    return opened
+
+
+def test_listing_reads_in_a_read_only_transaction(applied, statements):
+    _listing(applied)
+    made, = statements
+    assert made[0] == "SET TRANSACTION READ ONLY"
+    assert len(made) == 2 and made[1].startswith("SELECT")
+
+
 # --- requeue_and_run --------------------------------------------------------------
 
 
@@ -1620,6 +1668,37 @@ def test_run_refuses_when_another_row_of_the_city_is_pending(applied, item_run):
                 WHERE m.id = a.meeting_id AND mu.id = m.municipality_id AND mu.slug = %s""", (OTHER_SLUG,))
     item_run["does"] = lambda limit: None
     assert _run(s, 1)["refused_pending"] is None
+
+
+def test_a_refused_run_reads_in_a_read_only_transaction(applied, item_run, statements):
+    _set([applied["roll_call"]], processing_status="pending")
+    assert _run(applied, 5)["refused_pending"] == 1
+    made, = statements
+    assert made[0] == "SET TRANSACTION READ ONLY" and len(made) == 2 and made[1].startswith("SELECT")
+
+
+def test_run_takes_only_meetings_dated_since_or_later(applied, item_run):
+    from docket.services.agenda_text import requeue_and_run
+
+    s = applied
+    result = requeue_and_run(s["applied"], s["queued"], date(2026, 1, 1), 5, report=lambda line: None)
+    assert [m["clip"] for m in result["meetings"]] == ["1993"]
+    del item_run["calls"][:]
+    # With an earlier date the 2024 meeting is taken too: the date is the caller's.
+    result = requeue_and_run(s["applied"], s["queued"], date(2024, 1, 1), 5, report=lambda line: None)
+    assert [m["clip"] for m in result["meetings"]] == ["1931", "1700"]
+    assert [call["limit"] for call in item_run["calls"]] == [24, 2]
+
+
+def test_run_refuses_a_record_of_two_cities(applied, item_run):
+    s = applied
+    lines = _lines(s["applied"])
+    lines[0]["slug"] = OTHER_SLUG
+    s["applied"].write_text("".join(json.dumps(line) + "\n" for line in lines))
+    before = _checksum()
+    with pytest.raises(ValueError, match="more than one city"):
+        _run(s, 5)
+    assert _checksum() == before and item_run["calls"] == []
 
 
 def test_run_goes_on_past_other_pending_rows_when_told(applied, item_run):
@@ -1790,6 +1869,10 @@ def test_script_requeue_run_writes_only_with_yes(applied, item_run, capsys):
     assert "2025-12-02 clip 1931 queued=24 to run=24" in lines
     assert lines[-1] == "meetings run=2"
     assert [call["limit"] for call in item_run["calls"]] == [1, 24]
+
+    # Both are re-run now, so there is nothing a further run would queue.
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "5")) == 0
+    assert capsys.readouterr().out.splitlines() == ["nothing written; --yes writes"]
 
 
 def test_script_requeue_run_exits_1_when_it_stops_or_is_refused(applied, item_run, capsys):
