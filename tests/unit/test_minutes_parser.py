@@ -70,3 +70,82 @@ def test_contains_consent_phrase_detects_each_canonical_phrase():
     assert _contains_consent_phrase("X all items on the consent agenda Y")
     assert _contains_consent_phrase("items on consent")
     assert not _contains_consent_phrase("this is just a regular resolution being voted on")
+
+
+# --- The vote's own number (plan `birmingham-items-match-city-documents`, M2) --
+
+_PREVIOUS_MOTION = (
+    "RESOLUTION NO. 1969-25\n"
+    "BE IT RESOLVED by the Council of the City of Birmingham that the Mayor is\n"
+    "authorized to execute an agreement with the Birmingham Museum of Art.\n"
+    "The resolution was read by the City Clerk, whereupon Councilmember Tate moved its\n"
+    "adoption, which motion was seconded by Councilmember Woods, and upon the roll being\n"
+    "called, the vote was as follows:\n"
+    "Ayes: Alexander, Tate, Woods\n"
+    "Nays: None\n"
+    "The President declared the resolution adopted.\n"
+)
+
+_AMENDING_BODY = (
+    "BE IT RESOLVED by the Council of the City of Birmingham that Resolution No. 970-25,\n"
+    "adopted by the Council on June 17, 2025, be and hereby is amended to read as follows.\n"
+)
+
+_OWN_MOTION_AND_TALLY = (
+    "The resolution was read by the City Clerk, whereupon Councilmember Smitherman moved\n"
+    "its adoption, which motion was seconded by Councilmember Williams, and upon the roll\n"
+    "being called, the vote was as follows:\n"
+    "Ayes: Alexander, Smitherman, Williams\n"
+    "Nays: None\n"
+    "The President declared the resolution adopted.\n"
+)
+
+
+def test_vote_1378_shape_takes_its_own_heading_not_the_number_it_amends():
+    """Vote 1378 is RESOLUTION NO. 1970-25 and amends Resolution No. 970-25."""
+    text = _PREVIOUS_MOTION + "RESOLUTION NO. 1970-25\n" + _AMENDING_BODY + _OWN_MOTION_AND_TALLY
+    result = parse_minutes(text)
+    assert len(result.votes) == 2
+    assert result.votes[0].resolution_number == "1969-25"
+    assert result.votes[1].resolution_number == "1970-25"
+
+
+def test_vote_with_no_heading_does_not_take_the_previous_motions_number():
+    text = (
+        _PREVIOUS_MOTION
+        + "Councilmember Smitherman made a motion to suspend the rules.\n"
+        + _OWN_MOTION_AND_TALLY
+    )
+    result = parse_minutes(text)
+    assert len(result.votes) == 2
+    assert result.votes[0].resolution_number == "1969-25"
+    assert result.votes[1].resolution_number is None
+
+
+def test_heading_further_back_than_the_window_is_found():
+    """The stored window is 1,500 characters; the number is read from the whole
+    passage since the previous tally, and the window itself is not widened."""
+    long_body = "WHEREAS, the property described below is a public nuisance; and\n" * 40
+    assert len(long_body) > 2000
+    text = _PREVIOUS_MOTION + "ORDINANCE NO. 2091-G\n" + long_body + _OWN_MOTION_AND_TALLY
+    result = parse_minutes(text)
+    assert len(result.votes) == 2
+    vote = result.votes[1]
+    assert vote.resolution_number == "2091-G"
+    assert "2091-G" not in vote.raw_text
+    assert len(vote.context) <= 1500
+
+
+def test_tally_on_the_line_of_its_preamble_still_bounds_the_passage():
+    """A tally that does not begin its line ends the motion before all the same."""
+    text = (
+        "RESOLUTION NO. 1969-25\nbody of the first.\n"
+        "Upon the roll being called, the vote was as follows: Ayes: Alexander, Tate\n"
+        "Nays: None\n"
+        "A motion with no heading. Upon the roll being called, the vote was as follows: Ayes: Tate, Woods\n"
+        "Nays: None\n"
+    )
+    result = parse_minutes(text)
+    assert len(result.votes) == 2
+    assert result.votes[0].resolution_number == "1969-25"
+    assert result.votes[1].resolution_number is None

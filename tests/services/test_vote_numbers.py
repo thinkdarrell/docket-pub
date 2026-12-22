@@ -1,0 +1,354 @@
+"""docket.services.vote_numbers: the correction of stored minutes votes' numbers.
+
+A stored Birmingham vote's `resolution_number` was read by the rule the parser
+had before plan `birmingham-items-match-city-documents`, M2: the last number
+cited before the tally. `plan_corrections` reads what the own-number rule gives
+for every stored vote and counts what would change; `apply_corrections` writes
+it in one statement. Every row here is stored under a city of this file's own
+and deleted after. The service's names are imported inside each test, so the
+file collects before the service exists. Runs in the services tier
+(DATABASE_URL names docket_test_*).
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from datetime import date
+
+import psycopg2.extensions
+import pytest
+
+from docket.db import db, db_cursor
+
+SLUG = "test_vote_numbers"
+OTHER_SLUG = "test_vote_numbers_other"
+
+PREVIOUS = (
+    "RESOLUTION NO. 1969-25\n"
+    "that the Mayor is authorized to execute an agreement.\n"
+    "Ayes: Alexander, Tate, Woods\n"
+    "Nays: None\n"
+)
+TALLY = "Ayes: Alexander, Smitherman, Williams\nNays: None\n"
+AMENDS = "BE IT RESOLVED that Resolution No. 970-25, adopted June 17, 2025, be amended.\n"
+
+
+def _city(cur, slug: str) -> int:
+    cur.execute(
+        """INSERT INTO municipalities (slug, name, state, adapter_class, adapter_config, active)
+           VALUES (%s, %s, 'AL', 'GranicusAdapter', '{}'::jsonb, FALSE)
+           ON CONFLICT (slug) DO UPDATE SET active = FALSE RETURNING id""",
+        (slug, slug),
+    )
+    return cur.fetchone()["id"]
+
+
+def _meeting(cur, city_id: int, external_id: str) -> int:
+    cur.execute(
+        """INSERT INTO meetings (municipality_id, external_id, title, meeting_date, meeting_type, source_url)
+           VALUES (%s, %s, 'Regular City Council Meeting', %s, 'council', 'http://x') RETURNING id""",
+        (city_id, external_id, date(2025, 12, 2)),
+    )
+    return cur.fetchone()["id"]
+
+
+def _vote(cur, meeting_id: int, number, raw_text, *, source="minutes_text", reader=None) -> int:
+    cur.execute(
+        """INSERT INTO votes (meeting_id, source, result, yeas, nays, abstentions, confidence,
+                              needs_review, resolution_number, raw_text, minutes_reader, video_timestamp)
+           VALUES (%s, %s, 'passed', 3, 0, 0, 'high', FALSE, %s, %s, %s, %s) RETURNING id""",
+        (meeting_id, source, number, raw_text, reader, 10.0 if source == "video_ocr" else None),
+    )
+    return cur.fetchone()["id"]
+
+
+def _item(cur, meeting_id: int, number: str, title: str, description=None) -> int:
+    cur.execute(
+        """INSERT INTO agenda_items (meeting_id, external_id, item_number, title, description, is_consent)
+           VALUES (%s, %s, %s, %s, %s, FALSE) RETURNING id""",
+        (meeting_id, f"x-{number}", number, title, description),
+    )
+    return cur.fetchone()["id"]
+
+
+def _link(cur, vote_id: int, item_id: int, *, method="resolution_number", active=True) -> None:
+    cur.execute(
+        """INSERT INTO vote_agenda_items (vote_id, agenda_item_id, association_type, match_method,
+                                          match_confidence, provisional, is_active)
+           VALUES (%s, %s, 'explicit', %s, 0.9, FALSE, %s)""",
+        (vote_id, item_id, method, active),
+    )
+
+
+def _delete_cities() -> None:
+    with db_cursor() as cur:
+        cur.execute(
+            "DELETE FROM meetings WHERE municipality_id IN (SELECT id FROM municipalities WHERE slug IN (%s, %s))",
+            (SLUG, OTHER_SLUG),
+        )
+        cur.execute("DELETE FROM municipalities WHERE slug IN (%s, %s)", (SLUG, OTHER_SLUG))
+
+
+@pytest.fixture
+def seeded():
+    """One city with a vote of every kind the plan counts, and a second city."""
+    _delete_cities()
+    s: dict = {}
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+        mid = _meeting(cur, city, "1931")
+        s["meeting_id"] = mid
+        # Kept: the stored number is the vote's own heading.
+        s["kept"] = _vote(cur, mid, "100-25", PREVIOUS + "RESOLUTION NO. 100-25\nbody\n" + TALLY)
+        # Kept: no heading and no stored number.
+        s["kept_null"] = _vote(cur, mid, None, PREVIOUS + "a motion to suspend the rules\n" + TALLY)
+        # Changed: vote 1378's shape, holding the number it amends.
+        s["changed"] = _vote(cur, mid, "970-25", PREVIOUS + "RESOLUTION NO. 1970-25\n" + AMENDS + TALLY)
+        # Set to NULL, whole passage read: the number is the motion before's.
+        s["null_whole"] = _vote(cur, mid, "1969-25", PREVIOUS + "a motion with no heading\n" + TALLY)
+        # Set to NULL, only the vote's own tally in the stored text.
+        s["null_window"] = _vote(cur, mid, "970-25", AMENDS + TALLY)
+        # Set from NULL.
+        s["from_null"] = _vote(cur, mid, None, PREVIOUS + "ORDINANCE NO. 2091-G\nbody\n" + TALLY)
+        # No tally in the stored text: left alone, whatever it holds.
+        s["no_tally"] = _vote(cur, mid, "5-25", "RESOLUTION NO. 6-25\nno roll was called")
+        s["no_text"] = _vote(cur, mid, "7-25", None)
+        # Not this correction's rows: a minutes reader's vote and a video vote.
+        s["reader"] = _vote(cur, mid, "970-25", AMENDS + TALLY, reader="mobile")
+        s["video"] = _vote(cur, mid, "970-25", AMENDS + TALLY, source="video_ocr")
+
+        s["item_amends"] = _item(cur, mid, "1", "A Resolution", "amending Resolution No. 970-25")
+        s["item_previous"] = _item(cur, mid, "2", "A Resolution citing Resolution No. 1969-25")
+        s["item_plain"] = _item(cur, mid, "3", "A Resolution about paving")
+        # The changed vote's link is found again through the number its passage cites.
+        _link(cur, s["changed"], s["item_amends"])
+        # This one was made through the previous motion's number: not found again.
+        _link(cur, s["null_whole"], s["item_previous"])
+        # Not counted: a kept vote's link, another method, an inactive link.
+        _link(cur, s["kept"], s["item_plain"])
+        _link(cur, s["from_null"], s["item_plain"], method="text_similarity")
+        _link(cur, s["null_window"], s["item_plain"], active=False)
+
+        other = _city(cur, OTHER_SLUG)
+        other_mid = _meeting(cur, other, "77")
+        s["other_city"] = _vote(cur, other_mid, "970-25", AMENDS + TALLY)
+    yield s
+    _delete_cities()
+
+
+def _numbers(ids) -> dict:
+    with db_cursor() as cur:
+        cur.execute("SELECT id, resolution_number FROM votes WHERE id = ANY(%s)", (list(ids),))
+        return {r["id"]: r["resolution_number"] for r in cur.fetchall()}
+
+
+def _links_checksum() -> str:
+    with db_cursor() as cur:
+        cur.execute("SELECT md5(COALESCE(string_agg(v::text, '|' ORDER BY v.id), '')) AS h FROM vote_agenda_items v")
+        return cur.fetchone()["h"]
+
+
+def test_plan_lists_each_vote_whose_number_would_change(seeded):
+    from docket.services.vote_numbers import plan_corrections
+
+    plan = plan_corrections(SLUG)
+    assert plan["slug"] == SLUG
+    assert plan["changes"] == [
+        {"id": seeded["changed"], "old": "970-25", "new": "1970-25"},
+        {"id": seeded["null_whole"], "old": "1969-25", "new": None},
+        {"id": seeded["null_window"], "old": "970-25", "new": None},
+        {"id": seeded["from_null"], "old": None, "new": "2091-G"},
+    ]
+
+
+def test_plan_counts(seeded):
+    from docket.services.vote_numbers import plan_corrections
+
+    counts = plan_corrections(SLUG)["counts"]
+    assert counts == {
+        "votes_read": 8,
+        "unchanged": 2,
+        "changed": 1,
+        "set_null_whole_passage": 1,
+        "set_null_window_only": 1,
+        "set_from_null": 1,
+        "no_tally": 2,
+        "links_still_found": 1,
+        "links_not_found": 1,
+    }
+
+
+def test_plan_splits_the_links_made_by_number(seeded):
+    from docket.services.vote_numbers import plan_corrections
+
+    links = plan_corrections(SLUG)["links"]
+    assert links["still_found"] == [{"vote_id": seeded["changed"], "item_id": seeded["item_amends"]}]
+    assert links["not_found"] == [{"vote_id": seeded["null_whole"], "item_id": seeded["item_previous"]}]
+
+
+def test_plan_writes_nothing(seeded):
+    from docket.services.vote_numbers import plan_corrections
+
+    before = _numbers(seeded.values())
+    plan_corrections(SLUG)
+    assert _numbers(seeded.values()) == before
+
+
+def test_plan_of_an_unknown_city_is_refused(seeded):
+    from docket.services.vote_numbers import plan_corrections
+
+    with pytest.raises(ValueError, match="no_such_city"):
+        plan_corrections("no_such_city")
+
+
+def test_apply_writes_the_planned_numbers_and_nothing_else(seeded):
+    from docket.services.vote_numbers import apply_corrections, plan_corrections
+
+    links_before = _links_checksum()
+    assert apply_corrections(SLUG, plan_corrections(SLUG)) == 4
+    vote_keys = [k for k in seeded if not k.startswith(("item_", "meeting_"))]
+    assert {k: _numbers([seeded[k]])[seeded[k]] for k in vote_keys} == {
+        "kept": "100-25",
+        "kept_null": None,
+        "changed": "1970-25",
+        "null_whole": None,
+        "null_window": None,
+        "from_null": "2091-G",
+        "no_tally": "5-25",
+        "no_text": "7-25",
+        "reader": "970-25",
+        "video": "970-25",
+        "other_city": "970-25",
+    }
+    # No link is changed, not even one the new rule would not make again.
+    assert _links_checksum() == links_before
+
+
+class _Recording(psycopg2.extensions.cursor):
+    statements: list[str] = []
+
+    def execute(self, query, vars=None):
+        _Recording.statements.append(query if isinstance(query, str) else query.decode())
+        return super().execute(query, vars)
+
+
+def test_apply_is_one_statement(seeded, monkeypatch):
+    from docket.services import vote_numbers
+
+    plan = vote_numbers.plan_corrections(SLUG)
+
+    @contextmanager
+    def recording_db():
+        with db() as conn:
+            conn.cursor_factory = _Recording
+            yield conn
+
+    _Recording.statements = []
+    monkeypatch.setattr(vote_numbers, "db", recording_db)
+    assert vote_numbers.apply_corrections(SLUG, plan) == 4
+    assert len(_Recording.statements) == 1
+    statement = " ".join(_Recording.statements[0].split())
+    assert statement.startswith("UPDATE votes v SET resolution_number = x.new FROM (VALUES ")
+    assert "v.resolution_number IS NOT DISTINCT FROM x.old" in statement
+
+
+def test_second_apply_changes_nothing(seeded):
+    from docket.services.vote_numbers import apply_corrections, plan_corrections
+
+    plan = plan_corrections(SLUG)
+    assert apply_corrections(SLUG, plan) == 4
+    # The same plan again: the guard finds no row still holding its old number.
+    assert apply_corrections(SLUG, plan) == 0
+    # A plan made now has nothing in it, and applying it issues no statement.
+    again = plan_corrections(SLUG)
+    assert again["changes"] == []
+    assert again["counts"]["unchanged"] == 6
+    assert apply_corrections(SLUG, again) == 0
+
+
+def test_guard_leaves_a_row_another_hand_changed_since_the_plan(seeded):
+    from docket.services.vote_numbers import apply_corrections, plan_corrections
+
+    plan = plan_corrections(SLUG)
+    with db_cursor() as cur:
+        cur.execute("UPDATE votes SET resolution_number = '1971-25' WHERE id = %s", (seeded["changed"],))
+        cur.execute("UPDATE votes SET resolution_number = '8-25' WHERE id = %s", (seeded["from_null"],))
+    assert apply_corrections(SLUG, plan) == 2
+    numbers = _numbers([seeded["changed"], seeded["from_null"], seeded["null_whole"], seeded["null_window"]])
+    assert numbers == {
+        seeded["changed"]: "1971-25",
+        seeded["from_null"]: "8-25",
+        seeded["null_whole"]: None,
+        seeded["null_window"]: None,
+    }
+
+
+def test_apply_refuses_a_plan_made_for_another_city(seeded):
+    from docket.services.vote_numbers import apply_corrections, plan_corrections
+
+    plan = plan_corrections(SLUG)
+    with pytest.raises(ValueError):
+        apply_corrections(OTHER_SLUG, plan)
+    assert _numbers([seeded["changed"]])[seeded["changed"]] == "970-25"
+
+
+def test_apply_does_not_reach_a_vote_of_another_city(seeded):
+    """A plan that names a vote of another city, by a hand edit, changes nothing there."""
+    from docket.services.vote_numbers import apply_corrections
+
+    plan = {"slug": SLUG, "changes": [{"id": seeded["other_city"], "old": "970-25", "new": None},
+                                      {"id": seeded["reader"], "old": "970-25", "new": None},
+                                      {"id": seeded["video"], "old": "970-25", "new": None}]}
+    assert apply_corrections(SLUG, plan) == 0
+    assert set(_numbers([seeded["other_city"], seeded["reader"], seeded["video"]]).values()) == {"970-25"}
+
+
+# --- scripts/correct_vote_resolution_numbers.py ------------------------------
+
+
+def _script_main():
+    from scripts.correct_vote_resolution_numbers import main
+
+    return main
+
+
+def test_script_prints_the_plan_and_writes_nothing(seeded, capsys):
+    before = _numbers(seeded.values())
+    assert _script_main()(["--city", SLUG]) == 0
+    out = capsys.readouterr().out
+    assert _numbers(seeded.values()) == before
+    assert "votes read=8" in out
+    assert "unchanged=2" in out
+    assert "changed=1" in out
+    assert "set to NULL=2" in out and "whole passage read=1" in out and "own tally only=1" in out
+    assert "set from NULL=1" in out
+    assert "no tally=2" in out
+    assert "found again=1" in out and "not found again=1" in out
+    assert f"vote {seeded['changed']}  970-25 -> 1970-25" in out
+    assert f"vote {seeded['null_whole']}  1969-25 -> NULL" in out
+    assert f"vote {seeded['from_null']}  NULL -> 2091-G" in out
+    assert f"link not found again: vote {seeded['null_whole']} item {seeded['item_previous']}" in out
+    assert "nothing written" in out
+    assert "updated=" not in out
+
+
+def test_script_apply_writes_and_prints_the_row_count(seeded, capsys):
+    assert _script_main()(["--city", SLUG, "--apply"]) == 0
+    out = capsys.readouterr().out
+    assert "updated=4" in out
+    assert _numbers([seeded["changed"]])[seeded["changed"]] == "1970-25"
+
+
+def test_script_saves_the_listing(seeded, capsys, tmp_path):
+    out_file = tmp_path / "vote-numbers.txt"
+    assert _script_main()(["--city", SLUG, "--out", str(out_file)]) == 0
+    printed = capsys.readouterr().out
+    saved = out_file.read_text()
+    assert f"vote {seeded['changed']}  970-25 -> 1970-25" in saved
+    assert "votes read=8" in saved
+    assert saved.strip() in printed
+
+
+def test_script_refuses_an_unknown_city(seeded, capsys):
+    assert _script_main()(["--city", "no_such_city"]) == 2
+    assert "no_such_city" in capsys.readouterr().err

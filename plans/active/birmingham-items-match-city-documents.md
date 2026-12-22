@@ -68,6 +68,11 @@ M1 session, 2026-12-22 (all observed by the session in this worktree):
 - Observation: M1's acceptance, clause by clause, with no carve-out. The test command on `tests/unit/test_agenda_parser.py` prints `rc=0` with more than 30 tests passed (76); the new tests failed on the commit that added them, `520ecea`, before the parser changed (35 failed); the closing `./tools/verify`, run on commit `f032203` with a clean tree, passed.
   Evidence: `verify: 79s of the 360 s budget (AGENTS.md Commands).` and `verify: all 6 checks passed in 79s.`, exit status 0. The only files M1 changed besides this plan are `src/docket/analysis/agenda_parser.py`, `tests/unit/test_agenda_parser.py` and the new `tests/fixtures/agendas/agenda-1994-layout.txt`. The next milestone is M2; its session may read the starting run from this entry when `git diff --stat f032203 HEAD -- . ':(exclude)plans'` prints nothing.
 
+M2 session, 2026-12-22 (all observed by the session in this worktree):
+
+- Observation: The new tests of M2 fail on the present code. 81 tests were added over four files (`tests/unit/test_vote_resolution_extractor.py` 13 before, 63 after, one of the 13 restated; `tests/unit/test_minutes_parser.py` 5 before, 9 after; `tests/unit/test_vote_matcher_v2.py` 11 before, 21 after; the new `tests/services/test_vote_numbers.py`, 15) and, with `tests/unit/test_vote_matcher.py`, 75 fail and 66 pass on the unchanged code. The vote-1378 test returned `970-25`.
+  Evidence: the test command of Concrete Steps over the five files with suffix `m2` printed `rc=1` and `75 failed, 66 passed, 1 warning in 3.16s`: 50 in the extractor's file, 4 in the parser's, 6 in the matcher's, 15 in the service's. `test_vote_1378_shape_takes_its_own_heading_not_the_number_it_amends` failed with `AssertionError: assert '970-25' == '1970-25'`. The four new matcher tests that pass before the change are rules the present tier already keeps (the own number before a cited one, no number of the motion before, nothing with no number, no number found inside a longer one); they are covered by the take-each-rule-out check.
+
 ## Decision Log
 
 - Decision: The text of an archived item is written onto the row that exists. A row that came from the video player keeps its `id`, `external_id` (the chapter id), `item_number` (its position in the player's list), and `video_timestamp_seconds`; its title becomes the stored marker and clerk's note, unchanged, followed by the agenda PDF's title, and its description becomes the PDF item's whole body.
@@ -152,6 +157,10 @@ M1 session, 2026-12-22 (all observed by the session in this worktree):
 - Decision: The layout text of clip 1994 is committed twice, at `docs/research/2026-12-20-item-lineage/sources/agenda-1994.txt` and as the copy `tests/fixtures/agendas/agenda-1994-layout.txt`.
   Rationale: M1 asks for the copy by that path. A test that read the research directory would break when that directory is pruned (`D237` part (d) deletes `data/lineage/`, and research directories are history, not fixtures).
   Date/Author: 2026-12-22, M1 session.
+
+- Decision: The M2 session did not make the starting `./tools/verify`; it reads the run from M1's closing entry, which names commit `f032203`.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when nothing but the plan differs from the tree the run measured. At `6fab46f`, before any edit, `git status --short` printed nothing and `git diff --stat f032203 HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
+  Date/Author: 2026-12-22, M2 session.
 
 ## Outcomes & Retrospective
 
