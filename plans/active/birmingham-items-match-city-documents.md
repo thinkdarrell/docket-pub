@@ -42,6 +42,17 @@ Each line below is one milestone, done in one session. A session ticks its line 
 
 As authored on 2026-12-21 by the plan's author (a planning session of `/cycle-plan`), nothing has been executed, so there is nothing from execution to record. What the author measured while writing the plan is in Artifacts and Notes, labelled as the author's.
 
+M1 session, 2026-12-22 (all observed by the session in this worktree):
+
+- Observation: The starting `./tools/verify`, run on commit `51cfdd4` with a clean tree before any edit, passed.
+  Evidence: `verify: 80s of the 360 s budget (AGENTS.md Commands).` and `verify: all 6 checks passed in 80s.`, exit status 0.
+
+- Observation: The new tests of M1 fail on the present parser. 43 tests were added to `tests/unit/test_agenda_parser.py` (30 before, 73 after) with the fixture copy `tests/fixtures/agendas/agenda-1994-layout.txt`; on the unchanged parser 35 of the 43 fail and 8 pass.
+  Evidence: the test command of Concrete Steps with suffix `m1` printed `rc=1` and `35 failed, 38 passed, 1 warning in 2.43s`. The 8 that pass before the change are rules the present parser already keeps and the new one must not lose: `CONSENT(ph) ITEM 2.` (the one prefix form the old marker knew), `Appendix P` at the end of the line before `ITEM 5.`, a `P` that ends a word (`MAP ITEM 5.`), a marker with damage in front (`ONSENT ITEM 12.`), a no-stop `CONSENT ITEM 28` inside a sentence, a section heading's words in the middle of a body, a trailing line of capitals that is no heading, and a `NOTE:` of another kind. They are covered by the take-each-rule-out check recorded below.
+
+- Observation: The present parser's counts on the three fixture texts are the ones the plan states.
+  Evidence: a scratch call of `parse_agenda` printed `agenda-1994-pdfplumber 64 59`, `agenda-1931-pdfplumber 73 52`, `agenda-1994-layout 64 59` (items, consent items).
+
 ## Decision Log
 
 - Decision: The text of an archived item is written onto the row that exists. A row that came from the video player keeps its `id`, `external_id` (the chapter id), `item_number` (its position in the player's list), and `video_timestamp_seconds`; its title becomes the stored marker and clerk's note, unchanged, followed by the agenda PDF's title, and its description becomes the PDF item's whole body.
