@@ -29,7 +29,7 @@ SLUGS = (SLUG, OTHER_SLUG, EDGE_SLUG)
 
 SINCE, UNTIL = date(2024, 1, 1), date(2026, 12, 31)
 MAYOR = " (Submitted by the Mayor) (Recommended by the Director of Finance)**"
-SHORT = "A Resolution commending the marching band of Ensley High School"
+SHORT = "A Resolution commending the marching band of Ensley High School – the city’s own"
 
 
 def _title(n) -> str:
@@ -481,6 +481,57 @@ def test_stop_is_above_five_percent_unmatched(clean, tmp_path, rows, stop):
     assert plan["stop"] is stop
     # Stopped or not, the plan is whole: the operator reads what would have changed.
     assert plan["meetings"][0]["status"] == "planned"
+
+
+@pytest.mark.parametrize("day, counted", [(date(2025, 1, 1), "ai_rerun_rows"), (date(2024, 12, 31), "before_ai_rerun_rows")])
+def test_rows_of_2025_and_later_are_the_ai_reruns_count(clean, tmp_path, day, counted):
+    from docket.services.agenda_text import plan_window
+
+    _edge(tmp_path, 4, 0, day=day)
+    totals = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)["totals"]
+    assert {k: totals[k] for k in ("ai_rerun_rows", "before_ai_rerun_rows")} == {
+        "ai_rerun_rows": 0, "before_ai_rerun_rows": 0, counted: 4}
+    assert totals[f"{counted}_by_status"] == {"completed": 4}
+
+
+def test_an_unmatched_row_is_in_no_merge_group(clean, tmp_path):
+    from docket.services.agenda_text import plan_window
+
+    ids = _edge(tmp_path, 8, 0)
+    with db_cursor() as cur:
+        cur.execute("SELECT meeting_id FROM agenda_items WHERE id = %s", (ids[0],))
+        meeting = cur.fetchone()["meeting_id"]
+        _row(cur, meeting, "ADDENDUM ITEM 2.")
+        again = _player(cur, meeting, "ITEM 3.", _title(3))
+    plan = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)
+    assert plan["meetings"][0]["status"] == "planned"
+    assert plan["meetings"][0]["merge_groups"] == [[ids[2], again]]
+
+
+def test_the_values_are_the_enrichments(seeded, monkeypatch):
+    """The cleaned title and the enriched sponsor are used, and the parsed ones only when those are empty."""
+    from docket.services import agenda_text
+
+    def enriching(title, description, is_consent):
+        return {"clean_title": "CLEAN " + title, "sponsor": "Councilor Smith", "dollars_amount": 5, "topic": "t",
+                "significance_score": 1.0, "consent_placement_score": 2.0}
+
+    monkeypatch.setattr(agenda_text, "enrich_agenda_item", enriching)
+    plan = _plan(seeded)
+    change = next(c for c in _by_clip(plan)["1931"]["changes"] if c["id"] == seeded["a3"])
+    assert change["new"]["title"] == "CONSENT ITEM 3.\nCLEAN " + _title(3)
+    assert (change["new"]["sponsor"], change["new"]["dollars_amount"], change["new"]["topic"]) == ("Councilor Smith", 5, "t")
+    insert = _by_clip(plan)["1993"]["inserts"][0]
+    assert (insert["title"], insert["sponsor"]) == ("CLEAN " + _title(52), "Councilor Smith")
+    assert (insert["dollars_amount"], insert["topic"]) == (5, "t")
+    assert (insert["significance_score"], insert["consent_placement_score"]) == (1.0, 2.0)
+
+    def empty(title, description, is_consent):
+        return {**enriching(title, description, is_consent), "clean_title": "", "sponsor": None}
+
+    monkeypatch.setattr(agenda_text, "enrich_agenda_item", empty)
+    insert = _by_clip(_plan(seeded))["1993"]["inserts"][0]
+    assert (insert["title"], insert["sponsor"]) == (_title(52), "the Mayor")
 
 
 def test_tail_that_differs_is_listed_with_the_place(clean, tmp_path):

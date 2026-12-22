@@ -69,6 +69,7 @@ def _one(row: dict, *parsed):
         ("P(ph) ITEM 1. WITHDRAWN\nA Resolution", "1", "P(ph) ITEM 1.", False),
         ("CONSENT (ph) ITEM 2.\nA Resolution", "2", "CONSENT (ph) ITEM 2.", False),
         ("CONSENT(ph) ITEM 12.\nA Resolution", "12", "CONSENT(ph) ITEM 12.", False),
+        ("( ph ) ITEM 3.\nA Resolution", "3", "( ph ) ITEM 3.", False),
         ("CONSENT ITEM 52 .\nA Resolution", "52", "CONSENT ITEM 52 .", False),
         ("ITEM 5. A Resolution on the marker's line", "5", "ITEM 5.", False),
         ("AFTER TABLE P  ITEM 29.", "29", "P  ITEM 29.", False),
@@ -173,6 +174,11 @@ def test_stored_text_longer_than_the_pdf_title_is_matched():
 def test_a_pdf_title_shorter_than_forty_characters_is_compared_whole():
     assert _one(_player("ITEM 13.\nA Resolution on paving"), _parsed("13", "A Resolution on paving")).outcome == "matched_text"
     assert _one(_player("ITEM 13.\nA Resolution on paving"), _parsed("13", "A Resolution on parks")).outcome == "text_differs"
+
+
+def test_a_pdf_item_with_no_title_matches_no_stored_text():
+    assert _one(_player("ITEM 13.\nA Resolution on paving"), _parsed("13", "")).outcome == "text_differs"
+    assert _one(_player("ITEM 13.\nA Resolution on paving"), _parsed("13", "**")).outcome == "text_differs"
 
 
 def test_bare_marker_is_matched_by_number_only():
@@ -437,6 +443,14 @@ def test_first_difference_of_a_tail_names_the_place_in_both_texts():
     assert found["stored_near"] == stored[found["offset"] - 20: found["offset"] + 20]
     at = TITLE.index("25,000.00")
     assert found["pdf_near"] == TITLE[at - 20: at + 20]
+
+
+def test_first_difference_of_a_tail_passes_over_the_clerks_note():
+    from docket.analysis.agenda_match import first_difference
+
+    stored = "CONSENT ITEM 13. WITHDRAWN\n" + TITLE.replace("$125,000.00", "$150,000.00")
+    found = first_difference(stored, TITLE)
+    assert stored[found["offset"] - 2: found["offset"] + 1] == "$15"
 
 
 def test_first_difference_of_other_text_starts_at_the_start_of_both():
