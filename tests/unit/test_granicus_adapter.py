@@ -531,8 +531,9 @@ AGENDA_TEXT = (
 
 def _cut(marker: str, title: str, length: int = 120) -> str:
     """A player label: the marker, a line break, and the text cut short, as
-    the player cuts it."""
-    return f"{marker}\n{title}"[:length]
+    the player cuts it. A space the cut ends on is dropped, as the adapter
+    drops the white space around a label."""
+    return f"{marker}\n{title}"[:length].rstrip()
 
 
 # The player's points of one meeting, in the player's order.
