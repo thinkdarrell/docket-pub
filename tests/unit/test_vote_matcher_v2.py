@@ -334,10 +334,13 @@ def test_resolution_tier_logs_the_vote_whose_number_two_items_hold(caplog):
     from docket.analysis.vote_matcher import _try_resolution_match
 
     items = [_item(1, "Resolution No. 970-25"), _item(2, "Resolution No. 970-25 again")]
+    # A stored number that the vote's passage also cites is tried, and logged, once.
+    raw_text = "RESOLUTION NO. 1970-25\nthat Resolution No. 970-25 be amended.\nAyes: A\nNays: None\n"
     with caplog.at_level(logging.INFO, logger="docket.analysis.vote_matcher"):
-        _try_resolution_match(_res_vote(resolution_number="970-25", raw_text="no tally"), items)
+        _try_resolution_match(_res_vote(resolution_number="970-25", raw_text=raw_text), items)
     messages = [r.getMessage() for r in caplog.records if r.levelno == logging.INFO]
-    assert any("1378" in m and "970-25" in m for m in messages)
+    assert len(messages) == 1
+    assert "1378" in messages[0] and "970-25" in messages[0]
 
 
 def test_resolution_tier_tries_the_own_number_before_a_cited_one():

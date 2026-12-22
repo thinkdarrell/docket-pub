@@ -3,7 +3,8 @@
 Birmingham minutes follow a consistent format:
 - Roll call near the top lists Present/Absent members
 - Vote records appear as "Ayes: Name1, Name2 / Nays: None" blocks
-- Resolution/ordinance numbers appear before each vote
+- A resolution or ordinance number is a heading line (`RESOLUTION NO. 1970-25`)
+  between the tally before a vote and the vote's own tally
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from dataclasses import dataclass, field
 import pdfplumber
 import requests
 
-from docket.analysis.vote_resolution_extractor import extract_resolution_number
+from docket.analysis.vote_resolution_extractor import own_number
 
 logger = logging.getLogger(__name__)
 
@@ -192,13 +193,6 @@ _AYES_NAYS_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Resolution/ordinance number before a vote
-_RESOLUTION_RE = re.compile(
-    r"(?:RESOLUTION|ORDINANCE)\s+(?:NO\.\s*)?(\d[\d-]*)",
-    re.IGNORECASE,
-)
-
-
 def _parse_votes(text: str) -> list[ParsedVote]:
     """Extract all vote records from minutes text."""
     votes = []
@@ -248,15 +242,11 @@ def _build_vote(text: str, match: re.Match) -> ParsedVote | None:
     context = text[pre_start:match.start()].strip()
     raw_text = text[pre_start:post_end].strip()
 
-    res_matches = _RESOLUTION_RE.findall(context)
-    resolution_number = res_matches[-1] if res_matches else None
-
-    # Fallback: the narrow _RESOLUTION_RE only matches digit-only numbers and scans
-    # just the pre-vote context window. Use the broader extractor on raw_text to
-    # catch letter-prefixed numbers (e.g. R-2024-0419) and any other patterns it
-    # handles. Only fill if the narrow extractor didn't already produce a value.
-    if not resolution_number:
-        resolution_number = extract_resolution_number(raw_text)
+    # The vote's own number is its heading line, read from the whole passage
+    # since the tally before and not from the stored window, so a heading
+    # further back than PRE_VOTE_WINDOW is still found. The minutes are cut at
+    # the end of this vote's block so that its tally is the last in the text.
+    resolution_number = own_number(text[:match.end()])
 
     return ParsedVote(
         ayes=ayes,

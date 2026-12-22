@@ -196,6 +196,17 @@ def test_tally_count():
     assert tally_count("the vote was as follows: ayes: Smith\nNays: None\n") == 1
     assert tally_count("no roll was called") == 0
     assert tally_count(None) == 0
+    # The parser reads `Aye:` as it reads `Ayes:`.
+    assert tally_count("Aye: Smith\nNay: None\n") == 1
+
+
+def test_own_passage_ends_the_previous_tally_at_a_nays_line_in_any_case():
+    from docket.analysis.vote_resolution_extractor import own_passage
+
+    text = "AYES: Alexander\nNAYS: None\nRESOLUTION NO. 7-25\nbody\nAyes: Tate\nNays: None\n"
+    assert own_passage(text) == "\nRESOLUTION NO. 7-25\nbody\n"
+    text = "Aye: Alexander\nNay: None\nRESOLUTION NO. 7-25\nbody\nAyes: Tate\nNays: None\n"
+    assert own_passage(text) == "\nRESOLUTION NO. 7-25\nbody\n"
 
 
 def test_own_number_is_the_heading_and_not_the_number_the_text_cites():
@@ -308,9 +319,9 @@ def test_cited_numbers_have_no_duplicates():
 
     text = (
         "Resolution No. 5-20 and Ordinance No. 6-21 and again Resolution No. 5-20 and\n"
-        "RESOLUTION 7-22 with no NO.\nAyes: A\nNays: None\n"
+        "RESOLUTION 7-22 with no NO. and Ordinance No 8-23 with no stop\nAyes: A\nNays: None\n"
     )
-    assert cited_numbers(text) == ["7-22", "5-20", "6-21"]
+    assert cited_numbers(text) == ["8-23", "7-22", "5-20", "6-21"]
 
 
 def test_cited_numbers_leave_out_the_own_number_cited_again():
