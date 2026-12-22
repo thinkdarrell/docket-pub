@@ -814,6 +814,41 @@ class TestClipTakesItsItemsFromTheAgendaPdf:
         assert "agenda-1980-5" not in [i.external_id for i in items]
         assert "" not in [i.title for i in items]
 
+    def test_note_on_a_later_point_of_an_item_is_carried_to_its_title(self):
+        """Debt row D244: the clerk opens item 2 and later marks it withdrawn."""
+        from docket.ai.wave0 import is_withdrawn_or_deferred
+
+        later = (300.0, "371150", f"CONSENT ITEM 2. WITHDRAWN\n{TITLE_2}"[:120])
+        items, _, _, _ = _fetch_clip([POINT_1, POINT_2, later])
+        twos = [i for i in items if i.item_number == "2"]
+        assert [(i.title, i.external_id, i.video_timestamp_seconds) for i in twos] == [
+            (f"CONSENT ITEM 2. WITHDRAWN\n{TITLE_2}", "371102", 120.0)]
+        assert twos[0].description == f"{TITLE_2} (Submitted by the Mayor)"
+        assert is_withdrawn_or_deferred(twos[0].title) is True
+        assert "371150" not in [i.external_id for i in items]
+
+    def test_note_on_the_first_point_is_not_replaced_by_a_later_points(self):
+        first = (120.0, "371102", f"CONSENT ITEM 2. WITHDRAWN\n{TITLE_2}"[:120])
+        later = (300.0, "371150", f"AFTER TABLE CONSENT ITEM 2.\n{TITLE_2}"[:120])
+        items, _, _, _ = _fetch_clip([first, later])
+        assert [i.title for i in items if i.item_number == "2"] == [
+            f"CONSENT ITEM 2. WITHDRAWN\n{TITLE_2}"]
+
+    def test_numbered_point_with_no_word_item_is_a_player_row(self):
+        """Debt row D245: an item added on the floor that the clerk labels `ADDENDUM 54.`."""
+        label = "ADDENDUM 54.\nA Resolution authorizing the Mayor to accept a grant of $50,000.00"
+        items, _, _, _ = _fetch_clip([ROLL_CALL, POINT_1, (400.0, "371160", label)])
+        floor = [i for i in items if i.external_id == "371160"]
+        assert [(i.title, i.description, i.item_number, i.video_timestamp_seconds)
+                for i in floor] == [(label, None, "3", 400.0)]
+        assert "ROLL CALL" not in [i.title for i in items]
+
+    @pytest.mark.parametrize("label", ["ROLL CALL", "ADJOURNMENT", "June 3, 2024 Budget Hearing",
+                                       "Approval of the minutes of May 5, 2026"])
+    def test_point_that_is_no_numbered_item_is_still_left_out(self, label):
+        items, _, _, _ = _fetch_clip([POINT_1, (400.0, "371160", label)])
+        assert "371160" not in [i.external_id for i in items]
+
     def test_point_with_no_item_marker_is_not_returned(self):
         items, _, _, _ = _fetch_clip(ALL_POINTS)
         assert "ROLL CALL" not in [i.title for i in items]
@@ -874,7 +909,7 @@ class TestClipTakesItsItemsFromTheAgendaPdf:
         assert lines == [
             "clip 1980: 2 items with agenda text and a player time, 1 player rows the agenda "
             "does not match, 2 agenda items no point names, 1 points with no item marker left "
-            "out, 1 later points of an item already taken left out"
+            "out, 1 later points of an item already taken left out (0 gave its title a note)"
         ]
 
     def test_player_page_error_is_raised_and_the_agenda_is_not_asked_for(self):
