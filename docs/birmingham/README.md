@@ -81,6 +81,7 @@ These are `docs/PRINCIPLES.md` as they show up in the Birmingham flow; the chapt
 | --- | --- | --- |
 | `municipalities` | migrations (the Birmingham row and its `metadata` flags) | 1 |
 | `meetings`, `agenda_items`, `processing_status` | `ingest_all`, the YouTube pass, the 2023 backfill; `committee_documents` creates a `meetings` row when minutes have none | 2 |
+| `agenda_item_redirects` | the operator's `scripts/merge_duplicate_items.py`, when it makes rows that are one agenda item into one (`docs/specs/item-text.md`) | 2 |
 | `committee_documents`, `committee_items` | `committee_documents` | 1, 2 |
 | `city_calendar_events` | `city_calendar` | 1, 2 |
 | `public_hearings`, `public_hearing_items` | ingest (its hearing step), the operator's `scripts/backfill_hearings.py` | 2, 6 |

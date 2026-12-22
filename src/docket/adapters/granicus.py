@@ -20,6 +20,14 @@ import requests
 from bs4 import BeautifulSoup
 
 from docket.adapters._helpers import classify_meeting, is_consent_item
+from docket.analysis.agenda_match import (
+    MATCHED,
+    TAIL_DIFFERS,
+    TEXT_DIFFERS,
+    UNMATCHED,
+    match_rows,
+    new_values,
+)
 from docket.analysis.agenda_parser import parse_agenda, parse_minutes_approval
 from docket.analysis.minutes_parser import (
     download_minutes_pdf,
@@ -46,6 +54,31 @@ def _listed_date_and_time(ts: int) -> tuple[date, wall_time | None]:
     listed = datetime.fromtimestamp(ts, tz=_GRANICUS_CLOCK)
     start = listed.time().replace(microsecond=0)
     return listed.date(), (start if start != wall_time(0, 0) else None)
+
+# Why a clip's items are the player's rows and not the agenda's text. The
+# fifth reason is the match's own (`docket.analysis.agenda_match.NUMBER_TWICE`).
+NO_AGENDA_LINK = "no agenda link"
+AGENDA_FETCH_FAILED = "the agenda fetch failed"
+AGENDA_NOT_A_PDF = "the agenda is not a PDF"
+AGENDA_HAS_NO_ITEM = "no item found in the agenda"
+AGENDA_UNREADABLE = "the agenda PDF could not be read"
+
+
+def _no_enrichment(title: str, description: str | None, is_consent: bool) -> dict:
+    """Stands where `new_values` takes the enrich function: the adapter
+    returns the agenda's title as parsed, and ingest cleans it when it stores
+    the item."""
+    return {}
+
+
+# A player label with no word ITEM that still begins with a number and a full
+# stop after at most three words (`ADDENDUM 54.`); `ROLL CALL` does not.
+_NUMBERED_LABEL = re.compile(r"[^\S\n]*(?:[A-Za-z()]+[^\S\n]+){0,3}\d{1,3}[^\S\n]*\.")
+
+
+def _has_text(text: str) -> bool:
+    return any(char.isalnum() for char in text)
+
 
 _DURATION_RE = re.compile(r"^(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?$")
 
@@ -150,18 +183,81 @@ class GranicusAdapter:
     def fetch_agenda_items(self, meeting: RawMeeting) -> list[RawAgendaItem]:
         """Fetch agenda items for a meeting.
 
-        For upcoming meetings (external_id of shape `event-N`) there's no
-        MediaPlayer page yet — fetch the agenda PDF and parse it instead.
-        For archived meetings, fetch the MediaPlayer index points (the
-        existing path, gives items with video timestamps).
+        An upcoming meeting (external_id of shape `event-N`) has no
+        MediaPlayer page yet: its items are parsed from the agenda PDF.
 
-        A player-page request is followed by the adapter's delay whether it
-        was answered, answered with an error status, or not answered; the
-        error is raised after the pause, so a caller that goes on to the
-        next meeting never sends its requests back to back.
+        An archived meeting (a clip) has the player's index points, which
+        carry the video times, and usually an agenda PDF, which carries the
+        text. When the PDF gives at least one item the points are matched to
+        its items by the rule of `docket.analysis.agenda_match` (the number
+        in the point's marker, then the text), and what comes back is, in
+        the player's order:
+
+          - for the first point matched to a PDF item, one item with the
+            PDF's title, body, sponsor and consent flag, the printed number
+            as `item_number`, and the point's time and chapter id. A note
+            the clerk put on the label (`WITHDRAWN`, `AFTER TABLE`) stays
+            at the start of the title, with the marker, as the clerk wrote
+            it. A later point matched to the same PDF item is not returned;
+          - for a point that carries an item marker and matches no PDF item
+            (an item added on the floor, a clerk's reworded item), the
+            player row as `fetch_index_points` gives it. When the PDF has
+            an item of that number and the text differs, that PDF item is
+            not returned as well;
+          - for a point with no item marker (`ROLL CALL`), nothing;
+
+        then one item for each PDF item no point names, with the id
+        `agenda-<clip>-<number>` and no time, and last the minutes-approval
+        line. With no agenda link, a failed fetch, a body that is not a PDF,
+        a PDF that cannot be read, one in which no item is found, or one
+        that prints a number twice, the player's rows are returned as they
+        are and the reason is logged.
+
+        Every request is followed by the adapter's delay whether it was
+        answered, answered with an error status, or not answered. A
+        player-page error is raised after the pause, so a caller that goes
+        on to the next meeting never sends its requests back to back.
+
+        Plan `birmingham-items-match-city-documents`, M5.
         """
         if meeting.external_id.startswith("event-"):
             return self._fetch_agenda_items_from_pdf(meeting)
+
+        points = self.fetch_index_points(meeting)
+        try:
+            parsed, text, reason = self._read_agenda_pdf(meeting)
+        except Exception as e:
+            # A body that begins `%PDF-` and cannot be read as one. The
+            # player's rows are there to fall back on, which an upcoming
+            # meeting has not; that path lets the error rise, as before.
+            logger.warning(
+                "Agenda PDF from %s could not be read: %s", meeting.agenda_url, e
+            )
+            parsed, text, reason = [], "", AGENDA_UNREADABLE
+        match = match_rows(
+            [{"title": p.title, "description": None, "item_number": p.item_number} for p in points],
+            parsed,
+        ) if reason is None else None
+        if match is not None and match.skip_reason:
+            reason = match.skip_reason
+        if reason is not None:
+            logger.info("clip %s: player rows kept: %s", meeting.external_id, reason)
+            return points
+        return self._clip_items(meeting, points, match.rows, parsed, text)
+
+    def fetch_index_points(self, meeting: RawMeeting) -> list[RawAgendaItem]:
+        """A clip's MediaPlayer index points, one item per point that has a time.
+
+        The title is the point's label, `item_number` its position in the
+        player's list, `external_id` its chapter id (`data-id`), and
+        `video_timestamp_seconds` its time; there is no description. One
+        player-page request, followed by the adapter's delay whether it was
+        answered, answered with an error status, or not answered; the error
+        is raised after the pause.
+
+        `_backfill_video_timestamps` (`docket.services.ingest`) reads the
+        points through this call, because it reads `ITEM N` from each label.
+        """
         clip_id = int(meeting.external_id)
         url = self._player_url(clip_id)
 
@@ -197,6 +293,170 @@ class GranicusAdapter:
 
         return items
 
+    def _clip_items(self, meeting, points, rows, parsed, text) -> list[RawAgendaItem]:
+        """A clip's items from its matched points and its parsed agenda.
+
+        `rows` is the match's outcome for each of `points`, in order.
+        """
+        clip_id = meeting.external_id
+
+        # The first point matched to each PDF item, and what its title is.
+        first: dict[str, int] = {}
+        titles: dict[int, str] = {}
+        withheld: set[str] = set()
+        noted: set[str] = set()
+        later_notes = 0
+        for index, row in enumerate(rows):
+            if row.outcome in (TEXT_DIFFERS, TAIL_DIFFERS):
+                withheld.add(row.parsed.item_number)
+            if row.outcome not in MATCHED:
+                continue
+            number = row.parsed.item_number
+            if number in first and number in noted:
+                continue
+            values = new_values(row.row, row.parsed, row.outcome, _no_enrichment)
+            if values is None:
+                # A PDF item with no text of its own: the point stays a player row.
+                withheld.add(number)
+                continue
+            # What the clerk wrote on the label besides the marker is a note.
+            label_kept = values["title"][: len(values["title"]) - len(row.parsed.title)]
+            note = label_kept[: row.marker.start] + label_kept[row.marker.end:]
+            if number not in first:
+                first[number] = index
+                titles[index] = row.parsed.title
+            elif not _has_text(note):
+                continue
+            if _has_text(note):
+                # The first note the clerk wrote on any point of the item goes
+                # on its title (`CONSENT ITEM 2. WITHDRAWN` on a later point),
+                # with the first point's time and chapter id.
+                noted.add(number)
+                later_notes += first[number] != index
+                titles[first[number]] = values["title"]
+
+        items: list[RawAgendaItem] = []
+        with_text = player_rows = no_marker = later = 0
+        for index, (point, row) in enumerate(zip(points, rows)):
+            if row.marker is None:
+                if _NUMBERED_LABEL.match(point.title or ""):
+                    # A numbered point with no word ITEM (`ADDENDUM 54.`): an
+                    # item added on the floor, kept as the player gives it.
+                    player_rows += 1
+                    items.append(point)
+                else:
+                    no_marker += 1
+            elif index in titles:
+                with_text += 1
+                items.append(
+                    RawAgendaItem(
+                        external_id=point.external_id,
+                        meeting_external_id=clip_id,
+                        item_number=row.parsed.item_number,
+                        title=titles[index],
+                        description=row.parsed.body,
+                        section=None,
+                        is_consent=row.parsed.is_consent,
+                        sponsor=row.parsed.sponsor,
+                        video_timestamp_seconds=point.video_timestamp_seconds,
+                    )
+                )
+            elif row.outcome in UNMATCHED or row.parsed.item_number not in first:
+                player_rows += 1
+                items.append(point)
+            else:
+                later += 1
+
+        unnamed = [
+            p for p in parsed if p.item_number not in first and p.item_number not in withheld
+        ]
+        items.extend(self._pdf_items(meeting, f"agenda-{clip_id}", unnamed, None))
+        approval = parse_minutes_approval(text)
+        items.extend(self._pdf_items(meeting, f"agenda-{clip_id}", [], approval))
+
+        logger.info(
+            "clip %s: %d items with agenda text and a player time, %d player rows the "
+            "agenda does not match, %d agenda items no point names, %d points with no "
+            "item marker left out, %d later points of an item already taken left out "
+            "(%d gave its title a note)",
+            clip_id, with_text, player_rows, len(unnamed), no_marker, later, later_notes,
+        )
+        return items
+
+    def _read_agenda_pdf(self, meeting: RawMeeting) -> tuple[list, str, str | None]:
+        """Download the meeting's agenda PDF and parse its items.
+
+        Returns the parsed items, the PDF's text, and None, or no items and
+        the reason there are none. The request is followed by the adapter's
+        delay whatever came back (a PDF, another body, an error status, no
+        answer); a meeting with no agenda link makes no request and no pause.
+        One helper for an upcoming meeting and for a clip, so the pause, the
+        `%PDF-` check and the logging are the same for both.
+        """
+        if not meeting.agenda_url:
+            return [], "", NO_AGENDA_LINK
+
+        try:
+            resp = requests.get(meeting.agenda_url, timeout=60, allow_redirects=True)
+            resp.raise_for_status()
+        except requests.RequestException as e:
+            logger.error("Failed to fetch agenda PDF from %s: %s", meeting.agenda_url, e)
+            return [], "", AGENDA_FETCH_FAILED
+        finally:
+            time.sleep(self.delay)
+
+        if resp.content[:5] != b"%PDF-":
+            logger.warning(
+                "Expected PDF from %s, got %s — skipping", meeting.agenda_url, resp.content[:20]
+            )
+            return [], "", AGENDA_NOT_A_PDF
+
+        text = extract_text_from_pdf(resp.content)
+        parsed = parse_agenda(text)
+        if not parsed:
+            return [], text, AGENDA_HAS_NO_ITEM
+        return parsed, text, None
+
+    @staticmethod
+    def _pdf_items(meeting: RawMeeting, id_prefix: str, parsed, approval: str | None) -> list[RawAgendaItem]:
+        """Items with the agenda PDF's text and no video time: one per parsed
+        item, id `<id_prefix>-<number>`, and one for the minutes-approval
+        line when there is one, id `<id_prefix>-minutes-approval`.
+
+        The minutes-approval line has no ITEM marker but the adoption sweep
+        (services/minutes_adoption.py) keys off it, so it is carried as an
+        un-numbered item. NULL item_number sorts it after the numbered items.
+        """
+        items = [
+            RawAgendaItem(
+                external_id=f"{id_prefix}-{p.item_number}",
+                meeting_external_id=meeting.external_id,
+                item_number=p.item_number,
+                title=p.title,
+                description=p.body,
+                section=None,
+                is_consent=p.is_consent,
+                sponsor=p.sponsor,
+                video_timestamp_seconds=None,
+            )
+            for p in parsed
+        ]
+        if approval:
+            items.append(
+                RawAgendaItem(
+                    external_id=f"{id_prefix}-minutes-approval",
+                    meeting_external_id=meeting.external_id,
+                    item_number=None,
+                    title=approval,
+                    description=None,
+                    section=None,
+                    is_consent=False,
+                    sponsor=None,
+                    video_timestamp_seconds=None,
+                )
+            )
+        return items
+
     def _fetch_agenda_items_from_pdf(self, meeting: RawMeeting) -> list[RawAgendaItem]:
         """Download the AgendaViewer PDF and parse items from it.
 
@@ -210,66 +470,11 @@ class GranicusAdapter:
         (a PDF, another body, an error status, no answer); a meeting with no
         agenda link makes no request and no pause.
         """
-        if not meeting.agenda_url:
-            return []
-
-        event_id = meeting.external_id.removeprefix("event-")
-        try:
-            resp = requests.get(meeting.agenda_url, timeout=60, allow_redirects=True)
-            resp.raise_for_status()
-        except requests.RequestException as e:
-            logger.error("Failed to fetch agenda PDF from %s: %s", meeting.agenda_url, e)
-            return []
-        finally:
-            time.sleep(self.delay)
-
-        if resp.content[:5] != b"%PDF-":
-            logger.warning(
-                "Expected PDF from %s, got %s — skipping", meeting.agenda_url, resp.content[:20]
-            )
-            return []
-
-        text = extract_text_from_pdf(resp.content)
-        parsed = parse_agenda(text)
-
-        items: list[RawAgendaItem] = []
-        for p in parsed:
-            items.append(
-                RawAgendaItem(
-                    external_id=f"event-{event_id}-{p.item_number}",
-                    meeting_external_id=meeting.external_id,
-                    item_number=p.item_number,
-                    title=p.title,
-                    description=p.body,
-                    section=None,
-                    is_consent=p.is_consent,
-                    sponsor=p.sponsor,
-                    video_timestamp_seconds=None,
-                )
-            )
-
-        # The minutes-approval line has no ITEM marker but the adoption sweep
-        # (services/minutes_adoption.py) keys off it, so carry it as an
-        # un-numbered item. NULL item_number sorts it after the numbered items.
-        # Never on its own: a PDF with no item markers must still read as an
-        # empty scrape so repair_empty_agendas retries it.
-        approval = parse_minutes_approval(text) if items else None
-        if approval:
-            items.append(
-                RawAgendaItem(
-                    external_id=f"event-{event_id}-minutes-approval",
-                    meeting_external_id=meeting.external_id,
-                    item_number=None,
-                    title=approval,
-                    description=None,
-                    section=None,
-                    is_consent=False,
-                    sponsor=None,
-                    video_timestamp_seconds=None,
-                )
-            )
-
-        return items
+        parsed, text, _ = self._read_agenda_pdf(meeting)
+        # The approval line never on its own: a PDF with no item markers must
+        # still read as an empty scrape so repair_empty_agendas retries it.
+        approval = parse_minutes_approval(text) if parsed else None
+        return self._pdf_items(meeting, meeting.external_id, parsed, approval)
 
     def _download_minutes_pdf(self, url: str) -> bytes | None:
         """Download a minutes PDF, then sleep the adapter's delay.

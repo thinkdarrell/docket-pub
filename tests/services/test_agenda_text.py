@@ -1,0 +1,1955 @@
+"""docket.services.agenda_text and scripts/match_agenda_text.py: the fetch and the dry run.
+
+The service lists a city's archived council meetings, brings their agenda
+PDFs into a cache directory, and says what writing the PDFs' text onto the
+stored rows would change (plan `birmingham-items-match-city-documents`, M3).
+Nothing here makes a real request: `requests.get`, `time.sleep` and the PDF
+reader are patched, and the cache files of the dry-run tests are written by
+the tests. Every row is stored under a city of this file's own and deleted
+after. The service's names are imported inside each test, so the file
+collects before the service exists. Runs in the services tier (DATABASE_URL
+names docket_test_*).
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+
+import pytest
+import requests
+
+from docket.db import db_cursor
+from docket.services.enrichment import enrich_agenda_item
+
+SLUG = "test_agenda_text"
+OTHER_SLUG = "test_agenda_text_other"
+EDGE_SLUG = "test_agenda_text_edge"
+SLUGS = (SLUG, OTHER_SLUG, EDGE_SLUG)
+
+SINCE, UNTIL = date(2024, 1, 1), date(2026, 12, 31)
+MAYOR = " (Submitted by the Mayor) (Recommended by the Director of Finance)**"
+SHORT = "A Resolution commending the marching band of Ensley High School – the city’s own"
+
+
+def _title(n) -> str:
+    """An agenda title longer than the 255 characters the player keeps."""
+    return (
+        f"A Resolution authorizing the Mayor to execute agreement number {n} with Acme Paving Company, "
+        "Birmingham, Alabama, in an amount not to exceed $125,000.00, for the resurfacing of streets "
+        "in the Ensley neighborhood, said funds to come from the Capital Fund, and setting a public "
+        f"hearing on January 6, 2026, to hear all interested parties on matter {n}"
+    )
+
+
+def _agenda(items) -> str:
+    """Agenda text in pdfplumber's shape; items are (number, prefix, title, attribution)."""
+    lines = ["REGULAR MEETING OF THE COUNCIL", "MINUTES NOT READY"]
+    for number, prefix, title, attribution in items:
+        lines += [f"{prefix}ITEM {number}.", title + attribution]
+    lines += ["OLD AND NEW BUSINESS", "PRESENTATIONS", "REQUEST FROM THE PUBLIC", "ADJOURNMENT"]
+    return "\n".join(lines) + "\n"
+
+
+def _city(cur, slug: str) -> int:
+    cur.execute(
+        """INSERT INTO municipalities (slug, name, state, adapter_class, adapter_config, active)
+           VALUES (%s, %s, 'AL', 'GranicusAdapter', '{}'::jsonb, FALSE)
+           ON CONFLICT (slug) DO UPDATE SET active = FALSE RETURNING id""",
+        (slug, slug),
+    )
+    return cur.fetchone()["id"]
+
+
+def _meeting(cur, city_id: int, external_id: str, day: date, *, kind: str = "council",
+             agenda_url: str | None = "http://city.example/agenda.pdf") -> int:
+    cur.execute(
+        """INSERT INTO meetings (municipality_id, external_id, title, meeting_date, meeting_type, source_url, agenda_url)
+           VALUES (%s, %s, 'Regular City Council Meeting', %s, %s, 'http://x', %s) RETURNING id""",
+        (city_id, external_id, day, kind, agenda_url),
+    )
+    return cur.fetchone()["id"]
+
+
+_serial = iter(range(1, 10**6))
+
+
+def _row(cur, meeting_id: int, title: str, *, number="1", description=None, consent=False,
+         status="completed", sponsor=None, dollars=None, topic=None) -> int:
+    cur.execute(
+        """INSERT INTO agenda_items (meeting_id, external_id, item_number, title, description, is_consent,
+                                     sponsor, dollars_amount, topic, processing_status, video_timestamp_seconds)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 60) RETURNING id""",
+        (meeting_id, f"chapter-{next(_serial)}", number, title, description, consent,
+         sponsor, dollars, topic, status),
+    )
+    return cur.fetchone()["id"]
+
+
+def _player(cur, meeting_id: int, marker: str, title: str, **more) -> int:
+    """A row as the video player gave it: marker, line break, text, cut at 255."""
+    return _row(cur, meeting_id, f"{marker}\n{title}"[:255], **more)
+
+
+def _as_ingest_stores(cur, meeting_id: int, number: str, title: str, attribution: str, consent: bool, *,
+                      tail: str = "") -> int:
+    """A PDF row holding what ingest stores for the parsed item, plus a tail on its description."""
+    body = title + attribution
+    enriched = enrich_agenda_item(title, body, consent)
+    return _row(cur, meeting_id, enriched["clean_title"] or title, number=number, description=body + tail,
+                consent=consent, sponsor=enriched["sponsor"] or "the Mayor", dollars=enriched["dollars_amount"],
+                topic=enriched["topic"])
+
+
+def _delete_cities() -> None:
+    with db_cursor() as cur:
+        cur.execute(
+            "DELETE FROM meetings WHERE municipality_id IN (SELECT id FROM municipalities WHERE slug = ANY(%s))",
+            (list(SLUGS),),
+        )
+        cur.execute("DELETE FROM municipalities WHERE slug = ANY(%s)", (list(SLUGS),))
+
+
+@pytest.fixture
+def clean():
+    _delete_cities()
+    yield
+    _delete_cities()
+
+
+@pytest.fixture
+def seeded(clean, tmp_path):
+    """A city with three meetings the dry run plans and six it skips, and their cache."""
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    s: dict = {"cache": cache}
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+
+        # A, 2025: player rows. The PDF prints items 1 to 24.
+        a = s["a"] = _meeting(cur, city, "1931", date(2025, 12, 2))
+        pdf = [("1", "", _title(1), MAYOR), ("2", "P ", _title(2), MAYOR)]
+        pdf += [(str(n), "CONSENT ", _title(n), MAYOR) for n in range(3, 23)]
+        pdf += [("23", "CONSENT ", SHORT, ""), ("24", "CONSENT ", _title(24), MAYOR)]
+        (cache / "1931.txt").write_text(_agenda(pdf))
+        s["roll_call"] = _row(cur, a, "ROLL CALL")
+        s["a1"] = _player(cur, a, "ITEM 1.", _title(1))
+        s["a2"] = _player(cur, a, "P ITEM 2.", _title(2))
+        s["a3"] = _player(cur, a, "CONSENT ITEM 3.", _title(3), consent=True)
+        # Stored as not on the consent agenda; the PDF says it is.
+        s["a4"] = _player(cur, a, "CONSENT ITEM 4.", _title(4), consent=False)
+        s["a5"] = _player(cur, a, "CONSENT ITEM 5.", _title(5), consent=True)
+        for n in range(6, 21):
+            s[f"a{n}"] = _player(cur, a, f"CONSENT ITEM {n}.", _title(n), consent=True)
+        s["a21_bare"] = _row(cur, a, "(ph)\t\tITEM 21.", consent=True, status="data_quality_skipped")
+        s["a22_withdrawn"] = _player(cur, a, "CONSENT ITEM 22. WITHDRAWN", _title(22), consent=True, status="withdrawn")
+        # Item 5 again, twice: the clerk placed three markers for one item.
+        s["a5_again"] = _player(cur, a, "CONSENT ITEM 5.", _title(5), consent=True)
+        s["a5_bare"] = _row(cur, a, "CONSENT ITEM 5.", consent=True, status="data_quality_skipped")
+        # The PDF item has no dollar figure and no sponsor: both stored values would be lost.
+        s["a23"] = _player(cur, a, "CONSENT ITEM 23.", SHORT, consent=True, sponsor="the Clerk", dollars=999)
+        # Added on the floor: the PDF has no item 76.
+        s["a76"] = _player(cur, a, "ADDENDUM ITEM 76.", "A Resolution the council added on the floor")
+
+        # B, 2026: PDF rows. Item 51 holds a heading on its description; item 52 was swallowed.
+        b = s["b"] = _meeting(cur, city, "1993", date(2026, 6, 2))
+        (cache / "1993.txt").write_text(_agenda([
+            ("51", "CONSENT ", _title(51), MAYOR), ("52", "CONSENT ", _title(52), MAYOR), ("53", "", _title(53), MAYOR)]))
+        s["b51"] = _as_ingest_stores(cur, b, "51", _title(51), MAYOR, True, tail=" CONSIDERATION OF CONSENT AGENDA")
+        s["b53"] = _as_ingest_stores(cur, b, "53", _title(53), MAYOR, False)
+        s["b_minutes"] = _row(cur, b, "APPROVAL OF MINUTES FROM PREVIOUS MEETINGS: May 5, 2026", number=None)
+
+        # C, 2024: player rows.
+        c = s["c"] = _meeting(cur, city, "1700", date(2024, 3, 5))
+        (cache / "1700.txt").write_text(_agenda([("1", "", _title(1), MAYOR), ("2", "", _title(2), MAYOR)]))
+        s["c1"] = _player(cur, c, "ITEM 1.", _title(1))
+        s["c2"] = _player(cur, c, "ITEM 2.", _title(2))
+
+        # Skipped, each for its own reason.
+        s["no_agenda"] = _meeting(cur, city, "1650", date(2024, 2, 6), agenda_url=None)
+        (cache / "1650.skip").write_text("no agenda\n")
+        s["fetch_failed"] = _meeting(cur, city, "1651", date(2024, 2, 13))
+        (cache / "1651.skip").write_text("fetch failed: 404 Client Error\n")
+        s["not_fetched"] = _meeting(cur, city, "1652", date(2024, 2, 20))
+        no_marker = s["no_marker"] = _meeting(cur, city, "1653", date(2024, 2, 27))
+        (cache / "1653.txt").write_text("REGULAR MEETING OF THE COUNCIL\nMINUTES NOT READY\n")
+        _player(cur, no_marker, "ITEM 1.", _title(1))
+        s["no_items"] = _meeting(cur, city, "1654", date(2024, 3, 12))
+        (cache / "1654.txt").write_text(_agenda([("1", "", _title(1), MAYOR)]))
+        twice = s["number_twice"] = _meeting(cur, city, "1655", date(2024, 3, 19))
+        (cache / "1655.txt").write_text(_agenda([("1", "", _title(1), MAYOR), ("1", "", _title(2), MAYOR)]))
+        _player(cur, twice, "ITEM 1.", _title(1))
+
+        # Not this window's: a committee, an upcoming row, a meeting before the window, another city.
+        for external_id, day, kind in (("1660", date(2024, 4, 2), "committee"),
+                                       ("event-900", date(2026, 12, 15), "council"),
+                                       ("1600", date(2023, 12, 19), "council")):
+            _player(cur, _meeting(cur, city, external_id, day, kind=kind), "ITEM 1.", _title(1))
+            (cache / f"{external_id}.txt").write_text(_agenda([("1", "", _title(1), MAYOR)]))
+        _player(cur, _meeting(cur, _city(cur, OTHER_SLUG), "1931", date(2025, 12, 2)), "ITEM 1.", _title(1))
+    return s
+
+
+def _plan(s: dict) -> dict:
+    from docket.services.agenda_text import plan_window
+
+    return plan_window(SLUG, SINCE, UNTIL, s["cache"])
+
+
+def _by_clip(plan: dict) -> dict:
+    return {m["clip"]: m for m in plan["meetings"]}
+
+
+def _checksum() -> str:
+    with db_cursor() as cur:
+        cur.execute("SELECT md5(COALESCE(string_agg(a::text, '|' ORDER BY a.id), '')) AS h FROM agenda_items a")
+        return cur.fetchone()["h"]
+
+
+# --- list_window ---------------------------------------------------------------
+
+
+def test_window_is_the_citys_archived_council_meetings_newest_first(seeded):
+    from docket.services.agenda_text import list_window
+
+    listed = list_window(SLUG, SINCE, UNTIL)
+    assert [m["external_id"] for m in listed] == ["1993", "1931", "1655", "1654", "1700", "1653", "1652", "1651", "1650"]
+    assert listed[0] == {"id": seeded["b"], "external_id": "1993", "meeting_date": date(2026, 6, 2),
+                         "agenda_url": "http://city.example/agenda.pdf"}
+    assert listed[-1]["agenda_url"] is None
+
+
+def test_window_bounds_are_both_inside(seeded):
+    from docket.services.agenda_text import list_window
+
+    assert [m["external_id"] for m in list_window(SLUG, date(2024, 3, 5), date(2024, 3, 12))] == ["1654", "1700"]
+    assert [m["external_id"] for m in list_window(SLUG, date(2023, 12, 19), date(2023, 12, 19))] == ["1600"]
+
+
+def test_window_of_an_unknown_city_is_refused(clean):
+    from docket.services.agenda_text import list_window
+
+    with pytest.raises(ValueError, match="no_such_city"):
+        list_window("no_such_city", SINCE, UNTIL)
+
+
+# --- plan_window ----------------------------------------------------------------
+
+
+def test_plan_names_each_meeting_and_why_it_is_skipped(seeded):
+    plan = _plan(seeded)
+    assert (plan["slug"], plan["since"], plan["until"]) == (SLUG, SINCE, UNTIL)
+    assert {m["clip"]: (m["status"], m["reason"]) for m in plan["meetings"]} == {
+        "1993": ("planned", None),
+        "1931": ("planned", None),
+        "1700": ("planned", None),
+        "1650": ("skipped", "no agenda"),
+        "1651": ("skipped", "fetch failed"),
+        "1652": ("skipped", "not fetched"),
+        "1653": ("skipped", "no marker found in the text"),
+        "1654": ("skipped", "no stored items"),
+        "1655": ("skipped", "number twice in PDF"),
+    }
+    assert [m["clip"] for m in plan["meetings"]][:2] == ["1993", "1931"]
+    for meeting in plan["meetings"]:
+        if meeting["status"] == "skipped":
+            assert meeting["changes"] == [] and meeting["inserts"] == [] and meeting["unmatched"] == []
+    totals = plan["totals"]
+    assert (totals["meetings"], totals["meetings_planned"]) == (9, 3)
+    assert totals["meetings_skipped"] == {
+        "no agenda": 1, "fetch failed": 1, "not fetched": 1, "no marker found in the text": 1,
+        "no stored items": 1, "number twice in PDF": 1,
+    }
+
+
+def test_plan_counts_rows_by_outcome(seeded):
+    plan = _plan(seeded)
+    assert plan["totals"]["rows_by_outcome"] == {
+        "pdf_row": 2, "not_an_item": 2, "not_in_pdf": 1, "addendum_bare": 0,
+        "matched_number_only": 2, "matched_text": 25, "text_differs": 0, "tail_differs": 0,
+    }
+    assert _by_clip(plan)["1931"]["rows_by_outcome"] == {
+        "not_an_item": 1, "matched_text": 23, "matched_number_only": 2, "not_in_pdf": 1}
+    assert _by_clip(plan)["1993"]["rows_by_outcome"] == {"pdf_row": 2, "not_an_item": 1}
+
+
+def test_plan_lists_old_and_new_values_of_each_row_that_would_change(seeded):
+    plan = _plan(seeded)
+    a = {c["id"]: c for c in _by_clip(plan)["1931"]["changes"]}
+    assert seeded["roll_call"] not in a and seeded["a76"] not in a
+    assert len(a) == 25
+
+    cut = a[seeded["a3"]]
+    assert cut["outcome"] == "matched_text" and cut["processing_status"] == "completed"
+    assert cut["old"] == {"title": f"CONSENT ITEM 3.\n{_title(3)}"[:255], "description": None, "is_consent": True,
+                          "sponsor": None, "dollars_amount": None, "topic": None}
+    expected = enrich_agenda_item(_title(3), _title(3) + MAYOR, True)
+    assert cut["new"] == {"title": f"CONSENT ITEM 3.\n{_title(3)}", "description": _title(3) + MAYOR,
+                          "is_consent": True, "sponsor": "the Mayor", "dollars_amount": expected["dollars_amount"],
+                          "topic": expected["topic"]}
+    assert float(cut["new"]["dollars_amount"]) == 125000.0
+
+    bare = a[seeded["a21_bare"]]
+    assert (bare["outcome"], bare["processing_status"]) == ("matched_number_only", "data_quality_skipped")
+    assert bare["new"]["title"] == f"(ph)\t\tITEM 21.\n{_title(21)}"
+    assert a[seeded["a22_withdrawn"]]["new"]["title"] == f"CONSENT ITEM 22. WITHDRAWN\n{_title(22)}"
+    assert a[seeded["a4"]]["old"]["is_consent"] is False and a[seeded["a4"]]["new"]["is_consent"] is True
+
+
+def test_plan_changes_a_pdf_row_only_where_it_differs(seeded):
+    b = _by_clip(_plan(seeded))["1993"]
+    assert [c["id"] for c in b["changes"]] == [seeded["b51"]]
+    change = b["changes"][0]
+    assert change["outcome"] == "pdf_row"
+    assert change["old"]["description"] == _title(51) + MAYOR + " CONSIDERATION OF CONSENT AGENDA"
+    assert change["new"]["description"] == _title(51) + MAYOR
+    assert {k: v for k, v in change["old"].items() if k != "description"} == {
+        k: v for k, v in change["new"].items() if k != "description"}
+
+
+def test_plan_lists_a_swallowed_item_for_insertion(seeded):
+    plan = _plan(seeded)
+    expected = enrich_agenda_item(_title(52), _title(52) + MAYOR, True)
+    assert _by_clip(plan)["1993"]["inserts"] == [{
+        "external_id": "agenda-1993-52",
+        "item_number": "52",
+        "title": _title(52),
+        "description": _title(52) + MAYOR,
+        "is_consent": True,
+        "sponsor": "the Mayor",
+        "dollars_amount": expected["dollars_amount"],
+        "topic": expected["topic"],
+        "significance_score": expected["significance_score"],
+        "consent_placement_score": expected["consent_placement_score"],
+    }]
+    # Item 24 of the player meeting has no row either, and is not listed: its rows are player rows.
+    assert _by_clip(plan)["1931"]["inserts"] == []
+    assert plan["totals"]["items_to_insert"] == 1
+
+
+def test_plan_lists_each_unmatched_row_with_the_text_it_was_compared_with(seeded):
+    plan = _plan(seeded)
+    assert _by_clip(plan)["1931"]["unmatched"] == [{
+        "id": seeded["a76"],
+        "outcome": "not_in_pdf",
+        "stored_title": "ADDENDUM ITEM 76.\nA Resolution the council added on the floor",
+        "pdf_title": None,
+        "differs_at": None,
+        "stored_near": None,
+        "pdf_near": None,
+    }]
+    totals = plan["totals"]
+    assert (totals["unmatched_rows"], totals["marker_rows"]) == (1, 28)
+    assert totals["unmatched_share"] == pytest.approx(1 / 28)
+    assert plan["stop"] is False
+
+
+def test_plan_totals_of_what_would_change(seeded):
+    totals = _plan(seeded)["totals"]
+    assert totals["rows_to_change"] == 28
+    assert totals["rows_to_change_by_year"] == {2024: 2, 2025: 25, 2026: 1}
+    assert (totals["ai_rerun_rows"], totals["before_ai_rerun_rows"]) == (26, 2)
+    assert totals["ai_rerun_rows_by_status"] == {"completed": 23, "data_quality_skipped": 2, "withdrawn": 1}
+    assert totals["before_ai_rerun_rows_by_status"] == {"completed": 2}
+    assert (totals["merge_groups"], totals["merge_rows_to_retire"]) == (1, 2)
+    # 26 player rows gain a sponsor and a23 loses one; 26 gain a dollar figure and a23 loses one.
+    assert totals["columns_to_change"]["is_consent"] == 1
+    assert totals["columns_to_change"]["sponsor"] == 27
+    assert totals["columns_to_change"]["dollars_amount"] == 27
+    assert totals["values_to_become_empty"] == [
+        {"id": seeded["a23"], "column": "sponsor"}, {"id": seeded["a23"], "column": "dollars_amount"}]
+    long_rows = [1, 2, 3, 4, 5, 5, 5, *range(6, 23)]
+    added = sum(len((_title(n) + MAYOR).encode()) for n in long_rows) + len(SHORT.encode())
+    added += sum(len((_title(n) + MAYOR).encode()) for n in (1, 2)) - len(" CONSIDERATION OF CONSENT AGENDA")
+    assert totals["description_bytes_to_add"] == added
+
+
+def test_plan_counts_topic_changes_by_what_ingest_would_store(seeded):
+    plan = _plan(seeded)
+    changes = [c for m in plan["meetings"] for c in m["changes"]]
+    assert plan["totals"]["columns_to_change"]["topic"] == sum(
+        1 for c in changes if c["old"]["topic"] != c["new"]["topic"])
+
+
+def test_plan_lists_the_rows_one_pdf_item_was_matched_to(seeded):
+    plan = _plan(seeded)
+    assert _by_clip(plan)["1931"]["merge_groups"] == [[seeded["a5"], seeded["a5_again"], seeded["a5_bare"]]]
+    assert _by_clip(plan)["1700"]["merge_groups"] == []
+
+
+def test_plan_reads_the_hearing_of_old_title_against_new(seeded):
+    # The words "setting a public hearing" lie past the cut of every long title: 26 rows
+    # are newly read. a23's title sets no hearing and b51's title does not change.
+    assert _plan(seeded)["totals"]["hearings"] == {
+        "newly_read": 26, "date_newly_found": 0, "no_longer_read": 0, "date_differs": 0, "same": 2}
+
+
+@pytest.mark.parametrize(
+    "old, new, expected",
+    [
+        ("ITEM 1.\nA Resolution on paving", "ITEM 1.\nA Resolution setting a public hearing on January 6, 2026", "newly_read"),
+        ("ITEM 1.\nA Resolution setting a public hearing", "ITEM 1.\nA Resolution setting a public hearing on January 6, 2026", "date_newly_found"),
+        ("ITEM 1.\nA Resolution setting a public hearing on January 6, 2026", "ITEM 1.\nA Resolution on paving", "no_longer_read"),
+        ("ITEM 1.\nA Resolution setting a public hearing on January 6, 2026", "ITEM 1.\nA Resolution setting a public hearing on January 13, 2026", "date_differs"),
+        ("ITEM 1.\nA Resolution setting a public hearing on January 6, 2026", "ITEM 1.\nA Resolution setting a public hearing on January 6, 2026, at 9:30", "same"),
+        ("ITEM 1.\nA Resolution setting a public hearing", "ITEM 1.\nA Resolution setting a public hearing to be scheduled", "same"),
+        ("ITEM 1.\nA Resolution on paving", "ITEM 1.\nA Resolution on paving streets", "same"),
+    ],
+)
+def test_hearing_reading_of_two_titles(old, new, expected):
+    from docket.services.agenda_text import _hearing_change
+
+    assert _hearing_change(old, new) == expected
+
+
+def test_plan_does_not_change_a_row_that_already_holds_the_text(seeded):
+    """Rows as the apply of a later milestone leaves them are matched again and not changed."""
+    plan = _plan(seeded)
+    with db_cursor() as cur:
+        for meeting in plan["meetings"]:
+            for change in meeting["changes"]:
+                new = change["new"]
+                cur.execute(
+                    """UPDATE agenda_items SET title = %s, description = %s, is_consent = %s, sponsor = %s,
+                                               dollars_amount = %s, topic = %s WHERE id = %s""",
+                    (new["title"], new["description"], new["is_consent"], new["sponsor"],
+                     new["dollars_amount"], new["topic"], change["id"]),
+                )
+    again = _plan(seeded)
+    assert [c for m in again["meetings"] for c in m["changes"]] == []
+    assert again["totals"]["rows_to_change"] == 0
+    # A bare marker now holds text, so it is matched on text; nothing else moves, and the
+    # share is over every row with a marker, so it does not move once rows hold a description.
+    assert again["totals"]["rows_by_outcome"] == {
+        **plan["totals"]["rows_by_outcome"], "matched_number_only": 0, "matched_text": 27}
+    assert again["totals"]["merge_groups"] == 1
+    assert (again["totals"]["unmatched_rows"], again["totals"]["marker_rows"]) == (1, 28)
+    assert again["stop"] is False
+
+
+def _edge(cache, rows: int, unmatched: int, *, clip: str = "1800", day: date = date(2025, 3, 4), slug: str = EDGE_SLUG):
+    """One more meeting: `rows` player rows, `unmatched` of them holding another item's text."""
+    with db_cursor() as cur:
+        meeting = _meeting(cur, _city(cur, slug), clip, day)
+        ids = []
+        for n in range(1, rows + 1):
+            text = "An Ordinance of another matter altogether, number %d" % n if n <= unmatched else _title(n)
+            ids.append(_player(cur, meeting, f"ITEM {n}.", text))
+    (cache / f"{clip}.txt").write_text(_agenda([(str(n), "", _title(n), MAYOR) for n in range(1, rows + 1)]))
+    return ids
+
+
+def test_meeting_above_a_quarter_unmatched_is_skipped_and_its_rows_listed(seeded):
+    ids = _edge(seeded["cache"], 4, 2, slug=SLUG)
+    plan = _plan(seeded)
+    meeting = _by_clip(plan)["1800"]
+    assert (meeting["status"], meeting["reason"]) == ("skipped", "unmatched share above 25%")
+    assert meeting["changes"] == [] and meeting["inserts"] == [] and meeting["merge_groups"] == []
+    assert [(u["id"], u["outcome"]) for u in meeting["unmatched"]] == [(ids[0], "text_differs"), (ids[1], "text_differs")]
+    first = meeting["unmatched"][0]
+    assert first["pdf_title"] == _title(1)
+    assert first["differs_at"] == len("ITEM 1.\nA")
+    assert first["stored_near"] == "ITEM 1.\nAn Ordinance of anoth"
+    assert first["pdf_near"] == "A Resolution authorizi"
+    totals = plan["totals"]
+    assert totals["meetings_skipped"]["unmatched share above 25%"] == 1
+    assert totals["meetings_planned"] == 3
+    # Its rows are counted by outcome and in the share; nothing of it is counted as a change.
+    assert totals["rows_by_outcome"]["text_differs"] == 2 and totals["rows_by_outcome"]["matched_text"] == 27
+    assert (totals["unmatched_rows"], totals["marker_rows"]) == (3, 32)
+    assert totals["rows_to_change"] == 28
+    assert plan["stop"] is True
+
+
+def test_meeting_at_exactly_a_quarter_unmatched_is_planned(clean, tmp_path):
+    from docket.services.agenda_text import plan_window
+
+    _edge(tmp_path, 4, 1)
+    plan = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)
+    assert plan["meetings"][0]["status"] == "planned"
+    assert len(plan["meetings"][0]["changes"]) == 3
+    assert plan["stop"] is True
+
+
+@pytest.mark.parametrize("rows, stop", [(20, False), (19, True)])
+def test_stop_is_above_five_percent_unmatched(clean, tmp_path, rows, stop):
+    from docket.services.agenda_text import plan_window
+
+    _edge(tmp_path, rows, 1)
+    plan = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)
+    assert plan["totals"]["unmatched_share"] == pytest.approx(1 / rows)
+    assert plan["stop"] is stop
+    # Stopped or not, the plan is whole: the operator reads what would have changed.
+    assert plan["meetings"][0]["status"] == "planned"
+
+
+@pytest.mark.parametrize("day, counted", [(date(2025, 1, 1), "ai_rerun_rows"), (date(2024, 12, 31), "before_ai_rerun_rows")])
+def test_rows_of_2025_and_later_are_the_ai_reruns_count(clean, tmp_path, day, counted):
+    from docket.services.agenda_text import plan_window
+
+    _edge(tmp_path, 4, 0, day=day)
+    totals = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)["totals"]
+    assert {k: totals[k] for k in ("ai_rerun_rows", "before_ai_rerun_rows")} == {
+        "ai_rerun_rows": 0, "before_ai_rerun_rows": 0, counted: 4}
+    assert totals[f"{counted}_by_status"] == {"completed": 4}
+
+
+def test_an_unmatched_row_is_in_no_merge_group(clean, tmp_path):
+    from docket.services.agenda_text import plan_window
+
+    ids = _edge(tmp_path, 8, 0)
+    with db_cursor() as cur:
+        cur.execute("SELECT meeting_id FROM agenda_items WHERE id = %s", (ids[0],))
+        meeting = cur.fetchone()["meeting_id"]
+        _row(cur, meeting, "ADDENDUM ITEM 2.")
+        again = _player(cur, meeting, "ITEM 3.", _title(3))
+    plan = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)
+    assert plan["meetings"][0]["status"] == "planned"
+    assert plan["meetings"][0]["merge_groups"] == [[ids[2], again]]
+
+
+def test_the_values_are_the_enrichments(seeded, monkeypatch):
+    """The cleaned title and the enriched sponsor are used, and the parsed ones only when those are empty."""
+    from docket.services import agenda_text
+
+    def enriching(title, description, is_consent):
+        return {"clean_title": "CLEAN " + title, "sponsor": "Councilor Smith", "dollars_amount": 5, "topic": "t",
+                "significance_score": 1.0, "consent_placement_score": 2.0}
+
+    monkeypatch.setattr(agenda_text, "enrich_agenda_item", enriching)
+    plan = _plan(seeded)
+    change = next(c for c in _by_clip(plan)["1931"]["changes"] if c["id"] == seeded["a3"])
+    assert change["new"]["title"] == "CONSENT ITEM 3.\nCLEAN " + _title(3)
+    assert (change["new"]["sponsor"], change["new"]["dollars_amount"], change["new"]["topic"]) == ("Councilor Smith", 5, "t")
+    insert = _by_clip(plan)["1993"]["inserts"][0]
+    assert (insert["title"], insert["sponsor"]) == ("CLEAN " + _title(52), "Councilor Smith")
+    assert (insert["dollars_amount"], insert["topic"]) == (5, "t")
+    assert (insert["significance_score"], insert["consent_placement_score"]) == (1.0, 2.0)
+
+    def empty(title, description, is_consent):
+        return {**enriching(title, description, is_consent), "clean_title": "", "sponsor": None}
+
+    monkeypatch.setattr(agenda_text, "enrich_agenda_item", empty)
+    insert = _by_clip(_plan(seeded))["1993"]["inserts"][0]
+    assert (insert["title"], insert["sponsor"]) == (_title(52), "the Mayor")
+
+
+def test_tail_that_differs_is_listed_with_the_place(clean, tmp_path):
+    from docket.services.agenda_text import plan_window
+
+    with db_cursor() as cur:
+        meeting = _meeting(cur, _city(cur, EDGE_SLUG), "1800", date(2025, 3, 4))
+        amended = _player(cur, meeting, "ITEM 1.", _title(1).replace("$125,000.00", "$150,000.00"))
+        for n in range(2, 6):
+            _player(cur, meeting, f"ITEM {n}.", _title(n))
+        _row(cur, meeting, "ADDENDUM ITEM 2.")
+    (tmp_path / "1800.txt").write_text(_agenda([(str(n), "", _title(n), MAYOR) for n in range(1, 6)]))
+    unmatched = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)["meetings"][0]["unmatched"]
+    assert [u["outcome"] for u in unmatched] == ["tail_differs", "addendum_bare"]
+    stored = unmatched[0]["stored_title"]
+    assert unmatched[0]["id"] == amended
+    assert stored[unmatched[0]["differs_at"] - 2: unmatched[0]["differs_at"] + 1] == "$15"
+    assert "$150,000.00" in unmatched[0]["stored_near"] and "$125,000.00" in unmatched[0]["pdf_near"]
+    assert unmatched[1]["pdf_title"] == _title(2) and unmatched[1]["differs_at"] is None
+
+
+def test_plan_of_an_unknown_city_is_refused(clean, tmp_path):
+    from docket.services.agenda_text import plan_window
+
+    with pytest.raises(ValueError, match="no_such_city"):
+        plan_window("no_such_city", SINCE, UNTIL, tmp_path)
+
+
+@pytest.mark.parametrize("call", ["plan_window", "list_window"])
+def test_reads_are_made_in_a_read_only_transaction(seeded, monkeypatch, call):
+    from psycopg2.extras import RealDictCursor
+
+    from docket.services import agenda_text
+
+    made: list[str] = []
+
+    class RecordingDict(RealDictCursor):
+        def execute(self, query, vars=None):
+            made.append(query if isinstance(query, str) else query.decode())
+            return super().execute(query, vars)
+
+    monkeypatch.setattr(agenda_text.psycopg2.extras, "RealDictCursor", RecordingDict)
+    if call == "plan_window":
+        agenda_text.plan_window(SLUG, SINCE, UNTIL, seeded["cache"])
+    else:
+        agenda_text.list_window(SLUG, SINCE, UNTIL)
+    statements = [" ".join(s.split()) for s in made]
+    assert statements[0] == "SET TRANSACTION READ ONLY"
+    assert all(s.startswith("SELECT") for s in statements[1:]) and len(statements) > 1
+
+
+def test_plan_writes_nothing(seeded):
+    before = _checksum()
+    _plan(seeded)
+    assert _checksum() == before
+
+
+# --- fetch_agendas --------------------------------------------------------------
+
+PDF = b"%PDF-1.7 the bytes of an agenda"
+
+
+class _Response:
+    def __init__(self, content=PDF, status=200):
+        self.content = content
+        self.status_code = status
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(f"{self.status_code} Client Error")
+
+
+@pytest.fixture
+def web(monkeypatch):
+    """Patch the request, the pause and the PDF reader; record them in the order made."""
+    from docket.services import agenda_text
+
+    calls: list = []
+    answers: dict = {}
+
+    def get(url, **kwargs):
+        calls.append(("get", url))
+        answer = answers.get(url, _Response())
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(agenda_text.requests, "get", get)
+    monkeypatch.setattr(agenda_text.time, "sleep", lambda seconds: calls.append(("sleep", seconds)))
+    monkeypatch.setattr(agenda_text, "extract_text_from_pdf", lambda content: "text of " + content.decode())
+    return calls, answers
+
+
+def _m(clip: str, url: str | None = "default") -> dict:
+    return {"id": int(clip), "external_id": clip, "meeting_date": date(2025, 1, 7),
+            "agenda_url": f"http://city.example/{clip}.pdf" if url == "default" else url}
+
+
+def test_fetch_saves_the_pdf_and_its_text_and_pauses_after_each_request(web, tmp_path):
+    from docket.services.agenda_text import fetch_agendas
+
+    calls, _ = web
+    cache = tmp_path / "made" / "by-the-fetch"
+    results = fetch_agendas([_m("1931"), _m("1932")], cache)
+    assert results == [{"clip": "1931", "status": "fetched", "reason": None},
+                       {"clip": "1932", "status": "fetched", "reason": None}]
+    assert calls == [("get", "http://city.example/1931.pdf"), ("sleep", 2.0),
+                     ("get", "http://city.example/1932.pdf"), ("sleep", 2.0)]
+    assert (cache / "1931.pdf").read_bytes() == PDF
+    assert (cache / "1931.txt").read_text() == "text of " + PDF.decode()
+
+
+@pytest.mark.parametrize("asked, slept", [(0.0, 2.0), (1.9, 2.0), (2.0, 2.0), (5.5, 5.5)])
+def test_fetch_never_pauses_less_than_two_seconds(web, tmp_path, asked, slept):
+    from docket.services.agenda_text import fetch_agendas
+
+    calls, _ = web
+    fetch_agendas([_m("1931")], tmp_path, delay=asked)
+    assert calls[-1] == ("sleep", slept)
+
+
+def test_fetch_does_not_ask_for_a_file_it_has(web, tmp_path):
+    from docket.services.agenda_text import fetch_agendas
+
+    calls, _ = web
+    fetch_agendas([_m("1931")], tmp_path)
+    del calls[:]
+    assert fetch_agendas([_m("1931")], tmp_path) == [{"clip": "1931", "status": "cached", "reason": None}]
+    assert calls == []
+
+
+def test_fetch_records_a_meeting_with_no_agenda_and_makes_no_request(web, tmp_path):
+    from docket.services.agenda_text import fetch_agendas
+
+    calls, _ = web
+    assert fetch_agendas([_m("1650", None)], tmp_path) == [{"clip": "1650", "status": "skipped", "reason": "no agenda"}]
+    assert calls == []
+    assert (tmp_path / "1650.skip").read_text() == "no agenda\n"
+    assert not (tmp_path / "1650.txt").exists()
+
+
+@pytest.mark.parametrize(
+    "answer, reason",
+    [
+        (_Response(status=404), "fetch failed: 404 Client Error"),
+        (requests.ConnectionError("no answer"), "fetch failed: no answer"),
+        (_Response(content=b"<html>Not here</html>"), "fetch failed: the body is not a PDF"),
+    ],
+)
+def test_fetch_records_a_failure_and_still_pauses(web, tmp_path, answer, reason):
+    from docket.services.agenda_text import fetch_agendas
+
+    calls, answers = web
+    answers["http://city.example/1972.pdf"] = answer
+    results = fetch_agendas([_m("1972"), _m("1931")], tmp_path)
+    assert results == [{"clip": "1972", "status": "skipped", "reason": reason},
+                       {"clip": "1931", "status": "fetched", "reason": None}]
+    assert calls[:2] == [("get", "http://city.example/1972.pdf"), ("sleep", 2.0)]
+    assert (tmp_path / "1972.skip").read_text() == reason + "\n"
+    assert not (tmp_path / "1972.txt").exists() and not (tmp_path / "1972.pdf").exists()
+
+
+def test_fetch_records_a_pdf_whose_text_cannot_be_read(web, tmp_path, monkeypatch):
+    from docket.services import agenda_text
+
+    def broken(content):
+        raise RuntimeError("damaged")
+
+    monkeypatch.setattr(agenda_text, "extract_text_from_pdf", broken)
+    results = agenda_text.fetch_agendas([_m("1931")], tmp_path)
+    assert results == [{"clip": "1931", "status": "skipped",
+                        "reason": "fetch failed: the PDF's text could not be read: damaged"}]
+    assert not (tmp_path / "1931.txt").exists()
+
+
+def test_fetch_does_not_retry_a_skip_unless_told(web, tmp_path):
+    from docket.services.agenda_text import fetch_agendas
+
+    calls, answers = web
+    answers["http://city.example/1972.pdf"] = _Response(status=404)
+    fetch_agendas([_m("1972")], tmp_path)
+    del calls[:]
+    answers.clear()
+    assert fetch_agendas([_m("1972")], tmp_path) == [
+        {"clip": "1972", "status": "skipped", "reason": "fetch failed: 404 Client Error"}]
+    assert calls == []
+    assert fetch_agendas([_m("1972")], tmp_path, retry_skipped=True) == [
+        {"clip": "1972", "status": "fetched", "reason": None}]
+    assert calls == [("get", "http://city.example/1972.pdf"), ("sleep", 2.0)]
+    assert not (tmp_path / "1972.skip").exists() and (tmp_path / "1972.txt").exists()
+
+
+def test_fetch_copies_a_seed_file_in_place_of_a_download(web, tmp_path):
+    from docket.services.agenda_text import fetch_agendas
+
+    calls, _ = web
+    seed, cache = tmp_path / "seed", tmp_path / "cache"
+    seed.mkdir()
+    (seed / "agenda-1931.pdf").write_bytes(b"%PDF-1.4 seeded")
+    # A seed file that is not a PDF (the spike saved an empty one for clip 1972) is not used.
+    (seed / "agenda-1972.pdf").write_bytes(b"")
+    results = fetch_agendas([_m("1931"), _m("1972"), _m("1650", None)], cache, seed_dir=seed)
+    assert [(r["clip"], r["status"]) for r in results] == [("1931", "seeded"), ("1972", "fetched"), ("1650", "skipped")]
+    assert calls == [("get", "http://city.example/1972.pdf"), ("sleep", 2.0)]
+    assert (cache / "1931.pdf").read_bytes() == b"%PDF-1.4 seeded"
+    assert (cache / "1931.txt").read_text() == "text of %PDF-1.4 seeded"
+    assert (cache / "1972.pdf").read_bytes() == PDF
+
+
+def test_fetch_seeds_a_meeting_that_has_no_agenda_link(web, tmp_path):
+    from docket.services.agenda_text import fetch_agendas
+
+    seed = tmp_path / "seed"
+    seed.mkdir()
+    (seed / "agenda-1650.pdf").write_bytes(PDF)
+    assert fetch_agendas([_m("1650", None)], tmp_path / "cache", seed_dir=seed)[0]["status"] == "seeded"
+
+
+# --- scripts/match_agenda_text.py ------------------------------------------------
+
+
+def _script_main():
+    from scripts.match_agenda_text import main
+
+    return main
+
+
+def _window_args(s: dict | None = None, slug: str = SLUG) -> list[str]:
+    args = ["--city", slug, "--since", "2024-01-01", "--until", "2026-12-31"]
+    return args + (["--cache", str(s["cache"])] if s else [])
+
+
+def test_dry_run_prints_the_totals_and_writes_nothing(seeded, capsys):
+    before = _checksum()
+    assert _script_main()(["dry-run", *_window_args(seeded)]) == 0
+    assert _checksum() == before
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == f"city={SLUG} window=2024-01-01..2026-12-31 meetings=9"
+    assert lines[1] == "planned=3 skipped=6"
+    assert "skipped, no agenda=1" in lines and "skipped, number twice in PDF=1" in lines
+    assert ("rows by outcome: pdf_row=2 not_an_item=2 not_in_pdf=1 addendum_bare=0 matched_number_only=2 "
+            "matched_text=25 text_differs=0 tail_differs=0") in lines
+    assert "rows that would change=28 (2024=2, 2025=25, 2026=1)" in lines
+    assert "items to insert=1" in lines
+    assert "unmatched=1 of 28 rows with a marker (3.57%)" in lines
+    assert any(line.startswith("values that would change: is_consent=1 sponsor=27 dollars_amount=27 topic=") for line in lines)
+    assert "values that would become empty=2" in lines
+    assert f"would become empty: item {seeded['a23']} sponsor" in lines
+    assert f"would become empty: item {seeded['a23']} dollars_amount" in lines
+    assert ("hearings, old title against new: newly read=26 date newly found=0 no longer read=0 "
+            "date differs=0 same=2") in lines
+    assert "merge groups=1 rows a merge would retire=2" in lines
+    assert "changed rows dated 2025-01-01 or later=26 (completed=23, data_quality_skipped=2, withdrawn=1)" in lines
+    assert "changed rows dated before 2025-01-01=2 (completed=2)" in lines
+    assert any(line.startswith("description bytes to add=") for line in lines)
+    assert "skipped: 2024-02-13 clip 1651 fetch failed" in lines
+    assert lines[-1] == "nothing written"
+    assert not any(line.startswith("STOP") for line in lines)
+
+
+def test_dry_run_saves_the_whole_plan_as_json_lines(seeded, tmp_path, capsys):
+    out = tmp_path / "plan.jsonl"
+    assert _script_main()(["dry-run", *_window_args(seeded), "--out", str(out)]) == 0
+    lines = [json.loads(line) for line in out.read_text().splitlines()]
+    assert lines[0]["kind"] == "totals" and lines[0]["stop"] is False
+    assert lines[0]["totals"]["rows_to_change"] == 28
+    assert (lines[0]["slug"], lines[0]["since"], lines[0]["until"]) == (SLUG, "2024-01-01", "2026-12-31")
+    meetings = {line["clip"]: line for line in lines[1:]}
+    assert len(lines) == 10 and all(line["kind"] == "meeting" for line in lines[1:])
+    change = next(c for c in meetings["1931"]["changes"] if c["id"] == seeded["a3"])
+    assert change["old"]["title"] == f"CONSENT ITEM 3.\n{_title(3)}"[:255]
+    assert change["new"]["description"] == _title(3) + MAYOR
+    assert meetings["1931"]["unmatched"][0]["stored_title"].startswith("ADDENDUM ITEM 76.")
+    assert meetings["1993"]["inserts"][0]["external_id"] == "agenda-1993-52"
+    assert meetings["1650"]["reason"] == "no agenda" and meetings["1931"]["date"] == "2025-12-02"
+
+
+def test_dry_run_above_the_threshold_exits_4_with_the_stop_line(seeded, tmp_path, capsys):
+    _edge(seeded["cache"], 4, 2, slug=SLUG)
+    before = _checksum()
+    out = tmp_path / "plan.jsonl"
+    assert _script_main()(["dry-run", *_window_args(seeded), "--out", str(out)]) == 4
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[-1] == "STOP: unmatched share 9.38% is above 5%"
+    assert lines[-2] == "nothing written"
+    assert "skipped: 2025-03-04 clip 1800 unmatched share above 25%" in lines
+    # The plan is still saved, so the operator can read every unmatched row.
+    assert json.loads(out.read_text().splitlines()[0])["stop"] is True
+    assert _checksum() == before
+
+
+def test_dry_run_of_a_window_with_no_meeting_prints_zero(clean, tmp_path, capsys):
+    with db_cursor() as cur:
+        _city(cur, EDGE_SLUG)
+    assert _script_main()(["dry-run", *_window_args(slug=EDGE_SLUG), "--cache", str(tmp_path / "none")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == f"city={EDGE_SLUG} window=2024-01-01..2026-12-31 meetings=0"
+    assert "unmatched=0 of 0 rows with a marker (0.00%)" in lines
+    assert lines[-1] == "nothing written"
+    assert not (tmp_path / "none").exists()
+
+
+@pytest.mark.parametrize("command", ["dry-run", "fetch"])
+def test_script_exits_2_for_an_unknown_city(clean, tmp_path, capsys, command):
+    assert _script_main()([command, *_window_args(slug="no_such_city"), "--cache", str(tmp_path)]) == 2
+    assert "no_such_city" in capsys.readouterr().err
+
+
+def test_script_fetch_prints_one_line_per_meeting_and_the_total(seeded, web, tmp_path, capsys):
+    calls, answers = web
+    cache, seed = tmp_path / "fetched", tmp_path / "seed"
+    seed.mkdir()
+    (seed / "agenda-1993.pdf").write_bytes(PDF)
+    answers["http://city.example/agenda.pdf"] = _Response()
+    cache.mkdir()
+    (cache / "1931.txt").write_text("already here")
+    before = _checksum()
+    args = ["fetch", *_window_args(), "--cache", str(cache), "--seed", str(seed), "--delay", "3"]
+    assert _script_main()(args) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:2] == ["2026-06-02 clip 1993 seeded", "2025-12-02 clip 1931 cached"]
+    assert "2024-02-06 clip 1650 skipped no agenda" in lines
+    assert "2024-03-05 clip 1700 fetched" in lines
+    assert lines[-1] == "fetched=6 seeded=1 cached=1 skipped=1"
+    assert len(lines) == 10
+    assert [c for c in calls if c[0] == "sleep"] == [("sleep", 3.0)] * 6
+    assert _checksum() == before
+
+
+def test_script_fetch_retries_skips_only_when_told(seeded, web, tmp_path, capsys):
+    calls, answers = web
+    cache = tmp_path / "fetched"
+    answers["http://city.example/agenda.pdf"] = _Response(status=404)
+    args = ["fetch", *_window_args(), "--cache", str(cache)]
+    assert _script_main()(args) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "fetched=0 seeded=0 cached=0 skipped=9"
+    answers.clear()
+    del calls[:]
+    assert _script_main()(args) == 0
+    assert calls == []
+    assert _script_main()([*args, "--retry-skipped"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "fetched=8 seeded=0 cached=0 skipped=1"
+    assert [c for c in calls if c[0] == "sleep"] == [("sleep", 2.0)] * 8
+
+
+# --- apply_window (plan `birmingham-items-match-city-documents`, M4) ---------------
+#
+# The write: the planned text goes onto the rows that exist, one statement per
+# meeting, and the rows the write changed can be queued for the item pipeline.
+# The seeded city has three planned meetings: clip 1993 (2026, one row to
+# change and one item to insert), clip 1931 (2025, 25 rows to change) and clip
+# 1700 (2024, two rows to change).
+
+MB = 1024 * 1024
+_WRITTEN = ("title", "description", "is_consent", "sponsor", "dollars_amount", "topic")
+
+
+def _city_rows(slug: str = SLUG) -> dict:
+    """Every stored row of the city, by id: what the apply writes, and everything else it must not touch."""
+    with db_cursor() as cur:
+        cur.execute(
+            """SELECT a.id, a.title, a.description, a.is_consent, a.sponsor, a.dollars_amount, a.topic,
+                      a.search_vector::text AS search_vector,
+                      to_jsonb(a) - 'title' - 'description' - 'is_consent' - 'sponsor' - 'dollars_amount'
+                                  - 'topic' - 'search_vector' AS rest
+                 FROM agenda_items a
+                 JOIN meetings m ON m.id = a.meeting_id
+                 JOIN municipalities mu ON mu.id = m.municipality_id
+                WHERE mu.slug = %s""",
+            (slug,),
+        )
+        return {row["id"]: dict(row) for row in cur.fetchall()}
+
+
+def _lines(path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def _apply(plan: dict, path, said: list | None = None) -> dict:
+    from docket.services.agenda_text import apply_window
+
+    return apply_window(plan, path, report=(said if said is not None else []).append)
+
+
+def _set(ids, **columns) -> None:
+    assignments = ", ".join(f"{column} = %s" for column in columns)
+    with db_cursor() as cur:
+        cur.execute(f"UPDATE agenda_items SET {assignments} WHERE id = ANY(%s)", (*columns.values(), list(ids)))
+
+
+def _status(ids) -> dict:
+    with db_cursor() as cur:
+        cur.execute(
+            "SELECT id, processing_status::text AS status, ai_rewrite_version, ai_extraction_version "
+            "FROM agenda_items WHERE id = ANY(%s)", (list(ids),))
+        return {row["id"]: (row["status"], row["ai_rewrite_version"], row["ai_extraction_version"])
+                for row in cur.fetchall()}
+
+
+@pytest.fixture
+def written_by_ai(seeded):
+    """The seeded city with the AI's lines on every row, at the current prompt versions."""
+    from docket.ai.extraction import EXTRACTION_PROMPT_VERSION
+    from docket.ai.rewrite import ITEM_REWRITE_PROMPT_VERSION
+
+    with db_cursor() as cur:
+        cur.execute(
+            """UPDATE agenda_items a
+                  SET headline = 'Headline of ' || a.id, summary = 'Summary of ' || a.id,
+                      why_it_matters = 'Why ' || a.id, ai_generated_at = NOW(),
+                      ai_extraction_version = %s, ai_rewrite_version = %s
+                 FROM meetings m JOIN municipalities mu ON mu.id = m.municipality_id
+                WHERE m.id = a.meeting_id AND mu.slug = %s""",
+            (EXTRACTION_PROMPT_VERSION, ITEM_REWRITE_PROMPT_VERSION, SLUG),
+        )
+    seeded["versions"] = (EXTRACTION_PROMPT_VERSION, ITEM_REWRITE_PROMPT_VERSION)
+    return seeded
+
+
+def test_apply_writes_the_planned_text_onto_the_rows_and_touches_nothing_else(written_by_ai, tmp_path):
+    s = written_by_ai
+    before = _city_rows()
+    plan = _plan(s)
+    changes = {c["id"]: c for m in plan["meetings"] for c in m["changes"]}
+    assert len(changes) == 28
+
+    result = _apply(plan, tmp_path / "applied.jsonl")
+
+    assert (result["refused"], result["updated"], result["inserted"], result["guard_refused"]) == (None, 28, 1, 0)
+    assert result["faulted"] == [] and result["stopped_for_size"] is False and result["meetings_left"] == []
+    after = _city_rows()
+    assert len(after) == len(before) + 1
+    for item_id, row in before.items():
+        # id, external_id, item_number, the video time, the status and every AI column are as they were.
+        assert after[item_id]["rest"] == row["rest"]
+        if item_id in changes:
+            assert {c: after[item_id][c] for c in _WRITTEN} == changes[item_id]["new"]
+        else:
+            assert after[item_id] == row
+    assert after[s["a3"]]["title"] == f"CONSENT ITEM 3.\n{_title(3)}"
+    assert after[s["a3"]]["description"] == _title(3) + MAYOR
+    assert after[s["a3"]]["rest"]["headline"] == f"Headline of {s['a3']}"
+    assert after[s["a3"]]["rest"]["processing_status"] == "completed"
+    assert after[s["a3"]]["rest"]["video_timestamp_seconds"] == 60
+    assert after[s["a4"]]["is_consent"] is True
+    assert after[s["a3"]]["sponsor"] == "the Mayor" and float(after[s["a3"]]["dollars_amount"]) == 125000.0
+    assert after[s["a22_withdrawn"]]["rest"]["processing_status"] == "withdrawn"
+    # A value the PDF's text does not give is written empty, as the dry run listed it.
+    assert after[s["a23"]]["sponsor"] is None and after[s["a23"]]["dollars_amount"] is None
+
+
+def test_apply_leaves_what_hangs_off_a_changed_row(written_by_ai, tmp_path):
+    s = written_by_ai
+    item = s["a3"]
+    with db_cursor() as cur:
+        cur.execute("SELECT municipality_id FROM meetings WHERE id = %s", (s["a"],))
+        city = cur.fetchone()["municipality_id"]
+        cur.execute("INSERT INTO votes (meeting_id, result, source) VALUES (%s, 'passed', 'minutes_text') RETURNING id",
+                    (s["a"],))
+        vote = cur.fetchone()["id"]
+        cur.execute(
+            """INSERT INTO vote_agenda_items (vote_id, agenda_item_id, association_type, match_method, match_confidence)
+               VALUES (%s, %s, 'explicit', 'item_number', 0.9)""", (vote, item))
+        cur.execute("INSERT INTO transcripts (meeting_id, status) VALUES (%s, 'uploaded') RETURNING id", (s["a"],))
+        transcript = cur.fetchone()["id"]
+        cur.execute(
+            """INSERT INTO transcript_segments (transcript_id, seq, start_s, end_s, text, agenda_item_id, assignment_method)
+               VALUES (%s, 1, 60, 65, 'the clerk reads item three', %s, 'index_point')""", (transcript, item))
+        cur.execute(
+            """INSERT INTO public_hearings (municipality_id, hearing_date, kind, subject, subject_key, rule_version)
+               VALUES (%s, '2026-01-06', 'other', 'matter 3', 'matter 3', 1) RETURNING id""", (city,))
+        hearing = cur.fetchone()["id"]
+        cur.execute("INSERT INTO public_hearing_items (agenda_item_id, hearing_id) VALUES (%s, %s)", (item, hearing))
+
+    def hanging() -> tuple:
+        with db_cursor() as cur:
+            cur.execute("SELECT vote_id, is_active, match_method FROM vote_agenda_items WHERE agenda_item_id = %s", (item,))
+            links = [tuple(r.values()) for r in cur.fetchall()]
+            cur.execute("SELECT transcript_id, seq, text FROM transcript_segments WHERE agenda_item_id = %s", (item,))
+            segments = [tuple(r.values()) for r in cur.fetchall()]
+            cur.execute("SELECT hearing_id FROM public_hearing_items WHERE agenda_item_id = %s", (item,))
+            return links, segments, [tuple(r.values()) for r in cur.fetchall()]
+
+    before = hanging()
+    assert before == ([(vote, True, "item_number")], [(transcript, 1, "the clerk reads item three")], [(hearing,)])
+    assert _apply(_plan(s), tmp_path / "applied.jsonl")["updated"] == 28
+    assert _city_rows()[item]["description"] == _title(3) + MAYOR
+    assert hanging() == before
+
+
+def test_search_finds_a_word_only_the_new_description_holds(written_by_ai, tmp_path):
+    """The row trigger fires on the bulk statement, so the search index follows with no step of its own."""
+    s = written_by_ai
+
+    def found(word: str) -> set:
+        with db_cursor() as cur:
+            cur.execute(
+                "SELECT id FROM agenda_items WHERE id = ANY(%s) AND search_vector @@ plainto_tsquery('english', %s)",
+                ([s["a3"], s["a21_bare"], s["roll_call"]], word))
+            return {row["id"] for row in cur.fetchall()}
+
+    # "Director" is in the attribution, which only the description holds.
+    assert "director" not in f"CONSENT ITEM 3.\n{_title(3)}".lower()
+    assert found("Director") == set()
+    _apply(_plan(s), tmp_path / "applied.jsonl")
+    assert found("Director") == {s["a3"], s["a21_bare"]}
+
+
+def test_apply_goes_newest_first_and_records_each_meeting(written_by_ai, tmp_path):
+    s = written_by_ai
+    path, said = tmp_path / "applied.jsonl", []
+    plan = _plan(s)
+    plan["meetings"].reverse()  # the order is the apply's, not the plan's
+    result = _apply(plan, path, said)
+    lines = _lines(path)
+    assert [line["clip"] for line in lines] == ["1993", "1931", "1700"]
+    assert result["meetings"] == lines
+    b, a, c = lines
+    assert b["slug"] == SLUG and b["meeting_id"] == s["b"] and b["date"] == "2026-06-02"
+    assert b["updated"] == [s["b51"]] and b["refused"] == [] and len(b["inserted"]) == 1
+    assert a["date"] == "2025-12-02" and len(a["updated"]) == 25 and a["updated"] == sorted(a["updated"])
+    assert s["a3"] in a["updated"] and s["roll_call"] not in a["updated"] and s["a76"] not in a["updated"]
+    assert a["inserted"] == [] and c["updated"] == sorted([s["c1"], s["c2"]])
+    # A skipped meeting has no line.
+    assert set(line["meeting_id"] for line in lines) == {s["a"], s["b"], s["c"]}
+    assert said[0] == f"database size before={result['bytes_before']} bytes"
+    assert said[1:4] == [
+        "2026-06-02 clip 1993 updated=1 inserted=1 left alone by the guard=0",
+        "2025-12-02 clip 1931 updated=25 inserted=0 left alone by the guard=0",
+        "2024-03-05 clip 1700 updated=2 inserted=0 left alone by the guard=0",
+    ]
+    assert said[4] == "meetings applied=3 faulted=0 rows updated=28 items inserted=1 rows left alone by the guard=0"
+    assert said[5] == f"database size before={result['bytes_before']} after={result['bytes_after']} bytes"
+    assert len(said) == 6 and result["bytes_before"] > 0 and result["bytes_after"] > 0
+
+
+def test_guard_leaves_a_row_another_hand_changed_and_counts_it(written_by_ai, tmp_path):
+    s = written_by_ai
+    plan = _plan(s)
+    _set([s["a3"]], title="CONSENT ITEM 3.\nRetitled by an admin since the plan was read")
+    _set([s["a4"]], description="Described by an admin since the plan was read")
+    path, said = tmp_path / "applied.jsonl", []
+
+    result = _apply(plan, path, said)
+
+    rows = _city_rows()
+    assert rows[s["a3"]]["title"] == "CONSENT ITEM 3.\nRetitled by an admin since the plan was read"
+    assert rows[s["a3"]]["description"] is None
+    assert rows[s["a4"]]["description"] == "Described by an admin since the plan was read"
+    assert rows[s["a4"]]["title"] == f"CONSENT ITEM 4.\n{_title(4)}"[:255] and rows[s["a4"]]["is_consent"] is False
+    assert rows[s["a5"]]["description"] == _title(5) + MAYOR
+    assert (result["updated"], result["guard_refused"]) == (26, 2)
+    a = next(line for line in _lines(path) if line["clip"] == "1931")
+    assert a["refused"] == sorted([s["a3"], s["a4"]]) and len(a["updated"]) == 23
+    assert "2025-12-02 clip 1931 updated=23 inserted=0 left alone by the guard=2" in said
+
+
+def test_guard_reads_a_missing_description_as_a_value(written_by_ai, tmp_path):
+    """A row planned with a description that has since lost it is left alone, and so is the reverse."""
+    s = written_by_ai
+    plan = _plan(s)
+    _set([s["b51"]], description=None)
+    result = _apply(plan, tmp_path / "applied.jsonl")
+    assert _city_rows()[s["b51"]]["description"] is None
+    assert (result["updated"], result["guard_refused"]) == (27, 1)
+
+
+def test_second_apply_updates_no_row(written_by_ai, tmp_path):
+    s = written_by_ai
+    path = tmp_path / "applied.jsonl"
+    plan = _plan(s)
+    assert _apply(plan, path)["updated"] == 28
+    after_first = _city_rows()
+
+    # The same plan again: every row now holds the new text, so the guard leaves all of them.
+    again = _apply(plan, path)
+    assert (again["updated"], again["inserted"], again["guard_refused"]) == (0, 0, 28)
+    assert _city_rows() == after_first
+
+    # The plan read again from the database, as the script reads it: nothing is left to change.
+    fresh = _plan(s)
+    assert fresh["totals"]["rows_to_change"] == 0 and fresh["totals"]["items_to_insert"] == 0
+    third = _apply(fresh, path)
+    assert (third["updated"], third["inserted"], third["guard_refused"], third["meetings"]) == (0, 0, 0, [])
+    assert _city_rows() == after_first
+    assert len(_lines(path)) == 6
+
+
+def test_swallowed_item_is_inserted_once_as_ingest_would_store_it(written_by_ai, tmp_path):
+    s = written_by_ai
+    path = tmp_path / "applied.jsonl"
+    plan = _plan(s)
+    # Enrichment gives this item no score; the plan's are written whatever they are.
+    _by_clip(plan)["1993"]["inserts"][0].update(significance_score=0.75, consent_placement_score=0.25)
+    first = _apply(plan, path)
+    assert first["inserted"] == 1
+    _apply(plan, path)
+    expected = enrich_agenda_item(_title(52), _title(52) + MAYOR, True)
+    with db_cursor() as cur:
+        cur.execute(
+            """SELECT id, meeting_id, external_id, item_number, title, description, is_consent, sponsor,
+                      dollars_amount, topic, significance_score, consent_placement_score,
+                      video_timestamp_seconds, processing_status::text AS status, headline
+                 FROM agenda_items WHERE external_id = 'agenda-1993-52'""")
+        rows = cur.fetchall()
+    assert len(rows) == 1
+    row = rows[0]
+    assert _lines(path)[0]["inserted"] == [row["id"]]
+    assert (row["meeting_id"], row["item_number"], row["title"]) == (s["b"], "52", _title(52))
+    assert (row["description"], row["is_consent"], row["sponsor"]) == (_title(52) + MAYOR, True, "the Mayor")
+    assert row["dollars_amount"] == expected["dollars_amount"] and row["topic"] == expected["topic"]
+    assert (row["significance_score"], row["consent_placement_score"]) == (0.75, 0.25)
+    # No video time, and new: the item pipeline takes it as it takes any new item.
+    assert (row["video_timestamp_seconds"], row["status"], row["headline"]) == (None, "pending", None)
+
+
+def test_fault_in_one_meeting_rolls_it_back_and_the_others_are_applied(written_by_ai, tmp_path):
+    s = written_by_ai
+    plan = _plan(s)
+    # The update of clip 1993 succeeds and its insert then fails: a title may not be empty of a value.
+    _by_clip(plan)["1993"]["inserts"][0]["title"] = None
+    before = _city_rows()
+    path, said = tmp_path / "applied.jsonl", []
+
+    result = _apply(plan, path, said)
+
+    rows = _city_rows()
+    assert rows[s["b51"]] == before[s["b51"]] and len(rows) == len(before)
+    assert rows[s["a3"]]["description"] == _title(3) + MAYOR and rows[s["c1"]]["description"] == _title(1) + MAYOR
+    assert [line["clip"] for line in _lines(path)] == ["1931", "1700"]
+    assert (result["updated"], result["inserted"]) == (27, 0)
+    assert [(f["meeting_id"], f["clip"], f["date"]) for f in result["faulted"]] == [(s["b"], "1993", "2026-06-02")]
+    assert "null value" in result["faulted"][0]["error"]
+    assert said[1].startswith("2026-06-02 clip 1993 FAULT, rolled back: ")
+    assert "meetings applied=2 faulted=1 rows updated=27 items inserted=0 rows left alone by the guard=0" in said
+
+
+def test_apply_writes_only_to_rows_of_the_meeting_it_names(written_by_ai, tmp_path):
+    s = written_by_ai
+    plan = _plan(s)
+    meetings = _by_clip(plan)
+    moved = meetings["1700"]["changes"].pop(0)
+    meetings["1993"]["changes"].append(moved)
+    before = _city_rows()
+    path = tmp_path / "applied.jsonl"
+    result = _apply(plan, path)
+    assert _city_rows()[moved["id"]] == before[moved["id"]]
+    assert result["guard_refused"] == 1 and _lines(path)[0]["refused"] == [moved["id"]]
+
+
+def test_apply_leaves_a_skipped_meeting_alone(written_by_ai, tmp_path):
+    s = written_by_ai
+    ids = _edge(s["cache"], 4, 2, slug=SLUG)
+    plan = _plan(s)
+    skipped = _by_clip(plan)["1800"]
+    assert skipped["status"] == "skipped"
+    # Changes that a hand put on a skipped meeting are not written either.
+    skipped["changes"] = [{"id": ids[2], "outcome": "matched_text", "processing_status": "completed",
+                           "old": {"title": f"ITEM 3.\n{_title(3)}"[:255], "description": None},
+                           "new": dict.fromkeys(_WRITTEN, None) | {"title": "x", "is_consent": False}}]
+    plan["stop"] = False
+    before = _city_rows()
+    path = tmp_path / "applied.jsonl"
+    _apply(plan, path)
+    after = _city_rows()
+    assert all(after[i] == before[i] for i in ids)
+    assert "1800" not in [line["clip"] for line in _lines(path)]
+
+
+def test_apply_refuses_a_plan_that_says_stop(written_by_ai, tmp_path):
+    s = written_by_ai
+    _edge(s["cache"], 4, 2, slug=SLUG)
+    plan = _plan(s)
+    assert plan["stop"] is True
+    before = _checksum()
+    path, said = tmp_path / "applied.jsonl", []
+    result = _apply(plan, path, said)
+    assert _checksum() == before and not path.exists()
+    assert (result["refused"], result["updated"], result["inserted"], result["meetings"]) == ("stop", 0, 0, [])
+    assert said == [f"database size before={result['bytes_before']} bytes",
+                    "REFUSED: unmatched share 9.38% is above 5%; nothing written"]
+
+
+@pytest.mark.parametrize("size, refused", [(800 * MB + 1, "size"), (800 * MB, None)])
+def test_apply_refuses_to_start_above_800_mb(written_by_ai, tmp_path, monkeypatch, size, refused):
+    from docket.services import agenda_text
+
+    assert agenda_text.MAX_DATABASE_BYTES_TO_START == 800 * MB
+    monkeypatch.setattr(agenda_text, "_database_bytes", lambda: size)
+    before = _checksum()
+    path, said = tmp_path / "applied.jsonl", []
+    result = _apply(_plan(written_by_ai), path, said)
+    assert result["refused"] == refused and result["bytes_before"] == size
+    if refused:
+        assert _checksum() == before and not path.exists() and result["updated"] == 0
+        assert said == [f"database size before={size} bytes",
+                        f"REFUSED: database size {size} bytes is above {800 * MB} bytes; nothing written"]
+    else:
+        assert result["updated"] == 28
+
+
+def test_apply_stops_between_two_meetings_when_the_database_passes_800_mb(written_by_ai, tmp_path, monkeypatch):
+    from docket.services import agenda_text
+
+    s = written_by_ai
+    sizes = iter([700 * MB, 799 * MB, 800 * MB + 1])  # the start, before clip 1993, before clip 1931
+    reads = []
+    monkeypatch.setattr(agenda_text, "_database_bytes", lambda: reads.append(1) or next(sizes))
+    before = _city_rows()
+    path, said = tmp_path / "applied.jsonl", []
+
+    result = _apply(_plan(s), path, said)
+
+    rows = _city_rows()
+    assert rows[s["b51"]]["description"] == _title(51) + MAYOR
+    assert rows[s["a3"]] == before[s["a3"]] and rows[s["c1"]] == before[s["c1"]]
+    assert [line["clip"] for line in _lines(path)] == ["1993"]
+    assert result["stopped_for_size"] is True and result["meetings_left"] == ["1931", "1700"]
+    assert (result["refused"], result["updated"], result["bytes_after"]) == (None, 1, 800 * MB + 1)
+    assert len(reads) == 3
+    assert f"STOPPED: database size {800 * MB + 1} bytes is above {800 * MB} bytes; meetings left=2: clip 1931, clip 1700" in said
+    assert said[-1] == f"database size before={700 * MB} after={800 * MB + 1} bytes"
+
+
+def test_apply_reads_the_size_at_the_start_before_each_meeting_and_at_the_end(written_by_ai, tmp_path, monkeypatch):
+    from docket.services import agenda_text
+
+    sizes = iter([10, 20, 30, 40, 50])
+    monkeypatch.setattr(agenda_text, "_database_bytes", lambda: next(sizes))
+    said: list = []
+    result = _apply(_plan(written_by_ai), tmp_path / "applied.jsonl", said)
+    assert (result["bytes_before"], result["bytes_after"], result["updated"]) == (10, 50, 28)
+    assert said[0] == "database size before=10 bytes" and said[-1] == "database size before=10 after=50 bytes"
+    assert next(sizes, None) is None
+
+
+def test_apply_is_one_statement_for_a_meeting_of_any_size(clean, tmp_path, monkeypatch):
+    from docket.services import agenda_text
+    from docket.services.agenda_text import plan_window
+
+    ids = _edge(tmp_path, 130, 0)
+    real, calls = agenda_text.psycopg2.extras.execute_values, []
+
+    def spy(cur, sql, argslist, **more):
+        calls.append((sql, len(argslist), more.get("page_size")))
+        return real(cur, sql, argslist, **more)
+
+    monkeypatch.setattr(agenda_text.psycopg2.extras, "execute_values", spy)
+    result = _apply(plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path), tmp_path / "applied.jsonl")
+    assert result["updated"] == 130 and len(calls) == 1
+    sql, rows, page_size = calls[0]
+    assert sql.lstrip().startswith("UPDATE agenda_items") and rows == 130 and page_size >= 130
+    assert _lines(tmp_path / "applied.jsonl")[0]["updated"] == ids
+
+
+# --- requeue ----------------------------------------------------------------------
+
+
+@pytest.fixture
+def applied(written_by_ai, tmp_path):
+    """The seeded city after the apply; `applied` and `queued` are the two record files."""
+    s = written_by_ai
+    s["applied"], s["queued"] = tmp_path / "applied.jsonl", tmp_path / "queued.jsonl"
+    result = _apply(_plan(s), s["applied"])
+    assert result["updated"] == 28
+    lines = {line["clip"]: line for line in _lines(s["applied"])}
+    s["a_updated"], s["b_updated"], s["c_updated"] = (lines[c]["updated"] for c in ("1931", "1993", "1700"))
+    s["b_inserted"] = lines["1993"]["inserted"][0]
+    # The inserted row is new and `pending`; here the item pipeline has already taken it.
+    _set([s["b_inserted"]], processing_status="completed")
+    return s
+
+
+def _requeue(s: dict, day: date, since: date = date(2025, 1, 1)) -> dict:
+    from docket.services.agenda_text import requeue
+
+    return requeue(s["applied"], s["queued"], since, day)
+
+
+def _claimed(ids, versions) -> set:
+    """The ids among `ids` that the worker's claim statement returns."""
+    from docket.ai.worker import claim_items_v3_sql
+    from docket.db import db
+
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(claim_items_v3_sql(), (*versions, 100_000))
+        got = {row[0] for row in cur.fetchall()}
+        conn.rollback()
+    return got & set(ids)
+
+
+def test_requeue_sets_both_columns_on_the_changed_rows_of_one_meeting(applied):
+    s = applied
+    _set([s["a6"]], processing_status="cross_stage_conflict")
+    _set([s["a7"]], processing_status="procedural_skipped")
+    _set([s["a8"]], processing_status="failed_permanent")
+    left = {s["a6"], s["a7"], s["a8"], s["a22_withdrawn"]}
+    extraction, rewrite = s["versions"]
+    everything = list(_city_rows())
+    before = _status(everything)
+
+    result = _requeue(s, date(2025, 12, 2))
+
+    expected = sorted(set(s["a_updated"]) - left)
+    assert len(expected) == 21 and s["a21_bare"] in expected and s["a5_bare"] in expected
+    assert result["queued"] == 21
+    assert result["meetings"] == [{"meeting_id": s["a"], "date": "2025-12-02", "ids": expected}]
+    after = _status(everything)
+    for item_id in everything:
+        if item_id in expected:
+            # Both columns, and the extraction version stays: the claim needs only one of the two.
+            assert after[item_id] == ("pending", None, extraction)
+        else:
+            assert after[item_id] == before[item_id]
+    assert after[s["a22_withdrawn"]] == ("withdrawn", rewrite, extraction)
+    assert after[s["a6"]][0] == "cross_stage_conflict"
+    # Rows of the meeting the apply did not change, and rows of other meetings, are not queued.
+    assert after[s["roll_call"]][0] == "completed" and after[s["a76"]][0] == "completed"
+    assert after[s["b51"]][0] == "completed" and after[s["c1"]][0] == "completed"
+    # The text, and the AI's lines until the run rewrites them, are untouched.
+    assert _city_rows()[s["a3"]]["rest"]["headline"] == f"Headline of {s['a3']}"
+
+    line, = _lines(s["queued"])
+    assert (line["meeting_id"], line["date"], line["ids"]) == (s["a"], "2025-12-02", expected)
+    from datetime import datetime
+    assert datetime.fromisoformat(line["time"]).tzinfo is not None
+
+
+def test_the_claim_statement_takes_the_queued_rows(applied):
+    s = applied
+    everything = list(_city_rows())
+    assert _claimed(everything, s["versions"]) == set()
+    queued = _requeue(s, date(2025, 12, 2))["meetings"][0]["ids"]
+    assert len(queued) == 24
+    assert _claimed(everything, s["versions"]) == set(queued)
+    assert s["a22_withdrawn"] not in queued
+
+
+def test_requeue_a_second_time_queues_nothing_more(applied):
+    s = applied
+    assert _requeue(s, date(2025, 12, 2))["queued"] == 24
+    assert _requeue(s, date(2025, 12, 2))["queued"] == 0
+    first, second = _lines(s["queued"])
+    assert len(first["ids"]) == 24 and second["ids"] == [] and second["meeting_id"] == s["a"]
+
+
+def test_requeue_refuses_a_date_before_since_and_a_date_that_was_not_applied(applied):
+    s = applied
+    before = _checksum()
+    with pytest.raises(ValueError, match="2024-03-05 is before 2025-01-01"):
+        _requeue(s, date(2024, 3, 5))
+    with pytest.raises(ValueError, match="no applied meeting is dated 2025-07-01"):
+        _requeue(s, date(2025, 7, 1))
+    # The boundary: a meeting dated the day of `since` is queued, the day before is refused.
+    with pytest.raises(ValueError, match="2025-12-02 is before 2025-12-03"):
+        _requeue(s, date(2025, 12, 2), since=date(2025, 12, 3))
+    assert _checksum() == before and not s["queued"].exists()
+    assert _requeue(s, date(2025, 12, 2), since=date(2025, 12, 2))["queued"] == 24
+
+
+def test_requeue_queues_only_rows_of_the_meeting_the_record_names(applied):
+    """A line whose ids a hand edited cannot reach a row of another meeting."""
+    s = applied
+    lines = _lines(s["applied"])
+    for line in lines:
+        if line["clip"] == "1931":
+            line["updated"] = [s["a3"], s["b51"], s["roll_call"]]
+    s["applied"].write_text("".join(json.dumps(line) + "\n" for line in lines))
+    result = _requeue(s, date(2025, 12, 2))
+    # roll_call is of the meeting and `completed`, so the statement takes it; b51 is another meeting's.
+    assert result["meetings"][0]["ids"] == sorted([s["a3"], s["roll_call"]])
+    assert _status([s["b51"]])[s["b51"]][0] == "completed"
+
+
+def test_requeue_reads_every_line_of_a_meeting_applied_in_two_runs(applied):
+    s = applied
+    lines = _lines(s["applied"])
+    a = next(line for line in lines if line["clip"] == "1931")
+    half = len(a["updated"]) // 2
+    second = dict(a, updated=a["updated"][half:])
+    a["updated"] = a["updated"][:half]
+    s["applied"].write_text("".join(json.dumps(line) + "\n" for line in [*lines, second]))
+    assert _requeue(s, date(2025, 12, 2))["queued"] == 24
+
+
+def _listing(s: dict, **more) -> dict:
+    from docket.services.agenda_text import requeue_listing
+
+    return requeue_listing(s["applied"], s["queued"], **more)
+
+
+def test_listing_counts_live_rows_newest_first(applied):
+    s = applied
+    with db_cursor() as cur:  # the merge retired a row after the apply
+        cur.execute("DELETE FROM agenda_items WHERE id = %s", (s["a9"],))
+    _set([s["a6"]], processing_status="cross_stage_conflict")
+    before = _checksum()
+
+    listing = _listing(s)
+
+    assert _checksum() == before
+    assert listing["since"] == date(2025, 1, 1)
+    b, a = listing["meetings"]  # clip 1700 is before `since`
+    assert b == {"meeting_id": s["b"], "clip": "1993", "date": "2026-06-02", "would_queue": 1, "left_alone": {},
+                 "queued": None, "still_pending": 0, "rerun": False}
+    assert a == {"meeting_id": s["a"], "clip": "1931", "date": "2025-12-02", "would_queue": 22,
+                 "left_alone": {"cross_stage_conflict": 1, "withdrawn": 1},
+                 "queued": None, "still_pending": 0, "rerun": False}
+    assert listing["totals"] == {"meetings": 2, "meetings_rerun": 0, "meetings_not_rerun": 2,
+                                 "rows_would_queue": 23, "rows_left_alone": 2, "rows_still_pending": 0}
+
+
+def test_listing_calls_a_meeting_rerun_only_when_none_of_its_queued_rows_is_pending(applied):
+    s = applied
+    queued = _requeue(s, date(2025, 12, 2))["meetings"][0]["ids"]
+    a = _listing(s)["meetings"][1]
+    assert (a["would_queue"], a["left_alone"], a["queued"], a["still_pending"], a["rerun"]) == (
+        0, {"pending": 24, "withdrawn": 1}, 24, 24, False)
+    assert _listing(s)["totals"]["rows_still_pending"] == 24
+
+    # The run: one row is left, then that one ends `withdrawn`, which counts as run.
+    _set(queued[1:], processing_status="completed")
+    a = _listing(s)["meetings"][1]
+    assert (a["would_queue"], a["queued"], a["still_pending"], a["rerun"]) == (23, 24, 1, False)
+    _set(queued[:1], processing_status="withdrawn")
+    listing = _listing(s)
+    a = listing["meetings"][1]
+    assert (a["would_queue"], a["left_alone"], a["queued"], a["still_pending"], a["rerun"]) == (
+        23, {"withdrawn": 2}, 24, 0, True)
+    # A meeting not in the queued record is not re-run, whatever its rows hold.
+    assert listing["meetings"][0]["rerun"] is False
+    # Rows a re-run meeting's statement would take again are not in the total of what is left to queue.
+    assert listing["totals"] == {"meetings": 2, "meetings_rerun": 1, "meetings_not_rerun": 1,
+                                 "rows_would_queue": 1, "rows_left_alone": 2, "rows_still_pending": 0}
+
+
+def test_listing_does_not_count_a_queued_row_that_was_deleted(applied):
+    s = applied
+    queued = _requeue(s, date(2025, 12, 2))["meetings"][0]["ids"]
+    with db_cursor() as cur:
+        cur.execute("DELETE FROM agenda_items WHERE id = ANY(%s)", (queued[:3],))
+    _set(queued[3:], processing_status="completed")
+    a = _listing(s)["meetings"][1]
+    assert (a["would_queue"], a["queued"], a["still_pending"], a["rerun"]) == (21, 21, 0, True)
+
+
+def test_listing_reads_every_line_the_queued_record_holds_for_a_meeting(applied):
+    s = applied
+    _set([s["a6"]], processing_status="cross_stage_conflict")
+    assert _requeue(s, date(2025, 12, 2))["queued"] == 23
+    _set([s["a6"]], processing_status="completed")  # the admin resolved it; it is queued by a second line
+    assert _requeue(s, date(2025, 12, 2))["meetings"][0]["ids"] == [s["a6"]]
+    a = _listing(s)["meetings"][1]
+    assert (a["queued"], a["still_pending"], a["rerun"]) == (24, 24, False)
+
+
+def test_listing_counts_the_rows_before_since_apart(applied):
+    s = applied
+    _set([s["c2"]], processing_status="withdrawn")
+    listing = _listing(s)
+    assert listing["before_since"] == {"meetings": 1, "rows": 2, "rows_by_status": {"completed": 1, "withdrawn": 1}}
+    moved = _listing(s, since=date(2026, 1, 1))
+    assert [m["clip"] for m in moved["meetings"]] == ["1993"]
+    assert moved["before_since"]["meetings"] == 2 and moved["before_since"]["rows"] == 27
+    # The day of `since` itself is inside.
+    assert [m["clip"] for m in _listing(s, since=date(2025, 12, 2))["meetings"]] == ["1993", "1931"]
+    assert [m["clip"] for m in _listing(s, since=date(2025, 12, 3))["meetings"]] == ["1993"]
+
+
+def test_listing_without_a_queued_record_reads_none(applied):
+    from docket.services.agenda_text import requeue_listing
+
+    listing = requeue_listing(applied["applied"], None)
+    assert [m["queued"] for m in listing["meetings"]] == [None, None]
+    assert listing["totals"]["meetings_rerun"] == 0
+
+
+@pytest.fixture
+def statements(monkeypatch):
+    """Every statement the service issues, one list per connection it opens."""
+    from contextlib import contextmanager
+
+    import psycopg2.extensions
+
+    from docket.services import agenda_text
+
+    real, opened = agenda_text.db, []
+
+    @contextmanager
+    def recording():
+        made: list[str] = []
+        opened.append(made)
+
+        class Recording(psycopg2.extensions.cursor):
+            def execute(self, query, vars=None):
+                made.append(" ".join((query if isinstance(query, str) else query.decode()).split()))
+                return super().execute(query, vars)
+
+        with real() as conn:
+            conn.cursor_factory = Recording
+            yield conn
+
+    monkeypatch.setattr(agenda_text, "db", recording)
+    return opened
+
+
+def test_listing_reads_in_a_read_only_transaction(applied, statements):
+    _listing(applied)
+    made, = statements
+    assert made[0] == "SET TRANSACTION READ ONLY"
+    assert len(made) == 2 and made[1].startswith("SELECT")
+
+
+# --- requeue_and_run --------------------------------------------------------------
+
+
+@pytest.fixture
+def item_run(monkeypatch):
+    """`run_once` of the AI worker, patched: each call is recorded and handled by `item_run["does"]`."""
+    from docket.ai import worker
+
+    state: dict = {"calls": []}
+
+    def completes(limit):
+        with db_cursor() as cur:
+            cur.execute(
+                """UPDATE agenda_items SET processing_status = 'completed', ai_rewrite_version = 1
+                    WHERE id IN (SELECT ai.id FROM agenda_items ai JOIN meetings m ON m.id = ai.meeting_id
+                                  WHERE ai.processing_status = 'pending'
+                                  ORDER BY m.meeting_date DESC, ai.id LIMIT %s)""", (limit,))
+
+    state["does"] = completes
+    state["completes"] = completes
+
+    def run_once(**kwargs):
+        state["calls"].append(kwargs)
+        state["does"](kwargs["limit"])
+
+    monkeypatch.setattr(worker, "run_once", run_once)
+    monkeypatch.setattr(worker, "_today_spend", lambda conn: 1.25)
+    return state
+
+
+def _run(s: dict, max_meetings: int, said: list | None = None, **more) -> dict:
+    from docket.services.agenda_text import requeue_and_run
+
+    return requeue_and_run(s["applied"], s["queued"], date(2025, 1, 1), max_meetings,
+                           report=(said if said is not None else []).append, **more)
+
+
+def test_run_queues_one_meeting_and_runs_it_before_the_next(applied, item_run):
+    s = applied
+    said: list = []
+    result = _run(s, 1, said)
+    # The newest meeting only: clip 1993 has one changed row.
+    assert result["refused_pending"] is None and result["stopped"] is None
+    assert result["meetings"] == [{"meeting_id": s["b"], "clip": "1993", "date": "2026-06-02",
+                                   "queued": 1, "still_pending": 0}]
+    assert item_run["calls"] == [{"stage": "items", "limit": 1, "notes": "agenda_text_requeue"}]
+    assert [line["meeting_id"] for line in _lines(s["queued"])] == [s["b"]]
+    assert set(v[0] for v in _status(s["a_updated"]).values()) == {"completed", "data_quality_skipped", "withdrawn"}
+    assert said == ["rows already pending in the city=0",
+                    "2026-06-02 clip 1993 queued=1 to run=1",
+                    "2026-06-02 clip 1993 run; still pending=0; spent today=$1.2500"]
+
+    del item_run["calls"][:]
+    result = _run(s, 5)
+    # Clip 1993 is re-run and is not queued again; clip 1931 is next; clip 1700 is before `since`.
+    assert [(m["clip"], m["queued"], m["still_pending"]) for m in result["meetings"]] == [("1931", 24, 0)]
+    assert item_run["calls"] == [{"stage": "items", "limit": 24, "notes": "agenda_text_requeue"}]
+    assert [line["meeting_id"] for line in _lines(s["queued"])] == [s["b"], s["a"]]
+    assert _status([s["c1"]])[s["c1"]] == ("completed", s["versions"][1], s["versions"][0])
+    assert _run(s, 5)["meetings"] == [] and len(item_run["calls"]) == 1
+
+
+def test_run_takes_at_most_the_meetings_asked_for(applied, item_run):
+    result = _run(applied, 2)
+    assert [m["clip"] for m in result["meetings"]] == ["1993", "1931"]
+    assert [call["limit"] for call in item_run["calls"]] == [1, 24]
+
+
+def test_run_calls_the_item_path_more_than_once_above_the_batch_size(applied, item_run, monkeypatch):
+    from docket.services import agenda_text
+
+    monkeypatch.setattr(agenda_text, "AI_MAX_BATCH_SIZE", 10)
+    result = _run(applied, 2)
+    assert [call["limit"] for call in item_run["calls"]] == [1, 10, 10, 4]
+    assert result["stopped"] is None
+
+
+def test_run_stops_at_the_first_meeting_whose_run_raises_and_queues_nothing_after(applied, item_run):
+    s = applied
+
+    def raises(limit):
+        raise RuntimeError("Today's AI spend $10.02 >= budget $10.00")
+
+    item_run["does"] = raises
+    said: list = []
+    result = _run(s, 5, said)
+    assert result["stopped"] == "the run of clip 1993 raised: Today's AI spend $10.02 >= budget $10.00"
+    assert [(m["clip"], m["queued"], m["still_pending"]) for m in result["meetings"]] == [("1993", 1, 1)]
+    assert len(item_run["calls"]) == 1
+    assert _status(s["b_updated"])[s["b51"]][0] == "pending"
+    assert "pending" not in {v[0] for v in _status(s["a_updated"]).values()}
+    assert [line["meeting_id"] for line in _lines(s["queued"])] == [s["b"]]
+    assert said[-1] == "STOPPED: the run of clip 1993 raised: Today's AI spend $10.02 >= budget $10.00"
+
+    # The next day: the row this command left pending is its own, so it is not refused, and it resumes there.
+    item_run["does"] = item_run["completes"]
+    del item_run["calls"][:]
+    said = []
+    result = _run(s, 1, said)
+    assert said[0] == "rows already pending in the city=0"
+    assert result["meetings"] == [{"meeting_id": s["b"], "clip": "1993", "date": "2026-06-02",
+                                   "queued": 0, "still_pending": 0}]
+    assert item_run["calls"] == [{"stage": "items", "limit": 1, "notes": "agenda_text_requeue"}]
+
+
+def test_run_again_after_a_part_run_meeting_runs_only_its_rows_still_pending(applied, item_run):
+    """Was debt row D243: the rows a stopped run already finished are not queued and paid for again."""
+    s = applied
+    calls = []
+
+    def part(limit):  # clip 1993's one row, then 10 of clip 1931's 24
+        calls.append(limit)
+        item_run["completes"](min(limit, 10))
+
+    item_run["does"] = part
+    result = _run(s, 5)
+    assert result["stopped"] == f"the run of clip {result['meetings'][-1]['clip']} left 14 rows pending"
+    finished = {i for i, v in _status(s["a_updated"]).items() if v[0] == "completed"}
+    assert len(finished) == 10
+    lines = _lines(s["queued"])
+
+    item_run["does"] = item_run["completes"]
+    del item_run["calls"][:]
+    said: list = []
+    result = _run(s, 5, said)
+    assert [(m["queued"], m["still_pending"]) for m in result["meetings"]] == [(0, 0)]
+    assert [call["limit"] for call in item_run["calls"]] == [14]
+    assert said[1].endswith("queued=0 to run=14")
+    assert _lines(s["queued"]) == lines
+    assert "pending" not in {v[0] for v in _status(s["a_updated"]).values()}
+
+
+def test_run_stops_at_a_meeting_whose_run_leaves_a_row_pending(applied, item_run):
+    s = applied
+    item_run["does"] = lambda limit: None
+    result = _run(s, 5)
+    assert result["stopped"] == "the run of clip 1993 left 1 row pending"
+    assert [m["clip"] for m in result["meetings"]] == ["1993"]
+    assert "pending" not in {v[0] for v in _status(s["a_updated"]).values()}
+
+
+def test_run_refuses_when_another_row_of_the_city_is_pending(applied, item_run):
+    s = applied
+    _set([s["roll_call"], s["c1"]], processing_status="pending")
+    before = _checksum()
+    said: list = []
+    result = _run(s, 5, said)
+    assert result["refused_pending"] == 2 and result["meetings"] == [] and result["stopped"] is None
+    assert _checksum() == before and not s["queued"].exists() and item_run["calls"] == []
+    assert said == ["rows already pending in the city=2",
+                    "REFUSED: 2 rows of the city are already pending; the item run would take them too "
+                    "(--allow-other-pending runs anyway)"]
+
+    # A pending row of another city is not counted.
+    _set([s["roll_call"], s["c1"]], processing_status="completed")
+    with db_cursor() as cur:
+        cur.execute(
+            """UPDATE agenda_items a SET processing_status = 'pending' FROM meetings m, municipalities mu
+                WHERE m.id = a.meeting_id AND mu.id = m.municipality_id AND mu.slug = %s""", (OTHER_SLUG,))
+    item_run["does"] = lambda limit: None
+    assert _run(s, 1)["refused_pending"] is None
+
+
+def test_a_refused_run_reads_in_a_read_only_transaction(applied, item_run, statements):
+    _set([applied["roll_call"]], processing_status="pending")
+    assert _run(applied, 5)["refused_pending"] == 1
+    made, = statements
+    assert made[0] == "SET TRANSACTION READ ONLY" and len(made) == 2 and made[1].startswith("SELECT")
+
+
+def test_run_takes_only_meetings_dated_since_or_later(applied, item_run):
+    from docket.services.agenda_text import requeue_and_run
+
+    s = applied
+    result = requeue_and_run(s["applied"], s["queued"], date(2026, 1, 1), 5, report=lambda line: None)
+    assert [m["clip"] for m in result["meetings"]] == ["1993"]
+    del item_run["calls"][:]
+    # With an earlier date the 2024 meeting is taken too: the date is the caller's.
+    result = requeue_and_run(s["applied"], s["queued"], date(2024, 1, 1), 5, report=lambda line: None)
+    assert [m["clip"] for m in result["meetings"]] == ["1931", "1700"]
+    assert [call["limit"] for call in item_run["calls"]] == [24, 2]
+
+
+def test_run_refuses_a_record_of_two_cities(applied, item_run):
+    s = applied
+    lines = _lines(s["applied"])
+    lines[0]["slug"] = OTHER_SLUG
+    s["applied"].write_text("".join(json.dumps(line) + "\n" for line in lines))
+    before = _checksum()
+    with pytest.raises(ValueError, match="more than one city"):
+        _run(s, 5)
+    assert _checksum() == before and item_run["calls"] == []
+
+
+def test_run_goes_on_past_other_pending_rows_when_told(applied, item_run):
+    s = applied
+    _set([s["roll_call"]], processing_status="pending")
+    said: list = []
+    result = _run(s, 1, said, allow_other_pending=True)
+    assert said[0] == "rows already pending in the city=1"
+    assert result["refused_pending"] is None and [m["clip"] for m in result["meetings"]] == ["1993"]
+    # The patched run took the newest pending row, clip 1993's, and the other row is as it was.
+    assert result["stopped"] is None and _status([s["roll_call"]])[s["roll_call"]][0] == "pending"
+
+
+# --- scripts/match_agenda_text.py: apply and requeue --------------------------------
+
+
+def _apply_args(s: dict, path) -> list[str]:
+    return ["apply", *_window_args(s), "--applied", str(path)]
+
+
+@pytest.mark.parametrize("command, flag", [("apply", "--yes"), ("apply", "--applied"), ("requeue", "--yes"),
+                                           ("requeue", "--max-meetings"), ("requeue", "--before-since"),
+                                           ("requeue", "--allow-other-pending")])
+def test_script_help_names_the_flag(capsys, command, flag):
+    with pytest.raises(SystemExit) as exit_:
+        _script_main()([command, "--help"])
+    assert exit_.value.code == 0
+    assert flag in capsys.readouterr().out
+
+
+def test_script_apply_without_yes_prints_the_totals_and_writes_nothing(written_by_ai, tmp_path, capsys):
+    s = written_by_ai
+    before = _checksum()
+    path = tmp_path / "applied.jsonl"
+    assert _script_main()(_apply_args(s, path)) == 0
+    assert _checksum() == before and not path.exists()
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == f"city={SLUG} window=2024-01-01..2026-12-31 meetings=9"
+    assert "rows that would change=28 (2024=2, 2025=25, 2026=1)" in lines and "items to insert=1" in lines
+    assert lines[-1] == "nothing written; --yes writes"
+
+
+def test_script_apply_with_yes_writes_and_prints_each_meeting(written_by_ai, tmp_path, capsys):
+    s = written_by_ai
+    path = tmp_path / "applied.jsonl"
+    assert _script_main()([*_apply_args(s, path), "--yes"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    # The dry run's totals first, then the apply's own lines.
+    assert lines[0] == f"city={SLUG} window=2024-01-01..2026-12-31 meetings=9"
+    assert "rows that would change=28 (2024=2, 2025=25, 2026=1)" in lines
+    assert "2025-12-02 clip 1931 updated=25 inserted=0 left alone by the guard=0" in lines
+    assert "meetings applied=3 faulted=0 rows updated=28 items inserted=1 rows left alone by the guard=0" in lines
+    assert lines[-1].startswith("database size before=")
+    assert "nothing written" not in "\n".join(lines)
+    assert [line["clip"] for line in _lines(path)] == ["1993", "1931", "1700"]
+    assert _city_rows()[s["a3"]]["description"] == _title(3) + MAYOR
+
+    # Again: the plan is read from the database as it now stands, and nothing is left to write.
+    assert _script_main()([*_apply_args(s, path), "--yes"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "rows that would change=0 ()" in lines
+    assert "meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0" in lines
+
+
+def test_script_apply_exits_4_when_the_plan_says_stop(written_by_ai, tmp_path, capsys):
+    s = written_by_ai
+    _edge(s["cache"], 4, 2, slug=SLUG)
+    before = _checksum()
+    path = tmp_path / "applied.jsonl"
+    for yes in ([], ["--yes"]):
+        assert _script_main()([*_apply_args(s, path), *yes]) == 4
+        lines = capsys.readouterr().out.splitlines()
+        assert lines[-1] == "STOP: unmatched share 9.38% is above 5%"
+        assert _checksum() == before and not path.exists()
+
+
+def test_script_apply_exits_1_when_a_meeting_faulted(written_by_ai, tmp_path, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    s = written_by_ai
+    plan = _plan(s)
+    _by_clip(plan)["1993"]["inserts"][0]["title"] = None
+    monkeypatch.setattr(agenda_text, "plan_window", lambda *args: plan)
+    assert _script_main()([*_apply_args(s, tmp_path / "applied.jsonl"), "--yes"]) == 1
+    assert "meetings applied=2 faulted=1" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("sizes", [[800 * MB + 1], [1, 1, 800 * MB + 1]])
+def test_script_apply_exits_1_when_the_database_is_too_large(written_by_ai, tmp_path, capsys, monkeypatch, sizes):
+    from docket.services import agenda_text
+
+    left = iter(sizes)
+    monkeypatch.setattr(agenda_text, "_database_bytes", lambda: next(left))
+    assert _script_main()([*_apply_args(written_by_ai, tmp_path / "applied.jsonl"), "--yes"]) == 1
+
+
+def test_script_apply_exits_2_for_an_unknown_city(clean, tmp_path, capsys):
+    args = ["apply", *_window_args(slug="no_such_city"), "--applied", str(tmp_path / "a.jsonl"), "--yes"]
+    assert _script_main()(args) == 2
+    assert "no_such_city" in capsys.readouterr().err
+
+
+def _requeue_args(s: dict, *more: str) -> list[str]:
+    return ["requeue", "--applied", str(s["applied"]), "--queued", str(s["queued"]), *more]
+
+
+def test_script_requeue_list_prints_each_meeting_and_the_totals(applied, capsys):
+    s = applied
+    _requeue(s, date(2025, 12, 2))
+    before = _checksum()
+    assert _script_main()(_requeue_args(s, "--list")) == 0
+    assert _checksum() == before
+    assert capsys.readouterr().out.splitlines() == [
+        "2026-06-02 clip 1993 would queue=1 left alone=0 queued=- still pending=0 not re-run",
+        "2025-12-02 clip 1931 would queue=0 left alone=25 (pending=24, withdrawn=1) queued=24 still pending=24 not re-run",
+        "meetings=2 re-run=0 not re-run=2",
+        "rows to queue in meetings not re-run=1 left alone=25 still pending=24",
+    ]
+    _set(s["a_updated"], processing_status="completed")
+    assert _script_main()(_requeue_args(s, "--list")) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[1] == "2025-12-02 clip 1931 would queue=25 left alone=0 queued=24 still pending=0 re-run"
+    assert lines[2:] == ["meetings=2 re-run=1 not re-run=1", "rows to queue in meetings not re-run=1 left alone=0 still pending=0"]
+
+
+def test_script_requeue_list_before_since_prints_the_count(applied, capsys):
+    s = applied
+    assert _script_main()(_requeue_args(s, "--list", "--before-since")) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == (
+        "changed rows in 1 meetings dated before 2025-01-01=2 (completed=2); never queued")
+    assert _script_main()(_requeue_args(s, "--list", "--before-since", "--since", "2026-01-01")) == 0
+    assert capsys.readouterr().out.splitlines()[-1].startswith("changed rows in 2 meetings dated before 2026-01-01=27 (")
+
+
+def test_script_requeue_of_one_meeting_writes_only_with_yes(applied, capsys):
+    s = applied
+    before = _checksum()
+    assert _script_main()(_requeue_args(s, "--meeting-date", "2025-12-02")) == 0
+    assert _checksum() == before and not s["queued"].exists()
+    assert capsys.readouterr().out.splitlines() == [
+        "2025-12-02 clip 1931 would queue=24", "nothing written; --yes writes"]
+
+    assert _script_main()(_requeue_args(s, "--meeting-date", "2025-12-02", "--yes")) == 0
+    assert capsys.readouterr().out.splitlines() == ["2025-12-02 meeting %d queued=24" % s["a"], "queued=24"]
+    assert len(_lines(s["queued"])[0]["ids"]) == 24
+
+
+def test_script_requeue_refuses_a_date_before_since(applied, capsys):
+    s = applied
+    for yes in ([], ["--yes"]):
+        assert _script_main()(_requeue_args(s, "--meeting-date", "2024-03-05", *yes)) == 2
+        assert "2024-03-05 is before 2025-01-01" in capsys.readouterr().err
+    assert _script_main()(_requeue_args(s, "--meeting-date", "2025-07-01")) == 2
+    assert _status([s["c1"]])[s["c1"]][0] == "completed"
+
+
+def test_script_requeue_run_writes_only_with_yes(applied, item_run, capsys):
+    s = applied
+    before = _checksum()
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "1")) == 0
+    assert _checksum() == before and not s["queued"].exists() and item_run["calls"] == []
+    assert capsys.readouterr().out.splitlines() == [
+        "2026-06-02 clip 1993 would queue=1", "nothing written; --yes writes"]
+
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "2", "--yes")) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "rows already pending in the city=0"
+    assert "2025-12-02 clip 1931 queued=24 to run=24" in lines
+    assert lines[-1] == "meetings run=2"
+    assert [call["limit"] for call in item_run["calls"]] == [1, 24]
+
+    # Both are re-run now, so there is nothing a further run would queue.
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "5")) == 0
+    assert capsys.readouterr().out.splitlines() == ["nothing written; --yes writes"]
+
+
+def test_script_requeue_passes_since_and_max_meetings_on(applied, item_run, capsys):
+    s = applied
+    # Of the two meetings to run, --max-meetings 1 takes the newer.
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "1", "--yes")) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "meetings run=1"
+    assert [call["limit"] for call in item_run["calls"]] == [1]
+    del item_run["calls"][:]
+    # A later --since leaves the 2025 meeting out of the run.
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "5", "--since", "2026-01-01", "--yes")) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "meetings run=0"
+    assert item_run["calls"] == []
+    # An earlier one lets a 2024 meeting be queued by its date.
+    assert _script_main()(_requeue_args(s, "--meeting-date", "2024-03-05", "--since", "2024-01-01", "--yes")) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "queued=2"
+
+
+def test_script_requeue_run_exits_1_when_it_stops_or_is_refused(applied, item_run, capsys):
+    s = applied
+    item_run["does"] = lambda limit: None
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "3", "--yes")) == 1
+    assert capsys.readouterr().out.splitlines()[-1] == "STOPPED: the run of clip 1993 left 1 row pending"
+    _set([s["roll_call"]], processing_status="pending")
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "3", "--yes")) == 1
+    assert capsys.readouterr().out.splitlines()[-1].startswith("REFUSED: 1 row of the city is already pending")
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "3", "--yes", "--allow-other-pending")) == 1
+    assert capsys.readouterr().out.splitlines()[-1] == "STOPPED: the run of clip 1993 left 1 row pending"
+
+
+def test_script_requeue_needs_a_queued_file_to_write_and_one_mode(applied, capsys):
+    s = applied
+    base = ["requeue", "--applied", str(s["applied"])]
+    for args in ([*base, "--meeting-date", "2025-12-02", "--yes"], [*base, "--run", "--max-meetings", "1", "--yes"],
+                 [*base], [*base, "--list", "--run"], [*base, "--run", "--queued", str(s["queued"])]):
+        with pytest.raises(SystemExit) as exit_:
+            _script_main()(args)
+        assert exit_.value.code == 2
+    assert _status([s["a3"]])[s["a3"]][0] == "completed"
+    # --list needs no queued file.
+    assert _script_main()([*base, "--list"]) == 0
+    assert "queued=-" in capsys.readouterr().out

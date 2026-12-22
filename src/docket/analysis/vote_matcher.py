@@ -28,6 +28,7 @@ from collections.abc import Sequence
 import psycopg2.extras
 
 from docket.analysis.minutes_parser import CONSENT_BLOCK_PHRASES
+from docket.analysis.vote_resolution_extractor import cited_numbers
 from docket.db import db, db_cursor
 
 logger = logging.getLogger(__name__)
@@ -394,14 +395,33 @@ def _match_consent_block(meeting_id: int) -> int:
 
 
 def _try_resolution_match(vote, items) -> tuple[int, float, str] | None:
-    """Match by resolution/ordinance number in agenda item title or description."""
-    res_num = vote["resolution_number"]
-    if not res_num:
-        return None
-    for item in items:
-        haystack = (item["title"] or "") + " " + (item.get("description") or "")
-        if re.search(rf"\b{re.escape(res_num)}\b", haystack):
-            return (item["id"], 0.9, "resolution_number")
+    """Match by a resolution/ordinance number in an agenda item's title or description.
+
+    An agenda item never prints the number the clerk gives a resolution after
+    the meeting; it prints the number of the resolution it amends. So the tier
+    tries the vote's own number and then each number the vote's own passage
+    cites, newest first, and returns at the first number that exactly one item
+    of the meeting holds. A number two or more items hold is passed over.
+    """
+    numbers = []
+    if vote["resolution_number"]:
+        numbers.append(vote["resolution_number"])
+    for cited in cited_numbers(vote.get("raw_text")):
+        if cited not in numbers:
+            numbers.append(cited)
+    for number in numbers:
+        pattern = re.compile(rf"\b{re.escape(number)}\b")
+        holders = [
+            item for item in items
+            if pattern.search((item["title"] or "") + " " + (item.get("description") or ""))
+        ]
+        if len(holders) == 1:
+            return (holders[0]["id"], 0.9, "resolution_number")
+        if len(holders) > 1:
+            logger.info(
+                "vote %s: number %s is held by %d items of the meeting; passed over",
+                vote.get("id"), number, len(holders),
+            )
     return None
 
 

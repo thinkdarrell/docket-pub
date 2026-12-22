@@ -1,5 +1,7 @@
 """Tests for analysis/vote_resolution_extractor.py."""
 
+import pytest
+
 from docket.analysis.vote_resolution_extractor import extract_resolution_number
 
 
@@ -73,29 +75,287 @@ def test_does_not_glue_onto_adjacent_text():
     assert extract_resolution_number(text) == "1854-25"
 
 
-def test_minutes_parser_populates_resolution_number_from_raw_text():
-    """When the parser builds a vote whose raw_text contains a letter-prefixed
-    resolution number (e.g. R-2024-0419), resolution_number is populated.
+def test_minutes_parser_does_not_take_a_number_from_running_text():
+    """A number the vote's text only cites is not the vote's number.
 
-    The parser's narrow _RESOLUTION_RE requires digits immediately after the keyword
-    and therefore misses letter-prefixed patterns like "RESOLUTION R-2024-0419".
-    The broader extract_resolution_number fallback catches these. This test verifies
-    the wired-up fallback fires for a pattern the narrow extractor would miss.
+    Until plan `birmingham-items-match-city-documents`, M2, this test was
+    `test_minutes_parser_populates_resolution_number_from_raw_text` and pinned
+    the opposite: that `RESOLUTION R-2024-0419` in running text, which the
+    parser's own pattern missed, was filled in by `extract_resolution_number`
+    as a fallback. The parser now takes a number only from a heading line.
     """
     from docket.analysis.minutes_parser import parse_minutes
 
-    # "RESOLUTION R-2024-0419" — the narrow extractor requires a digit right after
-    # the keyword so it will not match "R-2024-0419"; the broader extractor will.
-    synthetic_minutes = (
+    running_text = (
         "RESOLUTION R-2024-0419 A Resolution honoring the fire department. "
         "Upon the roll being called, the vote was as follows:\n"
         "Ayes: Smith\n"
         "Nays: None\n"
     )
+    result = parse_minutes(running_text)
+    assert len(result.votes) == 1
+    assert result.votes[0].resolution_number is None
 
-    result = parse_minutes(synthetic_minutes)
-    assert len(result.votes) == 1, f"expected 1 vote, got {len(result.votes)}"
-    vote = result.votes[0]
-    assert vote.resolution_number == "R-2024-0419", (
-        f"expected resolution_number='R-2024-0419', got {vote.resolution_number!r}"
+    headed = (
+        "RESOLUTION NO. 419-24\n"
+        "A Resolution honoring the fire department. "
+        "Upon the roll being called, the vote was as follows:\n"
+        "Ayes: Smith\n"
+        "Nays: None\n"
     )
+    result = parse_minutes(headed)
+    assert len(result.votes) == 1
+    assert result.votes[0].resolution_number == "419-24"
+
+
+# --- The vote's own passage, its own number, and the numbers it cites --------
+# Plan `birmingham-items-match-city-documents`, M2. The three functions are
+# imported inside each test so the file collects before they exist.
+
+PREVIOUS_MOTION = (
+    "RESOLUTION NO. 1969-25\n"
+    "BE IT RESOLVED by the Council of the City of Birmingham that the Mayor is\n"
+    "authorized to execute an agreement, as first approved by Resolution No. 44-19.\n"
+    "The resolution was read by the City Clerk, whereupon Councilmember Tate moved its\n"
+    "adoption, which motion was seconded by Councilmember Woods, and upon the roll being\n"
+    "called, the vote was as follows:\n"
+    "Ayes: Alexander, Tate, Woods\n"
+    "Nays: None\n"
+)
+
+OWN_BODY = (
+    "BE IT RESOLVED by the Council of the City of Birmingham that Resolution No. 970-25,\n"
+    "adopted by the Council on June 17, 2025, be and hereby is amended, the same having\n"
+    "been amended before by Ordinance No. 2091-G and by Resolution\n"
+    "No. 12-24.\n"
+    "The resolution was read by the City Clerk, whereupon Councilmember Smitherman moved\n"
+    "its adoption, which motion was seconded by Councilmember Williams, and upon the roll\n"
+    "being called, the vote was as follows:\n"
+)
+
+OWN_TALLY = (
+    "Ayes: Alexander, Smitherman, Williams\n"
+    "Nays: None\n"
+    "The President declared the resolution adopted.\n"
+)
+
+# The shape of vote 1378's stored text: the end of the motion before, the
+# vote's own heading, text that cites the resolution it amends, the tally.
+VOTE_1378_SHAPE = PREVIOUS_MOTION + "RESOLUTION NO. 1970-25\n" + OWN_BODY + OWN_TALLY
+
+
+def test_own_passage_runs_from_the_previous_tally_to_the_votes_own():
+    from docket.analysis.vote_resolution_extractor import own_passage
+
+    passage = own_passage(VOTE_1378_SHAPE)
+    assert passage.startswith("\nRESOLUTION NO. 1970-25\n")
+    assert passage.endswith("the vote was as follows:\n")
+    assert "1969-25" not in passage
+    assert "Tate" not in passage
+    assert "Ayes" not in passage and "Nays" not in passage
+
+
+def test_own_passage_starts_at_the_start_when_no_tally_comes_before():
+    from docket.analysis.vote_resolution_extractor import own_passage
+
+    text = "RESOLUTION NO. 1970-25\n" + OWN_BODY + OWN_TALLY
+    assert own_passage(text) == "RESOLUTION NO. 1970-25\n" + OWN_BODY
+
+
+def test_own_passage_begins_after_the_ayes_line_when_the_previous_tally_has_no_nays_line():
+    from docket.analysis.vote_resolution_extractor import own_passage
+
+    text = "Ayes: Alexander, Tate\nRESOLUTION NO. 7-25\nbody\nAyes: Tate\nNays: None\n"
+    assert own_passage(text) == "\nRESOLUTION NO. 7-25\nbody\n"
+
+
+def test_own_passage_of_three_tallies_is_the_stretch_before_the_last():
+    from docket.analysis.vote_resolution_extractor import own_passage
+
+    text = (
+        "RESOLUTION NO. 1-25\nAyes: A\nNays: None\n"
+        "RESOLUTION NO. 2-25\nAyes: B\nNays: None\n"
+        "RESOLUTION NO. 3-25\nAyes: C\nNays: None\n"
+    )
+    assert own_passage(text).strip() == "RESOLUTION NO. 3-25"
+
+
+def test_own_passage_is_empty_without_a_tally_or_a_text():
+    from docket.analysis.vote_resolution_extractor import own_passage
+
+    assert own_passage("RESOLUTION NO. 5-25\nno roll was called") == ""
+    assert own_passage("") == ""
+    assert own_passage(None) == ""
+
+
+def test_tally_count():
+    from docket.analysis.vote_resolution_extractor import tally_count
+
+    assert tally_count(VOTE_1378_SHAPE) == 2
+    assert tally_count("RESOLUTION NO. 1970-25\n" + OWN_BODY + OWN_TALLY) == 1
+    assert tally_count("the vote was as follows: ayes: Smith\nNays: None\n") == 1
+    assert tally_count("no roll was called") == 0
+    assert tally_count(None) == 0
+    # The parser reads `Aye:` as it reads `Ayes:`.
+    assert tally_count("Aye: Smith\nNay: None\n") == 1
+
+
+def test_own_passage_ends_the_previous_tally_at_a_nays_line_in_any_case():
+    from docket.analysis.vote_resolution_extractor import own_passage
+
+    text = "AYES: Alexander\nNAYS: None\nRESOLUTION NO. 7-25\nbody\nAyes: Tate\nNays: None\n"
+    assert own_passage(text) == "\nRESOLUTION NO. 7-25\nbody\n"
+    text = "Aye: Alexander\nNay: None\nRESOLUTION NO. 7-25\nbody\nAyes: Tate\nNays: None\n"
+    assert own_passage(text) == "\nRESOLUTION NO. 7-25\nbody\n"
+
+
+def test_own_number_is_the_heading_and_not_the_number_the_text_cites():
+    from docket.analysis.vote_resolution_extractor import extract_resolution_number, own_number
+
+    assert own_number(VOTE_1378_SHAPE) == "1970-25"
+    # The old rule, kept for the spike's script, reads the last number cited.
+    assert extract_resolution_number(VOTE_1378_SHAPE) != "1970-25"
+
+
+def test_own_number_is_none_when_the_heading_belongs_to_the_motion_before():
+    from docket.analysis.vote_resolution_extractor import own_number
+
+    assert own_number(PREVIOUS_MOTION + OWN_BODY + OWN_TALLY) is None
+
+
+def test_own_number_is_none_for_a_number_in_running_text():
+    from docket.analysis.vote_resolution_extractor import own_number
+
+    assert own_number(OWN_BODY + OWN_TALLY) is None
+    assert own_number("as amended by RESOLUTION NO. 970-25\nAyes: A\nNays: None\n") is None
+    assert own_number("RESOLUTION NO. 970-25 is hereby amended\nAyes: A\nNays: None\n") is None
+
+
+def test_own_number_is_the_last_heading_of_the_passage():
+    from docket.analysis.vote_resolution_extractor import own_number
+
+    text = "RESOLUTION NO. 10-25\nread and filed.\nORDINANCE NO. 11-25\nbody\nAyes: A\nNays: None\n"
+    assert own_number(text) == "11-25"
+
+
+def test_own_number_does_not_read_past_the_votes_own_tally():
+    from docket.analysis.vote_resolution_extractor import own_number
+
+    text = "body with no heading\nAyes: A\nNays: None\nRESOLUTION NO. 99-25\nthe next motion"
+    assert own_number(text) is None
+
+
+def test_own_number_without_a_tally_or_a_text_is_none():
+    from docket.analysis.vote_resolution_extractor import own_number
+
+    assert own_number("RESOLUTION NO. 5-25\nno roll was called") is None
+    assert own_number("") is None
+    assert own_number(None) is None
+
+
+
+@pytest.mark.parametrize(
+    "line, number",
+    [
+        ("RESOLUTION NO. 1970-25", "1970-25"),
+        ("ORDINANCE NO. 25-101", "25-101"),
+        ("Resolution No. 1970-25", "1970-25"),
+        ("resolution no. 1970-25", "1970-25"),
+        ("   RESOLUTION NO. 1970-25  ", "1970-25"),
+        ("\tRESOLUTION  NO.\t1970-25", "1970-25"),
+        ("ORDINANCE NO. 2091-G", "2091-G"),
+        ("RESOLUTION NO. 78-25A", "78-25A"),
+        ("RESOLUTION NO. NO. 26-37", "26-37"),
+        ("RESOLUTION NO. 2129-26 (ADOPTED AS AMENDED)", "2129-26"),
+        ("RESOLUTION NO. 2129-26 (WITHDRAWN AND RECONSIDERED)", "2129-26"),
+        ("RESOLUTION NO. 2129-26(ADOPTED AS AMENDED)", "2129-26"),
+        ("RESOLUTION NO. 2129-26 (ADOPTED AS AMENDED)  ", "2129-26"),
+        ("RESOLUTION NO. 2129-26 Adopted as amended", "2129-26"),
+        ("RESOLUTION NO. 2129-26 ADOPTED AS AMENDED", "2129-26"),
+        ("RESOLUTION NO. 1970", "1970"),
+    ],
+)
+def test_heading_forms_the_clerk_writes(line, number):
+    from docket.analysis.vote_resolution_extractor import own_number
+
+    assert own_number(f"the motion before\nAyes: A\nNays: None\n{line}\nbody\nAyes: B\nNays: None\n") == number
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "RESOLUTION NO. 2354-",
+        "RESOLUTION NO. ______",
+        "RESOLUTION NO.",
+        "ORDINANCE NO",
+        "RESOLUTION NO 1970-25",
+        "RESOLUTION 1970-25",
+        "RESOLUTION NO. 503- 26",
+        "RESOLUTION NO. 1970-25 and others",
+        "RESOLUTION NO. 1970-25 (ADOPTED AS AMENDED) again",
+        "RESOLUTION NO. 78-25AB",
+        "RESOLUTION NO. NO. NO. 26-37",
+        "RESOLUTION NO. G-2091",
+        "THE RESOLUTION NO. 1970-25",
+        "SUBSTITUTE RESOLUTION NO. 1970-25",
+        "MOTION NO. 1970-25",
+    ],
+)
+def test_lines_that_are_not_a_heading_with_a_number(line):
+    from docket.analysis.vote_resolution_extractor import own_number
+
+    assert own_number(f"{line}\nbody\nAyes: B\nNays: None\n") is None
+
+
+def test_cited_numbers_are_the_other_numbers_of_the_own_passage_last_first():
+    from docket.analysis.vote_resolution_extractor import cited_numbers
+
+    # 970-25, then 2091-G, then 12-24 across a line break; the heading's own
+    # 1970-25 is not cited, and neither are 1969-25 and 44-19 of the motion before.
+    assert cited_numbers(VOTE_1378_SHAPE) == ["12-24", "2091-G", "970-25"]
+
+
+def test_cited_numbers_have_no_duplicates():
+    from docket.analysis.vote_resolution_extractor import cited_numbers
+
+    text = (
+        "Resolution No. 5-20 and Ordinance No. 6-21 and again Resolution No. 5-20 and\n"
+        "RESOLUTION 7-22 with no NO. and Ordinance No 8-23 with no stop\nAyes: A\nNays: None\n"
+    )
+    assert cited_numbers(text) == ["8-23", "7-22", "5-20", "6-21"]
+
+
+def test_cited_numbers_leave_out_the_own_number_cited_again():
+    from docket.analysis.vote_resolution_extractor import cited_numbers
+
+    text = "RESOLUTION NO. 1970-25\nthat Resolution No. 1970-25 amend Resolution No. 970-25.\nAyes: A\nNays: None\n"
+    assert cited_numbers(text) == ["970-25"]
+
+
+def test_cited_numbers_leave_out_an_earlier_heading_of_the_passage():
+    from docket.analysis.vote_resolution_extractor import cited_numbers
+
+    text = "RESOLUTION NO. 10-25\nread and filed.\nORDINANCE NO. 11-25\ncites Resolution No. 3-19.\nAyes: A\nNays: None\n"
+    assert cited_numbers(text) == ["3-19"]
+
+
+def test_cited_numbers_do_not_take_a_number_cut_short():
+    from docket.analysis.vote_resolution_extractor import cited_numbers
+
+    text = "by Resolution No. 285- and Resolution No. ______ and Resolution No. 31-25.\nAyes: A\nNays: None\n"
+    assert cited_numbers(text) == ["31-25"]
+
+
+def test_cited_numbers_do_not_read_past_the_votes_own_tally():
+    from docket.analysis.vote_resolution_extractor import cited_numbers
+
+    text = "cites Resolution No. 3-19.\nAyes: A\nNays: None\nRESOLUTION NO. 99-25\ncites Resolution No. 4-19"
+    assert cited_numbers(text) == ["3-19"]
+
+
+def test_cited_numbers_without_a_tally_or_a_text_are_none():
+    from docket.analysis.vote_resolution_extractor import cited_numbers
+
+    assert cited_numbers("cites Resolution No. 3-19 and no roll was called") == []
+    assert cited_numbers("") == []
+    assert cited_numbers(None) == []

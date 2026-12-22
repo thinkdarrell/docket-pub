@@ -275,3 +275,338 @@ class TestParseMinutesApproval:
 
     def test_empty_input_returns_none(self):
         assert parse_minutes_approval("") is None
+
+
+# ---------------------------------------------------------------------------
+# Plan `birmingham-items-match-city-documents`, M1: every marker the clerk
+# writes, and a body that ends at the next marker, section heading or closing
+# note. The texts below are in the shape pdfplumber gives: each marker alone
+# on its line, headings alone on their lines, a page header alone on its line.
+# ---------------------------------------------------------------------------
+
+AGENDAS = Path(__file__).parent.parent / "fixtures" / "agendas"
+
+FIRST = "ITEM 90.\nA Resolution about the first thing. (Submitted by the Mayor)\n"
+FIRST_BODY = "A Resolution about the first thing. (Submitted by the Mayor)"
+
+SECTION_HEADINGS = (
+    "INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS",
+    "CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE",
+    "CONSIDERATION OF CONSENT AGENDA",
+    "COMMUNICATIONS FROM THE CITY CLERK",
+)
+CLOSING_HEADINGS = (
+    "OLD AND NEW BUSINESS",
+    "PRESENTATIONS",
+    "REQUEST FROM THE PUBLIC",
+    "ADJOURNMENT",
+    "REGULAR MEETING OF THE COUNCIL",
+)
+CLOSING_NOTE = "NOTE: The following matters were withdrawn"
+
+
+class TestMarkerPrefixes:
+    """A marker's whole prefix belongs to the marker, never to the body before."""
+
+    @pytest.mark.parametrize(
+        "marker, number, consent",
+        [
+            ("P ITEM 6.", "6", False),
+            ("(ph) ITEM 2.", "2", False),
+            ("P(ph) ITEM 1.", "1", False),
+            ("P (ph) ITEM 1.", "1", False),
+            ("CONSENT (ph) ITEM 2.", "2", True),
+            ("CONSENT(ph) ITEM 2.", "2", True),
+            ("CONSENT ( ph ) ITEM 2.", "2", True),
+            ("Consent (PH) ITEM 2.", "2", True),
+        ],
+    )
+    def test_prefix_is_not_left_on_the_body_before(self, marker, number, consent):
+        text = FIRST + marker + "\nA Resolution about the second thing.\n"
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["90", number]
+        assert items[0].body == FIRST_BODY
+        assert items[1].body == "A Resolution about the second thing."
+        assert items[1].is_consent is consent
+
+    @pytest.mark.parametrize("word", ["ADDENDUM", "ADDENUM"])
+    def test_addendum_marker_is_found_and_the_word_not_left_behind(self, word):
+        number = "76" if word == "ADDENDUM" else "77"
+        text = FIRST + f"{word} ITEM {number}.\nA Resolution added on the floor.\n"
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["90", number]
+        assert items[0].body == FIRST_BODY
+        assert items[1].body == "A Resolution added on the floor."
+        assert items[1].is_consent is False
+
+    def test_addendum_before_p_with_tabs_leaves_nothing_behind(self):
+        text = FIRST + "ADDENDUM      P\t\tITEM 46.\nAn Ordinance added on the floor.\n"
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["90", "46"]
+        assert items[0].body == FIRST_BODY
+        assert items[1].is_consent is False
+
+    def test_addendum_before_consent_is_a_consent_item(self):
+        text = FIRST + "ADDENDUM CONSENT ITEM 76.\nA Resolution added on the floor.\n"
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["90", "76"]
+        assert items[0].body == FIRST_BODY
+        assert items[1].is_consent is True
+
+    def test_p_at_the_end_of_the_line_before_stays_on_the_body(self):
+        text = (
+            "ITEM 4.\nA Resolution adopting the schedule in\nAppendix P\n"
+            "ITEM 5.\nA Resolution about the fifth thing.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["4", "5"]
+        assert items[0].body == "A Resolution adopting the schedule in Appendix P"
+
+    def test_a_letter_before_p_is_not_a_prefix(self):
+        text = "ITEM 4.\nA Resolution about the MAP ITEM 5.\nAn Ordinance.\n"
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["4", "5"]
+        assert items[0].body == "A Resolution about the MAP"
+
+    def test_addendum_at_the_end_of_the_line_before_stays_on_the_body(self):
+        text = (
+            "ITEM 4.\nA Resolution adopting the changes set out in the Addendum\n"
+            "ITEM 5.\nA Resolution about the fifth thing.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["4", "5"]
+        assert items[0].body == "A Resolution adopting the changes set out in the Addendum"
+
+    def test_item_at_the_end_of_a_longer_word_is_not_a_marker(self):
+        text = "ITEM 4.\nA Resolution amending budget LINEITEM 5. The rest follows.\n"
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["4"]
+        assert items[0].body == "A Resolution amending budget LINEITEM 5. The rest follows."
+
+    def test_marker_with_damage_in_front_is_still_found(self):
+        text = FIRST + "ONSENT ITEM 12.\nA Resolution about the twelfth thing.\n"
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["90", "12"]
+        assert items[1].body == "A Resolution about the twelfth thing."
+
+
+class TestMarkerStop:
+    """The full stop may follow a space, and may be missing at a line's end."""
+
+    def test_space_before_the_full_stop_yields_two_items(self):
+        text = (
+            "CONSENT ITEM 51.\nA Resolution about fifty-one.\n"
+            "CONSENT ITEM 52 .\nA Resolution about fifty-two.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["51", "52"]
+        assert items[0].body == "A Resolution about fifty-one."
+        assert items[1].body == "A Resolution about fifty-two."
+        assert items[1].is_consent is True
+
+    def test_no_full_stop_alone_on_its_line_yields_an_item(self):
+        text = (
+            "CONSENT ITEM 27.\nA Resolution about twenty-seven.\n"
+            "CONSENT ITEM 28\nA Resolution about twenty-eight.\n"
+            "CONSENT ITEM 29.\nA Resolution about twenty-nine.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["27", "28", "29"]
+        assert items[0].body == "A Resolution about twenty-seven."
+        assert items[1].body == "A Resolution about twenty-eight."
+        assert items[1].is_consent is True
+
+    def test_no_full_stop_at_the_end_of_the_text_yields_an_item(self):
+        items = parse_agenda("ITEM 1.\nA Resolution.\nITEM 2")
+        assert [i.item_number for i in items] == ["1", "2"]
+
+    def test_no_full_stop_inside_a_sentence_is_not_a_marker(self):
+        text = (
+            "CONSENT ITEM 27.\nA Resolution as amended by CONSENT ITEM 28 of\n"
+            "the budget, and for other purposes.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["27"]
+        assert "CONSENT ITEM 28 of the budget" in items[0].body
+
+    def test_item_in_mixed_case_in_prose_is_not_a_marker(self):
+        text = (
+            "ITEM 4.\nA Resolution amending the contract pursuant to Item 5. The Director\n"
+            "of Finance is authorized to pay.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["4"]
+        assert "pursuant to Item 5. The Director of Finance" in items[0].body
+
+
+class TestBodyEnds:
+    """A body ends at the next marker, section heading or closing note."""
+
+    def test_section_heading_and_page_header_between_items_are_on_neither(self):
+        text = (
+            "CONSENT (ph) ITEM 2.\nA Resolution authorizing the abatement of the following\n"
+            "ID Number 012900173028005000\n"
+            "INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS\n"
+            "Agenda – December 2, 2025 8\n"
+            "CONSENT ITEM 19.\nAn Ordinance to further amend the budget.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["2", "19"]
+        assert items[0].body == (
+            "A Resolution authorizing the abatement of the following "
+            "ID Number 012900173028005000"
+        )
+        assert items[1].body == "An Ordinance to further amend the budget."
+
+    @pytest.mark.parametrize("heading", SECTION_HEADINGS + ("ADDENDUM",))
+    def test_each_section_heading_is_dropped_from_the_end(self, heading):
+        text = FIRST + f"  {heading}  \n\nITEM 91.\nA Resolution.\n"
+        items = parse_agenda(text)
+        assert items[0].body == FIRST_BODY
+
+    def test_two_section_headings_in_a_row_are_both_dropped(self):
+        text = (
+            FIRST
+            + "CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE\n"
+            + "INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS\n"
+            + "ITEM 91.\nA Resolution.\n"
+        )
+        assert parse_agenda(text)[0].body == FIRST_BODY
+
+    def test_section_heading_inside_a_body_is_kept(self):
+        """Only trailing headings go; a heading's words in the middle of an
+        item's text are the item's."""
+        text = (
+            "ITEM 4.\nA Resolution moving this matter to\n"
+            "CONSIDERATION OF CONSENT AGENDA\nat the next meeting.\n"
+        )
+        assert parse_agenda(text)[0].body == (
+            "A Resolution moving this matter to CONSIDERATION OF CONSENT AGENDA "
+            "at the next meeting."
+        )
+
+    def test_closing_headings_are_not_on_the_last_item(self):
+        text = (
+            FIRST
+            + "OLD AND NEW BUSINESS\nPRESENTATIONS\nREQUEST FROM THE PUBLIC\n"
+            + "Agenda – July 7, 2026 26\nADJOURNMENT\n"
+        )
+        items = parse_agenda(text)
+        assert len(items) == 1
+        assert items[0].body == FIRST_BODY
+
+    @pytest.mark.parametrize("heading", CLOSING_HEADINGS)
+    def test_each_closing_heading_ends_the_body(self, heading):
+        text = FIRST + f" {heading} \nWords that belong to no item.\n"
+        assert parse_agenda(text)[0].body == FIRST_BODY
+
+    def test_closing_note_is_not_on_the_last_item(self):
+        text = (
+            FIRST
+            + "NOTE: The following matters were withdrawn:\n"
+            + "Those properties declared by Resolution No. 1204-26 to be noxious:\n"
+            + "EEN2026-02417 22-26-4-26-14.000 RR; 1230 16TH ST N\n"
+        )
+        items = parse_agenda(text)
+        assert len(items) == 1
+        assert items[0].body == FIRST_BODY
+
+    def test_items_on_an_addendum_page_after_the_note_are_found(self):
+        text = (
+            "CONSENT ITEM 75.\nA Resolution about seventy-five.\n"
+            "OLD AND NEW BUSINESS\nPRESENTATIONS\nREQUEST FROM THE PUBLIC\nADJOURNMENT\n"
+            "NOTE: The following matters were withdrawn:\n"
+            "EEN2026-02417 22-26-4-26-14.000 RR; 1230 16TH ST N\n"
+            "ADDENDUM\nREGULAR MEETING OF THE COUNCIL\nCITY OF BIRMINGHAM, ALABAMA\n"
+            "July 7, 2026 – 9:30 A.M.\n"
+            "CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE\n"
+            "ITEM 76.\nA Resolution about seventy-six.\n"
+            "P ITEM 77.\nAn Ordinance about seventy-seven.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.item_number for i in items] == ["75", "76", "77"]
+        assert [i.body for i in items] == [
+            "A Resolution about seventy-five.",
+            "A Resolution about seventy-six.",
+            "An Ordinance about seventy-seven.",
+        ]
+
+    def test_addendum_page_straight_after_an_item_is_not_on_it(self):
+        text = (
+            "CONSENT ITEM 75.\nA Resolution about seventy-five.\n"
+            "ADDENDUM\nREGULAR MEETING OF THE COUNCIL\nCITY OF BIRMINGHAM, ALABAMA\n"
+            "ITEM 76.\nA Resolution about seventy-six.\n"
+        )
+        items = parse_agenda(text)
+        assert [i.body for i in items] == [
+            "A Resolution about seventy-five.",
+            "A Resolution about seventy-six.",
+        ]
+
+    def test_trailing_line_of_capitals_that_is_no_heading_is_kept(self):
+        text = (
+            "CONSENT ITEM 3.\nA Resolution authorizing the abatement of weeds at\n"
+            "1230 16TH ST N; LOT 9 BLK 3\nBANFILL TRACT\n"
+            "CONSENT ITEM 4.\nA Resolution.\n"
+        )
+        assert parse_agenda(text)[0].body == (
+            "A Resolution authorizing the abatement of weeds at "
+            "1230 16TH ST N; LOT 9 BLK 3 BANFILL TRACT"
+        )
+
+    def test_note_of_another_kind_is_kept(self):
+        text = "ITEM 4.\nA Resolution about a thing.\nNOTE: This item requires five votes.\n"
+        assert parse_agenda(text)[0].body == (
+            "A Resolution about a thing. NOTE: This item requires five votes."
+        )
+
+
+def _assert_clean_bodies(items):
+    for item in items:
+        for phrase in SECTION_HEADINGS + CLOSING_HEADINGS + (CLOSING_NOTE,):
+            assert phrase not in item.body, (
+                f"item {item.item_number} holds {phrase!r}"
+            )
+        last = item.body.split()[-1] if item.body.split() else ""
+        assert last not in ("P", "CONSENT", "(ph)", "ADDENDUM"), (
+            f"item {item.item_number} ends in the prefix {last!r}"
+        )
+
+
+class TestWholeAgendas:
+    """The city's agendas of clips 1994 and 1931 as `extract_text_from_pdf`
+    gave them on 2026-12-21, and clip 1994 again as `pdftotext -layout` gave
+    it (counts only on that one: its spacing is not what production reads)."""
+
+    def test_clip_1994_pdfplumber(self):
+        items = parse_agenda((AGENDAS / "agenda-1994-pdfplumber.txt").read_text())
+        assert [int(i.item_number) for i in items] == list(range(1, 66))
+        assert sum(1 for i in items if i.is_consent) == 60
+        _assert_clean_bodies(items)
+
+    def test_clip_1994_item_28_has_no_full_stop_and_is_its_own_item(self):
+        items = parse_agenda((AGENDAS / "agenda-1994-pdfplumber.txt").read_text())
+        by_number = {i.item_number: i for i in items}
+        assert "5769 Martin Luther Avenue" in by_number["28"].body
+        assert "5769 Martin Luther Avenue" not in by_number["27"].body
+
+    def test_clip_1994_last_agenda_item_and_addendum_item(self):
+        items = parse_agenda((AGENDAS / "agenda-1994-pdfplumber.txt").read_text())
+        by_number = {i.item_number: i for i in items}
+        assert by_number["64"].body.endswith("and the Planning and Zoning Committee)**")
+        assert by_number["65"].body.startswith(
+            "An Ordinance authorizing temporary protective security services"
+        )
+        assert by_number["65"].is_consent is False
+
+    def test_clip_1931_pdfplumber(self):
+        items = parse_agenda((AGENDAS / "agenda-1931-pdfplumber.txt").read_text())
+        assert len(items) == 73
+        assert len({i.item_number for i in items}) == 73
+        assert sum(1 for i in items if i.is_consent) == 69
+        _assert_clean_bodies(items)
+
+    def test_clip_1994_layout_text_counts(self):
+        items = parse_agenda((AGENDAS / "agenda-1994-layout.txt").read_text())
+        assert len(items) == 65
+        assert sum(1 for i in items if i.is_consent) == 60

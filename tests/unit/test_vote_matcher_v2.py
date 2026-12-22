@@ -267,3 +267,132 @@ def test_upsert_link_respects_manual_shield_after_v2_changes():
             cur.execute("DELETE FROM votes WHERE id = %s", (VOTE_ID,))
             cur.execute("DELETE FROM agenda_items WHERE id = %s", (ITEM_ID,))
             cur.execute("DELETE FROM meetings WHERE id = %s", (MEETING_ID,))
+
+
+# --- The resolution-number tier (plan `birmingham-items-match-city-documents`, M2)
+# An agenda item never prints the number the clerk gives a resolution after the
+# meeting; it prints the number of the resolution it amends. So the tier tries
+# the vote's own number and then the numbers the vote's own passage cites,
+# newest first, and takes a number only when exactly one item holds it.
+
+_RES_PREVIOUS = (
+    "RESOLUTION NO. 1969-25\n"
+    "that the agreement first approved by Resolution No. 44-19 be renewed.\n"
+    "Ayes: Alexander, Tate, Woods\n"
+    "Nays: None\n"
+)
+_RES_OWN = (
+    "RESOLUTION NO. 1970-25\n"
+    "BE IT RESOLVED that Resolution No. 970-25, adopted by the Council on June 17, 2025,\n"
+    "be and hereby is amended, the same having been amended by Resolution No. 1200-25.\n"
+    "Ayes: Alexander, Smitherman, Williams\n"
+    "Nays: None\n"
+)
+
+
+def _res_vote(resolution_number="1970-25", raw_text=_RES_PREVIOUS + _RES_OWN):
+    return {"id": 1378, "raw_text": raw_text, "match_context": "", "resolution_number": resolution_number}
+
+
+def _item(item_id, title, description=""):
+    return {"id": item_id, "item_number": str(item_id), "title": title, "description": description}
+
+
+def test_resolution_tier_links_through_a_cited_number_when_no_item_holds_the_own():
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [
+        _item(1, "A Resolution renewing an agreement"),
+        _item(2, "A Resolution amending Resolution No. 970-25, adopted June 17, 2025"),
+    ]
+    assert _try_resolution_match(_res_vote(), items) == (2, 0.9, "resolution_number")
+
+
+def test_resolution_tier_reads_the_cited_number_in_a_description():
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [_item(1, "A Resolution"), _item(2, "A Resolution", "amending Resolution No. 970-25")]
+    assert _try_resolution_match(_res_vote(), items) == (2, 0.9, "resolution_number")
+
+
+def test_resolution_tier_links_to_neither_of_two_items_that_hold_the_number():
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [
+        _item(1, "A Resolution amending Resolution No. 970-25"),
+        _item(2, "A Resolution repealing Resolution No. 970-25"),
+    ]
+    raw_text = "RESOLUTION NO. 1970-25\nthat Resolution No. 970-25 be amended.\nAyes: A\nNays: None\n"
+    assert _try_resolution_match(_res_vote(raw_text=raw_text), items) is None
+    # The same for the vote's own number.
+    assert _try_resolution_match(_res_vote(resolution_number="970-25", raw_text="no tally"), items) is None
+
+
+def test_resolution_tier_logs_the_vote_whose_number_two_items_hold(caplog):
+    import logging
+
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [_item(1, "Resolution No. 970-25"), _item(2, "Resolution No. 970-25 again")]
+    # A stored number that the vote's passage also cites is tried, and logged, once.
+    raw_text = "RESOLUTION NO. 1970-25\nthat Resolution No. 970-25 be amended.\nAyes: A\nNays: None\n"
+    with caplog.at_level(logging.INFO, logger="docket.analysis.vote_matcher"):
+        _try_resolution_match(_res_vote(resolution_number="970-25", raw_text=raw_text), items)
+    messages = [r.getMessage() for r in caplog.records if r.levelno == logging.INFO]
+    assert len(messages) == 1
+    assert "1378" in messages[0] and "970-25" in messages[0]
+
+
+def test_resolution_tier_tries_the_own_number_before_a_cited_one():
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [
+        _item(1, "A Resolution amending Resolution No. 970-25"),
+        _item(2, "Resolution No. 1970-25, as numbered by the clerk"),
+    ]
+    assert _try_resolution_match(_res_vote(), items) == (2, 0.9, "resolution_number")
+
+
+def test_resolution_tier_tries_cited_numbers_newest_first():
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [
+        _item(1, "A Resolution amending Resolution No. 970-25"),
+        _item(2, "A Resolution amending Resolution No. 1200-25"),
+    ]
+    assert _try_resolution_match(_res_vote(), items) == (2, 0.9, "resolution_number")
+
+
+def test_resolution_tier_passes_over_a_number_two_items_hold_and_tries_the_next():
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [
+        _item(1, "A Resolution amending Resolution No. 1200-25"),
+        _item(2, "A Resolution repealing Resolution No. 1200-25"),
+        _item(3, "A Resolution amending Resolution No. 970-25"),
+    ]
+    assert _try_resolution_match(_res_vote(), items) == (3, 0.9, "resolution_number")
+
+
+def test_resolution_tier_does_not_use_a_number_of_the_motion_before():
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [_item(1, "Resolution No. 1969-25"), _item(2, "A Resolution renewing Resolution No. 44-19")]
+    assert _try_resolution_match(_res_vote(), items) is None
+
+
+def test_resolution_tier_with_no_number_and_no_text_is_none():
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [_item(1, "Resolution No. 970-25")]
+    assert _try_resolution_match(_res_vote(resolution_number=None, raw_text=None), items) is None
+    # A stored number still links a vote that has no stored text.
+    assert _try_resolution_match(_res_vote(resolution_number="970-25", raw_text=None), items) == (
+        1, 0.9, "resolution_number")
+
+
+def test_resolution_tier_does_not_find_a_number_inside_a_longer_one():
+    from docket.analysis.vote_matcher import _try_resolution_match
+
+    items = [_item(1, "Resolution No. 1970-25"), _item(2, "Resolution No. 970-250")]
+    assert _try_resolution_match(_res_vote(resolution_number="970-25", raw_text=None), items) is None

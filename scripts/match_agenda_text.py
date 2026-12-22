@@ -1,0 +1,364 @@
+"""Match a city's stored agenda items to its agenda PDFs: fetch the PDFs, say what would change, and write it.
+
+For most archived Birmingham council meetings the stored agenda item holds
+the label on the city's video player, cut at about 255 characters, and not the
+text of the agenda PDF the city publishes for the same meeting. This script
+has four sub-commands. ``fetch`` and ``dry-run`` never write to the
+database; ``apply`` and ``requeue`` write only with ``--yes``.
+
+``fetch`` downloads the agenda PDF of every archived council meeting of the
+window into the cache directory, one request at a time with ``--delay``
+seconds (never fewer than 2.0) after every request, and saves each PDF's
+text beside it. A file already in the cache is not asked for again; with
+``--seed DIR`` a file ``DIR/agenda-<clip>.pdf`` is copied in place of a
+download. A meeting with no agenda link, or whose fetch failed, is recorded
+as ``<clip>.skip`` and not asked for again without ``--retry-skipped``. It
+prints one line per meeting and then
+
+    fetched=<n> seeded=<n> cached=<n> skipped=<n>
+
+``dry-run`` reads the stored rows of the same meetings and the cached texts
+(``docket.services.agenda_text``, whose rules are
+``docket.analysis.agenda_match``'s) and prints:
+
+    city=<slug> window=<since>..<until> meetings=<n>
+    planned=<n> skipped=<n>
+    skipped, <reason>=<n>                         (one line per reason)
+    rows by outcome: <outcome>=<n> ...
+    rows that would change=<n> (<year>=<n>, ...)
+    items to insert=<n>
+    unmatched=<n> of <n> rows with a marker (<x>%)
+    values that would change: is_consent=<n> sponsor=<n> dollars_amount=<n> topic=<n>
+    values that would become empty=<n>
+    would become empty: item <id> <column>        (one line per value)
+    hearings, old title against new: newly read=<n> date newly found=<n> no longer read=<n> date differs=<n> same=<n>
+    merge groups=<n> rows a merge would retire=<n>
+    changed rows dated 2025-01-01 or later=<n> (<status>=<n>, ...)
+    changed rows dated before 2025-01-01=<n> (<status>=<n>, ...)
+    description bytes to add=<n>
+    skipped: <date> clip <clip> <reason>          (one line per skipped meeting)
+    nothing written
+
+Rows by outcome and the unmatched share are counted over every meeting that
+was compared with its PDF; the rest over the meetings planned. With
+``--out FILE`` the whole plan is saved as JSON lines: the first line holds
+the totals, and each line after it one meeting with every old and new value,
+every unmatched row with its stored title, the PDF title it was compared
+with, and the offset and twenty characters either side of the first place
+the two differ.
+
+``dry-run`` exits 0, or 4 after the line ``STOP: unmatched share <x>% is
+above 5%`` when more than 5% of the rows that carry an item marker match no
+PDF item. Both sub-commands exit 2 for an unknown city.
+
+``apply`` reads the plan again from the cache and the database, so it writes
+what the database holds now, and prints the dry run's lines. Without
+``--yes`` it then prints ``nothing written; --yes writes``. With ``--yes`` it
+writes the text onto the rows that exist, newest meeting first, one statement
+and one transaction per meeting, and prints:
+
+    database size before=<n> bytes
+    <date> clip <clip> updated=<n> inserted=<n> left alone by the guard=<n>   (one line per meeting)
+    <date> clip <clip> FAULT, rolled back: <error>                            (a meeting that faulted)
+    STOPPED: database size <n> bytes is above <n> bytes; meetings left=<n>: clip <clip>, ...
+    meetings applied=<n> faulted=<n> rows updated=<n> items inserted=<n> rows left alone by the guard=<n>
+    database size before=<n> after=<n> bytes
+
+A row whose stored title or description is no longer what the plan read is
+left alone by the guard and counted. One JSON line per meeting is appended to
+the ``--applied`` file; keep it, ``requeue`` reads it. ``apply`` writes
+nothing and prints ``REFUSED: ...`` when the database is larger than 800 MB,
+and stops between two meetings when it passes that size. It exits 0; 4 after
+the ``STOP:`` line, having written nothing; 1 when the size refused or
+stopped it or a meeting faulted; 2 for an unknown city.
+
+``requeue`` sets rows the apply changed ``pending`` for the item pipeline
+(``processing_status = 'pending'`` and ``ai_rewrite_version = NULL``
+together), only rows whose status is ``completed`` or
+``data_quality_skipped``, and only in meetings dated ``--since`` (default
+2025-01-01) or later. It has three modes.
+
+``--list`` writes nothing and prints, newest first,
+
+    <date> clip <clip> would queue=<n> left alone=<n> (<status>=<n>, ...) queued=<n or -> still pending=<n> re-run|not re-run
+    meetings=<n> re-run=<n> not re-run=<n>
+    rows to queue in meetings not re-run=<n> left alone=<n> still pending=<n>
+
+counting only rows that still exist; a meeting is re-run when the
+``--queued`` file names it and none of the rows that file names is still
+``pending``. ``--list --before-since`` prints instead the one line
+
+    changed rows in <n> meetings dated before <since>=<n> (<status>=<n>, ...); never queued
+
+``--meeting-date YYYY-MM-DD --yes`` queues the meeting of that date, appends
+one JSON line to the ``--queued`` file and prints the count; run
+``python -m docket.ai.cli --items --limit <count>`` at once after it.
+
+``--run --max-meetings N --yes`` does both for at most N meetings that are
+not re-run, newest first: it queues one meeting, runs the counted item path
+on it, and only then takes the next. It stops, with a ``STOPPED:`` line and
+exit status 1, at the first meeting whose run raises (the daily budget
+included) or leaves a row pending. It first prints ``rows already pending in
+the city=<n>`` (rows its own ``--queued`` file names are not counted) and
+refuses, exit status 1, when that is not 0, unless
+``--allow-other-pending`` is given: the item run takes the newest pending
+rows of any meeting.
+
+Without ``--yes`` the last two modes print ``<date> clip <clip> would
+queue=<n>`` per meeting and ``nothing written; --yes writes``.
+
+    python scripts/match_agenda_text.py fetch --city birmingham --since 2024-01-01 --until 2026-12-31 --seed DIR
+    python scripts/match_agenda_text.py dry-run --city birmingham --since 2024-01-01 --until 2026-12-31 --out agenda-text-plan.jsonl
+    python scripts/match_agenda_text.py apply --city birmingham --since 2024-01-01 --until 2026-12-31 --applied agenda-text-applied.jsonl --yes
+    python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --list
+    python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --run --max-meetings 5 --yes
+
+Against production the operator sets DATABASE_URL to DATABASE_PUBLIC_URL
+(``docs/specs/operations.md``). Plan `birmingham-items-match-city-documents`, M3 and M4.
+"""
+
+import argparse
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+from docket.services import agenda_text
+
+DEFAULT_CACHE = Path("data/archived_agendas/text-backfill")
+
+
+def _counts(counts: dict) -> str:
+    return ", ".join(f"{key}={counts[key]}" for key in sorted(counts, key=str))
+
+
+def _percent(share: float) -> str:
+    return f"{share * 100:.2f}%"
+
+
+def listing(plan: dict) -> list[str]:
+    totals = plan["totals"]
+    skipped = totals["meetings_skipped"]
+    hearings = totals["hearings"]
+    columns = totals["columns_to_change"]
+    lines = [
+        f"city={plan['slug']} window={plan['since']}..{plan['until']} meetings={totals['meetings']}",
+        f"planned={totals['meetings_planned']} skipped={sum(skipped.values())}",
+    ]
+    lines += [f"skipped, {reason}={skipped[reason]}" for reason in sorted(skipped)]
+    lines += [
+        "rows by outcome: " + " ".join(f"{k}={v}" for k, v in totals["rows_by_outcome"].items()),
+        f"rows that would change={totals['rows_to_change']} ({_counts(totals['rows_to_change_by_year'])})",
+        f"items to insert={totals['items_to_insert']}",
+        f"unmatched={totals['unmatched_rows']} of {totals['marker_rows']} rows with a marker "
+        f"({_percent(totals['unmatched_share'])})",
+        "values that would change: " + " ".join(f"{k}={v}" for k, v in columns.items()),
+        f"values that would become empty={len(totals['values_to_become_empty'])}",
+    ]
+    lines += [f"would become empty: item {v['id']} {v['column']}" for v in totals["values_to_become_empty"]]
+    lines += [
+        "hearings, old title against new: "
+        f"newly read={hearings['newly_read']} date newly found={hearings['date_newly_found']} "
+        f"no longer read={hearings['no_longer_read']} date differs={hearings['date_differs']} "
+        f"same={hearings['same']}",
+        f"merge groups={totals['merge_groups']} rows a merge would retire={totals['merge_rows_to_retire']}",
+        f"changed rows dated {agenda_text.AI_RERUN_SINCE} or later={totals['ai_rerun_rows']} "
+        f"({_counts(totals['ai_rerun_rows_by_status'])})",
+        f"changed rows dated before {agenda_text.AI_RERUN_SINCE}={totals['before_ai_rerun_rows']} "
+        f"({_counts(totals['before_ai_rerun_rows_by_status'])})",
+        f"description bytes to add={totals['description_bytes_to_add']}",
+    ]
+    lines += [
+        f"skipped: {m['date']} clip {m['clip']} {m['reason']}"
+        for m in plan["meetings"] if m["status"] == "skipped"
+    ]
+    return lines
+
+
+def write_plan(plan: dict, path: Path) -> None:
+    """Save a plan as JSON lines: the totals, then one line per meeting."""
+    head = {"kind": "totals", "slug": plan["slug"], "since": plan["since"], "until": plan["until"],
+            "stop": plan["stop"], "totals": plan["totals"]}
+    with path.open("w") as out:
+        out.write(json.dumps(head, default=str) + "\n")
+        for meeting in plan["meetings"]:
+            out.write(json.dumps({"kind": "meeting", **meeting}, default=str) + "\n")
+
+
+def _fetch(args) -> int:
+    meetings = agenda_text.list_window(args.city, args.since, args.until)
+    dates = {str(m["external_id"]): m["meeting_date"] for m in meetings}
+    results = agenda_text.fetch_agendas(
+        meetings, args.cache, seed_dir=args.seed, delay=args.delay, retry_skipped=args.retry_skipped)
+    counts = dict.fromkeys(("fetched", "seeded", "cached", "skipped"), 0)
+    for result in results:
+        counts[result["status"]] += 1
+        reason = f" {result['reason']}" if result["reason"] else ""
+        print(f"{dates[result['clip']]} clip {result['clip']} {result['status']}{reason}")
+    print(" ".join(f"{k}={v}" for k, v in counts.items()))
+    return 0
+
+
+def _stop_line(plan: dict) -> str:
+    return (f"STOP: unmatched share {_percent(plan['totals']['unmatched_share'])} is above "
+            f"{agenda_text.UNMATCHED_STOP_SHARE * 100:.0f}%")
+
+
+NOT_WRITTEN = "nothing written; --yes writes"
+
+
+def _dry_run(args) -> int:
+    plan = agenda_text.plan_window(args.city, args.since, args.until, args.cache)
+    print("\n".join(listing(plan)))
+    if args.out is not None:
+        write_plan(plan, args.out)
+    print("nothing written")
+    if plan["stop"]:
+        print(_stop_line(plan))
+        return 4
+    return 0
+
+
+def _apply(args) -> int:
+    plan = agenda_text.plan_window(args.city, args.since, args.until, args.cache)
+    print("\n".join(listing(plan)))
+    if plan["stop"]:
+        print("nothing written")
+        print(_stop_line(plan))
+        return 4
+    if not args.yes:
+        print(NOT_WRITTEN)
+        return 0
+    result = agenda_text.apply_window(plan, args.applied, report=print)
+    return 1 if result["refused"] or result["stopped_for_size"] or result["faulted"] else 0
+
+
+def _listed(meeting: dict) -> str:
+    left = meeting["left_alone"]
+    statuses = f" ({_counts(left)})" if left else ""
+    queued = "-" if meeting["queued"] is None else meeting["queued"]
+    return (f"{meeting['date']} clip {meeting['clip']} would queue={meeting['would_queue']} "
+            f"left alone={sum(left.values())}{statuses} queued={queued} "
+            f"still pending={meeting['still_pending']} {'re-run' if meeting['rerun'] else 'not re-run'}")
+
+
+def _requeue(args) -> int:
+    found = agenda_text.requeue_listing(args.applied, args.queued, args.since)
+    if args.list:
+        if args.before_since:
+            before = found["before_since"]
+            print(f"changed rows in {before['meetings']} meetings dated before {args.since}={before['rows']} "
+                  f"({_counts(before['rows_by_status'])}); never queued")
+            return 0
+        totals = found["totals"]
+        for meeting in found["meetings"]:
+            print(_listed(meeting))
+        print(f"meetings={totals['meetings']} re-run={totals['meetings_rerun']} "
+              f"not re-run={totals['meetings_not_rerun']}")
+        print(f"rows to queue in meetings not re-run={totals['rows_would_queue']} "
+              f"left alone={totals['rows_left_alone']} still pending={totals['rows_still_pending']}")
+        return 0
+
+    if args.meeting_date is not None:
+        ids = {m["meeting_id"] for m in agenda_text.meetings_dated(args.applied, args.since, args.meeting_date)}
+        if not args.yes:
+            for meeting in found["meetings"]:
+                if meeting["meeting_id"] in ids:
+                    print(f"{meeting['date']} clip {meeting['clip']} would queue={meeting['would_queue']}")
+            print(NOT_WRITTEN)
+            return 0
+        result = agenda_text.requeue(args.applied, args.queued, args.since, args.meeting_date)
+        for meeting in result["meetings"]:
+            print(f"{meeting['date']} meeting {meeting['meeting_id']} queued={len(meeting['ids'])}")
+        print(f"queued={result['queued']}")
+        return 0
+
+    if not args.yes:
+        for meeting in [m for m in found["meetings"] if not m["rerun"]][:max(args.max_meetings, 0)]:
+            print(f"{meeting['date']} clip {meeting['clip']} would queue={meeting['would_queue']}")
+        print(NOT_WRITTEN)
+        return 0
+    result = agenda_text.requeue_and_run(args.applied, args.queued, args.since, args.max_meetings,
+                                         allow_other_pending=args.allow_other_pending, report=print)
+    if result["refused_pending"] is not None or result["stopped"] is not None:
+        return 1
+    print(f"meetings run={len(result['meetings'])}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    def window(sub):
+        sub.add_argument("--city", required=True, help="municipality slug")
+        sub.add_argument("--since", required=True, type=date.fromisoformat, metavar="YYYY-MM-DD",
+                         help="first meeting date of the window")
+        sub.add_argument("--until", required=True, type=date.fromisoformat, metavar="YYYY-MM-DD",
+                         help="last meeting date of the window")
+        sub.add_argument("--cache", type=Path, default=DEFAULT_CACHE, metavar="DIR",
+                         help=f"the cache directory (default {DEFAULT_CACHE})")
+
+    fetch = commands.add_parser("fetch", help="download the window's agenda PDFs into the cache")
+    window(fetch)
+    fetch.add_argument("--seed", type=Path, default=None, metavar="DIR",
+                       help="copy DIR/agenda-<clip>.pdf in place of a download when it is there")
+    fetch.add_argument("--delay", type=float, default=agenda_text.MIN_DELAY,
+                       help="seconds after every request (default and least 2.0)")
+    fetch.add_argument("--retry-skipped", action="store_true",
+                       help="ask again for a meeting recorded as skipped")
+    fetch.set_defaults(run=_fetch)
+
+    dry_run = commands.add_parser("dry-run", help="print what would change and write nothing")
+    window(dry_run)
+    dry_run.add_argument("--out", type=Path, default=None, metavar="FILE",
+                         help="save the whole plan to this file as JSON lines")
+    dry_run.set_defaults(run=_dry_run)
+
+    apply = commands.add_parser("apply", help="write the text onto the stored rows (only with --yes)")
+    window(apply)
+    apply.add_argument("--applied", required=True, type=Path, metavar="FILE",
+                       help="append one JSON line per meeting written to this file; requeue reads it")
+    apply.add_argument("--yes", action="store_true", help="write; without it, print what would be written")
+    apply.set_defaults(run=_apply)
+
+    requeue = commands.add_parser(
+        "requeue", help="queue rows the apply changed for the item pipeline (only with --yes)")
+    requeue.add_argument("--applied", required=True, type=Path, metavar="FILE",
+                         help="the file apply wrote")
+    requeue.add_argument("--queued", type=Path, default=None, metavar="FILE",
+                         help="the record of what was queued; needed to write, and to know what is re-run")
+    mode = requeue.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--list", action="store_true", help="print what is left to queue and what is re-run")
+    mode.add_argument("--meeting-date", type=date.fromisoformat, default=None, metavar="YYYY-MM-DD",
+                      help="queue the meeting of this date")
+    # dest: `run` is the sub-command's function (set_defaults above).
+    mode.add_argument("--run", dest="run_meetings", action="store_true",
+                      help="queue a meeting, run the item path on it, then the next; needs --max-meetings")
+    requeue.add_argument("--max-meetings", type=int, default=None, metavar="N",
+                         help="with --run: the most meetings to queue and run")
+    requeue.add_argument("--allow-other-pending", action="store_true",
+                         help="with --run: go on though other rows of the city are already pending")
+    requeue.add_argument("--before-since", action="store_true",
+                         help="with --list: print the count of changed rows before --since, which are never queued")
+    requeue.add_argument("--since", type=date.fromisoformat, default=agenda_text.AI_RERUN_SINCE,
+                         metavar="YYYY-MM-DD",
+                         help=f"queue nothing dated before this (default {agenda_text.AI_RERUN_SINCE})")
+    requeue.add_argument("--yes", action="store_true", help="write; without it, print what would be written")
+    requeue.set_defaults(run=_requeue)
+
+    args = parser.parse_args(argv)
+    if args.command == "requeue":
+        if args.run_meetings and args.max_meetings is None:
+            parser.error("--run needs --max-meetings")
+        if args.yes and not args.list and args.queued is None:
+            parser.error("--queued FILE is needed to write")
+    try:
+        return args.run(args)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

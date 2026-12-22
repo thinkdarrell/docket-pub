@@ -424,7 +424,7 @@ def minutes_vs_video_index():
 
 @bp.route("/al/<slug>/items/<int:item_id>/")
 def item_detail(slug, item_id):
-    """Per-item detail page."""
+    """Per-item detail page; 301 to the surviving row for the id of a row a merge retired."""
     municipality = query.get_municipality(slug)
     if not municipality:
         abort(404)
@@ -436,6 +436,16 @@ def item_detail(slug, item_id):
         else query.get_agenda_item(item_id)
     )
     if not item:
+        # A row retired by a merge of rows that are one agenda item
+        # (docket.services.item_merge): its address answers 301, for good, to
+        # the row that survived, when that row is this city's and can be seen
+        # (query.get_agenda_item finds no item of a hidden meeting).
+        from docket.services import item_merge
+        survivor_id = item_merge.get_redirect(item_id)
+        survivor = query.get_agenda_item(survivor_id) if survivor_id is not None else None
+        survivor_meeting = query.get_meeting(survivor.meeting_id) if survivor else None
+        if survivor_meeting and survivor_meeting.municipality_id == municipality["id"]:
+            return redirect(url_for("public.item_detail", slug=slug, item_id=survivor_id), code=301)
         abort(404)
 
     # Verify the item belongs to this city via its meeting

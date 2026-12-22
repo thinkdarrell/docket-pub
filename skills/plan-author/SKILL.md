@@ -149,6 +149,23 @@ constrains:
    only when a stored version is below the current one, a row the new code
    wrote holds the current ones, no test re-queued such a row, and the
    closing review halted on it as severe.
+   A line a runbook gives the operator for telling whether a step worked
+   (a count to read after it, a listing to run "until every meeting is
+   re-run", a command to run again after a stop) is such a statement
+   too, and a database with no rows cannot show it wrong: every form
+   exits 0 and prints zeros. The milestone that builds the command has a
+   test that seeds the rows the step before leaves, runs the line with
+   the flags the runbook will print, and asserts what the runbook tells
+   the operator to expect, once for a first run and once for a run
+   resumed part way; the documents milestone's acceptance names those
+   tests and not only the runbook's path. Plan
+   `birmingham-items-match-city-documents` accepted its runbook by `ls`,
+   its last session ran every line against a database that held no
+   meeting, and the closing review found three lines an operator could
+   not have followed: a listing without the `--queued` file, which can
+   never call a meeting re-run; a check on a count column that does not
+   fall as the step says; and a resume that queues a meeting's finished
+   rows again (mended on the branch before the merge).
    When the work changes a rule that prose states, the research greps the
    words the old rule is stated with (`stays public`, `is never cleared`)
    across code and documents alike, docstrings and comments included, and

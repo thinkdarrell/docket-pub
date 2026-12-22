@@ -7,7 +7,9 @@ hearing (`group_readings`), keeps `public_hearings` and
 `public_hearing_items` in step with them (`refresh_hearings`,
 `refresh_recent`), and lists the hearings of a span of dates for a reader
 (`list_upcoming`). It owns every statement on the two tables (migration
-047).
+047), which is why the merge of rows that are one agenda item
+(`docket.services.item_merge`) moves a hearing link through
+`move_item_link` here.
 
 Two readings are one hearing when their dates and kinds are equal and
 their subject keys are equal, or one key opens the other, the shorter is at
@@ -273,6 +275,50 @@ def refresh_hearings(municipality_id: int, since: date, until: date | None = Non
         created=created,
         linked=len(links),
     )
+
+
+def move_item_link(cur, retired_id: int, survivor_id: int) -> dict:
+    """Give the hearing link of an agenda item that is being retired to the item that survives it.
+
+    For `docket.services.item_merge.merge_group`, which deletes `retired_id`
+    afterwards; it runs on the caller's cursor (rows as dicts), inside the
+    caller's transaction. Returns `{"moved", "kept_back"}`.
+
+    When the survivor has no link, the retired item's link becomes the
+    survivor's (`moved` 1). When the survivor has one, the retired item's link
+    is deleted and returned in `kept_back` as `{"agenda_item_id",
+    "hearing_id", "hearing"}`; a hearing that link leaves with no item is
+    deleted too, and `hearing` then holds its whole row (None when another
+    item still names it). An item with no link gives `moved` 0 and nothing
+    kept back.
+    """
+    cur.execute(
+        """UPDATE public_hearing_items SET agenda_item_id = %(survivor)s
+            WHERE agenda_item_id = %(retired)s
+              AND NOT EXISTS (SELECT 1 FROM public_hearing_items WHERE agenda_item_id = %(survivor)s)""",
+        {"retired": retired_id, "survivor": survivor_id},
+    )
+    moved = cur.rowcount
+    cur.execute(
+        "DELETE FROM public_hearing_items WHERE agenda_item_id = %s RETURNING agenda_item_id, hearing_id",
+        (retired_id,),
+    )
+    kept_back = []
+    for link in cur.fetchall():
+        cur.execute(
+            """DELETE FROM public_hearings h
+                WHERE h.id = %s
+                  AND NOT EXISTS (SELECT 1 FROM public_hearing_items phi WHERE phi.hearing_id = h.id)
+            RETURNING to_jsonb(h) AS hearing""",
+            (link["hearing_id"],),
+        )
+        gone = cur.fetchone()
+        kept_back.append({
+            "agenda_item_id": link["agenda_item_id"],
+            "hearing_id": link["hearing_id"],
+            "hearing": gone["hearing"] if gone else None,
+        })
+    return {"moved": moved, "kept_back": kept_back}
 
 
 def refresh_recent(municipality_id: int) -> HearingReport | None:
