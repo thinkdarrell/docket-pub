@@ -734,3 +734,85 @@ class TestCorrectChapterIds:
         finally:
             with db() as conn, conn.cursor() as cur:
                 cur.execute("DELETE FROM meetings WHERE id = %s", (elsewhere,))
+
+
+# ---------------------------------------------------------------------------
+# The backfill reads the player's points through a call of its own
+# (plan `birmingham-items-match-city-documents`, M5)
+# ---------------------------------------------------------------------------
+#
+# For a clip that has an agenda PDF, the adapter's `fetch_agenda_items` returns
+# the PDF's titles, which hold no `ITEM N`. The backfill reads `ITEM N` from
+# each point's label, so it asks the adapter for the points themselves.
+
+_AGENDA_TITLES = {
+    1: "An Ordinance to amend the Zoning District Map of the City of Birmingham for "
+       "the property at 100 First Avenue North from a residential district to a mixed "
+       "use district.",
+    2: "A Resolution authorizing the Mayor to execute an agreement with Acme Paving "
+       "Company for the resurfacing of streets in the Ensley neighborhood.",
+    3: "A Resolution approving payment to Jones Supply Company for office furniture "
+       "for the Department of Finance in the amount of $4,000.00.",
+}
+_AGENDA_TEXT = "".join(
+    f"CONSENT ITEM {n}.\n{title}\n(Submitted by the Mayor)\n" for n, title in _AGENDA_TITLES.items()
+)
+_PLAYER_PAGE = "".join(
+    f'<div class="index-point" time="{n * 100}" data-id="{371100 + n}">'
+    f"CONSENT ITEM {n}.\n{title[:100]}</div>"
+    for n, title in _AGENDA_TITLES.items()
+)
+
+
+class TestBackfillReadsThePlayersPoints:
+    def test_real_adapter_gives_a_stored_pdf_row_its_time_for_a_clip_with_an_agenda(self, seeded):
+        """A clip with a player page and an agenda PDF: the stored PDF rows,
+        which have no time, get the time and chapter id of the point that
+        names their number, and the agenda is not downloaded."""
+        from unittest.mock import patch
+
+        from docket.adapters.granicus import GranicusAdapter
+
+        adapter = GranicusAdapter(
+            TEST_SLUG, {"view_id": 2, "base_url": "https://bhamal.granicus.com", "delay": 0})
+        requested: list[str] = []
+
+        def get(url, **kwargs):
+            requested.append(url)
+            resp = MagicMock()
+            resp.raise_for_status = MagicMock(return_value=None)
+            if "MediaPlayer.php" in url:
+                resp.text = _PLAYER_PAGE
+            else:
+                resp.content = b"%PDF-1.7 stub"
+            return resp
+
+        with patch("docket.adapters.granicus.requests.get", side_effect=get), \
+                patch("docket.adapters.granicus.extract_text_from_pdf", return_value=_AGENDA_TEXT), \
+                patch("docket.adapters.granicus.time.sleep"):
+            updated = _backfill_video_timestamps(adapter, seeded["meeting_id"], _meeting())
+
+        assert updated == 3
+        assert _rows(seeded["meeting_id"]) == [
+            ("1", "371101", 100.0),
+            ("2", "371102", 200.0),
+            ("3", "371103", 300.0),
+        ]
+        assert requested == [PLAYER + "1981"]
+
+    def test_adapter_with_no_index_point_call_is_asked_for_its_agenda_items(self, seeded):
+        """Only an adapter that has `fetch_index_points` is asked for them."""
+
+        class _ItemsOnly:
+            def __init__(self):
+                self.calls = 0
+
+            def fetch_agenda_items(self, meeting):
+                self.calls += 1
+                return [_media_item(item_num=2, timestamp=20.0, position=1)]
+
+        adapter = _ItemsOnly()
+        updated = _backfill_video_timestamps(adapter, seeded["meeting_id"], _meeting())
+        assert updated == 1
+        assert adapter.calls == 1
+        assert _ts_by_item(seeded["meeting_id"]) == {"1": None, "2": 20.0, "3": None}

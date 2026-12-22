@@ -362,10 +362,16 @@ class TestFetchAgendaItemsEventPath:
 
 
 class TestFetchAgendaItemsClipPathUntouched:
-    """Existing MediaPlayer path for archived meetings must still work."""
+    """Existing MediaPlayer path for archived meetings must still work.
+
+    Restated for plan `birmingham-items-match-city-documents`, M5: the
+    meeting has no agenda link, because a clip that has one now takes its
+    item text from the agenda PDF (`TestClipTakesItsItemsFromTheAgendaPdf`).
+    """
 
     def test_clip_meeting_uses_media_player(self):
         adapter = _adapter()
+        meeting = replace(_archive_meeting(), agenda_url=None)
         # A minimal MediaPlayer-like response with one index point
         html = (
             "<html><body>"
@@ -380,7 +386,7 @@ class TestFetchAgendaItemsClipPathUntouched:
         with patch(
             "docket.adapters.granicus.requests.get", return_value=resp
         ) as mock_get:
-            items = adapter.fetch_agenda_items(_archive_meeting())
+            items = adapter.fetch_agenda_items(meeting)
         # MediaPlayer URL was fetched, not AgendaViewer
         url = mock_get.call_args.args[0]
         assert "MediaPlayer.php" in url
@@ -394,16 +400,22 @@ class TestPlayerPageRequestIsFollowedByThePause:
     """Every player-page request is followed by the adapter's delay, the
     ones that fail too: a caller that goes on to the next meeting after an
     error must not send its requests back to back (`GOALS.md`, polite
-    scraping)."""
+    scraping).
+
+    The first test is restated for plan `birmingham-items-match-city-documents`,
+    M5: its meeting has no agenda link, because a clip that has one makes a
+    second request, for the agenda PDF, and pauses after that one too
+    (`TestClipAgendaPdfRequestIsFollowedByThePause`)."""
 
     def test_page_that_is_read_is_followed_by_one_pause(self):
         adapter = _adapter()
         resp = MagicMock()
         resp.text = '<div class="index-point" time="5" data-id="371101">ITEM 1</div>'
         resp.raise_for_status = MagicMock(return_value=None)
+        meeting = replace(_archive_meeting(), agenda_url=None)
         with patch("docket.adapters.granicus.requests.get", return_value=resp), \
                 patch("docket.adapters.granicus.time.sleep") as sleep:
-            assert len(adapter.fetch_agenda_items(_archive_meeting())) == 1
+            assert len(adapter.fetch_agenda_items(meeting)) == 1
         assert [c.args for c in sleep.call_args_list] == [(adapter.delay,)]
 
     def test_error_status_is_raised_after_one_pause(self):
@@ -467,6 +479,549 @@ class TestAgendaPdfRequestIsFollowedByThePause:
         meeting = replace(_upcoming_meeting(), agenda_url=None)
         items, requested, sleeps, _ = self._fetch(meeting, return_value=MagicMock())
         assert (items, requested, sleeps) == ([], 0, [])
+
+
+# --- a clip that was never an upcoming row (plan
+# `birmingham-items-match-city-documents`, M5) -------------------------------
+#
+# A clip's item text is the agenda PDF's and its video time is the player's.
+# The player page and the agenda are both patched: the page is built from
+# (time, chapter id, label) triples, and the agenda's text is handed to the
+# parser in the shape pdfplumber gives, so no PDF is read.
+
+TITLE_1 = (
+    "An Ordinance to amend the Zoning District Map of the City of Birmingham for "
+    "the property at 100 First Avenue North from a residential district to a mixed "
+    "use district, and to declare when the Ordinance takes effect."
+)
+TITLE_2 = (
+    "A Resolution authorizing the Mayor to execute an agreement with Acme Paving "
+    "Company for the resurfacing of streets in the Ensley neighborhood."
+)
+TITLE_3 = (
+    "A Resolution approving payment to Jones Supply Company for office furniture "
+    "for the Department of Finance in the amount of $4,000.00."
+)
+TITLE_4 = (
+    "A Resolution setting a public hearing on the proposed vacation of Twelfth "
+    "Alley South between Fifth and Sixth Streets."
+)
+APPROVAL_LINE = "APPROVAL OF MINUTES FROM PREVIOUS MEETINGS: February 3 – 24, 2026"
+
+AGENDA_TEXT = (
+    "REGULAR MEETING OF THE COUNCIL\n"
+    f"{APPROVAL_LINE}\n"
+    "CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE\n"
+    "ITEM 1.\n"
+    f"{TITLE_1}\n"
+    "(Submitted by the City Attorney)\n"
+    "CONSENT ITEM 2.\n"
+    f"{TITLE_2}\n"
+    "(Submitted by the Mayor)\n"
+    "CONSENT ITEM 3.\n"
+    f"{TITLE_3}\n"
+    "(Submitted by the Mayor)\n"
+    "CONSENT ITEM 4.\n"
+    f"{TITLE_4}\n"
+    "(Submitted by the City Attorney)\n"
+    "OLD AND NEW BUSINESS\n"
+    "ADJOURNMENT\n"
+)
+
+
+def _cut(marker: str, title: str, length: int = 120) -> str:
+    """A player label: the marker, a line break, and the text cut short, as
+    the player cuts it."""
+    return f"{marker}\n{title}"[:length]
+
+
+# The player's points of one meeting, in the player's order.
+ROLL_CALL = (5.0, "371100", "ROLL CALL")
+POINT_1 = (60.0, "371101", _cut("ITEM 1.", TITLE_1))
+POINT_2 = (120.0, "371102", _cut("CONSENT ITEM 2.", TITLE_2))
+POINT_3 = (180.0, "371103", _cut("CONSENT ITEM 3.", TITLE_3))
+POINT_4 = (240.0, "371104", _cut("CONSENT ITEM 4.", TITLE_4))
+ADJOURNMENT = (900.0, "371199", "ADJOURNMENT")
+
+
+def _player_html(points) -> str:
+    from html import escape
+
+    return "<html><body>" + "".join(
+        f'<div class="index-point" time="{seconds}" data-id="{chapter}">{escape(label)}</div>'
+        for seconds, chapter, label in points
+    ) + "</body></html>"
+
+
+def _player_response(points) -> MagicMock:
+    resp = MagicMock()
+    resp.text = _player_html(points)
+    resp.raise_for_status = MagicMock(return_value=None)
+    return resp
+
+
+def _fetch_clip(points, *, agenda_text=AGENDA_TEXT, agenda=None, meeting=None,
+                method="fetch_agenda_items"):
+    """Call the adapter for a clip with the player page and the agenda patched.
+
+    `agenda` is what the agenda request gives: a response, or an exception
+    to raise; by default a PDF whose text is `agenda_text`. Returns the
+    items, the URLs requested in order, and the pauses.
+    """
+    adapter = _adapter()
+    if agenda is None:
+        agenda = _mock_pdf_response(b"%PDF-1.7 stub")
+    requested: list[str] = []
+
+    def get(url, **kwargs):
+        requested.append(url)
+        if "MediaPlayer.php" in url:
+            return _player_response(points)
+        if isinstance(agenda, Exception):
+            raise agenda
+        return agenda
+
+    with patch("docket.adapters.granicus.requests.get", side_effect=get), \
+            patch("docket.adapters.granicus.extract_text_from_pdf", return_value=agenda_text), \
+            patch("docket.adapters.granicus.time.sleep") as sleep:
+        items = getattr(adapter, method)(meeting or _archive_meeting())
+    return items, requested, [c.args for c in sleep.call_args_list], adapter.delay
+
+
+def _player_row(position: int, point):
+    """The item `fetch_agenda_items` returned for an index point before M5."""
+    from docket.adapters._helpers import is_consent_item
+    from docket.models.protocol import RawAgendaItem
+
+    seconds, chapter, label = point
+    return RawAgendaItem(
+        external_id=chapter,
+        meeting_external_id="1980",
+        item_number=str(position),
+        title=label,
+        description=None,
+        section=None,
+        is_consent=is_consent_item(label),
+        sponsor=None,
+        video_timestamp_seconds=seconds,
+    )
+
+
+ALL_POINTS = [ROLL_CALL, POINT_1, POINT_2, POINT_3, POINT_4, ADJOURNMENT]
+
+
+class TestFetchIndexPoints:
+    """`fetch_index_points` is what `fetch_agenda_items` did for a clip
+    before M5: one player-page request, the pause, one item per index point."""
+
+    def test_returns_the_player_rows_for_a_clip_that_has_an_agenda(self):
+        items, requested, sleeps, delay = _fetch_clip(ALL_POINTS, method="fetch_index_points")
+        assert items == [_player_row(i + 1, point) for i, point in enumerate(ALL_POINTS)]
+        assert len(requested) == 1 and "MediaPlayer.php" in requested[0]
+        assert sleeps == [(delay,)]
+
+    def test_point_with_no_time_is_left_out_and_keeps_its_place_in_the_count(self):
+        adapter = _adapter()
+        resp = MagicMock()
+        resp.text = (
+            '<div class="index-point" data-id="1">ITEM 1.</div>'
+            '<div class="index-point" time="7" data-id="2">ITEM 2.</div>'
+        )
+        resp.raise_for_status = MagicMock(return_value=None)
+        with patch("docket.adapters.granicus.requests.get", return_value=resp), \
+                patch("docket.adapters.granicus.time.sleep"):
+            items = adapter.fetch_index_points(_archive_meeting())
+        assert [(i.item_number, i.title, i.external_id) for i in items] == [("2", "ITEM 2.", "2")]
+
+    def test_point_with_no_chapter_id_gets_the_clip_and_position(self):
+        adapter = _adapter()
+        resp = MagicMock()
+        resp.text = '<div class="index-point" time="7">ITEM 1.</div>'
+        resp.raise_for_status = MagicMock(return_value=None)
+        with patch("docket.adapters.granicus.requests.get", return_value=resp), \
+                patch("docket.adapters.granicus.time.sleep"):
+            items = adapter.fetch_index_points(_archive_meeting())
+        assert [i.external_id for i in items] == ["1980-0"]
+
+    def test_error_status_is_raised_after_one_pause(self):
+        adapter = _adapter()
+        resp = MagicMock()
+        resp.raise_for_status.side_effect = requests.HTTPError("503 Server Error")
+        with patch("docket.adapters.granicus.requests.get", return_value=resp), \
+                patch("docket.adapters.granicus.time.sleep") as sleep:
+            with pytest.raises(requests.HTTPError, match="503"):
+                adapter.fetch_index_points(_archive_meeting())
+        assert [c.args for c in sleep.call_args_list] == [(adapter.delay,)]
+
+
+class TestClipTakesItsItemsFromTheAgendaPdf:
+    """A clip with a player page and a readable agenda PDF: the text is the
+    PDF's, the time and the chapter id are the player's."""
+
+    def test_matched_points_carry_the_pdf_text_and_the_points_times_and_chapter_ids(self):
+        items, requested, _, _ = _fetch_clip(ALL_POINTS)
+        numbered = [i for i in items if i.item_number is not None]
+        assert [(i.item_number, i.title, i.external_id, i.video_timestamp_seconds)
+                for i in numbered] == [
+            ("1", TITLE_1, "371101", 60.0),
+            ("2", TITLE_2, "371102", 120.0),
+            ("3", TITLE_3, "371103", 180.0),
+            ("4", TITLE_4, "371104", 240.0),
+        ]
+        assert numbered[0].description == f"{TITLE_1} (Submitted by the City Attorney)"
+        assert numbered[1].description == f"{TITLE_2} (Submitted by the Mayor)"
+        assert [i.sponsor for i in numbered] == [
+            "the City Attorney", "the Mayor", "the Mayor", "the City Attorney"]
+        assert all(i.meeting_external_id == "1980" and i.section is None for i in items)
+        assert ["MediaPlayer.php" in u for u in requested] == [True, False]
+        assert requested[1] == _archive_meeting().agenda_url
+
+    def test_consent_flag_is_the_pdfs_and_not_the_labels(self):
+        """The label of item 2 does not say CONSENT; the agenda does. The
+        label of item 1 says CONSENT; the agenda does not."""
+        points = [
+            (60.0, "371101", _cut("CONSENT ITEM 1.", TITLE_1)),
+            (120.0, "371102", _cut("ITEM 2.", TITLE_2)),
+        ]
+        items, _, _, _ = _fetch_clip(points)
+        by_number = {i.item_number: i for i in items}
+        assert by_number["1"].is_consent is False
+        assert by_number["2"].is_consent is True
+
+    def test_point_with_a_withdrawn_note_keeps_the_note_at_the_start_of_the_title(self):
+        label = f"CONSENT ITEM 2. WITHDRAWN\n{TITLE_2}"[:120]
+        items, _, _, _ = _fetch_clip([POINT_1, (120.0, "371102", label)])
+        item = {i.item_number: i for i in items}["2"]
+        assert item.title == f"CONSENT ITEM 2. WITHDRAWN\n{TITLE_2}"
+        assert item.description == f"{TITLE_2} (Submitted by the Mayor)"
+        assert (item.external_id, item.video_timestamp_seconds) == ("371102", 120.0)
+
+    def test_withdrawn_note_is_still_read_by_wave_0(self):
+        from docket.ai.wave0 import is_withdrawn_or_deferred
+
+        label = f"CONSENT ITEM 2. WITHDRAWN\n{TITLE_2}"[:120]
+        items, _, _, _ = _fetch_clip([(120.0, "371102", label)])
+        item = {i.item_number: i for i in items}["2"]
+        assert is_withdrawn_or_deferred(label) is True
+        assert is_withdrawn_or_deferred(item.title) is True
+
+    def test_note_on_the_line_after_the_marker_is_kept_as_the_clerk_wrote_it(self):
+        label = f"ITEM 1.\n[REVISED AGENDA WORDING] {TITLE_1}"[:140]
+        items, _, _, _ = _fetch_clip([(60.0, "371101", label)])
+        item = {i.item_number: i for i in items}["1"]
+        assert item.title == f"ITEM 1.\n[REVISED AGENDA WORDING] {TITLE_1}"
+
+    def test_words_in_front_of_the_marker_are_a_note(self):
+        label = f"AFTER TABLE P  ITEM 1.\n{TITLE_1}"[:120]
+        items, _, _, _ = _fetch_clip([(60.0, "371101", label)])
+        item = {i.item_number: i for i in items}["1"]
+        assert item.title == f"AFTER TABLE P  ITEM 1.\n{TITLE_1}"
+
+    def test_bare_marker_takes_the_pdf_title_alone(self):
+        items, _, _, _ = _fetch_clip([(120.0, "371102", "CONSENT(ph)\t\tITEM 2.")])
+        item = {i.item_number: i for i in items}["2"]
+        assert item.title == TITLE_2
+        assert item.description == f"{TITLE_2} (Submitted by the Mayor)"
+        assert (item.external_id, item.video_timestamp_seconds) == ("371102", 120.0)
+
+    def test_bare_marker_with_words_in_front_keeps_them_and_a_line_break(self):
+        items, _, _, _ = _fetch_clip([(60.0, "371101", "AFTER TABLE P  ITEM 1.  ")])
+        item = {i.item_number: i for i in items}["1"]
+        assert item.title == f"AFTER TABLE P  ITEM 1.\n{TITLE_1}"
+
+    def test_item_no_point_names_has_no_time_and_the_agenda_id(self):
+        items, _, _, _ = _fetch_clip([ROLL_CALL, POINT_1, POINT_3])
+        by_number = {i.item_number: i for i in items if i.item_number is not None}
+        for number, title in (("2", TITLE_2), ("4", TITLE_4)):
+            item = by_number[number]
+            assert item.external_id == f"agenda-1980-{number}"
+            assert item.video_timestamp_seconds is None
+            assert item.title == title
+            assert item.description.startswith(title)
+            assert item.is_consent is True
+        assert by_number["1"].video_timestamp_seconds == 60.0
+        assert by_number["3"].video_timestamp_seconds == 180.0
+
+    def test_two_points_for_one_number_yield_one_item_with_the_first_points_time(self):
+        again = (700.0, "371150", _cut("CONSENT ITEM 2.", TITLE_2))
+        items, _, _, _ = _fetch_clip([POINT_1, POINT_2, POINT_3, again, POINT_4])
+        twos = [i for i in items if i.item_number == "2"]
+        assert [(i.external_id, i.video_timestamp_seconds) for i in twos] == [("371102", 120.0)]
+        assert "371150" not in [i.external_id for i in items]
+        assert len([i for i in items if i.item_number is not None]) == 4
+
+    def test_second_bare_point_for_one_number_is_not_returned_either(self):
+        again = (700.0, "371150", "CONSENT ITEM 2.")
+        items, _, _, _ = _fetch_clip([POINT_2, again])
+        assert [i.external_id for i in items if i.item_number == "2"] == ["371102"]
+        assert "371150" not in [i.external_id for i in items]
+
+    def test_addendum_point_whose_number_the_pdf_lacks_is_a_player_row(self):
+        label = "ADDENDUM ITEM 76.\nA Resolution added on the floor to honor the Ramsay High School band."
+        addendum = (800.0, "371176", label)
+        points = [ROLL_CALL, POINT_1, POINT_2, POINT_3, POINT_4, addendum]
+        items, _, _, _ = _fetch_clip(points)
+        assert _player_row(6, addendum) in items
+        row = next(i for i in items if i.external_id == "371176")
+        assert (row.title, row.video_timestamp_seconds, row.description, row.item_number) == (
+            label, 800.0, None, "6")
+
+    @pytest.mark.parametrize("label", [
+        # the text differs from the start
+        "CONSENT ITEM 3.\nA Resolution accepting the bid of Smith Brothers for the paving of Avenue W.",
+        # the opening agrees and the tail does not
+        "CONSENT ITEM 3.\nA Resolution approving payment to Jones Supply Company for office "
+        "furniture for the Department of Public Works in the amount of $9,000.00.",
+        # a marker with a note and nothing else is compared as text
+        "CONSENT ITEM 3. WITHDRAWN",
+    ])
+    def test_point_whose_text_differs_is_a_player_row_and_the_pdf_item_is_not_returned(self, label):
+        differs = (180.0, "371103", label)
+        points = [ROLL_CALL, POINT_1, POINT_2, differs, POINT_4]
+        items, _, _, _ = _fetch_clip(points)
+        assert _player_row(4, differs) in items
+        assert TITLE_3 not in [i.title for i in items]
+        assert "agenda-1980-3" not in [i.external_id for i in items]
+        assert len([i for i in items if i.item_number is not None]) == 4
+
+    def test_point_that_differs_and_a_later_point_that_matches_give_both(self):
+        """The player row is kept under the clerk's words, and the point that
+        agrees with the agenda takes the PDF item."""
+        differs = (180.0, "371103", "CONSENT ITEM 3.\nA Resolution accepting the bid of Smith Brothers.")
+        items, _, _, _ = _fetch_clip([differs, POINT_3])
+        assert _player_row(1, differs) in items
+        pdf_item = next(i for i in items if i.title == TITLE_3)
+        assert (pdf_item.external_id, pdf_item.video_timestamp_seconds) == ("371103", 180.0)
+
+    def test_bare_addendum_marker_is_a_player_row_and_the_pdf_item_of_its_number_waits_for_a_time(self):
+        """The number alone does not say which item an addendum is, so the
+        point is not matched; the agenda's own item 3 is still stored."""
+        bare = (800.0, "371176", "ADDENDUM ITEM 3.")
+        items, _, _, _ = _fetch_clip([POINT_1, bare])
+        assert _player_row(2, bare) in items
+        three = next(i for i in items if i.title == TITLE_3)
+        assert (three.external_id, three.video_timestamp_seconds) == ("agenda-1980-3", None)
+
+    def test_point_with_no_item_marker_is_not_returned(self):
+        items, _, _, _ = _fetch_clip(ALL_POINTS)
+        assert "ROLL CALL" not in [i.title for i in items]
+        assert "ADJOURNMENT" not in [i.title for i in items]
+        assert not {"371100", "371199"} & {i.external_id for i in items}
+
+    def test_item_number_is_the_printed_one_for_pdf_text_and_the_position_for_a_player_row(self):
+        addendum = (800.0, "371176", "ADDENDUM ITEM 76.\nA Resolution added on the floor.")
+        items, _, _, _ = _fetch_clip([ROLL_CALL, ADJOURNMENT, POINT_4, addendum])
+        by_id = {i.external_id: i.item_number for i in items}
+        assert by_id["371104"] == "4"          # third in the player's list
+        assert by_id["371176"] == "4"          # fourth in the player's list
+        assert by_id["agenda-1980-1"] == "1"
+
+    def test_items_come_in_the_players_order_then_the_unnamed_ones_then_the_approval_line(self):
+        addendum = (30.0, "371176", "ADDENDUM ITEM 76.\nA Resolution added on the floor.")
+        items, _, _, _ = _fetch_clip([addendum, POINT_4, ROLL_CALL, POINT_2])
+        assert [i.external_id for i in items] == [
+            "371176", "371104", "371102",
+            "agenda-1980-1", "agenda-1980-3",
+            "agenda-1980-minutes-approval",
+        ]
+
+    def test_minutes_approval_line_is_carried_as_an_unnumbered_item(self):
+        """The adoption sweep reads this line by its title; a clip that never
+        was an upcoming row must hold it as one that was does."""
+        items, _, _, _ = _fetch_clip(ALL_POINTS)
+        approval = items[-1]
+        assert approval.external_id == "agenda-1980-minutes-approval"
+        assert (approval.title, approval.item_number, approval.description) == (
+            APPROVAL_LINE, None, None)
+        assert (approval.is_consent, approval.sponsor, approval.video_timestamp_seconds) == (
+            False, None, None)
+        assert approval.meeting_external_id == "1980"
+
+    def test_agenda_with_no_approval_line_adds_no_unnumbered_item(self):
+        text = AGENDA_TEXT.replace(f"{APPROVAL_LINE}\n", "")
+        items, _, _, _ = _fetch_clip(ALL_POINTS, agenda_text=text)
+        assert all(i.item_number is not None for i in items)
+        assert len(items) == 4
+
+    def test_player_page_with_no_points_yields_the_agendas_items_with_no_time(self):
+        items, _, _, _ = _fetch_clip([])
+        assert [i.external_id for i in items] == [
+            "agenda-1980-1", "agenda-1980-2", "agenda-1980-3", "agenda-1980-4",
+            "agenda-1980-minutes-approval",
+        ]
+        assert all(i.video_timestamp_seconds is None for i in items)
+
+    def test_counts_of_each_kind_are_logged_for_the_clip(self, caplog):
+        import logging
+
+        addendum = (800.0, "371176", "ADDENDUM ITEM 76.\nA Resolution added on the floor.")
+        again = (700.0, "371150", _cut("CONSENT ITEM 2.", TITLE_2))
+        with caplog.at_level(logging.INFO, logger="docket.adapters.granicus"):
+            _fetch_clip([ROLL_CALL, POINT_1, POINT_2, again, addendum])
+        lines = [r.getMessage() for r in caplog.records if r.levelno == logging.INFO]
+        assert lines == [
+            "clip 1980: 2 items with agenda text and a player time, 1 player rows the agenda "
+            "does not match, 2 agenda items no point names, 1 points with no item marker left "
+            "out, 1 later points of an item already taken left out"
+        ]
+
+    def test_player_page_error_is_raised_and_the_agenda_is_not_asked_for(self):
+        adapter = _adapter()
+        resp = MagicMock()
+        resp.raise_for_status.side_effect = requests.HTTPError("503 Server Error")
+        with patch("docket.adapters.granicus.requests.get", return_value=resp) as get, \
+                patch("docket.adapters.granicus.time.sleep") as sleep:
+            with pytest.raises(requests.HTTPError, match="503"):
+                adapter.fetch_agenda_items(_archive_meeting())
+        assert get.call_count == 1
+        assert [c.args for c in sleep.call_args_list] == [(adapter.delay,)]
+
+
+class TestClipFallsBackToThePlayerRows:
+    """With no agenda to read, a clip's items are the player's rows exactly
+    as before M5, and the reason is logged."""
+
+    PLAYER_ROWS = [_player_row(i + 1, point) for i, point in enumerate(ALL_POINTS)]
+
+    def _reason(self, caplog) -> list[str]:
+        return [r.getMessage() for r in caplog.records
+                if r.name == "docket.adapters.granicus" and "player rows kept" in r.getMessage()]
+
+    def test_no_agenda_link(self, caplog):
+        import logging
+
+        meeting = replace(_archive_meeting(), agenda_url=None)
+        with caplog.at_level(logging.INFO, logger="docket.adapters.granicus"):
+            items, requested, sleeps, delay = _fetch_clip(ALL_POINTS, meeting=meeting)
+        assert items == self.PLAYER_ROWS
+        assert len(requested) == 1 and sleeps == [(delay,)]
+        assert self._reason(caplog) == ["clip 1980: player rows kept: no agenda link"]
+
+    @pytest.mark.parametrize("error", [
+        requests.HTTPError("404 Client Error"),
+        requests.ConnectionError("connection refused"),
+    ])
+    def test_agenda_fetch_fails(self, error, caplog):
+        import logging
+
+        with caplog.at_level(logging.INFO, logger="docket.adapters.granicus"):
+            items, requested, sleeps, delay = _fetch_clip(ALL_POINTS, agenda=error)
+        assert items == self.PLAYER_ROWS
+        assert len(requested) == 2 and sleeps == [(delay,), (delay,)]
+        assert self._reason(caplog) == ["clip 1980: player rows kept: the agenda fetch failed"]
+
+    def test_agenda_error_status(self, caplog):
+        import logging
+
+        resp = MagicMock()
+        resp.raise_for_status.side_effect = requests.HTTPError("404 Client Error")
+        with caplog.at_level(logging.INFO, logger="docket.adapters.granicus"):
+            items, requested, sleeps, delay = _fetch_clip(ALL_POINTS, agenda=resp)
+        assert items == self.PLAYER_ROWS
+        assert len(requested) == 2 and sleeps == [(delay,), (delay,)]
+        assert self._reason(caplog) == ["clip 1980: player rows kept: the agenda fetch failed"]
+
+    def test_agenda_body_is_not_a_pdf(self, caplog):
+        import logging
+
+        page = _mock_pdf_response(b"<html>No agenda has been posted</html>")
+        with caplog.at_level(logging.INFO, logger="docket.adapters.granicus"):
+            items, requested, sleeps, delay = _fetch_clip(ALL_POINTS, agenda=page)
+        assert items == self.PLAYER_ROWS
+        assert len(requested) == 2 and sleeps == [(delay,), (delay,)]
+        assert self._reason(caplog) == ["clip 1980: player rows kept: the agenda is not a PDF"]
+
+    def test_parser_finds_no_item(self, caplog):
+        import logging
+
+        with caplog.at_level(logging.INFO, logger="docket.adapters.granicus"):
+            items, _, sleeps, delay = _fetch_clip(
+                ALL_POINTS, agenda_text=f"ROLL CALL\n{APPROVAL_LINE}\nADJOURNMENT\n")
+        assert items == self.PLAYER_ROWS
+        assert sleeps == [(delay,), (delay,)]
+        assert self._reason(caplog) == ["clip 1980: player rows kept: no item found in the agenda"]
+
+    def test_agenda_prints_one_number_twice(self, caplog):
+        import logging
+
+        text = AGENDA_TEXT.replace("CONSENT ITEM 4.", "CONSENT ITEM 3.")
+        with caplog.at_level(logging.INFO, logger="docket.adapters.granicus"):
+            items, _, _, _ = _fetch_clip(ALL_POINTS, agenda_text=text)
+        assert items == self.PLAYER_ROWS
+        assert self._reason(caplog) == ["clip 1980: player rows kept: number twice in PDF"]
+
+
+class TestClipAgendaPdfRequestIsFollowedByThePause:
+    """A clip's agenda request is followed by the adapter's delay whatever
+    came back, as the player-page request before it is: two requests, two
+    pauses, and none for an agenda that is not asked for."""
+
+    def test_pdf_that_is_read(self):
+        items, requested, sleeps, delay = _fetch_clip(ALL_POINTS)
+        assert len(items) == 5
+        assert (len(requested), sleeps) == (2, [(delay,), (delay,)])
+
+    def test_error_status(self):
+        resp = MagicMock()
+        resp.raise_for_status.side_effect = requests.HTTPError("503 Server Error")
+        _, requested, sleeps, delay = _fetch_clip(ALL_POINTS, agenda=resp)
+        assert (len(requested), sleeps) == (2, [(delay,), (delay,)])
+
+    def test_request_that_gets_no_answer(self):
+        _, requested, sleeps, delay = _fetch_clip(
+            ALL_POINTS, agenda=requests.ConnectionError("connection refused"))
+        assert (len(requested), sleeps) == (2, [(delay,), (delay,)])
+
+    def test_answer_that_is_not_a_pdf(self):
+        _, requested, sleeps, delay = _fetch_clip(
+            ALL_POINTS, agenda=_mock_pdf_response(b"<html>No agenda has been posted</html>"))
+        assert (len(requested), sleeps) == (2, [(delay,), (delay,)])
+
+    def test_clip_with_no_agenda_link_makes_one_request_and_one_pause(self):
+        meeting = replace(_archive_meeting(), agenda_url=None)
+        _, requested, sleeps, delay = _fetch_clip(ALL_POINTS, meeting=meeting)
+        assert (len(requested), sleeps) == (1, [(delay,)])
+
+    def test_agenda_is_asked_for_as_the_upcoming_path_asks(self):
+        """One helper makes the request for both callers: the same timeout
+        and redirects."""
+        adapter = _adapter()
+        calls = []
+
+        def get(url, **kwargs):
+            calls.append((url, kwargs))
+            if "MediaPlayer.php" in url:
+                return _player_response(ALL_POINTS)
+            return _mock_pdf_response(b"%PDF-1.7 stub")
+
+        with patch("docket.adapters.granicus.requests.get", side_effect=get), \
+                patch("docket.adapters.granicus.extract_text_from_pdf", return_value=AGENDA_TEXT), \
+                patch("docket.adapters.granicus.time.sleep"):
+            adapter.fetch_agenda_items(_archive_meeting())
+            adapter.fetch_agenda_items(_upcoming_meeting())
+        assert calls[1][1] == calls[2][1] == {"timeout": 60, "allow_redirects": True}
+
+
+class TestEventMeetingBehavesAsBefore:
+    """An upcoming meeting reads the agenda PDF and never the player page."""
+
+    def test_event_meeting_reads_no_index_points(self):
+        adapter = _adapter()
+        with patch("docket.adapters.granicus.requests.get",
+                   return_value=_mock_pdf_response(b"%PDF-1.7 stub")) as get, \
+                patch("docket.adapters.granicus.extract_text_from_pdf", return_value=AGENDA_TEXT), \
+                patch("docket.adapters.granicus.time.sleep"), \
+                patch.object(GranicusAdapter, "fetch_index_points", create=True) as points:
+            items = adapter.fetch_agenda_items(_upcoming_meeting())
+        points.assert_not_called()
+        assert get.call_count == 1
+        assert [(i.external_id, i.item_number, i.title, i.video_timestamp_seconds) for i in items] == [
+            ("event-2692-1", "1", TITLE_1, None),
+            ("event-2692-2", "2", TITLE_2, None),
+            ("event-2692-3", "3", TITLE_3, None),
+            ("event-2692-4", "4", TITLE_4, None),
+            ("event-2692-minutes-approval", None, APPROVAL_LINE, None),
+        ]
 
 
 MINUTES_URL = "https://bhamal.granicus.com/MinutesViewer.php?view_id=2&clip_id=1980"
