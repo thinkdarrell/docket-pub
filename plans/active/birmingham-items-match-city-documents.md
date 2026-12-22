@@ -30,7 +30,7 @@ How to see it working after the operator's steps: open `https://docket.pub/al/bi
 
 Each line below is one milestone, done in one session. A session ticks its line by changing `- [ ]` to `- [x] (YYYY-MM-DD HH:MMZ)` and changes nothing else on that line.
 
-- [ ] M1. The agenda reader takes every marker the clerk writes and ends an item at the next marker, section heading or closing note.
+- [x] (2026-12-22 02:16Z) M1. The agenda reader takes every marker the clerk writes and ends an item at the next marker, section heading or closing note.
 - [ ] M2. A minutes vote's resolution number is the vote's own, the matcher's number tier follows it, and a correction of stored votes exists with a dry run.
 - [ ] M3. The stored rows of an archived meeting are matched to the items of its agenda PDF, and a dry run prints what would change and writes nothing.
 - [ ] M4. The matched text is written onto the existing rows, one statement per meeting, and the changed rows can be queued for the item pipeline.
@@ -64,6 +64,9 @@ M1 session, 2026-12-22 (all observed by the session in this worktree):
 
 - Observation: The known residue (a marker with scanning damage in front) does not occur in the two pdfplumber fixtures; the session saw the form only in its own test `test_marker_with_damage_in_front_is_still_found`, where the item is found and `ONSENT` stays on the body before, as M1 says it will. No rule was written for it.
   Evidence: `_assert_clean_bodies` passes on both whole-document tests; the damaged markers the plan names are in clips 1746 and 1792, whose texts are not in this worktree.
+
+- Observation: M1's acceptance, clause by clause, with no carve-out. The test command on `tests/unit/test_agenda_parser.py` prints `rc=0` with more than 30 tests passed (76); the new tests failed on the commit that added them, `520ecea`, before the parser changed (35 failed); the closing `./tools/verify`, run on commit `f032203` with a clean tree, passed.
+  Evidence: `verify: 79s of the 360 s budget (AGENTS.md Commands).` and `verify: all 6 checks passed in 79s.`, exit status 0. The only files M1 changed besides this plan are `src/docket/analysis/agenda_parser.py`, `tests/unit/test_agenda_parser.py` and the new `tests/fixtures/agendas/agenda-1994-layout.txt`. The next milestone is M2; its session may read the starting run from this entry when `git diff --stat f032203 HEAD -- . ':(exclude)plans'` prints nothing.
 
 ## Decision Log
 
