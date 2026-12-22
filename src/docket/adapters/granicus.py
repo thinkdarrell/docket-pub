@@ -61,6 +61,7 @@ NO_AGENDA_LINK = "no agenda link"
 AGENDA_FETCH_FAILED = "the agenda fetch failed"
 AGENDA_NOT_A_PDF = "the agenda is not a PDF"
 AGENDA_HAS_NO_ITEM = "no item found in the agenda"
+AGENDA_UNREADABLE = "the agenda PDF could not be read"
 
 
 def _no_enrichment(title: str, description: str | None, is_consent: bool) -> dict:
@@ -203,8 +204,9 @@ class GranicusAdapter:
         then one item for each PDF item no point names, with the id
         `agenda-<clip>-<number>` and no time, and last the minutes-approval
         line. With no agenda link, a failed fetch, a body that is not a PDF,
-        a PDF in which no item is found, or one that prints a number twice,
-        the player's rows are returned as they are and the reason is logged.
+        a PDF that cannot be read, one in which no item is found, or one
+        that prints a number twice, the player's rows are returned as they
+        are and the reason is logged.
 
         Every request is followed by the adapter's delay whether it was
         answered, answered with an error status, or not answered. A
@@ -217,7 +219,16 @@ class GranicusAdapter:
             return self._fetch_agenda_items_from_pdf(meeting)
 
         points = self.fetch_index_points(meeting)
-        parsed, text, reason = self._read_agenda_pdf(meeting)
+        try:
+            parsed, text, reason = self._read_agenda_pdf(meeting)
+        except Exception as e:
+            # A body that begins `%PDF-` and cannot be read as one. The
+            # player's rows are there to fall back on, which an upcoming
+            # meeting has not; that path lets the error rise, as before.
+            logger.warning(
+                "Agenda PDF from %s could not be read: %s", meeting.agenda_url, e
+            )
+            parsed, text, reason = [], "", AGENDA_UNREADABLE
         match = match_rows(
             [{"title": p.title, "description": None, "item_number": p.item_number} for p in points],
             parsed,

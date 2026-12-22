@@ -803,6 +803,17 @@ class TestClipTakesItsItemsFromTheAgendaPdf:
         three = next(i for i in items if i.title == TITLE_3)
         assert (three.external_id, three.video_timestamp_seconds) == ("agenda-1980-3", None)
 
+    def test_pdf_item_with_no_text_leaves_its_point_a_player_row(self):
+        """Two markers with nothing between them: the agenda has an item 5
+        and no text for it, so the point keeps its label and the empty item
+        is not stored beside it."""
+        text = AGENDA_TEXT.replace("OLD AND NEW BUSINESS\n", "CONSENT ITEM 5.\nOLD AND NEW BUSINESS\n")
+        bare = (300.0, "371105", "CONSENT ITEM 5.")
+        items, _, _, _ = _fetch_clip([POINT_1, bare], agenda_text=text)
+        assert _player_row(2, bare) in items
+        assert "agenda-1980-5" not in [i.external_id for i in items]
+        assert "" not in [i.title for i in items]
+
     def test_point_with_no_item_marker_is_not_returned(self):
         items, _, _, _ = _fetch_clip(ALL_POINTS)
         assert "ROLL CALL" not in [i.title for i in items]
@@ -910,6 +921,8 @@ class TestClipFallsBackToThePlayerRows:
         assert items == self.PLAYER_ROWS
         assert len(requested) == 2 and sleeps == [(delay,), (delay,)]
         assert self._reason(caplog) == ["clip 1980: player rows kept: the agenda fetch failed"]
+        errors = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
+        assert errors == [f"Failed to fetch agenda PDF from {_archive_meeting().agenda_url}: {error}"]
 
     def test_agenda_error_status(self, caplog):
         import logging
@@ -931,6 +944,44 @@ class TestClipFallsBackToThePlayerRows:
         assert items == self.PLAYER_ROWS
         assert len(requested) == 2 and sleeps == [(delay,), (delay,)]
         assert self._reason(caplog) == ["clip 1980: player rows kept: the agenda is not a PDF"]
+        warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+        assert len(warnings) == 1
+        assert warnings[0].startswith(f"Expected PDF from {_archive_meeting().agenda_url}, got ")
+
+    def test_agenda_pdf_cannot_be_read(self, caplog):
+        """A body that begins `%PDF-` and that the PDF reader refuses."""
+        import logging
+
+        adapter = _adapter()
+
+        def get(url, **kwargs):
+            if "MediaPlayer.php" in url:
+                return _player_response(ALL_POINTS)
+            return _mock_pdf_response(b"%PDF-1.7 stub")
+
+        with patch("docket.adapters.granicus.requests.get", side_effect=get), \
+                patch("docket.adapters.granicus.extract_text_from_pdf",
+                      side_effect=ValueError("No /Root object")), \
+                patch("docket.adapters.granicus.time.sleep") as sleep, \
+                caplog.at_level(logging.INFO, logger="docket.adapters.granicus"):
+            items = adapter.fetch_agenda_items(_archive_meeting())
+        assert items == self.PLAYER_ROWS
+        assert [c.args for c in sleep.call_args_list] == [(adapter.delay,), (adapter.delay,)]
+        assert self._reason(caplog) == [
+            "clip 1980: player rows kept: the agenda PDF could not be read"]
+        warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+        assert warnings == [
+            f"Agenda PDF from {_archive_meeting().agenda_url} could not be read: No /Root object"]
+
+    def test_upcoming_meeting_whose_pdf_cannot_be_read_raises_as_before(self):
+        adapter = _adapter()
+        with patch("docket.adapters.granicus.requests.get",
+                   return_value=_mock_pdf_response(b"%PDF-1.7 stub")), \
+                patch("docket.adapters.granicus.extract_text_from_pdf",
+                      side_effect=ValueError("No /Root object")), \
+                patch("docket.adapters.granicus.time.sleep"):
+            with pytest.raises(ValueError, match="No /Root object"):
+                adapter.fetch_agenda_items(_upcoming_meeting())
 
     def test_parser_finds_no_item(self, caplog):
         import logging
