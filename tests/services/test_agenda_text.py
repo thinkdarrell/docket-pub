@@ -1124,6 +1124,8 @@ def test_swallowed_item_is_inserted_once_as_ingest_would_store_it(written_by_ai,
     s = written_by_ai
     path = tmp_path / "applied.jsonl"
     plan = _plan(s)
+    # Enrichment gives this item no score; the plan's are written whatever they are.
+    _by_clip(plan)["1993"]["inserts"][0].update(significance_score=0.75, consent_placement_score=0.25)
     first = _apply(plan, path)
     assert first["inserted"] == 1
     _apply(plan, path)
@@ -1141,8 +1143,7 @@ def test_swallowed_item_is_inserted_once_as_ingest_would_store_it(written_by_ai,
     assert (row["meeting_id"], row["item_number"], row["title"]) == (s["b"], "52", _title(52))
     assert (row["description"], row["is_consent"], row["sponsor"]) == (_title(52) + MAYOR, True, "the Mayor")
     assert row["dollars_amount"] == expected["dollars_amount"] and row["topic"] == expected["topic"]
-    assert row["significance_score"] == pytest.approx(expected["significance_score"])
-    assert row["consent_placement_score"] == pytest.approx(expected["consent_placement_score"])
+    assert (row["significance_score"], row["consent_placement_score"]) == (0.75, 0.25)
     # No video time, and new: the item pipeline takes it as it takes any new item.
     assert (row["video_timestamp_seconds"], row["status"], row["headline"]) == (None, "pending", None)
 
@@ -1475,6 +1476,16 @@ def test_listing_does_not_count_a_queued_row_that_was_deleted(applied):
     _set(queued[3:], processing_status="completed")
     a = _listing(s)["meetings"][1]
     assert (a["would_queue"], a["queued"], a["still_pending"], a["rerun"]) == (21, 21, 0, True)
+
+
+def test_listing_reads_every_line_the_queued_record_holds_for_a_meeting(applied):
+    s = applied
+    _set([s["a6"]], processing_status="cross_stage_conflict")
+    assert _requeue(s, date(2025, 12, 2))["queued"] == 23
+    _set([s["a6"]], processing_status="completed")  # the admin resolved it; it is queued by a second line
+    assert _requeue(s, date(2025, 12, 2))["meetings"][0]["ids"] == [s["a6"]]
+    a = _listing(s)["meetings"][1]
+    assert (a["queued"], a["still_pending"], a["rerun"]) == (24, 24, False)
 
 
 def test_listing_counts_the_rows_before_since_apart(applied):
@@ -1873,6 +1884,22 @@ def test_script_requeue_run_writes_only_with_yes(applied, item_run, capsys):
     # Both are re-run now, so there is nothing a further run would queue.
     assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "5")) == 0
     assert capsys.readouterr().out.splitlines() == ["nothing written; --yes writes"]
+
+
+def test_script_requeue_passes_since_and_max_meetings_on(applied, item_run, capsys):
+    s = applied
+    # Of the two meetings to run, --max-meetings 1 takes the newer.
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "1", "--yes")) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "meetings run=1"
+    assert [call["limit"] for call in item_run["calls"]] == [1]
+    del item_run["calls"][:]
+    # A later --since leaves the 2025 meeting out of the run.
+    assert _script_main()(_requeue_args(s, "--run", "--max-meetings", "5", "--since", "2026-01-01", "--yes")) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "meetings run=0"
+    assert item_run["calls"] == []
+    # An earlier one lets a 2024 meeting be queued by its date.
+    assert _script_main()(_requeue_args(s, "--meeting-date", "2024-03-05", "--since", "2024-01-01", "--yes")) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "queued=2"
 
 
 def test_script_requeue_run_exits_1_when_it_stops_or_is_refused(applied, item_run, capsys):
