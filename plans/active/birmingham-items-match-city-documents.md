@@ -34,7 +34,7 @@ Each line below is one milestone, done in one session. A session ticks its line 
 - [x] (2026-12-22 02:31Z) M2. A minutes vote's resolution number is the vote's own, the matcher's number tier follows it, and a correction of stored votes exists with a dry run.
 - [x] (2026-12-22 02:59Z) M3. The stored rows of an archived meeting are matched to the items of its agenda PDF, and a dry run prints what would change and writes nothing.
 - [x] (2026-12-22 04:38Z) M4. The matched text is written onto the existing rows, one statement per meeting, and the changed rows can be queued for the item pipeline.
-- [ ] M5. A clip archived without ever being an upcoming row takes its items from the agenda PDF and their times from the player page.
+- [x] (2026-12-22 05:22Z) M5. A clip archived without ever being an upcoming row takes its items from the agenda PDF and their times from the player page.
 - [ ] M6. Rows that are one agenda item are merged to one row, and a retired item address answers 301 to the survivor.
 - [ ] M7. The specs, three decision records, the operator's runbook and the debt register say what is now true.
 
@@ -196,6 +196,9 @@ M5 session, 2026-12-22 04:42Z (observed by the session in this worktree):
 
 - Observation: Nothing of M5 was run against the city's site or production. Every request in the session's tests is a patched `requests.get`; the adapter's first real request for a clip's agenda is the worker's, after the merge and the deploy, for the next clip that is archived without having been an upcoming row.
   Evidence: every database the session's commands named is `docket_test_3294a835_m5` or one of its three siblings; the session made no call of the Railway CLI and none of `curl`.
+
+- Observation: M5's acceptance, clause by clause, with one thing said plainly about the order of the before states and no carve-out. The test command on `tests/unit/test_granicus_adapter.py` prints `rc=0` with more than 43 tests passed (89); the new tests failed before the adapter changed (39 of 43 on commit `c9bebe4`); `tests/integration/test_ingest_backfill_timestamps.py` passes with its new test (20 passed), and that test, `test_real_adapter_gives_a_stored_pdf_row_its_time_for_a_clip_with_an_agenda`, failed with `assert 0 == 3` on commit `9042b7d`, which holds the new adapter and the backfill as it was, before `_backfill_video_timestamps` called `fetch_index_points`. On commit `c9bebe4`, with the old adapter, that test passed: the failure the acceptance names exists only between the adapter's change and the backfill's, and it is recorded there. The closing `./tools/verify`, run on commit `ceeb1c8` with a clean tree, passed.
+  Evidence: `verify: 82s of the 360 s budget (AGENTS.md Commands).` and `verify: all 6 checks passed in 82s.`, exit status 0. The files M5 changed besides this plan are `src/docket/adapters/granicus.py`, `src/docket/services/ingest.py` (the one call in `_backfill_video_timestamps` and its docstring), `tests/unit/test_granicus_adapter.py` and `tests/integration/test_ingest_backfill_timestamps.py`. The next milestone is M6; its session may read the starting run from this entry when `git diff --stat ceeb1c8 HEAD -- . ':(exclude)plans'` prints nothing.
 
 ## Decision Log
 
@@ -703,7 +706,7 @@ At the end of M3, in `src/docket/analysis/agenda_match.py`: `leading_marker(titl
 
 At the end of M4, in `src/docket/services/agenda_text.py`: `apply_window(plan, applied_path)`, `requeue(applied_path, queued_path, since, meeting_date)` and `requeue_and_run(applied_path, queued_path, since, max_meetings)`, and `MAX_DATABASE_BYTES_TO_START = 800 * 1024 * 1024`. As built by the M4 session (Decision Log, 2026-12-22): `apply_window` and `requeue_and_run` also take `report`, `requeue_and_run` takes `allow_other_pending`, the listing is `requeue_listing(applied_path, queued_path, since)`, the date check is `meetings_dated`, and the shapes they return are written out in the Decision Log.
 
-At the end of M5, `GranicusAdapter.fetch_index_points(meeting) -> list[RawAgendaItem]` returns a clip's player points as `fetch_agenda_items` did before; `GranicusAdapter.fetch_agenda_items(meeting)` returns, for a clip with a readable agenda PDF, PDF-text items with player times, the player rows of marker points the PDF does not match, and PDF items no point names, and today's rows otherwise; `_backfill_video_timestamps` reads `fetch_index_points`; the `RawAgendaItem` type is unchanged.
+At the end of M5, `GranicusAdapter.fetch_index_points(meeting) -> list[RawAgendaItem]` returns a clip's player points as `fetch_agenda_items` did before; `GranicusAdapter.fetch_agenda_items(meeting)` returns, for a clip with a readable agenda PDF, PDF-text items with player times, the player rows of marker points the PDF does not match, and PDF items no point names, and today's rows otherwise; `_backfill_video_timestamps` reads `fetch_index_points`; the `RawAgendaItem` type is unchanged. As built by the M5 session (Decision Log, 2026-12-22): the agenda's minutes-approval line is returned for a clip too, a PDF that cannot be read or that prints a number twice is a fallback beside the four M5 names, and the reasons, log lines and ids are written out in the Decision Log.
 
 At the end of M6: table `agenda_item_redirects`; in `src/docket/services/item_merge.py`, `find_groups(slug, since, until)`, `merge_group(survivor_id: int, retired_ids: list[int])`, `get_redirect(item_id: int) -> int | None`; the route `public.item_detail` answering 301 for a retired id.
 
