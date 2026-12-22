@@ -35,7 +35,7 @@ Each line below is one milestone, done in one session. A session ticks its line 
 - [x] (2026-12-22 02:59Z) M3. The stored rows of an archived meeting are matched to the items of its agenda PDF, and a dry run prints what would change and writes nothing.
 - [x] (2026-12-22 04:38Z) M4. The matched text is written onto the existing rows, one statement per meeting, and the changed rows can be queued for the item pipeline.
 - [x] (2026-12-22 05:22Z) M5. A clip archived without ever being an upcoming row takes its items from the agenda PDF and their times from the player page.
-- [ ] M6. Rows that are one agenda item are merged to one row, and a retired item address answers 301 to the survivor.
+- [x] (2026-12-22 05:45Z) M6. Rows that are one agenda item are merged to one row, and a retired item address answers 301 to the survivor.
 - [ ] M7. The specs, three decision records, the operator's runbook and the debt register say what is now true.
 
 ## Surprises & Discoveries
@@ -225,6 +225,9 @@ M6 session, 2026-12-22 (observed by the session in this worktree):
 
 - Observation: Nothing of M6 was run against production or the city's site. The merge has been exercised only on rows the tests seed; its first run on real rows is the operator's step 6, after the merge of the pull request and the deploy, and its dry listing is what the operator reads first.
   Evidence: every database the session's commands named is `docket_test_3294a835_m6` or one of its three siblings; the session made no call of the Railway CLI and none of `curl`. `git fetch origin` and `gh pr list` were run to choose the migration's number: `origin/main` holds migrations to `051` and the one open pull request (#215, a documents branch) adds none, so `052` is free.
+
+- Observation: M6's acceptance, clause by clause, with one thing said plainly about the order of the before states and no carve-out. The test command on the migration test, the merge service tests and the route tests prints `rc=0` (77 passed); the route test `test_a_retired_id_answers_301_to_the_survivors_address` shows status 301 and a `Location` ending `/al/<slug>/items/<survivor>/` for a retired id, and the same request answered 404 (`assert 404 == 301`) on commit `814cd8a`, which holds the table and the service and the route as it was; on commit `275abcc`, which holds the tests alone, that test could not reach the request because the table it seeds did not exist, so the 404 is recorded one commit later. `venv/bin/python -m docket.migrations.runner --status` against a disposable database lists `[applied] 52: docket.migrations.052_agenda_item_redirects`. The closing `./tools/verify`, run on commit `9259c31` with a clean tree, passed.
+  Evidence: `verify: 81s of the 360 s budget (AGENTS.md Commands).` and `verify: all 6 checks passed in 81s.`, exit status 0. The files M6 changed besides this plan are the new `src/docket/migrations/052_agenda_item_redirects.py`, `src/docket/services/item_merge.py`, `scripts/merge_duplicate_items.py`, `tests/integration/test_052_migration.py`, `tests/services/test_item_merge.py` and `tests/web/test_item_redirect.py`, and `src/docket/migrations/runner.py` (the list), `src/docket/services/hearings.py` (`move_item_link` and a sentence of the docstring) and `src/docket/web/public.py` (`item_detail`). The next milestone is M7; its session may read the starting run from this entry when `git diff --stat 9259c31 HEAD -- . ':(exclude)plans'` prints nothing.
 
 ## Decision Log
 
