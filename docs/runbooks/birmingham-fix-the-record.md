@@ -49,7 +49,7 @@ The cut titles by year (statement P1 of `scripts/spikes/lineage/sql/production_c
 
     PGOPTIONS='-c default_transaction_read_only=on' psql "$DATABASE_URL" -c "SELECT extract(year FROM m.meeting_date)::int AS yr, count(*) AS items, count(*) FILTER (WHERE length(a.title) BETWEEN 254 AND 256) AS cut, count(*) FILTER (WHERE length(a.title) BETWEEN 254 AND 256 AND a.description IS NULL) AS cut_null_description, count(*) FILTER (WHERE a.description IS NULL) AS null_description FROM agenda_items a JOIN meetings m ON m.id = a.meeting_id JOIN municipalities mu ON mu.id = m.municipality_id WHERE mu.slug = 'birmingham' GROUP BY 1 ORDER BY 1;" > titles-before.txt
 
-On 2026-12-21 it printed, as `cut` of `items`: 2024, 1,480 of 2,602; 2025, 1,917 of 3,270; 2026, 671 of 3,395.
+On 2026-12-21 it printed, as `cut` of `items`: 2024, 1,480 of 2,602; 2025, 1,917 of 3,270; 2026, 671 of 3,395. As `cut_null_description`, the column step 5 reads: 1,480, 1,917 and 667.
 
 The hearings as the reader reads them now:
 
@@ -96,7 +96,7 @@ Stop and read if: it prints `REFUSED:` (the plan says stop, or the database is a
 
 Then:
 
-1. Run step 2's first statement again into `titles-after.txt`. For 2024 to 2026 the `cut` column should be the dry run's unmatched and skipped rows and no more.
+1. Run step 2's first statement again into `titles-after.txt`. Read `cut_null_description` for 2024 to 2026, not `cut`: it should fall by the rows the apply wrote whose old title was cut, and what is left is the rows the apply did not write (unmatched rows, rows of meetings not planned, rows with no item marker, and items of meetings that are not archived council meetings, which the statement also counts). By the branch dry run's file and the counts of 2026-12-21 that is about 68, 76 and 11 (1,480 less 1,412; 1,917 less 1,841; 667 less 656), 40 of them unmatched rows. This is arithmetic, not a reading of production. `cut` stays higher, because it counts every title of 254 to 256 characters whether or not it has a description: in the branch dry run 77 changed rows take a whole new title of that length (35 in 2024, 25 in 2025, 17 in 2026), each with a description, so expect `cut` near 103, 101 and 32. A `cut_null_description` well above the first three figures is what a failed apply looks like.
 2. Open `https://docket.pub/al/birmingham/items/254/`: its title was nothing but `(ph) ITEM 2.`, and it now shows the item's text.
 3. Free the old row versions for the writes that follow:
 
