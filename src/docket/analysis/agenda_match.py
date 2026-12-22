@@ -248,7 +248,8 @@ def new_values(row: Mapping, parsed, outcome: str, enrich: Callable[[str, str | 
     `description`, `is_consent`, `sponsor`, `dollars_amount` and `topic`, the
     last four being what ingest stores for the parsed item, and nothing else:
     `item_number`, `external_id`, the video time and the AI columns are not
-    this function's to give. None for an outcome with nothing to write.
+    this function's to give. None for an outcome with nothing to write, and
+    for a PDF item with no text of its own: a title is never written empty.
 
     A matched player row keeps its stored title up to the point of agreement,
     byte for byte (the marker, the line break, the clerk's note), and the
@@ -256,6 +257,8 @@ def new_values(row: Mapping, parsed, outcome: str, enrich: Callable[[str, str | 
     trailing white space, then a line break, then the PDF's title.
     """
     if parsed is None or outcome not in MATCHED | {PDF_ROW}:
+        return None
+    if not parsed.title.strip():
         return None
     enriched = enrich(parsed.title, parsed.body, parsed.is_consent)
     pdf_title = enriched.get("clean_title") or parsed.title

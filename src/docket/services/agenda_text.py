@@ -380,7 +380,7 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path) -> dict:
             for column in differing:
                 if column in totals["columns_to_change"]:
                     totals["columns_to_change"][column] += 1
-                if column in _ENRICHED and old[column] not in (None, "") and new[column] in (None, ""):
+                if new[column] in (None, ""):
                     totals["values_to_become_empty"].append({"id": row["id"], "column": column})
             totals["hearings"][_hearing_change(old["title"], new["title"])] += 1
             prefix = "ai_rerun_rows" if after_since else "before_ai_rerun_rows"

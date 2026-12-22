@@ -409,6 +409,17 @@ def test_unmatched_rows_get_no_values():
         assert new_values(row, match.parsed, match.outcome, _enrich) is None, row["title"]
 
 
+def test_a_pdf_item_with_no_text_gives_no_values():
+    """Two markers with nothing between them parse to an item with no title: nothing is written from it."""
+    from docket.analysis.agenda_match import new_values
+
+    blank = ParsedAgendaItem(item_number="13", title="", body="", sponsor=None, is_consent=False)
+    for row in (_player("(ph)\t\tITEM 13."), _pdf_row("13", "A stored title")):
+        match = _one(row, blank)
+        assert match.outcome in ("matched_number_only", "pdf_row")
+        assert new_values(row, blank, match.outcome, _enrich) is None
+
+
 def test_the_real_enrichment_gives_what_ingest_stores():
     from docket.services.enrichment import enrich_agenda_item
 
