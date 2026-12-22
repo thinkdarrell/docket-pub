@@ -135,6 +135,26 @@ None of this is run by a session; row `D229` of `docs/DEBT.md` holds the steps u
          WHERE processing_status = 'completed'::processing_status_enum
            AND score_overrides->>'text_fallback' LIKE '%the retry could not be made';
 
+## Rows whose text the agenda backfill changed
+
+When the operator writes the agenda PDF's text onto Birmingham's stored rows (`scripts/match_agenda_text.py apply`; `docs/specs/item-text.md`), a changed row keeps the headline and "why it matters" written from its old, cut title until it is processed again; the apply touches no status and no AI column. `scripts/match_agenda_text.py requeue` re-queues the rows the apply changed, from the file the apply wrote, one meeting at a time, by one statement (decision `0026`):
+
+        UPDATE agenda_items
+           SET processing_status = 'pending'::processing_status_enum,
+               ai_rewrite_version = NULL
+         WHERE id = ANY(<the ids the apply updated in the meeting>)
+           AND meeting_id = <the meeting>
+           AND processing_status::text = ANY('{completed,data_quality_skipped}')
+        RETURNING id
+
+Both columns are set because a row at the current versions that is only set `pending` is never claimed. A `withdrawn`, `cross_stage_conflict`, `procedural_skipped` or failed row is not queued: a withdrawn row has no lines to rewrite and a conflict waits for an admin. A row that was `data_quality_skipped` because its title was a bare marker now has text and is queued with the rest. Each statement's ids are appended to the command's own record (`--queued`), and a meeting counts as re-run when that record names it and none of the rows it names is still `pending`; one that ended `withdrawn` counts as run.
+
+`requeue --list` prints, newest first, each applied meeting dated on or after `--since` (default 2025-01-01) with the rows the statement would queue now, the rows left alone by status, and the queued rows still `pending`. `requeue --meeting-date <date> --yes` queues the meetings of one date, to be followed at once by `python -m docket.ai.cli --items --limit <the count it printed>`. `requeue --run --max-meetings N --yes` does both for up to N meetings not yet re-run, newest first: it queues one meeting, runs the counted item path on it (`run_once(stage="items", ...)`, the path the CLI calls, so the daily budget `AI_DAILY_BUDGET_USD` holds), prints the meeting, the count and the day's spend, and stops, queuing nothing further, at the first meeting whose run raises or leaves a row `pending`. Before it queues anything it counts the city's rows already `pending` that its own record does not name and refuses when there are any, unless `--allow-other-pending` is given: an item the apply inserted is new and `pending`, and the worker's claim takes the newest `pending` rows of any city, so the command waits until those have been processed. Run again, it resumes at the meeting it stopped on. Without `--yes` each form prints what it would queue and writes nothing.
+
+A meeting dated before `--since` is never queued by this command. Birmingham's rows of 2024 that the apply changes therefore keep the headline and summary written from the cut title; `requeue --list --before-since` prints their count, and `D240` of `docs/DEBT.md` holds it. No batch is submitted on this path (`D230`, `D232`).
+
+None of this is run by a session: the steps, with the count and the cost per item the operator reads first, are in `docs/runbooks/birmingham-fix-the-record.md` (step 9).
+
 ## What is not built
 
 - Outcomes from the minutes (adopted, denied, withdrawn, hearing set): the item model is not shown the minutes.

@@ -20,14 +20,14 @@ A `processing_status` row per meeting carries two gates, `agenda_items_scraped` 
 
 For a meeting not yet scraped:
 
-- A **clip** meeting's items are the player page's index points. Each becomes an `agenda_items` row whose `external_id` is the chapter id, `item_number` its position, `video_timestamp_seconds` the point's time, and `is_consent` from the title's consent markers.
+- A **clip** meeting that was never an upcoming row takes its items from the agenda PDF and their times from the player page's index points. A point whose marker and text match an agenda item becomes a row with the agenda's title and whole body, the printed number as `item_number`, the chapter id as `external_id` and the point's time; a point the agenda does not match (an item added on the floor, a clerk's reworded item) stays a row with the player's label as its title, its position as `item_number` and no description; an agenda item no point names is stored with no time. With no readable agenda the items are the index points alone. `docs/specs/item-text.md` owns the rule.
 - An **event** meeting's items come from the agenda PDF, text-extracted and parsed. Their ids are `event-<id>-<item_number>`. When any items were found, one extra un-numbered item, `event-<id>-minutes-approval`, is added so that the adoption sweep (step 4) has something to find.
 
 Inserts use `ON CONFLICT DO NOTHING` on `(meeting_id, external_id)`, so items are never duplicated. An empty scrape still marks the meeting scraped; the weekly repair task is what gives it another chance.
 
 Every new item is **enriched inline** (`src/docket/services/enrichment.py`): the dollar amount and its display tier, the sponsor, a cleaned title, a keyword topic, and the two AI scores set to their not-yet-processed state. Chapter 3 describes these columns.
 
-For a clip meeting that was already scraped (because it began life as an `event-` row from the PDF), ingest instead **backfills video timestamps**: it matches index points to the PDF-born items by the `ITEM N` number in their titles, fills `video_timestamp_seconds` where NULL, and rewrites `external_id` to the chapter id. This is what lets a meeting whose agenda was read before the video existed still open its video at the right moment. The supervised repair of older rows is `scripts/correct_agenda_chapter_ids.py` (`docs/specs/video-links.md`, "Where a cue point comes from").
+For a clip meeting that was already scraped (because it began life as an `event-` row from the PDF), ingest instead **backfills video timestamps**: it reads the player's index points (`fetch_index_points`), matches them to the PDF-born items by the `ITEM N` number in the points' titles, fills `video_timestamp_seconds` where NULL, and rewrites `external_id` to the chapter id. This is what lets a meeting whose agenda was read before the video existed still open its video at the right moment. The supervised repair of older rows is `scripts/correct_agenda_chapter_ids.py` (`docs/specs/video-links.md`, "Where a cue point comes from").
 
 ## Step 3: what kind of meeting this is
 
