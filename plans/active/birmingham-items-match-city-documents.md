@@ -31,7 +31,7 @@ How to see it working after the operator's steps: open `https://docket.pub/al/bi
 Each line below is one milestone, done in one session. A session ticks its line by changing `- [ ]` to `- [x] (YYYY-MM-DD HH:MMZ)` and changes nothing else on that line.
 
 - [x] (2026-12-22 02:16Z) M1. The agenda reader takes every marker the clerk writes and ends an item at the next marker, section heading or closing note.
-- [ ] M2. A minutes vote's resolution number is the vote's own, the matcher's number tier follows it, and a correction of stored votes exists with a dry run.
+- [x] (2026-12-22 02:31Z) M2. A minutes vote's resolution number is the vote's own, the matcher's number tier follows it, and a correction of stored votes exists with a dry run.
 - [ ] M3. The stored rows of an archived meeting are matched to the items of its agenda PDF, and a dry run prints what would change and writes nothing.
 - [ ] M4. The matched text is written onto the existing rows, one statement per meeting, and the changed rows can be queued for the item pipeline.
 - [ ] M5. A clip archived without ever being an upcoming row takes its items from the agenda PDF and their times from the player page.
@@ -84,6 +84,9 @@ M2 session, 2026-12-22 (all observed by the session in this worktree):
 
 - Observation: The repository holds no minutes of Birmingham to compare the old rule with the new on. The one stored vote text committed, vote 1342's (`tests/fixtures/vote_matcher_v2.py`), holds one tally, no heading and no cited number, and both rules give it no number. The comparison on real rows is the operator's step 7, whose dry run prints every old and new number.
   Evidence: a scratch call printed `vote 1342 fixture: tallies 1 own None cited [] old rule None`; `grep -rlE "^Ayes:" docs/research tests/fixtures scripts` listed only that file and Mobile's minutes under `tests/fixtures/mobile_minutes/`.
+
+- Observation: M2's acceptance, clause by clause, with no carve-out. The test command on `tests/unit/test_minutes_parser.py`, `tests/unit/test_vote_resolution_extractor.py`, `tests/unit/test_vote_matcher.py`, `tests/unit/test_vote_matcher_v2.py` and the new `tests/services/test_vote_numbers.py` prints `rc=0` (143 passed); the vote-1378 test returned `970-25` on commit `94b33a5`, before the change, and `1970-25` after; `ls scripts/backfill_vote_resolution_numbers.py` prints that there is no such file; `venv/bin/python scripts/correct_vote_resolution_numbers.py --help` exits 0 and names `--apply`; the closing `./tools/verify`, run on commit `d186122` with a clean tree, passed.
+  Evidence: `verify: 80s of the 360 s budget (AGENTS.md Commands).` and `verify: all 6 checks passed in 80s.`, exit status 0. The files M2 changed besides this plan are `src/docket/analysis/vote_resolution_extractor.py`, `src/docket/analysis/minutes_parser.py`, `src/docket/analysis/vote_matcher.py`, the new `src/docket/services/vote_numbers.py` and `scripts/correct_vote_resolution_numbers.py`, the deleted `scripts/backfill_vote_resolution_numbers.py`, and the four test files named above with `tests/unit/test_vote_matcher.py` unchanged. Nothing was run against production and no stored vote was corrected: that is the operator's step 7. The next milestone is M3; its session may read the starting run from this entry when `git diff --stat d186122 HEAD -- . ':(exclude)plans'` prints nothing.
 
 ## Decision Log
 
