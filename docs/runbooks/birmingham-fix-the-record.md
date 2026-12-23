@@ -1,6 +1,6 @@
 # Birmingham: fix the record (2024 to 2026)
 
-The operator's steps that bring Birmingham's stored agenda items and vote numbers of 2024, 2025 and 2026 into agreement with the city's agenda PDFs and minutes. They follow the merge of the pull request of plan `birmingham-items-match-city-documents`. What each command does is in `docs/specs/item-text.md`, `docs/specs/votes.md` and `docs/specs/item-summaries.md`; why, in decisions `0153`, `0154` and `0155`. Row `D238` of `docs/DEBT.md` stays open until step 10 is recorded here.
+The operator's steps that bring Birmingham's stored agenda items and vote numbers of 2024, 2025 and 2026 into agreement with the city's agenda PDFs and minutes. They follow the merge of the pull request of plan `birmingham-items-match-city-documents`. What each command does is in `docs/specs/item-text.md`, `docs/specs/votes.md` and `docs/specs/item-summaries.md`; why, in decisions `0153`, `0154` and `0155`. The steps were run on 2026-12-22 and 2026-12-23, and what each printed is under "Record" at the end.
 
 None of these steps is a factory session's. Nothing below is evidence until the operator has run it and written what it printed under "Record" at the end.
 
@@ -154,7 +154,13 @@ Its last two lines are `meetings=<n> re-run=<n> not re-run=<n>` and `rows to que
 
 Rows to queue times `per_item` is the estimate; whole descriptions are longer than cut titles, so expect more. Decide before going on. `AI_DAILY_BUDGET_USD` (default 10) stops a run above the day's budget: either let the work take as many days as the estimate divided by the budget, or set `AI_DAILY_BUDGET_USD=<n>` in this terminal for these runs only. The worker's own setting on Railway is not changed.
 
-If authorised:
+If authorised, first set in this terminal what the worker has and a laptop does not. Without `IMPACT_FIRST_ENABLED=true` the AI run takes the old pipeline, which does not read the queue: it claims rows by their prompt version, lowest id first, and writes a summary and scores over rows nobody queued (it did, on 2026-12-22; see Record). The key is the worker's:
+
+    export IMPACT_FIRST_ENABLED=true
+    export ANTHROPIC_API_KEY=$(railway variables --service worker --kv | grep '^ANTHROPIC_API_KEY=' | cut -d= -f2-)
+    venv/bin/python -c "from docket import config; print(config.IMPACT_FIRST_ENABLED)"
+
+The last line prints `True`. Run one meeting (`--max-meetings 1`) and see its own rows `completed` before running more. Then:
 
     venv/bin/python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --run --max-meetings 5 --yes
 
@@ -162,18 +168,18 @@ It prints `rows already pending in the city=<n>`, then per meeting `<date> clip 
 
 What makes it stop, and what to do:
 
-- It refuses, queuing nothing, when rows of the city are already `pending` that it did not queue. The items step 5 inserted are new and `pending`, as is any newly ingested upcoming item: wait for the worker's own AI run to take them, or pass `--allow-other-pending`.
+- It refuses, queuing nothing, when rows of the city are already `pending` that it did not queue. The items step 5 inserted are new and `pending`, as is any newly ingested upcoming item: wait for the worker's own AI run to take them, or pass `--allow-other-pending`. With that flag each meeting's run spends part of its allowance on those rows and stops with rows of its own left, batch after batch, until they are gone; one `venv/bin/python -m docket.ai.cli --items --limit <rows pending>` clears them, and the batches then run without stopping.
 - `STOPPED: the run of clip <clip> raised: <error>` (the daily budget included) or `... left <n> rows pending`: nothing further was queued. The worker's claim is not bound to a city, so a `pending` row of another city in a later-dated meeting is taken first and a row of this meeting is left. Run the command again; it resumes at that meeting: a meeting the `--queued` file already names is not queued again (it prints `queued=0 to run=<n>`), and only its rows still `pending` are run.
 
 One meeting by hand: `requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --meeting-date <date> --yes`, and at once `venv/bin/python -m docket.ai.cli --items --limit <the count it printed>`.
 
-2024 is never queued. Its count, for row `D240`:
+Without `--since`, 2024 is never queued (`requeue --since 2024-01-01` reaches it by the same path, and on 2026-12-23 it did; see Record). Its count:
 
     venv/bin/python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --list --before-since
 
 ## Step 10. Record
 
-Write under Record what each step printed. Then, in `docs/DEBT.md`: fill the counts on `D240` (2024's rows), `D241` (unmatched and skipped rows) and `D242` (votes set to NULL from their own tally only; links not found again); rewrite `D158` to what is now paid ((a) and (b) for the matched rows of 2024 to 2026) and `D237` (of (a), the record is fixed and the fresh test of linking is what is left; the HTML-minutes count of (c) is step 2's); and delete `D238`.
+Write under Record what each step printed. Then, in `docs/DEBT.md`: fill the counts on `D241` (unmatched and skipped rows) and `D242` (votes set to NULL from their own tally only; links not found again); rewrite `D158` to what is now paid ((a) and (b) for the matched rows of 2024 to 2026) and `D237` (of (a), the record is fixed and the fresh test of linking is what is left; the HTML-minutes count of (c) is step 2's); and delete the row that held these steps and, if 2024 was re-run, the row that held its count. Done on 2026-12-23.
 
 ## What a session ran
 
@@ -181,4 +187,30 @@ On 2026-12-22 the session that wrote this runbook ran every command above that h
 
 ## Record
 
-Not yet run.
+Run on 2026-12-22 by a Claude Code session at the operator's word, one go-ahead for each step that writes, from the main checkout on `main` at `2bac49b` (the merge of pull request #218, `bdeb0cb`, and one merge after it). The operator ran the two deploys. The files the steps wrote are in `data/archived_agendas/kept-run-files/` of the main checkout, which git ignores; `vote-numbers.txt` there is the only record of step 7's old numbers.
+
+Step 1. Both services answered `2bac49b` from `/app/COMMIT_SHA` and both deployments read `SUCCESS` (about 15:29Z). `runner --status` cannot be run on a read-only connection (it creates its bookkeeping table first), so the check was `SELECT max(version) FROM schema_migrations`, which gave 52; `agenda_item_redirects` existed with no row.
+
+Step 2. Cut titles with no description: 1,480 (2024), 1,917 (2025), 667 (2026). Hearings dry run: `matched=111 dated=99 undated=12 hearings=89`. Six meetings have a minutes link and no stored minutes vote; three serve `text/html` (clips 1844, 1855, 1859), two a PDF (1685, 1986) and one a Word file (1883). The `curl -sI` line needs `-L`: the links redirect.
+
+Step 3. `fetched=0 seeded=0 cached=147 skipped=22`. Nothing was asked of the city again.
+
+Step 4. Exit 0. Every total and every skipped meeting was the same as the branch run above: 138 of 169 meetings planned, 5,736 rows to change, 10 items to insert, 89 of 5,708 marker rows unmatched, 86 merge groups retiring 109 rows, one value to become empty (item 4061).
+
+Step 5. `meetings applied=138 faulted=0 rows updated=5736 items inserted=10 rows left alone by the guard=0`. The database went from 438,064,831 to 446,011,071 bytes. Cut titles with no description after: 68 (2024), 76 (2025), 11 (2026). Item 254's page showed its whole text. `VACUUM (ANALYZE) agenda_items` ran. A second apply reported `rows that would change=0`.
+
+Step 6. The listing read `groups=96 rows to retire=125 numbers with different text=4`, ten groups and sixteen rows more than the dry run. The 86 groups of the dry run were all there; the ten more are addendum items the council added on the floor, whose numbers the agenda PDF does not print, stored as two to four player rows with one label and one text. One of them joins rows 4017 and 4024 (`Addendum Item 19`) with row 4026 (`After Reconsideration Item 19`) of clip 1838, so that note is on no live row. Applied: `groups merged=96 rows retired=125 faulted=0`. Addresses 361, 58820, 4026 and 3343 answered 301 to 360, 58821, 4017 and 3341. A second listing read `groups=0`.
+
+Step 7. The script has no window, so it read every Birmingham minutes vote, 2008 to 2026, where this runbook's expected figures were read on 2025 and 2026: `votes read=10246 unchanged=9101 changed=280`, set to NULL 852 (whole passage 674, own tally only 178), set from NULL 13; of 172 active number links of changed votes, 104 found again and 68 not (23 of them in 2015, 9 in 2024 to 2026). The operator chose all years. Applied: `updated=1145`. Vote 1378 holds `1970-25`. A second listing read `unchanged=10246`.
+
+Step 8. Dry run after: `matched=163 dated=156 undated=7 hearings=154`. Written: `created=88 linked=156`. The coming-up page answered 200.
+
+Step 9. The count read `meetings=97 re-run=0 not re-run=97` and `rows to queue in meetings not re-run=3676 left alone=20 still pending=0`; the cost per item of the last full run was $0.0073 (74.1717 over 10,186 items), so about $27; and `--before-since` gave 1,931 changed rows in 41 meetings of 2024. The operator set a day's budget of $40.
+
+A fault of the session's, written here whole. The first run was made without `IMPACT_FIRST_ENABLED=true`, which this runbook did not then ask for. The AI run took the old pipeline, left the seven queued rows of clip 2046 pending, and wrote instead over rows 5132 to 5138 of the meeting of 2024-10-08, which nobody had queued: `summary`, `significance_score`, `consent_placement_score`, `ai_metadata`, `ai_prompt_version` and `ai_generated_at` (`ai_runs` id 935, 7 rows, $0.0188). Their headline, why-it-matters line and extracted facts were not touched, and the old values of the six columns were not kept. The command stopped itself (`STOPPED: the run of clip 2046 left 7 rows pending`). The operator chose to leave the seven rows as they are. Five of them (5132 to 5135 and 5138) were among 2024's changed rows and were run again on the current pipeline the next day; 5136 and 5137 were not.
+
+With the flag set, one meeting was run first and its seven rows read `completed`. The ten items step 5 inserted then made each batch stop with rows of its own left, until one `python -m docket.ai.cli --items --limit 8` cleared what was pending (8 rows, $0.1211). After that the batches ran to the end: `meetings=97 re-run=97 not re-run=0`, `rows to queue in meetings not re-run=0 left alone=26 still pending=0`, in 98 runs that processed 3,672 rows for $35.36 ($0.0096 a row), from 20:02Z on 2026-12-22 to 07:29Z on 2026-12-23. Six rows ended `failed_permanent`, each because the model's facts lacked a required field (`location`, `next_steps`): items 108, 1123, 1127, 2029, 2032 and 3185. They keep the lines they had.
+
+2024, at the operator's word, on 2026-12-23 with `--since 2024-01-01` and a day's budget of $50: its 41 meetings, 2,029 rows processed for $19.04, two `failed_permanent` for the same cause (items 6139 and 6875). The morning's ingest made the 76 items of the council meeting of 2026-12-22 pending part way through; the AI run takes the newest pending rows first, so four runs in a row went to that meeting and the command stopped each time, and running it again went on. Last listing: `meetings=138 re-run=138 not re-run=0`, `rows to queue in meetings not re-run=0 left alone=54 still pending=0`. All the runs marked `agenda_text_requeue` together: 5,701 rows, 8 failed, $54.39. The database is 459,560,639 bytes.
+
+Step 10. This record; in `docs/DEBT.md`, `D241`, `D242`, `D158` and `D237` rewritten, the row that held these steps and the row that held 2024's count deleted, and `D248` added for the eight rows that failed.
