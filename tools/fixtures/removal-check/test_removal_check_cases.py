@@ -126,7 +126,8 @@ def test_uses_stripped(stripped):
 '''
 
 # Run with the copy's root as the current directory: the copy holds what git
-# lists (a link as a link, no ignored file) and a link to the root's venv.
+# lists (a link as a link, no ignored file) and a link to the root's venv, and
+# no earlier run has left pytest's cache in it.
 TEST_TREE = '''\
 import os
 
@@ -136,7 +137,18 @@ def test_the_copy_holds_what_git_lists():
     assert os.listdir("linked")
     assert os.path.exists("venv/marker")
     assert not os.path.exists("ignored.txt")
+    assert not os.path.exists(".pytest_cache")
 '''
+
+# The same for a root that has no venv: the copy gets no link, not a dangling
+# one.
+TEST_TREE_NO_VENV = TEST_TREE.replace(
+    'assert os.path.exists("venv/marker")', 'assert not os.path.lexists("venv")'
+)
+
+# The fixture's own pytest options switch the short summary off; the tool
+# asks for it on the command line, which is read after these.
+PYTEST_INI = "[pytest]\naddopts = -rN\n"
 
 TEST_ENV = '''\
 import os
@@ -183,7 +195,8 @@ def git(repo, *args, check=True):
 
 
 def make_repo(tmp_path, layout="src", extra=None, commit=True):
-    """A fixture repository. `layout` is "src" (src/pkg) or "flat" (pkg)."""
+    """A fixture repository. `layout` is "src" (src/pkg, and a venv) or "flat"
+    (pkg at the root, and no venv)."""
     repo = tmp_path / "repo"
     pkg = "src/pkg" if layout == "src" else "pkg"
     files = {
@@ -193,11 +206,13 @@ def make_repo(tmp_path, layout="src", extra=None, commit=True):
         "tests/test_cache.py": TEST_CACHE,
         "tests/test_rules.py": TEST_RULES,
         "tests/test_setup.py": TEST_SETUP,
-        "tests/test_tree.py": TEST_TREE,
+        "tests/test_tree.py": TEST_TREE if layout == "src" else TEST_TREE_NO_VENV,
+        "pytest.ini": PYTEST_INI,
         ".gitignore": "venv/\nignored.txt\n__pycache__/\n",
         "ignored.txt": "not in the copy\n",
-        "venv/marker": "the root's venv\n",
     }
+    if layout == "src":
+        files["venv/marker"] = "the root's venv\n"
     files.update(extra or {})
     for name, content in files.items():
         path = repo / name
@@ -362,15 +377,20 @@ def test_stale_expectation(tmp_path):
 
 
 def test_each_removal_alone(tmp_path):
-    code, lines, _ = run_case(tmp_path, doc(pinned(), upper(), strip()))
+    # The second removal is in another file than the first: were the first
+    # file not written back, both alterations would be in the copy.
+    salutation = {"label": "the salutation", "file": "src/pkg/greeting.txt", "find": "Hello, "}
+    code, lines, _ = run_case(tmp_path, doc(pinned(), salutation, upper(), strip()))
     assert lines[2:] == [
         FAILED_PINNED,
-        P + "002 failed: label is upper [src/pkg/rules.py] 1 of 7 tests,"
+        P + "002 failed: the salutation [src/pkg/greeting.txt] 1 of 7 tests,"
+        " first tests/test_rules.py::test_greeting",
+        P + "003 failed: label is upper [src/pkg/rules.py] 1 of 7 tests,"
         " first tests/test_rules.py::test_label_is_upper",
         # An error in a fixture is a failing test, and its line begins ERROR.
-        P + "003 failed: label strips [src/pkg/rules.py] 1 of 7 tests,"
+        P + "004 failed: label strips [src/pkg/rules.py] 1 of 7 tests,"
         " first tests/test_setup.py::test_uses_stripped",
-        summary(3, 3, 0, 0, 0, "As the file expects."),
+        summary(4, 4, 0, 0, 0, "As the file expects."),
     ]
     assert code == 0
 
@@ -384,6 +404,26 @@ def test_text_file_is_not_compiled(tmp_path):
         summary(1, 1, 0, 0, 0, "As the file expects."),
     ]
     assert code == 0
+
+
+@pytest.mark.parametrize("variant", ["shell_script", "text_naming_python"])
+def test_only_python_is_compiled(tmp_path, variant):
+    # A first line that begins #! and does not name python, and one that names
+    # python and does not begin #!: neither file is Python, so an altered text
+    # that would not compile as Python is judged, not refused.
+    name, content = {
+        "shell_script": ("scripts/hello", "#!/bin/sh\necho 'hello'\n"),
+        "text_naming_python": ("notes/python.txt", "what python (does\nmore\n"),
+    }[variant]
+    repo = make_repo(tmp_path, extra={name: content})
+    second = content.splitlines()[1]
+    removal = {"label": "half a line", "file": name, "find": second + "\n", "replace": second + " ('\n"}
+    code, lines, _ = run_case(tmp_path, doc(removal), repo=repo)
+    assert lines[2:] == [
+        f"{P}001 survived: half a line [{name}] 7 tests passed" + UNPINNED_TAIL,
+        summary(1, 0, 1, 0, 0, "NOT as the file expects: 001."),
+    ]
+    assert code == 1
 
 
 def test_same_output_twice(tmp_path):
@@ -404,14 +444,17 @@ def test_same_output_twice(tmp_path):
 
 @pytest.mark.parametrize("variant", ["dirty", "no_commit"])
 def test_header_line(tmp_path, variant):
-    repo = make_repo(tmp_path, commit=(variant == "dirty"))
+    repo = make_repo(tmp_path, commit=(variant == "dirty"), extra={"notes.txt": "a file\n"})
+    if variant == "dirty":
+        # Listed by git and no longer on disk: the copy passes it over.
+        os.remove(repo / "notes.txt")
     own = ["tests/test_rules.py"]
     content = doc(
         dict(upper(), tests=own), pinned(), dict(strip(), tests=own), timeout_seconds=7
     )
     write_removals(repo, content, commit=False)
     paths = len(git(repo, "status", "--porcelain").splitlines())
-    assert paths == (1 if variant == "dirty" else 5)
+    assert paths == (2 if variant == "dirty" else 7)
     code, lines, _ = tool(repo, tmp_path)
     assert lines == [
         header(repo, 3, 2, tree=f"tree dirty ({paths} paths)", timeout=7),
@@ -482,10 +525,14 @@ def test_no_such_file(tmp_path, variant):
         os.symlink("notes.txt", repo / "alias.txt")
         git(repo, "add", "-A")
         git(repo, "commit", "-q", "-m", "a link")
-    if variant == "deleted":
-        os.remove(repo / "notes.txt")
     find = "not in the copy\n" if variant == "ignored" else "a tracked file\n"
-    lines = refused_before(tmp_path, {"label": "gone", "file": name, "find": find}, repo=repo)
+    write_removals(repo, doc({"label": "gone", "file": name, "find": find}))
+    if variant == "deleted":
+        # After the commit, so that git still lists the path.
+        os.remove(repo / "notes.txt")
+    code, lines, _ = tool(repo, tmp_path)
+    assert code == 2 and len(lines) == 2
+    assert lines[1] == P + "refused: 1 of 1 removals are defective (001)" + NO_TEST_RUN
     assert lines[0] == (
         f"{P}001 refused no-such-file: gone [{name}] the file is not in the tree;"
         " give its path from the repository root."
@@ -529,7 +576,7 @@ MALFORMED = {
     "not_an_object": ([], "must hold one JSON object"),
     "no_removals": (changed(("removals",), ...), 'has no "removals" key'),
     "removals_empty": (changed(("removals",), []), '"removals" must be a non-empty list'),
-    "removals_not_a_list": (changed(("removals",), {}), '"removals" must be a non-empty list'),
+    "removals_not_a_list": (changed(("removals",), {"a": 1}), '"removals" must be a non-empty list'),
     "unknown_key": (changed(("comment",), "x"), 'unknown key "comment"'),
     "no_tests": (changed(("tests",), ...), 'has no "tests" key'),
     "tests_empty": (changed(("tests",), []), '"tests" must be a non-empty list'),
@@ -546,6 +593,7 @@ MALFORMED = {
     "label_empty": (changed(R0 + ("label",), ""), 'removal 1: "label" must be a non-empty'),
     "label_not_text": (changed(R0 + ("label",), 3), 'removal 1: "label" must be a non-empty'),
     "label_two_lines": (changed(R0 + ("label",), "a\nb"), 'removal 1: "label" must be on one'),
+    "label_carriage_return": (changed(R0 + ("label",), "a\rb"), 'removal 1: "label" must be on one'),
     "label_twice": (
         changed(("removals",), [pinned(), upper(), dict(strip(), label="label is upper")]),
         'removal 3 repeats the label "label is upper"',

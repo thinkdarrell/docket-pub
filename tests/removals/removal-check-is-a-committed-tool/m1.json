@@ -294,7 +294,7 @@
     {
       "label": "defect: a file that is a link",
       "file": "tools/removal_check.py",
-      "find": "os.path.islink(path) or not",
+      "find": "os.path.islink(path) or ",
       "tests": [
         "tools/fixtures/removal-check/test_removal_check_cases.py::test_no_such_file"
       ]
@@ -362,7 +362,7 @@
       "file": "tools/removal_check.py",
       "find": "first.startswith(\"#!\") and ",
       "tests": [
-        "tools/fixtures/removal-check/test_removal_check_cases.py::test_text_file_is_not_compiled"
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_only_python_is_compiled"
       ]
     },
     {
@@ -370,7 +370,7 @@
       "file": "tools/removal_check.py",
       "find": " and \"python\" in first",
       "tests": [
-        "tools/fixtures/removal-check/test_removal_check_cases.py::test_text_file_is_not_compiled"
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_only_python_is_compiled"
       ]
     },
     {
@@ -546,7 +546,8 @@
       "replace": "            stdout=out, stderr=err,",
       "tests": [
         "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
-      ]
+      ],
+      "survives": "pytest puts /dev/null on descriptor 0 itself before any conftest or test runs, so no test of a fixture can see what the tool handed its child; the argument is for a child that would wait on a terminal"
     },
     {
       "label": "result: the short summary is asked for",
