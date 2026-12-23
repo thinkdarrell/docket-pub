@@ -14,7 +14,10 @@ import copy
 import hashlib
 import json
 import os
+import py_compile
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -151,15 +154,22 @@ TEST_TREE_NO_VENV = TEST_TREE.replace(
 PYTEST_INI = "[pytest]\naddopts = -rN\n"
 
 TEST_ENV = '''\
+import importlib.util
 import os
 import sys
 
 
 def test_environment_is_clean():
-    for prefix in ("PYTEST_XDIST_", "DOCKET_TEST_WORKER_URL_", "REMOVAL_CHECK_"):
+    for prefix in ("PYTEST_XDIST_", "DOCKET_TEST_WORKER_URL_"):
         assert [name for name in os.environ if name.startswith(prefix)] == []
+    # Of the tool's own family the child has the probe's two, set for this
+    # run, and nothing the tool was started with.
+    own = sorted(name for name in os.environ if name.startswith("REMOVAL_CHECK_"))
+    assert own == ["REMOVAL_CHECK_PROBE_LOG", "REMOVAL_CHECK_PROBE_TARGETS"]
+    assert os.path.basename(os.environ["REMOVAL_CHECK_PROBE_LOG"]) != "outer.log"
     assert "PYTHONDONTWRITEBYTECODE" not in os.environ
     assert not getattr(sys.modules.get("sitecustomize"), "DECOY", False)
+    assert importlib.util.find_spec("decoy_only") is None
 '''
 
 # A conftest that, when the bulk discount is gone, makes pytest end in a way
@@ -415,12 +425,14 @@ def test_only_python_is_compiled(tmp_path, variant):
         "shell_script": ("scripts/hello", "#!/bin/sh\necho 'hello'\n"),
         "text_naming_python": ("notes/python.txt", "what python (does\nmore\n"),
     }[variant]
-    repo = make_repo(tmp_path, extra={name: content})
+    # A test opens the file, so the removal is judged and not refused not-read.
+    reader = f"def test_reads_the_file():\n    assert open({name!r}).read()\n"
+    repo = make_repo(tmp_path, extra={name: content, "tests/test_reader.py": reader})
     second = content.splitlines()[1]
     removal = {"label": "half a line", "file": name, "find": second + "\n", "replace": second + " ('\n"}
     code, lines, _ = run_case(tmp_path, doc(removal), repo=repo)
     assert lines[2:] == [
-        f"{P}001 survived: half a line [{name}] 7 tests passed" + UNPINNED_TAIL,
+        f"{P}001 survived: half a line [{name}] 8 tests passed" + UNPINNED_TAIL,
         summary(1, 0, 1, 0, 0, "NOT as the file expects: 001."),
     ]
     assert code == 1
@@ -807,12 +819,15 @@ def test_nested_environment(tmp_path, layout):
     for name in ("__init__.py", "rules.py", "greeting.txt"):
         (decoy / "pkg" / name).write_bytes((repo / rules_file(layout)).with_name(name).read_bytes())
     (decoy / "sitecustomize.py").write_text("DECOY = True\n")
+    (decoy / "decoy_only.py").write_text("")
     code, lines, _ = run_case(
         tmp_path, doc(pinned(layout)), repo=repo,
         PYTHONPATH=str(decoy),
         PYTHONPYCACHEPREFIX=str(tmp_path / "stale-cache"),
         PYTHONDONTWRITEBYTECODE="1",
-        REMOVAL_CHECK_PROBE_LOG=str(tmp_path / "probe.log"),
+        REMOVAL_CHECK_PROBE_LOG=str(tmp_path / "outer.log"),
+        REMOVAL_CHECK_PROBE_TARGETS=str(tmp_path / "outer.targets"),
+        REMOVAL_CHECK_OUTER="1",
         PYTEST_XDIST_WORKER="gw0",
         PYTEST_XDIST_WORKER_COUNT="8",
         DOCKET_TEST_WORKER_URL_GW0="postgresql://fixture/docket_test_wrong",
@@ -822,4 +837,338 @@ def test_nested_environment(tmp_path, layout):
         FAILED_PINNED.replace("src/pkg", "src/pkg" if layout == "src" else "pkg").replace("1 of 7", "1 of 8"),
         summary(1, 1, 0, 0, 0, "As the file expects."),
     ]
+    assert code == 0
+    # No process of the run wrote the log the tool was started with.
+    assert not (tmp_path / "outer.log").exists()
+
+
+# The altered file is what the tests read, or the tool refuses (M2).
+
+
+REFUSED_ONE = "REFUSED: 001 gave no verdict; the figures above are not a result."
+NOT_READ = "no test process opened the altered file; name tests that exercise it."
+
+OTHER = "def spare():\n    return 1\n"
+
+
+def not_read_line(name, tests="tests", number=1):
+    return (
+        f"{P}refused baseline {number} not-read: [{name}] is opened by no test of {tests};"
+        " name tests that exercise it."
+    )
+
+
+def test_not_read(tmp_path):
+    # Two files no test imports, and one the tests do: the baseline is refused
+    # for each of the two, and no removal is run.
+    repo = make_repo(tmp_path, extra={"src/pkg/other.py": OTHER, "src/pkg/spare.txt": "spare\n"})
+    other = {"label": "the spare", "file": "src/pkg/other.py", "find": "return 1", "replace": "return 2"}
+    spare = {"label": "the spare text", "file": "src/pkg/spare.txt", "find": "spare"}
+    code, lines, _ = run_case(tmp_path, doc(other, pinned(), spare), repo=repo)
+    assert lines == [
+        header(repo, 3, 1),
+        not_read_line("src/pkg/other.py"),
+        not_read_line("src/pkg/spare.txt"),
+    ]
+    assert code == 2
+
+
+def test_baseline_watches_its_own_files(tmp_path):
+    # Each test set is asked only about the files its own removals alter: the
+    # first set never opens the note and the second never imports the package.
+    note_test = "def test_note():\n    assert open('notes.txt').read() == 'a note\\n'\n"
+    repo = make_repo(tmp_path, extra={"notes.txt": "a note\n", "notes/test_note.py": note_test})
+    note = {"label": "the note", "file": "notes.txt", "find": "a ", "tests": ["notes"]}
+    code, lines, _ = run_case(tmp_path, doc(pinned(), note), repo=repo)
+    assert lines[1:] == [
+        BASELINE,
+        P + "baseline 2 ok: 1 passed (notes)",
+        FAILED_PINNED,
+        P + "002 failed: the note [notes.txt] 1 of 1 tests, first notes/test_note.py::test_note",
+        summary(2, 2, 0, 0, 0, "As the file expects."),
+    ]
+    assert code == 0
+    # The second set named with tests that do not open its file is refused,
+    # and the line names that set's tests.
+    code, lines, _ = run_case(tmp_path, doc(pinned(), dict(note, tests=["tests/test_setup.py"])), repo=repo)
+    assert lines[1:] == [BASELINE, not_read_line("notes.txt", "tests/test_setup.py", 2)]
+    assert code == 2
+
+
+def test_not_read_once_altered(tmp_path):
+    # The baseline opens the file and the removal's run does not: the test
+    # looks at the file's size first. Every test passes, and that is not a
+    # survivor.
+    sized = (
+        "import os\n\n\n"
+        "def test_note():\n"
+        "    if os.path.getsize('notes.txt') == 7:\n"
+        "        assert open('notes.txt').read() == 'a note\\n'\n"
+    )
+    repo = make_repo(tmp_path, extra={"notes.txt": "a note\n", "tests/test_note.py": sized})
+    note = {"label": "the note", "file": "notes.txt", "find": "a "}
+    code, lines, _ = run_case(tmp_path, doc(note, pinned()), repo=repo)
+    assert lines[1:] == [
+        BASELINE.replace("7 passed", "8 passed"),
+        P + "001 refused not-read: the note [notes.txt] " + NOT_READ,
+        FAILED_PINNED.replace("001", "002").replace("1 of 7", "1 of 8"),
+        summary(2, 1, 0, 0, 1, REFUSED_ONE),
+    ]
+    assert code == 2
+
+
+CONFTEST_IMPORTS_FIRST = """\
+import pytest
+
+from pkg.rules import price
+
+
+@pytest.fixture
+def price_as_first_imported():
+    return price
+"""
+
+
+def test_conftest_imports_first(tmp_path):
+    # The conftest holds the function before any test module is collected; a
+    # checker that altered the module afterwards changed nothing it holds.
+    uses = "def test_member_price(price_as_first_imported):\n    assert price_as_first_imported(100, True) == 90\n"
+    repo = make_repo(tmp_path, extra={
+        "tests/conftest.py": CONFTEST_IMPORTS_FIRST,
+        "tests/test_conftest_price.py": uses,
+        # The fixture's own look at the cache wants the package not yet imported.
+        "tests/test_cache.py": "def test_nothing():\n    pass\n",
+    })
+    code, lines, _ = run_case(tmp_path, doc(pinned(), tests=["tests/test_conftest_price.py"]), repo=repo)
+    assert lines[1:] == [
+        P + "baseline 1 ok: 1 passed (tests/test_conftest_price.py)",
+        P + "001 failed: member discount [src/pkg/rules.py] 1 of 1 tests,"
+        " first tests/test_conftest_price.py::test_member_price",
+        summary(1, 1, 0, 0, 0, "As the file expects."),
+    ]
+    assert code == 0
+
+
+@pytest.mark.parametrize("variant", ["ignored", "tracked"])
+def test_stale_bytecode(tmp_path, variant):
+    # A bytecode file beside the source, compiled from the original and
+    # marked so that Python loads it without looking at the source. Ignored,
+    # it is not in the tool's copy; tracked, it is.
+    repo = make_repo(tmp_path)
+    source = repo / "src/pkg/rules.py"
+    cached = repo / "src/pkg/__pycache__" / f"rules.{sys.implementation.cache_tag}.pyc"
+    py_compile.compile(
+        str(source), cfile=str(cached), doraise=True,
+        invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH,
+    )
+    if variant == "tracked":
+        git(repo, "add", "-f", "src/pkg/__pycache__")
+        git(repo, "commit", "-q", "-m", "a bytecode file")
+    # The hazard: the removal applied by hand, beside that bytecode file, and
+    # the test that pins the rule passes.
+    second = tmp_path / "second"
+    shutil.copytree(repo, second, symlinks=True)
+    removal = pinned()
+    text = (second / removal["file"]).read_text()
+    assert text.count(removal["find"]) == 1
+    (second / removal["file"]).write_text(text.replace(removal["find"], ""))
+    env = {
+        name: value for name, value in os.environ.items()
+        if name not in ("PYTHONPYCACHEPREFIX", "PYTHONDONTWRITEBYTECODE")
+    }
+    env["PYTHONPATH"] = str(second / "src")
+    by_hand = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests/test_rules.py", "-q", "-p", "no:cacheprovider"],
+        cwd=second, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+    )
+    assert by_hand.returncode == 0, by_hand.stdout + by_hand.stderr
+    assert "4 passed" in by_hand.stdout
+    # The tool, on the fixture that holds the bytecode file.
+    code, lines, _ = run_case(tmp_path, doc(removal), repo=repo)
+    assert lines[1:] == [BASELINE, FAILED_PINNED, summary(1, 1, 0, 0, 0, "As the file expects.")]
+    assert code == 0
+
+
+TEST_STREAMS = """\
+import io
+import os
+import sys
+
+
+def test_closed_streams():
+    # The package is first imported here, with both streams closed.
+    kept = sys.stdout, sys.stderr
+    out, err = io.StringIO(), io.StringIO()
+    out.close()
+    err.close()
+    sys.stdout, sys.stderr = out, err
+    try:
+        from pkg.rules import price
+        value = price(100, True)
+    finally:
+        sys.stdout, sys.stderr = kept
+    assert value == 90
+
+
+def test_capsys(capsys):
+    from pkg.rules import price
+    print("x")
+    assert price(100, False) == 100
+    assert capsys.readouterr().out == "x\\n"
+
+
+def test_capfd(capfd):
+    from pkg.rules import label
+    # A file opened by its descriptor has no path for the probe to look up.
+    with open(os.dup(1), "w") as handle:
+        handle.write("y\\n")
+    assert label("a") == "A"
+    assert capfd.readouterr().out == "y\\n"
+"""
+
+
+def test_captured_streams(tmp_path):
+    repo = make_repo(tmp_path, extra={"streams/test_streams.py": TEST_STREAMS})
+    code, lines, _ = run_case(tmp_path, doc(pinned(), unpinned(), tests=["streams"]), repo=repo)
+    assert lines[1:] == [
+        P + "baseline 1 ok: 3 passed (streams)",
+        P + "001 failed: member discount [src/pkg/rules.py] 1 of 3 tests,"
+        " first streams/test_streams.py::test_closed_streams",
+        P + "002 survived: bulk discount [src/pkg/rules.py] 3 tests passed" + UNPINNED_TAIL,
+        summary(2, 1, 1, 0, 0, "NOT as the file expects: 002."),
+    ]
+    assert code == 1
+
+
+PAGE = '''\
+import os
+
+HERE = os.path.dirname(__file__)
+
+
+def template():
+    with open(os.path.join(HERE, "page.html")) as handle:
+        return handle.read()
+
+
+def style():
+    # By a path relative to the current directory, and through a link.
+    with open("linked/pkg/style.css") as handle:
+        return handle.read()
+'''
+
+TEST_PAGE = '''\
+from pkg.page import style, template
+
+
+def test_template():
+    assert "<h1>{{ title }}</h1>" in template()
+
+
+def test_style():
+    assert "color: red;" in style()
+'''
+
+
+def test_file_that_is_not_python(tmp_path):
+    repo = make_repo(tmp_path, extra={
+        "src/pkg/page.py": PAGE,
+        "src/pkg/page.html": "<main>\n  <h1>{{ title }}</h1>\n</main>\n",
+        "src/pkg/style.css": "h1 {\n  color: red;\n}\n",
+        "tests/test_page.py": TEST_PAGE,
+    })
+    heading = {"label": "the heading", "file": "src/pkg/page.html", "find": "  <h1>{{ title }}</h1>\n"}
+    colour = {"label": "the colour", "file": "src/pkg/style.css", "find": "  color: red;\n"}
+    code, lines, _ = run_case(tmp_path, doc(heading, colour, tests=["tests/test_page.py"]), repo=repo)
+    assert lines[1:] == [
+        P + "baseline 1 ok: 2 passed (tests/test_page.py)",
+        P + "001 failed: the heading [src/pkg/page.html] 1 of 2 tests,"
+        " first tests/test_page.py::test_template",
+        P + "002 failed: the colour [src/pkg/style.css] 1 of 2 tests,"
+        " first tests/test_page.py::test_style",
+        summary(2, 2, 0, 0, 0, "As the file expects."),
+    ]
+    assert code == 0
+
+
+REPORT = "ITEMS = [1, 2, 3]\ncount = len(ITEMS)\nprint(f'report: {count} items')\n"
+
+TEST_REPORT = '''\
+import os
+import subprocess
+import sys
+
+
+def run(env=None):
+    return subprocess.run(
+        [sys.executable, "scripts/report.py"], capture_output=True, text=True, env=env
+    )
+
+
+def test_report():
+    assert run().stdout == "report: 3 items\\n"
+
+
+def test_python_without_the_tool_around_it():
+    # A Python process that has the run's path and none of the tool's
+    # variables starts as it would anywhere, with nothing said.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("REMOVAL_CHECK_")}
+    done = subprocess.run(
+        [sys.executable, "-c", "print('quiet')"], capture_output=True, text=True, env=env
+    )
+    assert (done.stdout, done.stderr) == ("quiet\\n", "")
+    for name in ("REMOVAL_CHECK_PROBE_LOG", "REMOVAL_CHECK_PROBE_TARGETS"):
+        env = {k: v for k, v in os.environ.items() if k != name}
+        done = subprocess.run(
+            [sys.executable, "-c", "print('quiet')"], capture_output=True, text=True, env=env
+        )
+        assert (done.stdout, done.stderr) == ("quiet\\n", "")
+'''
+
+
+def test_script_in_child_process(tmp_path):
+    # The altered file is read by a child of the test process and by nothing
+    # else: no test imports it.
+    repo = make_repo(tmp_path, extra={"scripts/report.py": REPORT, "tests/test_report.py": TEST_REPORT})
+    count = {"label": "the count", "file": "scripts/report.py", "find": "len(ITEMS)", "replace": "0"}
+    code, lines, _ = run_case(tmp_path, doc(count, tests=["tests/test_report.py"]), repo=repo)
+    assert lines[1:] == [
+        P + "baseline 1 ok: 2 passed (tests/test_report.py)",
+        P + "001 failed: the count [scripts/report.py] 1 of 2 tests,"
+        " first tests/test_report.py::test_report",
+        summary(1, 1, 0, 0, 0, "As the file expects."),
+    ]
+    assert code == 0
+
+
+@pytest.mark.parametrize("variant", ["rewrites", "deletes"])
+def test_test_rewrites_the_file(tmp_path, variant):
+    # A test puts the file back as it was committed, or takes it away, after
+    # reading it: what the other tests then read is not the altered text.
+    after = {
+        "rewrites": "    open('notes.txt', 'w').write('a note\\n')\n",
+        "deletes": "    os.remove('notes.txt')\n",
+    }[variant]
+    writer = "import os\n\n\ndef test_note():\n    assert open('notes.txt').read()\n" + after
+    repo = make_repo(tmp_path, extra={"notes.txt": "a note\n", "tests/test_note.py": writer})
+    note = {"label": "the note", "file": "notes.txt", "find": "a "}
+    code, lines, _ = run_case(tmp_path, doc(note, pinned()), repo=repo)
+    assert lines[1:] == [
+        BASELINE.replace("7 passed", "8 passed"),
+        P + "001 refused altered-file-changed: the note [notes.txt] a test rewrote the altered"
+        " file; run tests that do not write it.",
+        # The run goes on, on a copy put back as it was.
+        FAILED_PINNED.replace("001", "002").replace("1 of 7", "1 of 8"),
+        summary(2, 1, 0, 0, 1, REFUSED_ONE),
+    ]
+    assert code == 2
+
+
+def test_temporary_directory_through_a_link(tmp_path):
+    # The tool's temporary directory is reached through a link, so the path
+    # the tool gives a file and the path a process opens it by differ.
+    (tmp_path / "real").mkdir()
+    os.symlink("real", tmp_path / "tmpdir")
+    code, lines, _ = run_case(tmp_path, doc(pinned()))
+    assert lines[1:] == [BASELINE, FAILED_PINNED, summary(1, 1, 0, 0, 0, "As the file expects.")]
     assert code == 0
