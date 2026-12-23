@@ -4,7 +4,9 @@ Takes one removals file. Applies each removal in it alone to a temporary copy
 of the tree, runs the named pytest tests in a fresh Python process for each,
 and prints one line per removal: `failed` (a test failed, so the rule is
 pinned), `survived` (every test passed, so nothing pins it), or a refusal
-with its kind. The working tree is never written. Standard output holds no
+with its kind. A probe in every Python process of a test run records each
+open of the altered file, and a run in which no process opened it is a
+refusal, never a verdict. The working tree is never written. Standard output holds no
 duration and no temporary path. The contract, the file format, and every line
 this prints are in docs/capabilities/removal-check.md.
 
@@ -32,6 +34,47 @@ DEFAULT_TIMEOUT = 300
 # family; a test run under tests/ reads the other two to decide whether it is
 # a pytest-xdist worker and which database is its own.
 DROPPED_PREFIXES = ("REMOVAL_CHECK_", "PYTEST_XDIST_", "DOCKET_TEST_WORKER_URL_")
+
+# The probe: the sitecustomize module of every Python process of a test run,
+# found through the first entry of PYTHONPATH. It appends the real path of
+# each watched file a process opens to a log, through a descriptor of its own
+# and never through a stream, which the tests may have captured or closed.
+PROBE = '''\
+"""The removal check's probe (tools/removal_check.py writes this file)."""
+import os
+import sys
+
+
+def _install():
+    log = os.environ.get("REMOVAL_CHECK_PROBE_LOG")
+    listing = os.environ.get("REMOVAL_CHECK_PROBE_TARGETS")
+    if not log or not listing:
+        return
+    with open(listing, "rb") as handle:
+        targets = frozenset(handle.read().split(b"\\n"))
+    realpath, fsencode = os.path.realpath, os.fsencode
+    os_open, os_write, os_close = os.open, os.write, os.close
+    flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT
+
+    def hook(event, args):
+        if event != "open" and event != "cpython.run_file":
+            return
+        try:
+            path = fsencode(realpath(args[0]))
+            if path in targets:
+                descriptor = os_open(log, flags, 0o600)
+                try:
+                    os_write(descriptor, path + b"\\n")
+                finally:
+                    os_close(descriptor)
+        except Exception:
+            pass
+
+    sys.addaudithook(hook)
+
+
+_install()
+'''
 
 
 class Refusal(Exception):
@@ -200,10 +243,19 @@ def write_text(path, text):
         handle.write(text)
 
 
+def holds(path, text):
+    """Whether the file is there and holds exactly this text."""
+    try:
+        with open(path, "rb") as handle:
+            return handle.read() == text.encode("utf-8")
+    except OSError:
+        return False
+
+
 # A test run.
 
 
-def child_environment(copy, cache):
+def child_environment(copy, cache, probe, log, listing):
     """The tool's own environment with what would mislead a child taken out.
 
     Holds however the tool was started, so a tool run inside a tool run
@@ -217,7 +269,12 @@ def child_environment(copy, cache):
     env.pop("PYTHONPATH", None)
     if os.path.isdir(os.path.join(copy, "src")):
         env["PYTHONPATH"] = os.path.join(copy, "src")
+    # The probe's directory first, so that its sitecustomize is the one every
+    # Python process of the run imports.
+    env["PYTHONPATH"] = os.pathsep.join([probe, env["PYTHONPATH"]]) if "PYTHONPATH" in env else probe
     env["PYTHONPYCACHEPREFIX"] = cache
+    env["REMOVAL_CHECK_PROBE_LOG"] = log
+    env["REMOVAL_CHECK_PROBE_TARGETS"] = listing
     return env
 
 
@@ -232,12 +289,14 @@ def first_failing(output):
     return "?"
 
 
-def run_tests(area, copy, tests, name):
+def run_tests(area, copy, tests, name, watched):
     """One fresh pytest process in the copy.
 
-    Returns a dict: "kind" is "pass", "fail" or "error"; "status" is pytest's
-    exit status; "ran" the tests less the skipped; "bad" the failures plus the
-    errors; "first" the first failing test's id.
+    `watched` names the files of the copy the probe watches. Returns a dict:
+    "kind" is "pass", "fail" or "error"; "status" is pytest's exit status;
+    "ran" the tests less the skipped; "bad" the failures plus the errors;
+    "first" the first failing test's id; "unread" the watched files that no
+    process of the run opened.
     """
     run = os.path.join(area, "runs", name)
     os.makedirs(run)
@@ -246,6 +305,12 @@ def run_tests(area, copy, tests, name):
     cache = os.path.join(run, "pycache")
     os.mkdir(cache)
     junit = os.path.join(run, "junit.xml")
+    # What the probe watches, by real path: a process may reach the copy
+    # through a link, and the probe resolves what it is given.
+    targets = {os.fsencode(os.path.realpath(os.path.join(copy, name))): name for name in watched}
+    log, listing = os.path.join(run, "opened"), os.path.join(run, "targets")
+    with open(listing, "wb") as handle:
+        handle.write(b"\n".join(targets))
     command = [
         sys.executable, "-m", "pytest", *tests,
         "-q", "-rfE", "-p", "no:cacheprovider", "--junitxml", junit,
@@ -255,11 +320,17 @@ def run_tests(area, copy, tests, name):
     with open(os.path.join(run, "stdout"), "wb") as out, \
             open(os.path.join(run, "stderr"), "wb") as err:
         status = subprocess.run(
-            command, cwd=copy, env=child_environment(copy, cache),
+            command, cwd=copy, env=child_environment(copy, cache, os.path.join(area, "probe"), log, listing),
             stdin=subprocess.DEVNULL, stdout=out, stderr=err,
         ).returncode
     note(f"{name} took {time.monotonic() - started:.1f}s")
-    result = {"kind": "error", "status": status, "ran": 0, "bad": 0, "first": "?"}
+    try:
+        with open(log, "rb") as handle:
+            opened = set(handle.read().split(b"\n"))
+    except OSError:  # no watched file was opened, so the probe made no log
+        opened = set()
+    unread = [name for path, name in targets.items() if path not in opened]
+    result = {"kind": "error", "status": status, "ran": 0, "bad": 0, "first": "?", "unread": unread}
     try:
         suites = list(ElementTree.parse(junit).getroot().iter("testsuite"))
     except (OSError, ElementTree.ParseError):
@@ -298,10 +369,24 @@ def baseline_refusal(result):
 def judge(area, root, listed, removals, sets, fault):
     copy = os.path.join(area, "root")
     make_copy(root, listed, copy)
+    os.mkdir(os.path.join(area, "probe"))
+    write_text(os.path.join(area, "probe", "sitecustomize.py"), PROBE)
     for number, tests in enumerate(sets, 1):
-        result = run_tests(area, copy, tests, f"baseline {number}")
+        # The baseline is asked about every file a removal of this set alters.
+        watched = []
+        for removal in removals:
+            if removal["tests"] == tests and removal["file"] not in watched:
+                watched.append(removal["file"])
+        result = run_tests(area, copy, tests, f"baseline {number}", watched)
         if result["kind"] != "pass":
             say(f"refused baseline {number}: {baseline_refusal(result)}")
+            return 2
+        for name in result["unread"]:
+            say(
+                f"refused baseline {number} not-read: [{name}] is opened by no test of"
+                f" {' '.join(tests)}; name tests that exercise it."
+            )
+        if result["unread"]:
             return 2
         say(f"baseline {number} ok: {result['ran']} passed ({' '.join(tests)})")
     failed = survived = accepted = timed_out = 0
@@ -311,19 +396,37 @@ def judge(area, root, listed, removals, sets, fault):
         path = os.path.join(copy, removal["file"])
         write_text(path, removal["altered"])
         try:
-            result = run_tests(area, copy, removal["tests"], number)
+            result = run_tests(area, copy, removal["tests"], number, [removal["file"]])
+            # Before the copy is put back: does it still hold what was written?
+            kept = holds(path, removal["altered"])
         finally:
             write_text(path, removal["original"])
+        if not holds(path, removal["original"]):
+            raise RuntimeError(f"the copy's {removal['file']} was not put back after removal {number}")
         if fault == position:
             raise RuntimeError(f"REMOVAL_CHECK_SELFTEST_FAULT asked for a fault at removal {number}")
         what = f"{removal['label']} [{removal['file']}]"
         if result["kind"] == "error":
-            refused.append(number)
-            say(
-                f"{number} refused test-run-error: {what} pytest exited {result['status']}"
+            refusal = (
+                f"test-run-error: {what} pytest exited {result['status']}"
                 " (an error collecting or running the tests, not a failing test); write the"
                 " removal so the code still imports."
             )
+        elif not kept:
+            refusal = (
+                f"altered-file-changed: {what} a test rewrote the altered file; run tests that"
+                " do not write it."
+            )
+        elif result["unread"]:
+            refusal = (
+                f"not-read: {what} no test process opened the altered file; name tests that"
+                " exercise it."
+            )
+        else:
+            refusal = None
+        if refusal:
+            refused.append(number)
+            say(f"{number} refused {refusal}")
         elif result["kind"] == "fail":
             failed += 1
             line = (

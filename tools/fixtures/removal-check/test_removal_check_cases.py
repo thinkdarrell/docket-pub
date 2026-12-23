@@ -811,7 +811,12 @@ def test_working_tree_untouched(tmp_path):
 
 @pytest.mark.parametrize("layout", ["src", "flat"])
 def test_nested_environment(tmp_path, layout):
-    repo = make_repo(tmp_path, layout=layout, extra={"tests/test_env.py": TEST_ENV})
+    extra = {"tests/test_env.py": TEST_ENV}
+    if layout == "src":
+        # A sitecustomize of the repository's own, later on the path than the
+        # probe's.
+        extra["src/sitecustomize.py"] = "DECOY = True\n"
+    repo = make_repo(tmp_path, layout=layout, extra=extra)
     # A directory that would mislead a child: the package as it was, and a
     # sitecustomize every Python process with it on its path would import.
     decoy = tmp_path / "decoy"
@@ -860,13 +865,14 @@ def not_read_line(name, tests="tests", number=1):
 
 def test_not_read(tmp_path):
     # Two files no test imports, and one the tests do: the baseline is refused
-    # for each of the two, and no removal is run.
+    # once for each of the two, and no removal is run.
     repo = make_repo(tmp_path, extra={"src/pkg/other.py": OTHER, "src/pkg/spare.txt": "spare\n"})
     other = {"label": "the spare", "file": "src/pkg/other.py", "find": "return 1", "replace": "return 2"}
     spare = {"label": "the spare text", "file": "src/pkg/spare.txt", "find": "spare"}
-    code, lines, _ = run_case(tmp_path, doc(other, pinned(), spare), repo=repo)
+    again = {"label": "the spare, again", "file": "src/pkg/other.py", "find": "def spare", "replace": "def spared"}
+    code, lines, _ = run_case(tmp_path, doc(other, pinned(), spare, again), repo=repo)
     assert lines == [
-        header(repo, 3, 1),
+        header(repo, 4, 1),
         not_read_line("src/pkg/other.py"),
         not_read_line("src/pkg/spare.txt"),
     ]
@@ -897,22 +903,23 @@ def test_baseline_watches_its_own_files(tmp_path):
 
 def test_not_read_once_altered(tmp_path):
     # The baseline opens the file and the removal's run does not: the test
-    # looks at the file's size first. Every test passes, and that is not a
-    # survivor.
+    # looks at the file's size first, and changes its mode, which names the
+    # file to the probe in an event that is not an open. Every test passes,
+    # and that is not a survivor.
     sized = (
         "import os\n\n\n"
         "def test_note():\n"
+        "    os.chmod('notes.txt', 0o644)\n"
         "    if os.path.getsize('notes.txt') == 7:\n"
         "        assert open('notes.txt').read() == 'a note\\n'\n"
     )
     repo = make_repo(tmp_path, extra={"notes.txt": "a note\n", "tests/test_note.py": sized})
     note = {"label": "the note", "file": "notes.txt", "find": "a "}
-    code, lines, _ = run_case(tmp_path, doc(note, pinned()), repo=repo)
+    code, lines, _ = run_case(tmp_path, doc(note), repo=repo)
     assert lines[1:] == [
         BASELINE.replace("7 passed", "8 passed"),
         P + "001 refused not-read: the note [notes.txt] " + NOT_READ,
-        FAILED_PINNED.replace("001", "002").replace("1 of 7", "1 of 8"),
-        summary(2, 1, 0, 0, 1, REFUSED_ONE),
+        summary(1, 0, 0, 0, 1, REFUSED_ONE),
     ]
     assert code == 2
 
@@ -1071,6 +1078,11 @@ def test_style():
 
 
 def test_file_that_is_not_python(tmp_path):
+    # The tool's temporary directory is reached through a link, so the path
+    # the tool gives a file and the path a process opens it by differ until
+    # both are resolved.
+    (tmp_path / "real").mkdir()
+    os.symlink("real", tmp_path / "tmpdir")
     repo = make_repo(tmp_path, extra={
         "src/pkg/page.py": PAGE,
         "src/pkg/page.html": "<main>\n  <h1>{{ title }}</h1>\n</main>\n",
@@ -1152,23 +1164,22 @@ def test_test_rewrites_the_file(tmp_path, variant):
     writer = "import os\n\n\ndef test_note():\n    assert open('notes.txt').read()\n" + after
     repo = make_repo(tmp_path, extra={"notes.txt": "a note\n", "tests/test_note.py": writer})
     note = {"label": "the note", "file": "notes.txt", "find": "a "}
-    code, lines, _ = run_case(tmp_path, doc(note, pinned()), repo=repo)
-    assert lines[1:] == [
-        BASELINE.replace("7 passed", "8 passed"),
+    changed_line = (
         P + "001 refused altered-file-changed: the note [notes.txt] a test rewrote the altered"
-        " file; run tests that do not write it.",
-        # The run goes on, on a copy put back as it was.
-        FAILED_PINNED.replace("001", "002").replace("1 of 7", "1 of 8"),
-        summary(2, 1, 0, 0, 1, REFUSED_ONE),
-    ]
+        " file; run tests that do not write it."
+    )
+    if variant == "rewrites":
+        code, lines, _ = run_case(tmp_path, doc(note), repo=repo)
+        assert lines[2:] == [changed_line, summary(1, 0, 0, 0, 1, REFUSED_ONE)]
+    else:
+        # The run goes on, on a copy put back as it was: the file is there
+        # again for the second removal's run, in which one test fails.
+        code, lines, _ = run_case(tmp_path, doc(note, pinned()), repo=repo)
+        assert lines[2:] == [
+            changed_line,
+            FAILED_PINNED.replace("001", "002").replace("1 of 7", "1 of 8"),
+            summary(2, 1, 0, 0, 1, REFUSED_ONE),
+        ]
+    assert lines[1] == BASELINE.replace("7 passed", "8 passed")
     assert code == 2
 
-
-def test_temporary_directory_through_a_link(tmp_path):
-    # The tool's temporary directory is reached through a link, so the path
-    # the tool gives a file and the path a process opens it by differ.
-    (tmp_path / "real").mkdir()
-    os.symlink("real", tmp_path / "tmpdir")
-    code, lines, _ = run_case(tmp_path, doc(pinned()))
-    assert lines[1:] == [BASELINE, FAILED_PINNED, summary(1, 1, 0, 0, 0, "As the file expects.")]
-    assert code == 0
