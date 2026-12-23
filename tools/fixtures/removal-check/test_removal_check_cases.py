@@ -16,8 +16,10 @@ import json
 import os
 import py_compile
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -290,21 +292,39 @@ def write_removals(repo, content, commit=True):
     return path
 
 
-def tool(repo, tmp_path, *args, **extra_env):
-    """Run the tool in `repo`. Returns (exit status, stdout lines, stderr)."""
+def tool_environment(tmp_path, extra_env):
+    """The environment a case starts the tool with; a value of None takes a
+    variable out."""
     tmpdir = tmp_path / "tmpdir"
     tmpdir.mkdir(exist_ok=True)
     env = dict(os.environ)
     env.update(GIT_ENV)
     env["TMPDIR"] = str(tmpdir)
     env.update(extra_env)
-    done = subprocess.run(
+    return tmpdir, {name: value for name, value in env.items() if value is not None}
+
+
+def tool(repo, tmp_path, *args, within=None, **extra_env):
+    """Run the tool in `repo`. Returns (exit status, stdout lines, stderr).
+
+    With `within`, the tool must return in that many seconds; one that does
+    not is killed with everything it started in its own process group, and
+    the case fails."""
+    tmpdir, env = tool_environment(tmp_path, extra_env)
+    child = subprocess.Popen(
         [str(TOOL), *(args or ("removals/case.json",))],
-        cwd=repo, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+        cwd=repo, env=env, text=True, stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
     )
+    try:
+        out, err = child.communicate(timeout=within)
+    except subprocess.TimeoutExpired:
+        os.killpg(child.pid, signal.SIGKILL)
+        out, err = child.communicate()
+        raise AssertionError(f"the tool did not return within {within} seconds\n{out}{err}")
     # Whatever the outcome, the tool leaves nothing in its temporary directory.
-    assert os.listdir(tmpdir) == [], done.stdout + done.stderr
-    return done.returncode, done.stdout.splitlines(), done.stderr
+    assert os.listdir(tmpdir) == [], out + err
+    return child.returncode, out.splitlines(), err
 
 
 def run_case(tmp_path, content, repo=None, commit=True, **extra_env):
@@ -338,10 +358,10 @@ UNEXPECTED_TAIL = (
 NO_TEST_RUN = "; no test was run."
 
 
-def summary(tried, failed, survived, accepted, refused, tail):
+def summary(tried, failed, survived, accepted, refused, tail, timed_out=0):
     return (
         f"{P}{tried} tried: {failed} failed a test, {survived} survived ({accepted} accepted),"
-        f" 0 timed out, {refused} refused. {tail}"
+        f" {timed_out} timed out, {refused} refused. {tail}"
     )
 
 
@@ -1195,3 +1215,387 @@ def test_test_rewrites_the_file(tmp_path, variant):
     assert lines[1] == BASELINE.replace("7 passed", "8 passed")
     assert code == 2
 
+
+
+# Bounded, clean, and with a database of its own (M3).
+
+
+def gone(pid):
+    """Whether no live process has this id. A process that was killed and
+    awaits its parent is not alive."""
+    deadline = time.monotonic() + 5
+    while True:
+        try:
+            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+        except OSError:
+            return True
+        if state == "Z":
+            return True
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.05)
+
+
+COUNT = '''\
+def count(limit):
+    n = 0
+    total = 0
+    while n < limit:
+        total += n
+        n += 1
+    return total
+'''
+
+# The test starts a child of its own and writes both process ids down, so the
+# case can see that neither outlives a run that was stopped.
+TEST_COUNT = '''\
+import os
+import subprocess
+
+from pkg.count import count
+
+
+def test_count():
+    child = subprocess.Popen(["sleep", "60"])
+    with open(os.environ["FIXTURE_PIDS"], "a") as handle:
+        handle.write(f"{os.getpid()} {child.pid}\\n")
+    try:
+        assert count(3) == 3
+    finally:
+        child.kill()
+        child.wait()
+'''
+
+TIMED_OUT = (
+    ' s; write the removal so a test fails instead of waiting, or raise "timeout_seconds".'
+)
+
+
+def test_timed_out(tmp_path):
+    repo = make_repo(tmp_path, extra={"src/pkg/count.py": COUNT, "tests/test_count.py": TEST_COUNT})
+    # Without the step the loop never ends. A reason to survive does not make
+    # a run that never ended into the verdict the file expects.
+    step = {
+        "label": "the step", "file": "src/pkg/count.py", "find": "        n += 1\n",
+        "survives": "nothing counts the steps",
+    }
+    total = {"label": "the sum", "file": "src/pkg/count.py", "find": "        total += n\n"}
+    pids = tmp_path / "pids"
+    started = time.monotonic()
+    code, lines, _ = run_case(
+        tmp_path, doc(step, total, tests=["tests/test_count.py"], timeout_seconds=3),
+        repo=repo, within=30, FIXTURE_PIDS=str(pids),
+    )
+    assert time.monotonic() - started < 30
+    assert lines == [
+        header(repo, 2, 1, timeout=3),
+        P + "baseline 1 ok: 1 passed (tests/test_count.py)",
+        P + "001 timed-out: the step [src/pkg/count.py] the tests did not end within 3" + TIMED_OUT,
+        # The run goes on to the next removal, and the summary is printed.
+        P + "002 failed: the sum [src/pkg/count.py] 1 of 1 tests, first tests/test_count.py::test_count",
+        summary(2, 1, 0, 0, 0, "NOT as the file expects: 001.", timed_out=1),
+    ]
+    assert code == 1
+    # The baseline and two removals each ran the test, and no process of any
+    # of them is alive: not pytest, and not the child the test started.
+    recorded = [int(pid) for pid in pids.read_text().split()]
+    assert len(recorded) == 6
+    assert [pid for pid in recorded if not gone(pid)] == []
+
+
+def test_baseline_times_out(tmp_path):
+    slow = "import time\n\n\ndef test_slow():\n    time.sleep(30)\n"
+    repo = make_repo(tmp_path, extra={"tests/test_slow.py": slow})
+    code, lines, _ = run_case(
+        tmp_path, doc(pinned(), tests=["tests/test_slow.py"], timeout_seconds=1),
+        repo=repo, within=20,
+    )
+    assert lines[1:] == [
+        P + "refused baseline 1: the tests did not end within 1 s with nothing removed; name"
+        ' tests that end, or raise "timeout_seconds".'
+    ]
+    assert code == 2
+
+
+# Passes while the member discount is there; without it, writes its process
+# id down and waits.
+TEST_WAIT = '''\
+import os
+import time
+
+from pkg.rules import price
+
+
+def test_waits_without_the_discount():
+    if price(100, True) != 90:
+        with open(os.environ["FIXTURE_PIDS"], "w") as handle:
+            handle.write(str(os.getpid()))
+        time.sleep(60)
+'''
+
+
+def interrupt(repo, tmp_path, signum, running, **extra_env):
+    """Start the tool, wait until it says `running` is under way and the
+    fixture has written a process id down, and send the tool the signal.
+    Returns (exit status, stdout lines, the process id written)."""
+    tmpdir, env = tool_environment(tmp_path, extra_env)
+    pids = tmp_path / "pids"
+    env["FIXTURE_PIDS"] = str(pids)
+    before = git(repo, "status", "--porcelain")
+    child = subprocess.Popen(
+        [str(TOOL), "removals/case.json"], cwd=repo, env=env, text=True,
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        start_new_session=True,
+    )
+    try:
+        for line in child.stderr:
+            if line.rstrip("\n") == f"{P}running {running}":
+                break
+        deadline = time.monotonic() + 20
+        while not (pids.exists() and pids.read_text()) and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert pids.exists() and pids.read_text(), "the fixture never said it was waiting"
+        child.send_signal(signum)
+        out, _ = child.communicate(timeout=30)
+    finally:
+        if child.poll() is None:
+            os.killpg(child.pid, signal.SIGKILL)
+            child.communicate()
+    pid = int(pids.read_text())
+    assert gone(pid)
+    assert os.listdir(tmpdir) == []
+    assert git(repo, "status", "--porcelain") == before
+    return child.returncode, out.splitlines(), pid
+
+
+@pytest.mark.parametrize("variant", ["sigint", "sigterm", "after_one"])
+def test_interrupted(tmp_path, variant):
+    repo = make_repo(tmp_path, extra={"tests/test_wait.py": TEST_WAIT})
+    # `after_one`: the first removal is judged and the second is waiting.
+    removals = [upper(), pinned()] if variant == "after_one" else [pinned(), upper()]
+    write_removals(repo, doc(*removals, tests=["tests/test_wait.py"]))
+    signum = signal.SIGTERM if variant == "sigterm" else signal.SIGINT
+    running = "002" if variant == "after_one" else "001"
+    code, lines, _ = interrupt(repo, tmp_path, signum, running)
+    judged = [
+        P + "001 survived: label is upper [src/pkg/rules.py] 1 tests passed" + UNPINNED_TAIL
+    ] if variant == "after_one" else []
+    assert lines == [
+        header(repo, 2, 1),
+        P + "baseline 1 ok: 1 passed (tests/test_wait.py)",
+        *judged,
+        f"{P}interrupted after {len(judged)} of 2 removals; no summary.",
+    ]
+    assert code == 130
+
+
+# A stand-in for tools/test-db: a shell script, as the real one is, that hands
+# over to Python so that the probe sees what it reads. It writes down what it
+# was asked, where it is, and the server it was given; builds a database
+# whose name it reads from db/name.txt; and misbehaves as FIXTURE_DB_FAULT
+# says.
+STUB_DB = '''\
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FAULT = os.environ.get("FIXTURE_DB_FAULT", "")
+assert sys.argv[1:] in ([], ["--drop"]), sys.argv
+assert not sys.stdin.read()
+what = "drop" if sys.argv[1:] else "build"
+with open(os.environ["FIXTURE_DB_LOG"], "a") as log:
+    log.write(f"{what} {HERE} {os.environ.get('DATABASE_URL')}\\n")
+if what == "drop":
+    sys.exit(3 if "drop-exits" in FAULT else 0)
+if "build-exits" in FAULT:
+    print("postgresql://fixture/docket_test_half_built")
+    sys.exit(1)
+if "build-silent" in FAULT:
+    sys.exit(0)
+with open(os.path.join(HERE, "src", "pkg", "rules.py")) as handle:
+    discount = "total - 10" in handle.read()
+if "build-waits" in FAULT and not discount:
+    with open(os.environ["FIXTURE_PIDS"], "w") as handle:
+        handle.write(str(os.getpid()))
+    time.sleep(60)
+with open(os.path.join(HERE, "db", "name.txt")) as handle:
+    print("postgresql://fixture/docket_test_" + handle.read().strip())
+'''
+
+TEST_DATABASE = '''\
+import os
+
+
+def test_database_is_this_runs_own():
+    assert os.environ["DATABASE_URL"] == "postgresql://fixture/docket_test_stub"
+'''
+
+RESOLVE = "from docket.config import DATABASE_URL; print(DATABASE_URL)"
+BASE = "postgresql://fixture/base"
+
+
+def db_repo(tmp_path, extra=None, executable=True, python=None):
+    """The fixture with the stand-in tools/test-db. `python` is the text of a
+    venv/bin/python for the fixture: the checkout's interpreter, which the
+    tool asks for the server when DATABASE_URL is not set."""
+    files = {
+        "tools/test-db": f'#!/bin/sh\nexec "{sys.executable}" "$(dirname "$0")/stub_db.py" "$@"\n',
+        "tools/stub_db.py": STUB_DB,
+        "db/name.txt": "stub\n",
+        "tests/test_database.py": TEST_DATABASE,
+    }
+    if python:
+        files["venv/bin/python"] = python
+    files.update(extra or {})
+    repo = make_repo(tmp_path, extra=files, commit=False)
+    if executable:
+        os.chmod(repo / "tools/test-db", 0o755)
+    if python:
+        os.chmod(repo / "venv/bin/python", 0o755)
+    return repo
+
+
+def db_log(tmp_path):
+    path = tmp_path / "db.log"
+    return [line.split(" ", 2) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+# A venv/bin/python that says where it was run and what it was asked, and
+# answers with a server.
+def resolver(answer='echo "postgresql://fixture/from-config"'):
+    return f'#!/bin/sh\necho "resolve $(pwd -P) $1 $2" >> "$FIXTURE_DB_LOG"\n{answer}\n'
+
+
+def test_database_per_run(tmp_path):
+    # The server is in the environment, so the checkout's interpreter is not
+    # asked for one.
+    repo = db_repo(tmp_path, python=resolver())
+    name = {"label": "the database's name", "file": "db/name.txt", "find": "stub", "replace": "other"}
+    code, lines, _ = run_case(
+        tmp_path, doc(pinned(), name), repo=repo,
+        DATABASE_URL=BASE, FIXTURE_DB_LOG=str(tmp_path / "db.log"),
+    )
+    # The build is a process of the run: it reads the copy's files, under the
+    # probe, so a removal in a file only the build reads is judged.
+    assert lines[1:] == [
+        BASELINE.replace("7 passed", "8 passed"),
+        FAILED_PINNED.replace("1 of 7", "1 of 8"),
+        P + "002 failed: the database's name [db/name.txt] 1 of 8 tests,"
+        " first tests/test_database.py::test_database_is_this_runs_own",
+        summary(2, 2, 0, 0, 0, "As the file expects."),
+    ]
+    assert code == 0
+    log = db_log(tmp_path)
+    assert [what for what, _, _ in log] == ["build", "drop"] * 3
+    # Every one was the copy's script, given the server and not a database a
+    # run before it built.
+    places = {place for _, place, _ in log}
+    assert len(places) == 1 and str(repo.resolve()) not in places
+    assert not os.path.exists(places.pop())
+    assert {server for _, _, server in log} == {BASE}
+
+
+@pytest.mark.parametrize("variant", ["no_script", "not_executable"])
+def test_database_url_passes_through(tmp_path, variant):
+    # With no tools/test-db the copy can run, nothing is built and the tests
+    # get the DATABASE_URL the tool was started with.
+    passed = TEST_DATABASE.replace("postgresql://fixture/docket_test_stub", BASE)
+    repo = db_repo(tmp_path, extra={"tests/test_database.py": passed}, executable=False)
+    if variant == "no_script":
+        os.remove(repo / "tools/test-db")
+    code, lines, _ = run_case(
+        tmp_path, doc(pinned()), repo=repo,
+        DATABASE_URL=BASE, FIXTURE_DB_LOG=str(tmp_path / "db.log"),
+    )
+    assert lines[1:] == [
+        BASELINE.replace("7 passed", "8 passed"),
+        FAILED_PINNED.replace("1 of 7", "1 of 8"),
+        summary(1, 1, 0, 0, 0, "As the file expects."),
+    ]
+    assert code == 0
+    assert db_log(tmp_path) == []
+
+
+BY_HAND = "; run it by hand to see why."
+
+
+DB_FAULTS = {
+    "exits_one": ("build-exits", "tools/test-db exited 1"),
+    "prints_nothing": ("build-silent", "tools/test-db printed no URL"),
+    "drop_fails": ("drop-exits", "tools/test-db --drop exited 3"),
+    # The build's failure is the one reported when the drop after it fails too.
+    "both_fail": ("build-exits drop-exits", "tools/test-db exited 1"),
+}
+
+
+@pytest.mark.parametrize("variant", sorted(DB_FAULTS))
+def test_database_build_fails(tmp_path, variant):
+    fault, line = DB_FAULTS[variant]
+    repo = db_repo(tmp_path)
+    code, lines, _ = run_case(
+        tmp_path, doc(pinned()), repo=repo,
+        DATABASE_URL=BASE, FIXTURE_DB_LOG=str(tmp_path / "db.log"), FIXTURE_DB_FAULT=fault,
+    )
+    assert lines == [header(repo, 1, 1), P + "refused database: " + line + BY_HAND]
+    assert code == 2
+    # The drop is asked for whether or not the build succeeded.
+    assert [what for what, _, _ in db_log(tmp_path)] == ["build", "drop"]
+
+
+@pytest.mark.parametrize("variant", ["during_tests", "during_build"])
+def test_database_dropped_on_interrupt(tmp_path, variant):
+    repo = db_repo(tmp_path, extra={"tests/test_wait.py": TEST_WAIT})
+    write_removals(repo, doc(pinned(), tests=["tests/test_wait.py", "tests/test_database.py"]))
+    code, lines, _ = interrupt(
+        repo, tmp_path, signal.SIGINT, "001",
+        DATABASE_URL=BASE, FIXTURE_DB_LOG=str(tmp_path / "db.log"),
+        FIXTURE_DB_FAULT="build-waits" if variant == "during_build" else "",
+    )
+    assert lines == [
+        header(repo, 1, 1),
+        P + "baseline 1 ok: 2 passed (tests/test_wait.py tests/test_database.py)",
+        P + "interrupted after 0 of 1 removals; no summary.",
+    ]
+    assert code == 130
+    # The database of the run that was stopped is dropped, whether the signal
+    # came while it was being built or while the tests ran on it.
+    assert [what for what, _, _ in db_log(tmp_path)] == ["build", "drop"] * 2
+
+
+@pytest.mark.parametrize("variant", ["from_the_checkout", "no_interpreter", "no_answer", "fails"])
+def test_database_server(tmp_path, variant):
+    # DATABASE_URL is not set, so the tool asks the checkout's own interpreter,
+    # in the checkout, once; with no answer it refuses, and never lets
+    # tools/test-db fall back to a server of its own choosing.
+    python = {
+        "from_the_checkout": resolver(),
+        "no_interpreter": None,
+        "no_answer": resolver("exit 0"),
+        "fails": resolver('echo "postgresql://fixture/half-an-answer"; exit 1'),
+    }[variant]
+    repo = db_repo(tmp_path, python=python)
+    code, lines, _ = run_case(
+        tmp_path, doc(pinned()), repo=repo,
+        DATABASE_URL=None, FIXTURE_DB_LOG=str(tmp_path / "db.log"),
+    )
+    log = db_log(tmp_path)
+    asked = [["resolve", str(repo.resolve()), "-c " + RESOLVE]]
+    if variant == "from_the_checkout":
+        assert lines[1:] == [
+            BASELINE.replace("7 passed", "8 passed"),
+            FAILED_PINNED.replace("1 of 7", "1 of 8"),
+            summary(1, 1, 0, 0, 0, "As the file expects."),
+        ]
+        assert code == 0
+        assert log[:1] == asked
+        assert [what for what, _, _ in log[1:]] == ["build", "drop"] * 2
+        assert {server for _, _, server in log[1:]} == {"postgresql://fixture/from-config"}
+    else:
+        assert lines == [
+            header(repo, 1, 1),
+            P + "refused database: DATABASE_URL is not set and the checkout's docket.config"
+            " gave no server; set DATABASE_URL to the server tools/test-db is to build on.",
+        ]
+        assert code == 2
+        assert log == ([] if variant == "no_interpreter" else asked)
