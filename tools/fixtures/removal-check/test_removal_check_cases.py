@@ -166,7 +166,11 @@ def test_environment_is_clean():
     # run, and nothing the tool was started with.
     own = sorted(name for name in os.environ if name.startswith("REMOVAL_CHECK_"))
     assert own == ["REMOVAL_CHECK_PROBE_LOG", "REMOVAL_CHECK_PROBE_TARGETS"]
-    assert os.path.basename(os.environ["REMOVAL_CHECK_PROBE_LOG"]) != "outer.log"
+    # Both are files of this run's own temporary area, which holds the copy
+    # this test runs in.
+    area = os.path.realpath(os.path.dirname(os.getcwd())) + os.sep
+    for name in own:
+        assert os.path.realpath(os.environ[name]).startswith(area)
     assert "PYTHONDONTWRITEBYTECODE" not in os.environ
     assert not getattr(sys.modules.get("sitecustomize"), "DECOY", False)
     assert importlib.util.find_spec("decoy_only") is None
@@ -825,13 +829,21 @@ def test_nested_environment(tmp_path, layout):
         (decoy / "pkg" / name).write_bytes((repo / rules_file(layout)).with_name(name).read_bytes())
     (decoy / "sitecustomize.py").write_text("DECOY = True\n")
     (decoy / "decoy_only.py").write_text("")
+    # When this case is itself run by the tool (the tool checking its own
+    # source), the outer run's probe stays in front of the decoy and keeps its
+    # own log, so that the outer run sees the tool's file opened here. The
+    # tool under test is started with a probe's settings either way, and must
+    # hand none of them on.
+    outer_path = os.environ.get("PYTHONPATH")
     code, lines, _ = run_case(
         tmp_path, doc(pinned(layout)), repo=repo,
-        PYTHONPATH=str(decoy),
+        PYTHONPATH=os.pathsep.join([outer_path, str(decoy)]) if outer_path else str(decoy),
         PYTHONPYCACHEPREFIX=str(tmp_path / "stale-cache"),
         PYTHONDONTWRITEBYTECODE="1",
-        REMOVAL_CHECK_PROBE_LOG=str(tmp_path / "outer.log"),
-        REMOVAL_CHECK_PROBE_TARGETS=str(tmp_path / "outer.targets"),
+        REMOVAL_CHECK_PROBE_LOG=os.environ.get("REMOVAL_CHECK_PROBE_LOG", str(tmp_path / "outer.log")),
+        REMOVAL_CHECK_PROBE_TARGETS=os.environ.get(
+            "REMOVAL_CHECK_PROBE_TARGETS", str(tmp_path / "outer.targets")
+        ),
         REMOVAL_CHECK_OUTER="1",
         PYTEST_XDIST_WORKER="gw0",
         PYTEST_XDIST_WORKER_COUNT="8",
