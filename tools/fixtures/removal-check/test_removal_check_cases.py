@@ -323,6 +323,13 @@ def tool(repo, tmp_path, *args, within=None, stdin=None, **extra_env):
         os.killpg(child.pid, signal.SIGKILL)
         out, err = child.communicate()
         raise AssertionError(f"the tool did not return within {within} seconds\n{out}{err}")
+    finally:
+        # A tool that ended by itself, an altered one that failed above all,
+        # leaves nothing running in the process group it was given here.
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
     # Whatever the outcome, the tool leaves nothing in its temporary directory.
     assert os.listdir(tmpdir) == [], out + err
     return child.returncode, out.splitlines(), err
@@ -1302,6 +1309,53 @@ def test_timed_out(tmp_path):
     recorded = [int(pid) for pid in pids.read_text().split()]
     assert len(recorded) == 6
     assert [pid for pid in recorded if not gone(pid)] == []
+
+
+# The test leaves a child of its own running in the pytest process's group
+# and writes the child's process id down.
+TEST_LEAVES = '''\
+import os
+import subprocess
+
+from pkg.count import count
+
+
+def test_count():
+    child = subprocess.Popen(["sleep", "60"])
+    with open(os.environ["FIXTURE_PIDS"], "a") as handle:
+        handle.write(f"{child.pid}\\n")
+    assert count(3) == 3
+'''
+
+
+def test_nothing_left_by_a_run_that_ended(tmp_path):
+    repo = make_repo(tmp_path, extra={"src/pkg/count.py": COUNT, "tests/test_count.py": TEST_LEAVES})
+    total = {"label": "the sum", "file": "src/pkg/count.py", "find": "        total += n\n"}
+    pids = tmp_path / "pids"
+    code, lines, _ = run_case(
+        tmp_path, doc(total, tests=["tests/test_count.py"]),
+        repo=repo, within=30, FIXTURE_PIDS=str(pids),
+    )
+    assert lines == [
+        header(repo, 1, 1),
+        P + "baseline 1 ok: 1 passed (tests/test_count.py)",
+        P + "001 failed: the sum [src/pkg/count.py] 1 of 1 tests, first tests/test_count.py::test_count",
+        summary(1, 1, 0, 0, 0, "As the file expects."),
+    ]
+    assert code == 0
+    # Neither pytest process was killed: each ended by itself, one passing
+    # and one failing. What each left in its process group ended with it.
+    recorded = [int(pid) for pid in pids.read_text().split()]
+    try:
+        assert len(recorded) == 2
+        assert [pid for pid in recorded if not gone(pid)] == []
+    finally:
+        # A tool altered not to kill them does not leave them to the machine.
+        for pid in recorded:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
 
 
 def test_baseline_times_out(tmp_path):

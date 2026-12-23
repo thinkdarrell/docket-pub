@@ -282,12 +282,32 @@ def holds(path, text):
 # A child of the tool's.
 
 
+def ended(child, timeout):
+    """Whether the child ends within `timeout` seconds. It is not waited for,
+    so its process id still names its process group and nothing else."""
+    deadline = time.monotonic() + timeout
+    while True:
+        if os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None:
+            return True
+        left = deadline - time.monotonic()
+        if left <= 0:
+            return False
+        time.sleep(min(left, 0.01))
+
+
+def end_group(group):
+    """Kill what a child that ended by itself left running in its process
+    group. The child has not been waited for, so the group is still there."""
+    os.killpg(group, signal.SIGKILL)
+
+
 def bounded(command, limit, interruptible=True, **how):
     """Run a command in a process group of its own, for at most `limit` seconds.
 
     Returns its exit status, or None when it was killed, with its whole
     group, at the limit. When the run has been asked to stop and the command
-    is `interruptible`, the group is killed and Interrupted is raised.
+    is `interruptible`, the group is killed and Interrupted is raised. When
+    the command ends by itself, whatever it left in its group is killed.
     """
     child = subprocess.Popen(command, start_new_session=True, **how)
     deadline = time.monotonic() + limit
@@ -300,10 +320,9 @@ def bounded(command, limit, interruptible=True, **how):
             if stopping:
                 raise Interrupted()
             return None
-        try:
-            return child.wait(timeout=min(left, 0.1))
-        except subprocess.TimeoutExpired:
-            pass
+        if ended(child, timeout=min(left, 0.1)):
+            end_group(child.pid)
+            return child.wait()
 
 
 # The database.

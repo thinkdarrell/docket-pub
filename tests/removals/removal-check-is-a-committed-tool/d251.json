@@ -1,0 +1,26 @@
+{
+  "tests": [
+    "tools/fixtures/removal-check/test_removal_check_cases.py::test_nothing_left_by_a_run_that_ended"
+  ],
+  "removals": [
+    {
+      "label": "child: what it left in its group is killed when it ends by itself",
+      "file": "tools/removal_check.py",
+      "find": "            end_group(child.pid)\n"
+    },
+    {
+      "label": "child: the group is killed, not the child that ended",
+      "file": "tools/removal_check.py",
+      "find": "os.killpg(group, signal.SIGKILL)",
+      "replace": "os.kill(group, signal.SIGKILL)"
+    },
+    {
+      "label": "child: not waited for until its group is killed",
+      "file": "tools/removal_check.py",
+      "find": " | os.WNOWAIT",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    }
+  ]
+}
