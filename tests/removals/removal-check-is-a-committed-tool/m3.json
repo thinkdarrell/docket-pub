@@ -1,0 +1,406 @@
+{
+  "tests": [
+    "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+  ],
+  "removals": [
+    {
+      "label": "child: a process group of its own",
+      "file": "tools/removal_check.py",
+      "find": "start_new_session=True, **how)",
+      "replace": "**how)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_timed_out"
+      ]
+    },
+    {
+      "label": "child: the whole group is killed",
+      "file": "tools/removal_check.py",
+      "find": "os.killpg(child.pid, signal.SIGKILL)",
+      "replace": "child.kill()",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_timed_out"
+      ]
+    },
+    {
+      "label": "child: killed at the limit",
+      "file": "tools/removal_check.py",
+      "find": "if stopping or left <= 0:",
+      "replace": "if stopping:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_times_out"
+      ]
+    },
+    {
+      "label": "child: killed when the run is asked to stop",
+      "file": "tools/removal_check.py",
+      "find": "if stopping or left <= 0:",
+      "replace": "if left <= 0:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_interrupted[sigint]"
+      ]
+    },
+    {
+      "label": "child: waited for once killed",
+      "file": "tools/removal_check.py",
+      "find": "            os.killpg(child.pid, signal.SIGKILL)\n            child.wait()\n",
+      "replace": "            os.killpg(child.pid, signal.SIGKILL)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_dropped_on_interrupt[during_tests]"
+      ]
+    },
+    {
+      "label": "child: an interrupt is raised, not returned as a time-out",
+      "file": "tools/removal_check.py",
+      "find": "            if stopping:\n                raise Interrupted()\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_interrupted[sigint]"
+      ]
+    },
+    {
+      "label": "child: only an interruptible child is stopped by a signal",
+      "file": "tools/removal_check.py",
+      "find": "stopping = interruptible and RUN[\"stop\"] is not None",
+      "replace": "stopping = RUN[\"stop\"] is not None",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_dropped_on_interrupt[during_tests]"
+      ]
+    },
+    {
+      "label": "child: the signal is looked for while the child runs",
+      "file": "tools/removal_check.py",
+      "find": "timeout=min(left, 0.1))",
+      "replace": "timeout=left)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_interrupted[sigterm]"
+      ]
+    },
+    {
+      "label": "signal: the handler writes the signal down",
+      "file": "tools/removal_check.py",
+      "find": "    RUN[\"stop\"] = number\n",
+      "replace": "    pass\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_interrupted[sigint]"
+      ]
+    },
+    {
+      "label": "signal: SIGINT is handled",
+      "file": "tools/removal_check.py",
+      "find": "    signal.signal(signal.SIGINT, stop)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_interrupted[sigint]"
+      ]
+    },
+    {
+      "label": "signal: SIGTERM is handled",
+      "file": "tools/removal_check.py",
+      "find": "    signal.signal(signal.SIGTERM, stop)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_interrupted[sigterm]"
+      ]
+    },
+    {
+      "label": "signal: the interrupted line and exit 130",
+      "file": "tools/removal_check.py",
+      "find": "    except Interrupted:  # the temporary area is gone by now\n        say(f\"interrupted after {RUN['done']} of {RUN['total']} removals; no summary.\")\n        code = 130\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_interrupted[sigint]"
+      ]
+    },
+    {
+      "label": "signal: the removals judged are counted",
+      "file": "tools/removal_check.py",
+      "find": "        RUN[\"done\"] = position - 1\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_interrupted[after_one]"
+      ]
+    },
+    {
+      "label": "signal: the removals in all are counted",
+      "file": "tools/removal_check.py",
+      "find": "    RUN[\"total\"] = len(removals)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_interrupted[sigint]"
+      ]
+    },
+    {
+      "label": "database: a directory is not a script",
+      "file": "tools/removal_check.py",
+      "find": "not os.path.isfile(script) or ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_url_passes_through[directory]"
+      ]
+    },
+    {
+      "label": "database: a file that cannot be executed is not a script",
+      "file": "tools/removal_check.py",
+      "find": " or not os.access(script, os.X_OK)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_url_passes_through[not_executable]"
+      ]
+    },
+    {
+      "label": "database: nothing is built without a script",
+      "file": "tools/removal_check.py",
+      "find": "    if not os.path.isfile(script) or not os.access(script, os.X_OK):\n        return None\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_url_passes_through[no_script]"
+      ]
+    },
+    {
+      "label": "database: DATABASE_URL in the environment is the server",
+      "file": "tools/removal_check.py",
+      "find": "server = os.environ.get(\"DATABASE_URL\", \"\")",
+      "replace": "server = \"\"",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_per_run"
+      ]
+    },
+    {
+      "label": "database: the checkout is asked in the checkout",
+      "file": "tools/removal_check.py",
+      "find": "cwd=root, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.DEVNULL,",
+      "replace": "stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.DEVNULL,",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_server[from_the_checkout]"
+      ]
+    },
+    {
+      "label": "database: a checkout with no interpreter gives no server",
+      "file": "tools/removal_check.py",
+      "find": "        except OSError:  # the checkout has no interpreter to ask",
+      "replace": "        except ZeroDivisionError:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_server[no_interpreter]"
+      ]
+    },
+    {
+      "label": "database: an interpreter that fails gives no server",
+      "file": "tools/removal_check.py",
+      "find": "        if status == 0:\n            with open(answer",
+      "replace": "        if True:\n            with open(answer",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_server[fails]"
+      ]
+    },
+    {
+      "label": "database: the answer is one URL, with no line end",
+      "file": "tools/removal_check.py",
+      "find": "server = handle.read().strip()",
+      "replace": "server = handle.read()",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_server[from_the_checkout]"
+      ]
+    },
+    {
+      "label": "database: no server is a refusal",
+      "file": "tools/removal_check.py",
+      "find": "    if not server:\n        raise DatabaseRefusal(\n            \"DATABASE_URL is not set and the checkout's docket.config gave no server; set\"\n            \" DATABASE_URL to the server tools/test-db is to build on.\"\n        )\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_server[no_answer]"
+      ]
+    },
+    {
+      "label": "database: the script is given the server",
+      "file": "tools/removal_check.py",
+      "find": "env=dict(env, DATABASE_URL=server),",
+      "replace": "env=env,",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_per_run"
+      ]
+    },
+    {
+      "label": "database: the script runs under the run's probe",
+      "file": "tools/removal_check.py",
+      "find": "env=dict(env, DATABASE_URL=server),",
+      "replace": "env=dict(os.environ, DATABASE_URL=server),",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_per_run"
+      ]
+    },
+    {
+      "label": "database: the script's standard input is /dev/null",
+      "file": "tools/removal_check.py",
+      "find": "stdout=out, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,",
+      "replace": "stdout=out, stderr=subprocess.DEVNULL,",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_per_run"
+      ]
+    },
+    {
+      "label": "database: a script that does not end is refused",
+      "file": "tools/removal_check.py",
+      "find": "    if status is None:\n        raise DatabaseRefusal(f\"{shown} did not end within {DATABASE_LIMIT} s; run it by hand to see why.\")\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_build_fails[exits_one]"
+      ],
+      "survives": "no case waits the 120 seconds, and without the clause the run is still refused, by the clause after it, with the words `exited None`"
+    },
+    {
+      "label": "database: a script that exits nonzero is refused",
+      "file": "tools/removal_check.py",
+      "find": "    if status != 0:\n        raise DatabaseRefusal(f\"{shown} exited {status}; run it by hand to see why.\")\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_build_fails[exits_one]"
+      ]
+    },
+    {
+      "label": "database: the URL printed has no line end",
+      "file": "tools/removal_check.py",
+      "find": "        return handle.read().strip()",
+      "replace": "        return handle.read()",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_per_run"
+      ]
+    },
+    {
+      "label": "database: the tests run on the database built",
+      "file": "tools/removal_check.py",
+      "find": "            env[\"DATABASE_URL\"] = test_db(run, copy, env, server)\n",
+      "replace": "            test_db(run, copy, env, server)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_per_run"
+      ]
+    },
+    {
+      "label": "database: a build that prints nothing is refused",
+      "file": "tools/removal_check.py",
+      "find": "            if not env[\"DATABASE_URL\"]:\n                raise DatabaseRefusal(\"tools/test-db printed no URL; run it by hand to see why.\")\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_build_fails[prints_nothing]"
+      ]
+    },
+    {
+      "label": "database: no build without a server",
+      "file": "tools/removal_check.py",
+      "find": "        if server:\n            # The build is",
+      "replace": "        if True:\n            # The build is",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_url_passes_through[no_script]"
+      ]
+    },
+    {
+      "label": "database: dropped after the run",
+      "file": "tools/removal_check.py",
+      "find": "                test_db(run, copy, env, server, \"--drop\", interruptible=False)",
+      "replace": "                pass",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_per_run"
+      ]
+    },
+    {
+      "label": "database: the drop is not interruptible",
+      "file": "tools/removal_check.py",
+      "find": "\"--drop\", interruptible=False)",
+      "replace": "\"--drop\")",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_dropped_on_interrupt[during_tests]"
+      ]
+    },
+    {
+      "label": "database: dropped when the build was stopped",
+      "file": "tools/removal_check.py",
+      "find": "\"--drop\", interruptible=False)",
+      "replace": "\"--drop\")",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_dropped_on_interrupt[during_build]"
+      ]
+    },
+    {
+      "label": "database: no drop without a server",
+      "file": "tools/removal_check.py",
+      "find": "        if server:\n            # Dropped however",
+      "replace": "        if True:\n            # Dropped however",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_url_passes_through[no_script]"
+      ]
+    },
+    {
+      "label": "database: a drop that fails is a refusal",
+      "file": "tools/removal_check.py",
+      "find": "                if ended:\n                    raise\n",
+      "replace": "                pass\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_build_fails[drop_fails]"
+      ]
+    },
+    {
+      "label": "database: the run is known to have ended",
+      "file": "tools/removal_check.py",
+      "find": "        ended = True\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_build_fails[drop_fails]"
+      ]
+    },
+    {
+      "label": "database: the first failure is the one reported",
+      "file": "tools/removal_check.py",
+      "find": "                if ended:\n                    raise\n",
+      "replace": "                raise\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_build_fails[both_fail]"
+      ]
+    },
+    {
+      "label": "database: a refusal is said and is exit 2",
+      "file": "tools/removal_check.py",
+      "find": "    except DatabaseRefusal as exc:\n        say(f\"refused database: {exc}\")\n        return 2\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_build_fails[exits_one]"
+      ]
+    },
+    {
+      "label": "limit: the file's limit is the tests'",
+      "file": "tools/removal_check.py",
+      "find": "command, cwd=copy, env=env, limit=limit,",
+      "replace": "command, cwd=copy, env=env, limit=DEFAULT_TIMEOUT,",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_times_out"
+      ]
+    },
+    {
+      "label": "limit: a run killed at the limit is a time-out",
+      "file": "tools/removal_check.py",
+      "find": "    if status is None:\n        result[\"kind\"] = \"timeout\"\n        return result\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_timed_out"
+      ]
+    },
+    {
+      "label": "limit: a baseline that times out says so",
+      "file": "tools/removal_check.py",
+      "find": "    if result[\"kind\"] == \"timeout\":\n        return (",
+      "replace": "    if False:\n        return (",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_times_out"
+      ]
+    },
+    {
+      "label": "limit: a time-out is not a survivor",
+      "file": "tools/removal_check.py",
+      "find": "        elif result[\"kind\"] == \"timeout\":",
+      "replace": "        elif False:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_timed_out"
+      ]
+    },
+    {
+      "label": "limit: a time-out is counted",
+      "file": "tools/removal_check.py",
+      "find": "            timed_out += 1\n            unexpected.append(number)\n",
+      "replace": "            unexpected.append(number)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_timed_out"
+      ]
+    },
+    {
+      "label": "limit: a time-out is never what the file expects",
+      "file": "tools/removal_check.py",
+      "find": "            timed_out += 1\n            unexpected.append(number)\n",
+      "replace": "            timed_out += 1\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_timed_out"
+      ]
+    }
+  ]
+}

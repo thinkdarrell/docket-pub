@@ -349,7 +349,7 @@ def test_db(run, copy, env, server, *args, interruptible=True):
     with open(printed, "wb") as out:
         status = bounded(
             [os.path.join(copy, "tools", "test-db"), *args], DATABASE_LIMIT, interruptible,
-            cwd=copy, env=dict(env, DATABASE_URL=server),
+            env=dict(env, DATABASE_URL=server),
             stdout=out, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
         )
     if status is None:

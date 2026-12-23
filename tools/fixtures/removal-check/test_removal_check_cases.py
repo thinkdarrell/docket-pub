@@ -304,16 +304,17 @@ def tool_environment(tmp_path, extra_env):
     return tmpdir, {name: value for name, value in env.items() if value is not None}
 
 
-def tool(repo, tmp_path, *args, within=None, **extra_env):
+def tool(repo, tmp_path, *args, within=None, stdin=None, **extra_env):
     """Run the tool in `repo`. Returns (exit status, stdout lines, stderr).
 
     With `within`, the tool must return in that many seconds; one that does
     not is killed with everything it started in its own process group, and
-    the case fails."""
+    the case fails. `stdin` is an open file to give the tool as its standard
+    input, where a case does not want /dev/null."""
     tmpdir, env = tool_environment(tmp_path, extra_env)
     child = subprocess.Popen(
         [str(TOOL), *(args or ("removals/case.json",))],
-        cwd=repo, env=env, text=True, stdin=subprocess.DEVNULL,
+        cwd=repo, env=env, text=True, stdin=stdin or subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
     )
     try:
@@ -1393,7 +1394,9 @@ def test_interrupted(tmp_path, variant):
 # over to Python so that the probe sees what it reads. It writes down what it
 # was asked, where it is, and the server it was given; builds a database
 # whose name it reads from db/name.txt; and misbehaves as FIXTURE_DB_FAULT
-# says.
+# says. A drop asked for while the process the fixture wrote down is still
+# there, killed or not, is written down as one that came too soon: the real
+# script cannot drop a database a test process still holds open.
 STUB_DB = '''\
 import os
 import sys
@@ -1404,9 +1407,14 @@ FAULT = os.environ.get("FIXTURE_DB_FAULT", "")
 assert sys.argv[1:] in ([], ["--drop"]), sys.argv
 assert not sys.stdin.read()
 what = "drop" if sys.argv[1:] else "build"
+PIDS = os.environ.get("FIXTURE_PIDS", "")
+if what == "drop" and os.path.exists(PIDS):
+    with open(PIDS) as handle:
+        if os.path.exists("/proc/" + handle.read().strip()):
+            what = "drop-too-soon"
 with open(os.environ["FIXTURE_DB_LOG"], "a") as log:
     log.write(f"{what} {HERE} {os.environ.get('DATABASE_URL')}\\n")
-if what == "drop":
+if what != "build":
     sys.exit(3 if "drop-exits" in FAULT else 0)
 if "build-exits" in FAULT:
     print("postgresql://fixture/docket_test_half_built")
@@ -1472,10 +1480,14 @@ def test_database_per_run(tmp_path):
     # asked for one.
     repo = db_repo(tmp_path, python=resolver())
     name = {"label": "the database's name", "file": "db/name.txt", "find": "stub", "replace": "other"}
-    code, lines, _ = run_case(
-        tmp_path, doc(pinned(), name), repo=repo,
-        DATABASE_URL=BASE, FIXTURE_DB_LOG=str(tmp_path / "db.log"),
-    )
+    # The tool's own standard input has something to read; the script's is
+    # /dev/null all the same (the stand-in fails if it can read anything).
+    (tmp_path / "typed").write_text("a password\n")
+    with open(tmp_path / "typed") as typed:
+        code, lines, _ = run_case(
+            tmp_path, doc(pinned(), name), repo=repo, stdin=typed,
+            DATABASE_URL=BASE, FIXTURE_DB_LOG=str(tmp_path / "db.log"),
+        )
     # The build is a process of the run: it reads the copy's files, under the
     # probe, so a removal in a file only the build reads is judged.
     assert lines[1:] == [
@@ -1496,14 +1508,18 @@ def test_database_per_run(tmp_path):
     assert {server for _, _, server in log} == {BASE}
 
 
-@pytest.mark.parametrize("variant", ["no_script", "not_executable"])
+@pytest.mark.parametrize("variant", ["no_script", "not_executable", "directory"])
 def test_database_url_passes_through(tmp_path, variant):
-    # With no tools/test-db the copy can run, nothing is built and the tests
+    # With no tools/test-db the copy can run (none, one that is not
+    # executable, a directory of that name), nothing is built and the tests
     # get the DATABASE_URL the tool was started with.
     passed = TEST_DATABASE.replace("postgresql://fixture/docket_test_stub", BASE)
     repo = db_repo(tmp_path, extra={"tests/test_database.py": passed}, executable=False)
-    if variant == "no_script":
+    if variant != "not_executable":
         os.remove(repo / "tools/test-db")
+    if variant == "directory":
+        (repo / "tools/test-db").mkdir()
+        (repo / "tools/test-db/notes.txt").write_text("not a script\n")
     code, lines, _ = run_case(
         tmp_path, doc(pinned()), repo=repo,
         DATABASE_URL=BASE, FIXTURE_DB_LOG=str(tmp_path / "db.log"),
@@ -1575,8 +1591,11 @@ def test_database_server(tmp_path, variant):
         "fails": resolver('echo "postgresql://fixture/half-an-answer"; exit 1'),
     }[variant]
     repo = db_repo(tmp_path, python=python)
-    code, lines, _ = run_case(
-        tmp_path, doc(pinned()), repo=repo,
+    write_removals(repo, doc(pinned()))
+    # Started in a directory below the root: the interpreter is still asked in
+    # the root.
+    code, lines, _ = tool(
+        repo / "tests", tmp_path, "../removals/case.json",
         DATABASE_URL=None, FIXTURE_DB_LOG=str(tmp_path / "db.log"),
     )
     log = db_log(tmp_path)
