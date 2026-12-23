@@ -12,4 +12,4 @@
 | `prose-duplication` | specced | — |
 | `css-tokens` | specced | — |
 | `judge-milestone` | built | `./tools/verify` (the fixture self-test); `cycle-run` (the judge itself, before and after every milestone session) |
-| `removal-check` | specced | — |
+| `removal-check` | built | `./tools/verify` (the fixture self-test, seventh check); a milestone session (the tool itself, on a removals file under `tests/removals/`, as `skills/plan-execute/SKILL.md` says) |
