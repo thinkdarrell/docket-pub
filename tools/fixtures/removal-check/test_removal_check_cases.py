@@ -118,7 +118,7 @@ from pkg.rules import label
 
 @pytest.fixture
 def stripped():
-    assert label(" a ") == "A"
+    assert label(" a ").lower() == "a"
 
 
 def test_uses_stripped(stripped):
@@ -151,22 +151,25 @@ def test_environment_is_clean():
 '''
 
 # A conftest that, when the bulk discount is gone, makes pytest end in a way
-# that is neither a pass nor a failing test.
+# that is neither a pass nor a failing test. It imports the package inside its
+# hooks, after tests/test_cache.py has looked at the bytecode cache.
 CONFTEST_ODD_ENDINGS = '''\
 import os
 
-from pkg.rules import price
 
-GONE = price(2000, False) != 1950
+def gone():
+    from pkg.rules import price
+
+    return price(2000, False) != 1950
 
 
 def pytest_sessionfinish(session, exitstatus):
-    if GONE and os.path.exists("exit_one"):
+    if gone() and os.path.exists("exit_one"):
         session.exitstatus = 1
 
 
 def pytest_unconfigure(config):
-    if GONE and os.path.exists("no_junit"):
+    if gone() and os.path.exists("no_junit"):
         os.remove(config.option.xmlpath)
 '''
 

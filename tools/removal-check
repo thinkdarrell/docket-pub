@@ -1,0 +1,15 @@
+#!/bin/sh
+# tools/removal-check <removals-file>: take each rule a removals file names
+# out of a temporary copy of the tree, one at a time, run the tests the file
+# names, and say which removals no test fails on. The program is
+# tools/removal_check.py; the contract is docs/capabilities/removal-check.md.
+#
+# Started through this checkout's own venv, so that it behaves here as it
+# does in continuous integration, and with -B, so that running it writes no
+# __pycache__ beside it.
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+if [ ! -x "$ROOT/venv/bin/python" ]; then
+    echo "removal-check: no venv/bin/python in $ROOT; each worktree needs its own venv (docs/specs/operations.md)" >&2
+    exit 2
+fi
+exec "$ROOT/venv/bin/python" -B "$ROOT/tools/removal_check.py" "$@"

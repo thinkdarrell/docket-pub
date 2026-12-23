@@ -1,0 +1,435 @@
+"""tools/removal_check.py: the removal check (run it as tools/removal-check).
+
+Takes one removals file. Applies each removal in it alone to a temporary copy
+of the tree, runs the named pytest tests in a fresh Python process for each,
+and prints one line per removal: `failed` (a test failed, so the rule is
+pinned), `survived` (every test passed, so nothing pins it), or a refusal
+with its kind. The working tree is never written. Standard output holds no
+duration and no temporary path. The contract, the file format, and every line
+this prints are in docs/capabilities/removal-check.md.
+
+Exit status: 0 every verdict is the one the file expects; 1 at least one is
+not; 2 refused; 70 an error of this program's own.
+
+Standard library only.
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ElementTree
+
+PREFIX = "removal-check: "
+USAGE = "usage: tools/removal-check <removals-file>"
+TOP_KEYS = ("tests", "removals", "timeout_seconds")
+REMOVAL_KEYS = ("label", "file", "find", "replace", "tests", "survives")
+DEFAULT_TIMEOUT = 300
+# Taken out of every child's environment. The first is this tool's own
+# family; a test run under tests/ reads the other two to decide whether it is
+# a pytest-xdist worker and which database is its own.
+DROPPED_PREFIXES = ("REMOVAL_CHECK_", "PYTEST_XDIST_", "DOCKET_TEST_WORKER_URL_")
+
+
+class Refusal(Exception):
+    """A defect of the removals file's shape."""
+
+
+def say(text):
+    print(PREFIX + text, flush=True)
+
+
+def note(text):
+    print(PREFIX + text, file=sys.stderr, flush=True)
+
+
+def git(args, cwd=None):
+    done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    return done.returncode, done.stdout
+
+
+# The file's shape.
+
+
+def text_of(obj, key, where, required=True, empty=False, one_line=False):
+    """The string at obj[key], or None when an optional key is absent."""
+    if key not in obj:
+        if required:
+            raise Refusal(f'{where} has no "{key}" key.')
+        return None
+    value = obj[key]
+    if not isinstance(value, str):
+        raise Refusal(f'{where}: "{key}" must be a {"" if empty else "non-empty "}string.')
+    if not value and not empty:
+        raise Refusal(f'{where}: "{key}" must be a non-empty string.')
+    if one_line and ("\n" in value or "\r" in value):
+        raise Refusal(f'{where}: "{key}" must be on one line.')
+    return value
+
+
+def tests_of(obj, where):
+    if "tests" not in obj:
+        raise Refusal(f'{where} has no "tests" key.')
+    value = obj["tests"]
+    if not isinstance(value, list) or not value:
+        raise Refusal(f'{where}: "tests" must be a non-empty list.')
+    for entry in value:
+        if not isinstance(entry, str) or not entry:
+            raise Refusal(f'{where}: "tests" holds an entry that is not a non-empty string.')
+        if entry.startswith("-"):
+            raise Refusal(
+                f'{where}: "tests" entry {entry!r} begins with "-"; name paths or test ids only.'
+            )
+    return tuple(value)
+
+
+def read_shape(raw):
+    """(removals, timeout) from the file's text, or Refusal."""
+    try:
+        data = json.loads(raw)
+    except ValueError as exc:
+        raise Refusal(f"is not JSON ({exc}).")
+    if not isinstance(data, dict):
+        raise Refusal("must hold one JSON object.")
+    for key in data:
+        if key not in TOP_KEYS:
+            raise Refusal(f'unknown key "{key}".')
+    tests = tests_of(data, "the file")
+    if "removals" not in data:
+        raise Refusal('the file has no "removals" key.')
+    if not isinstance(data["removals"], list) or not data["removals"]:
+        raise Refusal('"removals" must be a non-empty list.')
+    timeout = data.get("timeout_seconds", DEFAULT_TIMEOUT)
+    if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0:
+        raise Refusal('"timeout_seconds" must be a positive whole number.')
+    removals, labels = [], set()
+    for position, item in enumerate(data["removals"], 1):
+        where = f"removal {position}"
+        if not isinstance(item, dict):
+            raise Refusal(f"{where} must be a JSON object.")
+        for key in item:
+            if key not in REMOVAL_KEYS:
+                raise Refusal(f'{where} has an unknown key "{key}".')
+        label = text_of(item, "label", where, one_line=True)
+        if label in labels:
+            raise Refusal(f'{where} repeats the label "{label}".')
+        labels.add(label)
+        name = text_of(item, "file", where)
+        if name.startswith("/"):
+            raise Refusal(f'{where}: "file" must be relative to the repository root.')
+        if "\\" in name:
+            raise Refusal(f'{where}: "file" must use "/" separators.')
+        if ".." in name.split("/"):
+            raise Refusal(f'{where}: "file" must have no ".." part.')
+        removals.append({
+            "number": f"{position:03d}",
+            "label": label,
+            "file": name,
+            "find": text_of(item, "find", where),
+            "replace": text_of(item, "replace", where, required=False, empty=True) or "",
+            "tests": tests_of(item, where) if "tests" in item else tests,
+            "survives": text_of(item, "survives", where, required=False, one_line=True),
+        })
+    return removals, timeout
+
+
+# Each removal against the working tree's file, before anything runs.
+
+
+def is_python(name, text):
+    first = text.split("\n", 1)[0]
+    return name.endswith(".py") or (first.startswith("#!") and "python" in first)
+
+
+def defect(root, listed, removal):
+    """None when the removal can be applied, else (kind, what to do).
+
+    On success the removal gains "original" and "altered", the file's text
+    before and after.
+    """
+    path = os.path.join(root, removal["file"])
+    if removal["file"] not in listed or os.path.islink(path) or not os.path.isfile(path):
+        return "no-such-file", "the file is not in the tree; give its path from the repository root."
+    with open(path, encoding="utf-8", newline="") as handle:
+        original = handle.read()
+    count = original.count(removal["find"])
+    if count == 0:
+        return "text-not-found", (
+            "the text to find occurs 0 times; copy it from the file exactly, whitespace included."
+        )
+    if count > 1:
+        return "text-not-unique", (
+            f"the text to find occurs {count} times; lengthen it until it occurs once."
+        )
+    altered = original.replace(removal["find"], removal["replace"])
+    if altered == original:
+        return "no-change", "the replacement leaves the file as it is; change the replacement."
+    if is_python(removal["file"], altered):
+        try:
+            compile(altered, removal["file"], "exec", dont_inherit=True)
+        except (SyntaxError, ValueError) as exc:
+            return "does-not-compile", (
+                f"line {getattr(exc, 'lineno', '?')}: {getattr(exc, 'msg', exc)};"
+                " write the replacement so the file still compiles."
+            )
+    removal["original"], removal["altered"] = original, altered
+    return None
+
+
+# The copy.
+
+
+def make_copy(root, listed, copy):
+    """Every listed path, a link as a link, and a link to the root's venv."""
+    for name in sorted(listed):
+        source, target = os.path.join(root, name), os.path.join(copy, name)
+        if os.path.islink(source):
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            os.symlink(os.readlink(source), target)
+        elif os.path.isfile(source):
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(source, target)
+    if os.path.isdir(os.path.join(root, "venv")):
+        os.symlink(os.path.join(root, "venv"), os.path.join(copy, "venv"))
+
+
+def write_text(path, text):
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+
+# A test run.
+
+
+def child_environment(copy, cache):
+    """The tool's own environment with what would mislead a child taken out.
+
+    Holds however the tool was started, so a tool run inside a tool run
+    inherits none of the outer run's settings.
+    """
+    env = {
+        name: value for name, value in os.environ.items()
+        if not name.startswith(DROPPED_PREFIXES)
+    }
+    env.pop("PYTHONDONTWRITEBYTECODE", None)
+    env.pop("PYTHONPATH", None)
+    if os.path.isdir(os.path.join(copy, "src")):
+        env["PYTHONPATH"] = os.path.join(copy, "src")
+    env["PYTHONPYCACHEPREFIX"] = cache
+    return env
+
+
+def first_failing(output):
+    """The id on the first FAILED or ERROR line of pytest's short summary."""
+    in_summary = False
+    for line in output.splitlines():
+        if "short test summary info" in line:
+            in_summary = True
+        elif in_summary and line.startswith(("FAILED ", "ERROR ")):
+            return line.split(" ", 1)[1].split(" - ", 1)[0]
+    return "?"
+
+
+def run_tests(area, copy, tests, name):
+    """One fresh pytest process in the copy.
+
+    Returns a dict: "kind" is "pass", "fail" or "error"; "status" is pytest's
+    exit status; "ran" the tests less the skipped; "bad" the failures plus the
+    errors; "first" the first failing test's id.
+    """
+    run = os.path.join(area, "runs", name)
+    cache = os.path.join(run, "pycache")
+    os.makedirs(cache)
+    junit = os.path.join(run, "junit.xml")
+    command = [
+        sys.executable, "-m", "pytest", *tests,
+        "-q", "-rfE", "-p", "no:cacheprovider", "--junitxml", junit,
+    ]
+    note(f"running {name}")
+    started = time.monotonic()
+    with open(os.path.join(run, "stdout"), "wb") as out, \
+            open(os.path.join(run, "stderr"), "wb") as err:
+        status = subprocess.run(
+            command, cwd=copy, env=child_environment(copy, cache),
+            stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+        ).returncode
+    note(f"{name} took {time.monotonic() - started:.1f}s")
+    result = {"kind": "error", "status": status, "ran": 0, "bad": 0, "first": "?"}
+    try:
+        suites = list(ElementTree.parse(junit).getroot().iter("testsuite"))
+    except (OSError, ElementTree.ParseError):
+        return result
+
+    def total(attribute):
+        return sum(int(suite.get(attribute, 0)) for suite in suites)
+
+    result["ran"] = total("tests") - total("skipped")
+    result["bad"] = total("failures") + total("errors")
+    if status == 0 and result["ran"] > 0:
+        result["kind"] = "pass"
+    elif status == 1 and result["bad"] > 0:
+        result["kind"] = "fail"
+        with open(os.path.join(run, "stdout"), encoding="utf-8", errors="replace") as handle:
+            result["first"] = first_failing(handle.read())
+    return result
+
+
+def baseline_refusal(result):
+    if result["kind"] == "fail":
+        return (
+            f"pytest exited 1 with nothing removed ({result['bad']} of {result['ran']} tests"
+            f" failed, first {result['first']}); make the tests pass before removing anything."
+        )
+    return (
+        f"pytest exited {result['status']} with nothing removed (not a pass and not a failing"
+        " test: an error collecting or running the tests, or no test that ran); name tests"
+        " that run and pass."
+    )
+
+
+# The run.
+
+
+def judge(area, root, listed, removals, sets, fault):
+    copy = os.path.join(area, "root")
+    make_copy(root, listed, copy)
+    for number, tests in enumerate(sets, 1):
+        result = run_tests(area, copy, tests, f"baseline {number}")
+        if result["kind"] != "pass":
+            say(f"refused baseline {number}: {baseline_refusal(result)}")
+            return 2
+        say(f"baseline {number} ok: {result['ran']} passed ({' '.join(tests)})")
+    failed = survived = accepted = timed_out = 0
+    refused, unexpected = [], []
+    for position, removal in enumerate(removals, 1):
+        number = removal["number"]
+        path = os.path.join(copy, removal["file"])
+        write_text(path, removal["altered"])
+        try:
+            result = run_tests(area, copy, removal["tests"], number)
+        finally:
+            write_text(path, removal["original"])
+        if fault == position:
+            raise RuntimeError(f"REMOVAL_CHECK_SELFTEST_FAULT asked for a fault at removal {number}")
+        what = f"{removal['label']} [{removal['file']}]"
+        if result["kind"] == "error":
+            refused.append(number)
+            say(
+                f"{number} refused test-run-error: {what} pytest exited {result['status']}"
+                " (an error collecting or running the tests, not a failing test); write the"
+                " removal so the code still imports."
+            )
+        elif result["kind"] == "fail":
+            failed += 1
+            line = (
+                f"{number} failed: {what} {result['bad']} of {result['ran']} tests,"
+                f" first {result['first']}"
+            )
+            if removal["survives"]:
+                unexpected.append(number)
+                line += (
+                    '; UNEXPECTED: the file says this removal survives; take the "survives"'
+                    " key out."
+                )
+            say(line)
+        else:
+            survived += 1
+            line = f"{number} survived: {what} {result['ran']} tests passed"
+            if removal["survives"]:
+                accepted += 1
+                line += f"; accepted: {removal['survives']}"
+            else:
+                unexpected.append(number)
+                line += (
+                    "; UNPINNED: add an assertion that fails without this rule, or give the"
+                    ' removal a "survives" reason.'
+                )
+            say(line)
+    if refused:
+        code = 2
+        tail = f"REFUSED: {', '.join(refused)} gave no verdict; the figures above are not a result."
+    elif unexpected:
+        code = 1
+        tail = f"NOT as the file expects: {', '.join(unexpected)}."
+    else:
+        code = 0
+        tail = "As the file expects."
+    say(
+        f"{len(removals)} tried: {failed} failed a test, {survived} survived ({accepted} accepted),"
+        f" {timed_out} timed out, {len(refused)} refused. {tail}"
+    )
+    return code
+
+
+def main(argv):
+    if argv in (["-h"], ["--help"]):
+        print(USAGE)
+        return 0
+    if len(argv) != 1 or argv[0].startswith("-"):
+        print(USAGE, file=sys.stderr)
+        return 2
+    fault = os.environ.get("REMOVAL_CHECK_SELFTEST_FAULT", "")
+    fault = int(fault) if fault.isdigit() else None
+
+    status, root = git(["rev-parse", "--show-toplevel"])
+    if status != 0:
+        say("refused: not inside a git repository; run it from the checkout the removals file is for.")
+        return 2
+    root = root.rstrip("\n")
+    shown = os.path.relpath(os.path.realpath(argv[0]), os.path.realpath(root)).replace(os.sep, "/")
+    try:
+        with open(argv[0], "rb") as handle:
+            raw = handle.read()
+    except OSError as exc:
+        say(f"refused file: {shown}: cannot be read ({exc.strerror}).")
+        return 2
+    try:
+        removals, timeout = read_shape(raw)
+    except Refusal as exc:
+        say(f"refused file: {shown}: {exc}")
+        return 2
+
+    listed = set(git(["ls-files", "-co", "--exclude-standard", "-z"], cwd=root)[1].split("\0"))
+    listed.discard("")
+    defective = []
+    for removal in removals:
+        found = defect(root, listed, removal)
+        if found:
+            defective.append(removal["number"])
+            say(f"{removal['number']} refused {found[0]}: {removal['label']} [{removal['file']}] {found[1]}")
+    if defective:
+        say(
+            f"refused: {len(defective)} of {len(removals)} removals are defective"
+            f" ({', '.join(defective)}); no test was run."
+        )
+        return 2
+
+    sets = []
+    for removal in removals:
+        if removal["tests"] not in sets:
+            sets.append(removal["tests"])
+    commit = git(["rev-parse", "--verify", "-q", "HEAD"], cwd=root)[1].strip()[:12] or "none"
+    dirty = git(["status", "--porcelain"], cwd=root)[1].splitlines()
+    tree = f"tree dirty ({len(dirty)} paths)" if dirty else "tree clean"
+    say(
+        f"commit {commit} {tree} | removals {shown} sha256 {hashlib.sha256(raw).hexdigest()[:12]}"
+        f" | {len(removals)} removals | {len(sets)} test sets | timeout {timeout}s"
+    )
+
+    area = tempfile.mkdtemp(prefix="removal-check-")
+    try:
+        return judge(area, root, listed, removals, sets, fault)
+    finally:
+        shutil.rmtree(area, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    try:
+        code = main(sys.argv[1:])
+    except Exception as exc:  # an error of the tool's own is never a verdict
+        say(f"internal error: {type(exc).__name__}: {exc}; no verdict was reached.")
+        code = 70
+    sys.exit(code)
