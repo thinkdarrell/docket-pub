@@ -3,15 +3,19 @@
 Takes one removals file. Applies each removal in it alone to a temporary copy
 of the tree, runs the named pytest tests in a fresh Python process for each,
 and prints one line per removal: `failed` (a test failed, so the rule is
-pinned), `survived` (every test passed, so nothing pins it), or a refusal
-with its kind. A probe in every Python process of a test run records each
-open of the altered file, and a run in which no process opened it is a
-refusal, never a verdict. The working tree is never written. Standard output holds no
-duration and no temporary path. The contract, the file format, and every line
-this prints are in docs/capabilities/removal-check.md.
+pinned), `survived` (every test passed, so nothing pins it), `timed-out` (the
+tests were stopped at the file's time limit), or a refusal with its kind. A
+probe in every Python process of a test run records each open of the altered
+file, and a run in which no process opened it is a refusal, never a verdict.
+When the copy holds an executable tools/test-db, each test run is on a
+database of its own, built by the copy's script before the run and dropped
+after it. The working tree is never written, and a run stopped by SIGINT or
+SIGTERM leaves no process, database or temporary file. Standard output holds
+no duration and no temporary path. The contract, the file format, and every
+line this prints are in docs/capabilities/removal-check.md.
 
 Exit status: 0 every verdict is the one the file expects; 1 at least one is
-not; 2 refused; 70 an error of this program's own.
+not; 2 refused; 70 an error of this program's own; 130 interrupted.
 
 Standard library only.
 """
@@ -19,6 +23,7 @@ import hashlib
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -34,6 +39,14 @@ DEFAULT_TIMEOUT = 300
 # family; a test run under tests/ reads the other two to decide whether it is
 # a pytest-xdist worker and which database is its own.
 DROPPED_PREFIXES = ("REMOVAL_CHECK_", "PYTEST_XDIST_", "DOCKET_TEST_WORKER_URL_")
+# The limit, in seconds, for one run of tools/test-db and for asking the
+# checkout which server it builds on.
+DATABASE_LIMIT = 120
+# What tools/test-db itself asks when DATABASE_URL is not set.
+RESOLVE = "from docket.config import DATABASE_URL; print(DATABASE_URL)"
+# "stop" is the signal that asked the run to stop; "done" and "total" are the
+# removals judged so far and in all, for the line an interrupted run prints.
+RUN = {"stop": None, "done": 0, "total": 0}
 
 # The probe: the sitecustomize module of every Python process of a test run,
 # found through the first entry of PYTHONPATH. It appends the real path of
@@ -79,6 +92,19 @@ _install()
 
 class Refusal(Exception):
     """A defect of the removals file's shape."""
+
+
+class DatabaseRefusal(Exception):
+    """No database could be built for a test run, or one could not be dropped."""
+
+
+class Interrupted(Exception):
+    """SIGINT or SIGTERM arrived; raised once the child that was running is gone."""
+
+
+def stop(number, frame):
+    """The handler of SIGINT and SIGTERM. It raises nothing: `bounded` looks."""
+    RUN["stop"] = number
 
 
 def say(text):
@@ -252,6 +278,88 @@ def holds(path, text):
         return False
 
 
+# A child of the tool's.
+
+
+def bounded(command, limit, interruptible=True, **how):
+    """Run a command in a process group of its own, for at most `limit` seconds.
+
+    Returns its exit status, or None when it was killed, with its whole
+    group, at the limit. When the run has been asked to stop and the command
+    is `interruptible`, the group is killed and Interrupted is raised.
+    """
+    child = subprocess.Popen(command, start_new_session=True, **how)
+    deadline = time.monotonic() + limit
+    while True:
+        left = deadline - time.monotonic()
+        stopping = interruptible and RUN["stop"] is not None
+        if stopping or left <= 0:
+            os.killpg(child.pid, signal.SIGKILL)
+            child.wait()
+            if stopping:
+                raise Interrupted()
+            return None
+        try:
+            return child.wait(timeout=min(left, 0.1))
+        except subprocess.TimeoutExpired:
+            pass
+
+
+# The database.
+
+
+def database_server(area, root, copy):
+    """The server a run's database is built on, or None when the copy has no
+    tools/test-db it can run and so nothing is built.
+
+    DATABASE_URL when it is set, else what the checkout's own interpreter
+    says docket.config resolves, asked in the checkout: a copy under the
+    temporary directory has no .env above it. tools/test-db is never left to
+    fall back to a server of its own choosing.
+    """
+    script = os.path.join(copy, "tools", "test-db")
+    if not os.path.isfile(script) or not os.access(script, os.X_OK):
+        return None
+    server = os.environ.get("DATABASE_URL", "")
+    if not server:
+        answer = os.path.join(area, "server")
+        try:
+            with open(answer, "wb") as out:
+                status = bounded(
+                    [os.path.join(root, "venv", "bin", "python"), "-c", RESOLVE], DATABASE_LIMIT,
+                    cwd=root, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.DEVNULL,
+                )
+        except OSError:  # the checkout has no interpreter to ask
+            status = None
+        if status == 0:
+            with open(answer, encoding="utf-8", errors="replace") as handle:
+                server = handle.read().strip()
+    if not server:
+        raise DatabaseRefusal(
+            "DATABASE_URL is not set and the checkout's docket.config gave no server; set"
+            " DATABASE_URL to the server tools/test-db is to build on."
+        )
+    return server
+
+
+def test_db(run, copy, env, server, *args, interruptible=True):
+    """The copy's own tools/test-db, on the server. Returns what it printed."""
+    shown = " ".join(["tools/test-db", *args])
+    printed = os.path.join(run, "test-db")
+    with open(printed, "wb") as out:
+        status = bounded(
+            [os.path.join(copy, "tools", "test-db"), *args], DATABASE_LIMIT, interruptible,
+            cwd=copy, env=dict(env, DATABASE_URL=server),
+            stdout=out, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+        )
+    if status is None:
+        raise DatabaseRefusal(f"{shown} did not end within {DATABASE_LIMIT} s; run it by hand to see why.")
+    if status != 0:
+        raise DatabaseRefusal(f"{shown} exited {status}; run it by hand to see why.")
+    with open(printed, encoding="utf-8", errors="replace") as handle:
+        return handle.read().strip()
+
+
 # A test run.
 
 
@@ -289,14 +397,15 @@ def first_failing(output):
     return "?"
 
 
-def run_tests(area, copy, tests, name, watched):
-    """One fresh pytest process in the copy.
+def run_tests(limit, server, area, copy, tests, name, watched):
+    """One fresh pytest process in the copy, for at most `limit` seconds, on a
+    database of its own when `server` names where to build one.
 
     `watched` names the files of the copy the probe watches. Returns a dict:
-    "kind" is "pass", "fail" or "error"; "status" is pytest's exit status;
-    "ran" the tests less the skipped; "bad" the failures plus the errors;
-    "first" the first failing test's id; "unread" the watched files that no
-    process of the run opened.
+    "kind" is "pass", "fail", "error" or "timeout"; "status" is pytest's exit
+    status; "ran" the tests less the skipped; "bad" the failures plus the
+    errors; "first" the first failing test's id; "unread" the watched files
+    that no process of the run opened; "limit" the limit it was given.
     """
     run = os.path.join(area, "runs", name)
     os.makedirs(run)
@@ -315,14 +424,33 @@ def run_tests(area, copy, tests, name, watched):
         sys.executable, "-m", "pytest", *tests,
         "-q", "-rfE", "-p", "no:cacheprovider", "--junitxml", junit,
     ]
+    env = child_environment(copy, cache, os.path.join(area, "probe"), log, listing)
     note(f"running {name}")
     started = time.monotonic()
-    with open(os.path.join(run, "stdout"), "wb") as out, \
-            open(os.path.join(run, "stderr"), "wb") as err:
-        status = subprocess.run(
-            command, cwd=copy, env=child_environment(copy, cache, os.path.join(area, "probe"), log, listing),
-            stdin=subprocess.DEVNULL, stdout=out, stderr=err,
-        ).returncode
+    ended = False
+    try:
+        if server:
+            # The build is a process of the run: it has the run's path and its
+            # probe, so what it reads of the copy is the copy's, and is seen.
+            env["DATABASE_URL"] = test_db(run, copy, env, server)
+            if not env["DATABASE_URL"]:
+                raise DatabaseRefusal("tools/test-db printed no URL; run it by hand to see why.")
+        with open(os.path.join(run, "stdout"), "wb") as out, \
+                open(os.path.join(run, "stderr"), "wb") as err:
+            status = bounded(
+                command, cwd=copy, env=env, limit=limit,
+                stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+            )
+        ended = True
+    finally:
+        if server:
+            # Dropped however the run ended, a build that failed or was
+            # stopped half way included; a drop is not cut short by a signal.
+            try:
+                test_db(run, copy, env, server, "--drop", interruptible=False)
+            except DatabaseRefusal:
+                if ended:
+                    raise
     note(f"{name} took {time.monotonic() - started:.1f}s")
     try:
         with open(log, "rb") as handle:
@@ -330,7 +458,13 @@ def run_tests(area, copy, tests, name, watched):
     except OSError:  # no watched file was opened, so the probe made no log
         opened = set()
     unread = [name for path, name in targets.items() if path not in opened]
-    result = {"kind": "error", "status": status, "ran": 0, "bad": 0, "first": "?", "unread": unread}
+    result = {
+        "kind": "error", "status": status, "ran": 0, "bad": 0, "first": "?", "unread": unread,
+        "limit": limit,
+    }
+    if status is None:
+        result["kind"] = "timeout"
+        return result
     try:
         suites = list(ElementTree.parse(junit).getroot().iter("testsuite"))
     except (OSError, ElementTree.ParseError):
@@ -351,6 +485,11 @@ def run_tests(area, copy, tests, name, watched):
 
 
 def baseline_refusal(result):
+    if result["kind"] == "timeout":
+        return (
+            f"the tests did not end within {result['limit']} s with nothing removed; name tests"
+            ' that end, or raise "timeout_seconds".'
+        )
     if result["kind"] == "fail":
         return (
             f"pytest exited 1 with nothing removed ({result['bad']} of {result['ran']} tests"
@@ -366,15 +505,16 @@ def baseline_refusal(result):
 # The run.
 
 
-def judge(area, root, listed, removals, sets, fault):
+def judge(area, root, listed, removals, sets, fault, limit):
     copy = os.path.join(area, "root")
     make_copy(root, listed, copy)
     os.mkdir(os.path.join(area, "probe"))
     write_text(os.path.join(area, "probe", "sitecustomize.py"), PROBE)
+    server = database_server(area, root, copy)
     for number, tests in enumerate(sets, 1):
         # The baseline is asked about every file a removal of this set alters.
         watched = [removal["file"] for removal in removals if removal["tests"] == tests]
-        result = run_tests(area, copy, tests, f"baseline {number}", watched)
+        result = run_tests(limit, server, area, copy, tests, f"baseline {number}", watched)
         if result["kind"] != "pass":
             say(f"refused baseline {number}: {baseline_refusal(result)}")
             return 2
@@ -389,11 +529,12 @@ def judge(area, root, listed, removals, sets, fault):
     failed = survived = accepted = timed_out = 0
     refused, unexpected = [], []
     for position, removal in enumerate(removals, 1):
+        RUN["done"] = position - 1
         number = removal["number"]
         path = os.path.join(copy, removal["file"])
         write_text(path, removal["altered"])
         try:
-            result = run_tests(area, copy, removal["tests"], number, [removal["file"]])
+            result = run_tests(limit, server, area, copy, removal["tests"], number, [removal["file"]])
             # Before the copy is put back: does it still hold what was written?
             kept = holds(path, removal["altered"])
         finally:
@@ -437,6 +578,14 @@ def judge(area, root, listed, removals, sets, fault):
                     " key out."
                 )
             say(line)
+        elif result["kind"] == "timeout":
+            # Never the verdict a file expects, whatever it says of the removal.
+            timed_out += 1
+            unexpected.append(number)
+            say(
+                f"{number} timed-out: {what} the tests did not end within {result['limit']} s;"
+                ' write the removal so a test fails instead of waiting, or raise "timeout_seconds".'
+            )
         else:
             survived += 1
             line = f"{number} survived: {what} {result['ran']} tests passed"
@@ -521,9 +670,15 @@ def main(argv):
         f" | {len(removals)} removals | {len(sets)} test sets | timeout {timeout}s"
     )
 
+    RUN["total"] = len(removals)
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
     area = tempfile.mkdtemp(prefix="removal-check-")
     try:
-        return judge(area, root, listed, removals, sets, fault)
+        return judge(area, root, listed, removals, sets, fault, timeout)
+    except DatabaseRefusal as exc:
+        say(f"refused database: {exc}")
+        return 2
     finally:
         shutil.rmtree(area, ignore_errors=True)
 
@@ -531,6 +686,9 @@ def main(argv):
 if __name__ == "__main__":
     try:
         code = main(sys.argv[1:])
+    except Interrupted:  # the temporary area is gone by now
+        say(f"interrupted after {RUN['done']} of {RUN['total']} removals; no summary.")
+        code = 130
     except Exception as exc:  # an error of the tool's own is never a verdict
         say(f"internal error: {type(exc).__name__}: {exc}; no verdict was reached.")
         code = 70
