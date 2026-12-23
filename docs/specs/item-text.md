@@ -2,7 +2,7 @@
 
 Where the title and description of a Birmingham agenda item come from, how the agenda PDF is read, how the text of an archived meeting's stored rows is brought into agreement with the agenda PDF, and how rows that are one agenda item become one row whose retired address still answers. Present tense. Birmingham's meetings come from Granicus (`src/docket/adapters/granicus.py`); a CivicClerk city's items are in `docs/specs/civicclerk-ingest.md`. The video time and chapter id of an item are in `docs/specs/video-links.md`, the vote's number in `docs/specs/votes.md`, and the operator's order for the stored rows of 2024 to 2026 in `docs/runbooks/birmingham-fix-the-record.md`. Decisions `0153` and `0154` say why.
 
-Until the operator has run that runbook, production's stored rows of archived meetings are as they were: this document says what the code does, and row `D238` of `docs/DEBT.md` holds the steps.
+The operator's steps of that runbook were run on 2026-12-22 and 2026-12-23 (its Record), so production's stored rows of archived meetings of 2024 to 2026 hold the agenda's text where a row was matched; the rows that were not are `D241` of `docs/DEBT.md`.
 
 ## Where an item's text comes from
 
