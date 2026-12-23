@@ -373,10 +373,7 @@ def judge(area, root, listed, removals, sets, fault):
     write_text(os.path.join(area, "probe", "sitecustomize.py"), PROBE)
     for number, tests in enumerate(sets, 1):
         # The baseline is asked about every file a removal of this set alters.
-        watched = []
-        for removal in removals:
-            if removal["tests"] == tests and removal["file"] not in watched:
-                watched.append(removal["file"])
+        watched = [removal["file"] for removal in removals if removal["tests"] == tests]
         result = run_tests(area, copy, tests, f"baseline {number}", watched)
         if result["kind"] != "pass":
             say(f"refused baseline {number}: {baseline_refusal(result)}")

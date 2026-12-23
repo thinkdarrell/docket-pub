@@ -18,7 +18,8 @@
       "replace": "if not listing:",
       "tests": [
         "tools/fixtures/removal-check/test_removal_check_cases.py::test_script_in_child_process"
-      ]
+      ],
+      "survives": "with no log named the hook's write fails and the failure is swallowed, so the process does and says the same with the hook installed as without it"
     },
     {
       "label": "probe: nothing is done without the targets' name",
@@ -183,7 +184,8 @@
       "find": "    except OSError:  # no watched file was opened, so the probe made no log",
       "replace": "    except ZeroDivisionError:",
       "tests": [
-        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read"
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_watches_its_own_files",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read_once_altered"
       ]
     },
     {
@@ -198,19 +200,10 @@
     {
       "label": "run: the baseline watches its own set's files",
       "file": "tools/removal_check.py",
-      "find": "if removal[\"tests\"] == tests and removal[\"file\"] not in watched:",
-      "replace": "if removal[\"file\"] not in watched:",
+      "find": " for removal in removals if removal[\"tests\"] == tests]",
+      "replace": " for removal in removals]",
       "tests": [
         "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_watches_its_own_files"
-      ]
-    },
-    {
-      "label": "run: the baseline watches a file once",
-      "file": "tools/removal_check.py",
-      "find": "if removal[\"tests\"] == tests and removal[\"file\"] not in watched:",
-      "replace": "if removal[\"tests\"] == tests:",
-      "tests": [
-        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read"
       ]
     },
     {
