@@ -703,7 +703,7 @@ cp .env.example .env
 python -m docket.migrations.runner
 
 # 6. Verify
-pytest                    # 1700+ tests (unit + integration); live AI smoke tests gated on ANTHROPIC_API_KEY
+./tools/verify            # every non-live test tier on a throwaway database; bare pytest is refused (AGENTS.md, Commands); live AI smoke tests gated on ANTHROPIC_API_KEY
 ruff check src/           # lint clean
 ```
 
