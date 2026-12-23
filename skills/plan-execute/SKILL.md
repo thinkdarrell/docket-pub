@@ -91,19 +91,26 @@ deselected`, where the module-level import the plan's own wording
 suggested would have failed collection of the file's 71 existing tests.
 New tests that pass on the first run of the code have not yet shown that
 they test it. Before recording them as acceptance, take each rule the
-milestone states out of a copy of the code held in memory, one rule at a
-time (a scratch script or pytest plugin in the session scratchpad that
-compiles the altered source; the committed file is not edited), and run
-the new tests against each copy. A removal that fails no test gets an
-assertion inside a test the plan names, or a Surprises entry saying why
-nothing can tell the clause from its absence; record how many removals
-were tried and how many failed a test, and which assertions were added
-after the commit that holds the tests failing. One plan's seven code
-milestones each made this check, and it found two of eight rules of a
-candidate query unpinned, a rule whose fixture gave the rule and its
-fallback the same value, and four clauses of a correction pass that the
-test committed as failing left free, none of which the failing-first
-commit could show.
+milestone states out of the code, one rule at a time, with
+`tools/removal-check` (`docs/capabilities/removal-check.md` is its
+contract): write the removals (the file, the exact text, what replaces
+it) and the tests to run in a JSON file under
+`tests/removals/<plan-slug>/`, commit it, and run the tool on it. Do not
+write a script or a pytest plugin of your own for this; more than a
+dozen plans did, in their scratchpads, and the plugins misread often
+enough that decision `0156` retired them. A removal the tool reports
+`survived` gets an assertion inside a test the plan names, or a
+`survives` reason in the file and a Surprises entry saying why nothing
+can tell the clause from its absence. A `refused` line is a fault of the
+removal or of the tests named, never a result: mend it and run again.
+Record in the plan the command, the tool's first line (the commit,
+`tree clean`, the file's hash) and its last line, from a run on a clean
+tree, and which assertions were added after the commit that holds the
+tests failing. One plan's seven code milestones each made this check,
+and it found two of eight rules of a candidate query unpinned, a rule
+whose fixture gave the rule and its fallback the same value, and four
+clauses of a correction pass that the test committed as failing left
+free, none of which the failing-first commit could show.
 
 A comment or docstring that cites the plan names it by its slug (plan
 `search-finds-what-was-said`, M3), never by its `plans/active/` path: the

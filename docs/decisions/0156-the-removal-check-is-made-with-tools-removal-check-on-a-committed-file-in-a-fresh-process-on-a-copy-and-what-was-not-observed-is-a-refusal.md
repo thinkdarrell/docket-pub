@@ -1,0 +1,27 @@
+# 0156 — The removal check is made with `tools/removal-check` on a committed removals file, in a fresh process on a copy of the tree, and what was not observed is a refusal
+
+## Decision
+
+A session that takes a milestone's rules out of the code to see which tests fail does it with `tools/removal-check` and a removals file it commits under `tests/removals/<plan-slug>/`, never with a script or pytest plugin of its own. The tool writes each altered file to a temporary copy of the tree and runs the named tests in a fresh Python process; it does not substitute altered source in memory, and it never writes the working tree. A line it prints is a verdict (`failed`, `survived`, `timed-out`) only when the tool observed it, and everything else is a refusal with exit status 2 that is never counted as a result; `docs/capabilities/removal-check.md` is the contract.
+
+## Rationale
+
+The alternative is what the repository did until 2026-12-23: `skills/plan-execute/SKILL.md` asked for the check and each session wrote a throwaway pytest plugin in its scratchpad. Debt row `D131`, which this decision pays, recorded what that cost over more than a dozen plans: several thousand removals made by plugins nobody can read again, and at least ten first passes in which the plugin and not the tests gave a false or missing reading. The text to remove was misspelt and removed nothing, or stood in two places. The altered copy did not compile. The module had been imported before it was altered (`tests/web/conftest.py` imports `create_app` at the top), or Python loaded a cached bytecode file, so the old code ran and every removal "survived". A plugin's own error was printed as a surviving removal, readings were lost to a stream the tests capture, and a removal that never ended had to be stopped by its process id with no summary. Decision `0137` rests on the figure "242 of 253 removals did", which no committed file can reproduce, because the plugin behind it is gone.
+
+A fresh process on a copy, not substitution in memory. The row's own trigger asked for a runner with three ways of substituting altered source (re-executing a service module, swapping a route function's code, handing Jinja an altered template). Each is a mechanism that can itself misread, and three of the recorded misreadings came from exactly that. A fresh process that reads an altered file from disk has none of them by construction and also reaches what substitution could not: a template, a CSS file, a file a test reads from disk, a script run in a child process. It costs about two seconds a removal beyond its tests, which a removal bounds by naming narrower tests. A detached `git worktree` as the copy was rejected: it registers itself in `.git`, so a killed run leaves an entry behind, and it holds committed content only.
+
+Observed, not argued. "By construction" is an argument, and the row is a list of arguments that failed, so the tool shows positively that the altered file was read: an audit hook, installed from a `sitecustomize` module in every Python process of a run, logs each open of the altered file to a file opened by descriptor, and a run in which no process opened it is `refused not-read`, never `survived`. The same rule covers the rest: text found zero times or more than once, a replacement that changes nothing, a file that no longer compiles, tests that do not pass with nothing removed, an error of collection, a file a test rewrote, and a database that could not be built are each a refusal that names the removal. A refusal that would have been a true verdict (a file read only by a program the hook cannot see) is the safe side of that rule.
+
+A committed file and output that is the same twice. The removals, the tests and the time limit are one JSON file and the tool's only argument, and its standard output holds no duration and no temporary path, so a plan cites the file, the commit and two lines, and a reviewer reproduces them from git. A removal that nothing can tell from its absence carries its reason in the file under `survives`, and the tool exits 0 only when every verdict is the one the file expects, so a finished record can pass and a stale expectation is itself reported. A removals file is a record of the commit that added it and is not updated to follow the code.
+
+A database for each test run, built by the copy's own `tools/test-db` and dropped after it. The name comes from the copy's path, so the tool cannot collide with a `./tools/verify` in the same checkout or with another removal check and takes no part in verify's lock (decision `0143`); per run, not per pass, because altered code may write rows that would make a later removal's tests fail for the wrong reason. `tools/test-db --suffix` was weighed and not taken: the copy's path is unique already, with no rule of the tool's own.
+
+The tool's self-test is a pytest file inside `./tools/verify`, because the tool judges pytest tests and can therefore be run on its own source; plan `removal-check-is-a-committed-tool` did so in each code milestone (`m1.json`, `m2.json` and `m3.json` under `tests/removals/removal-check-is-a-committed-tool/`, 177 removals, of which 171 failed a case and 6 are accepted by name). What the tool does not do is debt row `D249`.
+
+## Date
+
+2026-12-23, plan `removal-check-is-a-committed-tool` (authored 2026-11-24, revised 2026-12-23), graduated by its M4 session (Claude).
+
+## Status
+
+accepted
