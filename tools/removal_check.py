@@ -11,8 +11,9 @@ When the copy holds an executable tools/test-db, each test run is on a
 database of its own, built by the copy's script before the run and dropped
 after it. The working tree is never written, and a run stopped by SIGINT or
 SIGTERM leaves no process, database or temporary file. Standard output holds
-no duration and no temporary path. The contract, the file format, and every
-line this prints are in docs/capabilities/removal-check.md.
+no duration and no temporary path. The contract is
+docs/capabilities/removal-check.md; the file format and the lines the card
+does not give are in docs/specs/operations.md, Tests.
 
 Exit status: 0 every verdict is the one the file expects; 1 at least one is
 not; 2 refused; 70 an error of this program's own; 130 interrupted.
