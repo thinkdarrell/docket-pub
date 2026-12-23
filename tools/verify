@@ -7,7 +7,8 @@
 # check in order even if an earlier one fails (the test tiers, then the
 # milestone judge's fixture self-test, then the workflow shape check, then the
 # producer suite under transcriber/tests, then the active-plan check
-# tools/check-plans), prints
+# tools/check-plans, then the removal check's self-test
+# tools/fixtures/removal-check/run), prints
 # each check's own output followed by one summary line per check, then a
 # final line, and exits nonzero if any check failed. Run it from anywhere; it
 # works in the checkout that contains it.
@@ -115,6 +116,7 @@ check "judge-fixtures"    tools/fixtures/judge/run
 check "workflows"         tools/check-workflows
 check "transcriber"       $PY -m pytest transcriber/tests -q -p no:cacheprovider
 check "plans"             tools/check-plans
+check "removal-check-fixtures" tools/fixtures/removal-check/run
 
 ELAPSED=$(( $(date +%s) - START ))
 echo

@@ -170,10 +170,9 @@ def defect(root, listed, removal):
     if is_python(removal["file"], altered):
         try:
             compile(altered, removal["file"], "exec", dont_inherit=True)
-        except (SyntaxError, ValueError) as exc:
+        except SyntaxError as exc:
             return "does-not-compile", (
-                f"line {getattr(exc, 'lineno', '?')}: {getattr(exc, 'msg', exc)};"
-                " write the replacement so the file still compiles."
+                f"line {exc.lineno}: {exc.msg}; write the replacement so the file still compiles."
             )
     removal["original"], removal["altered"] = original, altered
     return None
@@ -241,8 +240,11 @@ def run_tests(area, copy, tests, name):
     errors; "first" the first failing test's id.
     """
     run = os.path.join(area, "runs", name)
+    os.makedirs(run)
+    # A bytecode cache of this run's own, empty at its start: one shared by
+    # two runs can hand the second the first one's compiled code.
     cache = os.path.join(run, "pycache")
-    os.makedirs(cache)
+    os.mkdir(cache)
     junit = os.path.join(run, "junit.xml")
     command = [
         sys.executable, "-m", "pytest", *tests,
