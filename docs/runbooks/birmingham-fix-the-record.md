@@ -28,7 +28,7 @@ On 2026-12-22 (03:59Z), before the code of steps 5, 6 and 9 was written (step 7'
 - changed rows dated 2025-01-01 or later: 3780 (completed 3477, cross_stage_conflict 6, data_quality_skipped 283, withdrawn 14); before: 1956.
 - `description bytes to add=5445196`.
 
-The agendas that run fetched are in the plan's worktree, not in the main checkout. Step 3 copies them so the city is not asked twice.
+The agendas that run fetched were in the plan's worktree. Step 3 copied them into the main checkout on 2026-12-22 so the city was not asked twice, and the worktree was removed on 2026-12-24.
 
 ## Step 1. Deploy
 
@@ -67,16 +67,11 @@ The number of rows whose type is `text/html` is the figure. Write it under Recor
 
 ## Step 3. Fetch the agendas, politely
 
-First copy what the branch run already fetched, so those files are not asked for again:
+There is nothing to copy first. What the branch run fetched is already in the main checkout, under `data/archived_agendas/text-backfill/` (316 files, copied on 2026-12-22 from the worktree `birmingham-items-match-city-documents`, which was removed on 2026-12-24 after the two folders were compared and found identical). In a checkout without that folder, the fetch asks the city for each agenda once. The seed is the 85 agenda PDFs the lineage research fetched, kept in the main checkout under `data/archived_agendas/lineage-spike-2026-12-20/agendas/`; the worktree `birmingham-matter-linking-measured` they were first read from is gone. Do not delete that folder before this step.
 
-    mkdir -p data/archived_agendas
-    cp -r --update=none /home/thinkdarrell/docket-pub/.claude/worktrees/birmingham-items-match-city-documents/data/archived_agendas/text-backfill data/archived_agendas/
+    venv/bin/python scripts/match_agenda_text.py fetch --city birmingham --since 2024-01-01 --until 2026-12-31 --seed data/archived_agendas/lineage-spike-2026-12-20/agendas --delay 2.0
 
-If that worktree is gone, skip the copy; the fetch then asks the city for each agenda once. Do not delete `data/lineage/` of the worktree `birmingham-matter-linking-measured` before this step: it is the seed.
-
-    venv/bin/python scripts/match_agenda_text.py fetch --city birmingham --since 2024-01-01 --until 2026-12-31 --seed /home/thinkdarrell/docket-pub/.claude/worktrees/birmingham-matter-linking-measured/data/lineage/agendas --delay 2.0
-
-It prints one line per meeting and `fetched=<n> seeded=<n> cached=<n> skipped=<n>`. After the copy, expect nearly every meeting `cached` and `fetched` only for clips archived since 2026-12-22. It makes one request every two seconds or slower and writes only under `data/archived_agendas/text-backfill/`. A meeting recorded as skipped is not asked for again; `--retry-skipped` asks again (the 17 that answered 404).
+It prints one line per meeting and `fetched=<n> seeded=<n> cached=<n> skipped=<n>`. With those files in place, expect nearly every meeting `cached` and `fetched` only for clips archived since 2026-12-22. It makes one request every two seconds or slower and writes only under `data/archived_agendas/text-backfill/`. A meeting recorded as skipped is not asked for again; `--retry-skipped` asks again (the 17 that answered 404).
 
 ## Step 4. The dry run (read-only), and read it
 
