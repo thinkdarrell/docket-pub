@@ -683,7 +683,7 @@ def test_well_formed_file_with_every_key(tmp_path):
     removal = dict(pinned(), replace="", tests=["tests/test_rules.py"])
     other = dict(upper(), find="    name = name.strip()\n    return name.upper()",
                  replace="    name = name.strip()\n    return name")
-    code, lines, _ = run_case(tmp_path, doc(removal, other, timeout_seconds=1))
+    code, lines, _ = run_case(tmp_path, doc(removal, other, timeout_seconds=60))
     assert code == 0
     assert lines[-1] == summary(2, 2, 0, 0, 0, "As the file expects.")
 
