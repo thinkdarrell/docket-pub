@@ -104,6 +104,22 @@ As authored on 2026-11-24, nothing has been executed, so no milestone has a surp
   Rationale: each of those rules is a conjunction or sits on two branches, and one removal would leave the other half free. The plan asks for at least one per rule.
   Date/Author: 2026-12-24, M1 session.
 
+- Decision: the M2 session did not make the starting run of `./tools/verify`; it read the passing run this plan already holds, M1's closing run at `7f5006a`.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit of a passing run and nothing but the plan differs from that tree. The session started at `40f834a`; `git status --short` printed nothing and `git diff --stat 7f5006a HEAD -- . ':(exclude)plans'` printed nothing. The closing run of the milestone is made.
+  Date/Author: 2026-12-24, M2 session.
+
+- Decision: the decision record is `0157` and the new debt row is `D253`, taken from the refs this checkout holds, with neither a `git fetch origin` nor a list of the open pull requests.
+  Rationale: the session was told that nothing outside the repository is available to it, so it applied the refs half of the numbering rule only, as Plan of Work and `D70` allow, and it did not fetch although Plan of Work words the rule "after a `git fetch origin`". What was read: all eleven refs under `refs/heads` and `refs/remotes` (`main`, `origin/main` and `origin/HEAD` at `e589ce3`; `feat/removal-check-follow-ups` and its remote at `4432910`; `plan/birmingham-matter-linking-retested` at `e9bda22`; `plan/birmingham-votes-carry-printed-numbers` at `eff0315`; `plan/removal-check-is-a-committed-tool` and its remote at `f789e7d`; this branch; and this branch's remote, which is the branch before its rebase, at `0137` and `D216`). The highest on every one of them but the last is `0156` and `D252`. The half not applied, a pull request opened or a commit landed on the remote since the refs were fetched, is step (1) of the new row `D253`, the operator's, before the merge; plan `mobile-recordings-from-youtube` handed the same half to the operator the same way (`D70`, the tenth sighting).
+  Date/Author: 2026-12-24, M2 session.
+
+- Decision: row `D253` holds one step Plan of Work did not list, the read of the open pull requests for a second `0157` or `D253`, ahead of the deploy and the console line; its Where cell names this plan by its slug, not by its path; and the three dated sentences are dated `2026-12-24 (UTC)`.
+  Rationale: the first is the decision above. A path under `plans/active/` stops resolving when the plan closes, and the closing passes would have to find and rewrite it; the slug is what Concrete Steps counts either way. The machine's local clock read 2026-12-23 19:30 CST when the session began, which is 2026-12-24 01:30Z; M1's entries met the same difference and settled on UTC.
+  Date/Author: 2026-12-24, M2 session.
+
+- Decision: the sentence on `D34` cites decision `0157`, and the record cites rows `D211`, `D14` and `D253`; nothing else in the documents was changed, and the inserted paragraph of `docs/specs/operations.md` and the clause of `docs/specs/index.md` are Plan of Work's drafts character for character.
+  Rationale: Plan of Work says the inserted sentences follow what M1 recorded where M1 changed a text or a rule. M1's Outcomes entry says it changed none, and its three texts as committed in `src/docket/web/admin.py` are the three the draft quotes. M1 met no `D249` case, so nothing is written on that row and the count of register lines naming this plan is five, not six.
+  Date/Author: 2026-12-24, M2 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-11-24, nothing has been executed and there is no outcome to compare with the purpose.
@@ -417,6 +433,8 @@ M1, the closing `./tools/verify` (M1 session, 2026-12-24, at `7f5006a`, tree cle
     verify: all 7 checks passed in 161s.
 
 The four totals are the four Validation and Acceptance expects. After it, `git diff --stat origin/main -- src/docket/web/__init__.py src/docket/services/query.py` printed nothing (`origin/main` is `e589ce3`; no fetch was made by this session). The commit that ticks M1 changes this plan file alone, so `7f5006a` is the commit of a passing run for the M2 session's starting check.
+
+M2, the documents (M2 session, 2026-12-24, on the tree of `40f834a` with `docs/specs/operations.md`, `docs/specs/index.md` and `docs/DEBT.md` edited and `docs/decisions/0157-the-allowlist-refresh-asks-the-database-in-the-request-and-says-what-the-read-gave.md` added). The eight greps of Concrete Steps, in their order, printed `0`, `1`, `1`, `1`, `1`, `1`, `1` and `5`; the five lines of `docs/DEBT.md` that name the plan begin `| D14 `, `| D34 `, `| D70 `, `| D211 ` and `| D253 `. `git diff --stat 40f834a -- src tests` printed nothing. Each of the rows `D14`, `D34`, `D209`, `D211` and `D253` still splits into five cells on ` | `. The edits were made by a script that refused to write unless each text it replaced occurred exactly once.
 
 ## Interfaces and Dependencies
 
