@@ -370,6 +370,8 @@ M1, the tests before the code (2026-12-23, M1 session, the tree of `1eb8ab3` wit
 
 M1, after the code (M1 session, 2026-12-24 01:3xZ; the session's earlier entries are dated 2026-12-23 by the machine's local clock, and by UTC every one of them is 2026-12-24). With `src/docket/web/source_security.py` and `src/docket/web/admin.py` edited as Plan of Work says, the single-file command printed `exit 0` and `97 passed, 1 warning in 6.53s`; with `-k TestRefreshSourceSecurityRoute` added, `exit 0` and `7 passed, 90 deselected, 1 warning in 3.43s`; and with `tests/unit/test_admin_module_has_no_sql.py` named beside the file, `exit 0` and `109 passed, 1 warning in 6.62s`. The drop line printed nothing.
 
+M1, the removals file (M1 session, 2026-12-24). `tests/removals/allowlist-refresh-says-if-it-read/m1.json` names the two test classes and holds eleven removals, at least one for each rule Plan of Work lists: six in `src/docket/web/source_security.py` (asks when not due; waits for the lock; `last_loaded_kept` only when the read failed, and only when a list had loaded, one removal each; the kept list due after `_RETRY_SECONDS`; the error string returned) and five in `src/docket/web/admin.py` (503 with the kept list, and 503 with none loaded, one removal each; the choice of text by `last_loaded_kept`; the count; `text/plain`). The file is committed before the tool is run on it; what the tool printed is the next entry.
+
 ## Interfaces and Dependencies
 
 No new library. At the end of M1, `src/docket/web/source_security.py` defines, beside what it defines today:

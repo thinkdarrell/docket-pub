@@ -1,0 +1,73 @@
+{
+  "tests": [
+    "tests/unit/test_source_security.py::TestRefreshAllowlist",
+    "tests/unit/test_source_security.py::TestRefreshSourceSecurityRoute"
+  ],
+  "removals": [
+    {
+      "label": "refresh: asks even when the list in memory is not due (other rule: return the list that is not due)",
+      "file": "src/docket/web/source_security.py",
+      "find": "    with _CACHE_LOCK:\n        served, error = _ask_and_store(urls_fn)\n",
+      "replace": "    with _CACHE_LOCK:\n        if _CACHE is not None and _CACHE[0] > time.monotonic():\n            return RefreshResult(_CACHE[1], None, False)\n        served, error = _ask_and_store(urls_fn)\n"
+    },
+    {
+      "label": "refresh: waits for a read in flight (other rule: a non-blocking acquire that returns the list in hand)",
+      "file": "src/docket/web/source_security.py",
+      "find": "    with _CACHE_LOCK:\n        served, error = _ask_and_store(urls_fn)\n        kept = error is not None and _LAST_LOADED is not None\n",
+      "replace": "    if not _CACHE_LOCK.acquire(blocking=False):\n        in_hand = _CACHE[1] if _CACHE is not None else STATIC_ALLOWED_DOMAINS\n        return RefreshResult(in_hand, None, False)\n    try:\n        served, error = _ask_and_store(urls_fn)\n        kept = error is not None and _LAST_LOADED is not None\n    finally:\n        _CACHE_LOCK.release()\n"
+    },
+    {
+      "label": "refresh: last_loaded_kept only when the read failed",
+      "file": "src/docket/web/source_security.py",
+      "find": "kept = error is not None and _LAST_LOADED is not None",
+      "replace": "kept = _LAST_LOADED is not None"
+    },
+    {
+      "label": "refresh: last_loaded_kept only when a list had loaded",
+      "file": "src/docket/web/source_security.py",
+      "find": "kept = error is not None and _LAST_LOADED is not None",
+      "replace": "kept = error is not None"
+    },
+    {
+      "label": "failed read: the kept list is due again after _RETRY_SECONDS",
+      "file": "src/docket/web/source_security.py",
+      "find": "_CACHE = (time.monotonic() + _RETRY_SECONDS, served)",
+      "replace": "_CACHE = (time.monotonic() + _CACHE_TTL_SECONDS, served)"
+    },
+    {
+      "label": "failed read: the error string is returned, not None",
+      "file": "src/docket/web/source_security.py",
+      "find": "        return served, error\n",
+      "replace": "        return served, None\n"
+    },
+    {
+      "label": "route: 503 when the read failed and the last list is kept",
+      "file": "src/docket/web/admin.py",
+      "find": "    elif result.last_loaded_kept:\n        status = 503\n",
+      "replace": "    elif result.last_loaded_kept:\n        status = 200\n"
+    },
+    {
+      "label": "route: 503 when the read failed and no list has loaded",
+      "file": "src/docket/web/admin.py",
+      "find": "    else:\n        status = 503\n",
+      "replace": "    else:\n        status = 200\n"
+    },
+    {
+      "label": "route: the second or third text follows last_loaded_kept",
+      "file": "src/docket/web/admin.py",
+      "find": "    elif result.last_loaded_kept:\n",
+      "replace": "    elif not result.last_loaded_kept:\n"
+    },
+    {
+      "label": "route: the count in the answer is len(result.served)",
+      "file": "src/docket/web/admin.py",
+      "find": "    n = len(result.served)\n",
+      "replace": "    n = len(source_security.STATIC_ALLOWED_DOMAINS)\n"
+    },
+    {
+      "label": "route: the response is text/plain",
+      "file": "src/docket/web/admin.py",
+      "find": ", mimetype=\"text/plain\""
+    }
+  ]
+}
