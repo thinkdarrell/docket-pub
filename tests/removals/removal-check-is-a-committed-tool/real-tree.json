@@ -1,0 +1,29 @@
+{
+  "tests": ["tests/services/test_errors_queue.py"],
+  "removals": [
+    {
+      "label": "retry: attempts reset",
+      "file": "src/docket/services/errors_queue.py",
+      "find": "                       processing_attempts = 0,\n"
+    },
+    {
+      "label": "escalate: who escalated",
+      "file": "src/docket/services/errors_queue.py",
+      "find": "            merged[\"admin_escalated_by\"] = actor\n"
+    },
+    {
+      "label": "stage costs: ORDER BY stage",
+      "file": "src/docket/services/query.py",
+      "find": "GROUP BY stage ORDER BY stage",
+      "replace": "GROUP BY stage",
+      "tests": ["tests/services/test_query_ai_summaries.py"],
+      "survives": "the planner groups by sorting on stage, so the rows come in stage order without it (plan admin-routes-call-services, M3)"
+    },
+    {
+      "label": "num stat: the sub line",
+      "file": "src/docket/web/templates/partials/num_stat.html",
+      "find": "    <div class=\"num-stat-sub t-meta\">{{ sub }}</div>\n",
+      "tests": ["tests/web/test_partials_visual_refactor.py"]
+    }
+  ]
+}

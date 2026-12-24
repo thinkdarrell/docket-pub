@@ -1,0 +1,290 @@
+{
+  "tests": [
+    "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+  ],
+  "removals": [
+    {
+      "label": "probe: nothing is done when a variable is unset",
+      "file": "tools/removal_check.py",
+      "find": "    if not log or not listing:\n        return\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_script_in_child_process"
+      ]
+    },
+    {
+      "label": "probe: nothing is done without the log's name",
+      "file": "tools/removal_check.py",
+      "find": "if not log or not listing:",
+      "replace": "if not listing:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_script_in_child_process"
+      ],
+      "survives": "with no log named the hook's write fails and the failure is swallowed, so the process does and says the same with the hook installed as without it"
+    },
+    {
+      "label": "probe: nothing is done without the targets' name",
+      "file": "tools/removal_check.py",
+      "find": "if not log or not listing:",
+      "replace": "if not log:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_script_in_child_process"
+      ]
+    },
+    {
+      "label": "probe: only an open is recorded",
+      "file": "tools/removal_check.py",
+      "find": "        if event != \"open\" and event != \"cpython.run_file\":\n            return\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read_once_altered"
+      ]
+    },
+    {
+      "label": "probe: the open event is recorded",
+      "file": "tools/removal_check.py",
+      "find": "event != \"open\" and ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "probe: the run_file event is recorded",
+      "file": "tools/removal_check.py",
+      "find": " and event != \"cpython.run_file\"",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_script_in_child_process"
+      ],
+      "survives": "Python 3.10 raises the open event for a main script's file before cpython.run_file, so nothing a test can do shows the second event (plan removal-check-is-a-committed-tool, Surprises, M2)"
+    },
+    {
+      "label": "probe: the path opened is resolved",
+      "file": "tools/removal_check.py",
+      "find": "fsencode(realpath(args[0]))",
+      "replace": "fsencode(args[0])",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_file_that_is_not_python"
+      ]
+    },
+    {
+      "label": "probe: only a watched file is logged",
+      "file": "tools/removal_check.py",
+      "find": "            if path in targets:",
+      "replace": "            if True:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read_once_altered"
+      ],
+      "survives": "the tool looks in the log for its targets alone, so a line for another file changes no verdict; the test keeps the log short"
+    },
+    {
+      "label": "probe: a failure in the hook is swallowed",
+      "file": "tools/removal_check.py",
+      "find": "        except Exception:\n            pass",
+      "replace": "        except ZeroDivisionError:\n            pass",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_captured_streams"
+      ]
+    },
+    {
+      "label": "probe: the log is appended to",
+      "file": "tools/removal_check.py",
+      "find": "os.O_WRONLY | os.O_APPEND | os.O_CREAT",
+      "replace": "os.O_WRONLY | os.O_CREAT",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_file_that_is_not_python"
+      ]
+    },
+    {
+      "label": "probe: the log is created",
+      "file": "tools/removal_check.py",
+      "find": " | os.O_APPEND | os.O_CREAT",
+      "replace": " | os.O_APPEND",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "probe: the path is written to the log",
+      "file": "tools/removal_check.py",
+      "find": "                    os_write(descriptor, path + b\"\\\\n\")",
+      "replace": "                    pass",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "probe: the hook is installed",
+      "file": "tools/removal_check.py",
+      "find": "    sys.addaudithook(hook)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "child: the probe's directory is on the path",
+      "file": "tools/removal_check.py",
+      "find": "    env[\"PYTHONPATH\"] = os.pathsep.join([probe, env[\"PYTHONPATH\"]]) if \"PYTHONPATH\" in env else probe\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "child: the probe's directory comes first",
+      "file": "tools/removal_check.py",
+      "find": "[probe, env[\"PYTHONPATH\"]]",
+      "replace": "[env[\"PYTHONPATH\"], probe]",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_nested_environment"
+      ]
+    },
+    {
+      "label": "child: the probe's directory alone when the copy has no src",
+      "file": "tools/removal_check.py",
+      "find": "os.pathsep.join([probe, env[\"PYTHONPATH\"]]) if \"PYTHONPATH\" in env else probe",
+      "replace": "os.pathsep.join([probe, env[\"PYTHONPATH\"]])",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_nested_environment"
+      ]
+    },
+    {
+      "label": "child: the probe's log is named",
+      "file": "tools/removal_check.py",
+      "find": "    env[\"REMOVAL_CHECK_PROBE_LOG\"] = log\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "child: the probe's targets are named",
+      "file": "tools/removal_check.py",
+      "find": "    env[\"REMOVAL_CHECK_PROBE_TARGETS\"] = listing\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "run: the probe is written",
+      "file": "tools/removal_check.py",
+      "find": "    write_text(os.path.join(area, \"probe\", \"sitecustomize.py\"), PROBE)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "run: a target is a real path",
+      "file": "tools/removal_check.py",
+      "find": "os.fsencode(os.path.realpath(os.path.join(copy, name)))",
+      "replace": "os.fsencode(os.path.join(copy, name))",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_file_that_is_not_python"
+      ]
+    },
+    {
+      "label": "run: no log means nothing was opened",
+      "file": "tools/removal_check.py",
+      "find": "    except OSError:  # no watched file was opened, so the probe made no log",
+      "replace": "    except ZeroDivisionError:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_watches_its_own_files",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read_once_altered"
+      ]
+    },
+    {
+      "label": "run: a file in the log was read",
+      "file": "tools/removal_check.py",
+      "find": " if path not in opened]",
+      "replace": "]",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "run: the baseline watches its own set's files",
+      "file": "tools/removal_check.py",
+      "find": " for removal in removals if removal[\"tests\"] == tests]",
+      "replace": " for removal in removals]",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_watches_its_own_files"
+      ]
+    },
+    {
+      "label": "run: the baseline names each unread file",
+      "file": "tools/removal_check.py",
+      "find": "        for name in result[\"unread\"]:\n            say(\n                f\"refused baseline {number} not-read: [{name}] is opened by no test of\"\n                f\" {' '.join(tests)}; name tests that exercise it.\"\n            )\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read"
+      ]
+    },
+    {
+      "label": "run: an unread file stops the run at the baseline",
+      "file": "tools/removal_check.py",
+      "find": "        if result[\"unread\"]:\n            return 2\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_watches_its_own_files"
+      ]
+    },
+    {
+      "label": "run: a removal's run watches its file",
+      "file": "tools/removal_check.py",
+      "find": "number, [removal[\"file\"]])",
+      "replace": "number, [])",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read_once_altered"
+      ]
+    },
+    {
+      "label": "run: the altered file is looked at before it is put back",
+      "file": "tools/removal_check.py",
+      "find": "kept = holds(path, removal[\"altered\"])",
+      "replace": "kept = True",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_test_rewrites_the_file"
+      ]
+    },
+    {
+      "label": "run: a rewritten file is a refusal",
+      "file": "tools/removal_check.py",
+      "find": "        elif not kept:",
+      "replace": "        elif False:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_test_rewrites_the_file"
+      ]
+    },
+    {
+      "label": "run: a file that is gone does not hold its text",
+      "file": "tools/removal_check.py",
+      "find": "    except OSError:\n        return False",
+      "replace": "    except ZeroDivisionError:\n        return False",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_test_rewrites_the_file"
+      ]
+    },
+    {
+      "label": "run: an unread altered file is a refusal",
+      "file": "tools/removal_check.py",
+      "find": "        elif result[\"unread\"]:",
+      "replace": "        elif False:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read_once_altered"
+      ]
+    },
+    {
+      "label": "run: the copy is looked at after it is put back",
+      "file": "tools/removal_check.py",
+      "find": "        if not holds(path, removal[\"original\"]):\n            raise RuntimeError(f\"the copy's {removal['file']} was not put back after removal {number}\")\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_test_rewrites_the_file"
+      ],
+      "survives": "the tool has just written the file itself and no test process is running, so nothing a fixture does can make it read back otherwise"
+    },
+    {
+      "label": "run: a refusal is said",
+      "file": "tools/removal_check.py",
+      "find": "            say(f\"{number} refused {refusal}\")\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_collection_error",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_not_read_once_altered"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,856 @@
+{
+  "tests": [
+    "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+  ],
+  "removals": [
+    {
+      "label": "shape: a required key that is absent",
+      "file": "tools/removal_check.py",
+      "find": "        if required:\n            raise Refusal(f'{where} has no \"{key}\" key.')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a value that is not a string",
+      "file": "tools/removal_check.py",
+      "find": "    if not isinstance(value, str):\n        raise Refusal(f'{where}: \"{key}\" must be a {\"\" if empty else \"non-empty \"}string.')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: an empty string",
+      "file": "tools/removal_check.py",
+      "find": "    if not value and not empty:\n        raise Refusal(f'{where}: \"{key}\" must be a non-empty string.')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a value on two lines",
+      "file": "tools/removal_check.py",
+      "find": "    if one_line and (\"\\n\" in value or \"\\r\" in value):\n        raise Refusal(f'{where}: \"{key}\" must be on one line.')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a carriage return is a second line",
+      "file": "tools/removal_check.py",
+      "find": " or \"\\r\" in value",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: replace may be empty",
+      "file": "tools/removal_check.py",
+      "find": ", required=False, empty=True) or \"\"",
+      "replace": ", required=False) or \"\"",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_well_formed_file_with_every_key"
+      ]
+    },
+    {
+      "label": "shape: replace is optional",
+      "file": "tools/removal_check.py",
+      "find": "text_of(item, \"replace\", where, required=False, empty=True)",
+      "replace": "text_of(item, \"replace\", where, empty=True)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "shape: survives is optional",
+      "file": "tools/removal_check.py",
+      "find": "text_of(item, \"survives\", where, required=False, one_line=True)",
+      "replace": "text_of(item, \"survives\", where, one_line=True)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "shape: label on one line",
+      "file": "tools/removal_check.py",
+      "find": "text_of(item, \"label\", where, one_line=True)",
+      "replace": "text_of(item, \"label\", where)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: survives on one line",
+      "file": "tools/removal_check.py",
+      "find": "\"survives\", where, required=False, one_line=True)",
+      "replace": "\"survives\", where, required=False)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: no tests key",
+      "file": "tools/removal_check.py",
+      "find": "    if \"tests\" not in obj:\n        raise Refusal(f'{where} has no \"tests\" key.')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: tests is a list",
+      "file": "tools/removal_check.py",
+      "find": "if not isinstance(value, list) or not value:",
+      "replace": "if not value:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: tests is not empty",
+      "file": "tools/removal_check.py",
+      "find": "if not isinstance(value, list) or not value:",
+      "replace": "if not isinstance(value, list):",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a test is a string",
+      "file": "tools/removal_check.py",
+      "find": "if not isinstance(entry, str) or not entry:",
+      "replace": "if not entry:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a test is not empty",
+      "file": "tools/removal_check.py",
+      "find": "if not isinstance(entry, str) or not entry:",
+      "replace": "if not isinstance(entry, str):",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a test does not begin with a dash",
+      "file": "tools/removal_check.py",
+      "find": "        if entry.startswith(\"-\"):\n            raise Refusal(\n                f'{where}: \"tests\" entry {entry!r} begins with \"-\"; name paths or test ids only.'\n            )\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: not JSON",
+      "file": "tools/removal_check.py",
+      "find": "        raise Refusal(f\"is not JSON ({exc}).\")",
+      "replace": "        raise",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: one JSON object",
+      "file": "tools/removal_check.py",
+      "find": "    if not isinstance(data, dict):\n        raise Refusal(\"must hold one JSON object.\")\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: unknown key at the top",
+      "file": "tools/removal_check.py",
+      "find": "    for key in data:\n        if key not in TOP_KEYS:\n            raise Refusal(f'unknown key \"{key}\".')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: no removals key",
+      "file": "tools/removal_check.py",
+      "find": "    if \"removals\" not in data:\n        raise Refusal('the file has no \"removals\" key.')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: removals is a list",
+      "file": "tools/removal_check.py",
+      "find": "if not isinstance(data[\"removals\"], list) or not data[\"removals\"]:",
+      "replace": "if not data[\"removals\"]:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: removals is not empty",
+      "file": "tools/removal_check.py",
+      "find": "if not isinstance(data[\"removals\"], list) or not data[\"removals\"]:",
+      "replace": "if not isinstance(data[\"removals\"], list):",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: timeout is a number",
+      "file": "tools/removal_check.py",
+      "find": "if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0:",
+      "replace": "if isinstance(timeout, bool) or timeout <= 0:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: timeout is not true or false",
+      "file": "tools/removal_check.py",
+      "find": " or isinstance(timeout, bool)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: timeout is positive",
+      "file": "tools/removal_check.py",
+      "find": " or timeout <= 0",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: the default timeout",
+      "file": "tools/removal_check.py",
+      "find": "DEFAULT_TIMEOUT = 300",
+      "replace": "DEFAULT_TIMEOUT = 301",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "shape: a removal is an object",
+      "file": "tools/removal_check.py",
+      "find": "        if not isinstance(item, dict):\n            raise Refusal(f\"{where} must be a JSON object.\")\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: unknown key in a removal",
+      "file": "tools/removal_check.py",
+      "find": "        for key in item:\n            if key not in REMOVAL_KEYS:\n                raise Refusal(f'{where} has an unknown key \"{key}\".')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a label used twice",
+      "file": "tools/removal_check.py",
+      "find": "        if label in labels:\n            raise Refusal(f'{where} repeats the label \"{label}\".')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: an absolute file",
+      "file": "tools/removal_check.py",
+      "find": "        if name.startswith(\"/\"):\n            raise Refusal(f'{where}: \"file\" must be relative to the repository root.')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a backslash in file",
+      "file": "tools/removal_check.py",
+      "find": "        if \"\\\\\" in name:\n            raise Refusal(f'{where}: \"file\" must use \"/\" separators.')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a .. part in file",
+      "file": "tools/removal_check.py",
+      "find": "        if \"..\" in name.split(\"/\"):\n            raise Refusal(f'{where}: \"file\" must have no \"..\" part.')\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file"
+      ]
+    },
+    {
+      "label": "shape: a removal's own tests are checked and used",
+      "file": "tools/removal_check.py",
+      "find": "tests_of(item, where) if \"tests\" in item else tests",
+      "replace": "tests",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_malformed_file",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_header_line"
+      ]
+    },
+    {
+      "label": "defect: a file git does not list",
+      "file": "tools/removal_check.py",
+      "find": "removal[\"file\"] not in listed or ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_no_such_file"
+      ]
+    },
+    {
+      "label": "defect: a file that is a link",
+      "file": "tools/removal_check.py",
+      "find": "os.path.islink(path) or ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_no_such_file"
+      ]
+    },
+    {
+      "label": "defect: a file not on disk",
+      "file": "tools/removal_check.py",
+      "find": " or not os.path.isfile(path)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_no_such_file"
+      ]
+    },
+    {
+      "label": "defect: text that occurs 0 times",
+      "file": "tools/removal_check.py",
+      "find": "    if count == 0:\n        return \"text-not-found\", (\n            \"the text to find occurs 0 times; copy it from the file exactly, whitespace included.\"\n        )\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_text_not_found"
+      ]
+    },
+    {
+      "label": "defect: text that occurs twice",
+      "file": "tools/removal_check.py",
+      "find": "    if count > 1:\n        return \"text-not-unique\", (\n            f\"the text to find occurs {count} times; lengthen it until it occurs once.\"\n        )\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_text_not_unique",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_text_not_found"
+      ]
+    },
+    {
+      "label": "defect: a replacement that changes nothing",
+      "file": "tools/removal_check.py",
+      "find": "    if altered == original:\n        return \"no-change\", \"the replacement leaves the file as it is; change the replacement.\"\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_no_change"
+      ]
+    },
+    {
+      "label": "defect: only Python is compiled",
+      "file": "tools/removal_check.py",
+      "find": "    if is_python(removal[\"file\"], altered):",
+      "replace": "    if True:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_text_file_is_not_compiled"
+      ]
+    },
+    {
+      "label": "defect: a .py file is Python",
+      "file": "tools/removal_check.py",
+      "find": "name.endswith(\".py\") or ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_does_not_compile"
+      ]
+    },
+    {
+      "label": "defect: a script with a Python first line is Python",
+      "file": "tools/removal_check.py",
+      "find": " or (first.startswith(\"#!\") and \"python\" in first)",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_does_not_compile"
+      ]
+    },
+    {
+      "label": "defect: the first line begins #!",
+      "file": "tools/removal_check.py",
+      "find": "first.startswith(\"#!\") and ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_only_python_is_compiled"
+      ]
+    },
+    {
+      "label": "defect: the first line names python",
+      "file": "tools/removal_check.py",
+      "find": " and \"python\" in first",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_only_python_is_compiled"
+      ]
+    },
+    {
+      "label": "defect: altered text that does not compile",
+      "file": "tools/removal_check.py",
+      "find": "compile(altered, removal[\"file\"], \"exec\", dont_inherit=True)",
+      "replace": "pass",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_does_not_compile"
+      ]
+    },
+    {
+      "label": "defect: a defective file stops the run",
+      "file": "tools/removal_check.py",
+      "find": "    if defective:\n        say(\n            f\"refused: {len(defective)} of {len(removals)} removals are defective\"\n            f\" ({', '.join(defective)}); no test was run.\"\n        )\n        return 2\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_text_not_found"
+      ]
+    },
+    {
+      "label": "copy: a link is copied as a link",
+      "file": "tools/removal_check.py",
+      "find": "        if os.path.islink(source):\n            os.makedirs(os.path.dirname(target), exist_ok=True)\n            os.symlink(os.readlink(source), target)\n        elif os.path.isfile(source):",
+      "replace": "        if os.path.isfile(source):",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "copy: a listed path not on disk is passed over",
+      "file": "tools/removal_check.py",
+      "find": "        elif os.path.isfile(source):",
+      "replace": "        else:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_header_line"
+      ]
+    },
+    {
+      "label": "copy: the link to the root's venv",
+      "file": "tools/removal_check.py",
+      "find": "        os.symlink(os.path.join(root, \"venv\"), os.path.join(copy, \"venv\"))",
+      "replace": "        pass",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "copy: no venv link when the root has none",
+      "file": "tools/removal_check.py",
+      "find": "    if os.path.isdir(os.path.join(root, \"venv\")):",
+      "replace": "    if True:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_nested_environment"
+      ]
+    },
+    {
+      "label": "copy: the alteration is written",
+      "file": "tools/removal_check.py",
+      "find": "        write_text(path, removal[\"altered\"])\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "copy: the original is written back",
+      "file": "tools/removal_check.py",
+      "find": "            write_text(path, removal[\"original\"])",
+      "replace": "            pass",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_each_removal_alone"
+      ]
+    },
+    {
+      "label": "copy: the temporary area is deleted",
+      "file": "tools/removal_check.py",
+      "find": "        shutil.rmtree(area, ignore_errors=True)",
+      "replace": "        pass",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "child: REMOVAL_CHECK_ variables dropped",
+      "file": "tools/removal_check.py",
+      "find": "(\"REMOVAL_CHECK_\", \"PYTEST_XDIST_\", ",
+      "replace": "(\"PYTEST_XDIST_\", ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_nested_environment"
+      ]
+    },
+    {
+      "label": "child: PYTEST_XDIST_ variables dropped",
+      "file": "tools/removal_check.py",
+      "find": "\"REMOVAL_CHECK_\", \"PYTEST_XDIST_\", ",
+      "replace": "\"REMOVAL_CHECK_\", ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_nested_environment"
+      ]
+    },
+    {
+      "label": "child: DOCKET_TEST_WORKER_URL_ variables dropped",
+      "file": "tools/removal_check.py",
+      "find": "\"PYTEST_XDIST_\", \"DOCKET_TEST_WORKER_URL_\")",
+      "replace": "\"PYTEST_XDIST_\")",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_nested_environment"
+      ]
+    },
+    {
+      "label": "child: PYTHONDONTWRITEBYTECODE removed",
+      "file": "tools/removal_check.py",
+      "find": "    env.pop(\"PYTHONDONTWRITEBYTECODE\", None)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_nested_environment"
+      ]
+    },
+    {
+      "label": "child: PYTHONPATH removed",
+      "file": "tools/removal_check.py",
+      "find": "    env.pop(\"PYTHONPATH\", None)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_nested_environment"
+      ]
+    },
+    {
+      "label": "child: PYTHONPATH is the copy's src",
+      "file": "tools/removal_check.py",
+      "find": "        env[\"PYTHONPATH\"] = os.path.join(copy, \"src\")",
+      "replace": "        pass",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "child: a bytecode cache is set",
+      "file": "tools/removal_check.py",
+      "find": "    env[\"PYTHONPYCACHEPREFIX\"] = cache\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "child: the bytecode cache is this run's alone",
+      "file": "tools/removal_check.py",
+      "find": "    cache = os.path.join(run, \"pycache\")\n    os.mkdir(cache)\n",
+      "replace": "    cache = os.path.join(area, \"pycache\")\n    os.makedirs(cache, exist_ok=True)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "child: the tests run in the copy",
+      "file": "tools/removal_check.py",
+      "find": "command, cwd=copy, env=",
+      "replace": "command, cwd=os.getcwd(), env=",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "child: no cache provider",
+      "file": "tools/removal_check.py",
+      "find": "\"-q\", \"-rfE\", \"-p\", \"no:cacheprovider\", ",
+      "replace": "\"-q\", \"-rfE\", ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "child: standard input is /dev/null",
+      "file": "tools/removal_check.py",
+      "find": "            stdin=subprocess.DEVNULL, stdout=out, stderr=err,",
+      "replace": "            stdout=out, stderr=err,",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ],
+      "survives": "pytest puts /dev/null on descriptor 0 itself before any conftest or test runs, so no test of a fixture can see what the tool handed its child; the argument is for a child that would wait on a terminal"
+    },
+    {
+      "label": "result: the short summary is asked for",
+      "file": "tools/removal_check.py",
+      "find": "\"-q\", \"-rfE\", ",
+      "replace": "\"-q\", ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "result: only lines after the summary heading",
+      "file": "tools/removal_check.py",
+      "find": "elif in_summary and line.startswith(",
+      "replace": "elif line.startswith(",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "result: an ERROR line is a failing test",
+      "file": "tools/removal_check.py",
+      "find": "((\"FAILED \", \"ERROR \"))",
+      "replace": "((\"FAILED \",))",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_each_removal_alone"
+      ]
+    },
+    {
+      "label": "result: the id is cut at the dash",
+      "file": "tools/removal_check.py",
+      "find": ".split(\" - \", 1)[0]",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "result: no result file is an error",
+      "file": "tools/removal_check.py",
+      "find": "    except (OSError, ElementTree.ParseError):",
+      "replace": "    except ZeroDivisionError:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_run_that_is_neither_pass_nor_failure"
+      ]
+    },
+    {
+      "label": "result: skipped tests are not counted",
+      "file": "tools/removal_check.py",
+      "find": " - total(\"skipped\")",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "result: an error counts as a failing test",
+      "file": "tools/removal_check.py",
+      "find": " + total(\"errors\")",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_each_removal_alone"
+      ]
+    },
+    {
+      "label": "result: a pass needs a test that ran",
+      "file": "tools/removal_check.py",
+      "find": " and result[\"ran\"] > 0",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_all_tests_skipped"
+      ]
+    },
+    {
+      "label": "result: status 1 with no failing test is an error",
+      "file": "tools/removal_check.py",
+      "find": " and result[\"bad\"] > 0",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_run_that_is_neither_pass_nor_failure"
+      ]
+    },
+    {
+      "label": "run: a baseline that is not a pass stops the run",
+      "file": "tools/removal_check.py",
+      "find": "        if result[\"kind\"] != \"pass\":\n            say(f\"refused baseline {number}: {baseline_refusal(result)}\")\n            return 2\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_fails",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_second_baseline_fails",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_no_tests_collected"
+      ]
+    },
+    {
+      "label": "run: a failing baseline is told from an odd one",
+      "file": "tools/removal_check.py",
+      "find": "    if result[\"kind\"] == \"fail\":\n        return (",
+      "replace": "    if False:\n        return (",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_baseline_fails"
+      ]
+    },
+    {
+      "label": "run: one baseline for each distinct test set",
+      "file": "tools/removal_check.py",
+      "find": "        if removal[\"tests\"] not in sets:\n            sets.append(removal[\"tests\"])",
+      "replace": "        if True:\n            sets.append(removal[\"tests\"])",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_header_line"
+      ]
+    },
+    {
+      "label": "run: the self-test fault",
+      "file": "tools/removal_check.py",
+      "find": "        if fault == position:\n            raise RuntimeError(f\"REMOVAL_CHECK_SELFTEST_FAULT asked for a fault at removal {number}\")\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_internal_error"
+      ]
+    },
+    {
+      "label": "run: an error of the tool is exit 70",
+      "file": "tools/removal_check.py",
+      "find": "    except Exception as exc:  # an error of the tool's own is never a verdict",
+      "replace": "    except ZeroDivisionError as exc:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_internal_error"
+      ]
+    },
+    {
+      "label": "run: a test-run error is a refusal",
+      "file": "tools/removal_check.py",
+      "find": "        if result[\"kind\"] == \"error\":",
+      "replace": "        if False:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_collection_error"
+      ]
+    },
+    {
+      "label": "run: a refusal is counted",
+      "file": "tools/removal_check.py",
+      "find": "            refused.append(number)\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_collection_error"
+      ]
+    },
+    {
+      "label": "run: a refusal outranks the rest",
+      "file": "tools/removal_check.py",
+      "find": "    if refused:\n        code = 2",
+      "replace": "    if False:\n        code = 2",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_collection_error"
+      ]
+    },
+    {
+      "label": "run: a failure the file says survives",
+      "file": "tools/removal_check.py",
+      "find": "                unexpected.append(number)\n                line += (\n                    '; UNEXPECTED",
+      "replace": "                line += (\n                    '; UNEXPECTED",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_stale_expectation"
+      ]
+    },
+    {
+      "label": "run: a failure is counted",
+      "file": "tools/removal_check.py",
+      "find": "            failed += 1\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "run: a survivor is counted",
+      "file": "tools/removal_check.py",
+      "find": "            survived += 1\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_unpinned_rule"
+      ]
+    },
+    {
+      "label": "run: an accepted survivor is counted",
+      "file": "tools/removal_check.py",
+      "find": "                accepted += 1\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_accepted_survivor"
+      ]
+    },
+    {
+      "label": "run: a survivor with a reason is accepted",
+      "file": "tools/removal_check.py",
+      "find": "            if removal[\"survives\"]:\n                accepted += 1",
+      "replace": "            if True:\n                accepted += 1",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_accepted_survivor",
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_unpinned_rule"
+      ]
+    },
+    {
+      "label": "run: a survivor with no reason is not expected",
+      "file": "tools/removal_check.py",
+      "find": "                unexpected.append(number)\n                line += (\n                    \"; UNPINNED",
+      "replace": "                line += (\n                    \"; UNPINNED",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_unpinned_rule"
+      ]
+    },
+    {
+      "label": "run: the unexpected make exit 1",
+      "file": "tools/removal_check.py",
+      "find": "    elif unexpected:\n        code = 1",
+      "replace": "    elif False:\n        code = 1",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_unpinned_rule"
+      ]
+    },
+    {
+      "label": "main: -h prints the usage",
+      "file": "tools/removal_check.py",
+      "find": "    if argv in ([\"-h\"], [\"--help\"]):\n        print(USAGE)\n        return 0\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_usage"
+      ]
+    },
+    {
+      "label": "main: exactly one argument",
+      "file": "tools/removal_check.py",
+      "find": "len(argv) != 1 or ",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_usage"
+      ]
+    },
+    {
+      "label": "main: an option is not a file",
+      "file": "tools/removal_check.py",
+      "find": " or argv[0].startswith(\"-\")",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_usage"
+      ]
+    },
+    {
+      "label": "main: outside a repository",
+      "file": "tools/removal_check.py",
+      "find": "    if status != 0:\n        say(\"refused: not inside a git repository; run it from the checkout the removals file is for.\")\n        return 2\n",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_outside_a_repository"
+      ]
+    },
+    {
+      "label": "main: a file that cannot be read",
+      "file": "tools/removal_check.py",
+      "find": "    except OSError as exc:\n        say(f\"refused file:",
+      "replace": "    except ZeroDivisionError as exc:\n        say(f\"refused file:",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_removals_file_missing"
+      ]
+    },
+    {
+      "label": "main: untracked files are in the tree",
+      "file": "tools/removal_check.py",
+      "find": "[\"ls-files\", \"-co\", \"--exclude-standard\", \"-z\"]",
+      "replace": "[\"ls-files\", \"-c\", \"--exclude-standard\", \"-z\"]",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_header_line"
+      ]
+    },
+    {
+      "label": "main: ignored files are not in the tree",
+      "file": "tools/removal_check.py",
+      "find": "[\"ls-files\", \"-co\", \"--exclude-standard\", \"-z\"]",
+      "replace": "[\"ls-files\", \"-co\", \"-z\"]",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "main: no commit reads none",
+      "file": "tools/removal_check.py",
+      "find": ".strip()[:12] or \"none\"",
+      "replace": ".strip()[:12]",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_header_line"
+      ]
+    },
+    {
+      "label": "main: twelve characters of the commit",
+      "file": "tools/removal_check.py",
+      "find": ".strip()[:12] or \"none\"",
+      "replace": ".strip() or \"none\"",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    },
+    {
+      "label": "main: a dirty tree is said",
+      "file": "tools/removal_check.py",
+      "find": "if dirty else \"tree clean\"",
+      "replace": "if False else \"tree clean\"",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_header_line"
+      ]
+    },
+    {
+      "label": "main: the path is shown from the root",
+      "file": "tools/removal_check.py",
+      "find": "os.path.relpath(os.path.realpath(argv[0]), os.path.realpath(root))",
+      "replace": "os.path.realpath(argv[0])",
+      "tests": [
+        "tools/fixtures/removal-check/test_removal_check_cases.py::test_pinned_rule"
+      ]
+    }
+  ]
+}
