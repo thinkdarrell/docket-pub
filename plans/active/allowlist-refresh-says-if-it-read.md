@@ -80,6 +80,14 @@ As authored on 2026-11-24, nothing has been executed, so no milestone has a surp
   Rationale: the authored command used the checkout's one throwaway database, which `./tools/verify` rebuilds and drops, so the plan had to forbid running the two together. `--suffix` (plan `verify-inside-its-budget`) names a second database that neither verify nor the removal check touches. The output goes to a file with `-rfE` and the exit status is printed because `skills/plan-author/SKILL.md` now asks that of any command whose result is a test run's totals: a last line alone does not say which test failed. The revised lines were run on 2026-12-23 and printed what Concrete Steps records.
   Date/Author: 2026-12-23, a Claude Code session at the operator's request, outside any milestone.
 
+- Decision: the M1 session did not make the starting run of `./tools/verify`; it read the passing run this plan already holds, made at `f50e9bd`.
+  Rationale: `skills/plan-execute/SKILL.md` allows the run to be read from the plan when the plan names the commit of a passing run, `git status --short` prints nothing, and `git diff --stat <that commit> HEAD -- . ':(exclude)plans'` prints nothing. The session started at `1eb8ab3`; `git status --short` printed nothing and `git diff --stat f50e9bd HEAD -- . ':(exclude)plans'` printed nothing, so the tree differed from the one the run of 2026-12-23 measured by this plan file alone. The closing run of the milestone is made.
+  Date/Author: 2026-12-23, M1 session.
+
+- Decision: the tests share two new module-level helpers in `tests/unit/test_source_security.py`, `_counting_fn(urls)` (returns the function and the one-item list that counts its calls) and `_must_not_be_called` (raises `AssertionError`), and the two thread tests read `source_security.refresh_allowlist` in the test's own thread before starting a thread on it.
+  Rationale: the plan asks for "a counting function" in six tests and "a function that must not be called" in three, and does not say where they live; one helper each is less text than nine closures. Reading the attribute in the test's thread makes a tree with no `refresh_allowlist` fail the test with `AttributeError`; had the lookup been inside the started thread, the thread would have died and `test_a_caller_with_a_list_does_not_wait_for_a_refresh_in_flight` would have failed only on its `asking.wait(3)` after three seconds, which is the same verdict by a slower and less readable road.
+  Date/Author: 2026-12-23, M1 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-11-24, nothing has been executed and there is no outcome to compare with the purpose.
@@ -357,6 +365,8 @@ The route today, for comparison (`src/docket/web/admin.py`, lines 334 to 338 at 
         "Allowlist cache invalidated. Next request will refresh from DB.",
         200,
     )
+
+M1, the tests before the code (2026-12-23, M1 session, the tree of `1eb8ab3` with `tests/unit/test_source_security.py` edited and nothing under `src/` changed). The single-file command of Concrete Steps printed `exit 1` and `11 failed, 86 passed, 1 warning in 4.73s`, and its `-rfE` lines name the eleven: in `TestRefreshSourceSecurityRoute`, `test_post_reads_the_database_and_says_how_many_hosts`, `test_post_with_a_failing_read_answers_503_names_the_error_and_keeps_the_list`, `test_post_with_a_failing_read_and_no_list_loaded_says_only_the_fixed_domains` and `test_a_database_that_never_answers_gives_503_and_names_the_timeout`; and all seven of `TestRefreshAllowlist`. `test_unauthed_post_does_not_ask_the_database` passed. The drop line printed nothing.
 
 ## Interfaces and Dependencies
 
