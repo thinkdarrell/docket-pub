@@ -10,20 +10,29 @@ docket.pub prints a link to a city's own document only when the link's host is o
 
 Today that request only clears the list in memory. It always answers 200 with the text "Allowlist cache invalidated. Next request will refresh from DB.", and the database is not asked until some later page is rendered. The admin learns nothing about whether the read worked: if the database is down or slow, the answer is the same 200.
 
-After this work the same request asks the database for the list inside the request and its answer says which happened. When the read succeeded the answer is 200 and says the list was read and how many hosts it now holds. When the read failed, or was ended by one of the web process's two database limits (a connection attempt gives up after 10 seconds, a statement is ended after 30), the answer is 503, names the error, and says what is being served in the list's place: the last list the database gave, or, when none has loaded in the process, only the six fixed domains. No page has a button for this route (a search of `src/docket/web/templates` for `source-security` on 2026-11-24 printed nothing; the admin reaches the route with a hand-made POST), so the plain-text body is the whole of what the admin is told, and this plan adds no page.
+After this work the same request asks the database for the list inside the request and its answer says which happened. When the read succeeded the answer is 200 and says the list was read and how many hosts it now holds. When the read failed, or was ended by one of the web process's two database limits (a connection attempt gives up after 10 seconds, a statement is ended after 30), the answer is 503, names the error, and says what is being served in the list's place: the last list the database gave, or, when none has loaded in the process, only the six fixed domains. No page has a button for this route (a search of `src/docket/web/templates` for `source-security` printed nothing on 2026-11-24 and again on 2026-12-23; the admin reaches the route with a hand-made POST), so the plain-text body is the whole of what the admin is told, and this plan adds no page.
 
 How to see it working: the tests named in Validation and Acceptance, eleven of which fail on today's code and pass afterwards; and, after the merge and a deploy, the operator's one request on production, which Validation and Acceptance gives under the operator's name.
 
-This takes one of four proposals that row `D209` of `docs/DEBT.md` records as not taken, and removes that proposal from the row. The row's other three proposals (logging set up for the web process, a health check address for Railway, one shared helper for the keep-and-ask-again rule) and the rest of the row stay as they are, under their own triggers. The operator chose this on 2026-11-24, asked whether to take the refresh-route proposal or defer it again: "i say we take it".
+This takes one of four proposals that row `D209` of `docs/DEBT.md` records as not taken, and removes that proposal from the row. The row's other three proposals (logging set up for the web process, a health check address for Railway, one shared helper for the keep-and-ask-again rule) and the rest of the row stay as they are, under their own triggers. The operator chose this on 2026-11-24, asked whether to take the refresh-route proposal or defer it again: "i say we take it". The row was read again on 2026-12-23 at `e589ce3` and is word for word what it was at authoring, the four proposals included.
 
 ## Progress
 
 - [ ] M1: an authenticated `POST /admin/source-security/refresh` reads the allowlist from the database inside the request, through the new `refresh_allowlist` in `src/docket/web/source_security.py`, and answers in plain text with what happened (200 and the number of hosts when the read succeeded; 503, the error and what is still being served when it did not); the twelve new tests of `tests/unit/test_source_security.py` were committed before the code with eleven of them failing, `test_post_invalidates_cache` is gone, and `./tools/verify` exits zero.
-- [ ] M2: the documents say what the route now does: `docs/specs/operations.md` states the refresh and its answers and `docs/specs/index.md` names it, a new record under `docs/decisions/` holds the rule and its reasons, row `D209` of `docs/DEBT.md` no longer carries the refresh-route proposal while its other three proposals keep their triggers, a new row lists the operator's look after the merge, rows `D93`, `D211`, `D34` and `D14` each gain one dated sentence, and `./tools/verify` exits zero.
+- [ ] M2: the documents say what the route now does: `docs/specs/operations.md` states the refresh and its answers and `docs/specs/index.md` names it, a new record under `docs/decisions/` holds the rule and its reasons, row `D209` of `docs/DEBT.md` no longer carries the refresh-route proposal while its other three proposals keep their triggers, a new row lists the operator's look after the merge, rows `D211`, `D34` and `D14` each gain one dated sentence, and `./tools/verify` exits zero.
 
 ## Surprises & Discoveries
 
 As authored on 2026-11-24, nothing has been executed, so no milestone has a surprise to record. What the author met while researching is in Context and Orientation and in the Decision Log.
+
+- Observation (revision, 2026-12-23, before any milestone): the plan sat unexecuted for a month while 248 commits landed on `origin/main` (`59a487b` to `e589ce3`), and none of them touched the code this plan changes, so the premise holds as written. The route still only clears the list and answers the fixed text with 200, and nothing has built `refresh_allowlist`.
+  Evidence: `git log --oneline 59a487b..e589ce3 -- src/docket/web/admin.py src/docket/web/source_security.py tests/unit/test_source_security.py src/docket/web/__init__.py src/docket/services/query.py tests/unit/test_admin_module_has_no_sql.py tests/services/test_query_source_hosts.py` printed nothing; `git diff --stat 59a487b e589ce3` over `src/docket/db.py`, `docs/decisions/DECISION_FORMAT.md` and the records `0135` and `0136` printed nothing; `src/docket/web/admin.py` lines 334 to 338 are the five lines Artifacts and Notes quotes; `grep -rn 'refresh_allowlist\|RefreshResult\|_ask_and_store' src tests` printed nothing.
+
+- Observation (revision, 2026-12-23): what did change under the plan is the harness around the code, and the debt register. `./tools/verify` has a seventh check, runs its two pytest checks on one worker per core, prints its time against a 360-second budget and took 176 seconds here where authoring read 354; a second run in one checkout is refused with exit 3; `tools/test-db` builds a second, named database with `--suffix`; the removal check is a committed tool, `tools/removal-check`, run on a committed file (decision `0156`); and rows `D93`, `D82` and `D84`, which this plan named, are paid and deleted. The Decision Log entries of 2026-12-23 say what each changed in this plan.
+  Evidence: the run in Artifacts and Notes; `grep -c '^| D93 \|^| D82 \|^| D84 ' docs/DEBT.md` printed `0`; `git log -S'| D93 |' 59a487b..e589ce3 -- docs/DEBT.md` names commit `9791086` (plan `verify-inside-its-budget` M4, "the register loses D93, D201, D82 and D45"), and `-S'| D84 |'` names `a3d3d9d` (plan `mobile-recordings-from-youtube` M5).
+
+- Observation (revision, 2026-12-23): `docs/DEBT.md` already names this plan once. Row `D70` records that plan `removal-check-is-a-committed-tool` read this plan's remote branch when it took its numbers, so the count of lines naming the plan starts at 1 and not 0. The expected count after M2 is 5 either way: authoring counted the new row and four rows given a sentence, and the revision counts the new row, three rows given a sentence, and `D70`.
+  Evidence: `grep -c 'allowlist-refresh-says-if-it-read' docs/DEBT.md` printed `1`, and the one line begins `| D70 `.
 
 ## Decision Log
 
@@ -51,9 +60,25 @@ As authored on 2026-11-24, nothing has been executed, so no milestone has a surp
   Rationale: each of the three would fire a debt trigger this plan was not asked to answer. A new web log line fires the web-logging clause of `D209` ("the next plan that adds a web log line"), which the operator's goal keeps deferred. A change to `load_municipality_hosts` fires `D211`. Any change to `src/docket/web/__init__.py` fires `D34` (its two `os.environ` reads), and the only edit this plan would make there is to a three-line comment; M2 writes on the `D34` row that the comment is now out of date.
   Date/Author: 2026-11-24, plan author.
 
-- Decision: the work is two milestones, the code with its tests and then the documents.
+- Decision: the work is two milestones, the code with its tests and then the documents. (Corrected on 2026-12-23, without changing the cut: a run of `./tools/verify` took 176 seconds on that day, not 354, and the removal check is now made with `tools/removal-check`; the entries of that date below.)
   Rationale: each session runs `./tools/verify` at its start and end, about 354 seconds a run on the authoring machine, and writes its evidence back; the code milestone also runs the removal check `skills/plan-execute/SKILL.md` asks of new rules. The documents milestone writes present-tense text about behaviour M1 has by then shown in tests. Between the two, `D209` still lists the proposal as not taken while the code holds it; both land in one pull request.
   Date/Author: 2026-11-24, plan author.
+
+- Decision: the branch was moved onto `origin/main` at `e589ce3` before any milestone ran, `e589ce3` is the commit of the passing baseline run in place of `59a487b`, and the plan was revised the same day so that every section describes the tree at that commit.
+  Rationale: the plan sat unexecuted from 2026-11-24 while 248 commits landed on `main`, among them plan `verify-inside-its-budget`, which rebuilt the check command and deleted `D93` and `D82`, and plan `removal-check-is-a-committed-tool` (pull request #223, the merge commit `e589ce3`), which replaced the by-hand removal check this plan pointed at. The one plan commit was rebased (`git rebase origin/main`, no conflict) to `f50e9bd`, whose tree differs from `e589ce3` by this plan file alone, and `./tools/verify` was run in this worktree at `f50e9bd`: `4986 passed, 5 skipped, 4 xfailed`, `1227 passed`, `judge fixtures: 12 of 12 passed`, `147 passed`, `plans: 1 of 1 ok`, `101 passed` (the removal check's self-test), `verify: 176s of the 360 s budget (AGENTS.md Commands).`, `verify: all 7 checks passed in 176s.`, exit 0. The totals in Validation and Acceptance are now these. None of the files this plan edits under `src/` or `tests/` changed between the two commits (the first Surprises entry of this date), so the design, the twelve tests, the three texts and the cut into two milestones stand as authored. What was read again: every path, function name, quoted line, grep and count this plan cites, each against the tree at `e589ce3`; the debt rows by the grep of Context. What was not: the open pull requests (this revision was told to use no network beyond `git fetch origin`), production, and the timings of the thread and socket tests M1 will write, which do not exist yet. The remote holds this branch as it was before the rebase (`git status -sb` printed `[ahead 249, behind 1]`), so its next push needs `--force-with-lease` and is the operator's.
+  Date/Author: 2026-12-23, a Claude Code session at the operator's request, outside any milestone.
+
+- Decision: M2's Progress entry no longer names row `D93`, and M2 writes no sentence about the time `./tools/verify` takes on any debt row. The entry's text was changed in place.
+  Rationale: `D93` held the history of verify running over a 180-second budget. Plan `verify-inside-its-budget` paid and deleted it on 2026-12-01 (commit `9791086`); the budget is 360 seconds (decision `0145`), verify prints its time against it and never fails on it (decision `0142`), and the run of this date took 176. A closed row's number is never reused, so there is no row to write on, and no open row asks each plan for its readings: `D250` is the operator's reading of continuous integration for another plan. Each session's readings stay in this plan's Progress evidence, and a budget line that reads `OVER BUDGET` is a Surprises entry, not a failure. The judge identifies a Progress entry by its text, so an entry is never reworded once a milestone session has a snapshot of it; no milestone has run, no snapshot exists, and an entry that tells a session to write on a row that is not in the register could not be ticked truthfully. M1's entry is unchanged.
+  Date/Author: 2026-12-23, a Claude Code session at the operator's request, outside any milestone.
+
+- Decision: M1 makes its removal check with `tools/removal-check` on a committed file, `tests/removals/allowlist-refresh-says-if-it-read/m1.json`, and its acceptance includes the tool's first and last lines.
+  Rationale: at authoring `skills/plan-execute/SKILL.md` described a check each session made by hand, with a script of its own in the scratchpad, and this plan only pointed at the skill. Decision `0156` retired those scripts: the skill now names the tool, a removals file under `tests/removals/<plan-slug>/`, and what a session records. A plan that says "the removal check the skill describes" still reads correctly, but the file's path and the rules it must cover are contracts a fresh session should not have to invent, so Plan of Work now gives them. The file is new, under `tests/`, and is committed in M1, so M2's clause that nothing under `src` or `tests` changes still holds.
+  Date/Author: 2026-12-23, a Claude Code session at the operator's request, outside any milestone.
+
+- Decision: the single-file test command builds a database of its own with `tools/test-db --suffix refresh` and keeps the run's whole output in a file.
+  Rationale: the authored command used the checkout's one throwaway database, which `./tools/verify` rebuilds and drops, so the plan had to forbid running the two together. `--suffix` (plan `verify-inside-its-budget`) names a second database that neither verify nor the removal check touches. The output goes to a file with `-rfE` and the exit status is printed because `skills/plan-author/SKILL.md` now asks that of any command whose result is a test run's totals: a last line alone does not say which test failed. The revised lines were run on 2026-12-23 and printed what Concrete Steps records.
+  Date/Author: 2026-12-23, a Claude Code session at the operator's request, outside any milestone.
 
 ## Outcomes & Retrospective
 
@@ -73,11 +98,11 @@ Decision `0136` (`docs/decisions/0136-a-web-read-the-database-does-not-answer-is
 
 The route is `refresh_source_security` in `src/docket/web/admin.py` (the function under the comment `Source-anchor domain allowlist refresh`). It is registered on the admin blueprint as `POST /admin/source-security/refresh`. Today its body is a call of `source_security.invalidate_cache()` and a return of the fixed text with 200. The blueprint's `require_login` hook redirects any request with no `admin_user` in the session to `/admin/login`; a GET answers 405 because the route lists POST alone. Neither changes.
 
-The tests are in `tests/unit/test_source_security.py` (86 tests on 2026-11-24). The class `TestRefreshSourceSecurityRoute` builds the real application with `create_app()` and holds three tests: `test_post_invalidates_cache` (which asserts `source_security._CACHE is None` after the POST, the old behaviour, and is removed by M1), `test_get_returns_405` and `test_unauthed_post_redirects_to_login` (both stay unchanged). The class `TestAllowlistWhenTheQueryFails` holds the tests of decision `0136`, among them one that points the real service function at a local socket that accepts a connection and never answers (`test_a_database_that_never_answers_is_logged_and_the_loaded_list_is_kept`); M1's socket test is modelled on it. The module-level helpers `_make_urls_fn(urls)`, `_failing_fn` (raises `RuntimeError("DB down")`), `_expire()` (makes the list in memory due), `_records(caplog)`, `_LOGGER`, `_A` (`https://newcity.example.gov`) and `_B` (`https://othercity.example.org`) already exist there.
+The tests are in `tests/unit/test_source_security.py` (86 tests on 2026-11-24 and on 2026-12-23; the file has not changed between the two). The class `TestRefreshSourceSecurityRoute` builds the real application with `create_app()` and holds three tests: `test_post_invalidates_cache` (which asserts `source_security._CACHE is None` after the POST, the old behaviour, and is removed by M1), `test_get_returns_405` and `test_unauthed_post_redirects_to_login` (both stay unchanged). The class `TestAllowlistWhenTheQueryFails` holds the tests of decision `0136`, among them one that points the real service function at a local socket that accepts a connection and never answers (`test_a_database_that_never_answers_is_logged_and_the_loaded_list_is_kept`); M1's socket test is modelled on it. The module-level helpers `_make_urls_fn(urls)`, `_failing_fn` (raises `RuntimeError("DB down")`), `_expire()` (makes the list in memory due), `_records(caplog)`, `_LOGGER`, `_A` (`https://newcity.example.gov`) and `_B` (`https://othercity.example.org`) already exist there.
 
 `tests/unit/test_admin_module_has_no_sql.py` reads `src/docket/web/admin.py` and fails if the module imports `docket.db` or `psycopg2` or calls anything named `db`, `db_cursor` or `execute`. The route after this work calls `source_security.refresh_allowlist()` and nothing else, so that test stays green and is not edited. `tests/services/test_query_source_hosts.py` tests `list_active_base_urls`; neither it nor `src/docket/services/query.py` is edited.
 
-Where the old rule is stated in prose, and what becomes of each place. The search was `grep -rn -i 'invalidate_cache\|invalidat\|Next request will refresh\|refresh endpoint\|admin refresh\|source-security'` over `src`, `docs/specs`, `docs/birmingham`, `docs/runbooks`, `docs/decisions`, `ARCHITECTURE.md`, `AGENTS.md`, `GOALS.md` and `transcriber`, run on 2026-11-24 at `59a487b`.
+Where the old rule is stated in prose, and what becomes of each place. The search was `grep -rn -i 'invalidate_cache\|invalidat\|Next request will refresh\|refresh endpoint\|admin refresh\|source-security'` over `src`, `docs/specs`, `docs/birmingham`, `docs/runbooks`, `docs/decisions`, `ARCHITECTURE.md`, `AGENTS.md`, `GOALS.md` and `transcriber`, run on 2026-11-24 at `59a487b` and again on 2026-12-23 at `e589ce3`, when it printed the same places and no new one (the second run also searched `skills`, `docs/capabilities`, `content` and `tools`, which hold none).
 
 - `src/docket/web/source_security.py`, module docstring ("forces the next call to read by calling :func:`invalidate_cache`"): M1 rewrites the sentence.
 - `src/docket/web/source_security.py`, `invalidate_cache` docstring ("Used by the admin refresh endpoint") and `forget_allowlist` docstring ("the operator's refresh is :func:`invalidate_cache`"): M1 rewrites both.
@@ -91,23 +116,25 @@ Where the old rule is stated in prose, and what becomes of each place. The searc
 - `docs/birmingham/06-reader-surfaces.md` (its Security line describes the allowlist and not the refresh) and `src/docket/web/templates/partials/source_anchor_button.html` (a comment that says the city hosts are "loaded at app init", which was already out of date before this plan and is not about the refresh): left alone.
 - `plans/completed/` and `docs/superpowers/` are history and are not edited.
 
-The debt rows this work passes by. For every file the Plan of Work edits, `docs/DEBT.md` was searched on 2026-11-24 for the file's path and its bare name, and the trigger column of each row that printed was read.
+The debt rows this work passes by. For every file the Plan of Work edits, `docs/DEBT.md` was searched on 2026-11-24 for the file's path and its bare name, and the trigger column of each row that printed was read. The search was made again on 2026-12-23 at `e589ce3` and the list below is that day's: the rows `D209`, `D211`, `D7`, `D14`, `D215` and `D162` are word for word what they were, and the trigger of every other row named here is either unchanged from authoring or was read again.
 
 - `D209`: paid in one clause only. The row stays open. M2 removes the refresh-route proposal from the Item, from the Where column and from the trigger, and leaves the unread request path, the production `base_url` reading and the three other proposals. The clause's reason, "a module `D7` still names", was already out of date: `D7` records `admin.py` as paid.
 - `D209`, the web-logging clause ("the next plan that adds a web log line"): not tripped, because this plan adds no log line (Decision Log).
 - `D211` (`load_municipality_hosts` drops a `base_url` it cannot read with no log line; trigger "the next plan that changes `load_municipality_hosts`"): not tripped, the function is not changed. It limits what "the read succeeded" means, since a skipped value still counts as a success; the count in the answer is what lets an admin notice, and M2 says so on the row.
-- `D93` (the time `./tools/verify` takes against its 180-second budget): not a trigger; each plan's readings are added to the row, and M2 adds this plan's.
+- `D93`, which authoring listed here as the row each plan adds its `./tools/verify` readings to, is paid and deleted (plan `verify-inside-its-budget`, 2026-12-01), and no row takes its place. M2 writes nothing about verify's time in the register (Decision Log, 2026-12-23).
 - `D7` (four web modules with SQL): not tripped. It no longer names `admin.py`, and none of its four modules is edited.
 - `D14` (no CSRF token on the admin POST routes, issue #83; trigger "Before any second admin user or public launch"): not tripped. The route has no token today, like every other POST in `admin.py`, and gets none here. What changes is what a forged POST could cause, a database read where it was a cleared variable; the session cookie is `SameSite=Lax` outside development. M2 adds one sentence to the row.
-- `D34` and `D162` (both name `src/docket/web/__init__.py`): not tripped, the file is not edited.
+- `D34`, `D162` and `D10` (each names `src/docket/web/__init__.py`): not tripped, the file is not edited. `D34` now counts three modules, not four (`src/docket/ai/batches.py` was paid on 2026-12-19), and still names this one; its dated sentences stand in its Why deferred cell.
 - `D26`, `D119`, `D213`, `D214`, `D216` (each names `admin.py` for another route: the vote review pages, the calendar readers, the coverage list, the rescan route, the profile pages): not tripped; their triggers name those routes or an operator's look, not the module.
 - `D215` (`tests/unit/test_admin_module_has_no_sql.py`; trigger "the next edit to the test"): not tripped, the test is not edited.
 - `D192`, `D200`, `D203` (each names `source_security.py` for `is_url_safe` or `is_viewer_url`): not tripped; their triggers are a change to a template partial, a second city whose votes carry a page, and a change to `pdf_page.py`.
-- Rows that name `docs/specs/operations.md` (`D4`, `D43`, `D73`, `D82`, `D84`, `D105`, `D149`, `D174`, `D176`, `D178`, `D183`, `D189`, `D205`, `D206`): none has a trigger worded on an edit to the file; each waits on an event of its own (a deploy, a change to verify's check list, a change to another route).
+- Rows that name `docs/specs/operations.md` (`D4`, `D41`, `D43`, `D73`, `D105`, `D149`, `D174`, `D176`, `D178`, `D183`, `D189`, `D205`, `D206`, `D217`, `D222`, `D225`, `D227`, `D250`, as the search printed on 2026-12-23; `D82` and `D84`, which authoring listed, are paid and deleted): none has a trigger worded on an edit to the file; each waits on an event of its own (a merge or a deploy, a change to verify's check list, a change to another route, to `cycle-run.js` or to another test file).
+- `D73` also names `docs/specs/index.md`, where M2 adds a clause to the `operations.md` row: not tripped. Its trigger is "the next change to verify's check list", and this plan does not change it.
+- `D249` and `D252` (what `tools/removal-check` does not do, and six smaller faults of it): not tripped by running the tool. `D252`'s trigger is "the next change to `tools/removal_check.py` or `tools/removal-check`", and this plan changes neither. `D249`'s is the first milestone whose removal check needs something the tool lacks (a rule only a check that is not pytest holds, a `refused not-read` on a file a test reads through another program); M1's rules are held by pytest tests that import the two modules, so none is expected, and if M1 meets one it records it as a Surprises entry and M2 writes a dated sentence on the row. No row names `tests/removals`.
 
-No plan is in flight: `plans/active/` was empty when this plan was written, and `gh pr list --state open` printed an empty list on 2026-11-24.
+No other plan is in this tree: on 2026-12-23 at `e589ce3`, `plans/active/` holds this plan alone. Two other plans are authored and not run, each on a local branch of its own (`plan/birmingham-votes-carry-printed-numbers` and `plan/birmingham-matter-linking-retested`); neither is in this tree, and what they mean for this plan is only that each takes decision numbers and debt ids when it runs, which the numbering rule in Plan of Work already allows for. The highest numbers spent on `origin/main` at `e589ce3` are decision `0156` and debt row `D252`; this plan names no figure for its own. `gh pr list --state open` printed an empty list on 2026-11-24 and was not run again on 2026-12-23, when the revision was told to use no network beyond `git fetch origin`.
 
-The branch `plan/allowlist-refresh-says-if-it-read` was cut from `origin/main` at `59a487b`. Any comparison with the base names `origin/main`, never the local `main`.
+The branch `plan/allowlist-refresh-says-if-it-read` was cut from `origin/main` at `59a487b` and moved onto `origin/main` at `e589ce3` on 2026-12-23, before any milestone ran (Decision Log). `e589ce3` is the base. Any comparison with the base names `origin/main`, never the local `main`.
 
 ## Plan of Work
 
@@ -163,7 +190,15 @@ In `src/docket/web/admin.py`, `refresh_source_security` becomes: call `source_se
 
 The first goes with 200 when `result.error` is `None`; the second with 503 when `result.last_loaded_kept`; the third with 503 otherwise. Rewrite the route's docstring to say this. `Response` is imported from `flask` beside the names the module already imports. The module gains no SQL and no import of `docket.db`.
 
-Run the file again (expected 97 passed), then the removal check `skills/plan-execute/SKILL.md` describes for the new rules, then `./tools/verify`. Commit with the plan file.
+Run the file again (expected 97 passed) and commit the code with the plan file.
+
+Then the removal check, which shows that the new tests fail when a rule is taken out of the code and so test it. `skills/plan-execute/SKILL.md` owns the procedure and `docs/capabilities/removal-check.md` the tool's contract; in short, a removals file is one JSON object with a `tests` list (pytest paths or test ids) and a `removals` list, each removal an object with a `label` (one line, unique in the file), a `file` (a path from the repository root), a `find` (text that occurs exactly once in that file, copied from it exactly) and an optional `replace` (what stands in its place, nothing when absent), and optionally a `tests` list of its own or a `survives` reason. The tool applies each removal alone to a temporary copy of the tree, runs the tests in a fresh process on a database of its own, never writes the working tree, and may run beside `./tools/verify`. Write `tests/removals/allowlist-refresh-says-if-it-read/m1.json` with `tests` naming `tests/unit/test_source_security.py::TestRefreshAllowlist` and `tests/unit/test_source_security.py::TestRefreshSourceSecurityRoute`, and at least one removal for each of these rules, the `find` text taken from the code as the session wrote it. Where a rule is that something is not done (no look at `_CACHE` before asking), the removal's `replace` puts the other rule in.
+
+In `src/docket/web/source_security.py`: a refresh asks even when the list in memory is not due (the other rule: return the list in memory when it is not due; `test_a_refresh_replaces_a_list_that_is_not_yet_due` and `test_a_refresh_asks_inside_the_retry_interval_and_logs_the_recovery` fail on it); a refresh waits for the lock (the other rule: a non-blocking acquire that returns the list in hand; `test_a_refresh_waits_for_a_read_in_flight_and_then_reads`); `last_loaded_kept` is true only when the read failed and a list had loaded; a failed refresh stores the kept list as due again after `_RETRY_SECONDS`; and the error string is returned, not `None`, when the read failed. In `src/docket/web/admin.py`: the status is 503 when `result.error` is not `None`; the choice between the second and third texts follows `result.last_loaded_kept`; the count in the first text is `len(result.served)`; and the response's type is `text/plain`.
+
+Commit the file with the plan, then run `tools/removal-check tests/removals/allowlist-refresh-says-if-it-read/m1.json` on a clean tree, and record in this plan the command, the tool's first line (it names the commit, `tree clean` and the file's hash) and its last line. A removal the tool reports `survived` gets an assertion in one of the twelve tests, or a `survives` reason in the file and a Surprises entry; a `refused` line is a fault of the removal, to be mended and run again, never a result. The run is accepted when the tool exits 0 and its last line ends `As the file expects.` The command line was run on 2026-12-23 as far as its first refusal: with the file not yet written it printed `removal-check: refused file: tests/removals/allowlist-refresh-says-if-it-read/m1.json: cannot be read (No such file or directory).` and exited 2.
+
+Last, `./tools/verify`. Commit with the plan file.
 
 ### M2: the documents
 
@@ -183,7 +218,7 @@ A new decision record under `docs/decisions/`, in the form `docs/decisions/DECIS
 
 `docs/DEBT.md`, a new row whose id is the lowest above every id spent on `origin/main` and on any open pull request (the same rule and the same limit as the decision number). Item: the operator's look at the refresh on production, which no factory session can make. Its steps, in order: after the pull request of this plan merges and `docket-web` is deployed from a clean `main` (`scripts/deploy.sh --service docket-web`), on the Legion, in the Windows browser, sign in at `https://docket.pub/admin/login`, open the browser's console on any `/admin/` page and run the `fetch` line given above; expected `200 Allowlist read from the database: 7 hosts allowed, the 6 fixed domains and 1 more from the active cities' base_url values.` (seven is the six and Birmingham's `bhamal.granicus.com`, production's one stored `base_url` as `D209` read it on 2026-11-23; another count is written down, not treated as a failure). Also unobserved and recorded in the row: whether Railway's proxy ends a request that lasts as long as two reads. Where: production; this plan (Validation and Acceptance). Trigger: the pull request of plan `allowlist-refresh-says-if-it-read` merges and `docket-web` is next deployed; the row is deleted when the answer has been seen and written into the row's deleting commit.
 
-`docs/DEBT.md`, one dated sentence appended to the Item of each of four rows, each naming plan `allowlist-refresh-says-if-it-read`. `D93`: the `./tools/verify` readings this plan recorded (the authoring run in Artifacts and Notes, and each milestone's runs from the Progress evidence), and that M1 added eleven tests to the fast tiers. `D211`: the refresh route now answers "read from the database" with a count for a read in which a `base_url` was skipped, so the count not rising is the one sign an admin gets. `D34`: the comment above `is_source_url_safe` in `src/docket/web/__init__.py` still says the refresh "invalidates the cache"; this plan left it because any change to the file fires this row, and whoever next changes the file rewords it. `D14`: `POST /admin/source-security/refresh` now makes a database read per request where it cleared a variable, which is what a forged request could cause.
+`docs/DEBT.md`, one dated sentence appended to each of three rows, each naming plan `allowlist-refresh-says-if-it-read`: to the Item of `D211` and of `D14`, and for `D34` to its Why deferred cell, where that row's earlier dated sentences stand. (Authoring named a fourth row, `D93`, for the `./tools/verify` readings; the row is paid and deleted, and no sentence about verify's time is written anywhere in the register.) `D211`: the refresh route now answers "read from the database" with a count for a read in which a `base_url` was skipped, so the count not rising is the one sign an admin gets. `D34`: the comment above `is_source_url_safe` in `src/docket/web/__init__.py` still says the refresh "invalidates the cache"; this plan left it because any change to the file fires this row, and whoever next changes the file rewords it. `D14`: `POST /admin/source-security/refresh` now makes a database read per request where it cleared a variable, which is what a forged request could cause.
 
 ## Concrete Steps
 
@@ -193,18 +228,24 @@ The whole check, at the start and the end of each milestone session:
 
     ./tools/verify
 
-The author ran it on 2026-11-24 at `59a487b` and it exited 0; its lines are in Artifacts and Notes. It builds and drops its own database. Do not run the single-file command below while it is running: both use the one throwaway database this checkout's path names.
+It was run on 2026-12-23 at `f50e9bd` (the tree of `e589ce3` and this plan file) and exited 0 in 176 seconds; its lines are in Artifacts and Notes. It builds and drops its own databases. One run at a time in a checkout: a second `./tools/verify` started while the first runs is refused with exit 3 and touches nothing, so wait for the first and run again. The single-file command below uses a database of its own and may run beside it.
 
 One test file on a throwaway database:
 
-    DATABASE_URL=$(tools/test-db 2>/dev/null) venv/bin/python -m pytest tests/unit/test_source_security.py -q -p no:cacheprovider
-    tools/test-db --drop
+    DATABASE_URL=$(tools/test-db --suffix refresh 2>/dev/null) venv/bin/python -m pytest tests/unit/test_source_security.py -q -p no:cacheprovider -rfE > "$OUT" 2>&1; echo "exit $?"; tail -1 "$OUT"
+    tools/test-db --drop --suffix refresh
 
-The author ran both lines on 2026-11-24 at `59a487b`: the first printed `86 passed, 1 warning in 3.94s` and the second printed nothing and exited 0. With `-k TestRefreshSourceSecurityRoute` added the first printed `3 passed, 83 deselected, 1 warning in 1.00s`. A bare `pytest` without the `DATABASE_URL=$(tools/test-db)` prefix is refused by `tests/conftest.py` before collection in a worktree whose `.env` names `docket_db`.
+`$OUT` is a file in the session's scratchpad, not in the repository; it keeps the whole output, and with `-rfE` it names each test that failed or errored. `--suffix refresh` builds a second throwaway database for this checkout, `docket_test_<hash>_refresh`, which `./tools/verify` neither rebuilds nor drops. Both lines were run on 2026-12-23 at `f50e9bd`: the first printed `exit 0` and `86 passed, 1 warning in 4.18s`, and the second printed nothing and exited 0. With `-k TestRefreshSourceSecurityRoute` added the first printed `exit 0` and `3 passed, 83 deselected, 1 warning in 1.24s`. (Authoring ran the same file on the unnamed database on 2026-11-24 at `59a487b` and read `86 passed` and `3 passed, 83 deselected`.) A bare `pytest` without the `DATABASE_URL=$(tools/test-db ...)` prefix is refused by `tests/conftest.py` before collection in a worktree whose `.env` names `docket_db`: run that way on 2026-12-23 it exited 2 with `tests: refusing to run against database 'docket_db'`. Never run it against any other database.
 
-Expected after M1's tests are committed and before its code (not observed; the session records what it sees): `11 failed, 86 passed`. Expected after M1's code: `97 passed`, and with `-k TestRefreshSourceSecurityRoute`, `7 passed, 90 deselected`.
+Expected after M1's tests are committed and before its code (not observed; the session records what it sees): `exit 1` and `11 failed, 86 passed`. Expected after M1's code: `exit 0` and `97 passed`, and with `-k TestRefreshSourceSecurityRoute`, `7 passed, 90 deselected`.
 
-M2's checks, each given with what it printed on 2026-11-24 at `59a487b` and what it is expected to print after M2:
+M1's removal check, after the code and the removals file are committed and the tree is clean:
+
+    tools/removal-check tests/removals/allowlist-refresh-says-if-it-read/m1.json; echo "exit $?"
+
+Expected (not observed, the file does not exist yet): a first line beginning `removal-check: commit ` that says `tree clean`, one `baseline 1 ok: 14 passed` line (the seven tests of `TestRefreshAllowlist` and the seven `TestRefreshSourceSecurityRoute` holds after M1, two kept and five new), one line per removal, a last line ending `As the file expects.`, and `exit 0`. Progress and timings go to standard error.
+
+M2's checks, each given with what it printed on 2026-11-24 at `59a487b` and again on 2026-12-23 at `e589ce3` (the same value on both days but for the last, as said there) and what it is expected to print after M2:
 
     grep '^| D209 ' docs/DEBT.md | grep -c -e 'source-security' -e 'refresh_source_security' -e 'The refresh route' -e 'Four things'
 
@@ -230,7 +271,7 @@ printed `0`; expected `1`.
 
     grep -c 'allowlist-refresh-says-if-it-read' docs/DEBT.md
 
-printed `0`; expected `5`, one line each for the new row and rows `D93`, `D211`, `D34` and `D14`. Row `D209` does not name the plan.
+printed `0` on 2026-11-24 and `1` on 2026-12-23 (row `D70` has named this plan's branch since plan `removal-check-is-a-committed-tool` took its numbers); expected `5`, one line each for the new row and rows `D211`, `D34`, `D14` and `D70`. Row `D209` does not name the plan. A sixth line means M1 met a `D249` case and M2 wrote on that row, which the session says beside the count.
 
 Every commit of a milestone session changes this plan file (decision `0037`), a Progress entry's text is never reworded, and git hooks are never bypassed.
 
@@ -240,13 +281,15 @@ M1 is accepted when all of these hold, each observed by the session and recorded
 
 The single-file command prints `97 passed`. Before the code was written, with the tests committed, it printed 11 failed: the seven of `TestRefreshAllowlist` and four of the five new route tests; `test_unauthed_post_does_not_ask_the_database` passes before and after.
 
-`./tools/verify` prints `verify: all 6 checks passed` and exits 0. Its fast-tier total is expected to be `3965 passed` (the author's run printed `3954 passed`; twelve tests added and one removed, none parametrized); the integration total, `1182 passed`, and the producer suite's, `147 passed`, are expected unchanged.
+The removal check exits 0 on a clean tree with a last line ending `As the file expects.`, and the plan records the command, the tool's first line and its last.
+
+`./tools/verify` prints `verify: all 7 checks passed` and exits 0. Its fast-tier total is expected to be `4997 passed` (the run of 2026-12-23 at `f50e9bd` printed `4986 passed, 5 skipped, 4 xfailed`; twelve tests added and one removed, none parametrized); the integration total, `1227 passed`, the producer suite's, `147 passed`, and the removal check's self-test, `101 passed`, are expected unchanged, since the removals file adds no test. The line before the last is the budget line, `verify: <N>s of the 360 s budget (AGENTS.md Commands).`; the session records its seconds, and one that reads `OVER BUDGET` does not fail this clause, because it does not change verify's exit status, and is written as a Surprises entry. (Authoring, at `59a487b`, expected `3965 passed` from `3954`, with `1182 passed` and six checks.)
 
 `tests/unit/test_admin_module_has_no_sql.py` passes inside that run, which shows the route still executes no SQL.
 
 `git diff --stat origin/main -- src/docket/web/__init__.py src/docket/services/query.py` prints nothing.
 
-M2 is accepted when the eight greps of Concrete Steps print their expected values, `git diff --stat <the commit the M2 session started from> -- src tests` prints nothing, and `./tools/verify` exits 0 with `plans: 1 of 1 ok`.
+M2 is accepted when the eight greps of Concrete Steps print their expected values, `git diff --stat <the commit the M2 session started from> -- src tests` prints nothing, and `./tools/verify` exits 0 with `plans: 1 of 1 ok` and `verify: all 7 checks passed`.
 
 The operator's step, after the merge, is not part of either milestone and no session takes it. On the Legion, in the WSL terminal, in the main checkout of docket-pub on a clean `main`: `scripts/deploy.sh --service docket-web`. Then in the Windows browser, signed in at `https://docket.pub/admin/login`, in the console of any `/admin/` page:
 
@@ -256,7 +299,7 @@ Expected: `200 Allowlist read from the database: 7 hosts allowed, the 6 fixed do
 
 ## Idempotence and Recovery
 
-Every edit is to a tracked file and is undone by `git checkout` of that file or a revert of its commit. The tests keep their state in module variables that `forget_allowlist()` clears in each class's setup and teardown, so the file can be run any number of times. `tools/test-db` rebuilds its database from the migrations on each call and `tools/test-db --drop` removes it; if a run is interrupted, run `tools/test-db --drop` once before the next.
+Every edit is to a tracked file and is undone by `git checkout` of that file or a revert of its commit. The tests keep their state in module variables that `forget_allowlist()` clears in each class's setup and teardown, so the file can be run any number of times. `tools/test-db --suffix refresh` rebuilds that one database from the migrations on each call and `tools/test-db --drop --suffix refresh` removes it; if a single-file run is interrupted, run the drop once before the next. `./tools/verify` drops its own databases on every exit path, and a second run started while one is going is refused with exit 3 and changes nothing. `tools/removal-check` works on a temporary copy and a database named from the copy's path, and leaves the working tree as `git status --porcelain` found it.
 
 If a session ends inside M1 after the failing tests are committed, the next session finds the tests in place, reads this plan's Progress and Surprises for what was recorded, and writes the code. If it ends with the code uncommitted in the tree, the next session reads the changed files against Plan of Work, runs the checks on them, and commits them or mends them.
 
@@ -266,7 +309,31 @@ Nothing in this plan touches production, the migrations, or a database row.
 
 ## Artifacts and Notes
 
-The author's `./tools/verify` run on 2026-11-24, begun at `59a487b` with no plan file in the tree, exit 0:
+The `./tools/verify` run of 2026-12-23 at `f50e9bd` (the tree of `e589ce3` and this plan file), exit 0. This is the baseline:
+
+    verify: pytest tiers run with -n auto on 8 cores.
+    4986 passed, 5 skipped, 4 xfailed, 10 warnings in 48.43s
+    1227 passed, 17 warnings in 30.37s
+    judge fixtures: 12 of 12 passed
+    workflows: 2 of 2 ok
+    workflows-stub: 5 of 5 ok
+    147 passed, 1 warning in 11.56s
+    plans: 1 of 1 ok
+    101 passed, 1 warning in 81.66s (0:01:21)
+    verify: test-db ... ok (0s)
+    verify: unit+web+services ... ok (51s)
+    verify: integration ... ok (31s)
+    verify: judge-fixtures ... ok (1s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (12s)
+    verify: plans ... ok (0s)
+    verify: removal-check-fixtures ... ok (81s)
+    verify: 176s of the 360 s budget (AGENTS.md Commands).
+    verify: all 7 checks passed in 176s.
+
+(The `test-db` line also prints the database's URL, left out here.) `AGENTS.md` Commands states the budget, 360 seconds, and about 170 seconds for a run on this machine.
+
+Kept as history and no longer the baseline, the author's `./tools/verify` run on 2026-11-24, begun at `59a487b` with no plan file in the tree, exit 0:
 
     3954 passed, 5 skipped, 4 xfailed, 2 warnings in 205.54s (0:03:25)
     1182 passed, 2 warnings in 134.51s (0:02:14)
@@ -281,9 +348,9 @@ The author's `./tools/verify` run on 2026-11-24, begun at `59a487b` with no plan
     verify: plans ... ok (0s)
     verify: all 6 checks passed in 354s.
 
-That is about twice the 180-second budget `AGENTS.md` states; row `D93` holds the history of that difference, and this plan adds its readings there and looks for no cause.
+On that day the run was about twice the 180-second budget `AGENTS.md` then stated, and row `D93` held the history of that difference. Plan `verify-inside-its-budget` has since put the pytest checks on one worker per core, set the budget at 360 seconds, and deleted the row; this plan writes its readings in its own Progress evidence and nowhere else.
 
-The route today, for comparison (`src/docket/web/admin.py`):
+The route today, for comparison (`src/docket/web/admin.py`, lines 334 to 338 at `e589ce3`, unchanged since authoring):
 
     source_security.invalidate_cache()
     return (
@@ -315,3 +382,5 @@ No new library. At the end of M1, `src/docket/web/source_security.py` defines, b
 ## Revision note
 
 2026-11-24, authoring. This is the first version of the plan, written from the operator's goal and a scoping brief that is not committed as a file; its content is in Purpose and Context above. What the plan deliberately leaves out, from that brief and from the author's own research: the other three proposals of `D209` (logging for the web process, a Railway health check address, a shared keep-and-ask-again helper), which the goal says stay deferred under their own triggers; `D209`'s main subject, the reading of the request path for other handlers that answer with a default, and its re-read of production's `base_url` rows; a CSRF token on this route (`D14`, issue #83), which is a change to every admin POST; `D211`, the `base_url` that is skipped with no log line, which limits what "read" means and keeps its own trigger; a button or page for the refresh, since the goal is what the route does and says; the four web modules `D7` still names; any rewriting of decision `0136`, which is kept whole and joined by a new record; any edit to `src/docket/web/__init__.py`, whose one out-of-date comment is recorded on `D34` instead; the removal of `invalidate_cache`; a `Retry-After` header; and the deploy, which is the operator's, from a clean `main` after the merge. Three observations of the brief are not work for this plan: the local `main` ref was behind `origin/main` when the brief was written (the plan's checks name `origin/main`), the slug was free, and the GitHub MCP server did not connect in the scoping session or in the authoring session, where `gh` was used instead.
+
+2026-12-23, revision before any milestone, by a Claude Code session at the operator's request. The branch was moved onto `origin/main` at `e589ce3` (248 commits after the `59a487b` it was cut from) and every section was read against that tree. The goal, the scope, the design, the twelve tests, the three texts and the two milestones are unchanged, because none of the files the plan edits under `src/` or `tests/` changed in between. What changed, and why. (1) Debt rows that no longer exist: `D93`, `D82` and `D84` are paid and deleted, so M2 no longer writes a sentence on `D93` (its Progress entry was reworded in place, which the Decision Log records and which is allowed only because no milestone has run), Context's lists were made again by the grep, and six rows the grep now prints were added to them with `D10`, `D249` and `D252`. (2) The check command: `./tools/verify` has seven checks, runs in about 176 seconds against a 360-second budget and refuses a second run with exit 3, so the baseline in Artifacts and Notes is the run of this date and the expected totals are `4997`, `1227`, `147` and `101`. (3) The single-file command takes `--suffix refresh`, keeps its output in a file and prints its exit status. (4) The removal check is made with `tools/removal-check` on `tests/removals/allowlist-refresh-says-if-it-read/m1.json` (decision `0156`), and Plan of Work names the rules the file covers. (5) The count of `docs/DEBT.md` lines naming this plan starts at 1, because `D70` names it, and still ends at 5. The Validation clauses re-read against the changed rules: M1's verify clause (seven checks, the new totals, the budget line), M1's new removal-check clause, M2's count of five, and M2's verify clause; the single-file totals (`11 failed, 86 passed`, then `97 passed`) depend on nothing that changed. Not done by this revision: no code, test or document other than this file was changed; the open pull requests and production were not read; the operator's expected `7 hosts` still rests on `D209`'s reading of production on 2026-11-23.
