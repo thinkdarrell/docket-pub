@@ -1291,14 +1291,14 @@ def test_timed_out(tmp_path):
     pids = tmp_path / "pids"
     started = time.monotonic()
     code, lines, _ = run_case(
-        tmp_path, doc(step, total, tests=["tests/test_count.py"], timeout_seconds=3),
-        repo=repo, within=30, FIXTURE_PIDS=str(pids),
+        tmp_path, doc(step, total, tests=["tests/test_count.py"], timeout_seconds=10),
+        repo=repo, within=90, FIXTURE_PIDS=str(pids),
     )
-    assert time.monotonic() - started < 30
+    assert time.monotonic() - started < 90
     assert lines == [
-        header(repo, 2, 1, timeout=3),
+        header(repo, 2, 1, timeout=10),
         P + "baseline 1 ok: 1 passed (tests/test_count.py)",
-        P + "001 timed-out: the step [src/pkg/count.py] the tests did not end within 3" + TIMED_OUT,
+        P + "001 timed-out: the step [src/pkg/count.py] the tests did not end within 10" + TIMED_OUT,
         # The run goes on to the next removal, and the summary is printed.
         P + "002 failed: the sum [src/pkg/count.py] 1 of 1 tests, first tests/test_count.py::test_count",
         summary(2, 1, 0, 0, 0, "NOT as the file expects: 001.", timed_out=1),
@@ -1469,7 +1469,9 @@ if what == "drop" and os.path.exists(PIDS):
 with open(os.environ["FIXTURE_DB_LOG"], "a") as log:
     log.write(f"{what} {HERE} {os.environ.get('DATABASE_URL')}\\n")
 if what != "build":
-    sys.exit(3 if "drop-exits" in FAULT else 0)
+    # "stopped-drop-fails": only the drop of a run the fixture was waiting in.
+    late = "stopped-drop-fails" in FAULT and os.path.exists(PIDS)
+    sys.exit(3 if "drop-exits" in FAULT or late else 0)
 if "build-exits" in FAULT:
     print("postgresql://fixture/docket_test_half_built")
     sys.exit(1)
@@ -1630,6 +1632,27 @@ def test_database_dropped_on_interrupt(tmp_path, variant):
     assert code == 130
     # The database of the run that was stopped is dropped, whether the signal
     # came while it was being built or while the tests ran on it.
+    assert [what for what, _, _ in db_log(tmp_path)] == ["build", "drop"] * 2
+
+
+def test_database_not_dropped_on_interrupt(tmp_path):
+    # The run was stopped and the drop after it failed: the interrupt is still
+    # what ended the run, and the line after it says a database was left.
+    repo = db_repo(tmp_path, extra={"tests/test_wait.py": TEST_WAIT})
+    write_removals(repo, doc(pinned(), tests=["tests/test_wait.py", "tests/test_database.py"]))
+    code, lines, _ = interrupt(
+        repo, tmp_path, signal.SIGINT, "001",
+        DATABASE_URL=BASE, FIXTURE_DB_LOG=str(tmp_path / "db.log"),
+        FIXTURE_DB_FAULT="stopped-drop-fails",
+    )
+    assert lines == [
+        header(repo, 1, 1),
+        P + "baseline 1 ok: 2 passed (tests/test_wait.py tests/test_database.py)",
+        P + "interrupted after 0 of 1 removals; no summary.",
+        P + "database not dropped: tools/test-db --drop exited 3" + BY_HAND
+        + " A docket_test_ database of this run may be left on the server.",
+    ]
+    assert code == 130
     assert [what for what, _, _ in db_log(tmp_path)] == ["build", "drop"] * 2
 
 

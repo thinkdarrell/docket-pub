@@ -10,7 +10,8 @@ file, and a run in which no process opened it is a refusal, never a verdict.
 When the copy holds an executable tools/test-db, each test run is on a
 database of its own, built by the copy's script before the run and dropped
 after it. The working tree is never written, and a run stopped by SIGINT or
-SIGTERM leaves no process, database or temporary file. Standard output holds
+SIGTERM leaves no process or temporary file, and no database unless the drop
+fails, which its last line then says. Standard output holds
 no duration and no temporary path. The contract is
 docs/capabilities/removal-check.md; the file format and the lines the card
 does not give are in docs/specs/operations.md, Tests.
@@ -47,7 +48,7 @@ DATABASE_LIMIT = 120
 RESOLVE = "from docket.config import DATABASE_URL; print(DATABASE_URL)"
 # "stop" is the signal that asked the run to stop; "done" and "total" are the
 # removals judged so far and in all, for the line an interrupted run prints.
-RUN = {"stop": None, "done": 0, "total": 0}
+RUN = {"stop": None, "done": 0, "total": 0, "left": None}
 
 # The probe: the sitecustomize module of every Python process of a test run,
 # found through the first entry of PYTHONPATH. It appends the real path of
@@ -468,9 +469,12 @@ def run_tests(limit, server, area, copy, tests, name, watched):
             # stopped half way included; a drop is not cut short by a signal.
             try:
                 test_db(run, copy, env, server, "--drop", interruptible=False)
-            except DatabaseRefusal:
+            except DatabaseRefusal as exc:
                 if ended:
                     raise
+                # What stopped the run is still what is reported; a run
+                # stopped by a signal says this beside it.
+                RUN["left"] = str(exc)
     note(f"{name} took {time.monotonic() - started:.1f}s")
     try:
         with open(log, "rb") as handle:
@@ -709,6 +713,11 @@ if __name__ == "__main__":
     except Interrupted:  # the temporary area is gone by now
         say(f"interrupted after {RUN['done']} of {RUN['total']} removals; no summary.")
         code = 130
+        if RUN["left"]:
+            say(
+                f"database not dropped: {RUN['left']}"
+                " A docket_test_ database of this run may be left on the server."
+            )
     except Exception as exc:  # an error of the tool's own is never a verdict
         say(f"internal error: {type(exc).__name__}: {exc}; no verdict was reached.")
         code = 70
