@@ -1,4 +1,4 @@
-# 0157 — The allowlist refresh asks the database in the request and says what the read gave
+# 0158 — The allowlist refresh asks the database in the request and says what the read gave
 
 ## Decision
 
@@ -20,7 +20,7 @@ What was observed when this was written: twelve tests in `tests/unit/test_source
 
 ## Date
 
-2026-12-24 (UTC), plan `allowlist-refresh-says-if-it-read`, at the operator's choice of 2026-11-24.
+2026-12-24 (UTC), plan `allowlist-refresh-says-if-it-read`, at the operator's choice of 2026-11-24. The plan's M2 numbered this record `0157` from the refs its checkout held; the plan's retro, the same day, found that number spent on the open pull request #224 (the budget of `./tools/verify`) and renumbered this record `0158` before either was merged. The plan file cites it as `0157`.
 
 ## Status
 
