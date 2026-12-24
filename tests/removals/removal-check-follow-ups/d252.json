@@ -1,0 +1,23 @@
+{
+  "tests": [
+    "tools/fixtures/removal-check/test_removal_check_cases.py::test_database_not_dropped_on_interrupt"
+  ],
+  "removals": [
+    {
+      "label": "interrupt: a drop that failed is written down",
+      "file": "tools/removal_check.py",
+      "find": "                RUN[\"left\"] = str(exc)\n"
+    },
+    {
+      "label": "interrupt: a drop that failed is said after the interrupted line",
+      "file": "tools/removal_check.py",
+      "find": "        if RUN[\"left\"]:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "interrupt: the line says a database may be left",
+      "file": "tools/removal_check.py",
+      "find": "                \" A docket_test_ database of this run may be left on the server.\"\n"
+    }
+  ]
+}

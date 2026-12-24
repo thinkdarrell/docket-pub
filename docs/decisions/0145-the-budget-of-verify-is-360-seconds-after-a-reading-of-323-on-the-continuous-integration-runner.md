@@ -18,4 +18,4 @@ As `0144` said of 300, the number is over the 300 seconds an agent's command is 
 
 ## Status
 
-accepted
+superseded by 0157
