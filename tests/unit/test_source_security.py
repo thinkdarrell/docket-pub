@@ -387,7 +387,9 @@ class TestAllowlistCache:
 
 
 class TestRefreshSourceSecurityRoute:
-    """End-to-end check on the admin endpoint that invalidates the cache.
+    """End-to-end check on the admin endpoint that reads the allowlist
+    from the database inside the request and answers with what the read
+    gave (plan `allowlist-refresh-says-if-it-read`, M1).
 
     Uses ``create_app()`` directly (not the lighter test-only Flask app
     other partial tests build) because the endpoint lives on the real
@@ -405,21 +407,6 @@ class TestRefreshSourceSecurityRoute:
         app = create_app()
         app.config["SECRET_KEY"] = "test-only"
         return app
-
-    def test_post_invalidates_cache(self):
-        """Authenticated POST clears ``_CACHE``."""
-        app = self._make_app()
-        # Prime the cache with a fake DB read so we have something to clear.
-        fn = _make_urls_fn(["https://newcity.example.gov"])
-        source_security.get_allowlist(fn)
-        assert source_security._CACHE is not None
-
-        with app.test_client() as client:
-            with client.session_transaction() as sess:
-                sess["admin_user"] = "tester"
-            resp = client.post("/admin/source-security/refresh")
-        assert resp.status_code == 200
-        assert source_security._CACHE is None
 
     def test_get_returns_405(self):
         """GET is rejected — the endpoint is POST-only so it can't be
@@ -440,6 +427,91 @@ class TestRefreshSourceSecurityRoute:
         assert resp.status_code in (302, 303)
         assert "/admin/login" in resp.headers.get("Location", "")
 
+    def _post(self, app):
+        with app.test_client() as client:
+            with client.session_transaction() as sess:
+                sess["admin_user"] = "tester"
+            return client.post("/admin/source-security/refresh")
+
+    def test_post_reads_the_database_and_says_how_many_hosts(self, monkeypatch):
+        app = self._make_app()
+        fn, calls = _counting_fn([_A])
+        monkeypatch.setattr("docket.services.query.list_active_base_urls", fn)
+        resp = self._post(app)
+        assert calls[0] == 1
+        assert resp.status_code == 200
+        assert resp.mimetype == "text/plain"
+        body = resp.get_data(as_text=True)
+        assert "read from the database: 7 hosts allowed" in body
+        assert "1 more" in body
+        assert source_security._CACHE is not None
+        assert source_security.is_url_safe("https://newcity.example.gov/page")
+
+    def test_post_with_a_failing_read_answers_503_names_the_error_and_keeps_the_list(
+        self, monkeypatch
+    ):
+        app = self._make_app()
+        source_security.get_allowlist(_make_urls_fn([_A]))
+        monkeypatch.setattr(
+            "docket.services.query.list_active_base_urls", _failing_fn
+        )
+        resp = self._post(app)
+        assert resp.status_code == 503
+        assert resp.mimetype == "text/plain"
+        body = resp.get_data(as_text=True)
+        assert "RuntimeError: DB down" in body
+        assert "last list the database gave (7 hosts)" in body
+        assert source_security.is_url_safe("https://newcity.example.gov/page")
+
+    def test_post_with_a_failing_read_and_no_list_loaded_says_only_the_fixed_domains(
+        self, monkeypatch
+    ):
+        app = self._make_app()
+        monkeypatch.setattr(
+            "docket.services.query.list_active_base_urls", _failing_fn
+        )
+        resp = self._post(app)
+        assert resp.status_code == 503
+        body = resp.get_data(as_text=True)
+        assert "RuntimeError: DB down" in body
+        assert "only the 6 fixed domains" in body
+
+    def test_a_database_that_never_answers_gives_503_and_names_the_timeout(
+        self, monkeypatch
+    ):
+        """The route, the real service function and the real driver,
+        against a local socket that accepts a connection and never
+        answers."""
+        app = self._make_app()
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            s.listen(8)  # never accepted
+            port = s.getsockname()[1]
+            monkeypatch.setattr(
+                "docket.db.DATABASE_URL",
+                f"postgresql://u:p@127.0.0.1:{port}/x",
+            )
+            monkeypatch.setenv("PGCONNECT_TIMEOUT", "2")
+            started = time.monotonic()
+            resp = self._post(app)
+            elapsed = time.monotonic() - started
+        assert resp.status_code == 503
+        body = resp.get_data(as_text=True)
+        assert "OperationalError" in body
+        assert "timeout expired" in body
+        assert 1 < elapsed < 8
+
+    def test_unauthed_post_does_not_ask_the_database(self, monkeypatch):
+        """The sign-in check comes before the read."""
+        app = self._make_app()
+        fn, calls = _counting_fn([_A])
+        monkeypatch.setattr("docket.services.query.list_active_base_urls", fn)
+        with app.test_client() as client:
+            resp = client.post("/admin/source-security/refresh")
+        assert resp.status_code in (302, 303)
+        assert "/admin/login" in resp.headers.get("Location", "")
+        assert calls[0] == 0
+
 
 # ---------------------------------------------------------------------------
 # When the allowlist's query fails (plan
@@ -456,6 +528,21 @@ _B = "https://othercity.example.org"
 
 def _failing_fn():
     raise RuntimeError("DB down")
+
+
+def _counting_fn(urls):
+    """A urls_fn that returns ``urls`` and the one-item list counting its calls."""
+    calls = [0]
+
+    def _fn():
+        calls[0] += 1
+        return list(urls)
+
+    return _fn, calls
+
+
+def _must_not_be_called():
+    raise AssertionError("the database was asked")
 
 
 def _expire():
@@ -727,6 +814,151 @@ class TestAllowlistWhenTheQueryFails:
         assert "OperationalError" in message
         assert "timeout expired" in message
         assert "\n" not in message
+
+
+# ---------------------------------------------------------------------------
+# refresh_allowlist: the read the admin's refresh makes inside its request
+# (plan `allowlist-refresh-says-if-it-read`, M1). It always asks, it waits
+# for a read in flight and then asks, and a failed refresh is the same
+# event as any failed read. The function is read as an attribute at the
+# moment of each call so that this file still collects where it does not
+# exist.
+# ---------------------------------------------------------------------------
+
+
+class TestRefreshAllowlist:
+    def setup_method(self):
+        source_security.forget_allowlist()
+
+    def teardown_method(self):
+        source_security.forget_allowlist()
+
+    def test_a_refresh_reads_at_once_and_reports_the_list_it_read(self):
+        result = source_security.refresh_allowlist(_make_urls_fn([_A]))
+        assert result.error is None
+        assert result.served == STATIC_ALLOWED_DOMAINS | {"newcity.example.gov"}
+        assert len(result.served) == 7
+        assert result.last_loaded_kept is False
+        assert source_security._CACHE is not None
+        assert source_security.get_allowlist(_must_not_be_called) == result.served
+
+    def test_a_refresh_replaces_a_list_that_is_not_yet_due(self):
+        source_security.get_allowlist(_make_urls_fn([_A]))
+        fn, calls = _counting_fn([_B])
+        result = source_security.refresh_allowlist(fn)
+        assert calls[0] == 1
+        assert "othercity.example.org" in result.served
+        assert "newcity.example.gov" not in result.served
+        served = source_security.get_allowlist(_must_not_be_called)
+        assert "othercity.example.org" in served
+        assert "newcity.example.gov" not in served
+
+    def test_a_refresh_that_fails_reports_the_error_and_keeps_the_last_list(
+        self, caplog
+    ):
+        source_security.get_allowlist(_make_urls_fn([_A]))
+        with caplog.at_level(logging.DEBUG, logger=_LOGGER):
+            result = source_security.refresh_allowlist(_failing_fn)
+        assert result.error == "RuntimeError: DB down"
+        assert result.last_loaded_kept is True
+        assert "newcity.example.gov" in result.served
+        records = _records(caplog)
+        assert len(records) == 1
+        assert records[0].levelno == logging.WARNING
+        assert records[0].getMessage().startswith("source allowlist: query failed")
+        remaining = source_security._CACHE[0] - time.monotonic()
+        assert 0 < remaining <= source_security._RETRY_SECONDS
+
+    def test_a_refresh_that_fails_with_no_list_loaded_reports_the_fixed_domains(
+        self, caplog
+    ):
+        with caplog.at_level(logging.DEBUG, logger=_LOGGER):
+            result = source_security.refresh_allowlist(_failing_fn)
+        assert result.error == "RuntimeError: DB down"
+        assert result.last_loaded_kept is False
+        assert result.served == STATIC_ALLOWED_DOMAINS
+        records = _records(caplog)
+        assert len(records) == 1
+        assert records[0].levelno == logging.ERROR
+
+    def test_a_refresh_asks_inside_the_retry_interval_and_logs_the_recovery(
+        self, caplog
+    ):
+        source_security.get_allowlist(_make_urls_fn([_A]))
+        _expire()
+        source_security.get_allowlist(_failing_fn)
+        fn, calls = _counting_fn([_A])
+        with caplog.at_level(logging.DEBUG, logger=_LOGGER):
+            result = source_security.refresh_allowlist(fn)
+        assert calls[0] == 1
+        assert result.error is None
+        recovered = [
+            r for r in _records(caplog)
+            if "the database answered again" in r.getMessage()
+        ]
+        assert len(recovered) == 1
+
+    def test_a_caller_with_a_list_does_not_wait_for_a_refresh_in_flight(self):
+        source_security.get_allowlist(_make_urls_fn([_A]))
+        _expire()
+        asking = threading.Event()
+        release = threading.Event()
+
+        def _blocking_fn():
+            asking.set()
+            release.wait(3)  # bounded, so a tree where callers wait fails
+            return [_A]
+
+        # Read here, not in the thread, so a missing function fails the test.
+        refresh = source_security.refresh_allowlist
+        thread = threading.Thread(target=refresh, args=(_blocking_fn,))
+        thread.start()
+        try:
+            assert asking.wait(3)
+            started = time.monotonic()
+            result = source_security.get_allowlist(_must_not_be_called)
+            elapsed = time.monotonic() - started
+        finally:
+            release.set()
+            thread.join(5)
+        assert elapsed < 0.2
+        assert "newcity.example.gov" in result
+
+    def test_a_refresh_waits_for_a_read_in_flight_and_then_reads(self):
+        source_security.get_allowlist(_make_urls_fn([_A]))
+        _expire()
+        asking = threading.Event()
+        release = threading.Event()
+
+        def _blocking_fn():
+            asking.set()
+            release.wait(3)
+            return [_A]
+
+        fn, calls = _counting_fn([_B])
+        results = []
+        refresh = source_security.refresh_allowlist
+        reader = threading.Thread(
+            target=source_security.get_allowlist, args=(_blocking_fn,)
+        )
+        refresher = threading.Thread(target=lambda: results.append(refresh(fn)))
+        reader.start()
+        try:
+            assert asking.wait(3)
+            refresher.start()
+            refresher.join(0.2)
+            still_waiting = refresher.is_alive()
+            calls_while_waiting = calls[0]
+        finally:
+            release.set()
+            reader.join(5)
+            refresher.join(5)
+        assert still_waiting
+        assert calls_while_waiting == 0
+        assert not reader.is_alive() and not refresher.is_alive()
+        assert calls[0] == 1
+        assert len(results) == 1
+        assert "othercity.example.org" in results[0].served
 
 
 # ---------------------------------------------------------------------------
