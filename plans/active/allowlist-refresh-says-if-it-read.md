@@ -19,7 +19,7 @@ This takes one of four proposals that row `D209` of `docs/DEBT.md` records as no
 ## Progress
 
 - [x] (2026-12-24 01:26Z) M1: an authenticated `POST /admin/source-security/refresh` reads the allowlist from the database inside the request, through the new `refresh_allowlist` in `src/docket/web/source_security.py`, and answers in plain text with what happened (200 and the number of hosts when the read succeeded; 503, the error and what is still being served when it did not); the twelve new tests of `tests/unit/test_source_security.py` were committed before the code with eleven of them failing, `test_post_invalidates_cache` is gone, and `./tools/verify` exits zero.
-- [ ] M2: the documents say what the route now does: `docs/specs/operations.md` states the refresh and its answers and `docs/specs/index.md` names it, a new record under `docs/decisions/` holds the rule and its reasons, row `D209` of `docs/DEBT.md` no longer carries the refresh-route proposal while its other three proposals keep their triggers, a new row lists the operator's look after the merge, rows `D211`, `D34` and `D14` each gain one dated sentence, and `./tools/verify` exits zero.
+- [x] (2026-12-24 01:34Z) M2: the documents say what the route now does: `docs/specs/operations.md` states the refresh and its answers and `docs/specs/index.md` names it, a new record under `docs/decisions/` holds the rule and its reasons, row `D209` of `docs/DEBT.md` no longer carries the refresh-route proposal while its other three proposals keep their triggers, a new row lists the operator's look after the merge, rows `D211`, `D34` and `D14` each gain one dated sentence, and `./tools/verify` exits zero.
 
 ## Surprises & Discoveries
 
@@ -125,6 +125,8 @@ As authored on 2026-11-24, nothing has been executed, so no milestone has a surp
 As authored on 2026-11-24, nothing has been executed and there is no outcome to compare with the purpose.
 
 M1 (2026-12-24). The behaviour of the Purpose exists in the code and is shown by tests: an authenticated `POST /admin/source-security/refresh` asks the database inside the request and answers 200 with the host count, or 503 with the error and what is still served, in plain text; a test runs the route against a socket that never answers and reads `OperationalError` and `timeout expired` in a 503. Every acceptance clause of M1 was observed (Artifacts and Notes), with one clause observed by another road than the one it words (the second Surprises entry of this date). What remains: M2, the documents (`docs/specs/operations.md` and `index.md`, the decision record, `D209` and the other rows), and after the merge the operator's look on production. Nothing M1 recorded changes a text or a rule M2's draft sentences state. Out of date until M2 and after: the comment above `is_source_url_safe` in `src/docket/web/__init__.py`, left alone as the Decision Log says, which M2 records on `D34`.
+
+M2 (2026-12-24). The documents state what M1 built: `docs/specs/operations.md` holds the refresh and its answers and `docs/specs/index.md` names it, decision `0157` holds the rule and what each part of it was chosen over, row `D209` of `docs/DEBT.md` carries three proposals where it carried four, row `D253` holds the operator's look, and rows `D211`, `D34` and `D14` each have their sentence. Every clause of M2's acceptance was observed (Artifacts and Notes), with no carve-out. Both milestones are ticked, so the purpose is met as far as a session can show it: the route asks in the request and says what the read gave, in tests and in the documents, and has not been asked on production. What remains is not a milestone: the closing of the plan (its move to `plans/completed/` and whatever the closing sequence adds), and the operator's three steps of `D253`, the first of which is the read of the open pull requests that this session, told nothing outside the repository was available, did not make before taking `0157` and `D253`. A lesson for whoever revises `D70`: Plan of Work worded the numbering rule "after a `git fetch origin`" and the session's instructions forbade the fetch, so the plan and the instructions disagreed and the session followed the narrower one and said so.
 
 ## Context and Orientation
 
@@ -435,6 +437,25 @@ M1, the closing `./tools/verify` (M1 session, 2026-12-24, at `7f5006a`, tree cle
 The four totals are the four Validation and Acceptance expects. After it, `git diff --stat origin/main -- src/docket/web/__init__.py src/docket/services/query.py` printed nothing (`origin/main` is `e589ce3`; no fetch was made by this session). The commit that ticks M1 changes this plan file alone, so `7f5006a` is the commit of a passing run for the M2 session's starting check.
 
 M2, the documents (M2 session, 2026-12-24, on the tree of `40f834a` with `docs/specs/operations.md`, `docs/specs/index.md` and `docs/DEBT.md` edited and `docs/decisions/0157-the-allowlist-refresh-asks-the-database-in-the-request-and-says-what-the-read-gave.md` added). The eight greps of Concrete Steps, in their order, printed `0`, `1`, `1`, `1`, `1`, `1`, `1` and `5`; the five lines of `docs/DEBT.md` that name the plan begin `| D14 `, `| D34 `, `| D70 `, `| D211 ` and `| D253 `. `git diff --stat 40f834a -- src tests` printed nothing. Each of the rows `D14`, `D34`, `D209`, `D211` and `D253` still splits into five cells on ` | `. The edits were made by a script that refused to write unless each text it replaced occurred exactly once.
+
+M2, the closing `./tools/verify` (M2 session, 2026-12-24, at `46f9302`, tree clean before and after), exit 0:
+
+    4997 passed, 5 skipped, 4 xfailed, 10 warnings in 40.97s
+    1227 passed, 17 warnings in 27.71s
+    judge fixtures: 12 of 12 passed
+    workflows: 2 of 2 ok
+    workflows-stub: 5 of 5 ok
+    147 passed, 1 warning in 10.53s
+    plans: 1 of 1 ok
+    101 passed, 1 warning in 77.15s (0:01:17)
+    verify: unit+web+services ... ok (43s)
+    verify: integration ... ok (28s)
+    verify: transcriber ... ok (11s)
+    verify: removal-check-fixtures ... ok (77s)
+    verify: 161s of the 360 s budget (AGENTS.md Commands).
+    verify: all 7 checks passed in 161s.
+
+The commit that ticks M2 changes this plan file alone.
 
 ## Interfaces and Dependencies
 
