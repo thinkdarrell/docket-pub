@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 from flask import (
     Blueprint,
+    Response,
     abort,
     current_app,
     flash,
@@ -308,19 +309,29 @@ def errors_escalate(item_id: int):
 
 @bp.route("/source-security/refresh", methods=["POST"])
 def refresh_source_security():
-    """Invalidate the cached source-anchor domain allowlist.
+    """Read the source-anchor domain allowlist from the database now and
+    say, in plain text, what the read gave.
 
     The allowlist (static platform domains + dynamic municipality hosts
-    from ``municipalities.adapter_config->>'base_url'``) is cached at
-    module level with a 10-minute TTL inside
-    :mod:`docket.web.source_security`. Onboarding a new municipality
-    will be picked up automatically within the TTL window; this endpoint
-    forces an immediate refresh by clearing the cache. The next render
-    that calls ``is_source_url_safe`` (or any direct call to
-    :func:`source_security.get_allowlist`) re-reads from the DB. A
-    re-read that fails serves the last list that loaded and is logged
-    (``source allowlist: query failed``); it is tried again 30 seconds
-    later.
+    from ``municipalities.adapter_config->>'base_url'``) is kept at
+    module level inside :mod:`docket.web.source_security` and read again
+    ten minutes after a read that succeeded, so a new municipality is
+    picked up within that window. This endpoint asks at once, inside the
+    request, through :func:`source_security.refresh_allowlist`, and its
+    answer says which happened:
+
+    * 200 when the read succeeded, with the number of hosts now allowed;
+    * 503 when it failed or was ended by one of the web process's
+      database limits, with the error and what is served in the list's
+      place: the last list the database gave, or, when none has loaded
+      in the process, only the fixed domains.
+
+    A failed refresh is one more failed read: it is logged
+    (``source allowlist: query failed``), the last list that loaded is
+    kept, and the next page that needs the list asks again 30 seconds
+    later. The request waits for a read another thread has in flight and
+    then makes its own. The body is ``text/plain``, so nothing in an
+    error's text is read as markup.
 
     POST-only so accidental browser navigation (`GET /admin/source-
     security/refresh`) can't trigger a refresh — defense against the
@@ -331,11 +342,35 @@ def refresh_source_security():
     """
     from docket.web import source_security
 
-    source_security.invalidate_cache()
-    return (
-        "Allowlist cache invalidated. Next request will refresh from DB.",
-        200,
+    result = source_security.refresh_allowlist()
+    n = len(result.served)
+    f = len(source_security.STATIC_ALLOWED_DOMAINS)
+    again = (
+        f"The next page that needs the list at least "
+        f"{source_security._RETRY_SECONDS} seconds from now asks again; "
+        f"POST again to ask now."
     )
+    if result.error is None:
+        status = 200
+        text = (
+            f"Allowlist read from the database: {n} hosts allowed, the {f} "
+            f"fixed domains and {n - f} more from the active cities' "
+            f"base_url values."
+        )
+    elif result.last_loaded_kept:
+        status = 503
+        text = (
+            f"Allowlist not read from the database ({result.error}). Still "
+            f"serving the last list the database gave ({n} hosts). {again}"
+        )
+    else:
+        status = 503
+        text = (
+            f"Allowlist not read from the database ({result.error}). No "
+            f"list has loaded in this process, so only the {f} fixed "
+            f"domains are allowed. {again}"
+        )
+    return Response(text + "\n", status=status, mimetype="text/plain")
 
 
 # --- Calibration dashboard --------------------------------------------------

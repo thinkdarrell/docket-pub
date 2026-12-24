@@ -25,7 +25,8 @@ the database ten minutes after a read that succeeded (see
 :func:`get_allowlist`), so a new city is visible within ten minutes
 with no redeploy, and the admin endpoint
 ``POST /admin/source-security/refresh`` (see :mod:`docket.web.admin`)
-forces the next call to read by calling :func:`invalidate_cache`.
+reads the list inside its request with :func:`refresh_allowlist` and
+answers with what the read gave.
 
 When the read fails or times out, the error is logged in a line that
 begins ``source allowlist:``, the last list the database gave goes on
@@ -50,7 +51,7 @@ from __future__ import annotations
 import logging
 import time
 from threading import Lock
-from typing import Callable, Iterable
+from typing import Callable, Iterable, NamedTuple
 from urllib.parse import urlparse, urlsplit
 
 logger = logging.getLogger(__name__)
@@ -267,7 +268,6 @@ def get_allowlist(
     another thread's read: it returns that list. Never raises on a
     failed read.
     """
-    global _CACHE, _LAST_LOADED, _LAST_ATTEMPT_FAILED
     cached = _CACHE
     if cached is not None and cached[0] > time.monotonic():
         return cached[1]
@@ -286,48 +286,108 @@ def get_allowlist(
         cached = _CACHE
         if cached is not None and cached[0] > time.monotonic():
             return cached[1]
-        if urls_fn is None:
-            from docket.services.query import list_active_base_urls as urls_fn  # noqa: F811
-        try:
-            allowlist = build_allowlist(urls_fn)
-        except Exception as exc:
-            error = f"{type(exc).__name__}: {' '.join(str(exc).split())}"
-            if _LAST_LOADED is not None:
-                served = _LAST_LOADED
-                logger.warning(
-                    "source allowlist: query failed (%s); serving the last "
-                    "list that loaded (%d hosts); next try in %d s",
-                    error, len(served), _RETRY_SECONDS,
-                )
-            else:
-                served = STATIC_ALLOWED_DOMAINS
-                logger.error(
-                    "source allowlist: query failed (%s); no list has loaded "
-                    "in this process, so only the fixed domains are allowed; "
-                    "next try in %d s",
-                    error, _RETRY_SECONDS,
-                )
-            _LAST_ATTEMPT_FAILED = True
-            _CACHE = (time.monotonic() + _RETRY_SECONDS, served)
-            return served
-        _LAST_LOADED = allowlist
-        _CACHE = (time.monotonic() + _CACHE_TTL_SECONDS, allowlist)
-        if _LAST_ATTEMPT_FAILED:
-            _LAST_ATTEMPT_FAILED = False
-            logger.warning(
-                "source allowlist: the database answered again (%d hosts)",
-                len(allowlist),
-            )
-        return allowlist
+        return _ask_and_store(urls_fn)[0]
     finally:
         _CACHE_LOCK.release()
+
+
+def _ask_and_store(
+    urls_fn: Callable[[], Iterable[str | None]] | None,
+) -> tuple[frozenset[str], str | None]:
+    """Ask the database for the list, store the outcome, and log it.
+
+    The caller holds ``_CACHE_LOCK``. Returns the list now being served
+    and the error as the log line carries it (``"TypeName: text"``), or
+    ``None`` when the read succeeded. This is the one place a read is
+    made, so a read :func:`get_allowlist` makes because the list is due
+    and a read :func:`refresh_allowlist` makes because an admin asked
+    are the same event: the same lines, the same kept list, the same
+    wait before the next try. Never raises on a failed read.
+    """
+    global _CACHE, _LAST_LOADED, _LAST_ATTEMPT_FAILED
+    if urls_fn is None:
+        from docket.services.query import list_active_base_urls as urls_fn  # noqa: F811
+    try:
+        allowlist = build_allowlist(urls_fn)
+    except Exception as exc:
+        error = f"{type(exc).__name__}: {' '.join(str(exc).split())}"
+        if _LAST_LOADED is not None:
+            served = _LAST_LOADED
+            logger.warning(
+                "source allowlist: query failed (%s); serving the last "
+                "list that loaded (%d hosts); next try in %d s",
+                error, len(served), _RETRY_SECONDS,
+            )
+        else:
+            served = STATIC_ALLOWED_DOMAINS
+            logger.error(
+                "source allowlist: query failed (%s); no list has loaded "
+                "in this process, so only the fixed domains are allowed; "
+                "next try in %d s",
+                error, _RETRY_SECONDS,
+            )
+        _LAST_ATTEMPT_FAILED = True
+        _CACHE = (time.monotonic() + _RETRY_SECONDS, served)
+        return served, error
+    _LAST_LOADED = allowlist
+    _CACHE = (time.monotonic() + _CACHE_TTL_SECONDS, allowlist)
+    if _LAST_ATTEMPT_FAILED:
+        _LAST_ATTEMPT_FAILED = False
+        logger.warning(
+            "source allowlist: the database answered again (%d hosts)",
+            len(allowlist),
+        )
+    return allowlist, None
+
+
+class RefreshResult(NamedTuple):
+    """What :func:`refresh_allowlist` found."""
+
+    served: frozenset[str]  # the list being served when the refresh returned
+    error: str | None  # None when the read succeeded, else "TypeName: text"
+    last_loaded_kept: bool  # the read failed and served is the last list the database gave
+
+
+def refresh_allowlist(
+    urls_fn: Callable[[], Iterable[str | None]] | None = None,
+) -> RefreshResult:
+    """Ask the database for the list now and say what the read gave.
+
+    For the admin's ``POST /admin/source-security/refresh``. Three rules
+    (plan `allowlist-refresh-says-if-it-read`, M1):
+
+    * It always asks, whether or not the list in memory is due and even
+      inside the ``_RETRY_SECONDS`` after a failed read: the admin asked
+      for a read now.
+    * It waits for a read another thread has in flight and then makes
+      its own, because a read that began before the request may have
+      begun before the city was added. Under a database that does not
+      answer it can therefore last as long as two reads.
+    * A failed refresh is the same event as any failed read
+      (:func:`_ask_and_store`): the same ``source allowlist:`` line, the
+      last list that loaded kept and never a wider one, and the next try
+      ``_RETRY_SECONDS`` later.
+
+    The list being served is not cleared while the read is in flight, so
+    a :func:`get_allowlist` caller whose list is not due returns it
+    without the lock and one whose list is due finds the lock taken and
+    returns the list in hand. ``urls_fn`` is as for :func:`get_allowlist`.
+    Never raises on a failed read.
+    """
+    with _CACHE_LOCK:
+        served, error = _ask_and_store(urls_fn)
+        kept = error is not None and _LAST_LOADED is not None
+    return RefreshResult(served=served, error=error, last_loaded_kept=kept)
 
 
 def invalidate_cache() -> None:
     """Make the next call of :func:`get_allowlist` ask the database.
 
-    Used by the admin refresh endpoint (instant onboarding for a newly-
-    added municipality). It clears the list being served and keeps the
+    Nothing in the application calls it: the admin refresh endpoint
+    called it until plan `allowlist-refresh-says-if-it-read`, and now
+    calls :func:`refresh_allowlist`, which reads in the request. It is
+    kept because the tests of the failed-read rules are stated through
+    it. It clears the list being served and keeps the
     last list that loaded and the record of a failed attempt: if the
     re-read then fails, that last list is served and the failure logged,
     so pressing refresh while the database is failing neither withholds
@@ -343,7 +403,7 @@ def forget_allowlist() -> None:
 
     For tests only, which need a clean state between cases. Nothing in
     the application calls it; the operator's refresh is
-    :func:`invalidate_cache`.
+    :func:`refresh_allowlist`.
     """
     global _CACHE, _LAST_LOADED, _LAST_ATTEMPT_FAILED
     _CACHE = None
