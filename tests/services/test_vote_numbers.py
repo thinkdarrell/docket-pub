@@ -109,7 +109,8 @@ def seeded():
             cur, mid, "1969-25", PREVIOUS + "RESOLUTION NO. 300-25\n" + AMENDS + TALLY)
         # Set to NULL, whole passage read: the number is the motion before's.
         s["null_whole"] = _vote(cur, mid, "1969-25", PREVIOUS + "a motion with no heading\n" + TALLY)
-        # Set to NULL, only the vote's own tally in the stored text.
+        # Left alone: only the vote's own tally in the stored text, so the text cannot
+        # show that the passage has no heading (plan `birmingham-votes-carry-printed-numbers`, M1).
         s["null_window"] = _vote(cur, mid, "970-25", AMENDS + TALLY)
         # Set from NULL.
         s["from_null"] = _vote(cur, mid, None, PREVIOUS + "ORDINANCE NO. 2091-G\nbody\n" + TALLY)
@@ -162,7 +163,6 @@ def test_plan_lists_each_vote_whose_number_would_change(seeded):
         {"id": seeded["changed"], "old": "970-25", "new": "1970-25"},
         {"id": seeded["changed_other"], "old": "1969-25", "new": "300-25"},
         {"id": seeded["null_whole"], "old": "1969-25", "new": None},
-        {"id": seeded["null_window"], "old": "970-25", "new": None},
         {"id": seeded["from_null"], "old": None, "new": "2091-G"},
     ]
 
@@ -176,9 +176,10 @@ def test_plan_counts(seeded):
         "unchanged": 2,
         "changed": 2,
         "set_null_whole_passage": 1,
-        "set_null_window_only": 1,
         "set_from_null": 1,
         "no_tally": 2,
+        "window_cannot_tell_null": 0,
+        "window_cannot_tell_numbered": 1,
         "links_still_found": 1,
         "links_not_found": 2,
     }
@@ -214,7 +215,7 @@ def test_apply_writes_the_planned_numbers_and_nothing_else(seeded):
     from docket.services.vote_numbers import apply_corrections, plan_corrections
 
     links_before = _links_checksum()
-    assert apply_corrections(SLUG, plan_corrections(SLUG)) == 5
+    assert apply_corrections(SLUG, plan_corrections(SLUG)) == 4
     vote_keys = [k for k in seeded if not k.startswith(("item_", "meeting_"))]
     assert {k: _numbers([seeded[k]])[seeded[k]] for k in vote_keys} == {
         "kept": "100-25",
@@ -222,7 +223,7 @@ def test_apply_writes_the_planned_numbers_and_nothing_else(seeded):
         "changed": "1970-25",
         "changed_other": "300-25",
         "null_whole": None,
-        "null_window": None,
+        "null_window": "970-25",
         "from_null": "2091-G",
         "no_tally": "5-25",
         "no_text": "7-25",
@@ -255,7 +256,7 @@ def test_apply_is_one_statement(seeded, monkeypatch):
 
     _Recording.statements = []
     monkeypatch.setattr(vote_numbers, "db", recording_db)
-    assert vote_numbers.apply_corrections(SLUG, plan) == 5
+    assert vote_numbers.apply_corrections(SLUG, plan) == 4
     assert len(_Recording.statements) == 1
     statement = " ".join(_Recording.statements[0].split())
     assert statement.startswith("UPDATE votes v SET resolution_number = x.new FROM (VALUES ")
@@ -266,13 +267,14 @@ def test_second_apply_changes_nothing(seeded):
     from docket.services.vote_numbers import apply_corrections, plan_corrections
 
     plan = plan_corrections(SLUG)
-    assert apply_corrections(SLUG, plan) == 5
+    assert apply_corrections(SLUG, plan) == 4
     # The same plan again: the guard finds no row still holding its old number.
     assert apply_corrections(SLUG, plan) == 0
     # A plan made now has nothing in it, and applying it issues no statement.
     again = plan_corrections(SLUG)
     assert again["changes"] == []
-    assert again["counts"]["unchanged"] == 7
+    assert again["counts"]["unchanged"] == 6
+    assert again["counts"]["window_cannot_tell_numbered"] == 1
     assert apply_corrections(SLUG, again) == 0
 
 
@@ -283,14 +285,31 @@ def test_guard_leaves_a_row_another_hand_changed_since_the_plan(seeded):
     with db_cursor() as cur:
         cur.execute("UPDATE votes SET resolution_number = '1971-25' WHERE id = %s", (seeded["changed"],))
         cur.execute("UPDATE votes SET resolution_number = '8-25' WHERE id = %s", (seeded["from_null"],))
-    assert apply_corrections(SLUG, plan) == 3
+    assert apply_corrections(SLUG, plan) == 2
     numbers = _numbers([seeded["changed"], seeded["from_null"], seeded["null_whole"], seeded["null_window"]])
     assert numbers == {
         seeded["changed"]: "1971-25",
         seeded["from_null"]: "8-25",
         seeded["null_whole"]: None,
-        seeded["null_window"]: None,
+        seeded["null_window"]: "970-25",
     }
+
+
+def test_a_recovered_number_is_left_alone_by_the_correction(seeded):
+    """A number read from the whole minutes: the stored text is one tally and no heading."""
+    from docket.services.vote_numbers import apply_corrections, plan_corrections
+
+    with db_cursor() as cur:
+        recovered = _vote(cur, seeded["meeting_id"], "1970-25", "the last lines of a long resolution\n" + TALLY)
+        still_null = _vote(cur, seeded["meeting_id"], None, "the last lines of another\n" + TALLY)
+    plan = plan_corrections(SLUG)
+    assert recovered not in [c["id"] for c in plan["changes"]]
+    assert still_null not in [c["id"] for c in plan["changes"]]
+    assert plan["counts"]["window_cannot_tell_numbered"] == 2
+    assert plan["counts"]["window_cannot_tell_null"] == 1
+    assert plan["counts"]["unchanged"] == 2
+    apply_corrections(SLUG, plan)
+    assert _numbers([recovered, still_null]) == {recovered: "1970-25", still_null: None}
 
 
 def test_apply_refuses_a_plan_made_for_another_city(seeded):
@@ -330,9 +349,12 @@ def test_script_prints_the_plan_and_writes_nothing(seeded, capsys):
     assert "votes read=9" in out
     assert "unchanged=2" in out
     assert "\nchanged=2\n" in out
-    assert "set to NULL=2" in out and "whole passage read=1" in out and "own tally only=1" in out
+    assert "\nset to NULL=1 (whole passage read)\n" in out
     assert "set from NULL=1" in out
     assert "no tally=2" in out
+    assert ("\nown tally only and no heading in the stored text, left alone=1 "
+            "(holding NULL=0, holding a number=1)\n") in out
+    assert f"vote {seeded['null_window']} " not in out
     assert "(found again=1, not found again=2)" in out
     assert f"vote {seeded['changed']}  970-25 -> 1970-25" in out
     assert f"vote {seeded['null_whole']}  1969-25 -> NULL" in out
@@ -345,7 +367,7 @@ def test_script_prints_the_plan_and_writes_nothing(seeded, capsys):
 def test_script_apply_writes_and_prints_the_row_count(seeded, capsys):
     assert _script_main()(["--city", SLUG, "--apply"]) == 0
     out = capsys.readouterr().out
-    assert "updated=5" in out
+    assert "updated=4" in out
     assert _numbers([seeded["changed"]])[seeded["changed"]] == "1970-25"
 
 

@@ -40,6 +40,9 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 - Observation: the baseline of the two test files this plan restates or leans on. On a database built by `tools/test-db --suffix author`, `venv/bin/python -m pytest tests/services/test_vote_numbers.py tests/unit/test_vote_resolution_extractor.py -q -p no:cacheprovider -rfE` printed `rc=0` and `79 passed, 1 warning in 1.08s`; `--collect-only` on `tests/services/test_vote_numbers.py` printed `15 tests collected`. On the same database `venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham` exited 0 and printed zeros and `nothing written` (the throwaway database holds Birmingham and no vote).
   Evidence: run by the author on 2026-12-23 at about 16:00Z in this worktree at `origin/main` commit `50fbe1a`; the database was dropped afterwards.
 
+- Observation (M1, the before state): with the tests written and no line of `src/` or `scripts/` changed, the by-hand test command printed `rc=1` and `44 failed, 7 passed, 1 warning in 2.38s`. All 35 tests of the new file `tests/services/test_vote_number_recovery.py` failed (`--collect-only` printed `35 tests collected`), none errored, and nine of `tests/services/test_vote_numbers.py` failed, `test_a_recovered_number_is_left_alone_by_the_correction` among them; the seven that passed are tests of that file the new rule does not touch.
+  Evidence: run by the M1 session on 2026-12-25 at about 02:40Z on a database built by `tools/test-db --suffix m1`, the output kept in the session scratchpad. The commit that holds the tests failing is the one this entry is committed in.
+
 ## Decision Log
 
 - Decision: the recovery reads the city's minutes PDF through the Granicus adapter and does not read the `minutes_texts` table.
@@ -91,6 +94,14 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 - Decision: the branch was moved a fourth time, onto `origin/main` at `05d779e`, still before any milestone, and `05d779e` is the commit of the passing baseline run in place of `1e20315`.
   Rationale: pull request 231 merged on 2026-12-24 and deleted debt row `D253` from `docs/DEBT.md`, after the operator deployed `docket-web` and saw the allowlist refresh answer 200 on production; no other file changed between `1e20315` and `05d779e`. The highest decision on `origin/main` is still `0158`. The last row of the register is now `D252`, and `D253` is a number already spent once and deleted, which a session that takes a new row id should know before it reads the last row as the highest id spent. After the move `./tools/verify` in this worktree ended `verify: 104s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 104s.`
   Date/Author: 2026-12-24, an operator-directed session (Claude), outside the factory.
+- Decision: the M1 session did not make the starting run of `./tools/verify`; it read the passing run from this plan.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit of a passing run and nothing but the plan differs from that tree. The entry above names `05d779e`; `git status --short` printed nothing, and `git diff --stat 05d779e HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
+  Date/Author: 2026-12-25, the M1 session (Claude).
+
+- Decision: in `test_the_runbooks_lines_first_run_and_second_run` the first vote of the seeded minutes is given its number `1969-25` before the sequence runs; every other test stores all three votes with NULL as Plan of Work says.
+  Rationale: Plan of Work asks both that each seeded vote be stored NULL and that the correction, run after the apply, print `set from NULL=0`. The first vote's stored text shows its own heading, so the correction would set it from NULL and print 1. On production the correction of 2026-12-22 already wrote such numbers (its second listing read `unchanged=10246`), so the runbook's sequence starts from a vote that holds its heading's number, and the test seeds that.
+  Date/Author: 2026-12-25, the M1 session (Claude).
+
 
 ## Outcomes & Retrospective
 
