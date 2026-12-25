@@ -21,7 +21,7 @@ This plan pays debt row `D242` of `docs/DEBT.md`. Its closing milestone rewrites
 - [x] (2026-12-25 02:44Z) M1. A command reads the minutes of each Birmingham vote that holds no number and whose stored text shows only its own tally, prints the number the vote's heading prints or why none is stored, writes only with its apply flag, and the stored-vote correction no longer sets such a number back to NULL.
 - [x] (2026-12-25 03:04Z) M2. The links the number tier would not make again can be listed beside their votes' passages and their items, and deactivated from a file of written rulings by one statement.
 - [x] (2026-12-25 04:46Z) M3. The operator's read-only run is read: the recovery's totals and ten recovered votes are recorded, and the first 34 links of the listing each have a written ruling.
-- [ ] M4. Every remaining link of the listing has a written ruling, and the rulings file parses into one deactivation statement.
+- [x] (2026-12-25 04:53Z) M4. Every remaining link of the listing has a written ruling, and the rulings file parses into one deactivation statement.
 - [ ] M5. The votes spec, the operations spec, a decision record, the operator's runbook and the debt register say what is now true.
 
 ## Surprises & Discoveries
@@ -113,6 +113,9 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 
 - Observation (M4, the rulings file against a throwaway database): the M4 command of Concrete Steps printed `rc=0`; its output is 30 lines: `rulings=68 keep=43 deactivate=25`, `links in the old-numbers file with no ruling=0`, `rulings for a link the file does not name=0`, 25 lines `vote <id> item <id>: no such link`, `would deactivate=0` and `nothing written`. 68 is the first number of `links.txt`. The database was `tools/test-db --suffix m4` and its drop printed exit 0. This shows the file parses and covers every link of the saved listing, not that production agrees.
   Evidence: run by the M4 session on 2026-12-25, the output kept in the session scratchpad.
+
+- Observation (M4, the closing run): `./tools/verify` exited 0 and ended `verify: 104s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 104s.`, on commit `26aadb5` with a clean tree. `git status --short` printed nothing afterwards. The throwaway database `m4` had been dropped before the run.
+  Evidence: run by the M4 session on 2026-12-25, ending 04:53Z by `date -u`.
 
 ## Decision Log
 
@@ -222,6 +225,8 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 
 
 ## Outcomes & Retrospective
+
+M4 (2026-12-25): `docs/runbooks/birmingham-vote-number-links.md` holds a written ruling for every one of the 68 links of the listing, 43 `keep` and 25 `deactivate`, with the counts stated above the list. Its acceptance was met with no carve-out: on a throwaway database the M4 command printed `rc=0`, `rulings=68 keep=43 deactivate=25`, both `--expect` lines with `=0` and `nothing written`; 68 is the first number of `links.txt`; the counts paragraph says 68, 43 and 25; the closing run passed. No milestone code changed, so no removal check was called for. Against the purpose: each of the 68 links now has a ruling in the repository and the deactivations parse into the one statement M2 built; that the 25 links are as the export showed them is the operator's dry run after the merge to confirm, since the throwaway database holds none of them and every line there read `no such link`. The session ran nothing against production or the city. Twelve of the 25 deactivated votes will be refiled by the next daily matching under an item that reads wrong (ten under `OLD AND NEW BUSINESS`, two under `ROLL CALL`), which is M5's to put on `D26`; none is kept as `cannot tell:`, so that count on the debt row is 0. M5 is next: the documents.
 
 M3 (2026-12-25): the operator's read-only run is read and recorded, and `docs/runbooks/birmingham-vote-number-links.md` holds a written ruling for each of links 1 to 34 of the listing, 26 `keep` and 8 `deactivate`. Its acceptance was met with no carve-out: `read_rulings` on the file printed 34, the dry run's totals stand under Surprises & Discoveries as printed, `vote not found in the text` is 0 of 178 fetched candidates (the one-quarter rule is not met, no looser match is needed), and the ten recovered votes read are named, all ten right; the closing run passed. Against the purpose: 152 of the 178 votes have a number their own heading prints and 26 have no heading in their passage; none was unreadable for want of the minutes. The session ran nothing against production or the city and wrote nothing there; the figures are the operator's saved files. One reading was the session's own and is in the Decision Log: a passage that is only the motion that said ordinance be adopted is ruled by the ordinance voted on directly before it, read from the saved minutes. Three deactivations (votes 6448, 6450 and 6452) will be refiled by the next daily matching under the section heading `OLD AND NEW BUSINESS`, which reads wrong and is M5's to put on `D26`. M4 is next: links 35 to 68, of which 13 more are votes of clip 864 on item 35367.
 
