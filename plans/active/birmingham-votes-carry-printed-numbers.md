@@ -18,7 +18,7 @@ This plan pays debt row `D242` of `docs/DEBT.md`. Its closing milestone rewrites
 
 ## Progress
 
-- [ ] M1. A command reads the minutes of each Birmingham vote that holds no number and whose stored text shows only its own tally, prints the number the vote's heading prints or why none is stored, writes only with its apply flag, and the stored-vote correction no longer sets such a number back to NULL.
+- [x] (2026-12-25 02:44Z) M1. A command reads the minutes of each Birmingham vote that holds no number and whose stored text shows only its own tally, prints the number the vote's heading prints or why none is stored, writes only with its apply flag, and the stored-vote correction no longer sets such a number back to NULL.
 - [ ] M2. The links the number tier would not make again can be listed beside their votes' passages and their items, and deactivated from a file of written rulings by one statement.
 - [ ] M3. The operator's read-only run is read: the recovery's totals and ten recovered votes are recorded, and the first 34 links of the listing each have a written ruling.
 - [ ] M4. Every remaining link of the listing has a written ruling, and the rulings file parses into one deactivation statement.
@@ -45,6 +45,14 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 
 - Observation (M1, after the code): the by-hand test command printed `rc=0` and `51 passed, 1 warning in 4.34s`. `--collect-only` printed `35 tests collected` for `tests/services/test_vote_number_recovery.py` and `16 tests collected` for `tests/services/test_vote_numbers.py`. On the throwaway database (Birmingham and no vote) the three script lines of Concrete Steps each printed `rc=0`: the dry run `city=birmingham candidates=0`, `meetings=0`, the seven totals as zeros and `nothing written`; the fetch `meetings=0 fetched=0 cached=0 skipped=0`, with the cache directory still empty afterwards; the correction `set to NULL=0 (whole passage read)` and `own tally only and no heading in the stored text, left alone=0 (holding NULL=0, holding a number=0)`. Also run there: `apply` ended `updated=0`, and `dry-run --city nowhere` printed `no municipality with slug 'nowhere'` and `rc=2`. `grep -rn "set_null_window_only" src scripts tests` printed nothing.
   Evidence: run by the M1 session on 2026-12-25 at about 02:55Z, database `tools/test-db --suffix m1`, cache directory in the session scratchpad (the session's `/tmp` paths are under its scratchpad).
+
+- Observation (M1, the removal check): `tools/removal-check tests/removals/birmingham-votes-carry-printed-numbers/m1.json`, on a clean tree, printed first `removal-check: commit d5d6b196659e tree clean | removals tests/removals/birmingham-votes-carry-printed-numbers/m1.json sha256 9e20f7e68119 | 52 removals | 1 test sets | timeout 300s` and last `removal-check: 52 tried: 52 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.`, exit 0. An earlier run of the same file on a dirty tree was refused (`refused baseline 1: pytest exited 1 with nothing removed`): the assertion just added expected the passages of two votes where the test had by then applied the recovery, leaving one candidate. The assertion was corrected to the one vote, not the code.
+  Evidence: run by the M1 session on 2026-12-25; the lines are copied from the tool's output.
+
+- Observation (M1, the closing run): `./tools/verify` exited 0 and ended `verify: 104s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 104s.`, on commit `d5d6b19` with a clean tree. `git status --short` printed nothing afterwards, and the throwaway database `m1` was dropped.
+  Evidence: run by the M1 session on 2026-12-25, ending 02:42Z.
+
+- Correction (M1): the two M1 observations above that give a time of day ("about 02:40Z" for the before state, "about 02:55Z" for the run after the code) guessed it. The session began at 02:23Z by `date -u`; the commit holding the failing tests and the commit holding the code carry their own times in `git log`, and both runs were made between 02:23Z and 02:42Z.
 
 ## Decision Log
 
@@ -115,6 +123,8 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 
 
 ## Outcomes & Retrospective
+
+M1 (2026-12-25): the recovery exists as `src/docket/services/vote_number_recovery.py` and `scripts/recover_vote_numbers.py` (`fetch`, `dry-run`, `apply`), and the correction leaves alone a vote whose stored text holds one tally and no heading. Its acceptance was met with no carve-out: the before and after totals, the script lines, the grep and the closing run are under Surprises & Discoveries. Nothing was run against production or the city; every figure is from tests and a throwaway database that holds no vote. Whether stored excerpts still match today's extraction of the city's PDFs is still unmeasured, as the Decision Log says, until the operator's run. M2 is next.
 
 As authored on 2026-12-23, nothing has been executed and there is no outcome to compare with the purpose. The closing milestone (M5) writes here what was built, what the operator's read-only run showed, and what remains the operator's. The closing retrospective and the move of this file to `plans/completed/` belong to the retro stage that follows the last milestone, not to any milestone.
 
