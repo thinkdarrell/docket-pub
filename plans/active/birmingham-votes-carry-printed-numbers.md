@@ -20,7 +20,7 @@ This plan pays debt row `D242` of `docs/DEBT.md`. Its closing milestone rewrites
 
 - [x] (2026-12-25 02:44Z) M1. A command reads the minutes of each Birmingham vote that holds no number and whose stored text shows only its own tally, prints the number the vote's heading prints or why none is stored, writes only with its apply flag, and the stored-vote correction no longer sets such a number back to NULL.
 - [x] (2026-12-25 03:04Z) M2. The links the number tier would not make again can be listed beside their votes' passages and their items, and deactivated from a file of written rulings by one statement.
-- [ ] M3. The operator's read-only run is read: the recovery's totals and ten recovered votes are recorded, and the first 34 links of the listing each have a written ruling.
+- [x] (2026-12-25 04:46Z) M3. The operator's read-only run is read: the recovery's totals and ten recovered votes are recorded, and the first 34 links of the listing each have a written ruling.
 - [ ] M4. Every remaining link of the listing has a written ruling, and the rulings file parses into one deactivation statement.
 - [ ] M5. The votes spec, the operations spec, a decision record, the operator's runbook and the debt register say what is now true.
 
@@ -98,6 +98,9 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 
 - Observation (M3): fifteen of the first 34 passages are only the motion `Whereupon Councilmember <name> made a motion that said ordinance be adopted` (links 2 to 7, 18, 21, 22, 24, 26, 27, 29, 31 and 33). Birmingham's council votes twice on such an ordinance, first to give unanimous consent and then to adopt, and the second vote's own passage names no subject. Its old number came from the ordinance's text, which lay in the stored window before the first tally. In seven of the fifteen the passage's text stands more than once in the meeting's minutes (three times for vote 1729, four for 4511, three for 5891, twice for 6096, twelve times for votes 6447, 6449 and 6451), so the passage alone does not say which ordinance is meant. Item 35367 (2015-04-21, clip 864) has links from 20 votes of a series of business license ordinances, numbers 15-50 onward, one per schedule, each voted twice; the item's title names NAICS 541, Schedule 098, which is Ordinance No. 15-50 alone.
   Evidence: the saved minutes text of each clip, searched for the passage; the positions and the heading before each were printed by a script in the session scratchpad.
+
+- Observation (M3, the closing run): `./tools/verify` exited 0 and ended `verify: 104s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 104s.`, on commit `dbd8046` with a clean tree. `git status --short` printed nothing afterwards. The session built no throwaway database of its own.
+  Evidence: run by the M3 session on 2026-12-25, ending 04:45Z by `date -u`.
 
 ## Decision Log
 
@@ -195,6 +198,8 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 
 
 ## Outcomes & Retrospective
+
+M3 (2026-12-25): the operator's read-only run is read and recorded, and `docs/runbooks/birmingham-vote-number-links.md` holds a written ruling for each of links 1 to 34 of the listing, 26 `keep` and 8 `deactivate`. Its acceptance was met with no carve-out: `read_rulings` on the file printed 34, the dry run's totals stand under Surprises & Discoveries as printed, `vote not found in the text` is 0 of 178 fetched candidates (the one-quarter rule is not met, no looser match is needed), and the ten recovered votes read are named, all ten right; the closing run passed. Against the purpose: 152 of the 178 votes have a number their own heading prints and 26 have no heading in their passage; none was unreadable for want of the minutes. The session ran nothing against production or the city and wrote nothing there; the figures are the operator's saved files. One reading was the session's own and is in the Decision Log: a passage that is only the motion that said ordinance be adopted is ruled by the ordinance voted on directly before it, read from the saved minutes. Three deactivations (votes 6448, 6450 and 6452) will be refiled by the next daily matching under the section heading `OLD AND NEW BUSINESS`, which reads wrong and is M5's to put on `D26`. M4 is next: links 35 to 68, of which 13 more are votes of clip 864 on item 35367.
 
 M2 (2026-12-25): `src/docket/services/vote_number_recovery.py` has `list_links`, `read_rulings` and `deactivate_links`, and `scripts/recover_vote_numbers.py` has `links` and `deactivate`. Its acceptance was met with no carve-out: the test totals, the 23 added tests, the `links` line on the throwaway database, the empty diff of `src/docket/analysis/vote_matcher.py` and the closing run are under Surprises & Discoveries. The matcher's real run after a deactivation did what the listing's `next match` said, for the plan's two votes and for one vote per tier. Nothing was run against production or the city; whether the 68 links are all still active, and what their passages show, is the operator's read-only run to tell. That run (Concrete Steps, "Operator, before M3") comes next and is not a session's inside the factory; M3 follows it.
 
