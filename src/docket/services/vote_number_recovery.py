@@ -29,6 +29,15 @@ and otherwise with every parsed vote, where exactly one must have it. A vote
 not found stores nothing. The number is the parser's, which is decision
 `0155`'s rule (`docket.analysis.vote_resolution_extractor.own_number`) on the
 vote's whole passage. Plan `birmingham-votes-carry-printed-numbers`, M1.
+
+The correction also left links from a vote to an agenda item that the
+matcher's number tier would not make again with the number the vote now holds.
+`list_links` gives, for each such link, what a person needs to rule on it: the
+vote's passage, the item, how the link stands, and what the worker's next
+daily matching would do with the vote were the link hidden. `read_rulings`
+reads the written rulings, and `deactivate_links` hides the links ruled wrong
+in one statement: a link is never deleted, and a manual link, a link made by
+another method and another city's link are left alone. Same plan, M2.
 """
 
 from __future__ import annotations
@@ -40,7 +49,13 @@ import psycopg2.extras
 
 from docket.adapters import get_adapter
 from docket.analysis.minutes_parser import parse_minutes
-from docket.analysis.vote_matcher import _try_resolution_match
+from docket.analysis.vote_matcher import (
+    _classify_vote,
+    _try_item_number_match,
+    _try_keyword_match,
+    _try_resolution_match,
+    _try_structured_fact_match,
+)
 from docket.analysis.vote_resolution_extractor import (
     own_number,
     own_passage,
@@ -64,10 +79,23 @@ SKIP_NO_TEXT = "no PDF text from the city"
 
 PASSAGE_END = 800
 OLD_LINE_LENGTH = 160
+DESCRIPTION_LENGTH = 1000
+
+# What `list_links` says of a vote the consent matcher would take up.
+CONSENT_BLOCK = "consent block"
+FROM_MINUTES = "minutes"
+FROM_WINDOW = "stored window"
+
+NO_SUCH_LINK = "no such link"
+MANUAL = "manual, left alone"
+OTHER_METHOD = "not a resolution_number link, left alone"
+ALREADY_INACTIVE = "already inactive"
+WOULD_DEACTIVATE = "would deactivate"
 
 _VOTE_LINE_RE = re.compile(r"^vote (\d+)\s+(\S+) -> (\S+)$")
 _LINK_LINE_RE = re.compile(r"^link not found again: vote (\d+) item (\d+)$")
 _POSITION_RE = re.compile(r"-vote-(\d+)$")
+_RULING_RE = re.compile(r"^- vote (\d+) item (\d+) \| (keep|deactivate) \| (\S.*)$")
 
 _COUNT_OF_OUTCOME = {
     RECOVERED: "recovered",
@@ -436,3 +464,327 @@ def apply_recovery(slug: str, plan: dict) -> int:
             (slug,),
         )
         return cur.rowcount
+
+
+def _cached_minutes(cache_dir: Path, clip, read: dict) -> tuple[str, list] | None:
+    """A meeting's cached minutes text and its parsed votes, or None when the cache holds no text for it.
+
+    A skip file outranks a text left beside it, as in `plan_recovery`.
+    """
+    if clip not in read:
+        text_path = _text_path(cache_dir, clip)
+        if _skip_path(cache_dir, clip).exists() or not text_path.exists():
+            read[clip] = None
+        else:
+            text = text_path.read_bytes().decode("utf-8")
+            read[clip] = (text, parse_minutes(text).votes)
+    return read[clip]
+
+
+def _link_passage(cache_dir: Path, vote: dict, read: dict) -> tuple[str, str, str]:
+    """The head and tail of the passage a person reads for a vote, and where it came from.
+
+    From the cached minutes when the vote is found in them by its excerpt;
+    otherwise the vote's own passage in its stored text, or the last 1,600
+    characters of the stored text when that passage is empty.
+    """
+    minutes = _cached_minutes(cache_dir, vote["clip"], read)
+    if minutes is not None:
+        text, parsed = minutes
+        hit = _find_vote(parsed, vote)
+        if hit is not None:
+            at = text.find(hit.raw_text)
+            return (*_passage_ends(own_passage(text[:at + len(hit.raw_text)])), FROM_MINUTES)
+    passage = own_passage(vote["raw_text"])
+    if not passage.strip():
+        passage = (vote["raw_text"] or "")[-2 * PASSAGE_END:]
+    return (*_passage_ends(passage), FROM_WINDOW)
+
+
+def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
+                other_items: list[int]):
+    """What the worker's next daily matching would do with a vote were its link to `item_id` hidden.
+
+    The tiers of `_match_substantive` in `docket.analysis.vote_matcher`, in
+    its order, on the vote as it is stored now. That matcher takes up only a
+    vote with no active link, so a vote with another active link gets None;
+    a vote the consent matcher would take up gets `CONSENT_BLOCK`, which is
+    not predicted further. Otherwise None, or the item the first tier to
+    answer names, with its method and whether it is the link's own item (a
+    link chosen again stays hidden: the matcher never sets `is_active`).
+    """
+    if other_items:
+        return None
+    asked = {key: vote[key] for key in ("id", "resolution_number", "match_context", "raw_text")}
+    if _classify_vote(asked) != "substantive":
+        return CONSENT_BLOCK
+    result = (
+        _try_resolution_match(asked, items)
+        or _try_item_number_match(asked, items)
+        or _try_structured_fact_match(asked, items, council_surnames=surnames)
+        or _try_keyword_match(asked, items)
+    )
+    if not result:
+        return None
+    chosen = next(item for item in items if item["id"] == result[0])
+    return {
+        "item_id": chosen["id"],
+        "item_number": chosen["item_number"],
+        "title": chosen["title"],
+        "method": result[2],
+        "same_item": chosen["id"] == item_id,
+    }
+
+
+def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: dict) -> list[dict]:
+    """Say, for each `(vote_id, item_id)` pair in the order given, what a ruling on the link needs.
+
+    One record per pair: `vote_id`, `item_id`; `vote_found` (false for a vote
+    that does not exist or is not the city's, which is not read: every field
+    below is then None, false or empty); `meeting_date`, `clip`; `link`, None
+    when no row joins the pair, else its `is_active`, `match_method`,
+    `is_manual` and `association_type`; `old`, the number the saved listing
+    says the vote held, and `old_in_file`, whether the listing names the vote;
+    `now`, the number the vote holds; `recovered`, the number `plan_recovery`
+    would store for it; `found_again`, whether the number tier, given the
+    recovered number or with none the number held, names this item;
+    `next_match` (see `_next_match`); `passage_head`, `passage_tail` and
+    `passage_source`, `minutes` or `stored window`; `item`, the item's
+    `item_number`, `title` and the first 1,000 characters of its description
+    when it is an item of the vote's meeting; `other_items`, the items of the
+    vote's other active links; and `other_votes`, the other minutes votes
+    with an active link to this item. Nothing is written.
+    """
+    cache_dir = Path(cache_dir)
+    recovered = {
+        vote["id"]: vote["number"]
+        for vote in plan_recovery(slug, cache_dir, old)["votes"]
+        if vote["outcome"] == RECOVERED
+    }
+    votes: dict[int, dict] = {}
+    items_by_meeting: dict[int, list[dict]] = {}
+    links: dict[tuple[int, int], dict] = {}
+    active_items: dict[int, list[int]] = {}
+    votes_of_item: dict[int, list[int]] = {}
+    surnames: dict[int, set[str]] = {}
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        city = _city(cur, slug)
+        if pairs:
+            cur.execute(
+                """SELECT v.id, v.external_id, v.resolution_number, v.match_context, v.raw_text,
+                          v.meeting_id, m.meeting_date, m.external_id AS clip
+                     FROM votes v
+                     JOIN meetings m ON m.id = v.meeting_id
+                    WHERE v.id = ANY(%s) AND m.municipality_id = %s""",
+                (sorted({vote_id for vote_id, _ in pairs}), city["id"]),
+            )
+            votes = {row["id"]: row for row in cur.fetchall()}
+        if votes:
+            meeting_ids = sorted({vote["meeting_id"] for vote in votes.values()})
+            cur.execute(
+                """SELECT id, meeting_id, item_number, title, COALESCE(description, '') AS description
+                     FROM agenda_items
+                    WHERE meeting_id = ANY(%s)
+                    ORDER BY id""",
+                (meeting_ids,),
+            )
+            for item in cur.fetchall():
+                items_by_meeting.setdefault(item["meeting_id"], []).append(item)
+            cur.execute(
+                """SELECT vote_id, agenda_item_id, is_active, match_method, is_manual, association_type
+                     FROM vote_agenda_items
+                    WHERE vote_id = ANY(%s)
+                    ORDER BY agenda_item_id""",
+                (sorted(votes),),
+            )
+            for link in cur.fetchall():
+                links[(link["vote_id"], link["agenda_item_id"])] = link
+                if link["is_active"]:
+                    active_items.setdefault(link["vote_id"], []).append(link["agenda_item_id"])
+            cur.execute(
+                """SELECT vai.agenda_item_id, vai.vote_id
+                     FROM vote_agenda_items vai
+                     JOIN votes v ON v.id = vai.vote_id
+                    WHERE vai.agenda_item_id = ANY(%s)
+                      AND vai.is_active
+                      AND v.source = 'minutes_text'
+                    ORDER BY vai.vote_id""",
+                (sorted({item_id for _, item_id in pairs}),),
+            )
+            for row in cur.fetchall():
+                votes_of_item.setdefault(row["agenda_item_id"], []).append(row["vote_id"])
+            # The council's surnames on the day of each meeting, by the statement
+            # `_match_substantive` reads them with.
+            cur.execute(
+                """SELECT m.id AS meeting_id, cm.name FROM council_members cm
+                   JOIN meetings m ON m.municipality_id = cm.municipality_id
+                   WHERE m.id = ANY(%s)
+                     AND cm.active = TRUE
+                     AND (cm.term_start IS NULL OR cm.term_start <= m.meeting_date)
+                     AND (cm.term_end IS NULL OR cm.term_end >= m.meeting_date)""",
+                (meeting_ids,),
+            )
+            for row in cur.fetchall():
+                if row["name"] and row["name"].split():
+                    surnames.setdefault(row["meeting_id"], set()).add(row["name"].split()[-1])
+
+    read: dict = {}
+    records: list[dict] = []
+    for vote_id, item_id in pairs:
+        old_numbers = old["all_numbers"].get(vote_id)
+        record = {
+            "vote_id": vote_id,
+            "item_id": item_id,
+            "vote_found": False,
+            "meeting_date": None,
+            "clip": None,
+            "link": None,
+            "old": old_numbers[0] if old_numbers else None,
+            "old_in_file": old_numbers is not None,
+            "now": None,
+            "recovered": None,
+            "found_again": False,
+            "next_match": None,
+            "passage_head": None,
+            "passage_tail": None,
+            "passage_source": None,
+            "item": None,
+            "other_items": [],
+            "other_votes": [],
+        }
+        records.append(record)
+        vote = votes.get(vote_id)
+        if vote is None:
+            continue
+        items = items_by_meeting.get(vote["meeting_id"], [])
+        record["vote_found"] = True
+        record["meeting_date"] = vote["meeting_date"]
+        record["clip"] = vote["clip"]
+        link = links.get((vote_id, item_id))
+        if link is not None:
+            record["link"] = {
+                key: link[key] for key in ("is_active", "match_method", "is_manual", "association_type")
+            }
+        record["now"] = vote["resolution_number"]
+        record["recovered"] = recovered.get(vote_id)
+        again = _try_resolution_match(
+            {"id": vote_id, "raw_text": vote["raw_text"],
+             "resolution_number": record["recovered"] or vote["resolution_number"]},
+            items,
+        )
+        record["found_again"] = again is not None and again[0] == item_id
+        record["other_items"] = [other for other in active_items.get(vote_id, []) if other != item_id]
+        record["other_votes"] = [other for other in votes_of_item.get(item_id, []) if other != vote_id]
+        record["next_match"] = _next_match(
+            vote, items, surnames.get(vote["meeting_id"], set()), item_id, record["other_items"])
+        record["passage_head"], record["passage_tail"], record["passage_source"] = _link_passage(
+            cache_dir, vote, read)
+        for item in items:
+            if item["id"] == item_id:
+                record["item"] = {
+                    "item_number": item["item_number"],
+                    "title": item["title"],
+                    "description": item["description"][:DESCRIPTION_LENGTH],
+                }
+    return records
+
+
+def read_rulings(path: Path) -> list[dict]:
+    """Read the written rulings: one `{"vote_id", "item_id", "ruling", "reason"}` per list line.
+
+    A ruling is a line `- vote <id> item <id> | keep | <reason>` or
+    `- vote <id> item <id> | deactivate | <reason>`. Every line that begins
+    `- vote ` must be one, and a link is ruled on once: anything else raises
+    `ValueError` naming the line. Other lines are prose and are ignored.
+    """
+    rulings: list[dict] = []
+    seen: dict[tuple[int, int], int] = {}
+    for number, line in enumerate(Path(path).read_text().splitlines(), 1):
+        if not line.startswith("- vote "):
+            continue
+        match = _RULING_RE.match(line)
+        if match is None:
+            raise ValueError(
+                f"{path}: line {number} is not a ruling "
+                "(`- vote <id> item <id> | keep | <reason>` or `... | deactivate | <reason>`): " + line
+            )
+        pair = (int(match.group(1)), int(match.group(2)))
+        if pair in seen:
+            raise ValueError(
+                f"{path}: line {number} rules again on vote {pair[0]} item {pair[1]}, "
+                f"ruled on at line {seen[pair]}"
+            )
+        seen[pair] = number
+        rulings.append({"vote_id": pair[0], "item_id": pair[1], "ruling": match.group(3),
+                        "reason": match.group(4).rstrip()})
+    return rulings
+
+
+def deactivate_links(slug: str, pairs: list[tuple[int, int]], *, apply: bool = False) -> dict:
+    """Say how each `(vote_id, item_id)` link stands and, with `apply`, hide those that may be hidden.
+
+    `states` holds one `{"vote_id", "item_id", "state"}` per pair in the order
+    given, the state as it was before any write: `no such link`; `not a
+    first-writer minutes vote of <slug>, left alone`; `already inactive`;
+    `manual, left alone`; `not a resolution_number link, left alone`; or
+    `would deactivate`. With `apply` one statement sets `is_active` false on
+    the links still active, not manual, made by the number method and
+    belonging to a first-writer minutes vote of the city, and `deactivated`
+    is its row count; the statement carries those conditions itself. No row
+    is deleted and no other column but `updated_at` is written. With no pair
+    no statement is run.
+    """
+    not_the_citys = f"not a first-writer minutes vote of {slug}, left alone"
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        _city(cur, slug)
+        if not pairs:
+            return {"states": [], "deactivated": 0}
+        values = ",".join(cur.mogrify("(%s::int, %s::int)", pair).decode() for pair in pairs)
+        cur.execute(
+            f"""SELECT vai.vote_id, vai.agenda_item_id, vai.is_active, vai.is_manual, vai.match_method,
+                       (v.source = 'minutes_text' AND v.minutes_reader IS NULL AND mu.slug = %s) AS the_citys
+                  FROM (VALUES {values}) AS x(vote_id, item_id)
+                  JOIN vote_agenda_items vai ON vai.vote_id = x.vote_id AND vai.agenda_item_id = x.item_id
+                  JOIN votes v ON v.id = vai.vote_id
+                  JOIN meetings m ON m.id = v.meeting_id
+                  JOIN municipalities mu ON mu.id = m.municipality_id""",
+            (slug,),
+        )
+        found = {(row["vote_id"], row["agenda_item_id"]): row for row in cur.fetchall()}
+        states: list[dict] = []
+        for vote_id, item_id in pairs:
+            link = found.get((vote_id, item_id))
+            if link is None:
+                state = NO_SUCH_LINK
+            elif not link["the_citys"]:
+                state = not_the_citys
+            elif not link["is_active"]:
+                state = ALREADY_INACTIVE
+            elif link["is_manual"]:
+                state = MANUAL
+            elif link["match_method"] != "resolution_number":
+                state = OTHER_METHOD
+            else:
+                state = WOULD_DEACTIVATE
+            states.append({"vote_id": vote_id, "item_id": item_id, "state": state})
+        if not apply:
+            return {"states": states, "deactivated": 0}
+        cur.execute(
+            f"""UPDATE vote_agenda_items vai
+                   SET is_active = FALSE, updated_at = NOW()
+                  FROM (VALUES {values}) AS x(vote_id, item_id)
+                 WHERE vai.vote_id = x.vote_id
+                   AND vai.agenda_item_id = x.item_id
+                   AND vai.is_active
+                   AND vai.is_manual = FALSE
+                   AND vai.match_method = 'resolution_number'
+                   AND vai.vote_id IN (
+                         SELECT v.id FROM votes v
+                           JOIN meetings m ON m.id = v.meeting_id
+                           JOIN municipalities mu ON mu.id = m.municipality_id
+                          WHERE mu.slug = %s
+                            AND v.source = 'minutes_text'
+                            AND v.minutes_reader IS NULL)""",
+            (slug,),
+        )
+        return {"states": states, "deactivated": cur.rowcount}

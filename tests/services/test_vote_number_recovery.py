@@ -1446,11 +1446,24 @@ def test_deactivate_is_one_statement_and_touches_only_the_ruled_links(linked, mo
     others_before = _links_checksum(but=ruled)
     rows_before = [_link_row(*pair) for pair in ruled]
 
+    class _RecordingRows(psycopg2.extras.RealDictCursor):
+        def execute(self, query, vars=None):
+            _Recording.statements.append(query if isinstance(query, str) else query.decode())
+            return super().execute(query, vars)
+
+    class _Connection:
+        """The service names its own cursor class; every cursor it opens here records."""
+
+        def __init__(self, conn):
+            self.conn = conn
+
+        def cursor(self, *args, **kwargs):
+            return self.conn.cursor(cursor_factory=_RecordingRows)
+
     @contextmanager
     def recording_db():
         with db() as conn:
-            conn.cursor_factory = _Recording
-            yield conn
+            yield _Connection(conn)
 
     _Recording.statements = []
     monkeypatch.setattr(recovery, "db", recording_db)
@@ -1471,14 +1484,17 @@ def test_deactivate_is_one_statement_and_touches_only_the_ruled_links(linked, mo
                        "excerpt_context", "created_at"):
             assert after[column] == before[column]
 
-    # With no pair no statement is run, with the writing flag or without.
+    assert len(_Recording.statements) == 3  # the city, how the links stand, and the one write
+    # With no pair no statement is run on the links, with the writing flag or without.
     _Recording.statements = []
     assert recovery.deactivate_links(SLUG, [], apply=True) == {"states": [], "deactivated": 0}
     assert recovery.deactivate_links(SLUG, []) == {"states": [], "deactivated": 0}
+    assert len(_Recording.statements) == 2
     assert [q for q in _Recording.statements if "vote_agenda_items" in q] == []
     # Without the writing flag no statement but a SELECT is run.
     _Recording.statements = []
     recovery.deactivate_links(SLUG, [six["manual"]])
+    assert len(_Recording.statements) == 2
     assert [q for q in _Recording.statements if not q.lstrip().upper().startswith("SELECT")] == []
 
 

@@ -52,14 +52,70 @@ statement, a vote written only while it still holds NULL; its last line is
 ``updated=<n>``. No vote link is written. A second ``apply`` prints
 ``updated=0``.
 
+``links`` reads the ``link not found again: vote <id> item <id>`` lines of the
+saved listing: links the matcher's number tier would not make again with the
+number the vote now holds. It writes nothing to the database, and prints:
+
+    links in the old-numbers file=<n>
+    still active=<n> inactive=<n> no such link=<n>
+    found again with the number held or recovered=<n>
+    next match: same item=<n> another item=<n> none=<n> consent block=<n>
+    passage from the minutes=<n> from the stored window=<n>
+
+then one numbered line per link in the file's order:
+
+    1. vote 41 item 77 2025-12-02 clip 1931: old 970-25 now NULL recovered 1970-25; active; found again yes; next match none
+    2. vote 42 item 78 2025-12-02 clip 1931: old 55-25 now NULL; active; found again no; next match item 79 by item_number
+    3. vote 43 item 80 2025-12-02 clip 1931: old 56-25 now 57-25; inactive; found again no; next match item 80 by text_similarity (same item)
+    4. vote 44 item 81 2025-12-02 clip 1931: old 58-25 now NULL; active; found again no; next match consent block
+
+``next match`` is what the worker's next daily matching would do with the vote
+were the link hidden: ``none`` also for a vote that has another active link
+(the matcher takes up only a vote with none), and ``(same item)`` means the
+matcher would choose this item again, which leaves the link hidden. ``old`` is
+``unknown`` when the listing has no line for the vote, and a vote that does
+not exist or is not the city's prints ``unknown`` for its date, clip and
+number and ``no such link``. ``--out FILE`` (required) takes one JSON object
+per link in the same order, with its number ``k``, the vote's passage (from
+the cached minutes when the vote is found in them, else from its stored
+text), the item's title and description, and the other links around it.
+
+``deactivate`` reads a file of written rulings, Markdown with one list line
+per link, ``- vote <id> item <id> | keep | <reason>`` or
+``- vote <id> item <id> | deactivate | <reason>``, and prints:
+
+    rulings=<n> keep=<n> deactivate=<n>
+    links in the old-numbers file with no ruling=<n>
+    rulings for a link the file does not name=<n>
+    vote <id> item <id>: <state>
+    would deactivate=<n>
+    nothing written
+
+The second and third lines are printed only with ``--expect FILE``, a saved
+listing whose ``link not found again`` lines the rulings should cover. There
+is one ``vote`` line per ``deactivate`` ruling, its state ``would deactivate``,
+``already inactive``, ``no such link``, ``manual, left alone``,
+``not a resolution_number link, left alone`` or
+``not a first-writer minutes vote of <city>, left alone``. With ``--apply``
+one statement sets ``is_active`` false on the links that read
+``would deactivate`` and the last line is ``deactivated=<n>``; no row is
+deleted. A second ``--apply`` prints ``already inactive`` for each and
+``deactivated=0``. A rulings file that does not parse exits 2 before the
+database is read.
+
     python scripts/recover_vote_numbers.py fetch --city birmingham --cache DIR --old-numbers vote-numbers.txt
     python scripts/recover_vote_numbers.py dry-run --city birmingham --cache DIR --old-numbers vote-numbers.txt
     python scripts/recover_vote_numbers.py apply --city birmingham --cache DIR --old-numbers vote-numbers.txt
+    python scripts/recover_vote_numbers.py links --city birmingham --cache DIR --old-numbers vote-numbers.txt --out links.jsonl
+    python scripts/recover_vote_numbers.py deactivate --city birmingham --rulings rulings.md --expect vote-numbers.txt
 
 Against production the operator sets DATABASE_URL to DATABASE_PUBLIC_URL
 (``docs/specs/operations.md``). The undo of ``apply`` is one statement setting
-NULL on the ids of the saved dry run's ``recovered`` lines. An unknown city
-exits 2. Plan `birmingham-votes-carry-printed-numbers`, M1.
+NULL on the ids of the saved dry run's ``recovered`` lines; the undo of
+``deactivate --apply`` is one statement setting ``is_active`` true on the
+pairs it listed as ``would deactivate``, good until the matcher has given such
+a vote another link. An unknown city exits 2. Plan
+`birmingham-votes-carry-printed-numbers`, M1 and M2.
 """
 
 import argparse
@@ -154,6 +210,95 @@ def _plan(args, old: dict | None) -> int:
     return 0
 
 
+def _shown(value) -> str:
+    return "unknown" if value is None else str(value)
+
+
+def _next_match_part(next_match) -> str:
+    if next_match is None:
+        return "none"
+    if next_match == recovery.CONSENT_BLOCK:
+        return recovery.CONSENT_BLOCK
+    same = " (same item)" if next_match["same_item"] else ""
+    return f"item {next_match['item_id']} by {next_match['method']}{same}"
+
+
+def _link_state(record: dict) -> str:
+    if record["link"] is None:
+        return "no such link"
+    return "active" if record["link"]["is_active"] else "inactive"
+
+
+def link_listing(records: list[dict]) -> list[str]:
+    states = [_link_state(record) for record in records]
+    matches = [record["next_match"] for record in records]
+    same = sum(1 for match in matches if isinstance(match, dict) and match["same_item"])
+    another = sum(1 for match in matches if isinstance(match, dict) and not match["same_item"])
+    lines = [
+        f"links in the old-numbers file={len(records)}",
+        f"still active={states.count('active')} inactive={states.count('inactive')} "
+        f"no such link={states.count('no such link')}",
+        f"found again with the number held or recovered={sum(1 for record in records if record['found_again'])}",
+        f"next match: same item={same} another item={another} "
+        f"none={sum(1 for match in matches if match is None)} "
+        f"consent block={sum(1 for match in matches if match == recovery.CONSENT_BLOCK)}",
+        "passage from the minutes="
+        f"{sum(1 for record in records if record['passage_source'] == recovery.FROM_MINUTES)} "
+        "from the stored window="
+        f"{sum(1 for record in records if record['passage_source'] == recovery.FROM_WINDOW)}",
+    ]
+    for k, (record, state) in enumerate(zip(records, states), 1):
+        if record["vote_found"]:
+            now = record["now"] or "NULL"
+            old = (record["old"] or "NULL") if record["old_in_file"] else "unknown"
+        else:
+            now = old = "unknown"
+        recovered = f" recovered {record['recovered']}" if record["recovered"] else ""
+        lines.append(
+            f"{k}. vote {record['vote_id']} item {record['item_id']} {_shown(record['meeting_date'])} "
+            f"clip {_shown(record['clip'])}: old {old} now {now}{recovered}; {state}; "
+            f"found again {'yes' if record['found_again'] else 'no'}; "
+            f"next match {_next_match_part(record['next_match'])}"
+        )
+    return lines
+
+
+def link_objects(records: list[dict]) -> list[str]:
+    return [
+        json.dumps({"k": k, **record,
+                    "meeting_date": None if record["meeting_date"] is None else str(record["meeting_date"])})
+        for k, record in enumerate(records, 1)
+    ]
+
+
+def _links(args, old: dict) -> int:
+    records = recovery.list_links(args.city, old["links"], args.cache, old)
+    print("\n".join(link_listing(records)))
+    args.out.write_text("".join(row + "\n" for row in link_objects(records)))
+    return 0
+
+
+def _deactivate(args) -> int:
+    rulings = recovery.read_rulings(args.rulings)
+    ruled = {(ruling["vote_id"], ruling["item_id"]) for ruling in rulings}
+    to_deactivate = [
+        (ruling["vote_id"], ruling["item_id"]) for ruling in rulings if ruling["ruling"] == "deactivate"
+    ]
+    lines = [f"rulings={len(rulings)} keep={len(rulings) - len(to_deactivate)} deactivate={len(to_deactivate)}"]
+    if args.expect is not None:
+        listed = set(recovery.read_old_numbers(args.expect)["links"])
+        lines.append(f"links in the old-numbers file with no ruling={len(listed - ruled)}")
+        lines.append(f"rulings for a link the file does not name={len(ruled - listed)}")
+    result = recovery.deactivate_links(args.city, to_deactivate, apply=args.apply)
+    for row in result["states"]:
+        lines.append(f"vote {row['vote_id']} item {row['item_id']}: {row['state']}")
+    would = sum(1 for row in result["states"] if row["state"] == recovery.WOULD_DEACTIVATE)
+    lines.append(f"would deactivate={would}")
+    lines.append(f"deactivated={result['deactivated']}" if args.apply else "nothing written")
+    print("\n".join(lines))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -178,12 +323,33 @@ def main(argv: list[str] | None = None) -> int:
     dry_run.add_argument("--passages", type=Path, default=None, metavar="FILE",
                          help="save one JSON object per recovered or no-heading vote, with its passage")
     command("apply", "print the same and write the recovered numbers, only over NULL")
+    links = commands.add_parser("links", help="list the links the number tier would not make again; writes no row")
+    links.add_argument("--city", required=True, help="municipality slug")
+    links.add_argument("--cache", required=True, type=Path, metavar="DIR",
+                       help="the directory the minutes texts are kept in")
+    links.add_argument("--old-numbers", required=True, type=Path, metavar="FILE",
+                       help="a listing scripts/correct_vote_resolution_numbers.py saved; "
+                            "its `link not found again` lines are the links listed")
+    links.add_argument("--out", required=True, type=Path, metavar="FILE",
+                       help="one JSON object per link, with the vote's passage and the item")
+    deactivate = commands.add_parser(
+        "deactivate", help="say how the links ruled `deactivate` stand; with --apply, hide them")
+    deactivate.add_argument("--city", required=True, help="municipality slug")
+    deactivate.add_argument("--rulings", required=True, type=Path, metavar="FILE",
+                            help="the Markdown file of written rulings")
+    deactivate.add_argument("--expect", type=Path, default=None, metavar="FILE",
+                            help="a saved listing whose `link not found again` lines the rulings should cover")
+    deactivate.add_argument("--apply", action="store_true", help="write: one statement, no row deleted")
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "deactivate":
+            return _deactivate(args)
         old = recovery.read_old_numbers(args.old_numbers) if args.old_numbers is not None else None
         if args.command == "fetch":
             return _fetch(args, old)
+        if args.command == "links":
+            return _links(args, old)
         return _plan(args, old)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
