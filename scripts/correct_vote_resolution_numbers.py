@@ -10,17 +10,20 @@ first-writer minutes vote of the city (``source = 'minutes_text'``,
     city=<slug> votes read=<n>
     unchanged=<n>
     changed=<n>
-    set to NULL=<n> (whole passage read=<n>, own tally only=<n>)
+    set to NULL=<n> (whole passage read)
     set from NULL=<n>
     no tally=<n>
+    own tally only and no heading in the stored text, left alone=<n> (holding NULL=<n>, holding a number=<n>)
     active resolution_number links of a changed vote=<n> (found again=<n>, not found again=<n>)
 
 then one line per vote that would change (``vote <id>  <old> -> <new>``) and
 one per link the number tier would not make again
 (``link not found again: vote <id> item <id>``). "Whole passage read" is a
-vote whose stored text holds a tally before its own; "own tally only" is one
-whose heading may lie before the stored window. A vote with no tally in its
-stored text is left alone.
+vote whose stored text holds a tally before its own. "Own tally only and no
+heading" is a vote whose heading may lie before the stored window: the stored
+text cannot rule on it, so it is left alone whatever it holds
+(``scripts/recover_vote_numbers.py`` reads the minutes themselves for such a
+vote). A vote with no tally in its stored text is left alone too.
 
 Without ``--apply`` that is all, and the last line is ``nothing written``.
 With ``--apply`` the numbers are written in one statement, a row written only
@@ -49,16 +52,18 @@ def _shown(number: str | None) -> str:
 
 def listing(plan: dict) -> list[str]:
     counts = plan["counts"]
-    set_null = counts["set_null_whole_passage"] + counts["set_null_window_only"]
+    left_alone = counts["window_cannot_tell_null"] + counts["window_cannot_tell_numbered"]
     links = counts["links_still_found"] + counts["links_not_found"]
     lines = [
         f"city={plan['slug']} votes read={counts['votes_read']}",
         f"unchanged={counts['unchanged']}",
         f"changed={counts['changed']}",
-        f"set to NULL={set_null} (whole passage read={counts['set_null_whole_passage']}, "
-        f"own tally only={counts['set_null_window_only']})",
+        f"set to NULL={counts['set_null_whole_passage']} (whole passage read)",
         f"set from NULL={counts['set_from_null']}",
         f"no tally={counts['no_tally']}",
+        f"own tally only and no heading in the stored text, left alone={left_alone} "
+        f"(holding NULL={counts['window_cannot_tell_null']}, "
+        f"holding a number={counts['window_cannot_tell_numbered']})",
         f"active resolution_number links of a changed vote={links} "
         f"(found again={counts['links_still_found']}, not found again={counts['links_not_found']})",
     ]

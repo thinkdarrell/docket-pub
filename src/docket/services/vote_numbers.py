@@ -14,10 +14,14 @@ counts the active links the matcher's number tier made for a vote whose number
 changes, and says which of them the tier as it now stands would make again.
 
 The stored `raw_text` is a window on the minutes (1,500 characters before the
-vote), so a heading further back than the window is not in it. A vote set to
-NULL whose stored text holds a tally before its own had its whole passage
-read; one whose stored text holds only its own tally may have a heading the
-window cut off, and the two are counted apart.
+vote), so a heading further back than the window is not in it. A stored text
+that holds a tally before the vote's own holds the vote's whole passage, and
+the rule is applied to it. A stored text that holds only the vote's own tally
+and no heading line begins inside the passage and cannot show that the passage
+has no heading: such a vote is left alone, whatever number it holds, and
+counted apart (`window_cannot_tell_null`, `window_cannot_tell_numbered`). Its
+number, when it holds one, was read from the whole minutes, by the parser at
+ingest or by `docket.services.vote_number_recovery`.
 """
 
 from __future__ import annotations
@@ -51,9 +55,10 @@ def plan_corrections(slug: str) -> dict:
         "unchanged": 0,
         "changed": 0,
         "set_null_whole_passage": 0,
-        "set_null_window_only": 0,
         "set_from_null": 0,
         "no_tally": 0,
+        "window_cannot_tell_null": 0,
+        "window_cannot_tell_numbered": 0,
         "links_still_found": 0,
         "links_not_found": 0,
     }
@@ -81,13 +86,16 @@ def plan_corrections(slug: str) -> dict:
                 continue
             old = vote["resolution_number"]
             new = own_number(vote["raw_text"])
+            if tallies == 1 and new is None:
+                counts["window_cannot_tell_null" if old is None else "window_cannot_tell_numbered"] += 1
+                continue
             if new == old:
                 counts["unchanged"] += 1
                 continue
             if old is None:
                 counts["set_from_null"] += 1
             elif new is None:
-                counts["set_null_whole_passage" if tallies > 1 else "set_null_window_only"] += 1
+                counts["set_null_whole_passage"] += 1
             else:
                 counts["changed"] += 1
             changes.append({"id": vote["id"], "old": old, "new": new})
