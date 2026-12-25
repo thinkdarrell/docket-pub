@@ -134,6 +134,10 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
   Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit of a passing run and nothing but the plan differs from that tree. Surprises & Discoveries names M1's closing run on `d5d6b19`; `git status --short` printed nothing, and `git diff --stat d5d6b19 HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
   Date/Author: 2026-12-25, the M2 session (Claude).
 
+- Decision: M2's removals are in `tests/removals/birmingham-votes-carry-printed-numbers/m2.json`: 62 removals, each one clause of the rulings reader, of the passage shown for a link, of the next-match prediction (each tier, their order, the council's surnames), of the listing's fields, of the deactivation's states, of its one statement, or of the script, run against `tests/services/test_vote_number_recovery.py`. Assertions added after the commit that holds the tests failing (`85271f1`), all in `test_deactivate_is_one_statement_and_touches_only_the_ruled_links`: the statement count is taken from a connection whose every cursor records (three statements, one of them a write); and two links the statement must not reach were seeded and asserted still active, vote X's second number link (to item E) and another vote's number link to item A. The two links were added when the removals were listed, before the tool's first run, because no test then held a vote with two number links or an unruled number link to a ruled item, so the statement's join on the pair's item and on the pair's vote would each have had no test.
+  Rationale: `skills/plan-execute/SKILL.md` asks that tests which pass on the first run of the code be shown to test it, by `tools/removal-check`.
+  Date/Author: 2026-12-25, the M2 session (Claude).
+
 
 ## Outcomes & Retrospective
 

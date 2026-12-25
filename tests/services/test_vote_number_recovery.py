@@ -1442,6 +1442,11 @@ def test_deactivate_is_one_statement_and_touches_only_the_ruled_links(linked, mo
 
     s = linked
     six = _six_links(s)
+    with db_cursor() as cur:
+        # Links the statement must not reach: X's other number link, and another vote's number link to item A.
+        _number_link(cur, s["X"], s["E"])
+        bystander = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-8", RULES_TEXT)
+        _number_link(cur, bystander, s["A"])
     ruled = ((s["X"], s["A"]), (s["Y"], s["C"]))
     others_before = _links_checksum(but=ruled)
     rows_before = [_link_row(*pair) for pair in ruled]
@@ -1475,6 +1480,8 @@ def test_deactivate_is_one_statement_and_touches_only_the_ruled_links(linked, mo
     assert writes[0].startswith(
         "UPDATE vote_agenda_items vai SET is_active = FALSE, updated_at = NOW() FROM (VALUES ")
     assert _links_checksum(but=ruled) == others_before
+    assert _link_row(s["X"], s["E"])["is_active"] is True
+    assert _link_row(bystander, s["A"])["is_active"] is True
     for pair, before in zip(ruled, rows_before):
         after = _link_row(*pair)
         assert after["is_active"] is False

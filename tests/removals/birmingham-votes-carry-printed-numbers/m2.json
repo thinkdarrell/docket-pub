@@ -1,0 +1,379 @@
+{
+  "tests": [
+    "tests/services/test_vote_number_recovery.py"
+  ],
+  "removals": [
+    {
+      "label": "rulings: only a line that begins `- vote ` is a ruling",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if not line.startswith(\"- vote \"):",
+      "replace": "if not line.startswith(\"- \"):"
+    },
+    {
+      "label": "rulings: a `- vote ` line that is no ruling is refused",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if match is None:\n",
+      "replace": "        if match is None:\n            continue\n"
+    },
+    {
+      "label": "rulings: a link ruled on twice is refused",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if pair in seen:",
+      "replace": "        if False:"
+    },
+    {
+      "label": "rulings: a ruling is keep or deactivate and nothing else",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "(keep|deactivate) \\| (\\S.*)$",
+      "replace": "(keep|deactivate|remove) \\| (\\S.*)$"
+    },
+    {
+      "label": "rulings: a ruling carries a reason",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "(keep|deactivate) \\| (\\S.*)$",
+      "replace": "(keep|deactivate) \\|(.*)$"
+    },
+    {
+      "label": "passage: a skip file outranks a cached text",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if _skip_path(cache_dir, clip).exists() or not text_path.exists():",
+      "replace": "        if not text_path.exists():"
+    },
+    {
+      "label": "passage: read from the cached minutes when the vote is found in them",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    if minutes is not None:\n        text, parsed = minutes",
+      "replace": "    if False:\n        text, parsed = minutes"
+    },
+    {
+      "label": "passage: an empty own passage gives the end of the stored text",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    if not passage.strip():\n        passage = (vote[\"raw_text\"]",
+      "replace": "    if False:\n        passage = (vote[\"raw_text\"]"
+    },
+    {
+      "label": "passage: the end of the stored text is its last 1,600 characters",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "[-2 * PASSAGE_END:]",
+      "replace": "[:]"
+    },
+    {
+      "label": "next match: a vote with another active link is not taken up",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    if other_items:\n        return None\n",
+      "replace": "    if False:\n        return None\n"
+    },
+    {
+      "label": "next match: a consent vote is not predicted",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    if _classify_vote(asked) != \"substantive\":",
+      "replace": "    if False:"
+    },
+    {
+      "label": "next match: the number tier",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        _try_resolution_match(asked, items)\n        or _try_item_number_match(asked, items)\n",
+      "replace": "        _try_item_number_match(asked, items)\n"
+    },
+    {
+      "label": "next match: the number tier comes before the item number",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        _try_resolution_match(asked, items)\n        or _try_item_number_match(asked, items)\n",
+      "replace": "        _try_item_number_match(asked, items)\n        or _try_resolution_match(asked, items)\n"
+    },
+    {
+      "label": "next match: the item-number tier",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        or _try_item_number_match(asked, items)\n",
+      "replace": ""
+    },
+    {
+      "label": "next match: the shared-facts tier",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        or _try_structured_fact_match(asked, items, council_surnames=surnames)\n",
+      "replace": ""
+    },
+    {
+      "label": "next match: the title tier",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        or _try_keyword_match(asked, items)\n",
+      "replace": ""
+    },
+    {
+      "label": "next match: the shared-facts tier is given the council's surnames",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "council_surnames=surnames)",
+      "replace": "council_surnames=set())"
+    },
+    {
+      "label": "next match: the link's own item is marked",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "\"same_item\": chosen[\"id\"] == item_id,",
+      "replace": "\"same_item\": False,"
+    },
+    {
+      "label": "surnames: of the meeting's city",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "JOIN meetings m ON m.municipality_id = cm.municipality_id\n                   WHERE m.id = ANY(%s)",
+      "replace": "JOIN meetings m ON TRUE\n                   WHERE m.id = ANY(%s)"
+    },
+    {
+      "label": "surnames: of active members",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                   WHERE m.id = ANY(%s)\n                     AND cm.active = TRUE\n",
+      "replace": "                   WHERE m.id = ANY(%s)\n"
+    },
+    {
+      "label": "surnames: of members whose term had begun",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "\n                     AND (cm.term_start IS NULL OR cm.term_start <= m.meeting_date)",
+      "replace": ""
+    },
+    {
+      "label": "surnames: of members whose term had not ended",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "\n                     AND (cm.term_end IS NULL OR cm.term_end >= m.meeting_date)",
+      "replace": ""
+    },
+    {
+      "label": "surnames: a term that begins on the day counts",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "cm.term_start <= m.meeting_date",
+      "replace": "cm.term_start < m.meeting_date"
+    },
+    {
+      "label": "surnames: a term that ends on the day counts",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "cm.term_end >= m.meeting_date",
+      "replace": "cm.term_end > m.meeting_date"
+    },
+    {
+      "label": "surnames: the last word of the name",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": ".add(row[\"name\"].split()[-1])",
+      "replace": ".add(row[\"name\"].split()[0])"
+    },
+    {
+      "label": "listing: a vote of another city is not read",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "AND m.municipality_id = %s\"\"\",\n                (sorted({vote_id",
+      "replace": "AND %s IS NOT NULL\"\"\",\n                (sorted({vote_id"
+    },
+    {
+      "label": "listing: the vote's other links are its active ones",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                if link[\"is_active\"]:\n                    active_items",
+      "replace": "                if True:\n                    active_items"
+    },
+    {
+      "label": "listing: the vote's other links leave out the link's own item",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "[other for other in active_items.get(vote_id, []) if other != item_id]",
+      "replace": "list(active_items.get(vote_id, []))"
+    },
+    {
+      "label": "listing: the item's other votes have an active link",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                      AND vai.is_active\n                      AND v.source",
+      "replace": "                      AND v.source"
+    },
+    {
+      "label": "listing: the item's other votes are minutes votes",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "\n                      AND v.source = 'minutes_text'\n                    ORDER BY vai.vote_id",
+      "replace": "\n                    ORDER BY vai.vote_id"
+    },
+    {
+      "label": "listing: the item's other votes leave out the vote itself",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "[other for other in votes_of_item.get(item_id, []) if other != vote_id]",
+      "replace": "list(votes_of_item.get(item_id, []))"
+    },
+    {
+      "label": "listing: found again is asked with the recovered number",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "\"resolution_number\": record[\"recovered\"] or vote[\"resolution_number\"]},",
+      "replace": "\"resolution_number\": vote[\"resolution_number\"]},"
+    },
+    {
+      "label": "listing: found again is asked with the number held when none is recovered",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "\"resolution_number\": record[\"recovered\"] or vote[\"resolution_number\"]},",
+      "replace": "\"resolution_number\": record[\"recovered\"]},"
+    },
+    {
+      "label": "listing: found again means this item",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "again is not None and again[0] == item_id",
+      "replace": "again is not None"
+    },
+    {
+      "label": "listing: the description is cut at 1,000 characters",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "item[\"description\"][:DESCRIPTION_LENGTH]",
+      "replace": "item[\"description\"]"
+    },
+    {
+      "label": "states: a link of a vote that is not the city's first-writer minutes vote is left alone",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            elif not link[\"the_citys\"]:\n                state = not_the_citys\n",
+      "replace": ""
+    },
+    {
+      "label": "states: a video vote's link is not the city's",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "(v.source = 'minutes_text' AND v.minutes_reader IS NULL AND mu.slug = %s) AS the_citys",
+      "replace": "(v.minutes_reader IS NULL AND mu.slug = %s) AS the_citys"
+    },
+    {
+      "label": "states: a reader vote's link is not the city's",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "(v.source = 'minutes_text' AND v.minutes_reader IS NULL AND mu.slug = %s) AS the_citys",
+      "replace": "(v.source = 'minutes_text' AND mu.slug = %s) AS the_citys"
+    },
+    {
+      "label": "states: another city's link is not the city's",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "(v.source = 'minutes_text' AND v.minutes_reader IS NULL AND mu.slug = %s) AS the_citys",
+      "replace": "(v.source = 'minutes_text' AND v.minutes_reader IS NULL AND %s IS NOT NULL) AS the_citys"
+    },
+    {
+      "label": "states: a hidden link is already inactive",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            elif not link[\"is_active\"]:\n                state = ALREADY_INACTIVE\n",
+      "replace": ""
+    },
+    {
+      "label": "states: a manual link is left alone",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            elif link[\"is_manual\"]:\n                state = MANUAL\n",
+      "replace": ""
+    },
+    {
+      "label": "states: a link of another method is left alone",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            elif link[\"match_method\"] != \"resolution_number\":\n                state = OTHER_METHOD\n",
+      "replace": ""
+    },
+    {
+      "label": "states: hidden is said before manual or another method",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            elif not link[\"is_active\"]:\n                state = ALREADY_INACTIVE\n            elif link[\"is_manual\"]:\n                state = MANUAL\n            elif link[\"match_method\"] != \"resolution_number\":\n                state = OTHER_METHOD\n",
+      "replace": "            elif link[\"is_manual\"]:\n                state = MANUAL\n            elif link[\"match_method\"] != \"resolution_number\":\n                state = OTHER_METHOD\n            elif not link[\"is_active\"]:\n                state = ALREADY_INACTIVE\n"
+    },
+    {
+      "label": "deactivate: nothing is written without the flag",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if not apply:\n            return {\"states\": states, \"deactivated\": 0}\n",
+      "replace": ""
+    },
+    {
+      "label": "deactivate: an unknown city is refused",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        _city(cur, slug)\n        if not pairs:",
+      "replace": "        if not pairs:"
+    },
+    {
+      "label": "deactivate: with no pair no statement is run on the links",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if not pairs:\n            return {\"states\": [], \"deactivated\": 0}\n",
+      "replace": ""
+    },
+    {
+      "label": "statement: updated_at is written",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "SET is_active = FALSE, updated_at = NOW()",
+      "replace": "SET is_active = FALSE"
+    },
+    {
+      "label": "statement: only the pair's item",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                 WHERE vai.vote_id = x.vote_id\n                   AND vai.agenda_item_id = x.item_id\n",
+      "replace": "                 WHERE vai.vote_id = x.vote_id\n"
+    },
+    {
+      "label": "statement: only the pair's vote",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                 WHERE vai.vote_id = x.vote_id\n                   AND vai.agenda_item_id = x.item_id\n",
+      "replace": "                 WHERE vai.agenda_item_id = x.item_id\n"
+    },
+    {
+      "label": "statement: only a link still active",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                   AND vai.is_active\n                   AND vai.is_manual",
+      "replace": "                   AND vai.is_manual"
+    },
+    {
+      "label": "statement: never a manual link",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                   AND vai.is_manual = FALSE\n",
+      "replace": ""
+    },
+    {
+      "label": "statement: only a link made by the number method",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                   AND vai.match_method = 'resolution_number'\n",
+      "replace": ""
+    },
+    {
+      "label": "statement: only the city's votes",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "WHERE mu.slug = %s\n                            AND v.source",
+      "replace": "WHERE %s IS NOT NULL\n                            AND v.source"
+    },
+    {
+      "label": "statement: only minutes votes",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "WHERE mu.slug = %s\n                            AND v.source = 'minutes_text'\n",
+      "replace": "WHERE mu.slug = %s\n"
+    },
+    {
+      "label": "statement: only first-writer votes",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "\n                            AND v.minutes_reader IS NULL)",
+      "replace": ")"
+    },
+    {
+      "label": "script: only the rulings that say deactivate are handed over",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "for ruling in rulings if ruling[\"ruling\"] == \"deactivate\"\n",
+      "replace": "for ruling in rulings\n"
+    },
+    {
+      "label": "script: the listed links with no ruling are counted",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "len(listed - ruled)",
+      "replace": "len(listed)"
+    },
+    {
+      "label": "script: the rulings the listing does not name are counted",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "len(ruled - listed)",
+      "replace": "len(ruled)"
+    },
+    {
+      "label": "script: deactivate writes only with --apply",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "apply=args.apply)",
+      "replace": "apply=True)"
+    },
+    {
+      "label": "script: --apply writes",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "apply=args.apply)",
+      "replace": "apply=False)"
+    },
+    {
+      "label": "script: would deactivate counts only that state",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "would = sum(1 for row in result[\"states\"] if row[\"state\"] == recovery.WOULD_DEACTIVATE)",
+      "replace": "would = len(result[\"states\"])"
+    },
+    {
+      "label": "script: the links listed are the listing's link lines, with their old numbers",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "recovery.list_links(args.city, old[\"links\"], args.cache, old)",
+      "replace": "recovery.list_links(args.city, old[\"links\"], args.cache, {**old, \"all_numbers\": {}})"
+    }
+  ]
+}
