@@ -981,7 +981,7 @@ def _withheld_file(tmp_path, lines: list[str]):
 TWO_HEADINGS = (
     FIRST
     + "ORDINANCE NO. 10-112\n" + _body("zoning")
-    + "RESOLUTION NO. 1197-10\n" + _body("notice")
+    + "   RESOLUTION NO. 1197-10\n" + _body("notice")
     + "Whereupon Councilmember Abbott made a motion that the ordinance be adopted\n"
     + TALLY_OF_THREE
 )
@@ -1106,6 +1106,33 @@ def test_a_heading_after_the_votes_own_tally_is_not_its_heading(seeded):
     vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[vote_id]
     assert (vote["outcome"], vote["number"], vote["headings"]) == ("no heading in the passage", None, [])
     assert "290-09" not in vote["passage_head"] + vote["passage_tail"]
+
+
+SPANNED = (
+    "RESOLUTION NO. 222-19\n" + _body("paving")
+    + "which motion was seconded, and upon the roll being called the vote was as follows:\n"
+    + "Ayes: Abbott, Austin, Duncan Nays: None\n"
+    + "RESOLUTION NO. 223-109\ncongratulating Mrs. Dale Cooper\n"
+    + "Whereupon Councilmember Hoyt moved its adoption, and the vote was as follows:\n"
+    + "Ayes: Abbott, Austin, Hoyt\nNays: None\n"
+    + _body("library")
+)
+
+
+def test_a_block_the_parser_reads_across_two_tallies_is_read_at_its_first_tally(seeded):
+    """`Nays:` on the `Ayes:` line: the parser's block runs on to the next vote, and its number is that vote's."""
+    from docket.services.vote_number_recovery import plan_recovery
+
+    parsed = parse_minutes(SPANNED).votes
+    assert parsed[0].resolution_number == "223-109"
+    assert tally_count(parsed[0].raw_text) == 2 and "RESOLUTION NO. 223-109" in parsed[0].raw_text
+    vote_id = _stored(seeded, "9021", SPANNED, 0)
+    vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[vote_id]
+    # The one heading of the vote's own passage, not the parser's number.
+    assert (vote["outcome"], vote["number"], vote["headings"]) == ("recovered", "222-19", ["222-19"])
+    shown = vote["passage_head"] + vote["passage_tail"]
+    assert shown.endswith("upon the roll being called the vote was as follows:\n")
+    assert "223-109" not in shown
 
 
 def test_a_shared_excerpt_is_read_at_the_hits_own_place(seeded):
@@ -1305,11 +1332,12 @@ def test_passages_carry_the_heading_and_the_motion(seeded, tmp_path, capsys):
     # Of several headings the line kept is the last, and the distance is from it.
     vote_id = _stored(seeded, "9016", TWO_HEADINGS, 1)
     vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[vote_id]
+    # The line is kept without the spaces the clerk indents it by; the distance is from the line's start.
     assert vote["heading_line"] == "RESOLUTION NO. 1197-10"
-    tail = ("RESOLUTION NO. 1197-10\n" + _body("notice")
+    tail = ("   RESOLUTION NO. 1197-10\n" + _body("notice")
             + "Whereupon Councilmember Abbott made a motion that the ordinance be adopted\n")
     assert vote["heading_to_tally"] == len(tail)
-    assert vote["after_heading"] == tail[len("RESOLUTION NO. 1197-10"):][:300]
+    assert vote["after_heading"] == tail[len("   RESOLUTION NO. 1197-10"):][:300]
     assert vote["motion"] == tail[-400:]
 
     # A vote that was not found in the minutes has none of them.
