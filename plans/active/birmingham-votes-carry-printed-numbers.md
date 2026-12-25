@@ -19,7 +19,7 @@ This plan pays debt row `D242` of `docs/DEBT.md`. Its closing milestone rewrites
 ## Progress
 
 - [x] (2026-12-25 02:44Z) M1. A command reads the minutes of each Birmingham vote that holds no number and whose stored text shows only its own tally, prints the number the vote's heading prints or why none is stored, writes only with its apply flag, and the stored-vote correction no longer sets such a number back to NULL.
-- [ ] M2. The links the number tier would not make again can be listed beside their votes' passages and their items, and deactivated from a file of written rulings by one statement.
+- [x] (2026-12-25 03:04Z) M2. The links the number tier would not make again can be listed beside their votes' passages and their items, and deactivated from a file of written rulings by one statement.
 - [ ] M3. The operator's read-only run is read: the recovery's totals and ten recovered votes are recorded, and the first 34 links of the listing each have a written ruling.
 - [ ] M4. Every remaining link of the listing has a written ruling, and the rulings file parses into one deactivation statement.
 - [ ] M5. The votes spec, the operations spec, a decision record, the operator's runbook and the debt register say what is now true.
@@ -68,6 +68,9 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 
 - Observation (M2): the test wording Plan of Work gives for vote X and vote Y holds no consent phrase (`CONSENT_BLOCK_PHRASES` in `src/docket/analysis/minutes_parser.py` are four phrases about the consent agenda), and the matcher's own functions, called on those texts before the tests were written, gave what the plan worked by hand: X item B by `item_number`, Y item C by `item_number`. The same probe showed that the names of a tally count as words for the title tier: `a motion to suspend the rules` followed by `Ayes: Alexander, Tate, Woods` was matched by `text_similarity` to an item titled `A Resolution honoring Carol Woods Hospital`, on the word `woods`. The tests' vote that nothing matches therefore carries a tally with no name an item's title holds. That is the matcher as it is, not changed here; a ruling in M3 or M4 that reads a `next match ... by text_similarity` should read the item's title with that in mind.
   Evidence: `_try_keyword_match` on that text and the test's five items returned `(5, 0.7, 'text_similarity')`; with the tally `Ayes: Alexander, Tate, Smitherman` it returned None. Run by the M2 session in a Python process, no database.
+
+- Observation (M2, the closing run): `./tools/verify` exited 0 and ended `verify: 104s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 104s.`, on commit `9337a47` with a clean tree. `git status --short` printed nothing afterwards. The throwaway database `m2` had been dropped before the run: a listing of the server's databases named `docket_test_%` printed nothing.
+  Evidence: run by the M2 session on 2026-12-25, ending 03:04Z by `date -u`.
 
 ## Decision Log
 
