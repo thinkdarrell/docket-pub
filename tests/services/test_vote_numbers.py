@@ -449,10 +449,13 @@ def test_a_vote_with_no_stored_context_is_read_as_before(bare):
     empty = _stored(bare, "223-109", TWO_VOTES, context="")
     absent = _stored(bare, "223-109", TWO_VOTES, context="words the stored text does not hold")
     after = _stored(bare, "19-9", HEADING_AFTER, context=None)
+    # One tally, and the number held on a heading line after it: with no context to place the
+    # vote's own tally, nothing is read as coming after it, and the vote is left alone.
+    one_tally = _stored(bare, "19-9", "the last lines\n" + OWN_TALLY + "ORDINANCE NO. 19-9\nbody", context=None)
     plan = plan_corrections(SLUG)
     assert plan["changes"] == []
-    assert _moved(plan["counts"]) == {"votes_read": 4, "unchanged": 4}
-    assert {none, empty, absent, after}.isdisjoint(c["id"] for c in plan["changes"])
+    assert _moved(plan["counts"]) == {"votes_read": 5, "unchanged": 4, "window_cannot_tell_numbered": 1}
+    assert {none, empty, absent, after, one_tally}.isdisjoint(c["id"] for c in plan["changes"])
 
 
 def test_after_the_apply_the_correction_changes_nothing_and_the_vote_is_a_recovery_candidate(bare, capsys):
