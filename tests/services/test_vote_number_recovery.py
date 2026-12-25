@@ -4,8 +4,8 @@ The correction of stored votes (`docket.services.vote_numbers`) reads the
 excerpt stored with a vote, which begins 1,500 characters before the tally; a
 heading further back is not in it. The recovery reads the whole minutes text
 from a cache directory, finds the stored vote in it by its excerpt, and takes
-the number the parser reads from the whole passage (plan
-`birmingham-votes-carry-printed-numbers`, M1).
+the number of the one heading its passage holds (plan
+`birmingham-votes-carry-printed-numbers`, M1 and M6).
 
 Every row here is stored under a city of this file's own and deleted after.
 The minutes texts are built here and written to a temporary cache directory;
@@ -94,13 +94,14 @@ def _meeting(cur, city_id: int, clip: str, *, on=date(2025, 12, 2), minutes_url=
 
 
 def _vote(cur, meeting_id: int, external_id, raw_text, *, number=None,
-          source="minutes_text", reader=None) -> int:
+          source="minutes_text", reader=None, match_context=None) -> int:
     cur.execute(
         """INSERT INTO votes (meeting_id, external_id, source, result, yeas, nays, abstentions, confidence,
-                              needs_review, resolution_number, raw_text, minutes_reader, video_timestamp)
-           VALUES (%s, %s, %s, 'passed', 3, 0, 0, 'high', FALSE, %s, %s, %s, %s) RETURNING id""",
+                              needs_review, resolution_number, raw_text, minutes_reader, video_timestamp,
+                              match_context)
+           VALUES (%s, %s, %s, 'passed', 3, 0, 0, 'high', FALSE, %s, %s, %s, %s, %s) RETURNING id""",
         (meeting_id, external_id, source, number, raw_text, reader,
-         10.0 if source == "video_ocr" else None),
+         10.0 if source == "video_ocr" else None, match_context),
     )
     return cur.fetchone()["id"]
 
@@ -335,43 +336,43 @@ def test_a_vote_whose_excerpt_is_not_in_the_minutes_is_not_found(seeded):
 
 
 def test_minutes_not_fetched_skipped_and_without_a_link_are_told_apart(seeded, capsys):
-    from docket.services.vote_number_recovery import apply_recovery, plan_recovery
+    from docket.services.vote_number_recovery import SKIP_NO_TEXT, apply_recovery, plan_recovery
 
     cache = seeded["cache"]
     with db_cursor() as cur:
         not_fetched = _vote(cur, _meeting(cur, seeded["city_id"], "9003"), "9003-vote-1", BARE)
-        not_served = _vote(cur, _meeting(cur, seeded["city_id"], "9004"), "9004-vote-1", BARE)
+        not_read = _vote(cur, _meeting(cur, seeded["city_id"], "9004"), "9004-vote-1", BARE)
         no_link = _vote(cur, _meeting(cur, seeded["city_id"], "9005", minutes_url=None), "9005-vote-1", BARE)
-    (cache / "minutes-9004.skip").write_text("no PDF text from the city\n")
+    (cache / "minutes-9004.skip").write_text(SKIP_NO_TEXT + "\n")
     (cache / "minutes-9005.skip").write_text("no minutes link\n")
 
     plan = plan_recovery(SLUG, cache)
     votes = _by_id(plan)
     assert votes[not_fetched]["outcome"] == "minutes not fetched"
-    assert votes[not_served]["outcome"] == "minutes not served"
+    assert votes[not_read]["outcome"] == "minutes not read"
     assert votes[no_link]["outcome"] == "no minutes link"
     counts = plan["counts"]
-    assert (counts["not_fetched"], counts["not_served"], counts["no_minutes_link"]) == (1, 1, 1)
+    assert (counts["not_fetched"], counts["not_read"], counts["no_minutes_link"]) == (1, 1, 1)
     assert counts["candidates"] == 5 and counts["meetings"] == 4
     assert apply_recovery(SLUG, plan) == 1
-    assert {_number(v) for v in (not_fetched, not_served, no_link)} == {None}
+    assert {_number(v) for v in (not_fetched, not_read, no_link)} == {None}
 
     saved = cache / "passages.jsonl"
     assert _script_main()(["dry-run", "--city", SLUG, "--cache", str(cache), "--passages", str(saved)]) == 0
     out = capsys.readouterr().out
     # A passage is saved only for a vote that was found in the minutes (the second holds its number by now).
     assert [json.loads(row)["id"] for row in saved.read_text().splitlines()] == [seeded["third"]]
-    assert "\nminutes not served=1\nno minutes link=1\nminutes not fetched=1\n" in out
+    assert "\nminutes not read=1\nno minutes link=1\nminutes not fetched=1\n" in out
     assert f"vote {not_fetched} 2025-12-02 clip 9003: minutes not fetched\n" in out
-    assert f"vote {not_served} 2025-12-02 clip 9004: minutes not served\n" in out
+    assert f"vote {not_read} 2025-12-02 clip 9004: minutes not read\n" in out
     assert f"vote {no_link} 2025-12-02 clip 9005: no minutes link\n" in out
 
 
 def test_a_skip_file_outranks_a_text_left_beside_it(seeded):
-    from docket.services.vote_number_recovery import plan_recovery
+    from docket.services.vote_number_recovery import SKIP_NO_TEXT, plan_recovery
 
-    (seeded["cache"] / f"minutes-{CLIP}.skip").write_text("no PDF text from the city\n")
-    assert {v["outcome"] for v in plan_recovery(SLUG, seeded["cache"])["votes"]} == {"minutes not served"}
+    (seeded["cache"] / f"minutes-{CLIP}.skip").write_text(SKIP_NO_TEXT + "\n")
+    assert {v["outcome"] for v in plan_recovery(SLUG, seeded["cache"])["votes"]} == {"minutes not read"}
 
 
 def test_the_old_numbers_file_limits_the_candidates_and_supplies_the_old_number(seeded, tmp_path, capsys):
@@ -702,6 +703,10 @@ def _url(clip: str) -> str:
 
 
 def test_fetch_asks_only_for_what_is_missing(seeded, monkeypatch, capsys):
+    from docket.services.vote_number_recovery import SKIP_NO_TEXT
+
+    no_text = "no PDF with text came back (the city served none, or the request failed)"
+    assert SKIP_NO_TEXT == no_text
     cache = seeded["cache"]
     with db_cursor() as cur:
         for clip, on, url in (("9003", date(2025, 1, 7), "default"), ("9004", date(2025, 2, 4), "default"),
@@ -709,19 +714,20 @@ def test_fetch_asks_only_for_what_is_missing(seeded, monkeypatch, capsys):
                               ("9008", date(2024, 12, 3), "default")):
             _vote(cur, _meeting(cur, seeded["city_id"], clip, on=on, minutes_url=url), f"{clip}-vote-1", BARE)
     (cache / "minutes-9003.txt").write_text("cached before\n")
-    (cache / "minutes-9004.skip").write_text("no PDF text from the city\n")
+    (cache / "minutes-9004.skip").write_text(no_text + "\n")
     fake = _FakeAdapter({_url("9005"): "Minutes of March 4\r\nAyes: A\n"})
     built = _fake_adapter(monkeypatch, fake)
 
     assert _script_main()(["fetch", "--city", SLUG, "--cache", str(cache), "--delay", "0"]) == 0
     out = capsys.readouterr().out
     assert out == (
-        "2024-12-03 clip 9008 skipped: no PDF text from the city\n"
+        f"2024-12-03 clip 9008 skipped: {no_text}\n"
         "2025-01-07 clip 9003 cached\n"
-        "2025-02-04 clip 9004 skipped: no PDF text from the city\n"
+        f"2025-02-04 clip 9004 skipped: {no_text}\n"
         "2025-03-04 clip 9005 fetched\n"
         "2025-04-01 clip 9006 skipped: no minutes link\n"
         f"2025-12-02 clip {CLIP} cached\n"
+        "skipped for no PDF with text=2; --retry-skipped asks the city for these again\n"
         "meetings=6 fetched=1 cached=2 skipped=3\n"
     )
     # The cached clip, the skipped clip and the one with no link were not asked for.
@@ -735,14 +741,16 @@ def test_fetch_asks_only_for_what_is_missing(seeded, monkeypatch, capsys):
     assert (fake.meetings[1].external_id, fake.meetings[1].meeting_date) == ("9005", date(2025, 3, 4))
     # The text is kept as the adapter returned it; a refusal and a missing link are written down.
     assert (cache / "minutes-9005.txt").read_bytes() == b"Minutes of March 4\r\nAyes: A\n"
-    assert (cache / "minutes-9008.skip").read_text().strip() == "no PDF text from the city"
+    assert (cache / "minutes-9008.skip").read_text() == no_text + "\n"
     assert (cache / "minutes-9006.skip").read_text().strip() == "no minutes link"
     assert (cache / "minutes-9003.txt").read_text() == "cached before\n"
 
     # A second run asks for nothing.
     fake.calls.clear()
     assert _script_main()(["fetch", "--city", SLUG, "--cache", str(cache)]) == 0
-    assert capsys.readouterr().out.endswith("meetings=6 fetched=0 cached=3 skipped=3\n")
+    assert capsys.readouterr().out.endswith(
+        "skipped for no PDF with text=2; --retry-skipped asks the city for these again\n"
+        "meetings=6 fetched=0 cached=3 skipped=3\n")
     assert fake.calls == []
 
     # --retry-skipped asks the skipped ones again, and not the one with no link.
@@ -752,7 +760,9 @@ def test_fetch_asks_only_for_what_is_missing(seeded, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "2025-02-04 clip 9004 fetched\n" in out
     assert "2025-04-01 clip 9006 skipped: no minutes link\n" in out
-    assert out.endswith("meetings=6 fetched=1 cached=3 skipped=2\n")
+    assert out.endswith(
+        "skipped for no PDF with text=1; --retry-skipped asks the city for these again\n"
+        "meetings=6 fetched=1 cached=3 skipped=2\n")
     assert fake.calls == [_url("9008"), _url("9004")]
     assert built[-1][2]["delay"] == 3.5
     # A meeting fetched after it was skipped is no longer recorded as skipped.
@@ -849,29 +859,36 @@ def test_the_runbooks_lines_first_run_and_second_run(seeded, tmp_path, capsys):
     cache = str(seeded["cache"])
     # Production after the correction of 2026-12-22: a vote whose window shows its heading holds it.
     _update("UPDATE votes SET resolution_number = '1969-25' WHERE id = %s", (seeded["first"],))
+    # A second vote the minutes give a number, which a written ruling holds back.
+    held = _one_heading_vote(seeded, "9014", "44-25")
     old = _old_file(tmp_path, [
         f"vote {seeded['second']}  970-25 -> NULL",
         f"vote {seeded['third']}  55-25 -> NULL",
+        f"vote {held}  4-25 -> NULL",
     ])
+    withhold = _withheld_file(tmp_path, [f"- vote {held} | withhold | the motion is an appeal of the Chair's ruling"])
     out_file, passages_file = tmp_path / "recovery-dry-run.txt", tmp_path / "recovery-passages.jsonl"
 
     before = _votes_checksum()
     assert main(["dry-run", "--city", SLUG, "--cache", cache, "--old-numbers", str(old),
-                 "--out", str(out_file), "--passages", str(passages_file)]) == 0
+                 "--withhold", str(withhold), "--out", str(out_file), "--passages", str(passages_file)]) == 0
     out = capsys.readouterr().out
     line = "a motion to carry out what Resolution No. 55-25 directed, which motion prevailed"
     assert out == (
-        f"city={SLUG} candidates=2 not in the old-numbers file=0\n"
-        "meetings=1\n"
+        f"city={SLUG} candidates=3 not in the old-numbers file=0\n"
+        "meetings=2\n"
         "recovered=1 (same as the old number=0, differs from the old number=1, no old number=0)\n"
+        "more than one heading in the passage=0\n"
+        "withheld by a written ruling=1 rulings that name a vote not otherwise recovered=0\n"
         "no heading in the passage=1\n"
         "vote not found in the text=0\n"
-        "minutes not served=0\n"
+        "minutes not read=0\n"
         "no minutes link=0\n"
         "minutes not fetched=0\n"
         "unlinked votes the number tier would newly link=0\n"
         f"vote {seeded['second']} 2025-12-02 clip {CLIP}: recovered 1970-25 (old 970-25)\n"
         f"vote {seeded['third']} 2025-12-02 clip {CLIP}: no heading in the passage (old 55-25; its line: {line})\n"
+        f"vote {held} 2025-12-02 clip 9014: withheld by a written ruling (old 4-25; its heading 44-25)\n"
         "nothing written\n"
     )
     assert _votes_checksum() == before
@@ -881,20 +898,22 @@ def test_the_runbooks_lines_first_run_and_second_run(seeded, tmp_path, capsys):
     assert [(p["id"], p["outcome"], p["number"], p["old"]) for p in passages] == [
         (seeded["second"], "recovered", "1970-25", "970-25"),
         (seeded["third"], "no heading in the passage", None, "55-25"),
+        (held, "withheld by a written ruling", None, "4-25"),
     ]
-    assert set(passages[0]) == {"id", "outcome", "number", "old", "clip", "meeting_date",
-                                "passage_head", "passage_tail"}
+    assert set(passages[0]) == PASSAGE_KEYS
     assert (passages[0]["clip"], passages[0]["meeting_date"]) == (CLIP, "2025-12-02")
     assert passages[0]["passage_head"].lstrip().startswith("RESOLUTION NO. 1970-25")
     assert passages[0]["passage_tail"].rstrip().endswith("be amended")
 
-    assert main(["apply", "--city", SLUG, "--cache", cache, "--old-numbers", str(old)]) == 0
+    assert main(["apply", "--city", SLUG, "--cache", cache, "--old-numbers", str(old),
+                 "--withhold", str(withhold)]) == 0
     out = capsys.readouterr().out
     assert "recovered=1 (same as the old number=0, differs from the old number=1, no old number=0)\n" in out
     assert f"vote {seeded['second']} 2025-12-02 clip {CLIP}: recovered 1970-25 (old 970-25)\n" in out
+    # The recovered votes less the one held back.
     assert out.endswith("\nupdated=1\n")
     assert "nothing written" not in out
-    assert (_number(seeded["second"]), _number(seeded["third"])) == ("1970-25", None)
+    assert (_number(seeded["second"]), _number(seeded["third"]), _number(held)) == ("1970-25", None, None)
 
     # The older correction, run after the recovery, leaves the recovered number alone.
     assert correct_main(["--city", SLUG]) == 0
@@ -902,16 +921,475 @@ def test_the_runbooks_lines_first_run_and_second_run(seeded, tmp_path, capsys):
     assert "\nchanged=0\n" in out
     assert "\nset to NULL=0 (whole passage read)\n" in out
     assert "\nset from NULL=0\n" in out
-    assert ("\nown tally only and no heading in the stored text, left alone=2 "
-            "(holding NULL=1, holding a number=1)\n") in out
+    assert ("\nown tally only and no heading in the stored text, left alone=3 "
+            "(holding NULL=2, holding a number=1)\n") in out
     assert out.endswith("nothing written\n")
     assert correct_main(["--city", SLUG, "--apply"]) == 0
     assert capsys.readouterr().out.endswith("updated=0\n")
     assert _number(seeded["second"]) == "1970-25"
 
-    assert main(["apply", "--city", SLUG, "--cache", cache, "--old-numbers", str(old)]) == 0
-    assert capsys.readouterr().out.endswith("\nupdated=0\n")
-    assert _number(seeded["second"]) == "1970-25"
+    assert main(["apply", "--city", SLUG, "--cache", cache, "--old-numbers", str(old),
+                 "--withhold", str(withhold)]) == 0
+    out = capsys.readouterr().out
+    assert "\nrecovered=0 (" in out
+    assert "\nwithheld by a written ruling=1 rulings that name a vote not otherwise recovered=0\n" in out
+    assert out.endswith("\nupdated=0\n")
+    assert (_number(seeded["second"]), _number(held)) == ("1970-25", None)
+
+
+# --- one heading, the vote's own tally, a vote held back, an honest skip (M6) -----
+
+PASSAGE_KEYS = {
+    "id", "outcome", "number", "old", "clip", "meeting_date", "passage_head", "passage_tail",
+    "headings", "heading_line", "after_heading", "motion", "passage_length", "heading_to_tally",
+}
+TALLY_OF_THREE = "Ayes: Alexander, Tate, Woods\nNays: None\n"
+
+
+def _stored(s: dict, clip: str, text: str, i: int, *, context=True) -> int:
+    """The i-th parsed vote of `text`, stored as ingest stores it; the text goes into the cache."""
+    parsed = parse_minutes(text).votes[i]
+    path = s["cache"] / f"minutes-{clip}.txt"
+    if not path.exists():
+        path.write_bytes(text.encode("utf-8"))
+    with db_cursor() as cur:
+        cur.execute("SELECT id FROM meetings WHERE municipality_id = %s AND external_id = %s",
+                    (s["city_id"], clip))
+        row = cur.fetchone()
+        meeting_id = row["id"] if row else _meeting(cur, s["city_id"], clip)
+        return _vote(cur, meeting_id, f"{clip}-vote-{i + 1}", parsed.raw_text,
+                     match_context=parsed.context[-200:] if context else None)
+
+
+def _one_heading_vote(s: dict, clip: str, number: str) -> int:
+    """A meeting of one vote whose heading lies before its stored text."""
+    text = f"RESOLUTION NO. {number}\n" + _body("sewer") + TALLY_OF_THREE
+    parsed = parse_minutes(text).votes
+    assert len(parsed) == 1 and own_number(parsed[0].raw_text) is None
+    return _stored(s, clip, text, 0)
+
+
+def _withheld_file(tmp_path, lines: list[str]):
+    path = tmp_path / "withheld.md"
+    path.write_text(
+        "# The votes held back\n\nWhat this file is, in prose. A line that begins with a dash but is no ruling:\n\n"
+        "- a list line of prose\n\n" + "\n".join(lines) + "\n\nMore prose after the list.\n"
+    )
+    return path
+
+
+TWO_HEADINGS = (
+    FIRST
+    + "ORDINANCE NO. 10-112\n" + _body("zoning")
+    + "RESOLUTION NO. 1197-10\n" + _body("notice")
+    + "Whereupon Councilmember Abbott made a motion that the ordinance be adopted\n"
+    + TALLY_OF_THREE
+)
+
+
+def test_a_passage_with_two_different_headings_stores_nothing(seeded, tmp_path, capsys):
+    """The rule before M6 gave such a vote `recovered` with the last heading, the parser's number."""
+    from docket.services.vote_number_recovery import apply_recovery, plan_recovery
+
+    parsed = parse_minutes(TWO_HEADINGS).votes
+    assert parsed[1].resolution_number == "1197-10"
+    assert tally_count(parsed[1].raw_text) == 1 and own_number(parsed[1].raw_text) is None
+    vote_id = _stored(seeded, "9016", TWO_HEADINGS, 1)
+
+    plan = plan_recovery(SLUG, seeded["cache"])
+    vote = _by_id(plan)[vote_id]
+    assert vote["outcome"] == "more than one heading in the passage"
+    assert vote["number"] is None
+    assert vote["headings"] == ["10-112", "1197-10"]
+    assert vote["would_link_item"] is None
+    counts = plan["counts"]
+    assert (counts["several_headings"], counts["recovered"], counts["recovered_no_old"]) == (1, 1, 1)
+    # The seeded second vote is written; this one stays NULL.
+    assert apply_recovery(SLUG, plan) == 1
+    assert _number(vote_id) is None
+
+    _update("UPDATE votes SET resolution_number = NULL WHERE id = %s", (seeded["second"],))
+    main = _script_main()
+    assert main(["dry-run", "--city", SLUG, "--cache", str(seeded["cache"])]) == 0
+    out = capsys.readouterr().out
+    assert "\nrecovered=1 (same as the old number=0, differs from the old number=0, no old number=1)\n" \
+           "more than one heading in the passage=1\nwithheld by a written ruling=0\n" \
+           "no heading in the passage=1\n" in out
+    assert (f"vote {vote_id} 2025-12-02 clip 9016: more than one heading in the passage "
+            "(2 headings, the last 1197-10)\n") in out
+    old = _old_file(tmp_path, [f"vote {vote_id}  10-112 -> NULL"])
+    assert main(["apply", "--city", SLUG, "--cache", str(seeded["cache"]), "--old-numbers", str(old)]) == 0
+    out = capsys.readouterr().out
+    assert (f"vote {vote_id} 2025-12-02 clip 9016: more than one heading in the passage "
+            "(old 10-112; 2 headings, the last 1197-10)\n") in out
+    assert out.endswith("\nupdated=0\n")
+    assert _number(vote_id) is None
+    # A plan that names it with the last heading, by a hand edit, does not write it either.
+    forged = {"slug": SLUG, "votes": [
+        {"id": vote_id, "outcome": "more than one heading in the passage", "number": "1197-10"}]}
+    assert apply_recovery(SLUG, forged) == 0
+    assert _number(vote_id) is None
+
+
+def test_the_same_heading_printed_twice_is_one_heading(seeded):
+    from docket.services.vote_number_recovery import plan_recovery
+
+    text = (FIRST + "ORDINANCE NO. 10-112\n" + _body("zoning") + "ORDINANCE NO. 10-112\n" + _body("notice")
+            + TALLY_OF_THREE)
+    vote_id = _stored(seeded, "9017", text, 1)
+    vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[vote_id]
+    assert (vote["outcome"], vote["number"], vote["headings"]) == ("recovered", "10-112", ["10-112"])
+
+
+def test_one_heading_is_the_passages_and_not_the_last_of_the_minutes(seeded):
+    """A heading before the tally before the vote's own is another vote's."""
+    from docket.services.vote_number_recovery import plan_recovery
+
+    # The seeded third vote follows two headed votes and has no heading of its own.
+    vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[seeded["third"]]
+    assert (vote["outcome"], vote["headings"], vote["heading_line"]) == ("no heading in the passage", [], None)
+
+
+NEXT_TALLY_INSIDE = (
+    "RESOLUTION NO. 289-09\n" + _body("headstart")
+    + "and upon the roll being called the motion prevailed\n"
+    + "Ayes: Abbott, Austin, Duncan\nNays: None\n"
+    + "Whereupon Councilmember Duncan moved its adoption\n"
+    + "Ayes: Abbott, Austin, Hoyt\nNays: None\n"
+    + _body("library")
+)
+
+
+def test_a_vote_whose_stored_text_holds_the_next_votes_tally_is_read_by_its_own(seeded):
+    from docket.analysis.vote_resolution_extractor import own_text
+    from docket.services.vote_number_recovery import apply_recovery, plan_recovery
+
+    parsed = parse_minutes(NEXT_TALLY_INSIDE).votes
+    first = parsed[0]
+    # The premises: the stored text holds the next vote's tally, and the stored context places the vote's own.
+    assert tally_count(first.raw_text) == 2
+    assert first.resolution_number == "289-09"
+    assert tally_count(own_text(first.raw_text, first.context[-200:])) == 1
+    assert own_number(own_text(first.raw_text, first.context[-200:])) is None
+
+    # Stored without a context it holds two tallies and is not a candidate: the rule before M6.
+    without = _stored(seeded, "9018", NEXT_TALLY_INSIDE, 0, context=False)
+    assert without not in _by_id(plan_recovery(SLUG, seeded["cache"]))
+    _update("DELETE FROM votes WHERE id = %s", (without,))
+
+    with_context = _stored(seeded, "9018", NEXT_TALLY_INSIDE, 0)
+    plan = plan_recovery(SLUG, seeded["cache"])
+    vote = _by_id(plan)[with_context]
+    assert (vote["outcome"], vote["number"]) == ("recovered", "289-09")
+    # Its passage ends at its own tally, not at the next vote's.
+    shown = vote["passage_head"] + vote["passage_tail"]
+    assert shown.endswith("and upon the roll being called the motion prevailed\n")
+    assert "moved its adoption" not in shown and "Ayes:" not in shown
+    assert vote["motion"].endswith("the motion prevailed\n")
+    assert apply_recovery(SLUG, plan) == 2
+    assert _number(with_context) == "289-09"
+
+
+def test_a_heading_after_the_votes_own_tally_is_not_its_heading(seeded):
+    """A stored text that runs on over a later heading and tally: only the vote's own passage is read."""
+    from docket.services.vote_number_recovery import plan_recovery
+
+    text = (
+        FIRST + _body("paving") + "a motion to receive the report, which motion prevailed\n"
+        + "Ayes: Abbott, Austin, Duncan\nNays: None\n"
+        + "RESOLUTION NO. 290-09\nWhereupon Councilmember Duncan moved its adoption\n"
+        + "Ayes: Abbott, Austin, Hoyt\nNays: None\n" + _body("library")
+    )
+    parsed = parse_minutes(text).votes
+    assert tally_count(parsed[1].raw_text) == 2 and "RESOLUTION NO. 290-09" in parsed[1].raw_text
+    vote_id = _stored(seeded, "9019", text, 1)
+    vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[vote_id]
+    assert (vote["outcome"], vote["number"], vote["headings"]) == ("no heading in the passage", None, [])
+    assert "290-09" not in vote["passage_head"] + vote["passage_tail"]
+
+
+def test_a_shared_excerpt_is_read_at_the_hits_own_place(seeded):
+    """Two parsed votes with one excerpt and different headings: the number is the one above the hit."""
+    from docket.services.vote_number_recovery import list_links, plan_recovery
+
+    def block(number: str) -> str:
+        return f"RESOLUTION NO. {number}\n" + _body("lighting") + TALLY_OF_THREE
+
+    text = block("12-25") + block("13-25") + block("13-25") + block("14-25")
+    parsed = parse_minutes(text).votes
+    assert parsed[0].raw_text == parsed[1].raw_text
+    assert (parsed[0].resolution_number, parsed[1].resolution_number) == ("12-25", "13-25")
+    later = _stored(seeded, "9015", text, 1)
+    vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[later]
+    assert (vote["outcome"], vote["number"]) == ("recovered", "13-25")
+    assert vote["passage_head"].lstrip().startswith("RESOLUTION NO. 13-25")
+    # The earlier of the two is read at its own place too.
+    _update("UPDATE votes SET external_id = '9015-vote-1' WHERE id = %s", (later,))
+    vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[later]
+    assert (vote["outcome"], vote["number"]) == ("recovered", "12-25")
+    # The link listing shows the same passage.
+    _update("UPDATE votes SET external_id = '9015-vote-2' WHERE id = %s", (later,))
+    with db_cursor() as cur:
+        cur.execute("SELECT meeting_id FROM votes WHERE id = %s", (later,))
+        item = _item(cur, cur.fetchone()["meeting_id"], "4", "A Resolution about lighting")
+    old = {"numbers": {}, "all_numbers": {}, "links": [(later, item)]}
+    record = list_links(SLUG, old["links"], seeded["cache"], old)[0]
+    assert record["passage_source"] == "minutes"
+    assert record["passage_head"].lstrip().startswith("RESOLUTION NO. 13-25")
+
+
+def test_a_withheld_vote_is_listed_and_not_written(seeded, tmp_path, capsys):
+    from docket.services.vote_number_recovery import apply_recovery, plan_recovery, read_withheld
+
+    held = _one_heading_vote(seeded, "9014", "44-25")
+    path = _withheld_file(tmp_path, [
+        f"- vote {held} | withhold | the motion is \"moved for an appeal of the Chair's decision\" | not the resolution",
+    ])
+    withheld = read_withheld(path)
+    assert withheld == {held: "the motion is \"moved for an appeal of the Chair's decision\" | not the resolution"}
+
+    plan = plan_recovery(SLUG, seeded["cache"], None, withheld)
+    vote = _by_id(plan)[held]
+    assert (vote["outcome"], vote["number"]) == ("withheld by a written ruling", None)
+    # Its heading stays in the entry for a person to read.
+    assert (vote["headings"], vote["heading_line"]) == (["44-25"], "RESOLUTION NO. 44-25")
+    assert vote["would_link_item"] is None
+    counts = plan["counts"]
+    assert (counts["withheld"], counts["withheld_not_recovered"], counts["recovered"]) == (1, 0, 1)
+    # Without the ruling it is recovered.
+    assert plan_recovery(SLUG, seeded["cache"])["counts"]["recovered"] == 2
+    assert _by_id(plan_recovery(SLUG, seeded["cache"]))[held]["number"] == "44-25"
+    # The number tier is not asked about a vote that is held back.
+    with db_cursor() as cur:
+        cur.execute("SELECT meeting_id FROM votes WHERE id = %s", (held,))
+        _item(cur, cur.fetchone()["meeting_id"], "4", "A Resolution amending Resolution No. 44-25")
+    assert plan_recovery(SLUG, seeded["cache"])["counts"]["would_link"] == 1
+    assert plan_recovery(SLUG, seeded["cache"], None, withheld)["counts"]["would_link"] == 0
+
+    main = _script_main()
+    saved = tmp_path / "passages.jsonl"
+    assert main(["dry-run", "--city", SLUG, "--cache", str(seeded["cache"]), "--withhold", str(path),
+                 "--passages", str(saved)]) == 0
+    out = capsys.readouterr().out
+    assert "\nrecovered=1 (same as the old number=0, differs from the old number=0, no old number=1)\n" in out
+    assert "\nwithheld by a written ruling=1 rulings that name a vote not otherwise recovered=0\n" in out
+    assert f"vote {held} 2025-12-02 clip 9014: withheld by a written ruling (its heading 44-25)\n" in out
+    assert out.endswith("nothing written\n")
+    assert [(json.loads(row)["id"], json.loads(row)["outcome"]) for row in saved.read_text().splitlines()] == [
+        (seeded["second"], "recovered"), (seeded["third"], "no heading in the passage"),
+        (held, "withheld by a written ruling"),
+    ]
+
+    assert main(["apply", "--city", SLUG, "--cache", str(seeded["cache"]), "--withhold", str(path)]) == 0
+    assert capsys.readouterr().out.endswith("\nupdated=1\n")
+    assert (_number(held), _number(seeded["second"])) == (None, "1970-25")
+    # A plan that names it with its heading's number, by a hand edit, does not write it either.
+    forged = {"slug": SLUG, "votes": [{"id": held, "outcome": "withheld by a written ruling", "number": "44-25"}]}
+    assert apply_recovery(SLUG, forged) == 0
+    assert _number(held) is None
+
+
+def test_a_withhold_ruling_that_names_no_recovered_vote_is_counted(seeded, tmp_path, capsys):
+    from docket.services.vote_number_recovery import plan_recovery, read_withheld
+
+    path = _withheld_file(tmp_path, [
+        f"- vote {seeded['third']} | withhold | it has no heading",
+        "- vote 999999 | withhold | no such vote",
+    ])
+    plan = plan_recovery(SLUG, seeded["cache"], None, read_withheld(path))
+    assert (plan["counts"]["withheld"], plan["counts"]["withheld_not_recovered"]) == (0, 2)
+    # A ruling changes only a vote that would be recovered.
+    assert _by_id(plan)[seeded["third"]]["outcome"] == "no heading in the passage"
+    assert _by_id(plan)[seeded["second"]]["outcome"] == "recovered"
+    assert _script_main()(["dry-run", "--city", SLUG, "--cache", str(seeded["cache"]), "--withhold", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert "\nwithheld by a written ruling=0 rulings that name a vote not otherwise recovered=2\n" in out
+    # Without the flag the second half of the line is not printed.
+    assert _script_main()(["dry-run", "--city", SLUG, "--cache", str(seeded["cache"])]) == 0
+    assert "\nwithheld by a written ruling=0\n" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("bad", [
+    "- vote 41 | withhold |",
+    "- vote 41 | withhold | ",
+    "- vote 41 | keep | the motion is on the resolution",
+    "- vote 41 item 77 | withhold | the motion is an appeal",
+    "- vote forty | withhold | the motion is an appeal",
+    "- vote 41 | Withhold | the motion is an appeal",
+    "- vote 41 withhold the motion is an appeal",
+    "- vote 41 | withhold | the motion is an appeal\n- vote 41 | withhold | named again",
+])
+def test_withhold_rulings_that_do_not_parse_are_refused(seeded, tmp_path, capsys, monkeypatch, bad):
+    from docket.services import vote_number_recovery as recovery
+
+    path = _withheld_file(tmp_path, ["- vote 40 | withhold | the motion is a point of order", bad])
+    # Six lines come before the list and one good ruling; the bad line is the last of what `bad` holds.
+    line = 8 + bad.count("\n")
+    with pytest.raises(ValueError, match=rf"line {line}\b"):
+        recovery.read_withheld(path)
+
+    def no_database():
+        raise AssertionError("the database was opened for a withhold file that does not parse")
+
+    monkeypatch.setattr(recovery, "db", no_database)
+    cache, old = str(seeded["cache"]), str(_old_file(tmp_path, []))
+    for argv in (["dry-run", "--city", SLUG, "--cache", cache],
+                 ["apply", "--city", SLUG, "--cache", cache],
+                 ["links", "--city", SLUG, "--cache", cache, "--old-numbers", old,
+                  "--out", str(tmp_path / "links.jsonl")]):
+        assert _script_main()(argv + ["--withhold", str(path)]) == 2
+        captured = capsys.readouterr()
+        assert f"line {line}" in captured.err
+        assert captured.out == ""
+    assert _number(seeded["second"]) is None
+
+
+def test_withhold_rulings_are_read_from_the_list_lines(tmp_path):
+    from docket.services.vote_number_recovery import read_withheld
+
+    path = _withheld_file(tmp_path, [
+        "- vote 11154 | withhold | the motion is an appeal of the Chair's decision   ",
+        "- vote 9485 | withhold | cannot tell: the export does not show the motion",
+    ])
+    assert read_withheld(path) == {
+        11154: "the motion is an appeal of the Chair's decision",
+        9485: "cannot tell: the export does not show the motion",
+    }
+    assert read_withheld(_withheld_file(tmp_path, [])) == {}
+
+
+def test_the_link_listing_holds_back_a_withheld_vote(linked, tmp_path, capsys):
+    from docket.services.vote_number_recovery import list_links, read_old_numbers
+
+    s = linked
+    with db_cursor() as cur:
+        amended = _item(cur, s["meeting_id"], "4", "A Resolution amending Resolution No. 1970-25")
+        _number_link(cur, s["second"], amended)
+    path = _old_file(tmp_path, [
+        f"vote {s['second']}  970-25 -> NULL",
+        f"link not found again: vote {s['second']} item {amended}",
+    ])
+    old = read_old_numbers(path)
+    assert list_links(SLUG, old["links"], s["cache"], old)[0]["recovered"] == "1970-25"
+    record = list_links(SLUG, old["links"], s["cache"], old, {s["second"]: "the motion is an appeal"})[0]
+    assert (record["recovered"], record["found_again"]) == (None, False)
+
+    withhold = _withheld_file(tmp_path, [f"- vote {s['second']} | withhold | the motion is an appeal"])
+    assert _script_main()(["links", "--city", SLUG, "--cache", str(s["cache"]), "--old-numbers", str(path),
+                           "--withhold", str(withhold), "--out", str(tmp_path / "links.jsonl")]) == 0
+    out = capsys.readouterr().out
+    assert "\nfound again with the number held or recovered=0\n" in out
+    assert f"1. vote {s['second']} item {amended} 2025-12-02 clip {CLIP}: old 970-25 now NULL; active; " in out
+
+
+def test_passages_carry_the_heading_and_the_motion(seeded, tmp_path, capsys):
+    from docket.services.vote_number_recovery import plan_recovery
+
+    passage = "\n" + SECOND[:SECOND.index("Ayes:")]
+    plan = plan_recovery(SLUG, seeded["cache"])
+    second, third = _by_id(plan)[seeded["second"]], _by_id(plan)[seeded["third"]]
+    assert second["headings"] == ["1970-25"]
+    assert second["heading_line"] == "RESOLUTION NO. 1970-25"
+    after = passage[len("\nRESOLUTION NO. 1970-25"):]
+    assert second["after_heading"] == after[:300] and len(second["after_heading"]) == 300
+    assert second["motion"] == passage[-400:] and len(second["motion"]) == 400
+    assert second["motion"].endswith("June 17, 2025, be amended\n")
+    assert second["passage_length"] == len(passage)
+    assert second["heading_to_tally"] == len(passage) - 1
+    third_passage = "\n" + THIRD[:THIRD.index("Ayes:")]
+    assert (third["headings"], third["heading_line"], third["after_heading"], third["heading_to_tally"]) == (
+        [], None, None, None)
+    assert third["motion"] == third_passage[-400:]
+    assert third["passage_length"] == len(third_passage)
+
+    # Of several headings the line kept is the last, and the distance is from it.
+    vote_id = _stored(seeded, "9016", TWO_HEADINGS, 1)
+    vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[vote_id]
+    assert vote["heading_line"] == "RESOLUTION NO. 1197-10"
+    tail = ("RESOLUTION NO. 1197-10\n" + _body("notice")
+            + "Whereupon Councilmember Abbott made a motion that the ordinance be adopted\n")
+    assert vote["heading_to_tally"] == len(tail)
+    assert vote["after_heading"] == tail[len("RESOLUTION NO. 1197-10"):][:300]
+    assert vote["motion"] == tail[-400:]
+
+    # A vote that was not found in the minutes has none of them.
+    with db_cursor() as cur:
+        missing = _vote(cur, _meeting(cur, seeded["city_id"], "9003"), "9003-vote-1", BARE)
+    entry = _by_id(plan_recovery(SLUG, seeded["cache"]))[missing]
+    assert {entry[key] for key in ("headings", "heading_line", "after_heading", "motion",
+                                   "passage_length", "heading_to_tally")} == {None}
+
+    saved = tmp_path / "passages.jsonl"
+    assert _script_main()(["dry-run", "--city", SLUG, "--cache", str(seeded["cache"]),
+                           "--passages", str(saved)]) == 0
+    capsys.readouterr()
+    objects = {o["id"]: o for o in (json.loads(row) for row in saved.read_text().splitlines())}
+    # Recovered, no heading and several headings are saved; a vote not found is not.
+    assert set(objects) == {seeded["second"], seeded["third"], vote_id}
+    for saved_object in objects.values():
+        assert set(saved_object) == PASSAGE_KEYS
+    assert objects[seeded["second"]]["motion"] == second["motion"]
+    assert objects[seeded["second"]]["heading_to_tally"] == len(passage) - 1
+    assert (objects[vote_id]["outcome"], objects[vote_id]["number"], objects[vote_id]["headings"]) == (
+        "more than one heading in the passage", None, ["10-112", "1197-10"])
+
+
+def test_no_pdf_text_is_not_called_minutes_the_city_does_not_serve(seeded, monkeypatch, capsys):
+    from docket.services.vote_number_recovery import fetch_minutes
+
+    cache = seeded["cache"]
+    no_text = "no PDF with text came back (the city served none, or the request failed)"
+    with db_cursor() as cur:
+        failed = _vote(cur, _meeting(cur, seeded["city_id"], "9003", on=date(2025, 1, 7)), "9003-vote-1", BARE)
+        earlier = _vote(cur, _meeting(cur, seeded["city_id"], "9004", on=date(2025, 2, 4)), "9004-vote-1", BARE)
+    # A skip file an earlier version of the fetch wrote reads the same.
+    (cache / "minutes-9004.skip").write_text("no PDF text from the city\n")
+    fake = _FakeAdapter({})
+    _fake_adapter(monkeypatch, fake)
+
+    main = _script_main()
+    assert main(["fetch", "--city", SLUG, "--cache", str(cache)]) == 0
+    assert capsys.readouterr().out == (
+        f"2025-01-07 clip 9003 skipped: {no_text}\n"
+        f"2025-02-04 clip 9004 skipped: {no_text}\n"
+        f"2025-12-02 clip {CLIP} cached\n"
+        "skipped for no PDF with text=2; --retry-skipped asks the city for these again\n"
+        "meetings=3 fetched=0 cached=1 skipped=2\n"
+    )
+    assert fake.calls == [_url("9003")]
+    assert (cache / "minutes-9003.skip").read_text() == no_text + "\n"
+    rows = fetch_minutes(SLUG, cache)
+    assert [(r["clip"], r["status"], r["reason"]) for r in rows] == [
+        ("9003", "skipped", no_text), ("9004", "skipped", no_text), (CLIP, "cached", None)]
+
+    assert main(["dry-run", "--city", SLUG, "--cache", str(cache)]) == 0
+    out = capsys.readouterr().out
+    assert "\nvote not found in the text=0\nminutes not read=2\nno minutes link=0\n" in out
+    assert f"vote {failed} 2025-01-07 clip 9003: minutes not read\n" in out
+    assert f"vote {earlier} 2025-02-04 clip 9004: minutes not read\n" in out
+    assert "not served" not in out and "from the city" not in out
+
+    # With nothing skipped for want of a text the line is not printed; a missing link is not such a skip.
+    (cache / "minutes-9003.skip").unlink()
+    (cache / "minutes-9004.skip").write_text("no minutes link\n")
+    fake.texts[_url("9003")] = "Minutes of January 7\n"
+    assert main(["fetch", "--city", SLUG, "--cache", str(cache)]) == 0
+    out = capsys.readouterr().out
+    assert "--retry-skipped" not in out
+    assert out.endswith("2025-02-04 clip 9004 skipped: no minutes link\n"
+                        f"2025-12-02 clip {CLIP} cached\n"
+                        "meetings=3 fetched=1 cached=1 skipped=1\n")
+
+
+def test_the_fetch_lets_the_downloaders_error_line_be_seen(seeded, monkeypatch, capsys):
+    """The script sets logging up, so `download_minutes_pdf`'s `logger.error` reaches the terminal."""
+    import logging
+
+    captured: list = []
+    monkeypatch.setattr(logging, "basicConfig", lambda **kwargs: captured.append(kwargs))
+    _fake_adapter(monkeypatch, _FakeAdapter({}))
+    assert _script_main()(["fetch", "--city", SLUG, "--cache", str(seeded["cache"])]) == 0
+    assert captured == [{"level": logging.WARNING}]
 
 
 # --- the links the number tier would not make again (M2) ------------------------
@@ -1205,7 +1683,7 @@ def test_the_listing_reads_the_passage_from_the_minutes_when_cached_and_the_wind
     assert long_text["passage_source"] == "stored window"
     assert long_text["passage_head"] + long_text["passage_tail"] == "z" * 1600
 
-    # Cached minutes that do not hold the vote, and minutes recorded as not served: the stored window.
+    # Cached minutes that do not hold the vote, and minutes recorded as not read: the stored window.
     altered = s["raw"][1].replace("paving", "repaving", 1)
     _update("UPDATE votes SET raw_text = %s WHERE id = %s", (altered, s["second"]))
     not_found = list_links(SLUG, pairs[:1], s["cache"], old)[0]
@@ -1215,7 +1693,7 @@ def test_the_listing_reads_the_passage_from_the_minutes_when_cached_and_the_wind
     assert "RESOLUTION NO. 1970-25" not in shown
     _update("UPDATE votes SET raw_text = %s WHERE id = %s", (s["raw"][1], s["second"]))
     assert list_links(SLUG, pairs[:1], s["cache"], old)[0]["passage_source"] == "minutes"
-    (s["cache"] / f"minutes-{CLIP}.skip").write_text("no PDF text from the city\n")
+    (s["cache"] / f"minutes-{CLIP}.skip").write_text("no PDF with text came back\n")
     assert list_links(SLUG, pairs[:1], s["cache"], old)[0]["passage_source"] == "stored window"
 
 

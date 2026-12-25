@@ -359,3 +359,83 @@ def test_cited_numbers_without_a_tally_or_a_text_are_none():
     assert cited_numbers("cites Resolution No. 3-19 and no roll was called") == []
     assert cited_numbers("") == []
     assert cited_numbers(None) == []
+
+
+# --- the vote's own tally by its stored context (plan `birmingham-votes-carry-printed-numbers`, M6) ---
+
+BEFORE = "the motion before\nAyes: Alexander\nNays: None\n"
+CONTEXT = "RESOLUTION NO. 289-09\nthat the Mayor sign the agreement, and the vote was as follows:"
+OWN = "\nAyes: Abbott, Austin\nNays: None\n"
+NEXT = "Whereupon Councilmember Duncan moved its adoption\nAyes: Abbott, Duncan\nNays: None\n"
+
+
+def test_heading_numbers_gives_each_number_once_in_order():
+    from docket.analysis.vote_resolution_extractor import heading_numbers
+
+    passage = (
+        "ORDINANCE NO. 10-112\nbody that cites Resolution No. 5-10\nRESOLUTION NO. 1197-10\nbody\n"
+        "ORDINANCE NO. 10-112\nRESOLUTION NO. 3-10 (ADOPTED AS AMENDED)\nRESOLUTION NO 4-10\n"
+    )
+    assert heading_numbers(passage) == ["10-112", "1197-10", "3-10"]
+    assert heading_numbers("RESOLUTION NO. 7-25\nbody\nRESOLUTION NO. 7-25\n") == ["7-25"]
+    assert heading_numbers("that Resolution No. 970-25 be amended\n") == []
+    assert heading_numbers("") == []
+    assert heading_numbers(None) == []
+
+
+def test_own_text_cuts_at_the_tally_after_the_votes_own():
+    from docket.analysis.vote_resolution_extractor import own_number, own_passage, own_text
+
+    raw = BEFORE + CONTEXT + OWN + NEXT
+    text = own_text(raw, CONTEXT)
+    assert text == BEFORE + CONTEXT + OWN + "Whereupon Councilmember Duncan moved its adoption\n"
+    # The passage then runs from the tally before to the vote's own, and holds its heading.
+    assert own_passage(text) == "\n" + CONTEXT + "\n"
+    assert own_number(text) == "289-09"
+    # Read whole, the last tally passes for the vote's own and the heading is lost.
+    assert own_number(raw) is None
+
+
+def test_own_text_is_whole_when_the_context_is_missing_or_no_tally_follows_it():
+    from docket.analysis.vote_resolution_extractor import own_text
+
+    raw = BEFORE + CONTEXT + OWN + NEXT
+    assert own_text(raw, None) == raw
+    assert own_text(raw, "") == raw
+    assert own_text(raw, "words the text does not hold") == raw
+    # One tally after the context: it is the vote's own and the last.
+    assert own_text(BEFORE + CONTEXT + OWN, CONTEXT) == BEFORE + CONTEXT + OWN
+    # No tally after the context.
+    assert own_text(BEFORE + CONTEXT, CONTEXT) == BEFORE + CONTEXT
+    assert own_text(None, CONTEXT) == ""
+    assert own_text("", CONTEXT) == ""
+
+
+def test_own_text_takes_the_last_occurrence_of_the_context():
+    from docket.analysis.vote_resolution_extractor import own_text
+
+    motion = "Whereupon Councilmember Duncan made a motion that said ordinance be adopted"
+    first = motion + "\nAyes: Abbott\nNays: None\n"
+    second = motion + "\nAyes: Austin\nNays: None\n"
+    after = "the next motion\nAyes: Duncan\nNays: None\n"
+    raw = first + second + after
+    # By the first occurrence the cut would fall before the second vote's tally.
+    assert own_text(raw, motion) == first + second + "the next motion\n"
+    # A tally that begins before the end of the context is not after it.
+    assert own_text("x\nAyes: A\nNays: None\ny\nAyes: B\nNays: None\n", "x\nAyes: A") == (
+        "x\nAyes: A\nNays: None\ny\nAyes: B\nNays: None\n")
+
+
+def test_after_own_tally_begins_at_the_votes_own_tally():
+    from docket.analysis.vote_resolution_extractor import after_own_tally, heading_numbers
+
+    heading_after = "RESOLUTION NO. 290-09\n"
+    raw = BEFORE + CONTEXT + OWN + heading_after + NEXT
+    assert after_own_tally(raw, CONTEXT) == OWN.lstrip("\n") + heading_after + NEXT
+    assert heading_numbers(after_own_tally(raw, CONTEXT)) == ["290-09"]
+    # Without the context, or with no tally after it, nothing is known to be after the vote.
+    assert after_own_tally(raw, None) == ""
+    assert after_own_tally(raw, "") == ""
+    assert after_own_tally(raw, "words the text does not hold") == ""
+    assert after_own_tally(BEFORE + CONTEXT, CONTEXT) == ""
+    assert after_own_tally(None, CONTEXT) == ""
