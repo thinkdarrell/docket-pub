@@ -246,6 +246,95 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 - Observation (M8, the closing run): `./tools/verify` exited 0 and ended `verify: 105s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 105s.`, on commit `c3f7e28` with a clean tree. `git status --short` printed nothing afterwards. No code or test changed in M8, so no removal check was called for.
   Evidence: run by the M8 session on 2026-12-25, ending 16:22Z by `date -u`.
 
+- Observation (M9, the precondition): M8's five files are in `data/minutes_cache/vote-numbers/run2/` (the same sizes and time, 10:13 local, as M8 recorded), the first run's `data/minutes_cache/vote-numbers/links.jsonl` is there (133,049 bytes, 68 objects), and `docs/runbooks/birmingham-vote-numbers-withheld.md` is committed with two rulings. None is missing. The session made no request to production or the city; everything below is read from the saved files.
+  Evidence: `ls -la` of both directories and `cat` of the withheld file, by the M9 session on 2026-12-25.
+
+- Observation (M9, the two listings compared): `diff data/minutes_cache/vote-numbers/links.txt data/minutes_cache/vote-numbers/run2/links.txt` printed nothing: the 73 lines of the two listings are the same, so the totals M3 and M8 recorded (`next match: same item=19 another item=21 none=28 consent block=0`, `found again with the number held or recovered=0`) stand for both runs. Comparing the 68 objects of the two `links.jsonl` key by key, one object differs, number 15 (vote 4055, item 21168), and only in `passage_head` and `passage_tail`. So one passage differed; `found_again` is false for all 68 in the second run as in the first; and no `next_match` differs, though the second run computed each with the number the vote will hold. Sixteen of the 68 votes have a recovered number in the second listing (votes 4659, 4903, 5890, 6446, 6448, 6450, 6452, 6456, 6460, 6462, 6466, 6468, 6470, 7453, 7541 and 8150, the sixteen the review counted): with it, the number tier named no item for any of them, since a hit on the link's own item would read `found again` and a hit on another would have changed `next_match`. The review's finding that the last clauses rested on a number the vote will not hold is therefore answered by the second run with no clause changed for that reason.
+  Evidence: `diff` of the two `.txt` files and a key-by-key comparison of the two `.jsonl` files in Python, which printed `15 4055 ['passage_tail', 'passage_head']` and nothing else, by the M9 session on 2026-12-25.
+
+- Observation (M9, vote 4055 read again): in the first export the passage of vote 4055 began at the motion to suspend the rules for the speakers and ended at the motion on the resolution congratulating Mrs. Dale Cooper, `RESOLUTION NO. 223-109`, which is the vote after it. In the second export the passage is "The following resolution was introduced by Councilmember O'Quinn: RESOLUTION NO. 222-19 A RESOLUTION APPOINTING THE INITIAL MEMBERS OF THE HUMAN RIGHTS COMMISSION FOR THE CITY OF BIRMINGHAM ... pursuant to Ordinance No. 17-121, as amended by Ordinance No. 18-188", nine names by district, and "Councilmember O'Quinn moved its adoption". The item, 21168, is "ADDENDUM ITEM 73. An Ordinance to amend Section 1 of Ordinance No. 18-188, to further provide for the start for The Human Rights Commission to be February 1, 2019". The saved minutes (`minutes-1152.txt`, lines 1878 to 1955) print that ordinance directly before the passage as `ORDINANCE NO. 19-9`, with a roll for unanimous consent and a roll for adoption, each nine Ayes. So the passage is on the item's subject and cites the old number 18-188, but it is another instrument than the item's, and the item's own two votes stand before it. The ruling stays `deactivate`, with the reason rewritten. The `next_match` is the same in both runs: item 21171, item number 91, titled `OLD AND NEW BUSINESS`, by `text_similarity`; the session now reads it wrong (Decision Log).
+  Evidence: the two objects numbered 15 printed side by side, and `sed -n '1860,1885p;1935,2003p' data/minutes_cache/vote-numbers/minutes-1152.txt`, by the M9 session on 2026-12-25.
+
+- Observation (M9, a number the listing did not predict with): the second listing asked vote 4055's next match with `223-109`, the number the vote holds today (`recovered` is null for it, and `list_links` asks with `record["recovered"] or vote["resolution_number"]`). The operator's step 2 after the merge, the correction of stored votes, gives the vote `222-19` (`run2/correction-now.txt`, `vote 4055  223-109 -> 222-19`) before step 6 hides the link. So for this one link the next match was computed with a number the vote will not hold when the worker next matches it. What differs is only the number tier's first question, whether exactly one item of the meeting holds `222-19` in its title or description; the export holds the meeting's items only for the link's item and the next match, so the session could not answer it. The clause is written from the listing, as M9's acceptance asks, and the dated paragraph of the rulings file says so. This is not one of the withheld kind (M8's file names votes 2823 and 11154, neither among the 68), so the count of clauses reading `next match not predicted, the vote's number is withheld` is 0. Whether any other of the 27 votes the correction changes is the vote of one of the 68 links: the session checked the 27 ids of `run2/correction-now.txt` against the 68 and found 4055 alone.
+  Evidence: `list_links` in `src/docket/services/vote_number_recovery.py`, the `recovered` and `now` keys of object 15, and a set intersection in Python, by the M9 session on 2026-12-25.
+
+- Observation (M9, `link not found again:` lines of the second correction listing): `run2/correction-now.txt` holds one, `link not found again: vote 4055 item 21168`, and that pair has a ruling. No pair is without one, so no Progress line was added.
+  Evidence: `grep -n 'link not found again' data/minutes_cache/vote-numbers/run2/correction-now.txt` printed line 36 alone.
+
+- Observation (M9, the counts after the second reading): one passage differed (vote 4055, item 21168); no ruling changed between `keep` and `deactivate`; one last clause changed, vote 4055's, from `(reads right)` to `(reads wrong)` on the same next match; none reads `next match not predicted, the vote's number is withheld`. The file holds 68 rulings, 43 `keep` and 25 `deactivate`, none `cannot tell:`. Of the 25 deactivations the next match is none for 11, the same item for none, another item for 14: one reads right (vote 7541 to item 40787) and 13 read wrong, the twelve M4 named (votes 6448, 6450, 6452, 6456, 6457, 6460, 6462, 6466, 6468 and 6470 to item 35390, votes 9955 and 9956 to item 53148) and vote 4055 to item 21171. M10's sentence on `D26` is written from these: thirteen, not twelve. The counts paragraph of `docs/runbooks/birmingham-vote-number-links.md` was rewritten to them, and a paragraph headed `The second reading, 2026-12-25 16:26Z.` (the time is `date -u`'s) was added under it.
+  Evidence: the script below.
+
+- Observation (M9, the script the acceptance asks for): run from the worktree root as `venv/bin/python <scratchpad>/m9_check.py`, after the rulings file was edited:
+
+        import json, re
+        from collections import Counter
+        from pathlib import Path
+        from docket.services.vote_number_recovery import read_rulings, read_withheld
+        D = Path('data/minutes_cache/vote-numbers')
+        links = Path('docs/runbooks/birmingham-vote-number-links.md')
+        one = [json.loads(l) for l in open(D / 'links.jsonl')]
+        two = [json.loads(l) for l in open(D / 'run2/links.jsonl')]
+        withheld = read_withheld(Path('docs/runbooks/birmingham-vote-numbers-withheld.md'))
+        lines = [l for l in links.read_text().splitlines() if l.startswith('- vote ')]
+        dated = next(l for l in links.read_text().splitlines() if l.startswith('The second reading, '))
+        print('rulings', len(read_rulings(links)), 'lines', len(lines), 'records', len(one), len(two))
+        print('same pairs same order', [(r['vote_id'], r['item_id']) for r in two]
+              == [tuple(map(int, re.match(r'- vote (\d+) item (\d+) ', l).groups())) for l in lines])
+        kinds, bad, differ, unnamed = Counter(), [], [], []
+        for a, b, line in zip(one, two, lines):
+            ruling = line.split(' | ')[1]
+            kinds[ruling] += 1
+            if (a['passage_head'], a['passage_tail']) != (b['passage_head'], b['passage_tail']):
+                differ.append(b['vote_id'])
+                if f"vote {b['vote_id']} item {b['item_id']}" not in dated:
+                    unnamed.append(b['vote_id'])
+            if b['found_again'] and ruling != 'keep':
+                bad.append((b['vote_id'], 'found again, not keep'))
+            if ruling != 'deactivate':
+                continue
+            clause = line.rsplit('; ', 1)[1]
+            nm = b['next_match']
+            if b['vote_id'] in withheld:
+                want, kind = "next match not predicted, the vote's number is withheld", 'withheld'
+            elif nm is None:
+                want, kind = 'next match none', 'none'
+            elif nm == 'consent block' or not isinstance(nm, dict):
+                want, kind = 'next match consent block', 'consent'
+            elif nm['same_item']:
+                want, kind = 'next match the same item, stays hidden', 'same'
+            else:
+                want, kind = f"next match item {nm['item_id']} by {nm['method']}", 'another'
+            kinds[kind] += 1
+            if kind == 'another':
+                tail = clause[len(want):]
+                kinds[tail.strip()] += 1
+                ok = clause.startswith(want) and tail in (' (reads right)', ' (reads wrong)')
+            else:
+                ok = clause == want
+            if not ok:
+                bad.append((b['vote_id'], clause, want))
+        print('mismatches', len(bad), bad)
+        print(dict(kinds))
+        print('passages that differ', differ, 'not named in the dated paragraph', unnamed)
+        print('withheld votes among the links', sorted(set(withheld) & {b['vote_id'] for b in two}))
+        print('next_match differs between runs', [b['vote_id'] for a, b in zip(one, two) if a['next_match'] != b['next_match']])
+
+  It printed:
+
+        rulings 68 lines 68 records 68 68
+        same pairs same order True
+        mismatches 0 []
+        {'keep': 43, 'deactivate': 25, 'another': 14, '(reads wrong)': 13, 'none': 11, '(reads right)': 1}
+        passages that differ [4055] not named in the dated paragraph []
+        withheld votes among the links []
+        next_match differs between runs []
+
+  So every `deactivate` ruling's last clause agrees with the `next_match` of its object in `run2/links.jsonl`, no vote of M8's file is among the links, and the one link whose passage differs between the exports is named, as `vote 4055 item 21168`, in the dated paragraph. The script does not judge `(reads right)` or `(reads wrong)`; it only requires one of the two after another item.
+  Evidence: run by the M9 session on 2026-12-25; the script and its output are copied whole.
+
+- Observation (M9, both rulings files parse): on a throwaway database built by `tools/test-db --suffix m9`, `DATABASE_URL=$URL venv/bin/python scripts/recover_vote_numbers.py deactivate --city birmingham --rulings docs/runbooks/birmingham-vote-number-links.md --expect data/minutes_cache/vote-numbers/vote-numbers.txt; echo rc=$?` printed 30 lines: `rulings=68 keep=43 deactivate=25`, `links in the old-numbers file with no ruling=0`, `rulings for a link the file does not name=0`, 25 lines that each read `no such link` (the database holds none of the links), `would deactivate=0`, `nothing written`, and `rc=0`. 68 is the first number of `run2/links.txt`'s first line, `links in the old-numbers file=68`. `tools/test-db --drop --suffix m9` exited 0. The `read_withheld` line of Concrete Steps printed `2`, the count of M8's rulings. The output was kept in a file of the session scratchpad and not shown on the terminal. This shows the files parse and cover every link, not that production agrees: that is step 6 of the operator's list after the merge.
+  Evidence: run by the M9 session on 2026-12-25; the lines are copied from the output.
+
 ## Decision Log
 
 - Decision: the recovery reads the city's minutes PDF through the Granicus adapter and does not read the `minutes_texts` table.
@@ -459,6 +548,22 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 - Decision: nine votes whose clerk's sentence names the other kind of instrument are kept, and a vote with no motion written is kept when the roll follows the heading's instrument directly.
   Rationale: Plan of Work asks the session to read head and tail where the motion names the other instrument and to say what the passage shows; in all nine the passage holds one instrument, introduced under its own kind directly before the heading, and "said resolution" or "The resolution was read" follows an ordinance's text (or the reverse, for 8861) as a wrong noun in a fixed sentence. Holding them back would withhold a number from the vote that plainly adopted or gave consent to the heading's instrument. For the five votes with no motion written (3800, 4885 and 9278, picked up from the table, and 4847 and 4942, called for a public hearing), no instrument but the heading's stands between the tally before and the roll, so the roll is on it.
   Date/Author: 2026-12-25, the M8 session (Claude).
+
+- Decision: the M9 session did not make the starting run of `./tools/verify`; it read the passing run from this plan.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit of a passing run and nothing but the plan differs from that tree. Surprises & Discoveries names M8's closing run on `c3f7e28`; `git status --short` printed nothing, and `git diff --stat c3f7e28 HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
+  Date/Author: 2026-12-25, the M9 session (Claude).
+
+- Decision: vote 4055's link to item 21168 stays `deactivate` on its own passage, and its next match, the section heading `OLD AND NEW BUSINESS` (item 21171), now reads wrong.
+  Rationale: the ruling. The vote's own passage is Resolution No. 222-19, which appoints the first members of the Human Rights Commission; the item is the ordinance that amends Ordinance No. 18-188 on when the commission's terms start, which the minutes print as Ordinance No. 19-9 and which has its own two rolls directly before. M3's rule keeps a link when the passage is the motion on that item, and this motion is on another instrument; it is the reading the M4 session gave vote 9955, which shared its item's subject and number and put another ordinance. Keeping it for the shared subject and the cited 18-188 is what decision `0155` set aside. The next match. The M3 session read `OLD AND NEW BUSINESS` right for this vote because the passage it was shown was a congratulation taken up after the speakers, a matter not on the printed agenda. The vote's own passage is not that: a resolution naming nine members by district, taken up directly after the addendum ordinance on the same commission and before the motion to suspend the rules for the speakers. Item 21168 is item number 88 and the heading is item number 91, so two items stand between them that the export does not hold, and the resolution may be one of them. The session cannot show the resolution was business the agenda did not list, and a section heading is the item of a vote only then. Of the two words M3's form allows, `(reads wrong)` is the one that puts the vote on the list the operator looks at the day after (step 7) and on `D26`; `(reads right)` would say the session had read that the vote belongs there, which it has not. If the meeting's agenda shows no item for the appointments, the heading is where the vote belongs and the clause is too severe by one word; nothing is written to production on the strength of that word either way, since the link is hidden in both cases and the matcher files the vote as it will.
+  Date/Author: 2026-12-25, the M9 session (Claude).
+
+- Decision: the 67 links whose passage is the same in both exports were not read again, and their `(reads right)` and `(reads wrong)` stand.
+  Rationale: Plan of Work asks for a new ruling where `passage_head` or `passage_tail` differs, a `keep` where `found_again` is now true, and each deactivation's last clause from the second run's `next_match`. For the 67 the passage, `found_again` and `next_match` are equal key for key in the two exports, so the first ruling was read from the passage the second run shows and its last clause already says what the second listing gives. Reading them again would have been a second opinion on M3's and M4's rulings, which no clause of M9 asks for.
+  Date/Author: 2026-12-25, the M9 session (Claude).
+
+- Decision: the counts paragraph of the rulings file was rewritten in place and the first reading's figures (two read right, twelve wrong) are kept in the dated paragraph under it and in this plan, not in the counts.
+  Rationale: Plan of Work says to rewrite the counts paragraph and add a dated paragraph saying which rulings changed and why. The runbook's operator reads the counts to know what step 7 should show, so they state what stands now; what changed, and from what, is the dated paragraph's, and M4's observation above keeps the first figures as they were recorded.
+  Date/Author: 2026-12-25, the M9 session (Claude).
 
 ## Outcomes & Retrospective
 
