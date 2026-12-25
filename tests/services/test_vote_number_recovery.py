@@ -351,8 +351,11 @@ def test_minutes_not_fetched_skipped_and_without_a_link_are_told_apart(seeded, c
     assert apply_recovery(SLUG, plan) == 1
     assert {_number(v) for v in (not_fetched, not_served, no_link)} == {None}
 
-    assert _script_main()(["dry-run", "--city", SLUG, "--cache", str(cache)]) == 0
+    saved = cache / "passages.jsonl"
+    assert _script_main()(["dry-run", "--city", SLUG, "--cache", str(cache), "--passages", str(saved)]) == 0
     out = capsys.readouterr().out
+    # A passage is saved only for a vote that was found in the minutes (the second holds its number by now).
+    assert [json.loads(row)["id"] for row in saved.read_text().splitlines()] == [seeded["third"]]
     assert "\nminutes not served=1\nno minutes link=1\nminutes not fetched=1\n" in out
     assert f"vote {not_fetched} 2025-12-02 clip 9003: minutes not fetched\n" in out
     assert f"vote {not_served} 2025-12-02 clip 9004: minutes not served\n" in out
