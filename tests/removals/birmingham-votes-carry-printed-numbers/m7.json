@@ -44,7 +44,7 @@
    "label": "correction: the headings are those after the vote's own tally, by its context",
    "file": "src/docket/services/vote_numbers.py",
    "find": "after_own_tally(vote[\"raw_text\"], vote[\"match_context\"]))",
-   "replace": "vote[\"raw_text\"]))"
+   "replace": "vote[\"raw_text\"])"
   },
   {
    "label": "correction: a heading after the vote is counted apart from whole passage read",
