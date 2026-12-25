@@ -919,7 +919,7 @@ def test_the_runbooks_lines_first_run_and_second_run(seeded, tmp_path, capsys):
     assert correct_main(["--city", SLUG]) == 0
     out = capsys.readouterr().out
     assert "\nchanged=0\n" in out
-    assert "\nset to NULL=0 (whole passage read)\n" in out
+    assert "\nset to NULL=0 (whole passage read=0, a heading after the vote=0)\n" in out
     assert "\nset from NULL=0\n" in out
     assert ("\nown tally only and no heading in the stored text, left alone=3 "
             "(holding NULL=2, holding a number=1)\n") in out
@@ -2069,6 +2069,103 @@ def test_the_matchers_next_run_after_a_deactivation(linked, tmp_path, capsys):
     assert (y["next_match"]["item_id"], y["next_match"]["same_item"]) == (s["C"], True)
     assert _active_links(s["Y"]) == []
     assert _link_row(s["Y"], s["C"])["is_active"] is False
+
+
+WILL_HOLD_CLIP = "9031"
+WILL_HOLD = (
+    "RESOLUTION NO. 77-25\n" + _body("sewer")
+    + "ITEM 7\nWhereupon Councilmember Abbott moved its adoption\n" + TALLY_OF_THREE
+)
+
+
+def _vote_that_will_hold_a_number(s: dict, tmp_path) -> dict:
+    """A vote holding NULL whose minutes give it `77-25`, linked by number to item C.
+
+    Item A's title holds `77-25`; the vote's stored text reads `ITEM 7`, which
+    is item B's number. Returns the ids and the saved listing that names the link.
+    """
+    parsed = parse_minutes(WILL_HOLD).votes
+    assert len(parsed) == 1 and own_number(parsed[0].raw_text) is None and "ITEM 7" in parsed[0].raw_text
+    vote = _stored(s, WILL_HOLD_CLIP, WILL_HOLD, 0)
+    with db_cursor() as cur:
+        cur.execute("SELECT meeting_id FROM votes WHERE id = %s", (vote,))
+        meeting = cur.fetchone()["meeting_id"]
+        ids = {
+            "vote": vote,
+            "meeting": meeting,
+            "A": _item(cur, meeting, "3", "A Resolution amending Resolution No. 77-25"),
+            "B": _item(cur, meeting, "7", "A Resolution about paving Elm Street"),
+            "C": _item(cur, meeting, "9", "A Resolution about a library roof"),
+        }
+        _number_link(cur, vote, ids["C"])
+    ids["old"] = _old_file(tmp_path, [
+        f"vote {vote}  9-25 -> NULL",
+        f"link not found again: vote {vote} item {ids['C']}",
+    ])
+    return ids
+
+
+def test_the_next_match_is_asked_with_the_number_the_vote_will_hold(seeded, tmp_path, capsys):
+    """The recovery is applied before the links are hidden, so the matcher's number tier meets the recovered number.
+
+    Before M7 the tiers were asked with the number stored now, NULL, and the
+    listing said `item <B> by item_number` with or without a withhold file.
+    """
+    from docket.services.vote_number_recovery import list_links, read_old_numbers
+
+    ids = _vote_that_will_hold_a_number(seeded, tmp_path)
+    old = read_old_numbers(ids["old"])
+    record = list_links(SLUG, old["links"], seeded["cache"], old)[0]
+    assert (record["now"], record["recovered"], record["found_again"]) == (None, "77-25", False)
+    assert record["next_match"] == {"item_id": ids["A"], "item_number": "3",
+                                    "title": "A Resolution amending Resolution No. 77-25",
+                                    "method": "resolution_number", "same_item": False}
+
+    command = ["links", "--city", SLUG, "--cache", str(seeded["cache"]), "--old-numbers", str(ids["old"]),
+               "--out", str(tmp_path / "links.jsonl")]
+    assert _script_main()(command) == 0
+    assert capsys.readouterr().out.endswith(
+        f"1. vote {ids['vote']} item {ids['C']} 2025-12-02 clip {WILL_HOLD_CLIP}: old 9-25 now NULL "
+        f"recovered 77-25; active; found again no; next match item {ids['A']} by resolution_number\n")
+
+    # A vote held back will hold what it holds now, and the tiers are asked with that.
+    withhold = _withheld_file(tmp_path, [f"- vote {ids['vote']} | withhold | the motion is an appeal"])
+    assert _script_main()(command + ["--withhold", str(withhold)]) == 0
+    assert capsys.readouterr().out.endswith(
+        f"1. vote {ids['vote']} item {ids['C']} 2025-12-02 clip {WILL_HOLD_CLIP}: old 9-25 now NULL; "
+        f"active; found again no; next match item {ids['B']} by item_number\n")
+
+    # A number the vote already holds is kept where nothing is recovered, and a recovered one goes before it.
+    _update("UPDATE votes SET resolution_number = '77-25' WHERE id = %s", (ids["vote"],))
+    held = list_links(SLUG, old["links"], seeded["cache"], old)[0]
+    assert (held["now"], held["recovered"], held["next_match"]["item_id"]) == ("77-25", None, ids["A"])
+
+
+def test_the_matchers_run_after_the_apply_and_the_deactivation_is_what_the_listing_said(seeded, tmp_path, capsys):
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+    from docket.services.vote_number_recovery import list_links, read_old_numbers
+
+    ids = _vote_that_will_hold_a_number(seeded, tmp_path)
+    old = read_old_numbers(ids["old"])
+    said = list_links(SLUG, old["links"], seeded["cache"], old)[0]["next_match"]
+    main = _script_main()
+
+    assert main(["apply", "--city", SLUG, "--cache", str(seeded["cache"]), "--old-numbers", str(ids["old"])]) == 0
+    assert capsys.readouterr().out.endswith("\nupdated=1\n")
+    assert _number(ids["vote"]) == "77-25"
+    rulings = _rulings_file(tmp_path, [
+        f"- vote {ids['vote']} item {ids['C']} | deactivate | another matter; next match item {ids['A']} "
+        "by resolution_number (reads right)",
+    ])
+    assert main(["deactivate", "--city", SLUG, "--rulings", str(rulings), "--apply"]) == 0
+    assert capsys.readouterr().out.endswith("\ndeactivated=1\n")
+
+    match_votes_for_meeting(ids["meeting"])
+
+    assert _active_links(ids["vote"]) == [(ids["A"], "resolution_number")]
+    assert _link_row(ids["vote"], ids["C"])["is_active"] is False
+    # What the listing said before either write.
+    assert (said["item_id"], said["method"], said["same_item"]) == (ids["A"], "resolution_number", False)
 
 
 def test_expect_counts_links_without_a_ruling(linked, tmp_path, capsys):
