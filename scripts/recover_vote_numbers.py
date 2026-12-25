@@ -4,10 +4,12 @@ The correction of stored votes (``scripts/correct_vote_resolution_numbers.py``)
 reads the excerpt stored with each vote, which begins 1,500 characters before
 the vote; a heading further back is not in it, and such a vote holds NULL. This
 script reads the city's minutes for each first-writer minutes vote that holds
-no number and whose stored text holds only its own tally and no heading
-(``docket.services.vote_number_recovery``). With ``--old-numbers FILE``, a
-listing the correction saved, only the votes that listing set to NULL are read,
-and each is printed beside the number it held before.
+no number and whose own text, as stored, holds only its own tally and no
+heading (``docket.services.vote_number_recovery``). With ``--old-numbers
+FILE``, a listing the correction saved, only the votes that listing set to NULL
+are read, and each is printed beside the number it held before. A number is
+stored only where the vote's own passage in the minutes holds one heading
+number, and not for a vote a written ruling holds back (``--withhold FILE``).
 
 ``fetch`` asks the city for the minutes of those votes' meetings (and, with
 ``--old-numbers``, of the votes its ``link not found again`` lines name), one
@@ -18,7 +20,14 @@ why there is none. A meeting cached or skipped is not asked for again
 resumed by running it again. It writes nothing to the database, and prints:
 
     <date> clip <clip> <cached|fetched|skipped: reason>
+    skipped for no PDF with text=<n>; --retry-skipped asks the city for these again
     meetings=<n> fetched=<n> cached=<n> skipped=<n>
+
+The reason of a skipped meeting is ``no minutes link`` or ``no PDF with text
+came back (the city served none, or the request failed)``: the two cases of
+the second cannot be told apart from the answer, and the downloader's own
+error line, when a request failed, is printed to the terminal above it. The
+second line is printed only when a meeting was skipped for the second reason.
 
 ``dry-run`` reads the cache and the database, writes nothing to either, and
 prints:
@@ -26,9 +35,11 @@ prints:
     city=<slug> candidates=<n>[ not in the old-numbers file=<n>]
     meetings=<n>
     recovered=<n> (same as the old number=<n>, differs from the old number=<n>, no old number=<n>)
+    more than one heading in the passage=<n>
+    withheld by a written ruling=<n>[ rulings that name a vote not otherwise recovered=<n>]
     no heading in the passage=<n>
     vote not found in the text=<n>
-    minutes not served=<n>
+    minutes not read=<n>
     no minutes link=<n>
     minutes not fetched=<n>
     unlinked votes the number tier would newly link=<n>
@@ -39,18 +50,33 @@ then one line per vote in id order, ``vote <id> <date> clip <clip>: <outcome>``:
     vote 42 2025-12-02 clip 1931: no heading in the passage (old 55-25; its line: <the line that holds it>)
     vote 43 2025-12-02 clip 1931: no heading in the passage (old 56-25; not in the passage)
     vote 44 2025-12-02 clip 1931: vote not found in the text (old 57-25)
+    vote 45 2025-12-02 clip 1931: more than one heading in the passage (old 10-112; 2 headings, the last 1197-10)
+    vote 46 2025-12-02 clip 1931: withheld by a written ruling (old 58-25; its heading 358-08)
+    vote 47 2025-12-02 clip 1931: minutes not read (old 59-25)
 
-(the part in brackets is left out when there is no old number, and
-``-> would link item <id>`` is printed only for a recovered vote with no active
-link that the matcher's number tier would newly link), and last
-``nothing written``. ``--out FILE`` also saves the listing; ``--passages FILE``
-saves one JSON object per recovered or no-heading vote with the first and last
-800 characters of its passage, for a person to read.
+(``old <old>`` is left out when there is no old number, and the brackets with
+it when nothing else stands in them, and ``-> would link item <id>`` is
+printed only for a recovered vote with no active link that the matcher's
+number tier would newly link), and last ``nothing written``. A vote whose
+passage holds more than one distinct heading number stores nothing: the last
+of them is printed and is not known to be the vote's. ``--withhold FILE``
+names a Markdown file of written rulings, one list line per vote,
+``- vote <id> | withhold | <reason>``: a vote it names that would otherwise be
+recovered is listed ``withheld by a written ruling`` and stores nothing, and
+the second half of the ``withheld`` total, printed only with the flag, counts
+the rulings that name no such vote. A file that does not parse exits 2 before
+the database is read. ``--out FILE`` also saves the listing; ``--passages
+FILE`` saves one JSON object per recovered, withheld, several-headings or
+no-heading vote, for a person to read: the first and last 800 characters of
+its passage, its heading numbers (``headings``), the last heading line
+(``heading_line``), the 300 characters after it (``after_heading``), the last
+400 characters of the passage (``motion``), the passage's length and the
+distance from that heading line to the tally (``heading_to_tally``).
 
 ``apply`` prints the same and then writes the recovered numbers in one
 statement, a vote written only while it still holds NULL; its last line is
-``updated=<n>``. No vote link is written. A second ``apply`` prints
-``updated=0``.
+``updated=<n>``. No vote link is written, and no vote ``--withhold`` names is
+written. A second ``apply`` prints ``updated=0``.
 
 ``links`` reads the ``link not found again: vote <id> item <id>`` lines of the
 saved listing: links the matcher's number tier would not make again with the
@@ -78,7 +104,8 @@ not exist or is not the city's prints ``unknown`` for its date, clip and
 number and ``no such link``. ``--out FILE`` (required) takes one JSON object
 per link in the same order, with its number ``k``, the vote's passage (from
 the cached minutes when the vote is found in them, else from its stored
-text), the item's title and description, and the other links around it.
+text), the item's title and description, and the other links around it. With
+``--withhold FILE`` a vote the file names has no ``recovered`` number.
 
 ``deactivate`` reads a file of written rulings, Markdown with one list line
 per link, ``- vote <id> item <id> | keep | <reason>`` or
@@ -115,11 +142,12 @@ NULL on the ids of the saved dry run's ``recovered`` lines; the undo of
 ``deactivate --apply`` is one statement setting ``is_active`` true on the
 pairs it listed as ``would deactivate``, good until the matcher has given such
 a vote another link. An unknown city exits 2. Plan
-`birmingham-votes-carry-printed-numbers`, M1 and M2.
+`birmingham-votes-carry-printed-numbers`, M1, M2 and M6.
 """
 
 import argparse
 import json
+import logging
 import sys
 from pathlib import Path
 
@@ -131,6 +159,11 @@ def _old_part(vote: dict) -> str:
     old = vote["old"]
     if vote["outcome"] == recovery.RECOVERED:
         return f" {vote['number']}" + (f" (old {old})" if old else "")
+    old_first = f"old {old}; " if old else ""
+    if vote["outcome"] == recovery.SEVERAL_HEADINGS:
+        return f" ({old_first}{len(vote['headings'])} headings, the last {vote['headings'][-1]})"
+    if vote["outcome"] == recovery.WITHHELD:
+        return f" ({old_first}its heading {vote['headings'][-1]})"
     if not old:
         return ""
     if vote["outcome"] == recovery.NO_HEADING:
@@ -140,20 +173,25 @@ def _old_part(vote: dict) -> str:
     return f" (old {old})"
 
 
-def listing(plan: dict, *, old_given: bool) -> list[str]:
+def listing(plan: dict, *, old_given: bool, withhold_given: bool = False) -> list[str]:
     counts = plan["counts"]
     first = f"city={plan['slug']} candidates={counts['candidates']}"
     if old_given:
         first += f" not in the old-numbers file={counts['not_in_old_numbers_file']}"
+    withheld = f"withheld by a written ruling={counts['withheld']}"
+    if withhold_given:
+        withheld += f" rulings that name a vote not otherwise recovered={counts['withheld_not_recovered']}"
     lines = [
         first,
         f"meetings={counts['meetings']}",
         f"recovered={counts['recovered']} (same as the old number={counts['recovered_same_as_old']}, "
         f"differs from the old number={counts['recovered_differs_from_old']}, "
         f"no old number={counts['recovered_no_old']})",
+        f"more than one heading in the passage={counts['several_headings']}",
+        withheld,
         f"no heading in the passage={counts['no_heading']}",
         f"vote not found in the text={counts['not_found']}",
-        f"minutes not served={counts['not_served']}",
+        f"minutes not read={counts['not_read']}",
         f"no minutes link={counts['no_minutes_link']}",
         f"minutes not fetched={counts['not_fetched']}",
         f"unlinked votes the number tier would newly link={counts['would_link']}",
@@ -177,9 +215,16 @@ def passages(plan: dict) -> list[str]:
             "meeting_date": str(vote["meeting_date"]),
             "passage_head": vote["passage_head"],
             "passage_tail": vote["passage_tail"],
+            "headings": vote["headings"],
+            "heading_line": vote["heading_line"],
+            "after_heading": vote["after_heading"],
+            "motion": vote["motion"],
+            "passage_length": vote["passage_length"],
+            "heading_to_tally": vote["heading_to_tally"],
         })
         for vote in plan["votes"]
-        if vote["outcome"] in (recovery.RECOVERED, recovery.NO_HEADING)
+        if vote["outcome"] in (recovery.RECOVERED, recovery.WITHHELD, recovery.SEVERAL_HEADINGS,
+                               recovery.NO_HEADING)
     ]
 
 
@@ -191,13 +236,16 @@ def _fetch(args, old: dict | None) -> int:
         print(f"{row['meeting_date']} clip {row['clip']} {status}")
     tally = {status: sum(1 for row in rows if row["status"] == status)
              for status in ("fetched", "cached", "skipped")}
+    no_text = sum(1 for row in rows if row["status"] == "skipped" and row["reason"] == recovery.SKIP_NO_TEXT)
+    if no_text:
+        print(f"skipped for no PDF with text={no_text}; --retry-skipped asks the city for these again")
     print(f"meetings={len(rows)} fetched={tally['fetched']} cached={tally['cached']} skipped={tally['skipped']}")
     return 0
 
 
-def _plan(args, old: dict | None) -> int:
-    plan = recovery.plan_recovery(args.city, args.cache, old)
-    text = "\n".join(listing(plan, old_given=old is not None))
+def _plan(args, old: dict | None, withheld: dict | None) -> int:
+    plan = recovery.plan_recovery(args.city, args.cache, old, withheld)
+    text = "\n".join(listing(plan, old_given=old is not None, withhold_given=withheld is not None))
     print(text)
     if args.command == "apply":
         print(f"updated={recovery.apply_recovery(args.city, plan)}")
@@ -271,8 +319,8 @@ def link_objects(records: list[dict]) -> list[str]:
     ]
 
 
-def _links(args, old: dict) -> int:
-    records = recovery.list_links(args.city, old["links"], args.cache, old)
+def _links(args, old: dict, withheld: dict | None) -> int:
+    records = recovery.list_links(args.city, old["links"], args.cache, old, withheld)
     print("\n".join(link_listing(records)))
     args.out.write_text("".join(row + "\n" for row in link_objects(records)))
     return 0
@@ -321,8 +369,9 @@ def main(argv: list[str] | None = None) -> int:
     dry_run = command("dry-run", "print what would be recovered and write nothing")
     dry_run.add_argument("--out", type=Path, default=None, metavar="FILE", help="also save the listing to this file")
     dry_run.add_argument("--passages", type=Path, default=None, metavar="FILE",
-                         help="save one JSON object per recovered or no-heading vote, with its passage")
-    command("apply", "print the same and write the recovered numbers, only over NULL")
+                         help="save one JSON object per vote found in the minutes, with its passage, "
+                              "its heading and its motion")
+    apply = command("apply", "print the same and write the recovered numbers, only over NULL")
     links = commands.add_parser("links", help="list the links the number tier would not make again; writes no row")
     links.add_argument("--city", required=True, help="municipality slug")
     links.add_argument("--cache", required=True, type=Path, metavar="DIR",
@@ -332,6 +381,10 @@ def main(argv: list[str] | None = None) -> int:
                             "its `link not found again` lines are the links listed")
     links.add_argument("--out", required=True, type=Path, metavar="FILE",
                        help="one JSON object per link, with the vote's passage and the item")
+    for sub in (dry_run, apply, links):
+        sub.add_argument("--withhold", type=Path, default=None, metavar="FILE",
+                         help="a Markdown file of written rulings, `- vote <id> | withhold | <reason>`; "
+                              "a vote it names is given no number")
     deactivate = commands.add_parser(
         "deactivate", help="say how the links ruled `deactivate` stand; with --apply, hide them")
     deactivate.add_argument("--city", required=True, help="municipality slug")
@@ -341,16 +394,21 @@ def main(argv: list[str] | None = None) -> int:
                             help="a saved listing whose `link not found again` lines the rulings should cover")
     deactivate.add_argument("--apply", action="store_true", help="write: one statement, no row deleted")
     args = parser.parse_args(argv)
+    # The downloader logs why a request failed; without this the line is not shown.
+    logging.basicConfig(level=logging.WARNING)
 
     try:
         if args.command == "deactivate":
             return _deactivate(args)
+        # Read before the database is: a file that does not parse stops the run here.
+        withhold = getattr(args, "withhold", None)
+        withheld = recovery.read_withheld(withhold) if withhold is not None else None
         old = recovery.read_old_numbers(args.old_numbers) if args.old_numbers is not None else None
         if args.command == "fetch":
             return _fetch(args, old)
         if args.command == "links":
-            return _links(args, old)
-        return _plan(args, old)
+            return _links(args, old, withheld)
+        return _plan(args, old, withheld)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 2

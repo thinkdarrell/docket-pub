@@ -11,14 +11,21 @@ prints, or says why none is stored.
 
 The candidates are the first-writer minutes votes of a city
 (`source = 'minutes_text'`, `minutes_reader IS NULL`) that hold no number and
-whose stored text holds exactly one tally and no heading line. A saved listing
-of the correction (`read_old_numbers`) narrows them to the votes it set to
-NULL and supplies the number each held before.
+whose own text holds exactly one tally and no heading line. The own text is
+the stored text cut before the tally of the vote that follows, when the
+stored text runs that far (`own_text` in
+`docket.analysis.vote_resolution_extractor`, by the context stored with the
+vote). A saved listing of the correction (`read_old_numbers`) narrows them to
+the votes it set to NULL and supplies the number each held before.
 
 `fetch_minutes` asks the city's adapter for the minutes of the candidates'
 meetings, one request at a time and never less than `MIN_DELAY` seconds apart,
 and keeps each answer in a cache directory, so a run stopped part way is
-resumed by running it again. `plan_recovery` reads that cache and the database
+resumed by running it again. When no PDF with text comes back the meeting is
+recorded as skipped and asked for again only on request; the adapter gives
+the same answer for a city that serves none and for a request that failed, so
+the record says no more than that, and such a vote's outcome is `minutes not
+read`. `plan_recovery` reads that cache and the database
 and writes nothing. `apply_recovery` writes the recovered numbers in one
 statement, only where the vote still holds NULL. No vote link is written.
 
@@ -26,9 +33,18 @@ A stored vote is found in the minutes by its excerpt: the text is parsed as
 ingest parses it and the stored `raw_text` is compared, runs of whitespace
 collapsed, with the parsed vote at the position the vote's `external_id` names
 and otherwise with every parsed vote, where exactly one must have it. A vote
-not found stores nothing. The number is the parser's, which is decision
-`0155`'s rule (`docket.analysis.vote_resolution_extractor.own_number`) on the
-vote's whole passage. Plan `birmingham-votes-carry-printed-numbers`, M1.
+not found stores nothing. Plan `birmingham-votes-carry-printed-numbers`, M1.
+
+The number is read from the vote's own passage in the minutes, from the end of
+the tally before to the vote's own tally, and stored only where that passage
+holds exactly one distinct heading number (the same number on two heading
+lines is one). A passage with more than one is the adoption of several
+instruments, or a vote on one printed beside another, and the last heading is
+not known to be the vote's: such a vote stores nothing (`more than one heading
+in the passage`). A vote with one heading can still be held back by a written
+ruling (`read_withheld`, a line `- vote <id> | withhold | <reason>`), for a
+motion that is not on the instrument the heading prints; it is listed with
+its heading and stores nothing. Same plan, M6.
 
 The correction also left links from a vote to an agenda item that the
 matcher's number tier would not make again with the number the vote now holds.
@@ -57,8 +73,11 @@ from docket.analysis.vote_matcher import (
     _try_structured_fact_match,
 )
 from docket.analysis.vote_resolution_extractor import (
+    _HEADING_RE,
+    heading_numbers,
     own_number,
     own_passage,
+    own_text,
     tally_count,
 )
 from docket.db import db
@@ -67,17 +86,23 @@ from docket.models.protocol import RawMeeting
 MIN_DELAY = 2.0
 
 RECOVERED = "recovered"
+SEVERAL_HEADINGS = "more than one heading in the passage"
+WITHHELD = "withheld by a written ruling"
 NO_HEADING = "no heading in the passage"
 NOT_FOUND = "vote not found in the text"
-NOT_SERVED = "minutes not served"
+NOT_READ = "minutes not read"
 NO_MINUTES_LINK = "no minutes link"
 NOT_FETCHED = "minutes not fetched"
 
-# What a skip file holds, one line.
+# What a skip file holds, one line. The adapter returns None alike for a body
+# that is not a PDF with text and for a request that failed, so the second
+# says no more than that; a skip file with any other text reads as it does.
 SKIP_NO_LINK = "no minutes link"
-SKIP_NO_TEXT = "no PDF text from the city"
+SKIP_NO_TEXT = "no PDF with text came back (the city served none, or the request failed)"
 
 PASSAGE_END = 800
+AFTER_HEADING_LENGTH = 300
+MOTION_LENGTH = 400
 OLD_LINE_LENGTH = 160
 DESCRIPTION_LENGTH = 1000
 
@@ -96,12 +121,15 @@ _VOTE_LINE_RE = re.compile(r"^vote (\d+)\s+(\S+) -> (\S+)$")
 _LINK_LINE_RE = re.compile(r"^link not found again: vote (\d+) item (\d+)$")
 _POSITION_RE = re.compile(r"-vote-(\d+)$")
 _RULING_RE = re.compile(r"^- vote (\d+) item (\d+) \| (keep|deactivate) \| (\S.*)$")
+_WITHHOLD_RE = re.compile(r"^- vote (\d+) \| withhold \| (\S.*)$")
 
 _COUNT_OF_OUTCOME = {
     RECOVERED: "recovered",
+    SEVERAL_HEADINGS: "several_headings",
+    WITHHELD: "withheld",
     NO_HEADING: "no_heading",
     NOT_FOUND: "not_found",
-    NOT_SERVED: "not_served",
+    NOT_READ: "not_read",
     NO_MINUTES_LINK: "no_minutes_link",
     NOT_FETCHED: "not_fetched",
 }
@@ -146,7 +174,7 @@ def _city(cur, slug: str) -> dict:
 def _candidates(cur, city_id: int, old: dict | None) -> tuple[list[dict], int]:
     """The votes the recovery reads, in id order, and how many the old-numbers file left out."""
     cur.execute(
-        """SELECT v.id, v.external_id, v.raw_text, v.meeting_id,
+        """SELECT v.id, v.external_id, v.raw_text, v.match_context, v.meeting_id,
                   m.meeting_date, m.external_id AS clip
              FROM votes v
              JOIN meetings m ON m.id = v.meeting_id
@@ -160,7 +188,10 @@ def _candidates(cur, city_id: int, old: dict | None) -> tuple[list[dict], int]:
     candidates: list[dict] = []
     left_out = 0
     for vote in cur.fetchall():
-        if tally_count(vote["raw_text"]) != 1 or own_number(vote["raw_text"]) is not None:
+        # The vote's own text: a stored text that runs on into the next vote's
+        # tally is cut before it, so that tally does not pass for the vote's own.
+        text = own_text(vote["raw_text"], vote["match_context"])
+        if tally_count(text) != 1 or own_number(text) is not None:
             continue
         if old is not None and vote["id"] not in old["numbers"]:
             left_out += 1
@@ -186,9 +217,10 @@ def fetch_minutes(slug: str, cache_dir: Path, old: dict | None = None, *,
     "reason"}` per meeting in date order, the status `cached`, `fetched` or
     `skipped`. A meeting whose text is cached is not asked for; one recorded
     as skipped is asked for again only with `retry_skipped`; one with no
-    minutes link is never asked for. The city's adapter makes the request and
-    sleeps after it, never less than `MIN_DELAY` seconds. Nothing is written
-    to the database.
+    minutes link is never asked for. The reason of a skipped meeting is
+    `SKIP_NO_LINK` or `SKIP_NO_TEXT`, whatever words an earlier skip file
+    holds. The city's adapter makes the request and sleeps after it, never
+    less than `MIN_DELAY` seconds. Nothing is written to the database.
     """
     cache_dir = Path(cache_dir)
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
@@ -236,7 +268,8 @@ def fetch_minutes(slug: str, cache_dir: Path, old: dict | None = None, *,
             row["status"] = "cached"
             continue
         if skip_path.exists() and not retry_skipped:
-            row["reason"] = skip_path.read_text().strip()
+            recorded = skip_path.read_text().strip()
+            row["reason"] = SKIP_NO_LINK if recorded == SKIP_NO_LINK else SKIP_NO_TEXT
             continue
         if not meeting["minutes_url"]:
             skip_path.write_text(SKIP_NO_LINK + "\n")
@@ -305,17 +338,78 @@ def _old_line(passage: str, old: str | None) -> str | None:
     return None
 
 
-def plan_recovery(slug: str, cache_dir: Path, old: dict | None = None) -> dict:
+def read_withheld(path: Path) -> dict[int, str]:
+    """Read the written rulings that hold a vote's number back: vote id to reason.
+
+    A ruling is a line `- vote <id> | withhold | <reason>`. Every line that
+    begins `- vote ` must be one, and a vote is named once: anything else
+    raises `ValueError` naming the line. Other lines are prose and are ignored.
+    """
+    withheld: dict[int, str] = {}
+    seen: dict[int, int] = {}
+    for number, line in enumerate(Path(path).read_text().splitlines(), 1):
+        if not line.startswith("- vote "):
+            continue
+        match = _WITHHOLD_RE.match(line)
+        if match is None:
+            raise ValueError(
+                f"{path}: line {number} is not a ruling (`- vote <id> | withhold | <reason>`): " + line
+            )
+        vote_id = int(match.group(1))
+        if vote_id in seen:
+            raise ValueError(
+                f"{path}: line {number} names vote {vote_id} again, named at line {seen[vote_id]}"
+            )
+        seen[vote_id] = number
+        withheld[vote_id] = match.group(2).rstrip()
+    return withheld
+
+
+def _minutes_passage(text: str, parsed: list, hit) -> str:
+    """A parsed vote's own passage in the minutes: from the end of the tally before to its own tally.
+
+    The vote's excerpt is found in the text, at the occurrence that is the
+    hit's own when other parsed votes share the excerpt (the k-th occurrence
+    for the k-th of them in the parser's order), and the minutes are cut at
+    the end of the hit's own text, so that a later tally inside the excerpt
+    does not pass for the vote's own.
+    """
+    at = -1
+    for twin in parsed:
+        if twin.raw_text != hit.raw_text:
+            continue
+        at = text.find(hit.raw_text, at + 1)
+        if twin is hit:
+            break
+    cut = at + len(own_text(hit.raw_text, hit.context))
+    return own_passage(text[:cut])
+
+
+def plan_recovery(slug: str, cache_dir: Path, old: dict | None = None,
+                  withheld: dict[int, str] | None = None) -> dict:
     """Say, for each candidate vote, the number its own heading prints or why none is stored.
 
-    The result holds `slug`; `votes`, one `{"id", "meeting_date", "clip",
-    "outcome", "number", "old", "old_line", "would_link_item", "passage_head",
-    "passage_tail"}` per candidate in id order; and `counts`. `number` is set
-    only for the outcome `recovered`. `would_link_item` is the agenda item the
-    matcher's number tier would link a recovered vote to, when the vote has no
-    active link and the tier does not already find that item without the
-    number. Nothing is written, to the database or to the cache.
+    The result holds `slug`; `votes`, one entry per candidate in id order;
+    and `counts`. An entry has `id`, `meeting_date`, `clip`, `outcome`,
+    `number`, `old`, `old_line`, `would_link_item`, `passage_head` and
+    `passage_tail`, and, for a vote found in the minutes, what a person reads
+    to judge its number: `headings`, the distinct heading numbers of its
+    passage in order; `heading_line`, the last heading line, stripped;
+    `after_heading`, the 300 characters after that line; `motion`, the last
+    400 characters of the passage; `passage_length`; and `heading_to_tally`,
+    the characters from the start of that line to the end of the passage
+    (these six are None for a vote not found, and the three about the line
+    are None for a passage with no heading). `number` is set only for the
+    outcome `recovered`: a passage with exactly one distinct heading number,
+    and a vote `withheld` does not name. A vote `withheld` names that would
+    otherwise be recovered has the outcome `withheld by a written ruling`;
+    `counts["withheld_not_recovered"]` is how many of its keys name no such
+    vote. `would_link_item` is the agenda item the matcher's number tier
+    would link a recovered vote to, when the vote has no active link and the
+    tier does not already find that item without the number. Nothing is
+    written, to the database or to the cache.
     """
+    withheld = withheld or {}
     cache_dir = Path(cache_dir)
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         city = _city(cur, slug)
@@ -329,9 +423,12 @@ def plan_recovery(slug: str, cache_dir: Path, old: dict | None = None) -> dict:
         "recovered_same_as_old": 0,
         "recovered_differs_from_old": 0,
         "recovered_no_old": 0,
+        "several_headings": 0,
+        "withheld": 0,
+        "withheld_not_recovered": 0,
         "no_heading": 0,
         "not_found": 0,
-        "not_served": 0,
+        "not_read": 0,
         "no_minutes_link": 0,
         "not_fetched": 0,
         "would_link": 0,
@@ -353,13 +450,19 @@ def plan_recovery(slug: str, cache_dir: Path, old: dict | None = None) -> dict:
             "would_link_item": None,
             "passage_head": None,
             "passage_tail": None,
+            "headings": None,
+            "heading_line": None,
+            "after_heading": None,
+            "motion": None,
+            "passage_length": None,
+            "heading_to_tally": None,
         }
         votes.append(entry)
         stored[vote["id"]] = vote
         text_path, skip_path = _text_path(cache_dir, vote["clip"]), _skip_path(cache_dir, vote["clip"])
         if skip_path.exists():
             reason = skip_path.read_text().strip()
-            entry["outcome"] = NO_MINUTES_LINK if reason == SKIP_NO_LINK else NOT_SERVED
+            entry["outcome"] = NO_MINUTES_LINK if reason == SKIP_NO_LINK else NOT_READ
             continue
         if not text_path.exists():
             entry["outcome"] = NOT_FETCHED
@@ -372,18 +475,31 @@ def plan_recovery(slug: str, cache_dir: Path, old: dict | None = None) -> dict:
         if hit is None:
             entry["outcome"] = NOT_FOUND
             continue
-        # The passage a person reads: the minutes cut at the end of the hit's
-        # excerpt, so that the vote's own tally is the last in the text.
-        at = text.find(hit.raw_text)
-        passage = own_passage(text[:at + len(hit.raw_text)])
+        passage = _minutes_passage(text, parsed, hit)
         entry["passage_head"], entry["passage_tail"] = _passage_ends(passage)
-        if hit.resolution_number is not None:
-            entry["outcome"] = RECOVERED
-            entry["number"] = hit.resolution_number
-        else:
+        entry["motion"] = passage[-MOTION_LENGTH:]
+        entry["passage_length"] = len(passage)
+        lines = list(_HEADING_RE.finditer(passage))
+        if lines:
+            entry["heading_line"] = lines[-1].group(0).strip()
+            entry["after_heading"] = passage[lines[-1].end():lines[-1].end() + AFTER_HEADING_LENGTH]
+            entry["heading_to_tally"] = len(passage) - lines[-1].start()
+        # One distinct heading number is the vote's; of several, none is known to be.
+        numbers = heading_numbers(passage)
+        entry["headings"] = numbers
+        if not numbers:
             entry["outcome"] = NO_HEADING
             entry["old_line"] = _old_line(passage, old_number)
+        elif len(numbers) > 1:
+            entry["outcome"] = SEVERAL_HEADINGS
+        elif vote["id"] in withheld:
+            entry["outcome"] = WITHHELD
+        else:
+            entry["outcome"] = RECOVERED
+            entry["number"] = numbers[0]
 
+    counts["withheld_not_recovered"] = len(
+        set(withheld) - {entry["id"] for entry in votes if entry["outcome"] == WITHHELD})
     for entry in votes:
         counts[_COUNT_OF_OUTCOME[entry["outcome"]]] += 1
         if entry["outcome"] == RECOVERED:
@@ -493,8 +609,7 @@ def _link_passage(cache_dir: Path, vote: dict, read: dict) -> tuple[str, str, st
         text, parsed = minutes
         hit = _find_vote(parsed, vote)
         if hit is not None:
-            at = text.find(hit.raw_text)
-            return (*_passage_ends(own_passage(text[:at + len(hit.raw_text)])), FROM_MINUTES)
+            return (*_passage_ends(_minutes_passage(text, parsed, hit)), FROM_MINUTES)
     passage = own_passage(vote["raw_text"])
     if not passage.strip():
         passage = (vote["raw_text"] or "")[-2 * PASSAGE_END:]
@@ -536,7 +651,8 @@ def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
     }
 
 
-def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: dict) -> list[dict]:
+def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: dict,
+               withheld: dict[int, str] | None = None) -> list[dict]:
     """Say, for each `(vote_id, item_id)` pair in the order given, what a ruling on the link needs.
 
     One record per pair: `vote_id`, `item_id`; `vote_found` (false for a vote
@@ -546,7 +662,8 @@ def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: di
     `is_manual` and `association_type`; `old`, the number the saved listing
     says the vote held, and `old_in_file`, whether the listing names the vote;
     `now`, the number the vote holds; `recovered`, the number `plan_recovery`
-    would store for it; `found_again`, whether the number tier, given the
+    would store for it (none for a vote `withheld` names, which is passed to
+    it); `found_again`, whether the number tier, given the
     recovered number or with none the number held, names this item;
     `next_match` (see `_next_match`); `passage_head`, `passage_tail` and
     `passage_source`, `minutes` or `stored window`; `item`, the item's
@@ -558,7 +675,7 @@ def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: di
     cache_dir = Path(cache_dir)
     recovered = {
         vote["id"]: vote["number"]
-        for vote in plan_recovery(slug, cache_dir, old)["votes"]
+        for vote in plan_recovery(slug, cache_dir, old, withheld)["votes"]
         if vote["outcome"] == RECOVERED
     }
     votes: dict[int, dict] = {}
