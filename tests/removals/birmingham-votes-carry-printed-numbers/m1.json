@@ -1,0 +1,320 @@
+{
+  "tests": [
+    "tests/services/test_vote_number_recovery.py",
+    "tests/services/test_vote_numbers.py"
+  ],
+  "removals": [
+    {
+      "label": "correction: one tally and no heading is left alone",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "if tallies == 1 and new is None:",
+      "replace": "if False:"
+    },
+    {
+      "label": "correction: left alone only when the stored text holds one tally",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "if tallies == 1 and new is None:",
+      "replace": "if new is None:"
+    },
+    {
+      "label": "correction: left alone only when the stored text shows no heading",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "if tallies == 1 and new is None:",
+      "replace": "if tallies == 1:"
+    },
+    {
+      "label": "correction: holding NULL and holding a number are counted apart",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "\"window_cannot_tell_null\" if old is None else \"window_cannot_tell_numbered\"",
+      "replace": "\"window_cannot_tell_numbered\""
+    },
+    {
+      "label": "old numbers: only a line whose new number is NULL gives an old number",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            if new is None:\n                numbers[vote_id]",
+      "replace": "            if True:\n                numbers[vote_id]"
+    },
+    {
+      "label": "candidate: holds no number",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "              AND v.minutes_reader IS NULL\n              AND v.resolution_number IS NULL\n",
+      "replace": "              AND v.minutes_reader IS NULL\n"
+    },
+    {
+      "label": "candidate: not a minutes reader's vote",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "              AND v.minutes_reader IS NULL\n              AND v.resolution_number IS NULL\n",
+      "replace": "              AND v.resolution_number IS NULL\n"
+    },
+    {
+      "label": "candidate: a minutes vote",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "              AND v.source = 'minutes_text'\n              AND v.minutes_reader IS NULL\n              AND v.resolution_number IS NULL\n",
+      "replace": "              AND v.minutes_reader IS NULL\n              AND v.resolution_number IS NULL\n"
+    },
+    {
+      "label": "candidate: of the city",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            WHERE m.municipality_id = %s\n              AND v.source",
+      "replace": "            WHERE %s IS NOT NULL\n              AND v.source"
+    },
+    {
+      "label": "candidate: exactly one tally in the stored text",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if tally_count(vote[\"raw_text\"]) != 1 or own_number(vote[\"raw_text\"]) is not None:",
+      "replace": "if own_number(vote[\"raw_text\"]) is not None:"
+    },
+    {
+      "label": "candidate: no heading in the stored text",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if tally_count(vote[\"raw_text\"]) != 1 or own_number(vote[\"raw_text\"]) is not None:",
+      "replace": "if tally_count(vote[\"raw_text\"]) != 1:"
+    },
+    {
+      "label": "candidate: the old-numbers file limits them",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if old is not None and vote[\"id\"] not in old[\"numbers\"]:",
+      "replace": "if False:"
+    },
+    {
+      "label": "fetch: the meetings of the listed links are read too",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if old is not None and old[\"links\"]:",
+      "replace": "if False:"
+    },
+    {
+      "label": "fetch: a listed link's meeting only when it is the city's",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "WHERE v.id = ANY(%s) AND m.municipality_id = %s",
+      "replace": "WHERE v.id = ANY(%s) AND %s IS NOT NULL"
+    },
+    {
+      "label": "fetch: meetings in date order",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                ORDER BY meeting_date, id",
+      "replace": "                ORDER BY id"
+    },
+    {
+      "label": "fetch: the delay is never under MIN_DELAY",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "config[\"delay\"] = max(float(delay), MIN_DELAY)",
+      "replace": "config[\"delay\"] = float(delay)"
+    },
+    {
+      "label": "fetch: an adapter with no fetch_minutes_text is refused",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if not callable(getattr(adapter, \"fetch_minutes_text\", None)):",
+      "replace": "if False:"
+    },
+    {
+      "label": "fetch: a cached meeting is not asked for",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if text_path.exists():\n            row[\"status\"] = \"cached\"\n            continue\n",
+      "replace": ""
+    },
+    {
+      "label": "fetch: a skipped meeting is not asked for",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if skip_path.exists() and not retry_skipped:",
+      "replace": "if False:"
+    },
+    {
+      "label": "fetch: retry_skipped asks a skipped meeting again",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if skip_path.exists() and not retry_skipped:",
+      "replace": "if skip_path.exists():"
+    },
+    {
+      "label": "fetch: a meeting with no minutes link is not asked for",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if not meeting[\"minutes_url\"]:",
+      "replace": "if False:"
+    },
+    {
+      "label": "fetch: no text from the city is written down as skipped",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            skip_path.write_text(SKIP_NO_TEXT + \"\\n\")\n",
+      "replace": ""
+    },
+    {
+      "label": "fetch: a meeting fetched after a skip is no longer skipped",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        skip_path.unlink(missing_ok=True)\n",
+      "replace": ""
+    },
+    {
+      "label": "match: whitespace runs are collapsed",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "return \" \".join((text or \"\").split())",
+      "replace": "return (text or \"\").strip()"
+    },
+    {
+      "label": "match: the position the id names is tried",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if 1 <= n <= len(parsed) and _norm(parsed[n - 1].raw_text) == stored:",
+      "replace": "if False:"
+    },
+    {
+      "label": "match: the vote at the position must have the excerpt",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if 1 <= n <= len(parsed) and _norm(parsed[n - 1].raw_text) == stored:",
+      "replace": "if 1 <= n <= len(parsed):"
+    },
+    {
+      "label": "match: by excerpt only when exactly one parsed vote has it",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    if len(same) == 1:\n        return same[0]",
+      "replace": "    if same:\n        return same[0]"
+    },
+    {
+      "label": "match: by excerpt when the position does not name it",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    if len(same) == 1:\n        return same[0]",
+      "replace": "    if False:\n        return same[0]"
+    },
+    {
+      "label": "passage: under 1,600 characters it is kept whole",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if len(passage) < 2 * PASSAGE_END:",
+      "replace": "if False:"
+    },
+    {
+      "label": "old line: the last line that holds the old number",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "for line in reversed(passage.splitlines()):",
+      "replace": "for line in passage.splitlines():"
+    },
+    {
+      "label": "old line: cut at 160 characters",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "return line.strip()[:OLD_LINE_LENGTH]",
+      "replace": "return line.strip()"
+    },
+    {
+      "label": "old line: stripped",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "return line.strip()[:OLD_LINE_LENGTH]",
+      "replace": "return line[:OLD_LINE_LENGTH]"
+    },
+    {
+      "label": "plan: a skip file outranks a text beside it",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if skip_path.exists():\n            reason = skip_path.read_text().strip()",
+      "replace": "        if skip_path.exists() and not text_path.exists():\n            reason = skip_path.read_text().strip()"
+    },
+    {
+      "label": "plan: no minutes link is told apart from minutes not served",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "entry[\"outcome\"] = NO_MINUTES_LINK if reason == SKIP_NO_LINK else NOT_SERVED",
+      "replace": "entry[\"outcome\"] = NOT_SERVED"
+    },
+    {
+      "label": "plan: the passage is cut at the end of the vote's own excerpt",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "passage = own_passage(text[:at + len(hit.raw_text)])",
+      "replace": "passage = own_passage(text)"
+    },
+    {
+      "label": "plan: the old number's line is kept for a vote with no heading",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            entry[\"old_line\"] = _old_line(passage, old_number)\n",
+      "replace": ""
+    },
+    {
+      "label": "plan: a recovered number equal to the old one is counted as the same",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "elif entry[\"old\"] == entry[\"number\"]:",
+      "replace": "elif False:"
+    },
+    {
+      "label": "would link: only a vote with no active link is asked about",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "unlinked = [entry for entry in recovered if entry[\"id\"] not in linked]",
+      "replace": "unlinked = list(recovered)"
+    },
+    {
+      "label": "would link: an inactive link is no link",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "WHERE vote_id = ANY(%s) AND is_active",
+      "replace": "WHERE vote_id = ANY(%s)"
+    },
+    {
+      "label": "would link: not when the tier already finds the item without the number",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if without is None or without[0] != with_number[0]:",
+      "replace": "if True:"
+    },
+    {
+      "label": "would link: when the tier finds another item without the number",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if without is None or without[0] != with_number[0]:",
+      "replace": "if without is None:"
+    },
+    {
+      "label": "apply: a plan made for another city is refused",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if plan.get(\"slug\") != slug:",
+      "replace": "if False:"
+    },
+    {
+      "label": "apply: only the recovered outcome is written",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if vote[\"outcome\"] == RECOVERED and vote[\"number\"]",
+      "replace": "if vote[\"number\"]"
+    },
+    {
+      "label": "apply: only over NULL",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                 WHERE v.id = x.id\n                   AND v.resolution_number IS NULL\n",
+      "replace": "                 WHERE v.id = x.id\n"
+    },
+    {
+      "label": "apply: only a minutes vote",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                   AND v.source = 'minutes_text'\n                   AND v.minutes_reader IS NULL\n                   AND v.meeting_id IN (",
+      "replace": "                   AND v.minutes_reader IS NULL\n                   AND v.meeting_id IN ("
+    },
+    {
+      "label": "apply: not a minutes reader's vote",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                   AND v.source = 'minutes_text'\n                   AND v.minutes_reader IS NULL\n                   AND v.meeting_id IN (",
+      "replace": "                   AND v.source = 'minutes_text'\n                   AND v.meeting_id IN ("
+    },
+    {
+      "label": "apply: only a vote of the city",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                          WHERE mu.slug = %s)",
+      "replace": "                          WHERE %s IS NOT NULL)"
+    },
+    {
+      "label": "script: a passage is saved only for a recovered or no-heading vote",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "        if vote[\"outcome\"] in (recovery.RECOVERED, recovery.NO_HEADING)\n",
+      "replace": ""
+    },
+    {
+      "label": "script: the count the old-numbers file left out is printed only with the file",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "    if old_given:\n",
+      "replace": "    if True:\n"
+    },
+    {
+      "label": "script: apply writes",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "if args.command == \"apply\":",
+      "replace": "if False:"
+    },
+    {
+      "label": "script: the dry run does not write",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "if args.command == \"apply\":",
+      "replace": "if True:"
+    },
+    {
+      "label": "script: a refusal exits 2",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "        return 2\n",
+      "replace": "        return 0\n"
+    }
+  ]
+}

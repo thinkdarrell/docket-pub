@@ -13,11 +13,27 @@ one statement and one transaction. No vote link is changed by either: the plan
 counts the active links the matcher's number tier made for a vote whose number
 changes, and says which of them the tier as it now stands would make again.
 
-The stored `raw_text` is a window on the minutes (1,500 characters before the
-vote), so a heading further back than the window is not in it. A vote set to
-NULL whose stored text holds a tally before its own had its whole passage
-read; one whose stored text holds only its own tally may have a heading the
-window cut off, and the two are counted apart.
+The stored `raw_text` is a window on the minutes: it begins 1,500 characters
+before the vote's block and runs 200 characters past it, so a heading further
+back is not in it, and the tally of the vote that follows may be. The vote's
+own tally is found by the context ingest stores with the vote
+(`match_context`, the last characters before its block): it is the first
+tally after that context, and the text from the next tally on is not the
+vote's (`own_text` in `docket.analysis.vote_resolution_extractor`). A vote
+stored with no context, or one its text does not hold, is read with the last
+tally of its text as its own.
+
+The rule is applied to the vote's own text. When that text holds a tally
+before the vote's own it holds the vote's whole passage, and the passage's
+heading, or its want of one, decides. When it holds only the vote's own tally
+and no heading line it begins inside the passage and cannot show that the
+passage has no heading: such a vote is left alone, whatever number it holds,
+and counted apart (`window_cannot_tell_null`, `window_cannot_tell_numbered`).
+Its number, when it holds one, was read from the whole minutes, by the parser
+at ingest or by `docket.services.vote_number_recovery`. There is one
+exception: when the number such a vote holds is on a heading line at or after
+its own tally, the stored text shows where the number came from, a vote after
+this one, and it is set to NULL (`set_null_heading_after`).
 """
 
 from __future__ import annotations
@@ -25,7 +41,13 @@ from __future__ import annotations
 import psycopg2.extras
 
 from docket.analysis.vote_matcher import _try_resolution_match
-from docket.analysis.vote_resolution_extractor import own_number, tally_count
+from docket.analysis.vote_resolution_extractor import (
+    after_own_tally,
+    heading_numbers,
+    own_number,
+    own_text,
+    tally_count,
+)
 from docket.db import db
 
 
@@ -51,9 +73,11 @@ def plan_corrections(slug: str) -> dict:
         "unchanged": 0,
         "changed": 0,
         "set_null_whole_passage": 0,
-        "set_null_window_only": 0,
+        "set_null_heading_after": 0,
         "set_from_null": 0,
         "no_tally": 0,
+        "window_cannot_tell_null": 0,
+        "window_cannot_tell_numbered": 0,
         "links_still_found": 0,
         "links_not_found": 0,
     }
@@ -64,7 +88,7 @@ def plan_corrections(slug: str) -> dict:
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         city_id = _city_id(cur, slug)
         cur.execute(
-            """SELECT v.id, v.meeting_id, v.resolution_number, v.raw_text
+            """SELECT v.id, v.meeting_id, v.resolution_number, v.raw_text, v.match_context
                  FROM votes v
                  JOIN meetings m ON m.id = v.meeting_id
                 WHERE m.municipality_id = %s
@@ -75,19 +99,34 @@ def plan_corrections(slug: str) -> dict:
         )
         for vote in cur.fetchall():
             counts["votes_read"] += 1
-            tallies = tally_count(vote["raw_text"])
+            # The vote's own text: a stored text that runs on into a later
+            # vote's tally is cut before it.
+            text = own_text(vote["raw_text"], vote["match_context"])
+            tallies = tally_count(text)
             if tallies == 0:
                 counts["no_tally"] += 1
                 continue
             old = vote["resolution_number"]
-            new = own_number(vote["raw_text"])
+            new = own_number(text)
+            heading_after = False
+            if tallies == 1 and new is None:
+                # The text begins inside the passage and cannot rule on its
+                # heading. It can still show that the number held is the
+                # heading of a vote after this one.
+                heading_after = old is not None and old in heading_numbers(
+                    after_own_tally(vote["raw_text"], vote["match_context"]))
+                if not heading_after:
+                    counts["window_cannot_tell_null" if old is None else "window_cannot_tell_numbered"] += 1
+                    continue
             if new == old:
                 counts["unchanged"] += 1
                 continue
             if old is None:
                 counts["set_from_null"] += 1
+            elif heading_after:
+                counts["set_null_heading_after"] += 1
             elif new is None:
-                counts["set_null_whole_passage" if tallies > 1 else "set_null_window_only"] += 1
+                counts["set_null_whole_passage"] += 1
             else:
                 counts["changed"] += 1
             changes.append({"id": vote["id"], "old": old, "new": new})

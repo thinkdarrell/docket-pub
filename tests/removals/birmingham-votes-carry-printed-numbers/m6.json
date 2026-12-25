@@ -1,0 +1,452 @@
+{
+  "tests": [
+    "tests/services/test_vote_number_recovery.py",
+    "tests/unit/test_vote_resolution_extractor.py"
+  ],
+  "removals": [
+    {
+      "label": "heading numbers: each number once",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "        if match.group(\"num\") not in numbers:\n            numbers.append",
+      "replace": "        if True:\n            numbers.append"
+    },
+    {
+      "label": "heading numbers: no text gives none",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "for match in _HEADING_RE.finditer(passage or \"\"):",
+      "replace": "for match in _HEADING_RE.finditer(passage):"
+    },
+    {
+      "label": "own tally: the last occurrence of the context",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "at = raw_text.rfind(context)",
+      "replace": "at = raw_text.find(context)"
+    },
+    {
+      "label": "own tally: a tally at or after the end of the context",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "if match.start() >= end]",
+      "replace": "if match.start() >= at]"
+    },
+    {
+      "label": "own tally: no context places nothing",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "    if not raw_text or not context:\n        return None",
+      "replace": "    if not raw_text:\n        return None"
+    },
+    {
+      "label": "own tally: a context not in the text places nothing",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "    if at < 0:\n        return None\n    end = at + len(context)",
+      "replace": "    end = at + len(context)"
+    },
+    {
+      "label": "own text: whole unless a second tally follows",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "if tallies is None or len(tallies) < 2:",
+      "replace": "if tallies is None or not tallies:"
+    },
+    {
+      "label": "own text: cut where the second tally starts",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "return raw_text[:tallies[1].start()]",
+      "replace": "return raw_text[:tallies[0].start()]"
+    },
+    {
+      "label": "own text: no text is the empty string",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "        return raw_text or \"\"\n    return raw_text[:tallies[1].start()]",
+      "replace": "        return raw_text\n    return raw_text[:tallies[1].start()]"
+    },
+    {
+      "label": "after own tally: begins at the first tally after the context",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "return raw_text[tallies[0].start():]",
+      "replace": "return raw_text[tallies[-1].start():]"
+    },
+    {
+      "label": "after own tally: empty when no tally follows the context",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "    if not tallies:\n        return \"\"\n    return raw_text[tallies[0].start():]",
+      "replace": "    if tallies is None:\n        return \"\"\n    return raw_text[tallies[0].start():]"
+    },
+    {
+      "label": "after own tally: empty when the context is missing",
+      "file": "src/docket/analysis/vote_resolution_extractor.py",
+      "find": "    if not tallies:\n        return \"\"\n    return raw_text[tallies[0].start():]",
+      "replace": "    if tallies == []:\n        return \"\"\n    return raw_text[tallies[0].start():]"
+    },
+    {
+      "label": "candidate: judged on the vote's own text",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "text = own_text(vote[\"raw_text\"], vote[\"match_context\"])",
+      "replace": "text = vote[\"raw_text\"]"
+    },
+    {
+      "label": "candidate: the own text holds one tally",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if tally_count(text) != 1 or own_number(text) is not None:",
+      "replace": "if own_number(text) is not None:"
+    },
+    {
+      "label": "candidate: the own text shows no heading",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "if tally_count(text) != 1 or own_number(text) is not None:",
+      "replace": "if tally_count(text) != 1:"
+    },
+    {
+      "label": "passage: the minutes are cut at the end of the hit's own text",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "cut = at + len(own_text(hit.raw_text, hit.context))",
+      "replace": "cut = at + len(hit.raw_text)"
+    },
+    {
+      "label": "passage: at the hit's own occurrence of a shared excerpt",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "at = text.find(hit.raw_text, at + 1)",
+      "replace": "at = text.find(hit.raw_text)"
+    },
+    {
+      "label": "passage: the occurrences counted are those of votes with the hit's excerpt",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if twin.raw_text != hit.raw_text:\n            continue\n",
+      "replace": ""
+    },
+    {
+      "label": "passage: the count stops at the hit",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if twin is hit:\n            break\n",
+      "replace": ""
+    },
+    {
+      "label": "link passage: read by the same helper",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "return (*_passage_ends(_minutes_passage(text, parsed, hit)), FROM_MINUTES)",
+      "replace": "return (*_passage_ends(own_passage(text[:text.find(hit.raw_text) + len(hit.raw_text)])), FROM_MINUTES)"
+    },
+    {
+      "label": "recovery: more than one distinct heading stores nothing",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        elif len(numbers) > 1:\n            entry[\"outcome\"] = SEVERAL_HEADINGS\n",
+      "replace": ""
+    },
+    {
+      "label": "recovery: more than one means two or more",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "elif len(numbers) > 1:",
+      "replace": "elif len(numbers) > 2:"
+    },
+    {
+      "label": "recovery: the number is the passage's one heading, not the parser's",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "entry[\"number\"] = numbers[0]",
+      "replace": "entry[\"number\"] = hit.resolution_number"
+    },
+    {
+      "label": "recovery: no heading is told apart from several",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if not numbers:\n            entry[\"outcome\"] = NO_HEADING",
+      "replace": "        if len(numbers) != 1:\n            entry[\"outcome\"] = NO_HEADING"
+    },
+    {
+      "label": "withheld: a vote the rulings name is not recovered",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        elif vote[\"id\"] in withheld:\n            entry[\"outcome\"] = WITHHELD\n",
+      "replace": ""
+    },
+    {
+      "label": "withheld: the rulings that name no recovered vote are counted",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        set(withheld) - {entry[\"id\"] for entry in votes if entry[\"outcome\"] == WITHHELD})",
+      "replace": "        set(withheld))"
+    },
+    {
+      "label": "withheld: the outcome is counted as withheld",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    WITHHELD: \"withheld\",\n",
+      "replace": "    WITHHELD: \"several_headings\",\n"
+    },
+    {
+      "label": "several headings: counted as its own outcome",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    SEVERAL_HEADINGS: \"several_headings\",\n",
+      "replace": "    SEVERAL_HEADINGS: \"no_heading\",\n"
+    },
+    {
+      "label": "entry: the headings are kept",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        entry[\"headings\"] = numbers\n",
+      "replace": ""
+    },
+    {
+      "label": "entry: the heading line kept is the last",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "entry[\"heading_line\"] = lines[-1].group(0).strip()",
+      "replace": "entry[\"heading_line\"] = lines[0].group(0).strip()"
+    },
+    {
+      "label": "entry: the heading line is stripped",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "entry[\"heading_line\"] = lines[-1].group(0).strip()",
+      "replace": "entry[\"heading_line\"] = lines[-1].group(0)"
+    },
+    {
+      "label": "entry: what follows the heading starts at the end of the last heading line",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "passage[lines[-1].end():lines[-1].end() + AFTER_HEADING_LENGTH]",
+      "replace": "passage[lines[0].end():lines[0].end() + AFTER_HEADING_LENGTH]"
+    },
+    {
+      "label": "entry: what follows the heading starts after the line, not at it",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "passage[lines[-1].end():lines[-1].end() + AFTER_HEADING_LENGTH]",
+      "replace": "passage[lines[-1].start():lines[-1].start() + AFTER_HEADING_LENGTH]"
+    },
+    {
+      "label": "entry: 300 characters after the heading",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "AFTER_HEADING_LENGTH = 300",
+      "replace": "AFTER_HEADING_LENGTH = 299"
+    },
+    {
+      "label": "entry: the motion is the last 400 characters",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "MOTION_LENGTH = 400",
+      "replace": "MOTION_LENGTH = 399"
+    },
+    {
+      "label": "entry: the motion is the end of the passage",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "entry[\"motion\"] = passage[-MOTION_LENGTH:]",
+      "replace": "entry[\"motion\"] = passage[:MOTION_LENGTH]"
+    },
+    {
+      "label": "entry: the passage's length",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "entry[\"passage_length\"] = len(passage)",
+      "replace": "entry[\"passage_length\"] = len(passage) + 1"
+    },
+    {
+      "label": "entry: the distance is from the start of the last heading line",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "entry[\"heading_to_tally\"] = len(passage) - lines[-1].start()",
+      "replace": "entry[\"heading_to_tally\"] = len(passage) - lines[0].start()"
+    },
+    {
+      "label": "entry: the distance is from the line's start, not its end",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "entry[\"heading_to_tally\"] = len(passage) - lines[-1].start()",
+      "replace": "entry[\"heading_to_tally\"] = len(passage) - lines[-1].end()"
+    },
+    {
+      "label": "skip: the text does not say the city serves none",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "SKIP_NO_TEXT = \"no PDF with text came back (the city served none, or the request failed)\"",
+      "replace": "SKIP_NO_TEXT = \"no PDF text from the city\""
+    },
+    {
+      "label": "skip: the outcome is minutes not read",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "NOT_READ = \"minutes not read\"",
+      "replace": "NOT_READ = \"minutes not served\""
+    },
+    {
+      "label": "skip: an earlier skip file's words are not repeated",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "row[\"reason\"] = SKIP_NO_LINK if recorded == SKIP_NO_LINK else SKIP_NO_TEXT",
+      "replace": "row[\"reason\"] = recorded"
+    },
+    {
+      "label": "skip: a missing link is still told apart",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "row[\"reason\"] = SKIP_NO_LINK if recorded == SKIP_NO_LINK else SKIP_NO_TEXT",
+      "replace": "row[\"reason\"] = SKIP_NO_TEXT"
+    },
+    {
+      "label": "withhold file: only a line that begins `- vote ` is a ruling",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if not line.startswith(\"- vote \"):\n            continue\n        match = _WITHHOLD_RE.match(line)",
+      "replace": "        if not line.startswith(\"- \"):\n            continue\n        match = _WITHHOLD_RE.match(line)"
+    },
+    {
+      "label": "withhold file: a line that begins `- vote ` must be a ruling",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if not line.startswith(\"- vote \"):\n            continue\n        match = _WITHHOLD_RE.match(line)\n        if match is None:\n            raise ValueError(\n                f\"{path}: line {number} is not a ruling (`- vote <id> | withhold | <reason>`): \" + line\n            )",
+      "replace": "        match = _WITHHOLD_RE.match(line)\n        if match is None:\n            continue"
+    },
+    {
+      "label": "withhold file: the ruling is `withhold`",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "_WITHHOLD_RE = re.compile(r\"^- vote (\\d+) \\| withhold \\| (\\S.*)$\")",
+      "replace": "_WITHHOLD_RE = re.compile(r\"^- vote (\\d+) \\| (?:withhold|keep) \\| (\\S.*)$\")"
+    },
+    {
+      "label": "withhold file: the ruling is in lower case",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "_WITHHOLD_RE = re.compile(r\"^- vote (\\d+) \\| withhold \\| (\\S.*)$\")",
+      "replace": "_WITHHOLD_RE = re.compile(r\"^- vote (\\d+) \\| withhold \\| (\\S.*)$\", re.IGNORECASE)"
+    },
+    {
+      "label": "withhold file: a ruling has a reason",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "_WITHHOLD_RE = re.compile(r\"^- vote (\\d+) \\| withhold \\| (\\S.*)$\")",
+      "replace": "_WITHHOLD_RE = re.compile(r\"^- vote (\\d+) \\| withhold \\|(.*)$\")"
+    },
+    {
+      "label": "withhold file: the ruling names a vote and no item",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "_WITHHOLD_RE = re.compile(r\"^- vote (\\d+) \\| withhold \\| (\\S.*)$\")",
+      "replace": "_WITHHOLD_RE = re.compile(r\"^- vote (\\d+)(?: item \\d+)? \\| withhold \\| (\\S.*)$\")"
+    },
+    {
+      "label": "withhold file: a vote is named once",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "        if vote_id in seen:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "withhold file: the reason is kept without trailing whitespace",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "withheld[vote_id] = match.group(2).rstrip()",
+      "replace": "withheld[vote_id] = match.group(2)"
+    },
+    {
+      "label": "links: a withheld vote has no recovered number",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "for vote in plan_recovery(slug, cache_dir, old, withheld)[\"votes\"]",
+      "replace": "for vote in plan_recovery(slug, cache_dir, old)[\"votes\"]"
+    },
+    {
+      "label": "script: --withhold reaches the plan",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "plan = recovery.plan_recovery(args.city, args.cache, old, withheld)",
+      "replace": "plan = recovery.plan_recovery(args.city, args.cache, old)"
+    },
+    {
+      "label": "script: --withhold reaches the link listing",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "recovery.list_links(args.city, old[\"links\"], args.cache, old, withheld)",
+      "replace": "recovery.list_links(args.city, old[\"links\"], args.cache, old)"
+    },
+    {
+      "label": "script: the withhold file is read",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "withheld = recovery.read_withheld(withhold) if withhold is not None else None",
+      "replace": "withheld = {} if withhold is not None else None"
+    },
+    {
+      "label": "script: the rulings that name no recovered vote are printed only with --withhold",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "    if withhold_given:\n        withheld +=",
+      "replace": "    if True:\n        withheld +="
+    },
+    {
+      "label": "script: with --withhold the rulings that name no recovered vote are printed",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "withhold_given=withheld is not None",
+      "replace": "withhold_given=False"
+    },
+    {
+      "label": "script: the several-headings total",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "f\"more than one heading in the passage={counts['several_headings']}\",",
+      "replace": "f\"more than one heading in the passage={counts['withheld']}\","
+    },
+    {
+      "label": "script: the withheld total",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "withheld = f\"withheld by a written ruling={counts['withheld']}\"",
+      "replace": "withheld = f\"withheld by a written ruling={counts['several_headings']}\""
+    },
+    {
+      "label": "script: the count of rulings that name no recovered vote",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "not otherwise recovered={counts['withheld_not_recovered']}\"",
+      "replace": "not otherwise recovered={counts['withheld']}\""
+    },
+    {
+      "label": "script: the minutes-not-read total",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "f\"minutes not read={counts['not_read']}\",",
+      "replace": "f\"minutes not read={counts['not_fetched']}\","
+    },
+    {
+      "label": "script: the new totals stand after the recovered line and before the no-heading line",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "        f\"more than one heading in the passage={counts['several_headings']}\",\n        withheld,\n        f\"no heading in the passage={counts['no_heading']}\",\n",
+      "replace": "        f\"no heading in the passage={counts['no_heading']}\",\n        f\"more than one heading in the passage={counts['several_headings']}\",\n        withheld,\n"
+    },
+    {
+      "label": "script: a several-headings line says how many headings",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "{old_first}{len(vote['headings'])} headings, the last",
+      "replace": "{old_first}{len(vote['headings']) + 1} headings, the last"
+    },
+    {
+      "label": "script: a several-headings line names the last heading",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "headings, the last {vote['headings'][-1]})\"",
+      "replace": "headings, the last {vote['headings'][0]})\""
+    },
+    {
+      "label": "script: the old number stands first on a several-headings or withheld line",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "old_first = f\"old {old}; \" if old else \"\"",
+      "replace": "old_first = \"\""
+    },
+    {
+      "label": "script: a withheld line names the vote's heading",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "return f\" ({old_first}its heading {vote['headings'][-1]})\"",
+      "replace": "return f\" ({old_first}its heading)\""
+    },
+    {
+      "label": "script: a withheld vote's passage is saved",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "recovery.RECOVERED, recovery.WITHHELD, recovery.SEVERAL_HEADINGS,",
+      "replace": "recovery.RECOVERED, recovery.SEVERAL_HEADINGS,"
+    },
+    {
+      "label": "script: a several-headings vote's passage is saved",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "recovery.RECOVERED, recovery.WITHHELD, recovery.SEVERAL_HEADINGS,",
+      "replace": "recovery.RECOVERED, recovery.WITHHELD,"
+    },
+    {
+      "label": "script: a saved passage carries the motion",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "            \"motion\": vote[\"motion\"],\n",
+      "replace": ""
+    },
+    {
+      "label": "script: a saved passage carries the heading line",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "            \"heading_line\": vote[\"heading_line\"],\n",
+      "replace": ""
+    },
+    {
+      "label": "script: the retry line is printed when a meeting was skipped for no text",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "    if no_text:\n        print(f\"skipped for no PDF",
+      "replace": "    if False:\n        print(f\"skipped for no PDF"
+    },
+    {
+      "label": "script: the retry line is printed only then",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "    if no_text:\n        print(f\"skipped for no PDF",
+      "replace": "    if True:\n        print(f\"skipped for no PDF"
+    },
+    {
+      "label": "script: a meeting with no minutes link is not counted on the retry line",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "if row[\"status\"] == \"skipped\" and row[\"reason\"] == recovery.SKIP_NO_TEXT)",
+      "replace": "if row[\"status\"] == \"skipped\")"
+    },
+    {
+      "label": "script: the downloader's error line is let through",
+      "file": "scripts/recover_vote_numbers.py",
+      "find": "logging.basicConfig(level=logging.WARNING)",
+      "replace": "logging.basicConfig(level=logging.CRITICAL)"
+    }
+  ]
+}

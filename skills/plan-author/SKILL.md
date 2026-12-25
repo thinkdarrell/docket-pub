@@ -68,6 +68,16 @@ constrains:
    query, the result the design assumes, and who runs it before merge; a
    result that breaks the assumption is a Surprises entry and a decision,
    not a silent fix.
+   When a rule takes one of several things a text may hold (the last
+   heading of a passage, the last tally of a stored excerpt), the rows
+   that hold more than one are counted by the same road, and the plan
+   says what the rule does with them. Plan
+   `birmingham-votes-carry-printed-numbers` took the last heading and
+   the last tally uncounted: 14 of the 152 passages it would have
+   numbered held 2 to 83 headings, and 38 stored texts held a tally
+   after the vote's own. The closing review found the first after five
+   milestones, and the revision's read-only count of each agreed with
+   the operator's next run to the vote.
    A figure the plan grades on a sample is stated over the members that
    could have failed. For each sample the plan names the members that
    pass by construction (a row the code under test itself wrote, a case
@@ -81,6 +91,18 @@ constrains:
    chains the rule had been adjusted on. The closing review found the
    first after the figure was in a debt row, and the closing milestone
    the second.
+   A reading that stands between a script's output and a production
+   write is not graded on a sample at all. Where a session reads rows
+   the operator will then apply, the milestone reads every row the write
+   would touch; its acceptance holds the count read against the count
+   the dry run would write; the export shows the reader the lines the
+   rule turns on, not only the ends of a long passage; and the write
+   reads a committed file of the rows held back. Plan
+   `birmingham-votes-carry-printed-numbers` had a session read the first
+   ten of 152 recovered numbers in file order, all of two recent years
+   with one heading each, record ten of ten and name nothing to hold
+   back, with nothing but a sentence to keep a doubted row out of the
+   apply. The revision read all 138 that remained and held back two.
    When the work changes the values a column may hold, or the transitions
    a status column makes, the research lists every reader of that column
    (a search for its name across the services, routes, templates, and any

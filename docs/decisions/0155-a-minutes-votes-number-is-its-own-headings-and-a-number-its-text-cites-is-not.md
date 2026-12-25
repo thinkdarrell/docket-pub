@@ -22,4 +22,4 @@ A stored vote corrected from its `raw_text` holds NULL where the heading lies be
 
 ## Status
 
-accepted
+accepted; `0159` has the correction leave alone a stored vote whose text holds one tally and no heading, where the last paragraph of this Rationale has it hold NULL, and recovers such a vote's number from the city's minutes; the rest stands

@@ -10,6 +10,14 @@ cites, not the vote's own. `analysis/minutes_parser.py` reads the own number
 at ingest, `analysis/vote_matcher.py` tries the own number and then the cited
 ones, and `services/vote_numbers.py` corrects stored votes by the same rule.
 
+Three more functions serve a caller that holds a stored `raw_text`, which runs
+200 characters past the vote and so may hold the tally of the vote after it.
+`own_text` cuts such a text before that later tally, by the context stored
+with the vote, and is what such a caller applies before `own_passage`;
+`after_own_tally` gives what the text holds from the vote's own tally on; and
+`heading_numbers` gives every number a passage's heading lines print, where
+`own_number` gives only the last.
+
 The old rule (`extract_resolution_number`): the rightmost number before any
 tally marker. Nothing in ingest calls it; `scripts/spikes/lineage/link.py`
 imports its pattern and its tally cut.
@@ -104,9 +112,12 @@ def tally_count(text: str | None) -> int:
 def own_passage(text: str | None) -> str:
     """Return the stretch of a vote's text that is the vote's own.
 
-    The vote's own tally is the last one in the text, which is so for a stored
-    `raw_text` (the stored window ends 200 characters after the vote) and for
-    the minutes cut at the end of the vote. The passage runs from the end of
+    The vote's own tally is the last one in the text it is given, which is so
+    for the minutes cut at the end of the vote, and for a stored `raw_text`
+    once `own_text` has cut it: the stored window ends 200 characters after
+    the vote's block and can hold the tally of the vote that follows, so a
+    caller holding a stored text cuts it with `own_text` first. The passage
+    runs from the end of
     the tally before it (the end of that tally's `Nays:` line when it has one),
     or from the start of the text when there is none, to the start of the own
     tally. A text with no tally has no passage.
@@ -134,6 +145,57 @@ def own_number(text: str | None) -> str | None:
     if not headings:
         return None
     return headings[-1].group("num")
+
+
+def heading_numbers(passage: str | None) -> list[str]:
+    """Return the numbers on the heading lines of a passage, each once, in the order they first appear."""
+    numbers: list[str] = []
+    for match in _HEADING_RE.finditer(passage or ""):
+        if match.group("num") not in numbers:
+            numbers.append(match.group("num"))
+    return numbers
+
+
+def _tallies_after_context(raw_text: str | None, context: str | None) -> list[re.Match] | None:
+    """The tallies that start at or after the end of the last occurrence of `context`.
+
+    None when there is no text, no context, or the context is not in the text.
+    """
+    if not raw_text or not context:
+        return None
+    at = raw_text.rfind(context)
+    if at < 0:
+        return None
+    end = at + len(context)
+    return [match for match in _TALLY_RE.finditer(raw_text) if match.start() >= end]
+
+
+def own_text(raw_text: str | None, context: str | None) -> str:
+    """Return a stored vote's own text: `raw_text` up to the next tally after the vote's own.
+
+    `context` is what ingest stores beside the text (`votes.match_context`,
+    the last characters before the vote's block), so the vote's own tally is
+    the first tally at or after the end of its last occurrence. When a second
+    tally follows, it is the next vote's, and the text is cut where it
+    starts. Otherwise, and when the context is None, empty or not in the
+    text, the text is returned whole (the empty string for None).
+    """
+    tallies = _tallies_after_context(raw_text, context)
+    if tallies is None or len(tallies) < 2:
+        return raw_text or ""
+    return raw_text[:tallies[1].start()]
+
+
+def after_own_tally(raw_text: str | None, context: str | None) -> str:
+    """Return a stored vote's text from the start of its own tally to the end.
+
+    The own tally is found as in `own_text`. The empty string when the
+    context is missing or not in the text, or no tally follows it.
+    """
+    tallies = _tallies_after_context(raw_text, context)
+    if not tallies:
+        return ""
+    return raw_text[tallies[0].start():]
 
 
 def cited_numbers(text: str | None) -> list[str]:

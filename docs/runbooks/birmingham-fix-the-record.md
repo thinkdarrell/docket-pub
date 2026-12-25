@@ -127,7 +127,7 @@ Its last line is `updated=<n>`. Check:
 
     psql "$DATABASE_URL" -c "SELECT resolution_number FROM votes WHERE id = 1378"
 
-Expect `1970-25`. Write the `own tally only` count and the links not found again on row `D242`.
+Expect `1970-25`. Write the `own tally only` count and the links not found again on row `D242`. Added 2026-12-25 (plan `birmingham-votes-carry-printed-numbers`): the script's fourth line now reads `set to NULL=<n> (whole passage read)`, and a line `own tally only and no heading in the stored text, left alone=<n> (holding NULL=<n>, holding a number=<n>)` follows `no tally=<n>`; a vote whose stored text holds one tally and no heading is left alone, and its number is read from the city's minutes by the steps of `docs/runbooks/birmingham-vote-numbers.md`. Added later on 2026-12-25 (the same plan, after its review): the fourth line now reads `set to NULL=<n> (whole passage read=<n>, a heading after the vote=<n>)`, because the script finds the vote's own tally by the context stored with the vote and no longer takes a later vote's tally in the stored text for it; on a read-only run of production that day it listed 27 votes this changes (11 take another number, 13 are set to NULL, 11 of those for a number that is a heading after the vote, and 3 take a number from NULL), which step 2 of that runbook writes.
 
 ## Step 8. Hearings
 

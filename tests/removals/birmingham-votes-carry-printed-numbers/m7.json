@@ -1,0 +1,98 @@
+{
+ "tests": [
+  "tests/services/test_vote_number_recovery.py",
+  "tests/services/test_vote_numbers.py"
+ ],
+ "removals": [
+  {
+   "label": "correction: the stored context is read",
+   "file": "src/docket/services/vote_numbers.py",
+   "find": "v.raw_text, v.match_context\n                 FROM votes v",
+   "replace": "v.raw_text, NULL AS match_context\n                 FROM votes v"
+  },
+  {
+   "label": "correction: the rule is applied to the vote's own text",
+   "file": "src/docket/services/vote_numbers.py",
+   "find": "text = own_text(vote[\"raw_text\"], vote[\"match_context\"])",
+   "replace": "text = vote[\"raw_text\"] or \"\""
+  },
+  {
+   "label": "correction: the tallies counted are the own text's",
+   "file": "src/docket/services/vote_numbers.py",
+   "find": "tallies = tally_count(text)",
+   "replace": "tallies = tally_count(vote[\"raw_text\"])"
+  },
+  {
+   "label": "correction: the own number is the own text's",
+   "file": "src/docket/services/vote_numbers.py",
+   "find": "new = own_number(text)",
+   "replace": "new = own_number(vote[\"raw_text\"])"
+  },
+  {
+   "label": "correction: a number that is a heading after the vote is not left alone",
+   "file": "src/docket/services/vote_numbers.py",
+   "find": "if not heading_after:",
+   "replace": "if True:"
+  },
+  {
+   "label": "correction: only a number among the headings after the vote",
+   "file": "src/docket/services/vote_numbers.py",
+   "find": "heading_after = old is not None and old in heading_numbers(\n                    after_own_tally(vote[\"raw_text\"], vote[\"match_context\"]))",
+   "replace": "heading_after = old is not None and bool(heading_numbers(\n                    after_own_tally(vote[\"raw_text\"], vote[\"match_context\"])))"
+  },
+  {
+   "label": "correction: the headings are those after the vote's own tally, by its context",
+   "file": "src/docket/services/vote_numbers.py",
+   "find": "after_own_tally(vote[\"raw_text\"], vote[\"match_context\"]))",
+   "replace": "vote[\"raw_text\"])"
+  },
+  {
+   "label": "correction: a heading after the vote is counted apart from whole passage read",
+   "file": "src/docket/services/vote_numbers.py",
+   "find": "elif heading_after:",
+   "replace": "elif False:"
+  },
+  {
+   "label": "correction script: set to NULL is the sum of the two",
+   "file": "scripts/correct_vote_resolution_numbers.py",
+   "find": "counts['set_null_whole_passage'] + counts['set_null_heading_after']} \"",
+   "replace": "counts['set_null_whole_passage']} \""
+  },
+  {
+   "label": "correction script: whole passage read is its own count",
+   "file": "scripts/correct_vote_resolution_numbers.py",
+   "find": "f\"(whole passage read={counts['set_null_whole_passage']}, \"",
+   "replace": "f\"(whole passage read={counts['set_null_heading_after']}, \""
+  },
+  {
+   "label": "correction script: a heading after the vote is its own count",
+   "file": "scripts/correct_vote_resolution_numbers.py",
+   "find": "f\"a heading after the vote={counts['set_null_heading_after']})\"",
+   "replace": "f\"a heading after the vote={counts['set_null_whole_passage']})\""
+  },
+  {
+   "label": "next match: asked with the number the vote will hold",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "{**vote, \"resolution_number\": record[\"recovered\"] or vote[\"resolution_number\"]},\n            items, surnames",
+   "replace": "vote,\n            items, surnames"
+  },
+  {
+   "label": "next match: the recovered number goes before the number held",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "{**vote, \"resolution_number\": record[\"recovered\"] or vote[\"resolution_number\"]},\n            items, surnames",
+   "replace": "{**vote, \"resolution_number\": vote[\"resolution_number\"]},\n            items, surnames"
+  },
+  {
+   "label": "next match: with nothing recovered, the number held",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "{**vote, \"resolution_number\": record[\"recovered\"] or vote[\"resolution_number\"]},\n            items, surnames",
+   "replace": "{**vote, \"resolution_number\": record[\"recovered\"]},\n            items, surnames"
+  },
+  {
+   "label": "next match: a withheld vote has no recovered number",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "for vote in plan_recovery(slug, cache_dir, old, withheld)[\"votes\"]",
+   "replace": "for vote in plan_recovery(slug, cache_dir, old)[\"votes\"]"
+  }
+ ]
+}
