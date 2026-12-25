@@ -51,7 +51,13 @@ then 27 lines `vote <id>  <old> -> <new>` (listed under Record) and one line `li
 
     diff data/minutes_cache/vote-numbers/run2/correction-now.txt data/minutes_cache/vote-numbers/vote-numbers-2.txt
 
-It prints nothing when the two agree. A line it prints is a vote that changed in between; read it. Read any `link not found again` line: the pair `vote 4055 item 21168` has a ruling (`deactivate`); any other pair has none, and is written down and left as it is. Then write:
+It prints nothing when the two agree. A line it prints is a vote that changed in between; read it. Read any `link not found again` line: the pair `vote 4055 item 21168` has a ruling (`deactivate`); any other pair has none, and is written down and left as it is.
+
+What no session read before this write (the review of 2026-12-25 after the plan's last milestone; added by the plan's retro). Fourteen of the 27 lines give a vote a number it does not hold now: the 11 `changed` (votes 3267, 3688, 3942, 4055, 4195, 4596, 5936, 7580, 7618, 8098 and 9989) and the 3 `set from NULL` (votes 10431, 10433 and 10435). Each new number is the last heading of the vote's own text as stored, the rule row `D255` of `docs/DEBT.md` describes; nobody read the heading and the motion of the 14 as every recovered vote of step 3 was read, and this script takes no `--withhold`. The review found two of them, votes 4055 and 8098, in the saved minutes, each with one heading that reads right; the minutes of the other twelve are not in the cache. The listing counts `resolution_number` links only, so it does not say whether each of the 14 holds an active link of any method: one that holds none is asked of the matcher's number tier, with its new number, at the next daily matching. This prints how many active links each holds (run by the retro on a throwaway database with no vote, where it printed no row; not run on production):
+
+    psql "$DATABASE_URL" -c "SELECT v.id, v.resolution_number, count(vai.id) FILTER (WHERE vai.is_active) AS active_links FROM votes v LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id WHERE v.id IN (3267, 3688, 3942, 4055, 4195, 4596, 5936, 7580, 7618, 8098, 9989, 10431, 10433, 10435) GROUP BY v.id, v.resolution_number ORDER BY v.id;"
+
+A vote of the 14 whose stored text (`votes.raw_text`) does not show the new number as the heading of the motion voted on is one to leave out, and the script has no way to leave one out: that is a stop, not a line to skip. Then write:
 
     venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham --apply
 
