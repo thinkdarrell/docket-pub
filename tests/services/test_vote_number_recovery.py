@@ -129,6 +129,11 @@ def _delete_cities() -> None:
             "DELETE FROM meetings WHERE municipality_id IN (SELECT id FROM municipalities WHERE slug IN (%s, %s))",
             (SLUG, OTHER_SLUG),
         )
+        cur.execute(
+            "DELETE FROM council_members WHERE municipality_id IN "
+            "(SELECT id FROM municipalities WHERE slug IN (%s, %s))",
+            (SLUG, OTHER_SLUG),
+        )
         cur.execute("DELETE FROM municipalities WHERE slug IN (%s, %s)", (SLUG, OTHER_SLUG))
 
 
@@ -907,3 +912,699 @@ def test_the_runbooks_lines_first_run_and_second_run(seeded, tmp_path, capsys):
     assert main(["apply", "--city", SLUG, "--cache", cache, "--old-numbers", str(old)]) == 0
     assert capsys.readouterr().out.endswith("\nupdated=0\n")
     assert _number(seeded["second"]) == "1970-25"
+
+
+# --- the links the number tier would not make again (M2) ------------------------
+
+LINK_CLIP = "9002"
+TALLY = "\nAyes: Alexander, Tate, Woods\nNays: None"
+QUIET_TALLY = "\nAyes: Alexander, Tate, Smitherman\nNays: None"
+X_TEXT = "ITEM 7\na motion about paving Elm Street" + TALLY
+Y_TEXT = "ITEM 9\na motion about a sewer easement" + TALLY
+HOSPITAL_TEXT = "a motion honoring Carol Woods Hospital and its staff" + QUIET_TALLY
+CREEK_TEXT = "a motion to fund drainage culverts along the creek" + QUIET_TALLY
+RULES_TEXT = "a motion to suspend the rules" + QUIET_TALLY
+CONSENT_TEXT = "all items on the consent agenda were adopted" + QUIET_TALLY
+
+RECORD_KEYS = {
+    "vote_id", "item_id", "vote_found", "meeting_date", "clip", "link", "old", "old_in_file", "now",
+    "recovered", "found_again", "next_match", "passage_head", "passage_tail", "passage_source",
+    "item", "other_items", "other_votes",
+}
+
+
+def _number_link(cur, vote_id: int, item_id: int, *, method="resolution_number", manual=False,
+                 active=True, association="explicit") -> None:
+    cur.execute(
+        """INSERT INTO vote_agenda_items (vote_id, agenda_item_id, association_type, match_method,
+                                          match_confidence, provisional, is_manual, is_active)
+           VALUES (%s, %s, %s, %s, 0.9, FALSE, %s, %s)""",
+        (vote_id, item_id, association, method, manual, active),
+    )
+
+
+def _link_row(vote_id: int, item_id: int):
+    with db_cursor() as cur:
+        cur.execute(
+            """SELECT is_active, match_method, is_manual, association_type, match_confidence,
+                      provisional, excerpt_context, created_at, updated_at
+                 FROM vote_agenda_items WHERE vote_id = %s AND agenda_item_id = %s""",
+            (vote_id, item_id),
+        )
+        return cur.fetchone()
+
+
+def _active_links(vote_id: int) -> list[tuple[int, str]]:
+    with db_cursor() as cur:
+        cur.execute(
+            """SELECT agenda_item_id, match_method FROM vote_agenda_items
+                WHERE vote_id = %s AND is_active ORDER BY agenda_item_id""",
+            (vote_id,),
+        )
+        return [(row["agenda_item_id"], row["match_method"]) for row in cur.fetchall()]
+
+
+def _links_checksum(but: tuple[tuple[int, int], ...] = ()) -> str:
+    """Every row of `vote_agenda_items`, less the pairs given."""
+    sql = "SELECT md5(COALESCE(string_agg(v::text, '|' ORDER BY v.id), '')) AS h FROM vote_agenda_items v"
+    with db_cursor() as cur:
+        if but:
+            cur.execute(sql + " WHERE (v.vote_id, v.agenda_item_id) NOT IN %s", (tuple(tuple(p) for p in but),))
+        else:
+            cur.execute(sql)
+        return cur.fetchone()["h"]
+
+
+@pytest.fixture
+def linked(seeded):
+    """A second meeting, not in the cache: five items, and two votes each linked by the number method.
+
+    Vote X is linked to item A and reads `ITEM 7`, which is item B's number;
+    vote Y is linked to item C and reads `ITEM 9`, which is item C's own.
+    """
+    s = seeded
+    with db_cursor() as cur:
+        s["links_meeting"] = _meeting(cur, s["city_id"], LINK_CLIP, on=date(2025, 12, 9))
+        s["A"] = _item(cur, s["links_meeting"], "3", "A Resolution amending Resolution No. 1969-25")
+        s["B"] = _item(cur, s["links_meeting"], "7", "A Resolution about paving Elm Street")
+        s["C"] = _item(cur, s["links_meeting"], "9", "A Resolution about a sewer easement")
+        s["D"] = _item(cur, s["links_meeting"], "12", "A Resolution honoring Carol Woods Hospital")
+        s["E"] = _item(cur, s["links_meeting"], "13", "A Resolution about drainage culverts along the creek")
+        s["X"] = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-1", X_TEXT)
+        s["Y"] = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-2", Y_TEXT)
+        _number_link(cur, s["X"], s["A"])
+        _number_link(cur, s["Y"], s["C"])
+    return s
+
+
+def _linked_vote(s: dict, text: str, item_key: str, *, number=None, n=5) -> int:
+    """One more vote of the links meeting, linked to an item by the number method."""
+    with db_cursor() as cur:
+        vote_id = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-{n}", text, number=number)
+        _number_link(cur, vote_id, s[item_key])
+    return vote_id
+
+
+def _links_file(tmp_path, s: dict, extra: list[str] | None = None):
+    return _old_file(tmp_path, [
+        f"vote {s['X']}  1969-25 -> NULL",
+        f"vote {s['Y']}  44-25 -> NULL",
+        f"link not found again: vote {s['X']} item {s['A']}",
+        f"link not found again: vote {s['Y']} item {s['C']}",
+    ] + (extra or []))
+
+
+def _rulings_file(tmp_path, lines: list[str]):
+    path = tmp_path / "rulings.md"
+    path.write_text(
+        "# The rulings\n\nWhat this file is, in prose. A line that begins with a dash but is no ruling:\n\n"
+        "- a list line of prose\n\n" + "\n".join(lines) + "\n\nMore prose after the list.\n"
+    )
+    return path
+
+
+def _member(cur, city_id: int, name: str, *, active=True, start=None, end=None) -> None:
+    cur.execute(
+        "INSERT INTO council_members (municipality_id, name, active, term_start, term_end) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        (city_id, name, active, start, end),
+    )
+
+
+def test_the_listing_says_what_the_next_match_would_be(linked, tmp_path, capsys):
+    from docket.services.vote_number_recovery import list_links, read_old_numbers
+
+    s = linked
+    path = _links_file(tmp_path, s)
+    old = read_old_numbers(path)
+    records = list_links(SLUG, old["links"], s["cache"], old)
+    assert [(r["vote_id"], r["item_id"]) for r in records] == [(s["X"], s["A"]), (s["Y"], s["C"])]
+    x, y = records
+    assert set(x) == RECORD_KEYS
+    assert x["next_match"] == {"item_id": s["B"], "item_number": "7",
+                               "title": "A Resolution about paving Elm Street",
+                               "method": "item_number", "same_item": False}
+    assert y["next_match"] == {"item_id": s["C"], "item_number": "9",
+                               "title": "A Resolution about a sewer easement",
+                               "method": "item_number", "same_item": True}
+    assert (x["vote_found"], x["meeting_date"], x["clip"]) == (True, date(2025, 12, 9), LINK_CLIP)
+    assert x["link"] == {"is_active": True, "match_method": "resolution_number",
+                         "is_manual": False, "association_type": "explicit"}
+    assert (x["old"], x["old_in_file"], x["now"], x["recovered"], x["found_again"]) == (
+        "1969-25", True, None, None, False)
+    assert (y["old"], y["now"], y["found_again"]) == ("44-25", None, False)
+    assert x["item"] == {"item_number": "3", "title": "A Resolution amending Resolution No. 1969-25",
+                         "description": ""}
+    assert (x["other_items"], x["other_votes"]) == ([], [])
+
+    out_file = tmp_path / "links.jsonl"
+    assert _script_main()(["links", "--city", SLUG, "--cache", str(s["cache"]), "--old-numbers", str(path),
+                           "--out", str(out_file)]) == 0
+    assert capsys.readouterr().out == (
+        "links in the old-numbers file=2\n"
+        "still active=2 inactive=0 no such link=0\n"
+        "found again with the number held or recovered=0\n"
+        "next match: same item=1 another item=1 none=0 consent block=0\n"
+        "passage from the minutes=0 from the stored window=2\n"
+        f"1. vote {s['X']} item {s['A']} 2025-12-09 clip {LINK_CLIP}: old 1969-25 now NULL; active; "
+        f"found again no; next match item {s['B']} by item_number\n"
+        f"2. vote {s['Y']} item {s['C']} 2025-12-09 clip {LINK_CLIP}: old 44-25 now NULL; active; "
+        f"found again no; next match item {s['C']} by item_number (same item)\n"
+    )
+    objects = [json.loads(row) for row in out_file.read_text().splitlines()]
+    assert [o["k"] for o in objects] == [1, 2]
+    assert set(objects[0]) == RECORD_KEYS | {"k"}
+    assert objects[0]["meeting_date"] == "2025-12-09"
+    assert objects[0]["next_match"]["item_id"] == s["B"]
+    assert objects[1]["next_match"]["same_item"] is True
+    assert objects[0]["item"]["title"] == "A Resolution amending Resolution No. 1969-25"
+
+
+def test_the_listing_gives_the_item_and_the_other_links_around_it(linked, tmp_path):
+    from docket.services.vote_number_recovery import list_links, read_old_numbers
+
+    s = linked
+    long_description = "The paving of Elm Street. " * 60
+    assert len(long_description) > 1000
+    _update("UPDATE agenda_items SET description = %s WHERE id = %s", (long_description, s["A"]))
+    with db_cursor() as cur:
+        also = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-3", RULES_TEXT)
+        _number_link(cur, also, s["A"])
+        hidden = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-4", RULES_TEXT)
+        _number_link(cur, hidden, s["A"], active=False)
+        video = _vote(cur, s["links_meeting"], "v-9", RULES_TEXT, source="video_ocr")
+        _number_link(cur, video, s["A"], method="timestamp", association="positional")
+        # X has a second active link, and a third that is hidden.
+        _number_link(cur, s["X"], s["E"], method="text_similarity")
+        _number_link(cur, s["X"], s["D"], method="text_similarity", active=False)
+    old = read_old_numbers(_links_file(tmp_path, s))
+    x = list_links(SLUG, [(s["X"], s["A"])], s["cache"], old)[0]
+    assert x["item"]["description"] == long_description[:1000]
+    assert x["other_items"] == [s["E"]]
+    # The other minutes votes filed under the item: not the hidden link, not the video vote, not X itself.
+    assert x["other_votes"] == [also]
+    # The matcher takes up only a vote with no active link, so with another active link nothing follows.
+    assert x["next_match"] is None
+
+
+def test_the_next_match_follows_the_matchers_tiers_in_their_order(linked, tmp_path, capsys):
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+    from docket.services.vote_number_recovery import deactivate_links, list_links
+
+    s = linked
+    hospital = _linked_vote(s, HOSPITAL_TEXT, "A", n=5)
+    creek = _linked_vote(s, CREEK_TEXT, "A", n=6)
+    rules = _linked_vote(s, RULES_TEXT, "A", n=7)
+    consent = _linked_vote(s, CONSENT_TEXT, "A", n=8)
+    # It holds a number item A cites and reads ITEM 7: the number tier comes before the item number.
+    numbered = _linked_vote(s, X_TEXT, "B", number="1969-25", n=9)
+    pairs = [(s["X"], s["A"]), (s["Y"], s["C"]), (hospital, s["A"]), (creek, s["A"]), (rules, s["A"]),
+             (consent, s["A"]), (numbered, s["B"])]
+    old = {"numbers": {}, "all_numbers": {}, "links": pairs}
+
+    def said() -> list:
+        return [
+            r["next_match"] if not isinstance(r["next_match"], dict)
+            else (r["next_match"]["item_id"], r["next_match"]["method"], r["next_match"]["same_item"])
+            for r in list_links(SLUG, pairs, s["cache"], old)
+        ]
+
+    expected = [
+        (s["B"], "item_number", False),
+        (s["C"], "item_number", True),
+        (s["D"], "structured_fact", False),
+        (s["E"], "text_similarity", False),
+        None,
+        "consent block",
+        (s["A"], "resolution_number", False),
+    ]
+    assert said() == expected
+
+    # A member of the council seated on the day takes `Carol Woods Hospital` out of the shared facts,
+    # as the matcher's own statement does; a member not seated that day, or of another city, does not.
+    with db_cursor() as cur:
+        _member(cur, s["city_id"], "Darrell Woods", active=False)
+        _member(cur, s["city_id"], "Earl Woods", end=date(2025, 12, 8))
+        _member(cur, s["city_id"], "Fay Woods", start=date(2025, 12, 10))
+        _member(cur, s["other_city_id"], "Gail Woods")
+    assert said() == expected
+    with db_cursor() as cur:
+        _member(cur, s["city_id"], "Valerie Woods", start=date(2025, 12, 9), end=date(2025, 12, 9))
+    expected[2] = (s["D"], "text_similarity", False)
+    assert said() == expected
+
+    assert _script_main()(["links", "--city", SLUG, "--cache", str(s["cache"]),
+                           "--old-numbers", str(_old_file(tmp_path, [
+                               f"link not found again: vote {v} item {i}" for v, i in pairs])),
+                           "--out", str(tmp_path / "links.jsonl")]) == 0
+    out = capsys.readouterr().out
+    assert "\nnext match: same item=1 another item=4 none=1 consent block=1\n" in out
+    assert f"5. vote {rules} item {s['A']} 2025-12-09 clip {LINK_CLIP}: old unknown now NULL; active; " \
+           "found again no; next match none\n" in out
+    assert f"6. vote {consent} item {s['A']} 2025-12-09 clip {LINK_CLIP}: old unknown now NULL; active; " \
+           "found again no; next match consent block\n" in out
+    assert f"7. vote {numbered} item {s['B']} 2025-12-09 clip {LINK_CLIP}: old unknown now 1969-25; active; " \
+           f"found again no; next match item {s['A']} by resolution_number\n" in out
+
+    # The matcher itself, once every one of the links is hidden, does what the listing said.
+    assert deactivate_links(SLUG, pairs, apply=True)["deactivated"] == 7
+    match_votes_for_meeting(s["links_meeting"])
+    assert _active_links(s["X"]) == [(s["B"], "item_number")]
+    assert _active_links(s["Y"]) == []
+    assert _active_links(hospital) == [(s["D"], "text_similarity")]
+    assert _active_links(creek) == [(s["E"], "text_similarity")]
+    assert _active_links(rules) == []
+    assert _active_links(consent) == []
+    assert _active_links(numbered) == [(s["A"], "resolution_number")]
+
+
+def test_the_listing_reads_the_passage_from_the_minutes_when_cached_and_the_window_otherwise(linked, tmp_path):
+    from docket.services.vote_number_recovery import list_links
+
+    s = linked
+    with db_cursor() as cur:
+        paving = _item(cur, s["meeting_id"], "4", "A Resolution about paving")
+        _number_link(cur, s["second"], paving)
+        # Stored texts whose own passage is empty: one that begins at its tally, and a long one with no tally.
+        at_tally = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-3", "Ayes: Abbott, Tate\nNays: None")
+        no_tally = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-4", "y" * 400 + "z" * 1600)
+        _number_link(cur, at_tally, s["A"])
+        _number_link(cur, no_tally, s["A"])
+    pairs = [(s["second"], paving), (s["X"], s["A"]), (at_tally, s["A"]), (no_tally, s["A"])]
+    old = {"numbers": {}, "all_numbers": {}, "links": pairs}
+
+    cached, window, tally_only, long_text = list_links(SLUG, pairs, s["cache"], old)
+    assert cached["passage_source"] == "minutes"
+    assert cached["passage_head"].lstrip().startswith("RESOLUTION NO. 1970-25")
+    assert len(cached["passage_head"]) == 800 and len(cached["passage_tail"]) == 800
+    assert cached["passage_tail"].rstrip().endswith("June 17, 2025, be amended")
+    assert window["passage_source"] == "stored window"
+    assert (window["passage_head"], window["passage_tail"]) == ("ITEM 7\na motion about paving Elm Street\n", "")
+    assert tally_only["passage_source"] == "stored window"
+    assert (tally_only["passage_head"], tally_only["passage_tail"]) == ("Ayes: Abbott, Tate\nNays: None", "")
+    assert long_text["passage_source"] == "stored window"
+    assert long_text["passage_head"] + long_text["passage_tail"] == "z" * 1600
+
+    # Cached minutes that do not hold the vote, and minutes recorded as not served: the stored window.
+    altered = s["raw"][1].replace("paving", "repaving", 1)
+    _update("UPDATE votes SET raw_text = %s WHERE id = %s", (altered, s["second"]))
+    not_found = list_links(SLUG, pairs[:1], s["cache"], old)[0]
+    assert not_found["passage_source"] == "stored window"
+    shown = not_found["passage_head"] + not_found["passage_tail"]
+    assert shown.rstrip().endswith("June 17, 2025, be amended")
+    assert "RESOLUTION NO. 1970-25" not in shown
+    _update("UPDATE votes SET raw_text = %s WHERE id = %s", (s["raw"][1], s["second"]))
+    assert list_links(SLUG, pairs[:1], s["cache"], old)[0]["passage_source"] == "minutes"
+    (s["cache"] / f"minutes-{CLIP}.skip").write_text("no PDF text from the city\n")
+    assert list_links(SLUG, pairs[:1], s["cache"], old)[0]["passage_source"] == "stored window"
+
+
+def test_a_link_found_again_with_the_recovered_number_is_marked(linked, tmp_path, capsys):
+    from docket.services.vote_number_recovery import list_links, read_old_numbers
+
+    s = linked
+    with db_cursor() as cur:
+        amended = _item(cur, s["meeting_id"], "4", "A Resolution amending Resolution No. 1970-25")
+        _number_link(cur, s["second"], amended)
+    # A vote that holds the number its item cites is found again with the number it holds.
+    holder = _linked_vote(s, RULES_TEXT, "A", number="1969-25", n=5)
+    path = _old_file(tmp_path, [
+        f"vote {s['second']}  970-25 -> NULL",
+        f"vote {holder}  5-25 -> 1969-25",
+        f"link not found again: vote {s['second']} item {amended}",
+        f"link not found again: vote {holder} item {s['A']}",
+        f"link not found again: vote {s['X']} item {s['A']}",
+    ])
+    old = read_old_numbers(path)
+    first, second, third = list_links(SLUG, old["links"], s["cache"], old)
+    assert (first["old"], first["now"], first["recovered"], first["found_again"]) == ("970-25", None, "1970-25", True)
+    assert (second["old"], second["now"], second["recovered"], second["found_again"]) == (
+        "5-25", "1969-25", None, True)
+    assert (third["old"], third["old_in_file"], third["found_again"]) == (None, False, False)
+
+    assert _script_main()(["links", "--city", SLUG, "--cache", str(s["cache"]), "--old-numbers", str(path),
+                           "--out", str(tmp_path / "links.jsonl")]) == 0
+    out = capsys.readouterr().out
+    assert "\nfound again with the number held or recovered=2\n" in out
+    assert "\npassage from the minutes=1 from the stored window=2\n" in out
+    assert (f"1. vote {s['second']} item {amended} 2025-12-02 clip {CLIP}: old 970-25 now NULL recovered 1970-25; "
+            "active; found again yes; next match ") in out
+    assert (f"2. vote {holder} item {s['A']} 2025-12-09 clip {LINK_CLIP}: old 5-25 now 1969-25; "
+            f"active; found again yes; next match item {s['A']} by resolution_number (same item)\n") in out
+
+    # Found again means this item: the number tier finding another item is no.
+    _update("UPDATE agenda_items SET title = 'A Resolution about a park' WHERE id = %s", (amended,))
+    with db_cursor() as cur:
+        _item(cur, s["meeting_id"], "5", "A Resolution amending Resolution No. 1970-25")
+    assert list_links(SLUG, old["links"][:1], s["cache"], old)[0]["found_again"] is False
+
+
+def test_the_listing_says_how_each_link_stands(linked, tmp_path, capsys):
+    s = linked
+    _update("UPDATE vote_agenda_items SET is_active = FALSE WHERE vote_id = %s", (s["Y"],))
+    with db_cursor() as cur:
+        other_meeting = _meeting(cur, s["other_city_id"], "9030")
+        other_vote = _vote(cur, other_meeting, "9030-vote-1", X_TEXT)
+        other_item = _item(cur, other_meeting, "7", "A Resolution about paving Elm Street")
+        _number_link(cur, other_vote, other_item)
+    path = _links_file(tmp_path, s, [
+        f"link not found again: vote {s['X']} item {s['B']}",
+        "link not found again: vote 99999991 item 99999992",
+        f"link not found again: vote {other_vote} item {other_item}",
+    ])
+    assert _script_main()(["links", "--city", SLUG, "--cache", str(s["cache"]), "--old-numbers", str(path),
+                           "--out", str(tmp_path / "links.jsonl")]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith(
+        "links in the old-numbers file=5\n"
+        "still active=1 inactive=1 no such link=3\n"
+    )
+    assert "\nnext match: same item=1 another item=1 none=3 consent block=0\n" in out
+    assert "\npassage from the minutes=0 from the stored window=3\n" in out
+    assert f"2. vote {s['Y']} item {s['C']} 2025-12-09 clip {LINK_CLIP}: old 44-25 now NULL; inactive; " in out
+    # X is still filed under item A, so the matcher would not take it up.
+    assert (f"3. vote {s['X']} item {s['B']} 2025-12-09 clip {LINK_CLIP}: old 1969-25 now NULL; no such link; "
+            "found again no; next match none\n") in out
+    # A vote that does not exist, and a vote of another city, are not read.
+    assert ("4. vote 99999991 item 99999992 unknown clip unknown: old unknown now unknown; no such link; "
+            "found again no; next match none\n") in out
+    assert (f"5. vote {other_vote} item {other_item} unknown clip unknown: old unknown now unknown; "
+            "no such link; found again no; next match none\n") in out
+    objects = [json.loads(row) for row in (tmp_path / "links.jsonl").read_text().splitlines()]
+    assert objects[3]["vote_found"] is False and objects[3]["link"] is None and objects[3]["item"] is None
+    assert objects[3]["passage_source"] is None
+    assert objects[1]["link"]["is_active"] is False
+
+
+def test_the_listing_writes_nothing(linked, tmp_path, capsys):
+    s = linked
+    path = _links_file(tmp_path, s)
+    votes_before, links_before = _votes_checksum(), _links_checksum()
+    assert _script_main()(["links", "--city", SLUG, "--cache", str(s["cache"]), "--old-numbers", str(path),
+                           "--out", str(tmp_path / "links.jsonl")]) == 0
+    assert "nothing written" not in capsys.readouterr().out
+    assert (_votes_checksum(), _links_checksum()) == (votes_before, links_before)
+    assert sorted(p.name for p in s["cache"].iterdir()) == [f"minutes-{CLIP}.txt"]
+
+
+def test_links_and_deactivate_of_an_unknown_city_are_refused(linked, tmp_path, capsys):
+    s = linked
+    path = _links_file(tmp_path, s)
+    assert _script_main()(["links", "--city", "no_such_city", "--cache", str(s["cache"]),
+                           "--old-numbers", str(path), "--out", str(tmp_path / "links.jsonl")]) == 2
+    assert "no_such_city" in capsys.readouterr().err
+    rulings = _rulings_file(tmp_path, [f"- vote {s['X']} item {s['A']} | deactivate | another matter"])
+    assert _script_main()(["deactivate", "--city", "no_such_city", "--rulings", str(rulings), "--apply"]) == 2
+    assert "no_such_city" in capsys.readouterr().err
+    assert _link_row(s["X"], s["A"])["is_active"] is True
+    # With no ruling to deactivate the city is still looked up.
+    kept = _rulings_file(tmp_path, [f"- vote {s['X']} item {s['A']} | keep | the same matter"])
+    assert _script_main()(["deactivate", "--city", "no_such_city", "--rulings", str(kept)]) == 2
+    capsys.readouterr()
+
+
+# --- the rulings and the deactivation -----------------------------------------
+
+
+def test_rulings_are_read_from_the_list_lines(tmp_path):
+    from docket.services.vote_number_recovery import read_rulings
+
+    path = _rulings_file(tmp_path, [
+        "- vote 41 item 77 | keep | the passage names the same contractor | and amount",
+        "- vote 42 item 78 | deactivate | a motion on the minutes; next match none",
+    ])
+    assert read_rulings(path) == [
+        {"vote_id": 41, "item_id": 77, "ruling": "keep",
+         "reason": "the passage names the same contractor | and amount"},
+        {"vote_id": 42, "item_id": 78, "ruling": "deactivate",
+         "reason": "a motion on the minutes; next match none"},
+    ]
+
+
+@pytest.mark.parametrize("bad", [
+    "- vote 41 item 77 | remove | another matter",
+    "- vote 41 item 77 | keep |",
+    "- vote 41 item 77 | keep | ",
+    "- vote 41 item 77 keep the same matter",
+    "- vote forty item 77 | keep | the same matter",
+    "- vote 41 item 77 | Keep | the same matter",
+    "- vote 41 item 77 | deactivate | another matter\n- vote 41 item 77 | keep | the same matter",
+])
+def test_rulings_that_do_not_parse_are_refused(tmp_path, capsys, monkeypatch, bad):
+    from docket.services import vote_number_recovery as recovery
+
+    path = _rulings_file(tmp_path, ["- vote 40 item 76 | keep | the same matter", bad])
+    # Six lines come before the list and one good ruling; the bad line is the last of what `bad` holds.
+    line = 8 + bad.count("\n")
+    with pytest.raises(ValueError, match=rf"line {line}\b"):
+        recovery.read_rulings(path)
+
+    def no_database():
+        raise AssertionError("the database was opened for a rulings file that does not parse")
+
+    monkeypatch.setattr(recovery, "db", no_database)
+    assert _script_main()(["deactivate", "--city", SLUG, "--rulings", str(path), "--apply"]) == 2
+    captured = capsys.readouterr()
+    assert f"line {line}" in captured.err
+    assert captured.out == ""
+
+
+def _six_links(s: dict) -> dict:
+    """One link of each state the deactivation reports, on the links meeting."""
+    with db_cursor() as cur:
+        manual = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-3", RULES_TEXT)
+        _number_link(cur, manual, s["A"], manual=True)
+        by_title = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-4", RULES_TEXT)
+        _number_link(cur, by_title, s["A"], method="text_similarity")
+        inactive = _vote(cur, s["links_meeting"], f"{LINK_CLIP}-vote-5", RULES_TEXT)
+        _number_link(cur, inactive, s["A"], active=False)
+        reader = _vote(cur, s["links_meeting"], "r-1", RULES_TEXT, reader="mobile")
+        _number_link(cur, reader, s["A"])
+        video = _vote(cur, s["links_meeting"], "v-1", RULES_TEXT, source="video_ocr")
+        _number_link(cur, video, s["A"])
+        other_meeting = _meeting(cur, s["other_city_id"], "9030")
+        other_city = _vote(cur, other_meeting, "9030-vote-1", X_TEXT)
+        other_item = _item(cur, other_meeting, "7", "A Resolution about paving Elm Street")
+        _number_link(cur, other_city, other_item)
+    return {"manual": (manual, s["A"]), "by_title": (by_title, s["A"]), "inactive": (inactive, s["A"]),
+            "reader": (reader, s["A"]), "video": (video, s["A"]), "other_city": (other_city, other_item),
+            "none": (s["X"], s["B"]), "live": (s["X"], s["A"])}
+
+
+def test_deactivate_dry_run_reports_each_state_and_writes_nothing(linked, tmp_path, capsys):
+    from docket.services.vote_number_recovery import deactivate_links
+
+    s = linked
+    six = _six_links(s)
+    order = ["none", "reader", "video", "other_city", "manual", "by_title", "inactive", "live"]
+    before = _links_checksum()
+    result = deactivate_links(SLUG, [six[name] for name in order])
+    assert result["deactivated"] == 0
+    left_alone = f"not a first-writer minutes vote of {SLUG}, left alone"
+    assert result["states"] == [
+        {"vote_id": six[name][0], "item_id": six[name][1], "state": state}
+        for name, state in zip(order, [
+            "no such link", left_alone, left_alone, left_alone, "manual, left alone",
+            "not a resolution_number link, left alone", "already inactive", "would deactivate",
+        ])
+    ]
+    assert _links_checksum() == before
+
+    rulings = _rulings_file(tmp_path, [
+        f"- vote {six[name][0]} item {six[name][1]} | deactivate | another matter; next match none"
+        for name in order
+    ] + [f"- vote {s['Y']} item {s['C']} | keep | the same matter"])
+    assert _script_main()(["deactivate", "--city", SLUG, "--rulings", str(rulings)]) == 0
+    assert capsys.readouterr().out == (
+        "rulings=9 keep=1 deactivate=8\n"
+        f"vote {six['none'][0]} item {six['none'][1]}: no such link\n"
+        f"vote {six['reader'][0]} item {six['reader'][1]}: {left_alone}\n"
+        f"vote {six['video'][0]} item {six['video'][1]}: {left_alone}\n"
+        f"vote {six['other_city'][0]} item {six['other_city'][1]}: {left_alone}\n"
+        f"vote {six['manual'][0]} item {six['manual'][1]}: manual, left alone\n"
+        f"vote {six['by_title'][0]} item {six['by_title'][1]}: not a resolution_number link, left alone\n"
+        f"vote {six['inactive'][0]} item {six['inactive'][1]}: already inactive\n"
+        f"vote {six['live'][0]} item {six['live'][1]}: would deactivate\n"
+        "would deactivate=1\n"
+        "nothing written\n"
+    )
+    assert _links_checksum() == before
+
+    # A hidden link is reported as hidden whatever else it is: the matcher rewrites a hidden link's method.
+    _update("UPDATE vote_agenda_items SET is_active = FALSE WHERE vote_id IN (%s, %s)",
+            (six["manual"][0], six["by_title"][0]))
+    states = deactivate_links(SLUG, [six["manual"], six["by_title"]])["states"]
+    assert [row["state"] for row in states] == ["already inactive", "already inactive"]
+
+
+def test_deactivate_is_one_statement_and_touches_only_the_ruled_links(linked, monkeypatch):
+    from docket.services import vote_number_recovery as recovery
+
+    s = linked
+    six = _six_links(s)
+    ruled = ((s["X"], s["A"]), (s["Y"], s["C"]))
+    others_before = _links_checksum(but=ruled)
+    rows_before = [_link_row(*pair) for pair in ruled]
+
+    @contextmanager
+    def recording_db():
+        with db() as conn:
+            conn.cursor_factory = _Recording
+            yield conn
+
+    _Recording.statements = []
+    monkeypatch.setattr(recovery, "db", recording_db)
+    result = recovery.deactivate_links(SLUG, list(ruled) + [six["none"]], apply=True)
+    assert result["deactivated"] == 2
+    assert [row["state"] for row in result["states"]] == ["would deactivate", "would deactivate", "no such link"]
+    writes = [" ".join(q.split()) for q in _Recording.statements if not q.lstrip().upper().startswith("SELECT")]
+    assert len(writes) == 1
+    assert writes[0].startswith(
+        "UPDATE vote_agenda_items vai SET is_active = FALSE, updated_at = NOW() FROM (VALUES ")
+    assert _links_checksum(but=ruled) == others_before
+    for pair, before in zip(ruled, rows_before):
+        after = _link_row(*pair)
+        assert after["is_active"] is False
+        assert after["updated_at"] > before["updated_at"]
+        # No other column is written, and no row is deleted.
+        for column in ("match_method", "is_manual", "association_type", "match_confidence", "provisional",
+                       "excerpt_context", "created_at"):
+            assert after[column] == before[column]
+
+    # With no pair no statement is run, with the writing flag or without.
+    _Recording.statements = []
+    assert recovery.deactivate_links(SLUG, [], apply=True) == {"states": [], "deactivated": 0}
+    assert recovery.deactivate_links(SLUG, []) == {"states": [], "deactivated": 0}
+    assert [q for q in _Recording.statements if "vote_agenda_items" in q] == []
+    # Without the writing flag no statement but a SELECT is run.
+    _Recording.statements = []
+    recovery.deactivate_links(SLUG, [six["manual"]])
+    assert [q for q in _Recording.statements if not q.lstrip().upper().startswith("SELECT")] == []
+
+
+def test_deactivate_leaves_a_manual_link_and_another_methods_link(linked):
+    from docket.services.vote_number_recovery import deactivate_links
+
+    s = linked
+    six = _six_links(s)
+    before = _links_checksum()
+    names = ["manual", "by_title", "inactive", "reader", "video", "none"]
+    result = deactivate_links(SLUG, [six[name] for name in names], apply=True)
+    assert result["deactivated"] == 0
+    # The hidden link is not written again either: its row, updated_at included, is as it was.
+    assert _links_checksum() == before
+    assert _link_row(*six["manual"])["is_active"] is True
+    assert _link_row(*six["by_title"])["is_active"] is True
+    assert _link_row(*six["reader"])["is_active"] is True
+    assert _link_row(*six["video"])["is_active"] is True
+
+
+def test_deactivate_does_not_reach_another_citys_link(linked):
+    from docket.services.vote_number_recovery import deactivate_links
+
+    s = linked
+    six = _six_links(s)
+    before = _links_checksum()
+    result = deactivate_links(SLUG, [six["other_city"]], apply=True)
+    assert result["deactivated"] == 0
+    assert _link_row(*six["other_city"])["is_active"] is True
+    assert _links_checksum() == before
+    # Under its own city's name it is that city's to deactivate.
+    assert deactivate_links(OTHER_SLUG, [six["other_city"]], apply=True)["deactivated"] == 1
+    assert _link_row(*six["other_city"])["is_active"] is False
+
+
+def test_the_matchers_next_run_after_a_deactivation(linked, tmp_path, capsys):
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+    from docket.services.vote_number_recovery import list_links, read_old_numbers
+
+    s = linked
+    old = read_old_numbers(_links_file(tmp_path, s))
+    x, y = list_links(SLUG, old["links"], s["cache"], old)
+    rulings = _rulings_file(tmp_path, [
+        f"- vote {s['X']} item {s['A']} | deactivate | a motion about paving; next match item {s['B']} "
+        "by item_number (reads right)",
+        f"- vote {s['Y']} item {s['C']} | deactivate | another matter; next match the same item, stays hidden",
+    ])
+    assert _script_main()(["deactivate", "--city", SLUG, "--rulings", str(rulings), "--apply"]) == 0
+    assert capsys.readouterr().out.endswith("\ndeactivated=2\n")
+
+    match_votes_for_meeting(s["links_meeting"])
+
+    # X is filed under item B by its item number, and its link to A stays hidden: what the listing said.
+    assert (x["next_match"]["item_id"], x["next_match"]["method"], x["next_match"]["same_item"]) == (
+        s["B"], "item_number", False)
+    assert _active_links(s["X"]) == [(s["B"], "item_number")]
+    assert _link_row(s["X"], s["A"])["is_active"] is False
+    # The matcher chose item C again for Y, and a link it chooses again stays hidden: Y is unfiled.
+    assert (y["next_match"]["item_id"], y["next_match"]["same_item"]) == (s["C"], True)
+    assert _active_links(s["Y"]) == []
+    assert _link_row(s["Y"], s["C"])["is_active"] is False
+
+
+def test_expect_counts_links_without_a_ruling(linked, tmp_path, capsys):
+    s = linked
+    expect = _links_file(tmp_path, s, [f"link not found again: vote {s['X']} item {s['E']}"])
+    rulings = _rulings_file(tmp_path, [
+        f"- vote {s['X']} item {s['A']} | keep | the same matter",
+        f"- vote {s['Y']} item {s['B']} | keep | the same matter",
+        f"- vote {s['Y']} item {s['D']} | deactivate | another matter; next match none",
+    ])
+    assert _script_main()(["deactivate", "--city", SLUG, "--rulings", str(rulings),
+                           "--expect", str(expect)]) == 0
+    assert capsys.readouterr().out == (
+        "rulings=3 keep=2 deactivate=1\n"
+        "links in the old-numbers file with no ruling=2\n"
+        "rulings for a link the file does not name=2\n"
+        f"vote {s['Y']} item {s['D']}: no such link\n"
+        "would deactivate=0\n"
+        "nothing written\n"
+    )
+    # Without --expect the two lines are not printed.
+    assert _script_main()(["deactivate", "--city", SLUG, "--rulings", str(rulings)]) == 0
+    assert "old-numbers file" not in capsys.readouterr().out
+
+
+def test_the_runbooks_deactivation_first_run_and_second_run(linked, tmp_path, capsys):
+    s = linked
+    main = _script_main()
+    expect = _links_file(tmp_path, s)
+    rulings = _rulings_file(tmp_path, [
+        f"- vote {s['X']} item {s['A']} | deactivate | a motion about paving; next match item {s['B']} "
+        "by item_number (reads right)",
+        f"- vote {s['Y']} item {s['C']} | deactivate | another matter; next match the same item, stays hidden",
+    ])
+    command = ["deactivate", "--city", SLUG, "--rulings", str(rulings), "--expect", str(expect)]
+
+    before = _links_checksum()
+    assert main(command) == 0
+    assert capsys.readouterr().out == (
+        "rulings=2 keep=0 deactivate=2\n"
+        "links in the old-numbers file with no ruling=0\n"
+        "rulings for a link the file does not name=0\n"
+        f"vote {s['X']} item {s['A']}: would deactivate\n"
+        f"vote {s['Y']} item {s['C']}: would deactivate\n"
+        "would deactivate=2\n"
+        "nothing written\n"
+    )
+    assert _links_checksum() == before
+
+    assert main(command + ["--apply"]) == 0
+    out = capsys.readouterr().out
+    assert out.endswith("\nwould deactivate=2\ndeactivated=2\n")
+    assert "nothing written" not in out
+    assert _link_row(s["X"], s["A"])["is_active"] is False
+    assert _link_row(s["Y"], s["C"])["is_active"] is False
+
+    after_first = _links_checksum()
+    assert main(command + ["--apply"]) == 0
+    assert capsys.readouterr().out == (
+        "rulings=2 keep=0 deactivate=2\n"
+        "links in the old-numbers file with no ruling=0\n"
+        "rulings for a link the file does not name=0\n"
+        f"vote {s['X']} item {s['A']}: already inactive\n"
+        f"vote {s['Y']} item {s['C']}: already inactive\n"
+        "would deactivate=0\n"
+        "deactivated=0\n"
+    )
+    assert _links_checksum() == after_first

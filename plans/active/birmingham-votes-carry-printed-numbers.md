@@ -54,6 +54,9 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 
 - Correction (M1): the two M1 observations above that give a time of day ("about 02:40Z" for the before state, "about 02:55Z" for the run after the code) guessed it. The session began at 02:23Z by `date -u`; the commit holding the failing tests and the commit holding the code carry their own times in `git log`, and both runs were made between 02:23Z and 02:42Z.
 
+- Observation (M2, the before state): with M2's tests written and no line of `src/` or `scripts/` changed, the by-hand test command printed `rc=1` and `23 failed, 51 passed, 1 warning in 4.97s`. The 23 failures are the 23 tests M2 adds to `tests/services/test_vote_number_recovery.py` (17 test functions, one of them run on seven malformed rulings files); none errored; the 51 that passed are M1's. `--collect-only` on that file printed `58 tests collected`, where M1 left 35.
+  Evidence: run by the M2 session on 2026-12-25 on a database built by `tools/test-db --suffix m2`, the output kept in the session scratchpad. The commit that holds the tests failing is the one this entry is committed in.
+
 ## Decision Log
 
 - Decision: the recovery reads the city's minutes PDF through the Granicus adapter and does not read the `minutes_texts` table.
@@ -120,6 +123,10 @@ As authored on 2026-12-23, nothing has been executed, so no milestone has an obs
 - Decision: M1's removals are in `tests/removals/birmingham-votes-carry-printed-numbers/m1.json`: 52 removals, each one clause of the correction's new rule, of the candidate query, the fetch, the matching rule, the passage, the would-link question, the apply statement or the script, run against both test files. One assertion was added after the commit that holds the tests failing (`1fdfdc2`): in `test_minutes_not_fetched_skipped_and_without_a_link_are_told_apart`, that `--passages` saves an object only for a vote found in the minutes. It was written before the tool's first complete run, because the removal of that filter was seen to have no test when the removals were listed.
   Rationale: `skills/plan-execute/SKILL.md` asks that tests which pass on the first run of the code be shown to test it, by `tools/removal-check`.
   Date/Author: 2026-12-25, the M1 session (Claude).
+
+- Decision: the M2 session did not make the starting run of `./tools/verify`; it read the passing run from this plan.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit of a passing run and nothing but the plan differs from that tree. Surprises & Discoveries names M1's closing run on `d5d6b19`; `git status --short` printed nothing, and `git diff --stat d5d6b19 HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
+  Date/Author: 2026-12-25, the M2 session (Claude).
 
 
 ## Outcomes & Retrospective
