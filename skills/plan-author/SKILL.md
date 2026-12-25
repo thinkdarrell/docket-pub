@@ -68,6 +68,16 @@ constrains:
    query, the result the design assumes, and who runs it before merge; a
    result that breaks the assumption is a Surprises entry and a decision,
    not a silent fix.
+   When a rule takes one of several things a text may hold (the last
+   heading of a passage, the last tally of a stored excerpt), the rows
+   that hold more than one are counted by the same road, and the plan
+   says what the rule does with them. Plan
+   `birmingham-votes-carry-printed-numbers` took the last heading and
+   the last tally uncounted: 14 of the 152 passages it would have
+   numbered held 2 to 83 headings, and 38 stored texts held a tally
+   after the vote's own. The closing review found the first after five
+   milestones, and the revision's read-only count of each agreed with
+   the operator's next run to the vote.
    A figure the plan grades on a sample is stated over the members that
    could have failed. For each sample the plan names the members that
    pass by construction (a row the code under test itself wrote, a case
