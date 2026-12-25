@@ -1,0 +1,23 @@
+# 0159 — The correction leaves alone a vote its window cannot rule on, a number is recovered only from the city's minutes, and a doubtful number link gets a written ruling
+
+## Decision
+
+The correction of stored Birmingham minutes votes (`plan_corrections` in `src/docket/services/vote_numbers.py`) leaves a vote alone, whatever number it holds, when its stored text holds exactly one tally and no heading line, and counts it apart. A number is given to such a vote only by reading the city's minutes through the adapter, only where the stored vote is found in them by its excerpt, and only while the vote holds NULL. An active `resolution_number` link the number tier would not make again is kept or deactivated by a written ruling in `docs/runbooks/birmingham-vote-number-links.md`, and the deactivations are one statement; no link is moved by hand to another item.
+
+## Rationale
+
+Decision `0155` made a vote's number the number of its own heading. Its last Rationale paragraph says a stored vote corrected from its `raw_text` holds NULL where the heading lies before the stored window, and the correction as built set such a vote to NULL. That sentence is what this record supersedes; the rest of `0155` stands. The stored `raw_text` begins 1,500 characters before the tally. With one tally in it, the text opens inside the vote's own passage, so it cannot show that the passage has no heading. Setting such votes to NULL was wanted once, on 2026-12-22, because the numbers they held then had been taken from running text; 178 votes lost a number that way. Since then the parser reads a new vote's number from the whole passage, and the recovery writes numbers read from the whole minutes, so a numbered vote of this shape is now one whose number came from a text the correction cannot see. Run again under the old rule, the correction would have set every recovered number back to NULL.
+
+Two alternatives were weighed for the correction. A column recording where a number came from is a migration for 178 rows. Having the correction read cached minutes when a directory on the operator's disk happens to hold them makes its answer depend on that disk. The cost of the rule chosen: on a database restored from before 2026-12-22, the correction no longer removes the cited numbers of one-tally votes, and the recovery does not either, because it writes only over NULL.
+
+The recovery reads the minutes PDF through `GranicusAdapter.fetch_minutes_text` and not the `minutes_texts` table, because a stored vote is found by comparing its stored excerpt with the excerpt the parser cuts from the full text, and only the adapter's extraction is the one ingest used; `minutes_texts` keeps empty pages and exists only for some meetings. A stored vote is matched with whitespace runs collapsed, first at the position its `external_id` names and otherwise where exactly one parsed vote has that excerpt. Anything else stores nothing: the position alone can name another vote, since the parser's order is not the document's, and a wrong match would store another vote's number where no match stores none (`docs/PRINCIPLES.md`, "Source or silence"). On the operator's read-only run of 2026-12-24 every one of 178 votes in 140 meetings was found, 152 with a heading and 26 without. The heading forms of `0155` are not widened; eight of the 26 have their old number on a line of its own in a form the rule does not read (`RESOLUTION NO 2382-14`, `RESOLUTION 302-08`), and they stay NULL.
+
+A link is ruled `keep` or `deactivate` and nothing else, because finding the right item for a vote by hand is the screen debt row `D26` describes and nobody has built. A deactivated link is not the end for its vote: the worker's daily matching takes up any vote with no active link, may file it under another item through a lower tier, and cannot make the deactivated link active again, since the matcher's upsert never sets `is_active`. So each `deactivate` ruling ends with what that next match will be, and the ones that read wrong are recorded on `D26`, not corrected here. The matcher module is not edited for any of this; the listing imports its tier functions to say what the next run will do, and a test runs the real matcher after a deactivation to hold the two together.
+
+## Date
+
+2026-12-23, the author of plan `birmingham-votes-carry-printed-numbers` (Claude), from the operator's goal; built by the plan's M1 and M2 and written here by its M5 on 2026-12-25 (UTC). The number was taken from the refs the M5 session had (`origin/main` at `05d779e`, highest record `0158`), with no fetch and no reading of the open pull requests.
+
+## Status
+
+accepted
