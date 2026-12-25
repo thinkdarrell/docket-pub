@@ -10,7 +10,7 @@ first-writer minutes vote of the city (``source = 'minutes_text'``,
     city=<slug> votes read=<n>
     unchanged=<n>
     changed=<n>
-    set to NULL=<n> (whole passage read)
+    set to NULL=<n> (whole passage read=<n>, a heading after the vote=<n>)
     set from NULL=<n>
     no tally=<n>
     own tally only and no heading in the stored text, left alone=<n> (holding NULL=<n>, holding a number=<n>)
@@ -18,9 +18,13 @@ first-writer minutes vote of the city (``source = 'minutes_text'``,
 
 then one line per vote that would change (``vote <id>  <old> -> <new>``) and
 one per link the number tier would not make again
-(``link not found again: vote <id> item <id>``). "Whole passage read" is a
-vote whose stored text holds a tally before its own. "Own tally only and no
-heading" is a vote whose heading may lie before the stored window: the stored
+(``link not found again: vote <id> item <id>``). The vote's own tally is the
+first one after the context stored with the vote, so a later vote's tally in
+the stored text is not taken for it. "Whole passage read" is a vote whose own text holds a tally
+before its own and no heading. "A heading after the vote" is a vote whose own
+text cannot show its heading and whose number is on a heading line after its
+own tally: the number of a vote after it. "Own tally only and no heading" is
+any other vote whose heading may lie before the stored window: the stored
 text cannot rule on it, so it is left alone whatever it holds
 (``scripts/recover_vote_numbers.py`` reads the minutes themselves for such a
 vote). A vote with no tally in its stored text is left alone too.
@@ -58,7 +62,9 @@ def listing(plan: dict) -> list[str]:
         f"city={plan['slug']} votes read={counts['votes_read']}",
         f"unchanged={counts['unchanged']}",
         f"changed={counts['changed']}",
-        f"set to NULL={counts['set_null_whole_passage']} (whole passage read)",
+        f"set to NULL={counts['set_null_whole_passage'] + counts['set_null_heading_after']} "
+        f"(whole passage read={counts['set_null_whole_passage']}, "
+        f"a heading after the vote={counts['set_null_heading_after']})",
         f"set from NULL={counts['set_from_null']}",
         f"no tally={counts['no_tally']}",
         f"own tally only and no heading in the stored text, left alone={left_alone} "

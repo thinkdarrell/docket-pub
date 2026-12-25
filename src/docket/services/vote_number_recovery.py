@@ -621,7 +621,10 @@ def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
     """What the worker's next daily matching would do with a vote were its link to `item_id` hidden.
 
     The tiers of `_match_substantive` in `docket.analysis.vote_matcher`, in
-    its order, on the vote as it is stored now. That matcher takes up only a
+    its order, on the vote as it is stored, with the number the vote will
+    hold once the recovery is applied (the caller sets `resolution_number`
+    to it: the recovery is applied before a link is hidden, and the number
+    tier is the matcher's first). That matcher takes up only a
     vote with no active link, so a vote with another active link gets None;
     a vote the consent matcher would take up gets `CONSENT_BLOCK`, which is
     not predicted further. Otherwise None, or the item the first tier to
@@ -665,7 +668,8 @@ def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: di
     would store for it (none for a vote `withheld` names, which is passed to
     it); `found_again`, whether the number tier, given the
     recovered number or with none the number held, names this item;
-    `next_match` (see `_next_match`); `passage_head`, `passage_tail` and
+    `next_match` (see `_next_match`), asked with that same number, the one
+    the vote will hold once the recovery is applied; `passage_head`, `passage_tail` and
     `passage_source`, `minutes` or `stored window`; `item`, the item's
     `item_number`, `title` and the first 1,000 characters of its description
     when it is an item of the vote's meeting; `other_items`, the items of the
@@ -792,8 +796,12 @@ def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: di
         record["found_again"] = again is not None and again[0] == item_id
         record["other_items"] = [other for other in active_items.get(vote_id, []) if other != item_id]
         record["other_votes"] = [other for other in votes_of_item.get(item_id, []) if other != vote_id]
+        # With the number the vote will hold once the recovery is applied,
+        # which is what `found_again` is asked with; a withheld vote has no
+        # recovered number and keeps what it holds.
         record["next_match"] = _next_match(
-            vote, items, surnames.get(vote["meeting_id"], set()), item_id, record["other_items"])
+            {**vote, "resolution_number": record["recovered"] or vote["resolution_number"]},
+            items, surnames.get(vote["meeting_id"], set()), item_id, record["other_items"])
         record["passage_head"], record["passage_tail"], record["passage_source"] = _link_passage(
             cache_dir, vote, read)
         for item in items:

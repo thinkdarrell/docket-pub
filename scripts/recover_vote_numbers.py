@@ -96,7 +96,9 @@ then one numbered line per link in the file's order:
     4. vote 44 item 81 2025-12-02 clip 1931: old 58-25 now NULL; active; found again no; next match consent block
 
 ``next match`` is what the worker's next daily matching would do with the vote
-were the link hidden: ``none`` also for a vote that has another active link
+were the link hidden, with the number the vote will hold once the recovery is
+applied (the ``recovered`` number when the line shows one, else the number it
+holds now): ``none`` also for a vote that has another active link
 (the matcher takes up only a vote with none), and ``(same item)`` means the
 matcher would choose this item again, which leaves the link hidden. ``old`` is
 ``unknown`` when the listing has no line for the vote, and a vote that does
@@ -105,7 +107,8 @@ number and ``no such link``. ``--out FILE`` (required) takes one JSON object
 per link in the same order, with its number ``k``, the vote's passage (from
 the cached minutes when the vote is found in them, else from its stored
 text), the item's title and description, and the other links around it. With
-``--withhold FILE`` a vote the file names has no ``recovered`` number.
+``--withhold FILE`` a vote the file names has no ``recovered`` number, and its
+next match is asked with the number it holds now.
 
 ``deactivate`` reads a file of written rulings, Markdown with one list line
 per link, ``- vote <id> item <id> | keep | <reason>`` or
