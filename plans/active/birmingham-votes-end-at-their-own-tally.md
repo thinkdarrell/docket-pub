@@ -117,6 +117,9 @@ The observations below are the M2 session's (Claude, a `cycle-run` milestone ses
 - Observation (M2, 2026-12-26): the closing state. `./tools/verify`, run at commit `76d34aa` on a clean tree (`git status --short` printed nothing), exited 0 and ended `verify: 107s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 107s.` The commit after `76d34aa` in this milestone changes the plan file only, so `76d34aa` is the commit a passing run was made on, for the rule of `skills/plan-execute/SKILL.md` that lets the next session read its starting run from the plan.
   Evidence: the run's last two lines.
 
+- Observation (M2, 2026-12-26): which removals the tests of `371c68a` left free was run, after the entry above named them from reading. With `tests/services/test_minutes_reread.py` as `371c68a` holds it written over the working file (and restored after with `git checkout`; `git status --short` then printed nothing), the same `tools/removal-check` line exited 1 and ended `removal-check: 46 tried: 39 failed a test, 7 survived (1 accepted), 0 timed out, 0 refused. NOT as the file expects: 014, 025, 027, 028, 029, 039.` Those six are the ones the entry above names, and the seventh is 012.
+  Evidence: the tool's last line; its first line read `commit b37352bb2cbc tree dirty (1 paths)`, the one path being the test file.
+
 ## Decision Log
 
 - Decision: the tally rule. A tally begins at an `Ayes:` label and its ayes run to the next `Nays:` label; an `Ayes:` label with another `Ayes:` label before its `Nays:` yields no vote, except that one repeated label standing directly before the `Nays:` label on its line, after text that is only names, belongs to the same tally. The nays are read as before (white space skipped, then to the end of that line), and so is an `Abstain` line. Votes are returned in the order of the text.
