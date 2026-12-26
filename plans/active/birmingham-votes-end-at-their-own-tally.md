@@ -149,6 +149,11 @@ The observations below are the M3 session's (Claude, a `cycle-run` milestone ses
 - Observation (M3, 2026-12-26): the closing state. `./tools/verify`, run at commit `e0d0a8d` on a clean tree (`git status --short` printed nothing before and after), exited 0 and ended `verify: 107s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 107s.` The commit after `e0d0a8d` in this milestone changes the plan file only, so `e0d0a8d` is the commit a passing run was made on, for the rule of `skills/plan-execute/SKILL.md` that lets the next session read its starting run from the plan.
   Evidence: the run's last two lines.
 
+The observations below are the M4 session's (Claude, a `cycle-run` milestone session, 2026-12-26 UTC), each from a command the session ran in this worktree.
+
+- Observation (M4, 2026-12-26): the before state, with the thirteen new tests of `tests/services/test_minutes_reread.py` written and nothing under `src/` or `scripts/` changed. `DATABASE_URL=$(tools/test-db --suffix m4) venv/bin/python -m pytest tests/services/test_minutes_reread.py -q -p no:cacheprovider -rfE` printed `rc=1` and `13 failed, 23 passed, 1 warning in 4.47s`: thirteen `FAILED` lines, the thirteen new functions, and no `ERROR`; the 23 of M2 and M3 pass. This is the state of the commit that holds the tests failing.
+  Evidence: the run's `FAILED` lines and its last line.
+
 ## Decision Log
 
 - Decision: the tally rule. A tally begins at an `Ayes:` label and its ayes run to the next `Nays:` label; an `Ayes:` label with another `Ayes:` label before its `Nays:` yields no vote, except that one repeated label standing directly before the `Nays:` label on its line, after text that is only names, belongs to the same tally. The nays are read as before (white space skipped, then to the end of that line), and so is an `Abstain` line. Votes are returned in the order of the text.
@@ -336,6 +341,12 @@ The decisions below are the M3 session's (Claude, a `cycle-run` milestone sessio
 - Decision: the session added assertions and built texts beyond what the Plan of Work lists, inside the fifteen functions and with no new function. In the failing commit `c272de3` already: a roll call with one member absent (`ROLL_A`, `ROLL_D`), a word that is no member among the ayes (`WITH_A_WORD`), a member whose term had ended, passages with two headings, with none and with one number on two heading lines (`SEVERAL`, `NO_HEADING`, `SAME_TWICE`, `SWALLOWED_SEVERAL`), a vote stored twice (for `already stored as vote <id>`), forms I and J among the count-corrected, a merged block with an unstored vote before it and after it, and the script's `fetch`. After that commit, with the code written and before the removal check was run: meetings stored out of the order of their dates (both fetch tests); the same text stored from a video and by another reader, and two rows that share a stored text stored out of the order of their numbers (`REPEATED`, in `test_plan_leaves_an_ordinary_meeting_unchanged`); a row miscounted in its ayes alone (7-0-0 where the test first had 7-5-0); form C among the numbers (a repeated label, for the cut at the vote's own label); the word printed twice and a roll call with nobody absent (`ROLL_NONE_A`); `planned_writes` and the passages of the votes left alone; and no passage for a vote outside any stored block.
   Rationale: each is a clause of the milestone's rules, or of a decision above, that the plan's listed cases leave free; those added after the failing commit pass on the first run and the removal check is what shows which clause each pins. `_counts_differ` was made one function of the two places that compare a row's counts, so that each count's comparison is one clause to take out.
   Date/Author: 2026-12-26, the M3 session.
+
+The decisions below are the M4 session's (Claude, a `cycle-run` milestone session, 2026-12-26 UTC).
+
+- Decision: the session did not make the starting run of `./tools/verify` and reads it from the plan, by the rule of `skills/plan-execute/SKILL.md`.
+  Rationale: the plan names `e0d0a8d` as the commit M3's closing run passed on (`verify: all 7 checks passed in 107s.`). At the session's start `git status --short` printed nothing and `git diff --stat e0d0a8d HEAD -- . ':(exclude)plans'` printed nothing, so nothing but the plan file differs from the tree that run measured. The closing run of this milestone is made.
+  Date/Author: 2026-12-26, the M4 session.
 
 ## Outcomes & Retrospective
 
