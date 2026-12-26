@@ -175,6 +175,11 @@ The observations below are the M4 session's (Claude, a `cycle-run` milestone ses
 - Observation (M4, 2026-12-26): a correction to the entry above on the nineteen removals, written after the commit that ticks M4. Its last sentence says that with removal 040 `apply` "writes a vote the dry run leaves alone". The session did not see that, and the code says otherwise: removal 040 puts a vote left alone among the corrected rows, whose counts as read are None, and the write would then stop on an error before its first statement for that meeting, not write the row. What the run shows is only that no test of `54aaa84` applied a plan holding a vote left alone in a meeting to be written. The sentence about removal 039 (a meeting the dry run lists as not written would be written) stands as the removal is worded; that too was read from the code and not seen as a write.
   Evidence: `_write_meeting` in `src/docket/services/minutes_reread.py` unpacks `vote["read"]` for every corrected row; the tool's `survived` lines for 039 and 040.
 
+The observations below are the M5 session's (Claude, a `cycle-run` milestone session, 2026-12-26 UTC), each from a command the session ran in this worktree.
+
+- Observation (M5, 2026-12-26): the before state, with the ten new tests of `tests/services/test_minutes_reread.py` and the three of `tests/services/test_vote_numbers.py` written and nothing under `src/` or `scripts/` changed. `DATABASE_URL=$(tools/test-db --suffix m5) venv/bin/python -m pytest tests/services/test_minutes_reread.py tests/services/test_vote_numbers.py -q -p no:cacheprovider -rfE` printed `rc=1` and `13 failed, 59 passed, 1 warning in 9.27s`: thirteen `FAILED` lines, the thirteen new functions, and no `ERROR`; the 36 of M2 to M4 and the 23 of the correction pass. This is the state of the commit that holds the tests failing.
+  Evidence: the run's `FAILED` lines and its last line.
+
 ## Decision Log
 
 - Decision: the tally rule. A tally begins at an `Ayes:` label and its ayes run to the next `Nays:` label; an `Ayes:` label with another `Ayes:` label before its `Nays:` yields no vote, except that one repeated label standing directly before the `Nays:` label on its line, after text that is only names, belongs to the same tally. The nays are read as before (white space skipped, then to the end of that line), and so is an `Abstain` line. Votes are returned in the order of the text.
@@ -408,6 +413,12 @@ The decisions below are the M4 session's (Claude, a `cycle-run` milestone sessio
 - Decision: two clauses of the code as first committed (`54aaa84`) were taken out before the removal check, because no input can tell them from their absence: a test of `save_path.exists()` before the save file is opened for exclusive creation (the open refuses an existing file itself), and a test that a vote is `tally corrected` before its links are hidden (no other vote holds links in the plan).
   Rationale: the tool would have reported each as a survivor with nothing to pin it by.
   Date/Author: 2026-12-26, the M4 session.
+
+The decisions below are the M5 session's (Claude, a `cycle-run` milestone session, 2026-12-26 UTC).
+
+- Decision: the session did not make the starting run of `./tools/verify` and reads it from the plan, by the rule of `skills/plan-execute/SKILL.md`.
+  Rationale: the plan names `62aaf91` as the commit M4's closing run passed on (`verify: all 7 checks passed in 107s.`). At the session's start `git status --short` printed nothing and `git diff --stat 62aaf91 HEAD -- . ':(exclude)plans'` printed nothing, so nothing but the plan file differs from the tree that run measured. The closing run of this milestone is made.
+  Date/Author: 2026-12-26, the M5 session.
 
 ## Outcomes & Retrospective
 

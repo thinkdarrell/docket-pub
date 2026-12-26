@@ -11,7 +11,10 @@ compares the two readings on saved minutes texts and needs no database (M2).
 `plan_reread` pairs each stored vote of a meeting with the votes its minutes
 print and says what would be written; neither writes a row (M3). The plan also
 says which links of a corrected vote are kept and which are hidden, and
-`apply_reread` writes a meeting in at most five statements (M4).
+`apply_reread` writes a meeting in at most five statements (M4). A meeting
+whose stored votes are word for word another day's meeting's is not read until
+the operator names which of the two holds the wrong minutes, and `plan_removal`
+and `apply_removal` remove that meeting's votes (M5).
 
 Every row here is stored under a city of this file's own and deleted after.
 The minutes texts are built here; no test makes a network request. The
@@ -2240,3 +2243,622 @@ def test_the_runbooks_lines_first_run_second_run_and_a_run_resumed(seeded, tmp_p
     assert "vote not found in the text=0" in lines
     assert (f"vote {first} 2013-10-01 clip 7521: more than one heading in the passage "
             "(2 headings, the last 1953-13)") in lines
+
+
+# --- another meeting's minutes, their removal (M5) --------------------------------
+
+# An ordinary meeting after more text than a window holds: both readings read it the same.
+LONG_D = _FILLER_PAVING + FORM_D
+# An empty Nays line before the clerk's sentence, after more text than a window holds.
+LONG_H = _filler("drainage") + FORM_H
+
+_TABLES = ("votes", "member_votes", "vote_agenda_items")
+
+
+def _counts_m5(shares: int = 0, named: int = 0, **given) -> dict:
+    """The plan's totals with the two of M5: meetings that share their minutes, and meetings named."""
+    return {**_counts(**given), "shares_its_minutes": shares, "named_as_not_its_minutes": named}
+
+
+def _states(plan: dict) -> list[tuple]:
+    return [(m["clip"], m["state"], m["write"], m["stored_votes"], len(m["votes"])) for m in plan["meetings"]]
+
+
+def _checksums() -> dict:
+    return {table: _checksum(table) for table in _TABLES}
+
+
+def _copy(s: dict, clip: str, n: int, vote, *, on: date, **kwargs) -> int:
+    """One vote stored word for word as the first reading read it, in a meeting of the day given."""
+    return _stored(s, clip, vote, n, on=on, **kwargs)
+
+
+def _shares(clip: str, on: str, shared: int, of: int) -> str:
+    return f"shares its minutes with clip {clip} ({on}), {shared} of {of} votes word for word"
+
+
+def _removal_line(vote_id: int, twin_id: int | None, clip: str, on: str, links: str = "0 (active 0, manual 0)") -> str:
+    held = (f"vote {vote_id} = vote {twin_id} of clip {clip} ({on})" if twin_id is not None
+            else f"vote {vote_id}: no vote of another meeting holds its text")
+    return f"{held}; member rows {len(_member_votes(vote_id))}; links {links}"
+
+
+def test_a_meeting_that_shares_its_minutes_is_refused_until_one_is_named(seeded, tmp_path):
+    from docket.services.minutes_reread import apply_reread, plan_reread, planned_writes
+
+    wrong = _seed(seeded, "7601", LONG_A, on=date(2019, 10, 22))
+    right = _seed(seeded, "7602", LONG_A, on=date(2019, 1, 22))
+    # Not twins: another city's meeting, a video's votes and another reader's votes that hold the same texts.
+    _first_read(seeded, "7603", LONG_A, on=date(2019, 3, 5), city="other_city_id")
+    _first_read(seeded, "7604", LONG_A, on=date(2019, 4, 2), source="video_ocr")
+    _first_read(seeded, "7605", LONG_A, on=date(2019, 5, 7), reader="mobile_minutes_v1")
+    cache = _cache(tmp_path, "cache", {"7601": LONG_A, "7602": LONG_A})
+    before = _checksums()
+
+    # Two meetings of different days whose stored votes are word for word each other's: neither is read.
+    plan = plan_reread(SLUG, cache)
+    assert _states(plan) == [
+        ("7602", _shares("7601", "2019-10-22", 2, 2), False, 0, 0),
+        ("7601", _shares("7602", "2019-01-22", 2, 2), False, 0, 0),
+    ]
+    assert _meeting_of(plan, "7602")["twins"] == [
+        {"clip": "7601", "meeting_date": date(2019, 10, 22), "shared": 2, "of": 2, "same_day": False}]
+    assert plan["counts"] == _counts_m5(meetings=2, shares=2)
+    assert planned_writes(plan) == []
+    assert _lines(plan)[1] == (
+        "minutes read=0 not fetched=0 not read=0 no minutes link=0 shares its minutes=2 named as not its minutes=0")
+    assert _lines(plan)[8:] == [
+        "2019-01-22 clip 7602: " + _shares("7601", "2019-10-22", 2, 2),
+        "2019-10-22 clip 7601: " + _shares("7602", "2019-01-22", 2, 2),
+    ]
+    result = apply_reread(SLUG, plan, tmp_path / "saved.json")
+    assert result["nothing_to_do"] is True and not (tmp_path / "saved.json").exists()
+    assert _checksums() == before
+
+    # The operator names the one that holds the wrong minutes: it is never read, and the other is read as any.
+    plan = plan_reread(SLUG, cache, not_its_minutes={"7601"})
+    assert _states(plan) == [
+        ("7602", "minutes read", True, 2, 2),
+        ("7601", "named as not its minutes", False, 0, 0),
+    ]
+    assert _kinds_of(plan, "7602") == [(right[0], "tally corrected", None), (right[1], "text corrected", None)]
+    assert plan["counts"] == _counts_m5(
+        meetings=2, named=1, minutes_read=1, stored_votes=2, tally_corrected=1, text_corrected=1, number_changed=1)
+    assert [vote["id"] for vote in planned_writes(plan)] == right
+    # Whichever of the two is named.
+    plan = plan_reread(SLUG, cache, not_its_minutes={"7602"})
+    assert _states(plan) == [
+        ("7602", "named as not its minutes", False, 0, 0),
+        ("7601", "minutes read", True, 2, 2),
+    ]
+    assert [vote["id"] for vote in planned_writes(plan)] == wrong
+    plan = plan_reread(SLUG, cache, not_its_minutes={"7601", "7602"})
+    assert [state for _, state, *_ in _states(plan)] == ["named as not its minutes"] * 2
+    assert plan["counts"] == _counts_m5(meetings=2, named=2)
+    # A clip named that the city holds no meeting for is refused, as one named with --clip is.
+    with pytest.raises(ValueError, match="7999"):
+        plan_reread(SLUG, cache, not_its_minutes={"7999"})
+    with pytest.raises(ValueError, match="7603"):
+        plan_reread(SLUG, cache, not_its_minutes={"7603"})
+
+    # A part of the votes shared, with more than one meeting, and a text another meeting holds twice.
+    merged, after = votes_as_first_read(LONG_G)
+    _seed(seeded, "7606", LONG_G, on=date(2019, 6, 4))
+    _first_read(seeded, "7607", LONG_H, on=date(2019, 7, 2))
+    _copy(seeded, "7607", 3, after, on=date(2019, 7, 2))
+    _copy(seeded, "7607", 4, after, on=date(2019, 7, 2))
+    # Stored after clip 7607 and held on an earlier day: the meetings shared with are named in date order.
+    _copy(seeded, "7608", 1, merged, on=date(2019, 6, 11))
+    # The cache holds none of the three: a meeting that shares its minutes is refused before the cache is looked at.
+    plan = plan_reread(SLUG, cache, ["7606", "7607", "7608"])
+    assert _states(plan) == [
+        ("7606", (_shares("7608", "2019-06-11", 1, 2) + " and clip 7607 (2019-07-02), 1 of 2 votes word for word"),
+         False, 0, 0),
+        ("7608", _shares("7606", "2019-06-04", 1, 1), False, 0, 0),
+        ("7607", _shares("7606", "2019-06-04", 2, 4), False, 0, 0),
+    ]
+    assert plan["counts"] == _counts_m5(meetings=3, shares=3)
+    # Naming one of the two it shares with does not free it from the other.
+    plan = plan_reread(SLUG, cache, ["7606", "7607"], not_its_minutes={"7608"})
+    assert _states(plan) == [
+        ("7606", _shares("7607", "2019-07-02", 1, 2), False, 0, 0),
+        ("7607", _shares("7606", "2019-06-04", 2, 4), False, 0, 0),
+    ]
+
+
+def test_the_named_meeting_is_listed_and_not_written_and_its_twin_is_reread(seeded, tmp_path, capsys):
+    main = _script_main()
+    wrong = _seed(seeded, "7611", LONG_A, on=date(2019, 10, 22))
+    twin = _seed(seeded, "7612", LONG_A, on=date(2019, 1, 22))
+    # A pair of ordinary meetings: neither holds a vote detect names.
+    _seed(seeded, "7613", LONG_D, on=date(2019, 11, 5), reading="new")
+    _seed(seeded, "7614", LONG_D, on=date(2019, 2, 5), reading="new")
+    cache = _cache(tmp_path, "cache", {"7611": LONG_A, "7612": LONG_A, "7613": LONG_D, "7614": LONG_D})
+    common = ["--city", SLUG, "--cache", str(cache)]
+    before = _checksums()
+
+    def head(meetings: int, read: int, shares: int, named: int, stored: int, unchanged: int, corrected: int) -> list:
+        return [
+            f"city={SLUG} meetings={meetings}",
+            f"minutes read={read} not fetched=0 not read=0 no minutes link=0 "
+            f"shares its minutes={shares} named as not its minutes={named}",
+            f"stored votes={stored} unchanged={unchanged} tally corrected={corrected} count corrected=0 "
+            f"text corrected={corrected} new votes=0",
+            "left alone=0 (no Nays line of its own=0, already stored as another vote=0, not found in the minutes=0)",
+            "not stored, outside any stored block=0",
+            "meetings not written, a stored vote was not found=0",
+            f"numbers of tally-corrected votes: kept=0 changed={corrected} set to NULL=0 set from NULL=0 "
+            "withheld by a written ruling=0",
+            "links of tally-corrected votes: kept=0 to deactivate=0 manual=0 inactive=0",
+        ]
+
+    reread = [
+        "2019-01-22 clip 7612: minutes read",
+        f"vote {twin[0]}: tally corrected 36-0-0 passed -> 9-0-0 passed; number 1954-13 -> 1953-13{NO_LINKS}",
+        f"vote {twin[1]}: text corrected",
+    ]
+
+    def run(*flags: str) -> list[str]:
+        assert main(["dry-run", *common, *flags]) == 0
+        return capsys.readouterr().out.splitlines()
+
+    # With none named, the detected pair is refused and the ordinary pair is not read at all.
+    assert run() == head(2, 0, 2, 0, 0, 0, 0) + [
+        "2019-01-22 clip 7612: " + _shares("7611", "2019-10-22", 2, 2),
+        "2019-10-22 clip 7611: " + _shares("7612", "2019-01-22", 2, 2),
+        "nothing written",
+    ]
+    # The named meeting is listed and never read; its twin is read as any meeting.
+    assert run("--not-its-minutes", "7611") == head(2, 1, 0, 1, 2, 0, 1) + reread + [
+        "2019-10-22 clip 7611: named as not its minutes",
+        "nothing written",
+    ]
+    # A named meeting detect does not name is listed too, and so is its twin, in date order.
+    assert run("--not-its-minutes", "7611", "--not-its-minutes", "7613") == head(4, 2, 0, 2, 4, 2, 1) + reread + [
+        "2019-02-05 clip 7614: minutes read",
+        "2019-10-22 clip 7611: named as not its minutes",
+        "2019-11-05 clip 7613: named as not its minutes",
+        "nothing written",
+    ]
+    # With --clip only the meetings named with it are read: no twin is added, and a named one is still not read.
+    assert run("--clip", "7614", "--not-its-minutes", "7613") == head(1, 1, 0, 0, 2, 2, 0) + [
+        "2019-02-05 clip 7614: minutes read", "nothing written"]
+    assert run("--clip", "7613", "--not-its-minutes", "7613") == head(1, 0, 0, 1, 0, 0, 0) + [
+        "2019-11-05 clip 7613: named as not its minutes", "nothing written"]
+    assert run("--clip", "7614") == head(1, 0, 1, 0, 0, 0, 0) + [
+        "2019-02-05 clip 7614: " + _shares("7613", "2019-11-05", 2, 2), "nothing written"]
+    # A named meeting is not read whatever the cache holds for it.
+    (cache / "minutes-7611.txt").unlink()
+    assert run("--not-its-minutes", "7611")[-2] == "2019-10-22 clip 7611: named as not its minutes"
+    (cache / "minutes-7611.skip").write_text("no minutes link\n")
+    assert run("--not-its-minutes", "7611")[-2] == "2019-10-22 clip 7611: named as not its minutes"
+    assert _checksums() == before
+
+    # The write: the twin is corrected and the named meeting's rows stay as they are.
+    kept = [_vote_row(vote_id) for vote_id in wrong] + [row for vote_id in wrong for row in _member_votes(vote_id)]
+    save = tmp_path / "saved.json"
+    assert main(["apply", *common, "--not-its-minutes", "7611", "--save", str(save)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:8] == head(2, 1, 0, 1, 2, 0, 1)
+    assert lines[-4:] == [
+        "2019-10-22 clip 7611: named as not its minutes",
+        f"rows saved to {save}",
+        "clip 7612: corrected=2 added=0 links deactivated=0",
+        "meetings written=1 votes corrected=2 votes added=0 links deactivated=0",
+    ]
+    assert _vote_row(twin[0])["yeas"] == 9
+    assert [_vote_row(vote_id) for vote_id in wrong] + [
+        row for vote_id in wrong for row in _member_votes(vote_id)] == kept
+    assert [meeting["clip"] for meeting in json.loads(save.read_text())["meetings"]] == ["7612"]
+
+
+def test_remove_lists_and_writes_nothing_without_apply(seeded, tmp_path, capsys):
+    from docket.services.minutes_reread import plan_removal
+
+    main = _script_main()
+    wrong = _seed(seeded, "7621", LONG_A, on=date(2019, 10, 22))
+    twin = _seed(seeded, "7622", LONG_A, on=date(2019, 1, 22))
+    first, second = _item(seeded, "7621", "1", AVONDALE), _item(seeded, "7621", "2", SIDEWALK)
+    _link(wrong[0], first, method="resolution_number")
+    _link(wrong[0], second, active=False)
+    # A row the roster gave no member rows, so the two votes' counts of rows differ.
+    with db_cursor() as cur:
+        cur.execute("DELETE FROM member_votes WHERE vote_id = %s AND member_name <> 'Abbott'", (wrong[1],))
+    assert len(_member_votes(wrong[0])) > 1 and len(_member_votes(wrong[1])) == 1
+    before = _checksums()
+
+    plan = plan_removal(SLUG, "7621")
+    assert plan == {
+        "slug": SLUG, "clip": "7621", "meeting_id": _meeting_id(seeded, "7621"), "meeting_date": date(2019, 10, 22),
+        "twin": {"clip": "7622", "meeting_date": date(2019, 1, 22)},
+        "refused": [],
+        "votes": [
+            {"id": wrong[0], "twin": {"id": twin[0], "clip": "7622", "meeting_date": date(2019, 1, 22)},
+             "member_rows": len(_member_votes(wrong[0])), "links": 2, "links_active": 1, "links_manual": 0},
+            {"id": wrong[1], "twin": {"id": twin[1], "clip": "7622", "meeting_date": date(2019, 1, 22)},
+             "member_rows": 1, "links": 0, "links_active": 0, "links_manual": 0},
+        ],
+    }
+
+    assert main(["remove", "--city", SLUG, "--clip", "7621"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        _removal_line(wrong[0], twin[0], "7622", "2019-01-22", "2 (active 1, manual 0)"),
+        _removal_line(wrong[1], twin[1], "7622", "2019-01-22"),
+        "votes=2 all word for word those of clip 7622",
+        "nothing written",
+    ]
+    assert _checksums() == before
+    # --save alone writes nothing either: only --apply removes.
+    assert main(["remove", "--city", SLUG, "--clip", "7621", "--save", str(tmp_path / "saved.json")]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "nothing written"
+    assert not (tmp_path / "saved.json").exists() and _checksums() == before
+
+    # A clip the city holds no meeting for, and an unknown city, exit 2.
+    _first_read(seeded, "7623", LONG_A, on=date(2019, 3, 5), city="other_city_id")
+    for flags, named in ((["--city", SLUG, "--clip", "7999"], "7999"), (["--city", SLUG, "--clip", "7623"], "7623"),
+                         (["--city", "no_such_city", "--clip", "7621"], "no_such_city")):
+        assert main(["remove", *flags]) == 2
+        captured = capsys.readouterr()
+        assert named in captured.err and captured.out == ""
+    with pytest.raises(SystemExit) as refused:
+        main(["remove", "--city", SLUG])
+    assert refused.value.code == 2 and "--clip" in capsys.readouterr().err
+
+
+def test_remove_refuses_a_meeting_whose_votes_are_not_all_another_meetings(seeded, tmp_path, capsys):
+    from docket.services.minutes_reread import RemovalRefused, apply_removal, plan_removal
+
+    main = _script_main()
+    # One of its two votes is no other meeting's.
+    partly = _seed(seeded, "7631", LONG_A, on=date(2019, 10, 22))
+    only = _copy(seeded, "7632", 1, votes_as_first_read(LONG_A)[0], on=date(2019, 1, 22))
+    # Each of its votes is another meeting's, and not one meeting's.
+    merged, after = votes_as_first_read(LONG_G)
+    spread = _seed(seeded, "7633", LONG_G, on=date(2019, 10, 29))
+    one = _copy(seeded, "7635", 1, merged, on=date(2019, 2, 12))
+    other = _copy(seeded, "7634", 1, after, on=date(2019, 2, 5))
+    # Its texts are held by another city's meeting, by a video's votes and by another reader's: none is a twin.
+    alone = _seed(seeded, "7636", LONG_B, on=date(2019, 11, 5))
+    _first_read(seeded, "7637", LONG_B, on=date(2019, 3, 5), city="other_city_id")
+    _first_read(seeded, "7638", LONG_B, on=date(2019, 4, 2), source="video_ocr")
+    _first_read(seeded, "7639", LONG_B, on=date(2019, 5, 7), reader="mobile_minutes_v1")
+    before = _checksums()
+
+    plan = plan_removal(SLUG, "7631")
+    assert plan["refused"] == [f"not word for word a vote of another meeting: vote {partly[1]}"]
+    assert plan["twin"] is None and [vote["twin"] for vote in plan["votes"]] == [
+        {"id": only, "clip": "7632", "meeting_date": date(2019, 1, 22)}, None]
+    assert main(["remove", "--city", SLUG, "--clip", "7631"]) == 1
+    assert capsys.readouterr().out.splitlines() == [
+        _removal_line(partly[0], only, "7632", "2019-01-22"),
+        _removal_line(partly[1], None, "", ""),
+        "votes=2",
+        f"refused: not word for word a vote of another meeting: vote {partly[1]}",
+        "nothing written",
+    ]
+    # The meeting that holds only the shared vote is, by the same rule, all another meeting's.
+    assert plan_removal(SLUG, "7632")["refused"] == []
+
+    plan = plan_removal(SLUG, "7633")
+    assert plan["refused"] == ["word for word votes of more than one other meeting: clip 7634, clip 7635"]
+    assert plan["twin"] is None
+    assert main(["remove", "--city", SLUG, "--clip", "7633"]) == 1
+    assert capsys.readouterr().out.splitlines() == [
+        _removal_line(spread[0], one, "7635", "2019-02-12"),
+        _removal_line(spread[1], other, "7634", "2019-02-05"),
+        "votes=2",
+        "refused: word for word votes of more than one other meeting: clip 7634, clip 7635",
+        "nothing written",
+    ]
+
+    assert plan_removal(SLUG, "7636")["refused"] == [
+        f"not word for word a vote of another meeting: vote {alone[0]}, vote {alone[1]}"]
+
+    # Refused, --apply writes nothing: no row and no save file.
+    save = tmp_path / "removed.json"
+    for clip in ("7631", "7633", "7636"):
+        assert main(["remove", "--city", SLUG, "--clip", clip, "--apply", "--save", str(save)]) == 1
+        lines = capsys.readouterr().out.splitlines()
+        assert lines[-1] == "nothing written" and lines[-2].startswith("refused: ")
+        with pytest.raises(RemovalRefused, match="word for word"):
+            apply_removal(SLUG, clip, save)
+    assert not save.exists() and _checksums() == before
+
+
+def test_remove_refuses_a_manual_link(seeded, tmp_path, capsys):
+    from docket.services.minutes_reread import RemovalRefused, apply_removal, plan_removal
+
+    main = _script_main()
+    wrong = _seed(seeded, "7641", LONG_A, on=date(2019, 10, 22))
+    twin = _seed(seeded, "7642", LONG_A, on=date(2019, 1, 22))
+    item, plain = _item(seeded, "7641", "1", AVONDALE), _item(seeded, "7641", "2", SIDEWALK)
+    # A link a person made, hidden or not, is not removed by a command.
+    _link(wrong[1], item, manual=True, active=False)
+    _link(wrong[1], plain)
+    # A manual link of the other meeting's vote is nothing of this meeting's.
+    _link(twin[0], _item(seeded, "7642", "1", AVONDALE), manual=True)
+    before = _checksums()
+
+    plan = plan_removal(SLUG, "7641")
+    assert plan["refused"] == [f"a manual link: vote {wrong[1]}"]
+    assert plan["twin"] == {"clip": "7642", "meeting_date": date(2019, 1, 22)}
+    save = tmp_path / "removed.json"
+    assert main(["remove", "--city", SLUG, "--clip", "7641", "--apply", "--save", str(save)]) == 1
+    assert capsys.readouterr().out.splitlines() == [
+        _removal_line(wrong[0], twin[0], "7642", "2019-01-22"),
+        _removal_line(wrong[1], twin[1], "7642", "2019-01-22", "2 (active 1, manual 1)"),
+        "votes=2 all word for word those of clip 7642",
+        f"refused: a manual link: vote {wrong[1]}",
+        "nothing written",
+    ]
+    with pytest.raises(RemovalRefused, match="a manual link"):
+        apply_removal(SLUG, "7641", save)
+    assert not save.exists() and _checksums() == before
+
+    # The same meeting once the link is no person's.
+    with db_cursor() as cur:
+        cur.execute("UPDATE vote_agenda_items SET is_manual = FALSE WHERE vote_id = %s", (wrong[1],))
+    assert plan_removal(SLUG, "7641")["refused"] == []
+    assert main(["remove", "--city", SLUG, "--clip", "7641"]) == 0
+    assert capsys.readouterr().out.splitlines()[-2:] == [
+        "votes=2 all word for word those of clip 7642", "nothing written"]
+
+
+def test_remove_saves_the_rows_then_deletes_in_one_statement_and_a_second_run_removes_nothing(
+        seeded, tmp_path, monkeypatch, capsys):
+    from docket.services import minutes_reread as reread
+
+    main = _script_main()
+    wrong = _seed(seeded, "7681", LONG_A, on=date(2019, 10, 22))
+    twin = _seed(seeded, "7682", LONG_A, on=date(2019, 1, 22))
+    _link(wrong[0], _item(seeded, "7681", "1", AVONDALE), method="resolution_number")
+    _link(twin[0], _item(seeded, "7682", "1", AVONDALE), method="resolution_number")
+    rows = {"votes": [_vote_row(vote_id) for vote_id in wrong],
+            "member_votes": [row for vote_id in wrong for row in _member_votes(vote_id)],
+            "vote_agenda_items": _links_of(wrong[0])}
+    assert rows["member_votes"] and rows["vote_agenda_items"]
+    twins_rows = ([_vote_row(vote_id) for vote_id in twin], [_member_votes(vote_id) for vote_id in twin],
+                  _links_of(twin[0]))
+    before = _checksums()
+    remove = ["remove", "--city", SLUG, "--clip", "7681"]
+    save = tmp_path / "removed.json"
+
+    # --apply wants --save.
+    with pytest.raises(SystemExit) as refused:
+        main([*remove, "--apply"])
+    assert refused.value.code == 2 and "--save" in capsys.readouterr().err
+    # A save file that exists is never written over: exit 1, and no row is removed.
+    save.write_text("the rows of an earlier run\n")
+    assert main([*remove, "--apply", "--save", str(save)]) == 1
+    captured = capsys.readouterr()
+    assert str(save) in captured.err and "removed=" not in captured.out
+    assert save.read_text() == "the rows of an earlier run\n" and _checksums() == before
+    save.unlink()
+
+    statements = _recorded(monkeypatch)
+    assert main([*remove, "--apply", "--save", str(save)]) == 0
+    assert capsys.readouterr().out.splitlines()[-3:] == [
+        "votes=2 all word for word those of clip 7682",
+        f"rows saved to {save}",
+        "removed=2",
+    ]
+    # One statement writes: the votes deleted by id and meeting. Their member rows and links go by cascade.
+    writes = _writes(statements)
+    assert len(writes) == 1 and writes[0].startswith("DELETE FROM votes WHERE id = ANY(")
+    assert _votes_of(seeded, "7681") == []
+    assert [_member_votes(vote_id) for vote_id in wrong] == [[], []] and _links_of(wrong[0]) == []
+    # The save file holds every row removed, as it was.
+    saved = json.loads(save.read_text())
+    assert saved["slug"] == SLUG and [meeting["clip"] for meeting in saved["meetings"]] == ["7681"]
+    assert saved["meetings"][0]["meeting_id"] == _meeting_id(seeded, "7681")
+    for table in _TABLES:
+        assert saved["meetings"][0][table] == json.loads(json.dumps(rows[table], default=str))
+    # The other meeting's rows are as they were.
+    assert ([_vote_row(vote_id) for vote_id in twin], [_member_votes(vote_id) for vote_id in twin],
+            _links_of(twin[0])) == twins_rows
+
+    # A second run finds no vote to remove, and writes no save file.
+    second = tmp_path / "second.json"
+    after = _checksums()
+    assert main([*remove, "--apply", "--save", str(second)]) == 0
+    assert capsys.readouterr().out.splitlines() == ["votes=0, no first-writer minutes vote to remove", "removed=0"]
+    assert main(remove) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "votes=0, no first-writer minutes vote to remove", "nothing written"]
+    assert not second.exists() and _checksums() == after
+
+    # A vote moved to another meeting after the rows were read is not removed: the delete names the meeting too.
+    moved = _seed(seeded, "7683", LONG_G, on=date(2019, 10, 29))
+    _seed(seeded, "7684", LONG_G, on=date(2019, 1, 29))
+    elsewhere = _meeting_id(seeded, "7682")
+    save_rows = reread._save_rows
+
+    def save_then_move(*args):
+        save_rows(*args)
+        with db_cursor() as cur:
+            cur.execute("UPDATE votes SET meeting_id = %s WHERE id = %s", (elsewhere, moved[1]))
+
+    monkeypatch.setattr(reread, "_save_rows", save_then_move)
+    assert reread.apply_removal(SLUG, "7683", tmp_path / "third.json") == 1
+    assert _votes_of(seeded, "7683") == [] and _vote_row(moved[1])["meeting_id"] == elsewhere
+
+
+def test_remove_leaves_votes_scanned_true_and_other_sources_votes(seeded, tmp_path):
+    from docket.services.minutes_reread import apply_removal, plan_removal
+
+    on = date(2019, 10, 22)
+    wrong = _seed(seeded, "7691", LONG_A, on=on)
+    _seed(seeded, "7692", LONG_A, on=date(2019, 1, 22))
+    merged = votes_as_first_read(LONG_A)[0]
+    # In the meeting to be emptied: a video's vote and another reader's, each holding a text the other meeting holds.
+    video = _copy(seeded, "7691", 7, merged, on=on, source="video_ocr")
+    reader = _copy(seeded, "7691", 8, merged, on=on, reader="mobile_minutes_v1")
+    item = _item(seeded, "7691", "1", AVONDALE)
+    _link(video, item)
+    meeting_id = _meeting_id(seeded, "7691")
+    with db_cursor() as cur:
+        cur.execute(
+            "INSERT INTO processing_status (meeting_id, votes_scanned, votes_matched) VALUES (%s, TRUE, TRUE)",
+            (meeting_id,))
+
+    def kept() -> tuple:
+        with db_cursor() as cur:
+            cur.execute("SELECT * FROM processing_status WHERE meeting_id = %s", (meeting_id,))
+            status = dict(cur.fetchone())
+            cur.execute("SELECT * FROM meetings WHERE id = %s", (meeting_id,))
+            meeting = dict(cur.fetchone())
+            cur.execute("SELECT * FROM agenda_items WHERE meeting_id = %s", (meeting_id,))
+            items = [dict(row) for row in cur.fetchall()]
+        return status, meeting, items, _vote_row(video), _vote_row(reader), _links_of(video)
+
+    before = kept()
+    assert before[0]["votes_scanned"] is True and before[1]["minutes_url"]
+    # Only the first writer's minutes votes are listed, and the others neither refuse the removal nor go with it.
+    assert [vote["id"] for vote in plan_removal(SLUG, "7691")["votes"]] == wrong
+    assert apply_removal(SLUG, "7691", tmp_path / "removed.json") == 2
+    assert [row["id"] for row in _votes_of(seeded, "7691")] == [video, reader]
+    # Ingest reads a meeting's minutes once: the flag stays, so the wrong file is not read again.
+    assert kept() == before
+    saved = json.loads((tmp_path / "removed.json").read_text())["meetings"][0]
+    assert [row["id"] for row in saved["votes"]] == wrong
+
+
+def test_two_clips_of_one_day_that_share_votes_are_both_read(seeded, tmp_path):
+    from docket.services.minutes_reread import apply_reread, plan_reread
+
+    day = date(2014, 9, 23)
+    first = _seed(seeded, "7651", LONG_A, on=day)
+    second = _seed(seeded, "7652", LONG_A, on=day)
+    cache = _cache(tmp_path, "cache", {"7651": LONG_A, "7652": LONG_A, "7653": LONG_A})
+
+    # Two clips of one meeting day hold that day's minutes, both of them: each is read as any meeting.
+    plan = plan_reread(SLUG, cache)
+    assert _states(plan) == [("7651", "minutes read", True, 2, 2), ("7652", "minutes read", True, 2, 2)]
+    assert _meeting_of(plan, "7651")["twins"] == [
+        {"clip": "7652", "meeting_date": day, "shared": 2, "of": 2, "same_day": True}]
+    assert plan["counts"] == _counts_m5(
+        meetings=2, minutes_read=2, stored_votes=4, tally_corrected=2, text_corrected=2, number_changed=2)
+
+    def lines_of(ids: list[int]) -> list[str]:
+        return [f"vote {ids[0]}: tally corrected 36-0-0 passed -> 9-0-0 passed; number 1954-13 -> 1953-13{NO_LINKS}",
+                f"vote {ids[1]}: text corrected"]
+
+    # The line says which clip, and how many votes are shared.
+    assert _lines(plan)[8:] == [
+        "2014-09-23 clip 7651: minutes read, same day as clip 7652, 2 of 2 votes word for word",
+        *lines_of(first),
+        "2014-09-23 clip 7652: minutes read, same day as clip 7651, 2 of 2 votes word for word",
+        *lines_of(second),
+    ]
+
+    # A meeting of another day that holds the same votes: each of the three is refused, until that one is named.
+    third = _seed(seeded, "7653", LONG_A, on=date(2014, 9, 30))
+    plan = plan_reread(SLUG, cache)
+    assert _states(plan) == [
+        ("7651", _shares("7653", "2014-09-30", 2, 2), False, 0, 0),
+        ("7652", _shares("7653", "2014-09-30", 2, 2), False, 0, 0),
+        ("7653", _shares("7651", "2014-09-23", 2, 2) + " and clip 7652 (2014-09-23), 2 of 2 votes word for word",
+         False, 0, 0),
+    ]
+    assert _lines(plan)[8] == ("2014-09-23 clip 7651: " + _shares("7653", "2014-09-30", 2, 2)
+                               + ", same day as clip 7652, 2 of 2 votes word for word")
+    plan = plan_reread(SLUG, cache, not_its_minutes={"7653"})
+    assert _states(plan) == [("7651", "minutes read", True, 2, 2), ("7652", "minutes read", True, 2, 2),
+                             ("7653", "named as not its minutes", False, 0, 0)]
+
+    result = apply_reread(SLUG, plan, tmp_path / "saved.json")
+    assert result["counts"] == {"meetings_written": 2, "corrected": 4, "added": 0, "links_deactivated": 0}
+    assert [_vote_row(ids[0])["yeas"] for ids in (first, second, third)] == [9, 9, 36]
+
+
+def test_fetch_leaves_out_a_named_clip_and_takes_its_twin(seeded, tmp_path, monkeypatch, capsys):
+    from docket.services.minutes_reread import fetch
+
+    main = _script_main()
+    # A pair detect does not name, and a meeting it names.
+    _seed(seeded, "7661", LONG_D, on=date(2019, 10, 22), reading="new")
+    _seed(seeded, "7662", LONG_D, on=date(2019, 1, 22), reading="new")
+    _first_read(seeded, "7663", FORM_H, on=date(2019, 3, 5))
+    fake = _FakeAdapter({_url("7661"): LONG_D, _url("7662"): LONG_D, _url("7663"): FORM_H})
+    _fake_adapter(monkeypatch, fake)
+
+    def fetched(name: str, *args, **kwargs) -> list:
+        fake.calls.clear()
+        rows = fetch(SLUG, tmp_path / name, *args, **kwargs)
+        assert fake.calls == [_url(row["clip"]) for row in rows]
+        return [(row["clip"], row["status"]) for row in rows]
+
+    # With none named, only the detected meeting is asked for.
+    assert fetched("a") == [("7663", "fetched")]
+    # The named clip is not asked for; its twin is, beside the detected meeting, in date order.
+    assert fetched("b", not_its_minutes={"7661"}) == [("7662", "fetched"), ("7663", "fetched")]
+    assert not (tmp_path / "b" / "minutes-7661.txt").exists()
+    # With --clip: a clip named both ways is left out, and no twin is added.
+    assert fetched("c", ["7661", "7663"], not_its_minutes={"7661"}) == [("7663", "fetched")]
+    assert fetched("d", ["7663"], not_its_minutes={"7661"}) == [("7663", "fetched")]
+    # A named clip the city holds no meeting for is refused before anything is asked.
+    fake.calls.clear()
+    with pytest.raises(ValueError, match="7999"):
+        fetch(SLUG, tmp_path / "e", not_its_minutes={"7999"})
+    assert fake.calls == []
+
+    assert main(["fetch", "--city", SLUG, "--cache", str(tmp_path / "f"), "--not-its-minutes", "7661"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "2019-01-22 clip 7662 fetched",
+        "2019-03-05 clip 7663 fetched",
+        "meetings=2 fetched=2 cached=0 skipped=0",
+    ]
+    assert _url("7661") not in fake.calls
+
+
+def test_the_wrong_meeting_is_removed_first_and_its_twin_is_then_reread(seeded, tmp_path, capsys):
+    main = _script_main()
+    # Two pairs, each a meeting that holds another day's minutes and the meeting whose minutes they are.
+    _seed(seeded, "7671", LONG_A, on=date(2019, 10, 22))
+    twin = _seed(seeded, "7672", LONG_A, on=date(2019, 1, 22))
+    late = _seed(seeded, "7673", LONG_G, on=date(2019, 10, 29))
+    late_twin = _seed(seeded, "7674", LONG_G, on=date(2019, 1, 29))
+    cache = _cache(tmp_path, "cache", {"7671": LONG_A, "7672": LONG_A, "7673": LONG_G, "7674": LONG_G})
+    common = ["--city", SLUG, "--cache", str(cache)]
+
+    def out() -> list[str]:
+        return capsys.readouterr().out.splitlines()
+
+    # The order the runbook gives. The removal as a dry run, then with --apply.
+    assert main(["remove", "--city", SLUG, "--clip", "7671"]) == 0
+    assert out()[-2:] == ["votes=2 all word for word those of clip 7672", "nothing written"]
+    removed = tmp_path / "removed-7671.json"
+    assert main(["remove", "--city", SLUG, "--clip", "7671", "--apply", "--save", str(removed)]) == 0
+    assert out()[-2:] == [f"rows saved to {removed}", "removed=2"]
+    assert _votes_of(seeded, "7671") == []
+    # The other meeting now shares its votes with none, and is read with the wrong one named or not.
+    assert main(["dry-run", *common, "--clip", "7672"]) == 0
+    listing = out()
+    assert listing[8:] == [
+        "2019-01-22 clip 7672: minutes read",
+        f"vote {twin[0]}: tally corrected 36-0-0 passed -> 9-0-0 passed; number 1954-13 -> 1953-13{NO_LINKS}",
+        f"vote {twin[1]}: text corrected",
+        "nothing written",
+    ]
+    assert main(["dry-run", *common, "--clip", "7672", "--not-its-minutes", "7671"]) == 0
+    assert out() == listing
+    assert main(["apply", *common, "--clip", "7672", "--not-its-minutes", "7671",
+                 "--save", str(tmp_path / "saved-7672.json")]) == 0
+    assert out()[-1] == "meetings written=1 votes corrected=2 votes added=0 links deactivated=0"
+    assert _vote_row(twin[0])["yeas"] == 9
+
+    # The other order. The re-read of the other meeting changes the text of its merged vote...
+    before = [_vote_row(vote_id) for vote_id in late]
+    assert main(["apply", *common, "--clip", "7674", "--not-its-minutes", "7673",
+                 "--save", str(tmp_path / "saved-7674.json")]) == 0
+    assert out()[-1] == "meetings written=1 votes corrected=2 votes added=1 links deactivated=0"
+    assert _vote_row(late_twin[0])["yeas"] == 9
+    # ...and the removal, which wants every vote word for word the other meeting's, is then refused.
+    refused = tmp_path / "removed-7673.json"
+    assert main(["remove", "--city", SLUG, "--clip", "7673", "--apply", "--save", str(refused)]) == 1
+    assert out()[-3:] == [
+        "votes=2",
+        f"refused: not word for word a vote of another meeting: vote {late[0]}, vote {late[1]}",
+        "nothing written",
+    ]
+    assert not refused.exists() and [_vote_row(vote_id) for vote_id in late] == before

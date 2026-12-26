@@ -568,3 +568,166 @@ def test_script_saves_the_listing(seeded, capsys, tmp_path):
 def test_script_refuses_an_unknown_city(seeded, capsys):
     assert _script_main()(["--city", "no_such_city"]) == 2
     assert "no_such_city" in capsys.readouterr().err
+
+
+# --- written rulings that hold a vote's number back (plan `birmingham-votes-end-at-their-own-tally`, M5) ---
+
+_TOTALS = [
+    f"city={SLUG} votes read=9",
+    "unchanged=2",
+    "changed=2",
+    "set to NULL=1 (whole passage read=1, a heading after the vote=0)",
+    "set from NULL=1",
+    "no tally=2",
+    "own tally only and no heading in the stored text, left alone=1 (holding NULL=0, holding a number=1)",
+    "active resolution_number links of a changed vote=3 (found again=1, not found again=2)",
+]
+
+
+def _rulings(tmp_path, *vote_ids: int):
+    path = tmp_path / "withheld.md"
+    path.write_text("# Rulings\n\nProse.\n\n" + "".join(
+        f"- vote {vote_id} | withhold | the motion is not on the instrument\n" for vote_id in vote_ids))
+    return path
+
+
+def test_the_correction_gives_no_number_to_a_withheld_vote(seeded, capsys, tmp_path, monkeypatch):
+    from docket.services import vote_numbers
+    from docket.services.vote_number_recovery import _VOTE_LINE_RE
+
+    s = seeded
+    # Two votes that hold no number: one whose own heading the correction would give it, one with no heading.
+    withheld = {s["from_null"]: "a reason", s["kept_null"]: "another"}
+    plan = vote_numbers.plan_corrections(SLUG, withheld)
+    # Neither is changed, and neither is counted among the votes the rule read: they are listed apart, in id order.
+    assert plan["withheld"] == [
+        {"id": s["kept_null"], "old": None, "heading": None},
+        {"id": s["from_null"], "old": None, "heading": "2091-G"},
+    ]
+    assert [change["id"] for change in plan["changes"]] == [s["changed"], s["changed_other"], s["null_whole"]]
+    assert plan["counts"] == {
+        "votes_read": 9, "unchanged": 1, "changed": 2, "set_null_whole_passage": 1, "set_null_heading_after": 0,
+        "set_from_null": 0, "no_tally": 2, "window_cannot_tell_null": 0, "window_cannot_tell_numbered": 1,
+        "links_still_found": 1, "links_not_found": 2,
+    }
+    # A ruling on a vote that is not this correction's is no vote read.
+    assert vote_numbers.plan_corrections(SLUG, {s["reader"]: "r", s["other_city"]: "r", 0: "r"})["withheld"] == []
+
+    rulings = _rulings(tmp_path, s["from_null"], s["kept_null"])
+    assert _script_main()(["--city", SLUG, "--withhold", str(rulings), "--out", str(tmp_path / "saved.txt")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    # The count stands after `set from NULL=`, and each withheld vote has a line no vote line's reader takes.
+    assert lines[:9] == [
+        f"city={SLUG} votes read=9", "unchanged=1", "changed=2",
+        "set to NULL=1 (whole passage read=1, a heading after the vote=0)",
+        "set from NULL=0",
+        "withheld by a written ruling=2",
+        "no tally=2",
+        "own tally only and no heading in the stored text, left alone=1 (holding NULL=0, holding a number=1)",
+        "active resolution_number links of a changed vote=3 (found again=1, not found again=2)",
+    ]
+    held = [f"withheld: vote {s['kept_null']} holds NULL, its own heading NULL",
+            f"withheld: vote {s['from_null']} holds NULL, its own heading 2091-G"]
+    assert lines[9:] == [
+        f"vote {s['changed']}  970-25 -> 1970-25",
+        f"vote {s['changed_other']}  1969-25 -> 300-25",
+        f"vote {s['null_whole']}  1969-25 -> NULL",
+        *held,
+        f"link not found again: vote {s['changed_other']} item {s['item_previous']}",
+        f"link not found again: vote {s['null_whole']} item {s['item_previous']}",
+        "nothing written",
+    ]
+    assert not any(_VOTE_LINE_RE.match(line) for line in held)
+    assert (tmp_path / "saved.txt").read_text().splitlines() == lines[:-1]
+
+    # The write gives it none either.
+    assert _script_main()(["--city", SLUG, "--withhold", str(rulings), "--apply"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "updated=3"
+    assert _numbers([s["from_null"], s["kept_null"], s["changed"]]) == {
+        s["from_null"]: None, s["kept_null"]: None, s["changed"]: "1970-25"}
+
+    # A rulings file that does not parse exits 2 before the database is read.
+    rulings.write_text(f"- vote {s['from_null']} | hold it | no\n")
+    monkeypatch.setattr(vote_numbers, "plan_corrections", lambda *args, **kwargs: pytest.fail("the database was read"))
+    assert _script_main()(["--city", SLUG, "--withhold", str(rulings)]) == 2
+    captured = capsys.readouterr()
+    assert "is not a ruling" in captured.err and captured.out == ""
+
+
+def test_the_correction_sets_a_withheld_votes_number_to_null_whatever_its_heading(seeded, capsys, tmp_path):
+    from docket.services.vote_numbers import apply_corrections, plan_corrections
+
+    s = seeded
+    # Each holds a number: one its own heading prints, one whose heading prints another, one whose stored
+    # text cannot rule on its heading, and one with no tally in its stored text.
+    ids = [s["kept"], s["changed"], s["null_window"], s["no_tally"]]
+    plan = plan_corrections(SLUG, dict.fromkeys(ids, "the motion is not on the instrument"))
+    assert plan["withheld"] == [
+        {"id": s["kept"], "old": "100-25", "heading": "100-25"},
+        {"id": s["changed"], "old": "970-25", "heading": "1970-25"},
+        {"id": s["null_window"], "old": "970-25", "heading": None},
+        {"id": s["no_tally"], "old": "5-25", "heading": None},
+    ]
+    # Each is among the changes as old -> NULL, in id order with the others, and counted in no other total.
+    assert plan["changes"] == [
+        {"id": s["kept"], "old": "100-25", "new": None},
+        {"id": s["changed"], "old": "970-25", "new": None},
+        {"id": s["changed_other"], "old": "1969-25", "new": "300-25"},
+        {"id": s["null_whole"], "old": "1969-25", "new": None},
+        {"id": s["null_window"], "old": "970-25", "new": None},
+        {"id": s["from_null"], "old": None, "new": "2091-G"},
+        {"id": s["no_tally"], "old": "5-25", "new": None},
+    ]
+    assert plan["counts"] == {
+        "votes_read": 9, "unchanged": 1, "changed": 1, "set_null_whole_passage": 1, "set_null_heading_after": 0,
+        "set_from_null": 1, "no_tally": 1, "window_cannot_tell_null": 0, "window_cannot_tell_numbered": 0,
+        # The active number links of a withheld vote are counted with those of the other changed votes: the
+        # tier still finds the item through the number the vote's passage cites, and not the kept vote's.
+        "links_still_found": 1, "links_not_found": 3,
+    }
+    assert {"vote_id": s["kept"], "item_id": s["item_plain"]} in plan["links"]["not_found"]
+    assert plan["links"]["still_found"] == [{"vote_id": s["changed"], "item_id": s["item_amends"]}]
+
+    rulings = _rulings(tmp_path, *ids)
+    assert _script_main()(["--city", SLUG, "--withhold", str(rulings)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[5] == "withheld by a written ruling=4"
+    # Its ordinary vote line, which the saved listing's reader takes, and its line apart.
+    assert f"vote {s['kept']}  100-25 -> NULL" in lines and f"vote {s['changed']}  970-25 -> NULL" in lines
+    assert [line for line in lines if line.startswith("withheld: ")] == [
+        f"withheld: vote {s['kept']} holds 100-25, its own heading 100-25",
+        f"withheld: vote {s['changed']} holds 970-25, its own heading 1970-25",
+        f"withheld: vote {s['null_window']} holds 970-25, its own heading NULL",
+        f"withheld: vote {s['no_tally']} holds 5-25, its own heading NULL",
+    ]
+
+    assert apply_corrections(SLUG, plan) == 7
+    assert _numbers(ids) == dict.fromkeys(ids)
+    # A second plan with the same rulings has nothing to change for them: a withheld vote that holds NULL is left.
+    again = plan_corrections(SLUG, dict.fromkeys(ids, "the motion is not on the instrument"))
+    assert again["changes"] == [] and [vote["old"] for vote in again["withheld"]] == [None] * 4
+
+
+def test_the_correction_without_withhold_prints_as_before(seeded, capsys, tmp_path):
+    from docket.services.vote_numbers import plan_corrections
+
+    s = seeded
+    votes = [
+        f"vote {s['changed']}  970-25 -> 1970-25",
+        f"vote {s['changed_other']}  1969-25 -> 300-25",
+        f"vote {s['null_whole']}  1969-25 -> NULL",
+        f"vote {s['from_null']}  NULL -> 2091-G",
+        f"link not found again: vote {s['changed_other']} item {s['item_previous']}",
+        f"link not found again: vote {s['null_whole']} item {s['item_previous']}",
+        "nothing written",
+    ]
+    # Without the flag: the eight totals lines and the vote lines of the output as it was, and no line more.
+    assert _script_main()(["--city", SLUG]) == 0
+    assert capsys.readouterr().out.splitlines() == _TOTALS + votes
+    plan = plan_corrections(SLUG)
+    assert plan["withheld"] == [] and plan == plan_corrections(SLUG, None) == plan_corrections(SLUG, {})
+
+    # With the flag and a file that holds no ruling: the one line more, and nothing else differs.
+    assert _script_main()(["--city", SLUG, "--withhold", str(_rulings(tmp_path))]) == 0
+    assert capsys.readouterr().out.splitlines() == (
+        _TOTALS[:5] + ["withheld by a written ruling=0"] + _TOTALS[5:] + votes)
