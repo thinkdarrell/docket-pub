@@ -79,6 +79,15 @@ The observations below are the M1 session's (Claude, a `cycle-run` milestone ses
 - Observation (M1, 2026-12-26): the before state, with the twenty new tests and the restated recovery test written and `src/` untouched. The first command of Concrete Steps (with `--suffix m1` and the session's scratch directory) printed `rc=1` and `18 failed, 93 passed, 1 warning in 7.47s`. The eighteen are seventeen of the twenty new functions of `tests/unit/test_minutes_parser.py` and `test_a_block_the_parser_reads_across_two_tallies_is_read_at_its_first_tally` of `tests/services/test_vote_number_recovery.py`; the three new functions that passed are the three pins Validation names. This is the state of the commit that holds the tests failing.
   Evidence: the `FAILED` lines of that run, eighteen of them, none an `ERROR`.
 
+- Observation (M1, 2026-12-26): the after state, with `_parse_votes` rewritten to the tally rule and `votes_as_first_read` added. The same command printed `rc=0` and `111 passed, 1 warning in 5.79s`. `tests/unit/test_minutes_parser.py` collects 29 (`29 tests collected`). The five files the author's prototype run named (`tests/unit/test_minutes_parser.py`, `tests/unit/test_vote_resolution_extractor.py`, `tests/unit/test_vote_matcher.py`, `tests/services/test_vote_number_recovery.py`, `tests/services/test_vote_numbers.py`) printed `rc=0` and `237 passed, 1 warning in 9.65s`, which is the author's 217 and the twenty new functions; that run was made after the assertions named in the next entry were added. No test outside the restated one had to change.
+  Evidence: the last line of each run, on a database built by `tools/test-db --suffix m1` and dropped after.
+
+- Observation (M1, 2026-12-26): the module reads every built text as the revised prototype does. `PYTHONPATH=src venv/bin/python scripts/spikes/minutes_reread/forms.py`, whose `old` line is `parse_minutes` (now the tally rule) and whose `new` line is the prototype it carries, printed the same reading on both lines for each of its 16 forms (the session piped it through a comparison of the two lines: `16 forms; 16 read the same by the module and the prototype`). The saved minutes of the last plan are in another worktree, which a milestone session may not open, so the module was not run over the 157 texts; the operator's `texts` run before M6 is where that is seen.
+  Evidence: the comparison's one line.
+
+- Observation (M1, 2026-12-26): two of the committed research scripts read the parser as it stood at commit `7874507`. `scripts/spikes/minutes_reread/compare_readings.py` names `mp._VOTE_BLOCK_RE` and `mp._AYES_NAYS_RE` (line 52), which M1 renames as the plan says, so it no longer runs as committed; `forms.py` and `nays_lines.py` call `parse_minutes` for their "today's reader" line, which is now the tally rule. They are dated research and were not edited; to run one as the reviser did, check out `7874507`. M2's `texts` subcommand is the kept form of `compare_readings.py`.
+  Evidence: `grep -n "_VOTE_BLOCK_RE\|_AYES_NAYS_RE" -r scripts src tests` printed that one line of the spike and nothing else outside the parser's renamed patterns.
+
 ## Decision Log
 
 - Decision: the tally rule. A tally begins at an `Ayes:` label and its ayes run to the next `Nays:` label; an `Ayes:` label with another `Ayes:` label before its `Nays:` yields no vote, except that one repeated label standing directly before the `Nays:` label on its line, after text that is only names, belongs to the same tally. The nays are read as before (white space skipped, then to the end of that line), and so is an `Abstain` line. Votes are returned in the order of the text.
@@ -184,6 +193,20 @@ The decisions below were made in the revision of 2026-12-25, from the operator's
 - Decision: M6 reads every `tally corrected`, `count corrected`, `new` and `left alone` vote, not `text corrected` ones, and may stop at a meeting's end and split its Progress entry (the review's G6).
   Rationale: a `text corrected` vote keeps its counts, members, number and links, which the command itself checks, and with the empty `Nays:` votes the listing is expected to hold some 86 more votes than first thought.
   Date/Author: 2026-12-25, the reviser.
+
+The decisions below are the M1 session's (Claude, a `cycle-run` milestone session, 2026-12-26 UTC).
+
+- Decision: the module's test of a repeated `Ayes:` label leaves out the prototype's `len(between) == 1`.
+  Rationale: the prototype tests the first label that stands between the vote's label and the `Nays:` label, and requires that only white space follow it up to `Nays:`. A second label between them would itself be text after the first, so that requirement already holds only when there is exactly one; the count is a clause no input can tell from its absence, and `tools/removal-check` would have reported it as a survivor. The rule as Interfaces and Dependencies words it ("exactly one such label") is unchanged, and the module reads the 16 built texts as the prototype does.
+  Date/Author: 2026-12-26, the M1 session.
+
+- Decision: the windows, the result and the consent flag of a vote are computed in one helper, `_vote_at`, that both readings call; `_build_vote` is gone, and the tie rule is `_result`.
+  Rationale: the plan wants a one-tally vote of the first reading to equal the new reading's vote in context and `raw_text`; one function computing both from a block's start and end makes that so by construction, and `test_a_one_tally_block_of_the_first_reading_is_read_the_same` pins it. Nothing outside the module named `_build_vote` (the session's grep over `src`, `tests` and `scripts`).
+  Date/Author: 2026-12-26, the M1 session.
+
+- Decision: the session added assertions beyond what the Plan of Work lists for the twenty functions, inside those functions, and no new function. Before the commit that holds the tests failing: the offsets (`block_end`, `tally_start`, `block_start`) in the tests of forms A, C, H, K and of the first reading; `none` in small letters followed by an `Abstained` line (form A's test); a tally of `Ayes:` and `Nays: None` with no name (form B's test); two `Ayes:` lines of names in a row, and names then words then an empty label (form F's test); a repeated label before `Nays: Scales` (form M's test). After that commit, with the code written: an abstention printed without its colon after `Nays: None` (form J's test), and a text that ends on the line after an empty `Nays:` line or on an `Abstained` line (form K's test).
+  Rationale: each is a clause of the tally rule the built texts alone leave free; the removal check is what shows which clause each pins (Surprises & Discoveries has its lines). The two added after the failing commit pass on the first run of the code, and their removals are among those the tool reports `failed`.
+  Date/Author: 2026-12-26, the M1 session.
 
 ## Outcomes & Retrospective
 

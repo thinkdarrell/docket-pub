@@ -364,6 +364,11 @@ def test_an_empty_abstained_line_is_no_abstention():
     """Form J: `Abstained:` alone on its line does not take the next line."""
     votes = parse_minutes(FORM_J).votes
     assert [_tally(v) for v in votes] == [(9, 0, 0, "passed", "1953-13"), (9, 0, 0, "passed", "1954-13")]
+    # The line after a `Nays:` line that is not empty is never looked at for nays: an
+    # abstention printed without its colon (clip 877) is not read, and is no nay either.
+    no_colon = PRE + f"Ayes: {EIGHT}\nNays: None\nAbstained Scales\n" + DECL + NEXT
+    first = parse_minutes(no_colon).votes[0]
+    assert (_tally(first), first.nays) == ((8, 0, 0, "passed", "1953-13"), [])
 
 
 def test_an_empty_nays_line_before_a_page_header_is_no_nays():
@@ -380,6 +385,13 @@ def test_the_last_vote_of_a_text_that_ends_on_its_nays_line_is_read():
     votes = parse_minutes(FORM_K).votes
     assert [_tally(v) for v in votes] == [(9, 0, 0, "passed", "1954-13")]
     assert votes[0].block_end == len(FORM_K)
+    # So is a text that ends on the line after an empty `Nays:` line, or on an `Abstained` line.
+    on_none = PRE + f"Ayes: {NINE}\nNays:\nNone"
+    votes = parse_minutes(on_none).votes
+    assert [_tally(v) for v in votes] == [(9, 0, 0, "passed", "1953-13")] and votes[0].block_end == len(on_none)
+    on_abstained = PRE + f"Ayes: {EIGHT}\nNays: None\nAbstained: Scales"
+    votes = parse_minutes(on_abstained).votes
+    assert [_tally(v) for v in votes] == [(8, 0, 1, "passed", "1953-13")] and votes[0].abstentions == ["Scales"]
 
 
 def test_a_member_printed_among_the_ayes_and_the_nays_is_kept_in_both():
