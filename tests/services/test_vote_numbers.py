@@ -701,6 +701,12 @@ def test_the_correction_sets_a_withheld_votes_number_to_null_whatever_its_headin
         f"withheld: vote {s['no_tally']} holds 5-25, its own heading NULL",
     ]
 
+    # The number tier is asked with no number for a withheld vote: the link its old number made is not found
+    # again, although an item of the meeting holds that number.
+    links = plan_corrections(SLUG, {s["changed_other"]: "a reason"})["links"]
+    assert {"vote_id": s["changed_other"], "item_id": s["item_previous"]} in links["not_found"]
+    assert links["still_found"] == [{"vote_id": s["changed"], "item_id": s["item_amends"]}]
+
     assert apply_corrections(SLUG, plan) == 7
     assert _numbers(ids) == dict.fromkeys(ids)
     # A second plan with the same rulings has nothing to change for them: a withheld vote that holds NULL is left.

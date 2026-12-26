@@ -1219,14 +1219,12 @@ def plan_removal(slug: str, clip: str) -> dict:
                  FROM votes v
                  JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id
                  JOIN meetings m ON m.id = w.meeting_id
-                WHERE v.meeting_id = %s
-                  AND v.source = 'minutes_text'
-                  AND v.minutes_reader IS NULL
+                WHERE v.id = ANY(%s)
                   AND w.source = 'minutes_text'
                   AND w.minutes_reader IS NULL
                   AND m.municipality_id = %s
-                ORDER BY m.meeting_date, m.id, w.id""",
-            (meeting["id"], city["id"]),
+                ORDER BY m.meeting_date, w.id""",
+            ([vote["id"] for vote in votes], city["id"]),
         )
         twins = cur.fetchall()
 

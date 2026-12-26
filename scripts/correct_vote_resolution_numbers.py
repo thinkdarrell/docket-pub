@@ -98,11 +98,11 @@ def listing(plan: dict, *, withhold: bool = False) -> list[str]:
     if withhold:
         lines.insert(5, f"withheld by a written ruling={len(plan['withheld'])}")
     lines += [f"vote {c['id']}  {_shown(c['old'])} -> {_shown(c['new'])}" for c in plan["changes"]]
-    if withhold:
-        lines += [
-            f"withheld: vote {vote['id']} holds {_shown(vote['old'])}, its own heading {_shown(vote['heading'])}"
-            for vote in plan["withheld"]
-        ]
+    # (No vote is withheld without the flag.)
+    lines += [
+        f"withheld: vote {vote['id']} holds {_shown(vote['old'])}, its own heading {_shown(vote['heading'])}"
+        for vote in plan["withheld"]
+    ]
     lines += [
         f"link not found again: vote {link['vote_id']} item {link['item_id']}"
         for link in plan["links"]["not_found"]

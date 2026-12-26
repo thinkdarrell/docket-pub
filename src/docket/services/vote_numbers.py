@@ -119,7 +119,7 @@ def plan_corrections(slug: str, withheld: dict[int, str] | None = None) -> dict:
             if vote["id"] in withheld:
                 # A written ruling holds the number back, whatever the heading reads.
                 old = vote["resolution_number"]
-                held_back.append({"id": vote["id"], "old": old, "heading": own_number(text) if tallies else None})
+                held_back.append({"id": vote["id"], "old": old, "heading": own_number(text)})
                 if old is not None:
                     changes.append({"id": vote["id"], "old": old, "new": None})
                     changed_votes[vote["id"]] = {**vote, "resolution_number": None}

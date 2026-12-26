@@ -2352,6 +2352,10 @@ def test_a_meeting_that_shares_its_minutes_is_refused_until_one_is_named(seeded,
     plan = plan_reread(SLUG, cache, not_its_minutes={"7601", "7602"})
     assert [state for _, state, *_ in _states(plan)] == ["named as not its minutes"] * 2
     assert plan["counts"] == _counts_m5(meetings=2, named=2)
+    # A meeting that holds the same texts only as a video's vote or another reader's shares none of its own.
+    plan = plan_reread(SLUG, cache, ["7604", "7605"])
+    assert _states(plan) == [("7604", "minutes not fetched", False, 0, 0), ("7605", "minutes not fetched", False, 0, 0)]
+    assert [meeting["twins"] for meeting in plan["meetings"]] == [[], []]
     # A clip named that the city holds no meeting for is refused, as one named with --clip is.
     with pytest.raises(ValueError, match="7999"):
         plan_reread(SLUG, cache, not_its_minutes={"7999"})
@@ -2536,6 +2540,7 @@ def test_remove_refuses_a_meeting_whose_votes_are_not_all_another_meetings(seede
     # Each of its votes is another meeting's, and not one meeting's.
     merged, after = votes_as_first_read(LONG_G)
     spread = _seed(seeded, "7633", LONG_G, on=date(2019, 10, 29))
+    _copy(seeded, "7630", 1, merged, on=date(2019, 3, 12))
     one = _copy(seeded, "7635", 1, merged, on=date(2019, 2, 12))
     other = _copy(seeded, "7634", 1, after, on=date(2019, 2, 5))
     # Its texts are held by another city's meeting, by a video's vote and by another reader's: none is a twin.
@@ -2560,15 +2565,17 @@ def test_remove_refuses_a_meeting_whose_votes_are_not_all_another_meetings(seede
     # The meeting that holds only the shared vote is, by the same rule, all another meeting's.
     assert plan_removal(SLUG, "7632")["refused"] == []
 
+    # The other meetings are named in the order of their dates, and a vote two of them hold is listed
+    # with the earlier one's.
     plan = plan_removal(SLUG, "7633")
-    assert plan["refused"] == ["word for word votes of more than one other meeting: clip 7634, clip 7635"]
+    assert plan["refused"] == ["word for word votes of more than one other meeting: clip 7634, clip 7635, clip 7630"]
     assert plan["twin"] is None
     assert main(["remove", "--city", SLUG, "--clip", "7633"]) == 1
     assert capsys.readouterr().out.splitlines() == [
         _removal_line(spread[0], one, "7635", "2019-02-12"),
         _removal_line(spread[1], other, "7634", "2019-02-05"),
         "votes=2",
-        "refused: word for word votes of more than one other meeting: clip 7634, clip 7635",
+        "refused: word for word votes of more than one other meeting: clip 7634, clip 7635, clip 7630",
         "nothing written",
     ]
 
@@ -2586,7 +2593,8 @@ def test_remove_refuses_a_meeting_whose_votes_are_not_all_another_meetings(seede
     assert not save.exists() and _checksums() == before
 
 
-def test_remove_refuses_a_manual_link(seeded, tmp_path, capsys):
+def test_remove_refuses_a_manual_link(seeded, tmp_path, capsys, monkeypatch):
+    from docket.services import minutes_reread as reread
     from docket.services.minutes_reread import (
         RemovalRefused,
         apply_removal,
@@ -2627,6 +2635,16 @@ def test_remove_refuses_a_manual_link(seeded, tmp_path, capsys):
     assert main(["remove", "--city", SLUG, "--clip", "7641"]) == 0
     assert capsys.readouterr().out.splitlines()[-2:] == [
         "votes=2 all word for word those of clip 7642", "nothing written"]
+
+    # A link a person makes after the listing was read: the write refuses for itself, and that is exit 1 too.
+    def refuse(*args):
+        raise RemovalRefused(f"a manual link: vote {wrong[1]}")
+
+    monkeypatch.setattr(reread, "apply_removal", refuse)
+    assert main(["remove", "--city", SLUG, "--clip", "7641", "--apply", "--save", str(save)]) == 1
+    captured = capsys.readouterr()
+    assert captured.err.strip() == f"a manual link: vote {wrong[1]}" and "removed=" not in captured.out
+    assert not save.exists() and len(_votes_of(seeded, "7641")) == 2
 
 
 def test_remove_saves_the_rows_then_deletes_in_one_statement_and_a_second_run_removes_nothing(
@@ -2704,7 +2722,10 @@ def test_remove_saves_the_rows_then_deletes_in_one_statement_and_a_second_run_re
             cur.execute("UPDATE votes SET meeting_id = %s WHERE id = %s", (elsewhere, moved[1]))
 
     monkeypatch.setattr(reread, "_save_rows", save_then_move)
-    assert reread.apply_removal(SLUG, "7683", tmp_path / "third.json") == 1
+    assert main(["remove", "--city", SLUG, "--clip", "7683", "--apply", "--save", str(tmp_path / "third.json")]) == 0
+    # The last line is the number of votes that went, not the number listed.
+    assert capsys.readouterr().out.splitlines()[-3:] == [
+        "votes=2 all word for word those of clip 7684", f"rows saved to {tmp_path / 'third.json'}", "removed=1"]
     assert _votes_of(seeded, "7683") == [] and _vote_row(moved[1])["meeting_id"] == elsewhere
 
 
