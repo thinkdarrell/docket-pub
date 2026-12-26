@@ -120,6 +120,11 @@ The observations below are the M2 session's (Claude, a `cycle-run` milestone ses
 - Observation (M2, 2026-12-26): which removals the tests of `371c68a` left free was run, after the entry above named them from reading. With `tests/services/test_minutes_reread.py` as `371c68a` holds it written over the working file (and restored after with `git checkout`; `git status --short` then printed nothing), the same `tools/removal-check` line exited 1 and ended `removal-check: 46 tried: 39 failed a test, 7 survived (1 accepted), 0 timed out, 0 refused. NOT as the file expects: 014, 025, 027, 028, 029, 039.` Those six are the ones the entry above names, and the seventh is 012.
   Evidence: the tool's last line; its first line read `commit b37352bb2cbc tree dirty (1 paths)`, the one path being the test file.
 
+The observations below are the M3 session's (Claude, a `cycle-run` milestone session, 2026-12-26 UTC), each from a command the session ran in this worktree.
+
+- Observation (M3, 2026-12-26): the before state, with the fifteen new tests of `tests/services/test_minutes_reread.py` written and nothing under `src/` or `scripts/` changed. `DATABASE_URL=$(tools/test-db --suffix m3) venv/bin/python -m pytest tests/services/test_minutes_reread.py -q -p no:cacheprovider -rfE` printed `rc=1` and `15 failed, 8 passed, 1 warning in 2.00s`: fifteen `FAILED` lines, the fifteen new functions, and no `ERROR`; the eight of M2 pass. This is the state of the commit that holds the tests failing.
+  Evidence: the run's `FAILED` lines and its last line.
+
 ## Decision Log
 
 - Decision: the tally rule. A tally begins at an `Ayes:` label and its ayes run to the next `Nays:` label; an `Ayes:` label with another `Ayes:` label before its `Nays:` yields no vote, except that one repeated label standing directly before the `Nays:` label on its line, after text that is only names, belongs to the same tally. The nays are read as before (white space skipped, then to the end of that line), and so is an `Abstain` line. Votes are returned in the order of the text.
@@ -265,6 +270,12 @@ The decisions below are the M2 session's (Claude, a `cycle-run` milestone sessio
 - Decision: the session added assertions and built texts beyond what the Plan of Work lists, inside the eight functions, after the commit that holds the tests failing (`371c68a`) and with the code written: in `test_detect_names_a_vote_whose_ayes_line_has_no_nays_of_its_own`, a stored text with no `Ayes:` label after its context; in `test_texts_counts_each_kind_and_the_check_line`, forms Q, R, S and T (built in the test file, each for one clause of the comparison: a text that alone differs, a block of two labels with the clerk's sentence as nays, an empty `Nays:` line both readings read the same, and a first reading whose ayes are not the rule's) and a clip that is no number. The second cache of that test (forms F, J, K, I and M, for the kinds forms A, D, G and H do not show) was in `371c68a` already.
   Rationale: each is a clause of the milestone's rules the plan's four forms leave free; they pass on the first run of the code, and the removal check is what shows which clause each pins.
   Date/Author: 2026-12-26, the M2 session.
+
+The decisions below are the M3 session's (Claude, a `cycle-run` milestone session, 2026-12-26 UTC).
+
+- Decision: the session did not make the starting run of `./tools/verify` and reads it from the plan, by the rule of `skills/plan-execute/SKILL.md`.
+  Rationale: the plan names `76d34aa` as the commit M2's closing run passed on (`verify: all 7 checks passed in 107s.`). At the session's start `git status --short` printed nothing and `git diff --stat 76d34aa HEAD -- . ':(exclude)plans'` printed nothing, so nothing but the plan file differs from the tree that run measured. The closing run of this milestone is made.
+  Date/Author: 2026-12-26, the M3 session.
 
 ## Outcomes & Retrospective
 

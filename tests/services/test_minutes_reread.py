@@ -7,6 +7,9 @@ block that ran past its own tally, or the line after an empty `Nays:` line
 taken for the nays. `detect` names the stored votes whose counts are not the
 tally their own stored text prints, from the database alone; `compare_texts`
 compares the two readings on saved minutes texts and needs no database (M2).
+`fetch` keeps the minutes of the named or detected meetings in the cache, and
+`plan_reread` pairs each stored vote of a meeting with the votes its minutes
+print and says what would be written; neither writes a row (M3).
 
 Every row here is stored under a city of this file's own and deleted after.
 The minutes texts are built here; no test makes a network request. The
@@ -16,6 +19,8 @@ service exists. Runs in the services tier (DATABASE_URL names docket_test_*).
 
 from __future__ import annotations
 
+import json
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -69,6 +74,33 @@ FORM_S = PRE + f"Ayes: {NINE}\nNays:\nNone\n" + DECL + NEXT
 # A Nays label at the end of the Ayes line and a second one further on: the
 # first reading's ayes ran to the second, so its ayes are not the rule's.
 FORM_T = PRE + "Ayes: Abbott, Austin Nays:\nHoyt\nThe motion carried.\nNays: None\n" + DECL + NEXT
+
+# Built for the plan of the re-read (M3). A roll call with one member absent,
+# and two meetings whose tallies name the eight present.
+ROLL = (
+    "Present on Roll Call: Council President Abbott\n"
+    "Councilmembers Austin, Hoyt, Lundy, Parker, Rafferty, Roberson, Tyson\n"
+    "Absent: Scales\n\n"
+)
+NEXT8 = NEXT.replace(NINE, EIGHT)
+ROLL_A = ROLL + PRE + f"Ayes: {EIGHT} Nays:\nNone\n" + DECL + NEXT8
+ROLL_D = ROLL + PRE + f"Ayes: {EIGHT}\nNays: None\n" + DECL + NEXT8
+# A merged block whose first vote's own passage holds two headings, and one whose passage holds none.
+SEVERAL = "RESOLUTION NO. 10-13\nBE IT RESOLVED that the first claim be paid.\n" + FORM_A
+NO_HEADING = (
+    "Councilmember Hoyt moved to suspend the rules, and upon the roll being called the vote was as follows:\n"
+    f"Ayes: {NINE} Nays:\nNone\n" + DECL + NEXT
+)
+# The same number on two heading lines is one heading number.
+SAME_TWICE = "RESOLUTION NO. 1953-13\nBE IT RESOLVED that the claim be paid as amended.\n" + FORM_A
+# Form G with a second heading in the passage of the vote the merged block swallowed.
+SWALLOWED_SEVERAL = (
+    PRE + f"Ayes: {NINE} Nays:\nNone\n" + DECL
+    + "RESOLUTION NO. 20-13\nBE IT RESOLVED that the second claim be paid.\n"
+    + PRE.replace("1953", "1952") + "Ayes: Abbott, Austin Nays:\nHoyt\n" + DECL + NEXT
+)
+# A word that is no member's name among the ayes of the vote a merged block begins with.
+WITH_A_WORD = PRE + "Ayes: Abbott, Austin, William Nays:\nNone\n" + DECL + NEXT
 
 
 def _filler(subject: str, lines: int = 26) -> str:
@@ -158,10 +190,52 @@ def _first_read(s: dict, clip: str, text: str, **kwargs) -> list[int]:
     return [_stored(s, clip, vote, n, **kwargs) for n, vote in enumerate(votes_as_first_read(text), 1)]
 
 
+def _seed(s: dict, clip: str, text: str, *, on: date, reading: str = "first", without=()) -> list[int]:
+    """A meeting's votes stored through `raw_votes_from_parse`, as ingest stores them: `votes_as_first_read`
+    for a meeting as production holds it (the default), or the tally rule's.
+
+    A member row is stored only for a name on the roster, as production's rows are; `without` names
+    positions and members to store no row for.
+    """
+    from docket.adapters.granicus import raw_votes_from_parse
+
+    result = parse_minutes(text)
+    if reading == "first":
+        result = replace(result, votes=votes_as_first_read(text))
+    ids = []
+    with db_cursor() as cur:
+        meeting_id = _meeting(cur, s["city_id"], clip, on)
+        for raw in raw_votes_from_parse(result, clip):
+            cur.execute(
+                """INSERT INTO votes (meeting_id, external_id, source, result, yeas, nays, abstentions, confidence,
+                                      needs_review, raw_text, match_context, resolution_number)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, FALSE, %s, %s, %s) RETURNING id""",
+                (meeting_id, raw.external_id, raw.source, raw.result, raw.yeas, raw.nays, raw.abstentions,
+                 raw.confidence, raw.raw_text, raw.match_context, raw.resolution_number),
+            )
+            vote_id = cur.fetchone()["id"]
+            ids.append(vote_id)
+            for member in raw.member_votes:
+                member_id = s["members"].get(member["member"])
+                if member_id is None or member["vote"] in without or member["member"] in without:
+                    continue
+                cur.execute(
+                    "INSERT INTO member_votes (vote_id, council_member_id, member_name, position) "
+                    "VALUES (%s, %s, %s, %s)",
+                    (vote_id, member_id, member["member"], member["vote"]),
+                )
+    return ids
+
+
 def _delete_cities() -> None:
     with db_cursor() as cur:
         cur.execute(
             "DELETE FROM meetings WHERE municipality_id IN (SELECT id FROM municipalities WHERE slug IN (%s, %s))",
+            (SLUG, OTHER_SLUG),
+        )
+        cur.execute(
+            "DELETE FROM council_members WHERE municipality_id IN "
+            "(SELECT id FROM municipalities WHERE slug IN (%s, %s))",
             (SLUG, OTHER_SLUG),
         )
         cur.execute("DELETE FROM municipalities WHERE slug IN (%s, %s)", (SLUG, OTHER_SLUG))
@@ -175,12 +249,18 @@ def _checksum(table: str) -> str:
 
 @pytest.fixture
 def seeded():
-    """Two cities of this file's own and no vote."""
+    """Two cities of this file's own, the first with a council of nine, and no vote."""
     _delete_cities()
-    s: dict = {}
+    s: dict = {"members": {}}
     with db_cursor() as cur:
         s["city_id"] = _city(cur, SLUG)
         s["other_city_id"] = _city(cur, OTHER_SLUG)
+        for surname in NINE.split(", "):
+            cur.execute(
+                "INSERT INTO council_members (municipality_id, name, active) VALUES (%s, %s, TRUE) RETURNING id",
+                (s["city_id"], f"Pat {surname}"),
+            )
+            s["members"][surname] = cur.fetchone()["id"]
     yield s
     _delete_cities()
 
@@ -490,3 +570,735 @@ def test_the_script_prints_detect_and_texts_and_writes_nothing(seeded, tmp_path,
         main(["detect"])
     assert refused.value.code == 2
     assert "the following arguments are required: --city" in capsys.readouterr().err
+
+
+# --- the fetch (M3) -------------------------------------------------------------
+
+SKIP_NO_TEXT = "no PDF with text came back (the city served none, or the request failed)"
+
+
+def _url(clip: str) -> str:
+    return f"http://city.invalid/minutes/{clip}"
+
+
+class _FakeAdapter:
+    """Stands where the city's adapter does: records each request and answers from a dict."""
+
+    def __init__(self, texts: dict):
+        self.texts = texts
+        self.calls: list[str] = []
+
+    def fetch_minutes_text(self, meeting):
+        self.calls.append(meeting.minutes_url)
+        return self.texts.get(meeting.minutes_url)
+
+
+def _fake_adapter(monkeypatch, fake) -> list:
+    from docket.services import vote_number_recovery as recovery
+
+    built: list = []
+
+    def get_adapter(adapter_class, slug, config):
+        built.append((adapter_class, slug, config))
+        return fake
+
+    monkeypatch.setattr(recovery, "get_adapter", get_adapter)
+    return built
+
+
+def test_fetch_asks_only_for_meetings_not_cached(seeded, tmp_path, monkeypatch):
+    from docket.services.minutes_reread import fetch
+
+    _first_read(seeded, "7101", FORM_A, on=date(2013, 10, 1))
+    _first_read(seeded, "7102", FORM_H, on=date(2013, 10, 8))
+    _first_read(seeded, "7103", FORM_G, on=date(2013, 10, 15))
+    # An ordinary meeting is not detected, and another city's is not this city's.
+    _first_read(seeded, "7104", FORM_D, on=date(2013, 10, 22))
+    _first_read(seeded, "7105", FORM_A, on=date(2013, 10, 29), city="other_city_id")
+    cache = _cache(tmp_path, "cache", {"7101": FORM_A})
+    fake = _FakeAdapter({_url("7102"): FORM_H})
+    built = _fake_adapter(monkeypatch, fake)
+
+    rows = fetch(SLUG, cache, delay=0.5)
+    assert rows == [
+        {"clip": "7101", "meeting_date": date(2013, 10, 1), "status": "cached", "reason": None},
+        {"clip": "7102", "meeting_date": date(2013, 10, 8), "status": "fetched", "reason": None},
+        {"clip": "7103", "meeting_date": date(2013, 10, 15), "status": "skipped", "reason": SKIP_NO_TEXT},
+    ]
+    assert fake.calls == [_url("7102"), _url("7103")]
+    assert (cache / "minutes-7102.txt").read_bytes() == FORM_H.encode("utf-8")
+    assert (cache / "minutes-7103.skip").exists()
+    # The city's own adapter, and never less than two seconds between requests.
+    assert [(adapter_class, slug) for adapter_class, slug, _ in built] == [("GranicusAdapter", SLUG)]
+    assert built[0][2]["delay"] == 2.0
+
+    # A second run asks for nothing; a meeting recorded as skipped is asked for again only on request.
+    fake.calls.clear()
+    assert [row["status"] for row in fetch(SLUG, cache)] == ["cached", "cached", "skipped"]
+    assert fake.calls == []
+    fetch(SLUG, cache, retry_skipped=True, delay=3.5)
+    assert fake.calls == [_url("7103")]
+    assert built[-1][2]["delay"] == 3.5
+
+
+def test_fetch_of_named_clips_only(seeded, tmp_path, monkeypatch):
+    from docket.services.minutes_reread import fetch
+
+    _first_read(seeded, "7111", FORM_A, on=date(2013, 10, 1))
+    _first_read(seeded, "7112", FORM_H, on=date(2013, 10, 8))
+    _first_read(seeded, "7114", FORM_D, on=date(2013, 10, 22))
+    _first_read(seeded, "7115", FORM_A, on=date(2013, 10, 29), city="other_city_id")
+    cache = tmp_path / "cache"
+    fake = _FakeAdapter({_url("7112"): FORM_H, _url("7114"): FORM_D})
+    _fake_adapter(monkeypatch, fake)
+
+    # The named meetings in date order, detected or not; a detected meeting not named is not asked for.
+    rows = fetch(SLUG, cache, ["7114", "7112"])
+    assert [(row["clip"], row["status"]) for row in rows] == [("7112", "fetched"), ("7114", "fetched")]
+    assert fake.calls == [_url("7112"), _url("7114")]
+    assert not (cache / "minutes-7111.txt").exists()
+
+    # A clip the city holds no meeting for is refused before anything is asked.
+    fake.calls.clear()
+    (cache / "minutes-7112.txt").unlink()
+    with pytest.raises(ValueError, match="7999"):
+        fetch(SLUG, cache, ["7112", "7999"])
+    with pytest.raises(ValueError, match="7115"):
+        fetch(SLUG, cache, ["7115"])
+    with pytest.raises(ValueError, match="no_such_city"):
+        fetch("no_such_city", cache, ["7112"])
+    assert fake.calls == []
+
+
+# --- the plan of the re-read (M3) -------------------------------------------------
+
+
+def _counts(**given) -> dict:
+    counts = dict.fromkeys((
+        "meetings", "minutes_read", "not_fetched", "not_read", "no_minutes_link",
+        "stored_votes", "unchanged", "tally_corrected", "count_corrected", "text_corrected", "new",
+        "left_alone", "no_nays_of_its_own", "already_stored", "not_found",
+        "not_stored", "meetings_not_written",
+        "number_kept", "number_changed", "number_set_to_null", "number_set_from_null", "number_withheld",
+    ), 0)
+    assert set(given) <= set(counts)
+    counts.update(given)
+    return counts
+
+
+def _tally(vote) -> tuple:
+    return len(vote.ayes), len(vote.nays), len(vote.abstentions), vote.result
+
+
+def _meeting_of(plan: dict, clip: str) -> dict:
+    return next(meeting for meeting in plan["meetings"] if meeting["clip"] == clip)
+
+
+def _entry(plan: dict, vote_id: int) -> dict:
+    return next(vote for meeting in plan["meetings"] for vote in meeting["votes"] if vote["id"] == vote_id)
+
+
+def _kinds_of(plan: dict, clip: str) -> list:
+    return [(vote["id"], vote["kind"], vote["after_id"]) for vote in _meeting_of(plan, clip)["votes"]]
+
+
+def _member_rows(s: dict, names: str, position: str) -> list[dict]:
+    return [{"member_name": name, "position": position, "council_member_id": s["members"][name]}
+            for name in names.split(", ")]
+
+
+def _number(plan: dict, vote_id: int) -> tuple:
+    entry = _entry(plan, vote_id)
+    return (entry["number_old"], entry["number_new"], entry["number_change"], entry["number_note"],
+            entry["headings"])
+
+
+def _set_number(vote_id: int, number) -> None:
+    with db_cursor() as cur:
+        cur.execute("UPDATE votes SET resolution_number = %s WHERE id = %s", (number, vote_id))
+
+
+def _lines(plan: dict) -> list[str]:
+    from scripts.reread_minutes_votes import reread_listing
+
+    return reread_listing(plan)
+
+
+NOT_STORED = "not stored, outside any stored block"
+
+
+def test_plan_pairs_a_merged_row_with_its_first_tally_and_keeps_its_id(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread
+
+    first, new = votes_as_first_read(ROLL_A), parse_minutes(ROLL_A).votes
+    assert len(first[0].ayes) > 8 and [_tally(vote) for vote in new] == [(8, 0, 0, "passed")] * 2
+    assert parse_minutes(ROLL_A).attendance[-1].absent == ["Scales"]
+    merged, after = _seed(seeded, "7201", ROLL_A, on=date(2013, 10, 8))
+    word, _ = _seed(seeded, "7202", WITH_A_WORD, on=date(2013, 10, 15))
+    cache = _cache(tmp_path, "cache", {"7201": ROLL_A, "7202": WITH_A_WORD})
+
+    plan = plan_reread(SLUG, cache)
+    assert plan["slug"] == SLUG
+    assert [(m["clip"], m["meeting_date"], m["state"], m["write"], m["stored_votes"]) for m in plan["meetings"]] == [
+        ("7201", date(2013, 10, 8), "minutes read", True, 2),
+        ("7202", date(2013, 10, 15), "minutes read", True, 2),
+    ]
+    # The stored row is the vote at its block's first tally, and keeps its id.
+    assert _kinds_of(plan, "7201") == [(merged, "tally corrected", None), (after, "text corrected", None)]
+    entry = _entry(plan, merged)
+    assert entry["stored"] == (len(first[0].ayes), 0, 0, "passed") and entry["read"] == (8, 0, 0, "passed")
+    assert (entry["clip"], entry["meeting_date"], entry["reason"], entry["spanned"]) == (
+        "7201", date(2013, 10, 8), None, 2)
+    # What is written is what ingest would store for the vote; the text the plan read is kept beside it.
+    assert entry["stored_text"] == first[0].raw_text != entry["raw_text"]
+    assert entry["raw_text"] == new[0].raw_text and entry["match_context"] == new[0].context[-200:]
+    assert (entry["ayes"], entry["nays"], entry["abstentions"]) == (EIGHT.split(", "), [], [])
+    assert _number(plan, merged) == ("1954-13", "1953-13", "changed", None, ["1953-13"])
+    # A row for each name read, and one for the member the roll call lists as absent.
+    assert entry["members"] == _member_rows(seeded, EIGHT, "yea") + _member_rows(seeded, "Scales", "absent")
+    assert entry["unresolved"] == [] and entry["absent_unresolved"] == []
+    assert entry["tally_text"] == f"Ayes: {EIGHT} Nays:\nNone\n"
+    assert entry["motion"] == (ROLL + PRE)[-400:]
+
+    # A word that is no member's name is counted, named, and given no row.
+    entry = _entry(plan, word)
+    assert entry["read"] == (3, 0, 0, "passed") and entry["ayes"] == ["Abbott", "Austin", "William"]
+    assert entry["members"] == _member_rows(seeded, "Abbott, Austin", "yea")
+    assert entry["unresolved"] == ["William"]
+    assert plan["counts"] == _counts(
+        meetings=2, minutes_read=2, stored_votes=4, tally_corrected=2, text_corrected=2, number_changed=2)
+    assert _lines(plan)[7:] == [
+        "2013-10-08 clip 7201: minutes read",
+        f"vote {merged}: tally corrected {len(first[0].ayes)}-0-0 passed -> 8-0-0 passed; number 1954-13 -> 1953-13",
+        f"vote {after}: text corrected",
+        "2013-10-15 clip 7202: minutes read",
+        f"vote {word}: tally corrected {len(votes_as_first_read(WITH_A_WORD)[0].ayes)}-0-0 passed -> 3-0-0 passed; "
+        "number 1954-13 -> 1953-13; not on the roster: William",
+        f"vote {word + 1}: text corrected",
+    ]
+
+
+def test_plan_calls_a_swallowed_tally_stored_nowhere_a_new_vote(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread
+
+    parsed = parse_minutes(FORM_G).votes
+    assert [_tally(vote) for vote in parsed] == [(9, 0, 0, "passed"), (2, 1, 0, "passed"), (9, 0, 0, "passed")]
+    merged, after = _seed(seeded, "7211", FORM_G, on=date(2013, 10, 8))
+    cache = _cache(tmp_path, "cache", {"7211": FORM_G})
+
+    plan = plan_reread(SLUG, cache)
+    # In the order of the minutes: the vote the block swallowed stands between the two stored ones.
+    assert _kinds_of(plan, "7211") == [
+        (merged, "tally corrected", None), (None, "new", merged), (after, "text corrected", None)]
+    new = _meeting_of(plan, "7211")["votes"][1]
+    assert new["stored"] is None and new["stored_text"] is None and new["read"] == (2, 1, 0, "passed")
+    assert new["raw_text"] == parsed[1].raw_text and new["match_context"] == parsed[1].context[-200:]
+    assert (new["number_old"], new["number_new"], new["number_change"], new["number_note"], new["headings"]) == (
+        None, "1952-13", None, None, ["1952-13"])
+    assert new["members"] == _member_rows(seeded, "Abbott, Austin", "yea") + _member_rows(seeded, "Hoyt", "nay")
+    assert new["unresolved"] == []
+    assert new["tally_text"] == "Ayes: Abbott, Austin Nays:\nHoyt\n"
+    # How many labels the stored block held: its own, the swallowed vote's and the next vote's.
+    assert _entry(plan, merged)["spanned"] == 3 and new["spanned"] == 3
+    assert plan["counts"] == _counts(
+        meetings=1, minutes_read=1, stored_votes=2, tally_corrected=1, text_corrected=1, new=1, number_changed=1)
+
+    # A member is resolved on the meeting's day: one whose term had ended is named and gets no row.
+    with db_cursor() as cur:
+        cur.execute("UPDATE council_members SET term_end = %s WHERE id = %s",
+                    (date(2013, 1, 1), seeded["members"]["Hoyt"]))
+    new = _meeting_of(plan_reread(SLUG, cache), "7211")["votes"][1]
+    assert new["members"] == _member_rows(seeded, "Abbott, Austin", "yea")
+    assert new["unresolved"] == ["Hoyt"] and new["read"] == (2, 1, 0, "passed")
+
+
+def test_plan_calls_a_row_whose_window_moved_text_corrected(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread
+
+    first, new = votes_as_first_read(FORM_A)[1], parse_minutes(FORM_A).votes[1]
+    assert first.read_by == "bare" and (first.ayes, first.nays) == (new.ayes, new.nays)
+    assert first.raw_text != new.raw_text
+    merged, after = _seed(seeded, "7221", FORM_A, on=date(2013, 10, 8))
+    # An ordinary meeting whose stored texts differ from the minutes' in white space alone.
+    spaced = [
+        _row(seeded, "7222", n, _tally(vote)[:3], vote.raw_text.replace("\n", "  \n"), vote.context[-200:],
+             on=date(2013, 10, 15))
+        for n, vote in enumerate(parse_minutes(FORM_D).votes, 1)
+    ]
+    cache = _cache(tmp_path, "cache", {"7221": FORM_A, "7222": FORM_D})
+
+    plan = plan_reread(SLUG, cache, ["7221", "7222"])
+    entry = _entry(plan, after)
+    assert entry["kind"] == "text corrected" and entry["spanned"] == 1
+    assert entry["stored"] == entry["read"] == (9, 0, 0, "passed")
+    assert entry["stored_text"] == first.raw_text
+    assert entry["raw_text"] == new.raw_text and entry["match_context"] == new.context[-200:]
+    # Its counts, members and number do not change, and are not planned.
+    assert entry["members"] is None
+    assert _number(plan, after) == ("1954-13", None, None, None, None)
+    for vote_id in spaced:
+        entry = _entry(plan, vote_id)
+        assert (entry["kind"], entry["raw_text"], entry["match_context"]) == ("unchanged", None, None)
+    assert plan["counts"] == _counts(
+        meetings=2, minutes_read=2, stored_votes=4, unchanged=2, tally_corrected=1, text_corrected=1,
+        number_changed=1)
+
+
+def test_plan_leaves_an_ordinary_meeting_unchanged(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread, planned_writes
+
+    ids = _seed(seeded, "7231", FORM_D, on=date(2013, 10, 8))
+    cache = _cache(tmp_path, "cache", {"7231": FORM_D})
+
+    plan = plan_reread(SLUG, cache, ["7231"])
+    assert _kinds_of(plan, "7231") == [(ids[0], "unchanged", None), (ids[1], "unchanged", None)]
+    for vote_id in ids:
+        entry = _entry(plan, vote_id)
+        assert (entry["raw_text"], entry["match_context"], entry["members"], entry["number_change"]) == (
+            None, None, None, None)
+        assert entry["stored"] == entry["read"] == (9, 0, 0, "passed")
+    assert plan["counts"] == _counts(meetings=1, minutes_read=1, stored_votes=2, unchanged=2)
+    assert planned_writes(plan) == []
+    # An unchanged vote has no line of its own.
+    assert _lines(plan)[7:] == ["2013-10-08 clip 7231: minutes read"]
+
+    # With no clip named only the detected meetings are read, and this one is not detected.
+    plan = plan_reread(SLUG, cache)
+    assert plan["meetings"] == [] and plan["counts"] == _counts()
+    with pytest.raises(ValueError, match="7999"):
+        plan_reread(SLUG, cache, ["7231", "7999"])
+    with pytest.raises(ValueError, match="no_such_city"):
+        plan_reread("no_such_city", cache)
+
+
+def test_plan_leaves_alone_a_row_not_found_and_a_row_with_no_nays_of_its_own(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread
+
+    no_nays, after = _seed(seeded, "7241", FORM_F, on=date(2013, 10, 8))
+    stray = _row(seeded, "7241", 3, (1, 0, 0), "words no vote of these minutes holds\nAyes: Abbott\nNays: None\n",
+                 "words no vote of these minutes holds", on=date(2013, 10, 8))
+    # One vote stored twice: as the rule reads it, and as the first reading did.
+    rule_second, first_second = parse_minutes(FORM_A).votes[1], votes_as_first_read(FORM_A)[1]
+    assert rule_second.tally_start == first_second.tally_start and rule_second.raw_text != first_second.raw_text
+    kept = _stored(seeded, "7242", rule_second, 1, on=date(2013, 10, 15))
+    twin = _stored(seeded, "7242", first_second, 2, on=date(2013, 10, 15))
+    cache = _cache(tmp_path, "cache", {"7241": FORM_F, "7242": FORM_A})
+
+    plan = plan_reread(SLUG, cache, ["7241", "7242"])
+    entry = _entry(plan, no_nays)
+    assert (entry["kind"], entry["reason"], entry["read"]) == ("left alone", "no Nays line of its own", None)
+    assert (entry["raw_text"], entry["match_context"], entry["members"], entry["number_change"]) == (
+        None, None, None, None)
+    assert _entry(plan, after)["kind"] == "text corrected"
+    entry = _entry(plan, stray)
+    assert (entry["kind"], entry["reason"], entry["read"]) == ("left alone", "not found in the minutes", None)
+    assert _entry(plan, kept)["kind"] == "unchanged"
+    entry = _entry(plan, twin)
+    assert (entry["kind"], entry["reason"]) == ("left alone", f"already stored as vote {kept}")
+    assert entry["raw_text"] is None and entry["members"] is None
+    # The row not found comes last: it has no place in the minutes.
+    assert _kinds_of(plan, "7241") == [
+        (no_nays, "left alone", None), (after, "text corrected", None), (stray, "left alone", None)]
+    assert plan["counts"] == _counts(
+        meetings=2, minutes_read=2, stored_votes=5, unchanged=1, text_corrected=1,
+        left_alone=3, no_nays_of_its_own=1, already_stored=1, not_found=1,
+        not_stored=1, meetings_not_written=1)
+    lines = _lines(plan)
+    assert lines[3] == (
+        "left alone=3 (no Nays line of its own=1, already stored as another vote=1, not found in the minutes=1)")
+    assert lines[7:] == [
+        "2013-10-08 clip 7241: not written, a stored vote was not found",
+        f"vote {no_nays}: left alone, no Nays line of its own",
+        f"vote {after}: text corrected",
+        f"vote {stray}: left alone, not found in the minutes",
+        "2013-10-15 clip 7242: minutes read",
+        f"{NOT_STORED}: before every stored vote, 9-0-0 passed",
+        f"vote {twin}: left alone, already stored as vote {kept}",
+    ]
+
+
+def test_plan_number_is_the_one_heading_and_null_for_several(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread
+
+    for text in (FORM_A, SEVERAL, NO_HEADING, SAME_TWICE, SWALLOWED_SEVERAL):
+        assert votes_as_first_read(text)[0].resolution_number == "1954-13"
+    changed, _ = _seed(seeded, "7251", FORM_A, on=date(2013, 10, 1))
+    several, _ = _seed(seeded, "7252", SEVERAL, on=date(2013, 10, 2))
+    none, _ = _seed(seeded, "7253", NO_HEADING, on=date(2013, 10, 3))
+    kept, _ = _seed(seeded, "7254", SAME_TWICE, on=date(2013, 10, 4))
+    from_null, _ = _seed(seeded, "7255", FORM_A, on=date(2013, 10, 5))
+    swallowed, _ = _seed(seeded, "7256", SWALLOWED_SEVERAL, on=date(2013, 10, 6))
+    null_kept, _ = _seed(seeded, "7257", NO_HEADING, on=date(2013, 10, 7))
+    _set_number(kept, "1953-13")
+    _set_number(from_null, None)
+    _set_number(null_kept, None)
+    texts = {"7251": FORM_A, "7252": SEVERAL, "7253": NO_HEADING, "7254": SAME_TWICE, "7255": FORM_A,
+             "7256": SWALLOWED_SEVERAL, "7257": NO_HEADING}
+    cache = _cache(tmp_path, "cache", texts)
+
+    plan = plan_reread(SLUG, cache)
+    assert _number(plan, changed) == ("1954-13", "1953-13", "changed", None, ["1953-13"])
+    # Of several headings none is known to be the vote's own.
+    assert _number(plan, several) == (
+        "1954-13", None, "set to NULL", "2 headings in its passage", ["10-13", "1953-13"])
+    assert _number(plan, none) == ("1954-13", None, "set to NULL", "no heading in its passage", [])
+    # The same number on two heading lines is one.
+    assert _number(plan, kept) == ("1953-13", "1953-13", "kept", None, ["1953-13"])
+    assert _number(plan, from_null) == (None, "1953-13", "set from NULL", None, ["1953-13"])
+    assert _number(plan, null_kept) == (None, None, "kept", "no heading in its passage", [])
+    assert _number(plan, swallowed) == ("1954-13", "1953-13", "changed", None, ["1953-13"])
+    new = _meeting_of(plan, "7256")["votes"][1]
+    assert (new["kind"], new["number_new"], new["number_note"], new["headings"]) == (
+        "new", None, "2 headings in its passage", ["20-13", "1952-13"])
+    assert plan["counts"] == _counts(
+        meetings=7, minutes_read=7, stored_votes=14, tally_corrected=7, text_corrected=7, new=1,
+        number_kept=2, number_changed=2, number_set_to_null=2, number_set_from_null=1)
+    lines = _lines(plan)
+    assert lines[6] == ("numbers of tally-corrected votes: kept=2 changed=2 set to NULL=2 set from NULL=1 "
+                        "withheld by a written ruling=0")
+    numbers = {line.split(":")[0]: line.split("; ", 1)[1] for line in lines[7:] if "; number" in line}
+    assert numbers == {
+        f"vote {changed}": "number 1954-13 -> 1953-13",
+        f"vote {several}": "number 1954-13 -> NULL (2 headings in its passage)",
+        f"vote {none}": "number 1954-13 -> NULL (no heading in its passage)",
+        f"vote {kept}": "number 1953-13 -> 1953-13",
+        f"vote {from_null}": "number NULL -> 1953-13",
+        f"vote {swallowed}": "number 1954-13 -> 1953-13",
+        f"new vote after vote {swallowed}": "number NULL (2 headings in its passage)",
+        f"vote {null_kept}": "number NULL -> NULL (no heading in its passage)",
+    }
+
+
+def test_plan_holds_back_a_withheld_vote(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread
+
+    merged, _ = _seed(seeded, "7261", FORM_A, on=date(2013, 10, 1))
+    null_merged, _ = _seed(seeded, "7262", FORM_A, on=date(2013, 10, 2))
+    sentence, _ = _seed(seeded, "7263", FORM_H, on=date(2013, 10, 3))
+    _set_number(null_merged, None)
+    cache = _cache(tmp_path, "cache", {"7261": FORM_A, "7262": FORM_A, "7263": FORM_H})
+    withheld = {merged: "a motion to close the nominations", null_merged: "the same", sentence: "no effect",
+                999999999: "names no vote"}
+
+    plan = plan_reread(SLUG, cache, None, withheld)
+    held = "withheld by a written ruling"
+    # Its one heading is read and not given, whatever the vote holds.
+    assert _number(plan, merged) == ("1954-13", None, "withheld", held, ["1953-13"])
+    assert _number(plan, null_merged) == (None, None, "withheld", held, ["1953-13"])
+    # A vote of one tally keeps its number: the ruling changes nothing the re-read writes.
+    assert _entry(plan, sentence)["kind"] == "count corrected"
+    assert _number(plan, sentence) == ("1953-13", None, None, None, None)
+    assert plan["counts"] == _counts(
+        meetings=3, minutes_read=3, stored_votes=6, unchanged=1, tally_corrected=2, count_corrected=1,
+        text_corrected=2, number_withheld=2)
+    lines = _lines(plan)
+    assert f"vote {merged}: tally corrected 36-0-0 passed -> 9-0-0 passed; number 1954-13 -> NULL, {held}" in lines
+    assert f"vote {null_merged}: tally corrected 36-0-0 passed -> 9-0-0 passed; number NULL -> NULL, {held}" in lines
+
+    # Without the ruling the heading is the vote's number.
+    plan = plan_reread(SLUG, cache)
+    assert _number(plan, merged) == ("1954-13", "1953-13", "changed", None, ["1953-13"])
+    assert _number(plan, null_merged) == (None, "1953-13", "set from NULL", None, ["1953-13"])
+    assert plan["counts"]["number_withheld"] == 0
+
+
+def test_minutes_not_fetched_and_skipped_are_listed(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread, planned_writes
+
+    _seed(seeded, "7271", FORM_A, on=date(2013, 10, 1))
+    _seed(seeded, "7272", FORM_A, on=date(2013, 10, 2))
+    _seed(seeded, "7273", FORM_A, on=date(2013, 10, 3))
+    merged, after = _seed(seeded, "7274", FORM_A, on=date(2013, 10, 4))
+    # A skip file outranks a text left beside it, as in the recovery.
+    cache = _cache(tmp_path, "cache", {"7272": FORM_A, "7274": FORM_A})
+    (cache / "minutes-7271.skip").write_text("no minutes link\n")
+    (cache / "minutes-7272.skip").write_text(SKIP_NO_TEXT + "\n")
+
+    plan = plan_reread(SLUG, cache)
+    assert [(m["clip"], m["state"], m["write"], m["stored_votes"], len(m["votes"])) for m in plan["meetings"]] == [
+        ("7271", "no minutes link", False, 0, 0),
+        ("7272", "minutes not read", False, 0, 0),
+        ("7273", "minutes not fetched", False, 0, 0),
+        ("7274", "minutes read", True, 2, 2),
+    ]
+    assert plan["counts"] == _counts(
+        meetings=4, minutes_read=1, not_fetched=1, not_read=1, no_minutes_link=1,
+        stored_votes=2, tally_corrected=1, text_corrected=1, number_changed=1)
+    assert [vote["id"] for vote in planned_writes(plan)] == [merged, after]
+    lines = _lines(plan)
+    assert lines[:2] == [f"city={SLUG} meetings=4",
+                         "minutes read=1 not fetched=1 not read=1 no minutes link=1"]
+    assert [line for line in lines[7:] if " clip " in line] == [
+        "2013-10-01 clip 7271: no minutes link",
+        "2013-10-02 clip 7272: minutes not read",
+        "2013-10-03 clip 7273: minutes not fetched",
+        "2013-10-04 clip 7274: minutes read",
+    ]
+
+
+def test_plan_calls_a_one_tally_row_with_the_clerks_sentence_as_nays_count_corrected(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread
+
+    word_text = PRE + "Ayes: Abbott, Austin, William\nNays:\n" + DECL + NEXT
+    assert [_tally(vote) for vote in votes_as_first_read(FORM_H)] == [(9, 2, 0, "passed"), (9, 0, 0, "passed")]
+    assert _tally(votes_as_first_read(FORM_I)[0]) == (8, 1, 0, "passed")
+    assert _tally(votes_as_first_read(FORM_J)[0]) == (9, 0, 2, "passed")
+    assert _tally(votes_as_first_read(word_text)[0]) == (3, 2, 0, "passed")
+    new = parse_minutes(FORM_H).votes
+    sentence, after = _seed(seeded, "7281", FORM_H, on=date(2013, 10, 1))
+    # A row that holds the minutes' own text and other counts.
+    ordinary = parse_minutes(FORM_D).votes[0]
+    miscounted = _row(seeded, "7282", 1, (7, 5, 0), ordinary.raw_text, ordinary.context[-200:],
+                      on=date(2013, 10, 2))
+    abstained, _ = _seed(seeded, "7283", FORM_I, on=date(2013, 10, 3))
+    empty_abstained, _ = _seed(seeded, "7284", FORM_J, on=date(2013, 10, 4))
+    word, _ = _seed(seeded, "7285", word_text, on=date(2013, 10, 5))
+    cache = _cache(tmp_path, "cache", {
+        "7281": FORM_H, "7282": FORM_D, "7283": FORM_I, "7284": FORM_J, "7285": word_text})
+
+    plan = plan_reread(SLUG, cache)
+    entry = _entry(plan, sentence)
+    assert (entry["kind"], entry["spanned"]) == ("count corrected", 1)
+    assert entry["stored"] == (9, 2, 0, "passed") and entry["read"] == (9, 0, 0, "passed")
+    assert entry["raw_text"] == new[0].raw_text and entry["match_context"] == new[0].context[-200:]
+    assert entry["stored_text"] == votes_as_first_read(FORM_H)[0].raw_text != entry["raw_text"]
+    assert entry["members"] == _member_rows(seeded, NINE, "yea")
+    # Its number is not looked at: the vote keeps its own passage.
+    assert _number(plan, sentence) == ("1953-13", None, None, None, None)
+    assert _entry(plan, after)["kind"] == "unchanged"
+    entry = _entry(plan, miscounted)
+    assert (entry["kind"], entry["stored"], entry["read"]) == (
+        "count corrected", (7, 5, 0, "passed"), (9, 0, 0, "passed"))
+    assert entry["raw_text"] == ordinary.raw_text and entry["members"] == _member_rows(seeded, NINE, "yea")
+    # A nay that is an abstention, and an abstention that is the clerk's sentence.
+    entry = _entry(plan, abstained)
+    assert (entry["kind"], entry["stored"], entry["read"]) == (
+        "count corrected", (8, 1, 0, "passed"), (8, 0, 1, "passed"))
+    assert entry["members"] == _member_rows(seeded, EIGHT, "yea") + _member_rows(seeded, "Scales", "abstain")
+    entry = _entry(plan, empty_abstained)
+    assert (entry["kind"], entry["stored"], entry["read"]) == (
+        "count corrected", (9, 0, 2, "passed"), (9, 0, 0, "passed"))
+    assert _entry(plan, word)["unresolved"] == ["William"]
+    assert plan["counts"] == _counts(
+        meetings=5, minutes_read=5, stored_votes=9, unchanged=4, count_corrected=5)
+    lines = _lines(plan)
+    assert f"vote {sentence}: count corrected 9-2-0 passed -> 9-0-0 passed" in lines
+    assert f"vote {abstained}: count corrected 8-1-0 passed -> 8-0-1 passed" in lines
+    assert f"vote {word}: count corrected 3-2-0 passed -> 3-0-0 passed; not on the roster: William" in lines
+
+
+def test_plan_compares_counts_and_not_member_rows(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread
+
+    assert [vote.raw_text for vote in votes_as_first_read(ROLL_D)] == [
+        vote.raw_text for vote in parse_minutes(ROLL_D).votes]
+    # Stored as production holds many such rows: no absent row, and no row for one of the names read.
+    ids = _seed(seeded, "7291", ROLL_D, on=date(2013, 10, 8), without=("absent", "Tyson"))
+    with db_cursor() as cur:
+        cur.execute("SELECT position, count(*) AS n FROM member_votes WHERE vote_id = %s GROUP BY position",
+                    (ids[0],))
+        assert [(row["position"], row["n"]) for row in cur.fetchall()] == [("yea", 7)]
+        cur.execute("SELECT yeas FROM votes WHERE id = %s", (ids[0],))
+        assert cur.fetchone()["yeas"] == 8
+    cache = _cache(tmp_path, "cache", {"7291": ROLL_D})
+
+    plan = plan_reread(SLUG, cache, ["7291"])
+    assert _kinds_of(plan, "7291") == [(ids[0], "unchanged", None), (ids[1], "unchanged", None)]
+    assert all(vote["members"] is None for vote in _meeting_of(plan, "7291")["votes"])
+    assert plan["counts"] == _counts(meetings=1, minutes_read=1, stored_votes=2, unchanged=2)
+
+
+def test_plan_lists_a_vote_outside_any_stored_block_and_does_not_plan_it(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread, planned_writes
+
+    ordinary = parse_minutes(FORM_D).votes
+    first_only = _stored(seeded, "7301", ordinary[0], 1, on=date(2013, 10, 1))
+    second_only = _stored(seeded, "7302", ordinary[1], 1, on=date(2013, 10, 2))
+    # A merged block with a vote the old reader never stored before it and another after it.
+    around = (PRE.replace("1953", "1950") + f"Ayes: {NINE}\nNays: None\n" + DECL + FORM_G
+              + PRE.replace("1953", "1955") + f"Ayes: {NINE}\nNays: None\n" + DECL)
+    assert [(vote.read_by, len(vote.ayes)) for vote in votes_as_first_read(around)] == [
+        ("block", 9), ("block", 54), ("block", 9), ("bare", 9)]
+    before, merged, later, after = _seed(seeded, "7303", around, on=date(2013, 10, 3))
+    with db_cursor() as cur:
+        cur.execute("DELETE FROM votes WHERE id IN (%s, %s)", (before, later))
+    cache = _cache(tmp_path, "cache", {"7301": FORM_D, "7302": FORM_D, "7303": around})
+
+    plan = plan_reread(SLUG, cache, ["7301", "7302", "7303"])
+    assert _kinds_of(plan, "7301") == [(first_only, "unchanged", None), (None, NOT_STORED, first_only)]
+    assert _kinds_of(plan, "7302") == [(None, NOT_STORED, None), (second_only, "unchanged", None)]
+    # Only a vote inside the stored block of a tally-corrected row is new.
+    assert _kinds_of(plan, "7303") == [
+        (None, NOT_STORED, None), (merged, "tally corrected", None), (None, "new", merged),
+        (after, "text corrected", None), (None, NOT_STORED, after)]
+    listed = _meeting_of(plan, "7301")["votes"][1]
+    assert listed["read"] == (9, 0, 0, "passed") and listed["stored"] is None
+    assert (listed["raw_text"], listed["match_context"], listed["members"]) == (None, None, None)
+    assert [m["state"] for m in plan["meetings"]] == ["minutes read"] * 3
+    assert plan["counts"] == _counts(
+        meetings=3, minutes_read=3, stored_votes=4, unchanged=2, tally_corrected=1, text_corrected=1, new=1,
+        not_stored=4, number_changed=1)
+    # Nothing is planned for a vote outside any stored block.
+    assert [(vote["id"], vote["kind"]) for vote in planned_writes(plan)] == [
+        (merged, "tally corrected"), (None, "new"), (after, "text corrected")]
+    lines = _lines(plan)
+    assert lines[2] == "stored votes=4 unchanged=2 tally corrected=1 count corrected=0 text corrected=1 new votes=1"
+    assert lines[4] == f"{NOT_STORED}=4"
+    assert lines[7:11] == [
+        "2013-10-01 clip 7301: minutes read",
+        f"{NOT_STORED}: after vote {first_only}, 9-0-0 passed",
+        "2013-10-02 clip 7302: minutes read",
+        f"{NOT_STORED}: before every stored vote, 9-0-0 passed",
+    ]
+    assert lines[-1] == f"{NOT_STORED}: after vote {after}, 9-0-0 passed"
+
+
+def test_plan_does_not_write_a_meeting_with_a_stored_vote_not_found(seeded, tmp_path):
+    from docket.services.minutes_reread import plan_reread, planned_writes
+
+    merged, after = _seed(seeded, "7311", FORM_G, on=date(2013, 10, 1))
+    stray = _row(seeded, "7311", 3, (1, 0, 0), "words no vote of these minutes holds\nAyes: Abbott\nNays: None\n",
+                 "words no vote of these minutes holds", on=date(2013, 10, 1))
+    fine, fine_after = _seed(seeded, "7312", FORM_A, on=date(2013, 10, 2))
+    cache = _cache(tmp_path, "cache", {"7311": FORM_G, "7312": FORM_A})
+
+    plan = plan_reread(SLUG, cache)
+    meeting = _meeting_of(plan, "7311")
+    assert (meeting["state"], meeting["write"]) == ("not written, a stored vote was not found", False)
+    # Its votes are still listed, each as it would read.
+    assert _kinds_of(plan, "7311") == [
+        (merged, "tally corrected", None), (None, "new", merged), (after, "text corrected", None),
+        (stray, "left alone", None)]
+    assert (_meeting_of(plan, "7312")["state"], _meeting_of(plan, "7312")["write"]) == ("minutes read", True)
+    # No vote of the meeting is among the writes.
+    assert [(vote["id"], vote["kind"], vote["clip"]) for vote in planned_writes(plan)] == [
+        (fine, "tally corrected", "7312"), (fine_after, "text corrected", "7312")]
+    assert plan["counts"] == _counts(
+        meetings=2, minutes_read=2, stored_votes=5, tally_corrected=2, text_corrected=2, new=1,
+        left_alone=1, not_found=1, meetings_not_written=1, number_changed=2)
+    assert _lines(plan)[5] == "meetings not written, a stored vote was not found=1"
+
+
+def test_dry_run_prints_the_listing_and_writes_nothing(seeded, tmp_path, monkeypatch, capsys):
+    main = _script_main()
+    merged, bare = _seed(seeded, "7321", FORM_G, on=date(2013, 10, 1))
+    sentence, _ = _seed(seeded, "7322", FORM_H, on=date(2013, 10, 8))
+    _seed(seeded, "7323", FORM_A, on=date(2013, 10, 15))
+    _seed(seeded, "7324", FORM_A, on=date(2013, 10, 22))
+    with db_cursor() as cur:
+        cur.execute("UPDATE meetings SET minutes_url = NULL WHERE external_id = '7323' AND municipality_id = %s",
+                    (seeded["city_id"],))
+    cache = tmp_path / "cache"
+    fake = _FakeAdapter({_url("7321"): FORM_G, _url("7322"): FORM_H})
+    built = _fake_adapter(monkeypatch, fake)
+    tables = ("votes", "member_votes", "vote_agenda_items", "meetings", "council_members")
+    before = {table: _checksum(table) for table in tables}
+
+    # fetch: one line for each meeting, then the totals.
+    assert main(["fetch", "--city", SLUG, "--cache", str(cache)]) == 0
+    assert capsys.readouterr().out == (
+        "2013-10-01 clip 7321 fetched\n"
+        "2013-10-08 clip 7322 fetched\n"
+        "2013-10-15 clip 7323 skipped: no minutes link\n"
+        f"2013-10-22 clip 7324 skipped: {SKIP_NO_TEXT}\n"
+        "skipped for no PDF with text=1; --retry-skipped asks the city for these again\n"
+        "meetings=4 fetched=2 cached=0 skipped=2\n"
+    )
+    assert fake.calls == [_url("7321"), _url("7322"), _url("7324")]
+    assert main(["fetch", "--city", SLUG, "--cache", str(cache), "--clip", "7322", "--clip", "7321"]) == 0
+    assert capsys.readouterr().out == (
+        "2013-10-01 clip 7321 cached\n"
+        "2013-10-08 clip 7322 cached\n"
+        "meetings=2 fetched=0 cached=2 skipped=0\n"
+    )
+    assert main(["fetch", "--city", SLUG, "--cache", str(cache), "--clip", "7324", "--retry-skipped",
+                 "--delay", "3.5"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "meetings=1 fetched=0 cached=0 skipped=1"
+    assert fake.calls == [_url("7321"), _url("7322"), _url("7324"), _url("7324")]
+    assert built[-1][2]["delay"] == 3.5
+
+    out_file, passages_file = tmp_path / "dry-run.txt", tmp_path / "passages.jsonl"
+    assert main(["dry-run", "--city", SLUG, "--cache", str(cache), "--out", str(out_file),
+                 "--passages", str(passages_file)]) == 0
+    listing = (
+        f"city={SLUG} meetings=4\n"
+        "minutes read=2 not fetched=0 not read=1 no minutes link=1\n"
+        "stored votes=4 unchanged=1 tally corrected=1 count corrected=1 text corrected=1 new votes=1\n"
+        "left alone=0 (no Nays line of its own=0, already stored as another vote=0, not found in the minutes=0)\n"
+        "not stored, outside any stored block=0\n"
+        "meetings not written, a stored vote was not found=0\n"
+        "numbers of tally-corrected votes: kept=0 changed=1 set to NULL=0 set from NULL=0 "
+        "withheld by a written ruling=0\n"
+        "2013-10-01 clip 7321: minutes read\n"
+        f"vote {merged}: tally corrected 54-0-0 passed -> 9-0-0 passed; number 1954-13 -> 1953-13\n"
+        f"new vote after vote {merged}: 2-1-0 passed; number 1952-13\n"
+        f"vote {bare}: text corrected\n"
+        "2013-10-08 clip 7322: minutes read\n"
+        f"vote {sentence}: count corrected 9-2-0 passed -> 9-0-0 passed\n"
+        "2013-10-15 clip 7323: no minutes link\n"
+        "2013-10-22 clip 7324: minutes not read\n"
+    )
+    assert capsys.readouterr().out == listing + "nothing written\n"
+    assert out_file.read_text() == listing
+
+    # One object for each vote printed but the text-corrected one.
+    passages = [json.loads(line) for line in passages_file.read_text().splitlines()]
+    assert [(p["id"], p["kind"]) for p in passages] == [
+        (merged, "tally corrected"), (None, "new"), (sentence, "count corrected")]
+    assert passages[0] == {
+        "id": merged, "after_id": None, "clip": "7321", "meeting_date": "2013-10-01",
+        "kind": "tally corrected", "reason": None,
+        "stored": {"ayes": 54, "nays": 0, "abstentions": 0, "result": "passed"},
+        "read": {"ayes": 9, "nays": 0, "abstentions": 0, "result": "passed"},
+        "ayes": NINE.split(", "), "nays": [], "abstentions": [],
+        "tally_text": f"Ayes: {NINE} Nays:\nNone\n", "motion": PRE[-400:],
+        "headings": ["1953-13"], "number_old": "1954-13", "number_new": "1953-13", "number_note": None,
+        "spanned": 3, "unresolved": [], "absent_unresolved": [],
+    }
+    assert (passages[1]["after_id"], passages[1]["stored"], passages[1]["nays"], passages[1]["number_new"]) == (
+        merged, None, ["Hoyt"], "1952-13")
+    assert passages[2]["stored"] == {"ayes": 9, "nays": 2, "abstentions": 0, "result": "passed"}
+    assert (passages[2]["number_old"], passages[2]["number_new"], passages[2]["headings"]) == ("1953-13", None, None)
+
+    # A named clip and a written ruling; without --out and --passages nothing is saved.
+    out_file.unlink()
+    passages_file.unlink()
+    rulings = tmp_path / "withheld.md"
+    rulings.write_text(f"# Rulings\n\n- vote {merged} | withhold | a motion to close the nominations\n")
+    assert main(["dry-run", "--city", SLUG, "--cache", str(cache), "--clip", "7321",
+                 "--withhold", str(rulings)]) == 0
+    assert capsys.readouterr().out == (
+        f"city={SLUG} meetings=1\n"
+        "minutes read=1 not fetched=0 not read=0 no minutes link=0\n"
+        "stored votes=2 unchanged=0 tally corrected=1 count corrected=0 text corrected=1 new votes=1\n"
+        "left alone=0 (no Nays line of its own=0, already stored as another vote=0, not found in the minutes=0)\n"
+        "not stored, outside any stored block=0\n"
+        "meetings not written, a stored vote was not found=0\n"
+        "numbers of tally-corrected votes: kept=0 changed=0 set to NULL=0 set from NULL=0 "
+        "withheld by a written ruling=1\n"
+        "2013-10-01 clip 7321: minutes read\n"
+        f"vote {merged}: tally corrected 54-0-0 passed -> 9-0-0 passed; "
+        "number 1954-13 -> NULL, withheld by a written ruling\n"
+        f"new vote after vote {merged}: 2-1-0 passed; number 1952-13\n"
+        f"vote {bare}: text corrected\n"
+        "nothing written\n"
+    )
+    assert not out_file.exists() and not passages_file.exists()
+
+    # Nothing was written to the database by any of it.
+    assert {table: _checksum(table) for table in tables} == before
+
+    # A rulings file that does not parse exits 2 before the database is read; so do an unknown clip
+    # and an unknown city, and a missing --cache.
+    rulings.write_text("- vote 12 | keep | not a ruling of this kind\n")
+    assert main(["dry-run", "--city", "no_such_city", "--cache", str(cache), "--withhold", str(rulings)]) == 2
+    err = capsys.readouterr().err
+    assert "is not a ruling" in err and "no_such_city" not in err
+    assert main(["dry-run", "--city", SLUG, "--cache", str(cache), "--clip", "7999"]) == 2
+    assert "7999" in capsys.readouterr().err
+    assert main(["fetch", "--city", "no_such_city", "--cache", str(cache)]) == 2
+    assert "no_such_city" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as refused:
+        main(["dry-run", "--city", SLUG])
+    assert refused.value.code == 2
+    assert "the following arguments are required: --cache" in capsys.readouterr().err
