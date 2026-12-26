@@ -108,8 +108,14 @@ SWALLOWED_SEVERAL = (
 # begins at its preamble under the rule and at its label under the first reading, so the texts differ.
 LONG_A = _FILLER_PAVING + FORM_A
 LONG_G = _FILLER_PAVING + FORM_G
+# One passage three times over, each after more text than a window holds: the first two votes share a stored text.
+REPEATED = (_FILLER_PAVING + PRE + f"Ayes: {NINE}\nNays: None\n" + DECL) * 3
+# Form C of the plan: a repeated empty label on the Nays line, then the next vote; the first reading merged them.
+FORM_C = PRE + f"Ayes: {NINE}\nAyes: Nays: None\n" + DECL + NEXT
+# A roll call that lists nobody absent, which the reader gives as the absent member `None`.
+ROLL_NONE_A = ROLL.replace("Absent: Scales", "Absent: None") + FORM_A
 # A word that is no member's name among the ayes of the vote a merged block begins with.
-WITH_A_WORD = PRE + "Ayes: Abbott, Austin, William Nays:\nNone\n" + DECL + NEXT
+WITH_A_WORD = PRE + "Ayes: Abbott, Austin, William, William Nays:\nNone\n" + DECL + NEXT
 
 
 def _filler(subject: str, lines: int = 26) -> str:
@@ -618,9 +624,10 @@ def _fake_adapter(monkeypatch, fake) -> list:
 def test_fetch_asks_only_for_meetings_not_cached(seeded, tmp_path, monkeypatch):
     from docket.services.minutes_reread import fetch
 
+    # Stored out of the order of their dates: the meetings are read in date order.
+    _first_read(seeded, "7103", FORM_G, on=date(2013, 10, 15))
     _first_read(seeded, "7101", FORM_A, on=date(2013, 10, 1))
     _first_read(seeded, "7102", FORM_H, on=date(2013, 10, 8))
-    _first_read(seeded, "7103", FORM_G, on=date(2013, 10, 15))
     # An ordinary meeting is not detected, and another city's is not this city's.
     _first_read(seeded, "7104", FORM_D, on=date(2013, 10, 22))
     _first_read(seeded, "7105", FORM_A, on=date(2013, 10, 29), city="other_city_id")
@@ -654,8 +661,8 @@ def test_fetch_of_named_clips_only(seeded, tmp_path, monkeypatch):
     from docket.services.minutes_reread import fetch
 
     _first_read(seeded, "7111", FORM_A, on=date(2013, 10, 1))
-    _first_read(seeded, "7112", FORM_H, on=date(2013, 10, 8))
     _first_read(seeded, "7114", FORM_D, on=date(2013, 10, 22))
+    _first_read(seeded, "7112", FORM_H, on=date(2013, 10, 8))
     _first_read(seeded, "7115", FORM_A, on=date(2013, 10, 29), city="other_city_id")
     cache = tmp_path / "cache"
     fake = _FakeAdapter({_url("7112"): FORM_H, _url("7114"): FORM_D})
@@ -744,13 +751,16 @@ def test_plan_pairs_a_merged_row_with_its_first_tally_and_keeps_its_id(seeded, t
     assert parse_minutes(ROLL_A).attendance[-1].absent == ["Scales"]
     merged, after = _seed(seeded, "7201", ROLL_A, on=date(2013, 10, 8))
     word, _ = _seed(seeded, "7202", WITH_A_WORD, on=date(2013, 10, 15))
-    cache = _cache(tmp_path, "cache", {"7201": ROLL_A, "7202": WITH_A_WORD})
+    assert parse_minutes(ROLL_NONE_A).attendance[-1].absent == ["None"]
+    nobody, _ = _seed(seeded, "7203", ROLL_NONE_A, on=date(2013, 10, 22))
+    cache = _cache(tmp_path, "cache", {"7201": ROLL_A, "7202": WITH_A_WORD, "7203": ROLL_NONE_A})
 
     plan = plan_reread(SLUG, cache)
     assert plan["slug"] == SLUG
     assert [(m["clip"], m["meeting_date"], m["state"], m["write"], m["stored_votes"]) for m in plan["meetings"]] == [
         ("7201", date(2013, 10, 8), "minutes read", True, 2),
         ("7202", date(2013, 10, 15), "minutes read", True, 2),
+        ("7203", date(2013, 10, 22), "minutes read", True, 2),
     ]
     # The stored row is the vote at its block's first tally, and keeps its id.
     assert _kinds_of(plan, "7201") == [(merged, "tally corrected", None), (after, "text corrected", None)]
@@ -769,21 +779,28 @@ def test_plan_pairs_a_merged_row_with_its_first_tally_and_keeps_its_id(seeded, t
     assert entry["tally_text"] == f"Ayes: {EIGHT} Nays:\nNone\n"
     assert entry["motion"] == (ROLL + PRE)[-400:]
 
-    # A word that is no member's name is counted, named, and given no row.
+    # A word that is no member's name is counted, named once, and given no row.
     entry = _entry(plan, word)
-    assert entry["read"] == (3, 0, 0, "passed") and entry["ayes"] == ["Abbott", "Austin", "William"]
+    assert entry["read"] == (4, 0, 0, "passed") and entry["ayes"] == ["Abbott", "Austin", "William", "William"]
     assert entry["members"] == _member_rows(seeded, "Abbott, Austin", "yea")
-    assert entry["unresolved"] == ["William"]
+    assert entry["unresolved"] == ["William"] and entry["absent_unresolved"] == []
+    # The absent member `None` of a roll call with nobody absent gets no row and is kept apart.
+    entry = _entry(plan, nobody)
+    assert entry["members"] == _member_rows(seeded, NINE, "yea")
+    assert entry["unresolved"] == [] and entry["absent_unresolved"] == ["None"]
     assert plan["counts"] == _counts(
-        meetings=2, minutes_read=2, stored_votes=4, tally_corrected=2, text_corrected=2, number_changed=2)
+        meetings=3, minutes_read=3, stored_votes=6, tally_corrected=3, text_corrected=3, number_changed=3)
     assert _lines(plan)[7:] == [
         "2013-10-08 clip 7201: minutes read",
         f"vote {merged}: tally corrected {len(first[0].ayes)}-0-0 passed -> 8-0-0 passed; number 1954-13 -> 1953-13",
         f"vote {after}: text corrected",
         "2013-10-15 clip 7202: minutes read",
-        (f"vote {word}: tally corrected {len(votes_as_first_read(WITH_A_WORD)[0].ayes)}-0-0 passed -> 3-0-0 passed; "
+        (f"vote {word}: tally corrected {len(votes_as_first_read(WITH_A_WORD)[0].ayes)}-0-0 passed -> 4-0-0 passed; "
          "number 1954-13 -> 1953-13; not on the roster: William"),
         f"vote {word + 1}: text corrected",
+        "2013-10-22 clip 7203: minutes read",
+        f"vote {nobody}: tally corrected 36-0-0 passed -> 9-0-0 passed; number 1954-13 -> 1953-13",
+        f"vote {nobody + 1}: text corrected",
     ]
 
 
@@ -859,7 +876,18 @@ def test_plan_leaves_an_ordinary_meeting_unchanged(seeded, tmp_path):
     from docket.services.minutes_reread import plan_reread, planned_writes
 
     ids = _seed(seeded, "7231", FORM_D, on=date(2013, 10, 8))
-    cache = _cache(tmp_path, "cache", {"7231": FORM_D})
+    # The same text stored from a video and by another reader: neither is a first-writer minutes vote.
+    ordinary = parse_minutes(FORM_D).votes[0]
+    _stored(seeded, "7231", ordinary, 3, on=date(2013, 10, 8), source="video_ocr")
+    _stored(seeded, "7231", ordinary, 4, on=date(2013, 10, 8), reader="mobile_minutes_v1")
+    # Two votes of one meeting that share a stored text, stored out of the order their numbers give.
+    repeated = parse_minutes(REPEATED).votes
+    assert repeated[0].raw_text == repeated[1].raw_text != repeated[2].raw_text
+    second = _stored(seeded, "7232", repeated[1], 2, on=date(2013, 10, 15))
+    first = _stored(seeded, "7232", repeated[0], 1, on=date(2013, 10, 15))
+    third = _stored(seeded, "7232", repeated[2], 3, on=date(2013, 10, 15))
+    assert second < first
+    cache = _cache(tmp_path, "cache", {"7231": FORM_D, "7232": REPEATED})
 
     plan = plan_reread(SLUG, cache, ["7231"])
     assert _kinds_of(plan, "7231") == [(ids[0], "unchanged", None), (ids[1], "unchanged", None)]
@@ -872,6 +900,9 @@ def test_plan_leaves_an_ordinary_meeting_unchanged(seeded, tmp_path):
     assert planned_writes(plan) == []
     # An unchanged vote has no line of its own.
     assert _lines(plan)[7:] == ["2013-10-08 clip 7231: minutes read"]
+    # Rows that share a text are paired with the votes in order: by the number their external id ends in.
+    assert _kinds_of(plan_reread(SLUG, cache, ["7232"]), "7232") == [
+        (first, "unchanged", None), (second, "unchanged", None), (third, "unchanged", None)]
 
     # With no clip named only the detected meetings are read, and this one is not detected.
     plan = plan_reread(SLUG, cache)
@@ -883,7 +914,8 @@ def test_plan_leaves_an_ordinary_meeting_unchanged(seeded, tmp_path):
 
 
 def test_plan_leaves_alone_a_row_not_found_and_a_row_with_no_nays_of_its_own(seeded, tmp_path):
-    from docket.services.minutes_reread import plan_reread
+    from docket.services.minutes_reread import plan_reread, planned_writes
+    from scripts.reread_minutes_votes import reread_passages
 
     no_nays, after = _seed(seeded, "7241", FORM_F, on=date(2013, 10, 8))
     stray = _row(seeded, "7241", 3, (1, 0, 0), "words no vote of these minutes holds\nAyes: Abbott\nNays: None\n",
@@ -926,6 +958,13 @@ def test_plan_leaves_alone_a_row_not_found_and_a_row_with_no_nays_of_its_own(see
         f"{NOT_STORED}: before every stored vote, 9-0-0 passed",
         f"vote {twin}: left alone, already stored as vote {kept}",
     ]
+    # A vote left alone is not written, and is among the passages a person reads.
+    assert planned_writes(plan) == []
+    assert [(p["id"], p["kind"], p["reason"]) for p in map(json.loads, reread_passages(plan))] == [
+        (no_nays, "left alone", "no Nays line of its own"),
+        (stray, "left alone", "not found in the minutes"),
+        (twin, "left alone", f"already stored as vote {kept}"),
+    ]
 
 
 def test_plan_number_is_the_one_heading_and_null_for_several(seeded, tmp_path):
@@ -940,11 +979,13 @@ def test_plan_number_is_the_one_heading_and_null_for_several(seeded, tmp_path):
     from_null, _ = _seed(seeded, "7255", FORM_A, on=date(2013, 10, 5))
     swallowed, _ = _seed(seeded, "7256", SWALLOWED_SEVERAL, on=date(2013, 10, 6))
     null_kept, _ = _seed(seeded, "7257", NO_HEADING, on=date(2013, 10, 7))
+    assert len(votes_as_first_read(FORM_C)[0].ayes) > 9
+    repeated, _ = _seed(seeded, "7258", FORM_C, on=date(2013, 10, 8))
     _set_number(kept, "1953-13")
     _set_number(from_null, None)
     _set_number(null_kept, None)
     texts = {"7251": FORM_A, "7252": SEVERAL, "7253": NO_HEADING, "7254": SAME_TWICE, "7255": FORM_A,
-             "7256": SWALLOWED_SEVERAL, "7257": NO_HEADING}
+             "7256": SWALLOWED_SEVERAL, "7257": NO_HEADING, "7258": FORM_C}
     cache = _cache(tmp_path, "cache", texts)
 
     plan = plan_reread(SLUG, cache)
@@ -958,14 +999,17 @@ def test_plan_number_is_the_one_heading_and_null_for_several(seeded, tmp_path):
     assert _number(plan, from_null) == (None, "1953-13", "set from NULL", None, ["1953-13"])
     assert _number(plan, null_kept) == (None, None, "kept", "no heading in its passage", [])
     assert _number(plan, swallowed) == ("1954-13", "1953-13", "changed", None, ["1953-13"])
+    # A repeated label belongs to the vote's own tally: the passage is cut at the vote's own label.
+    assert _number(plan, repeated) == ("1954-13", "1953-13", "changed", None, ["1953-13"])
+    assert _entry(plan, repeated)["tally_text"] == f"Ayes: {NINE}\nAyes: Nays: None\n"
     new = _meeting_of(plan, "7256")["votes"][1]
     assert (new["kind"], new["number_new"], new["number_note"], new["headings"]) == (
         "new", None, "2 headings in its passage", ["20-13", "1952-13"])
     assert plan["counts"] == _counts(
-        meetings=7, minutes_read=7, stored_votes=14, tally_corrected=7, text_corrected=7, new=1,
-        number_kept=2, number_changed=2, number_set_to_null=2, number_set_from_null=1)
+        meetings=8, minutes_read=8, stored_votes=16, tally_corrected=8, text_corrected=8, new=1,
+        number_kept=2, number_changed=3, number_set_to_null=2, number_set_from_null=1)
     lines = _lines(plan)
-    assert lines[6] == ("numbers of tally-corrected votes: kept=2 changed=2 set to NULL=2 set from NULL=1 "
+    assert lines[6] == ("numbers of tally-corrected votes: kept=2 changed=3 set to NULL=2 set from NULL=1 "
                         "withheld by a written ruling=0")
     numbers = {line.split(":")[0]: line.split("; ", 1)[1] for line in lines[7:] if "; number" in line}
     assert numbers == {
@@ -977,6 +1021,7 @@ def test_plan_number_is_the_one_heading_and_null_for_several(seeded, tmp_path):
         f"vote {swallowed}": "number 1954-13 -> 1953-13",
         f"new vote after vote {swallowed}": "number NULL (2 headings in its passage)",
         f"vote {null_kept}": "number NULL -> NULL (no heading in its passage)",
+        f"vote {repeated}": "number 1954-13 -> 1953-13",
     }
 
 
@@ -1059,7 +1104,7 @@ def test_plan_calls_a_one_tally_row_with_the_clerks_sentence_as_nays_count_corre
     sentence, after = _seed(seeded, "7281", FORM_H, on=date(2013, 10, 1))
     # A row that holds the minutes' own text and other counts.
     ordinary = parse_minutes(FORM_D).votes[0]
-    miscounted = _row(seeded, "7282", 1, (7, 5, 0), ordinary.raw_text, ordinary.context[-200:],
+    miscounted = _row(seeded, "7282", 1, (7, 0, 0), ordinary.raw_text, ordinary.context[-200:],
                       on=date(2013, 10, 2))
     abstained, _ = _seed(seeded, "7283", FORM_I, on=date(2013, 10, 3))
     empty_abstained, _ = _seed(seeded, "7284", FORM_J, on=date(2013, 10, 4))
@@ -1079,7 +1124,7 @@ def test_plan_calls_a_one_tally_row_with_the_clerks_sentence_as_nays_count_corre
     assert _entry(plan, after)["kind"] == "unchanged"
     entry = _entry(plan, miscounted)
     assert (entry["kind"], entry["stored"], entry["read"]) == (
-        "count corrected", (7, 5, 0, "passed"), (9, 0, 0, "passed"))
+        "count corrected", (7, 0, 0, "passed"), (9, 0, 0, "passed"))
     assert entry["raw_text"] == ordinary.raw_text and entry["members"] == _member_rows(seeded, NINE, "yea")
     # A nay that is an abstention, and an abstention that is the clerk's sentence.
     entry = _entry(plan, abstained)
@@ -1122,6 +1167,7 @@ def test_plan_compares_counts_and_not_member_rows(seeded, tmp_path):
 
 def test_plan_lists_a_vote_outside_any_stored_block_and_does_not_plan_it(seeded, tmp_path):
     from docket.services.minutes_reread import plan_reread, planned_writes
+    from scripts.reread_minutes_votes import reread_passages
 
     ordinary = parse_minutes(FORM_D).votes
     first_only = _stored(seeded, "7301", ordinary[0], 1, on=date(2013, 10, 1))
@@ -1163,6 +1209,9 @@ def test_plan_lists_a_vote_outside_any_stored_block_and_does_not_plan_it(seeded,
         f"{NOT_STORED}: before every stored vote, 9-0-0 passed",
     ]
     assert lines[-1] == f"{NOT_STORED}: after vote {after}, 9-0-0 passed"
+    # And no passage is saved for it.
+    assert [(p["id"], p["kind"]) for p in map(json.loads, reread_passages(plan))] == [
+        (merged, "tally corrected"), (None, "new")]
 
 
 def test_plan_does_not_write_a_meeting_with_a_stored_vote_not_found(seeded, tmp_path):

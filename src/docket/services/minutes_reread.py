@@ -432,6 +432,11 @@ def _counts_of(vote) -> tuple[int, int, int]:
     return len(vote.ayes), len(vote.nays), len(vote.abstentions)
 
 
+def _counts_differ(row: dict, vote) -> bool:
+    """True when a stored row's three counts are not the numbers of ayes, nays and abstentions read."""
+    return _counts_of(vote) != (row["yeas"], row["nays"], row["abstentions"])
+
+
 def _entry(meeting: dict, kind: str, *, row: dict | None = None, vote=None, reason: str | None = None,
            after_id: int | None = None, spanned: int | None = None) -> dict:
     """One vote of a meeting's plan, with nothing yet to write."""
@@ -534,7 +539,7 @@ def _plan_meeting(meeting: dict, rows: list[dict], text: str, roster, withheld: 
     for row, place in pairs:
         vote = new_votes[place]
         claimed[place] = row["id"]
-        same = _counts_of(vote) == (row["yeas"], row["nays"], row["abstentions"])
+        same = not _counts_differ(row, vote)
         entry = _entry(meeting, UNCHANGED if same else COUNT_CORRECTED, row=row, vote=vote,
                        spanned=_labels_in(text, vote.block_start, vote.block_end))
         describe(entry, vote)
@@ -560,7 +565,7 @@ def _plan_meeting(meeting: dict, rows: list[dict], text: str, roster, withheld: 
         if spanned > 1:
             kind = TALLY_CORRECTED
             blocks.append((first.block_start, first.block_end, row["id"], spanned))
-        elif _counts_of(vote) != (row["yeas"], row["nays"], row["abstentions"]):
+        elif _counts_differ(row, vote):
             kind = COUNT_CORRECTED
         else:
             kind = TEXT_CORRECTED

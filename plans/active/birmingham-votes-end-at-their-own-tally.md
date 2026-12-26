@@ -318,6 +318,10 @@ The decisions below are the M3 session's (Claude, a `cycle-run` milestone sessio
   Rationale: each was a fault of the test's own premise, seen on the first run of the code; none loosens an assertion on the code.
   Date/Author: 2026-12-26, the M3 session.
 
+- Decision: the session added assertions and built texts beyond what the Plan of Work lists, inside the fifteen functions and with no new function. In the failing commit `c272de3` already: a roll call with one member absent (`ROLL_A`, `ROLL_D`), a word that is no member among the ayes (`WITH_A_WORD`), a member whose term had ended, passages with two headings, with none and with one number on two heading lines (`SEVERAL`, `NO_HEADING`, `SAME_TWICE`, `SWALLOWED_SEVERAL`), a vote stored twice (for `already stored as vote <id>`), forms I and J among the count-corrected, a merged block with an unstored vote before it and after it, and the script's `fetch`. After that commit, with the code written and before the removal check was run: meetings stored out of the order of their dates (both fetch tests); the same text stored from a video and by another reader, and two rows that share a stored text stored out of the order of their numbers (`REPEATED`, in `test_plan_leaves_an_ordinary_meeting_unchanged`); a row miscounted in its ayes alone (7-0-0 where the test first had 7-5-0); form C among the numbers (a repeated label, for the cut at the vote's own label); the word printed twice and a roll call with nobody absent (`ROLL_NONE_A`); `planned_writes` and the passages of the votes left alone; and no passage for a vote outside any stored block.
+  Rationale: each is a clause of the milestone's rules, or of a decision above, that the plan's listed cases leave free; those added after the failing commit pass on the first run and the removal check is what shows which clause each pins. `_counts_differ` was made one function of the two places that compare a row's counts, so that each count's comparison is one clause to take out.
+  Date/Author: 2026-12-26, the M3 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-25, nothing has been executed and there is no outcome to report.

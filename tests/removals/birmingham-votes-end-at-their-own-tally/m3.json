@@ -1,0 +1,487 @@
+{
+  "tests": [
+    "tests/services/test_minutes_reread.py"
+  ],
+  "removals": [
+    {
+      "label": "a named clip is the city's own",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "WHERE municipality_id = %s AND external_id = ANY(%s)",
+      "replace": "WHERE %s IS NOT NULL AND external_id = ANY(%s)"
+    },
+    {
+      "label": "a clip the city holds no meeting for is refused",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            if missing:\n",
+      "replace": "            if False:\n"
+    },
+    {
+      "label": "named meetings are read in date order",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "AND external_id = ANY(%s)\n                     ORDER BY meeting_date, id",
+      "replace": "AND external_id = ANY(%s)\n                     ORDER BY id"
+    },
+    {
+      "label": "detected meetings are read in date order",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "WHERE id = ANY(%s)\n                     ORDER BY meeting_date, id",
+      "replace": "WHERE id = ANY(%s)\n                     ORDER BY id"
+    },
+    {
+      "label": "with no clip named only the detected meetings are read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                     WHERE id = ANY(%s)\n",
+      "replace": "                     WHERE (id = ANY(%s) OR TRUE)\n"
+    },
+    {
+      "label": "named clips outrank the detected ones",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if clips:\n            named = [str(clip) for clip in clips]",
+      "replace": "        if clips and False:\n            named = [str(clip) for clip in clips]"
+    },
+    {
+      "label": "fetch passes retry_skipped on",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "Path(cache_dir), delay=delay, retry_skipped=retry_skipped)",
+      "replace": "Path(cache_dir), delay=delay)"
+    },
+    {
+      "label": "fetch passes the delay on",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "Path(cache_dir), delay=delay, retry_skipped=retry_skipped)",
+      "replace": "Path(cache_dir), retry_skipped=retry_skipped)"
+    },
+    {
+      "label": "the plan reads only minutes votes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                  AND v.source = 'minutes_text'\n                  AND v.minutes_reader IS NULL\n                ORDER BY v.id",
+      "replace": "                  AND v.minutes_reader IS NULL\n                ORDER BY v.id"
+    },
+    {
+      "label": "the plan reads only first-writer votes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                  AND v.minutes_reader IS NULL\n                ORDER BY v.id",
+      "replace": "                ORDER BY v.id"
+    },
+    {
+      "label": "stored rows are taken in the order of their external ids' numbers",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    rows = sorted(rows, key=_stored_order)\n",
+      "replace": ""
+    },
+    {
+      "label": "texts are compared with white space collapsed",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "sharing.setdefault(_norm(row[\"raw_text\"]), [])",
+      "replace": "sharing.setdefault(row[\"raw_text\"] or \"\", [])"
+    },
+    {
+      "label": "rows and votes of one text are paired only when as many of one as of the other",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if len(places.get(text, ())) == len(same):\n",
+      "replace": "        if text in places:\n"
+    },
+    {
+      "label": "step one: unchanged only when the counts are the votes'",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        same = not _counts_differ(row, vote)\n",
+      "replace": "        same = True\n"
+    },
+    {
+      "label": "counts: the ayes are compared",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    return _counts_of(vote) != (row[\"yeas\"], row[\"nays\"], row[\"abstentions\"])",
+      "replace": "    return _counts_of(vote)[1:] != (row[\"nays\"], row[\"abstentions\"])"
+    },
+    {
+      "label": "counts: the nays are compared",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    return _counts_of(vote) != (row[\"yeas\"], row[\"nays\"], row[\"abstentions\"])",
+      "replace": "    return (_counts_of(vote)[0], _counts_of(vote)[2]) != (row[\"yeas\"], row[\"abstentions\"])"
+    },
+    {
+      "label": "counts: the abstentions are compared",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    return _counts_of(vote) != (row[\"yeas\"], row[\"nays\"], row[\"abstentions\"])",
+      "replace": "    return _counts_of(vote)[:2] != (row[\"yeas\"], row[\"nays\"])"
+    },
+    {
+      "label": "step one: a count-corrected row is planned for writing",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if not same:\n            to_write(entry, place)\n",
+      "replace": ""
+    },
+    {
+      "label": "step two: a row whose vote another row holds is left alone",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if place is None or place in claimed:\n",
+      "replace": "        if place is None:\n"
+    },
+    {
+      "label": "step two: tally corrected only when the stored block held more than one label",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if spanned > 1:\n",
+      "replace": "        if spanned > 0:\n"
+    },
+    {
+      "label": "step two: a block of two labels is tally corrected",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if spanned > 1:\n",
+      "replace": "        if spanned > 2:\n"
+    },
+    {
+      "label": "step two: a row of one tally whose counts differ is count corrected",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        elif _counts_differ(row, vote):\n            kind = COUNT_CORRECTED\n",
+      "replace": ""
+    },
+    {
+      "label": "a meeting with a stored row not found is not written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    return [entry for _, entry in placed], not rest\n",
+      "replace": "    return [entry for _, entry in placed], True\n"
+    },
+    {
+      "label": "the votes of a meeting are in the order of the minutes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    placed.sort(key=lambda item: item[0])\n",
+      "replace": ""
+    },
+    {
+      "label": "a row not found comes last",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        placed.append(((1, order, 0), _entry(meeting, LEFT_ALONE, row=row, reason=NOT_FOUND)))",
+      "replace": "        placed.append(((0, -1, order), _entry(meeting, LEFT_ALONE, row=row, reason=NOT_FOUND)))"
+    },
+    {
+      "label": "new: not before the stored block",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "if block[0] <= vote.tally_start < block[1]), None)",
+      "replace": "if vote.tally_start < block[1]), None)"
+    },
+    {
+      "label": "new: not after the stored block",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "if block[0] <= vote.tally_start < block[1]), None)",
+      "replace": "if block[0] <= vote.tally_start), None)"
+    },
+    {
+      "label": "new: only the block of a tally-corrected row",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            kind = TALLY_CORRECTED\n            blocks.append((first.block_start, first.block_end, row[\"id\"], spanned))\n        elif",
+      "replace": "            kind = TALLY_CORRECTED\n        elif"
+    },
+    {
+      "label": "not stored: after the stored vote before it, not any stored vote",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "before = [other for other in claimed if new_votes[other].tally_start < vote.tally_start]",
+      "replace": "before = list(claimed)"
+    },
+    {
+      "label": "not stored: after the nearest stored vote before it",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "claimed[max(before, key=lambda other: new_votes[other].tally_start)]",
+      "replace": "claimed[min(before, key=lambda other: new_votes[other].tally_start)]"
+    },
+    {
+      "label": "the text to write is the vote's as ingest stores it",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        entry[\"raw_text\"] = raws[place].raw_text\n",
+      "replace": "        entry[\"raw_text\"] = entry[\"stored_text\"]\n"
+    },
+    {
+      "label": "the context to write is the vote's as ingest stores it",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        entry[\"match_context\"] = raws[place].match_context\n",
+      "replace": "        entry[\"match_context\"] = None\n"
+    },
+    {
+      "label": "a text-corrected vote's member rows are not planned",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if entry[\"kind\"] != TEXT_CORRECTED:\n",
+      "replace": "        if True:\n"
+    },
+    {
+      "label": "a count-corrected vote's number is not looked at",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if entry[\"kind\"] in (TALLY_CORRECTED, NEW):\n",
+      "replace": "        if entry[\"kind\"] in (TALLY_CORRECTED, NEW, COUNT_CORRECTED):\n"
+    },
+    {
+      "label": "a text-corrected vote's number is not looked at",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if entry[\"kind\"] in (TALLY_CORRECTED, NEW):\n",
+      "replace": "        if entry[\"kind\"] in (TALLY_CORRECTED, NEW, TEXT_CORRECTED):\n"
+    },
+    {
+      "label": "a new vote's number is read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if entry[\"kind\"] in (TALLY_CORRECTED, NEW):\n",
+      "replace": "        if entry[\"kind\"] in (TALLY_CORRECTED,):\n"
+    },
+    {
+      "label": "the passage is cut at the vote's own label",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "headings = heading_numbers(own_passage(text[:vote.tally_end]))",
+      "replace": "headings = heading_numbers(own_passage(text[:vote.block_end]))"
+    },
+    {
+      "label": "a withheld vote's number is NULL",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if entry[\"id\"] in withheld:\n        entry[\"number_note\"] = WITHHELD\n    elif",
+      "replace": "    if False:\n        entry[\"number_note\"] = WITHHELD\n    elif"
+    },
+    {
+      "label": "only one distinct heading number is the vote's",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    elif len(headings) == 1:\n",
+      "replace": "    elif headings:\n"
+    },
+    {
+      "label": "a passage with no heading is told from one with several",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "if headings else NO_HEADING",
+      "replace": "if True else NO_HEADING"
+    },
+    {
+      "label": "a new vote's number is in none of the totals",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if entry[\"kind\"] != TALLY_CORRECTED:\n        return\n",
+      "replace": ""
+    },
+    {
+      "label": "number: withheld is counted apart",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if entry[\"id\"] in withheld:\n        entry[\"number_change\"] = \"withheld\"\n    elif new == old:",
+      "replace": "    if new == old:"
+    },
+    {
+      "label": "number: kept",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    elif new == old:\n        entry[\"number_change\"] = \"kept\"\n",
+      "replace": ""
+    },
+    {
+      "label": "number: set to NULL",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    elif new is None:\n        entry[\"number_change\"] = \"set to NULL\"\n",
+      "replace": ""
+    },
+    {
+      "label": "number: set from NULL",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    elif old is None:\n        entry[\"number_change\"] = \"set from NULL\"\n",
+      "replace": ""
+    },
+    {
+      "label": "a member row only for a name the roster resolves",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if member_id is None:\n            unresolved =",
+      "replace": "        if False:\n            unresolved ="
+    },
+    {
+      "label": "a member is resolved on the meeting's day",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "roster.resolve(member[\"member\"], on)",
+      "replace": "roster.resolve(member[\"member\"], on.replace(year=on.year - 1))"
+    },
+    {
+      "label": "an absent member not resolved is kept apart from the names read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "entry[\"absent_unresolved\"] if member[\"vote\"] == \"absent\" else entry[\"unresolved\"]",
+      "replace": "entry[\"unresolved\"]"
+    },
+    {
+      "label": "a name not resolved is named once",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            if member[\"member\"] not in unresolved:\n",
+      "replace": "            if True:\n"
+    },
+    {
+      "label": "a skip file outranks a text beside it",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if skip_path.exists():\n            entry[\"state\"] = NO_MINUTES_LINK",
+      "replace": "        if skip_path.exists() and not text_path.exists():\n            entry[\"state\"] = NO_MINUTES_LINK"
+    },
+    {
+      "label": "a skip file that says no minutes link",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "NO_MINUTES_LINK if skip_path.read_text().strip() == SKIP_NO_LINK else NOT_READ",
+      "replace": "NOT_READ"
+    },
+    {
+      "label": "a meeting with a row not found has its own state",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "entry[\"state\"] = MINUTES_READ if entry[\"write\"] else NOT_WRITTEN",
+      "replace": "entry[\"state\"] = MINUTES_READ"
+    },
+    {
+      "label": "the meetings not written are counted",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        counts[\"meetings_not_written\"] += meeting[\"state\"] == NOT_WRITTEN\n",
+      "replace": ""
+    },
+    {
+      "label": "left alone is counted by its reason",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "{NO_NAYS_OF_ITS_OWN: \"no_nays_of_its_own\", NOT_FOUND: \"not_found\"}",
+      "replace": "{NO_NAYS_OF_ITS_OWN: \"no_nays_of_its_own\"}"
+    },
+    {
+      "label": "writes: none of a meeting not written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "for meeting in plan[\"meetings\"] if meeting[\"write\"]\n",
+      "replace": "for meeting in plan[\"meetings\"]\n"
+    },
+    {
+      "label": "writes: not an unchanged vote",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "_WRITTEN_KINDS = (TALLY_CORRECTED, COUNT_CORRECTED, TEXT_CORRECTED, NEW)",
+      "replace": "_WRITTEN_KINDS = (TALLY_CORRECTED, COUNT_CORRECTED, TEXT_CORRECTED, NEW, UNCHANGED)"
+    },
+    {
+      "label": "writes: not a vote left alone",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "_WRITTEN_KINDS = (TALLY_CORRECTED, COUNT_CORRECTED, TEXT_CORRECTED, NEW)",
+      "replace": "_WRITTEN_KINDS = (TALLY_CORRECTED, COUNT_CORRECTED, TEXT_CORRECTED, NEW, LEFT_ALONE)"
+    },
+    {
+      "label": "writes: not a vote outside any stored block",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "_WRITTEN_KINDS = (TALLY_CORRECTED, COUNT_CORRECTED, TEXT_CORRECTED, NEW)",
+      "replace": "_WRITTEN_KINDS = (TALLY_CORRECTED, COUNT_CORRECTED, TEXT_CORRECTED, NEW, NOT_STORED)"
+    },
+    {
+      "label": "script: fetch reads the named clips",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "reread.fetch(args.city, args.cache, args.clip, delay",
+      "replace": "reread.fetch(args.city, args.cache, None, delay"
+    },
+    {
+      "label": "script: fetch passes --delay",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "delay=args.delay, retry_skipped=args.retry_skipped)",
+      "replace": "retry_skipped=args.retry_skipped)"
+    },
+    {
+      "label": "script: fetch passes --retry-skipped",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "delay=args.delay, retry_skipped=args.retry_skipped)",
+      "replace": "delay=args.delay)"
+    },
+    {
+      "label": "script: the no-PDF line only when a meeting was so skipped",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if no_text:\n",
+      "replace": "    if True:\n"
+    },
+    {
+      "label": "script: the no-PDF line counts only that reason",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": " and row[\"reason\"] == SKIP_NO_TEXT)",
+      "replace": ")"
+    },
+    {
+      "label": "script: a skipped meeting prints its reason",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "row[\"status\"] if row[\"status\"] != \"skipped\" else f\"skipped: {row['reason']}\"",
+      "replace": "row[\"status\"]"
+    },
+    {
+      "label": "script: dry-run reads the named clips",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "reread.plan_reread(args.city, args.cache, args.clip, withheld)",
+      "replace": "reread.plan_reread(args.city, args.cache, None, withheld)"
+    },
+    {
+      "label": "script: dry-run passes the rulings",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "reread.plan_reread(args.city, args.cache, args.clip, withheld)",
+      "replace": "reread.plan_reread(args.city, args.cache, args.clip, None)"
+    },
+    {
+      "label": "script: the rulings are read before the database",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    withheld = read_withheld(args.withhold) if args.withhold is not None else None\n    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)\n",
+      "replace": "    plan = reread.plan_reread(args.city, args.cache, args.clip, None)\n    withheld = read_withheld(args.withhold) if args.withhold is not None else None\n    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)\n"
+    },
+    {
+      "label": "script: --out saves the listing",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if args.out is not None:\n        args.out.write_text(text + \"\\n\")\n    if args.passages",
+      "replace": "    if args.passages"
+    },
+    {
+      "label": "script: --passages saves the objects",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if args.passages is not None:\n        args.passages.write_text(\"\".join(row + \"\\n\" for row in reread_passages(plan)))\n",
+      "replace": ""
+    },
+    {
+      "label": "script: the last line is nothing written",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    print(\"nothing written\")\n",
+      "replace": ""
+    },
+    {
+      "label": "script: an unchanged vote has no line",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": " if vote[\"kind\"] != reread.UNCHANGED]",
+      "replace": "]"
+    },
+    {
+      "label": "script: a withheld number says so",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if vote[\"number_note\"] == reread.WITHHELD:\n        new += f\", {vote['number_note']}\"\n    elif vote[\"number_note\"]:",
+      "replace": "    if vote[\"number_note\"]:"
+    },
+    {
+      "label": "script: a NULL number says why",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    elif vote[\"number_note\"]:\n        new += f\" ({vote['number_note']})\"\n",
+      "replace": ""
+    },
+    {
+      "label": "script: a new vote prints its number alone",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if vote[\"id\"] is None:\n        return f\"number {new}\"\n",
+      "replace": ""
+    },
+    {
+      "label": "script: a vote before every stored vote says so",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "\"before every stored vote\" if vote[\"after_id\"] is None else f\"after vote {vote['after_id']}\"",
+      "replace": "f\"after vote {vote['after_id']}\""
+    },
+    {
+      "label": "script: only a tally-corrected vote prints its number",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        if kind == reread.TALLY_CORRECTED:\n            line += f\"; {_number_part(vote)}\"\n",
+      "replace": "        line += f\"; {_number_part(vote)}\"\n"
+    },
+    {
+      "label": "script: not on the roster only when a name is not",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if vote[\"unresolved\"]:\n",
+      "replace": "    if True:\n"
+    },
+    {
+      "label": "script: no passage for a text-corrected vote",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "kinds = (reread.TALLY_CORRECTED, reread.COUNT_CORRECTED, reread.NEW, reread.LEFT_ALONE)",
+      "replace": "kinds = (reread.TALLY_CORRECTED, reread.COUNT_CORRECTED, reread.NEW, reread.LEFT_ALONE, reread.TEXT_CORRECTED)"
+    },
+    {
+      "label": "script: no passage for a vote outside any stored block",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "kinds = (reread.TALLY_CORRECTED, reread.COUNT_CORRECTED, reread.NEW, reread.LEFT_ALONE)",
+      "replace": "kinds = (reread.TALLY_CORRECTED, reread.COUNT_CORRECTED, reread.NEW, reread.LEFT_ALONE, reread.NOT_STORED)"
+    },
+    {
+      "label": "script: a passage for a vote left alone",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "kinds = (reread.TALLY_CORRECTED, reread.COUNT_CORRECTED, reread.NEW, reread.LEFT_ALONE)",
+      "replace": "kinds = (reread.TALLY_CORRECTED, reread.COUNT_CORRECTED, reread.NEW)"
+    }
+  ]
+}
