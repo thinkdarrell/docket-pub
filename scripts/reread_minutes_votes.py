@@ -3,8 +3,8 @@
 The minutes reader gives one vote for each printed tally. The votes stored
 before that rule hold what the reading before it gave: a block that ran past
 its own tally and stored two or more votes as one, or the line after an empty
-``Nays:`` line stored as the nays (``docket.services.minutes_reread``). No
-subcommand here writes to the database, and only ``fetch`` asks the city for
+``Nays:`` line stored as the nays (``docket.services.minutes_reread``). Only
+``apply`` writes to the database, and only ``fetch`` asks the city for
 anything.
 
 ``detect`` reads every first-writer minutes vote of the city and names those
@@ -79,18 +79,20 @@ nothing to either, and prints:
     not stored, outside any stored block=<n>
     meetings not written, a stored vote was not found=<n>
     numbers of tally-corrected votes: kept=<n> changed=<n> set to NULL=<n> set from NULL=<n> withheld by a written ruling=<n>
+    links of tally-corrected votes: kept=<n> to deactivate=<n> manual=<n> inactive=<n>
 
 then for each meeting in date order ``<date> clip <clip>: <state>``, the state
 ``minutes read``, ``not written, a stored vote was not found``, ``minutes not
 fetched``, ``minutes not read`` or ``no minutes link``, and under it, in the
 order of the minutes, one line for each vote that is not ``unchanged``:
 
-    vote 7580: tally corrected 17-0-0 passed -> 0-9-0 failed; number 1954-13 -> 1953-13
-    vote 4195: tally corrected 47-0-0 passed -> 8-0-0 passed; number 2236-18 -> NULL, withheld by a written ruling
-    vote 8573: tally corrected 3063-0-0 passed -> 9-0-0 passed; number 12-33 -> NULL (53 headings in its passage)
-    vote 41: tally corrected 36-0-0 passed -> 9-0-0 passed; number 12-33 -> NULL (no heading in its passage)
-    new vote after vote 7580: 9-0-0 passed; number 1954-13
-    new vote after vote 7580: 9-0-0 passed; number NULL (2 headings in its passage)
+    vote 7580: tally corrected 17-0-0 passed -> 0-9-0 failed; number 1954-13 -> 1953-13; links kept 0, to deactivate 1 (item 123 by resolution_number); next match none
+    vote 4195: tally corrected 47-0-0 passed -> 8-0-0 passed; number 2236-18 -> NULL, withheld by a written ruling; links kept 0, to deactivate 0, manual 1
+    vote 8573: tally corrected 3063-0-0 passed -> 9-0-0 passed; number 12-33 -> NULL (53 headings in its passage); links kept 53, to deactivate 0
+    vote 41: tally corrected 36-0-0 passed -> 9-0-0 passed; number 12-33 -> NULL (no heading in its passage); links kept 0, to deactivate 0, inactive 1; next match item 77 by text_similarity, a link that stays hidden
+    vote 42: tally corrected 36-0-0 passed -> 9-0-0 passed; number 12-33 -> 12-32; links kept 0, to deactivate 0; next match consent block
+    new vote after vote 7580: 9-0-0 passed; number 1954-13; next match item 77 by resolution_number
+    new vote after vote 7580: 9-0-0 passed; number NULL (2 headings in its passage); next match none
     vote 4641: count corrected 7-5-0 passed -> 7-0-0 passed
     vote 4748: count corrected 8-5-0 passed -> 8-0-0 passed; not on the roster: William
     vote 4055: text corrected
@@ -119,21 +121,63 @@ block`` and never written. A meeting with a stored vote ``not found in the
 minutes`` is listed whole and not written. ``not on the roster`` names the
 names read that are no member's on the meeting's day: each is counted and
 gets no member row. The totals count every meeting read, a meeting not
-written included. ``--out FILE`` also saves the listing; ``--passages FILE``
+written included.
+
+The links of a ``tally corrected`` vote, whose stored text spanned several
+votes, are looked at with the vote as it will be stored. A manual link and an
+inactive link are counted and never touched. Of the active ones, ``kept``
+are those the matcher would make again: for a consent vote its consent
+links, for any other vote the link to the item the first answering tier of
+the matcher names. The rest are ``to deactivate``, each named with its item
+and the method that made it; a link is hidden, never deleted, and none is
+written. No other vote's links are looked at. ``next match`` is printed for
+a ``tally corrected`` vote left with no active link and for a new vote, the
+votes the worker's next daily matching takes up: ``none``, ``consent block``
+(the consent matcher's, not predicted further), or the item and the method;
+``a link that stays hidden`` when the vote already holds a hidden link to
+that item, which the matcher never sets active again.
+
+``--out FILE`` also saves the listing; ``--passages FILE``
 saves one JSON object per line for each vote printed but the ``text
 corrected`` and the ``not stored`` ones, for a person to read: the tally as
 the minutes print it (``tally_text``), the last 400 characters of the vote's
-own passage (``motion``), its heading numbers, the names read, and how many
-``Ayes:`` labels the stored block held (``spanned``).
+own passage (``motion``), its heading numbers, the names read, how many
+``Ayes:`` labels the stored block held (``spanned``), its links with the
+verdict on each (``links``, null for a vote whose links are not looked at)
+and its ``next_match``.
+
+``apply`` reads what ``dry-run`` reads, prints the same listing, and writes.
+It wants ``--save FILE`` (exit 2 without it): before its first write it saves
+there, as JSON, every row it is about to change (the corrected votes' rows,
+their member rows and their links), and it refuses a file that exists (exit
+1, nothing written). It writes one meeting per transaction, in at most five
+statements, each corrected row only while it still holds the text the
+listing was read from, and prints in place of ``nothing written``:
+
+    rows saved to <file>
+    inserted vote <id> after vote <after_id> clip <clip> external_id <clip>-vote-<n>
+    clip <clip>: corrected=<n> added=<n> links deactivated=<n>
+    meetings written=<n> votes corrected=<n> votes added=<n> links deactivated=<n>
+
+one ``inserted`` line for each vote added and one ``clip`` line for each
+meeting, as soon as that meeting is written; ``corrected`` counts the rows
+the first statement changed, and ``meetings written`` the meetings in which
+it changed one. A stored vote keeps its id; a vote added takes the next
+``<clip>-vote-<n>`` above every vote of the meeting. ``--out FILE`` saves the
+listing and these lines, the inserted ids among them, which are what an undo
+deletes. When the listing holds no corrected and no new vote, nothing is
+written, no save file included, and the last line is ``nothing to do``: a
+second run prints that.
 
     python scripts/reread_minutes_votes.py detect --city birmingham --out detect.txt
     python scripts/reread_minutes_votes.py texts --cache DIR
     python scripts/reread_minutes_votes.py fetch --city birmingham --cache DIR
     python scripts/reread_minutes_votes.py dry-run --city birmingham --cache DIR --withhold FILE --out dry-run.txt --passages passages.jsonl
+    python scripts/reread_minutes_votes.py apply --city birmingham --cache DIR --withhold FILE --save saved.json --out apply.txt
 
 Against production the operator sets DATABASE_URL to DATABASE_PUBLIC_URL
 (``docs/specs/operations.md``). Never on the worker. Plan
-`birmingham-votes-end-at-their-own-tally`, M2 and M3.
+`birmingham-votes-end-at-their-own-tally`, M2 to M4.
 """
 
 import argparse
@@ -220,6 +264,29 @@ def _number_part(vote: dict) -> str:
     return f"number {vote['number_old'] or 'NULL'} -> {new}"
 
 
+def _links_part(links: list[dict]) -> str:
+    """`links kept <n>, to deactivate <n> (item <id> by <method>, ...)`, and the manual and inactive ones if any."""
+    def of(verdict: str) -> list[dict]:
+        return [link for link in links if link["verdict"] == verdict]
+
+    hide = of(reread.TO_DEACTIVATE)
+    part = f"links kept {len(of(reread.KEPT))}, to deactivate {len(hide)}"
+    if hide:
+        part += " (" + ", ".join(
+            f"item {link['item_id']} by {link['match_method'] or 'no method'}" for link in hide) + ")"
+    for verdict in (reread.MANUAL, reread.INACTIVE):
+        if of(verdict):
+            part += f", {verdict} {len(of(verdict))}"
+    return part
+
+
+def _next_match_part(next_match) -> str:
+    if isinstance(next_match, str):
+        return f"next match {next_match}"
+    part = f"next match item {next_match['item_id']} by {next_match['method']}"
+    return part + (", a link that stays hidden" if next_match["stays_hidden"] else "")
+
+
 def _vote_line(vote: dict) -> str:
     kind = vote["kind"]
     if kind == reread.NOT_STORED:
@@ -234,7 +301,9 @@ def _vote_line(vote: dict) -> str:
     else:
         line = f"vote {vote['id']}: {kind} {_counted(vote['stored'])} -> {_counted(vote['read'])}"
         if kind == reread.TALLY_CORRECTED:
-            line += f"; {_number_part(vote)}"
+            line += f"; {_number_part(vote)}; {_links_part(vote['links'])}"
+    if vote["next_match"] is not None:
+        line += f"; {_next_match_part(vote['next_match'])}"
     if vote["unresolved"]:
         line += f"; not on the roster: {', '.join(vote['unresolved'])}"
     return line
@@ -257,6 +326,9 @@ def reread_listing(plan: dict) -> list[str]:
         f"numbers of tally-corrected votes: kept={counts['number_kept']} changed={counts['number_changed']} "
         f"set to NULL={counts['number_set_to_null']} set from NULL={counts['number_set_from_null']} "
         f"withheld by a written ruling={counts['number_withheld']}",
+        f"links of tally-corrected votes: kept={counts['links_kept']} "
+        f"to deactivate={counts['links_to_deactivate']} manual={counts['links_manual']} "
+        f"inactive={counts['links_inactive']}",
     ]
     for meeting in plan["meetings"]:
         lines.append(f"{meeting['meeting_date']} clip {meeting['clip']}: {meeting['state']}")
@@ -295,6 +367,8 @@ def reread_passages(plan: dict) -> list[str]:
             "spanned": vote["spanned"],
             "unresolved": vote["unresolved"],
             "absent_unresolved": vote["absent_unresolved"],
+            "links": vote["links"],
+            "next_match": vote["next_match"],
         })
         for meeting in plan["meetings"] for vote in meeting["votes"] if vote["kind"] in kinds
     ]
@@ -333,6 +407,45 @@ def _dry_run(args) -> int:
     return 0
 
 
+def _apply(args) -> int:
+    withheld = read_withheld(args.withhold) if args.withhold is not None else None
+    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)
+    lines: list[str] = []
+
+    def say(line: str) -> None:
+        print(line)
+        lines.append(line)
+
+    def written(meeting: dict) -> None:
+        # Printed as soon as the meeting is written: the inserted ids are what an undo deletes.
+        if not lines or not lines[-1].startswith(("inserted vote ", "clip ")):
+            say(f"rows saved to {args.save}")
+        for vote in meeting["inserted"]:
+            say(f"inserted vote {vote['id']} after vote {vote['after_id']} clip {meeting['clip']} "
+                f"external_id {vote['external_id']}")
+        say(f"clip {meeting['clip']}: corrected={meeting['corrected']} added={meeting['added']} "
+            f"links deactivated={meeting['links_deactivated']}")
+
+    for line in reread_listing(plan):
+        say(line)
+    try:
+        result = reread.apply_reread(args.city, plan, args.save, report=written)
+        if result["nothing_to_do"]:
+            say("nothing to do")
+        else:
+            counts = result["counts"]
+            say(f"meetings written={counts['meetings_written']} votes corrected={counts['corrected']} "
+                f"votes added={counts['added']} links deactivated={counts['links_deactivated']}")
+    except FileExistsError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    finally:
+        # Kept whatever happens: a run stopped part way has printed the ids it inserted.
+        if args.out is not None:
+            args.out.write_text("".join(line + "\n" for line in lines))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -365,9 +478,17 @@ def main(argv: list[str] | None = None) -> int:
     dry_run.add_argument("--out", type=Path, default=None, metavar="FILE", help="also save the listing to this file")
     dry_run.add_argument("--passages", type=Path, default=None, metavar="FILE",
                          help="save one JSON object per corrected, new or left-alone vote, for a person to read")
+    apply = reading("apply", "write what dry-run lists: the rows saved first, one meeting per transaction")
+    apply.add_argument("--withhold", type=Path, default=None, metavar="FILE",
+                       help="written rulings that hold a vote's number back")
+    apply.add_argument("--save", required=True, type=Path, metavar="FILE",
+                       help="save here, before the first write, every row about to change; must not exist")
+    apply.add_argument("--out", type=Path, default=None, metavar="FILE",
+                       help="also save the listing and the lines of the write to this file")
     args = parser.parse_args(argv)
 
-    run = {"detect": _detect, "texts": _texts, "fetch": _fetch, "dry-run": _dry_run}[args.command]
+    run = {"detect": _detect, "texts": _texts, "fetch": _fetch, "dry-run": _dry_run,
+           "apply": _apply}[args.command]
     try:
         return run(args)
     except ValueError as exc:

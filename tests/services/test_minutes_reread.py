@@ -698,6 +698,7 @@ def _counts(**given) -> dict:
         "left_alone", "no_nays_of_its_own", "already_stored", "not_found",
         "not_stored", "meetings_not_written",
         "number_kept", "number_changed", "number_set_to_null", "number_set_from_null", "number_withheld",
+        "links_kept", "links_to_deactivate", "links_manual", "links_inactive",
     ), 0)
     assert set(given) <= set(counts)
     counts.update(given)
@@ -743,6 +744,8 @@ def _lines(plan: dict) -> list[str]:
 
 
 NOT_STORED = "not stored, outside any stored block"
+# What the line of a tally-corrected vote ends with in a meeting that holds no agenda item (M4).
+NO_LINKS = "; links kept 0, to deactivate 0; next match none"
 
 
 def test_plan_pairs_a_merged_row_with_its_first_tally_and_keeps_its_id(seeded, tmp_path):
@@ -792,16 +795,18 @@ def test_plan_pairs_a_merged_row_with_its_first_tally_and_keeps_its_id(seeded, t
     assert entry["unresolved"] == [] and entry["absent_unresolved"] == ["None"]
     assert plan["counts"] == _counts(
         meetings=3, minutes_read=3, stored_votes=6, tally_corrected=3, text_corrected=3, number_changed=3)
-    assert _lines(plan)[7:] == [
+    # (No item is stored for these meetings: each corrected vote has no link and no next match.)
+    assert _lines(plan)[8:] == [
         "2013-10-08 clip 7201: minutes read",
-        f"vote {merged}: tally corrected {len(first[0].ayes)}-0-0 passed -> 8-0-0 passed; number 1954-13 -> 1953-13",
+        (f"vote {merged}: tally corrected {len(first[0].ayes)}-0-0 passed -> 8-0-0 passed; "
+         f"number 1954-13 -> 1953-13{NO_LINKS}"),
         f"vote {after}: text corrected",
         "2013-10-15 clip 7202: minutes read",
         (f"vote {word}: tally corrected {len(votes_as_first_read(WITH_A_WORD)[0].ayes)}-0-0 passed -> 4-0-0 passed; "
-         "number 1954-13 -> 1953-13; not on the roster: William"),
+         f"number 1954-13 -> 1953-13{NO_LINKS}; not on the roster: William"),
         f"vote {word + 1}: text corrected",
         "2013-10-22 clip 7203: minutes read",
-        f"vote {nobody}: tally corrected 36-0-0 passed -> 9-0-0 passed; number 1954-13 -> 1953-13",
+        f"vote {nobody}: tally corrected 36-0-0 passed -> 9-0-0 passed; number 1954-13 -> 1953-13{NO_LINKS}",
         f"vote {nobody + 1}: text corrected",
     ]
 
@@ -901,7 +906,7 @@ def test_plan_leaves_an_ordinary_meeting_unchanged(seeded, tmp_path):
     assert plan["counts"] == _counts(meetings=1, minutes_read=1, stored_votes=2, unchanged=2)
     assert planned_writes(plan) == []
     # An unchanged vote has no line of its own.
-    assert _lines(plan)[7:] == ["2013-10-08 clip 7231: minutes read"]
+    assert _lines(plan)[8:] == ["2013-10-08 clip 7231: minutes read"]
     # Rows that share a text are paired with the votes in order: by the number their external id ends in.
     assert _kinds_of(plan_reread(SLUG, cache, ["7232"]), "7232") == [
         (first, "unchanged", None), (second, "unchanged", None), (third, "unchanged", None)]
@@ -951,7 +956,7 @@ def test_plan_leaves_alone_a_row_not_found_and_a_row_with_no_nays_of_its_own(see
     lines = _lines(plan)
     assert lines[3] == (
         "left alone=3 (no Nays line of its own=1, already stored as another vote=1, not found in the minutes=1)")
-    assert lines[7:] == [
+    assert lines[8:] == [
         "2013-10-08 clip 7241: not written, a stored vote was not found",
         f"vote {no_nays}: left alone, no Nays line of its own",
         f"vote {after}: text corrected",
@@ -1013,7 +1018,7 @@ def test_plan_number_is_the_one_heading_and_null_for_several(seeded, tmp_path):
     lines = _lines(plan)
     assert lines[6] == ("numbers of tally-corrected votes: kept=2 changed=3 set to NULL=2 set from NULL=1 "
                         "withheld by a written ruling=0")
-    numbers = {line.split(":")[0]: line.split("; ", 1)[1] for line in lines[7:] if "; number" in line}
+    numbers = {line.split(":")[0]: line.split("; ")[1] for line in lines[8:] if "; number" in line}
     assert numbers == {
         f"vote {changed}": "number 1954-13 -> 1953-13",
         f"vote {several}": "number 1954-13 -> NULL (2 headings in its passage)",
@@ -1050,8 +1055,10 @@ def test_plan_holds_back_a_withheld_vote(seeded, tmp_path):
         meetings=3, minutes_read=3, stored_votes=6, unchanged=1, tally_corrected=2, count_corrected=1,
         text_corrected=2, number_withheld=2)
     lines = _lines(plan)
-    assert f"vote {merged}: tally corrected 36-0-0 passed -> 9-0-0 passed; number 1954-13 -> NULL, {held}" in lines
-    assert f"vote {null_merged}: tally corrected 36-0-0 passed -> 9-0-0 passed; number NULL -> NULL, {held}" in lines
+    assert (f"vote {merged}: tally corrected 36-0-0 passed -> 9-0-0 passed; "
+            f"number 1954-13 -> NULL, {held}{NO_LINKS}") in lines
+    assert (f"vote {null_merged}: tally corrected 36-0-0 passed -> 9-0-0 passed; "
+            f"number NULL -> NULL, {held}{NO_LINKS}") in lines
 
     # Without the ruling the heading is the vote's number.
     plan = plan_reread(SLUG, cache)
@@ -1204,7 +1211,7 @@ def test_plan_lists_a_vote_outside_any_stored_block_and_does_not_plan_it(seeded,
     lines = _lines(plan)
     assert lines[2] == "stored votes=4 unchanged=2 tally corrected=1 count corrected=0 text corrected=1 new votes=1"
     assert lines[4] == f"{NOT_STORED}=4"
-    assert lines[7:11] == [
+    assert lines[8:12] == [
         "2013-10-01 clip 7301: minutes read",
         f"{NOT_STORED}: after vote {first_only}, 9-0-0 passed",
         "2013-10-02 clip 7302: minutes read",
@@ -1292,9 +1299,10 @@ def test_dry_run_prints_the_listing_and_writes_nothing(seeded, tmp_path, monkeyp
         "meetings not written, a stored vote was not found=0\n"
         "numbers of tally-corrected votes: kept=0 changed=1 set to NULL=0 set from NULL=0 "
         "withheld by a written ruling=0\n"
+        "links of tally-corrected votes: kept=0 to deactivate=0 manual=0 inactive=0\n"
         "2013-10-01 clip 7321: minutes read\n"
-        f"vote {merged}: tally corrected 54-0-0 passed -> 9-0-0 passed; number 1954-13 -> 1953-13\n"
-        f"new vote after vote {merged}: 2-1-0 passed; number 1952-13\n"
+        f"vote {merged}: tally corrected 54-0-0 passed -> 9-0-0 passed; number 1954-13 -> 1953-13{NO_LINKS}\n"
+        f"new vote after vote {merged}: 2-1-0 passed; number 1952-13; next match none\n"
         f"vote {bare}: text corrected\n"
         "2013-10-08 clip 7322: minutes read\n"
         f"vote {sentence}: count corrected 9-2-0 passed -> 9-0-0 passed\n"
@@ -1316,12 +1324,15 @@ def test_dry_run_prints_the_listing_and_writes_nothing(seeded, tmp_path, monkeyp
         "ayes": NINE.split(", "), "nays": [], "abstentions": [],
         "tally_text": f"Ayes: {NINE} Nays:\nNone\n", "motion": PRE[-400:],
         "headings": ["1953-13"], "number_old": "1954-13", "number_new": "1953-13", "number_note": None,
-        "spanned": 3, "unresolved": [], "absent_unresolved": [],
+        "spanned": 3, "unresolved": [], "absent_unresolved": [], "links": [], "next_match": "none",
     }
     assert (passages[1]["after_id"], passages[1]["stored"], passages[1]["nays"], passages[1]["number_new"]) == (
         merged, None, ["Hoyt"], "1952-13")
     assert passages[2]["stored"] == {"ayes": 9, "nays": 2, "abstentions": 0, "result": "passed"}
     assert (passages[2]["number_old"], passages[2]["number_new"], passages[2]["headings"]) == ("1953-13", None, None)
+    # A new vote has no link to look at and a next match; a count-corrected vote has neither.
+    assert (passages[1]["links"], passages[1]["next_match"]) == (None, "none")
+    assert (passages[2]["links"], passages[2]["next_match"]) == (None, None)
 
     # A named clip and a written ruling; without --out and --passages nothing is saved.
     out_file.unlink()
@@ -1339,10 +1350,11 @@ def test_dry_run_prints_the_listing_and_writes_nothing(seeded, tmp_path, monkeyp
         "meetings not written, a stored vote was not found=0\n"
         "numbers of tally-corrected votes: kept=0 changed=0 set to NULL=0 set from NULL=0 "
         "withheld by a written ruling=1\n"
+        "links of tally-corrected votes: kept=0 to deactivate=0 manual=0 inactive=0\n"
         "2013-10-01 clip 7321: minutes read\n"
         f"vote {merged}: tally corrected 54-0-0 passed -> 9-0-0 passed; "
-        "number 1954-13 -> NULL, withheld by a written ruling\n"
-        f"new vote after vote {merged}: 2-1-0 passed; number 1952-13\n"
+        f"number 1954-13 -> NULL, withheld by a written ruling{NO_LINKS}\n"
+        f"new vote after vote {merged}: 2-1-0 passed; number 1952-13; next match none\n"
         f"vote {bare}: text corrected\n"
         "nothing written\n"
     )
@@ -1841,18 +1853,19 @@ def test_apply_writes_at_most_five_statements_a_meeting(seeded, tmp_path, monkey
     assert result["counts"] == {"meetings_written": 1, "corrected": 3, "added": 2, "links_deactivated": 1}
     writes = _writes(statements)
     # Three corrected votes and two new ones, their member rows and a link: five statements.
-    assert [write.split(" (")[0].split(" FROM (VALUES")[0] for write in writes] == [
+    heads = [
         "UPDATE votes v SET yeas = CASE WHEN x.counted THEN x.yeas ELSE v.yeas END, "
         "nays = CASE WHEN x.counted THEN x.nays ELSE v.nays END, "
         "abstentions = CASE WHEN x.counted THEN x.abstentions ELSE v.abstentions END, "
         "result = CASE WHEN x.counted THEN x.result ELSE v.result END, "
         "resolution_number = CASE WHEN x.numbered THEN x.number ELSE v.resolution_number END, "
-        "raw_text = x.raw_text, match_context = x.match_context",
-        "DELETE FROM member_votes WHERE vote_id = ANY",
-        "INSERT INTO votes",
-        "INSERT INTO member_votes",
-        "UPDATE vote_agenda_items vai SET is_active = FALSE, updated_at = NOW()",
+        "raw_text = x.raw_text, match_context = x.match_context FROM (VALUES (",
+        "DELETE FROM member_votes WHERE vote_id = ANY(",
+        "INSERT INTO votes (",
+        "INSERT INTO member_votes (",
+        "UPDATE vote_agenda_items vai SET is_active = FALSE, updated_at = NOW() FROM (VALUES (",
     ]
+    assert len(writes) == 5 and [write.startswith(head) for write, head in zip(writes, heads)] == [True] * 5
     # The rows to change are read once for the save file, in three statements, before the first write.
     assert len(statements) == 8 and statements[3:] == writes
     assert [inserted["external_id"] for inserted in result["meetings"][0]["inserted"]] == [
@@ -1996,7 +2009,7 @@ def test_a_count_corrected_vote_keeps_its_number_and_every_link(seeded, tmp_path
     from docket.services.minutes_reread import apply_reread, plan_reread
 
     new = parse_minutes(FORM_H).votes[0]
-    sentence, after = _seed(seeded, "7501", FORM_H, on=date(2013, 10, 1))
+    sentence, _ = _seed(seeded, "7501", FORM_H, on=date(2013, 10, 1))
     # A number no heading of its passage prints, and links no tier would make again.
     _set_number(sentence, "77-13")
     linked = _item(seeded, "7501", "1", ENGINES)
@@ -2073,10 +2086,10 @@ def test_the_runbooks_lines_first_run_second_run_and_a_run_resumed(seeded, tmp_p
     main = _script_main()
     assert [vote.resolution_number for vote in parse_minutes(HEADINGS_BEFORE_THE_WINDOW).votes] == [
         "1953-13", "1954-13"]
-    first, first_after = _seed(seeded, "7521", HEADINGS_BEFORE_THE_WINDOW, on=date(2013, 10, 1))
+    first, _ = _seed(seeded, "7521", HEADINGS_BEFORE_THE_WINDOW, on=date(2013, 10, 1))
     # Holding no number, the merged row is one the recovery of numbers reads; it cannot find it.
     _set_number(first, None)
-    second, second_after = _seed(seeded, "7522", LONG_G, on=date(2013, 10, 8))
+    second, _ = _seed(seeded, "7522", LONG_G, on=date(2013, 10, 8))
     cache = _cache(tmp_path, "cache", {"7521": HEADINGS_BEFORE_THE_WINDOW, "7522": LONG_G})
     rulings = tmp_path / "withheld.md"
     rulings.write_text("# Rulings\n\nNo vote is held back.\n")
