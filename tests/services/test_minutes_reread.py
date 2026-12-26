@@ -59,6 +59,16 @@ FORM_J = PRE + f"Ayes: {NINE}\nNays: None\nAbstained:\n" + DECL + NEXT
 FORM_K = NEXT.rstrip("\n").rsplit("\n", 1)[0]      # ends "Nays: None" with no line end
 FORM_L = PRE + "Ayes: Abbott, Austin, Hoyt, Lundy, Parker, Rafferty, Roberson, Scales\nNays: Hoyt\n" + DECL + NEXT
 FORM_M = PRE + f"Ayes: {NINE}\nAyes:\nNays: None\n" + DECL + NEXT
+# Built for this file, each for one clause of the comparison of the two readings.
+# An empty Abstained line before a line `None`: the names are the same and the block ends a line earlier.
+FORM_Q = PRE + f"Ayes: {NINE}\nNays: None\nAbstained:\nNone\n" + DECL + NEXT
+# A repeated label and an empty Nays line before the clerk's sentence: a block of two labels.
+FORM_R = PRE + f"Ayes: {NINE}\nAyes:\nNays:\n" + DECL + NEXT
+# An empty Nays line before a line `None`: both readings read it the same.
+FORM_S = PRE + f"Ayes: {NINE}\nNays:\nNone\n" + DECL + NEXT
+# A Nays label at the end of the Ayes line and a second one further on: the
+# first reading's ayes ran to the second, so its ayes are not the rule's.
+FORM_T = PRE + "Ayes: Abbott, Austin Nays:\nHoyt\nThe motion carried.\nNays: None\n" + DECL + NEXT
 
 
 def _filler(subject: str, lines: int = 26) -> str:
@@ -240,15 +250,19 @@ def test_detect_names_a_vote_whose_ayes_line_has_no_nays_of_its_own(seeded):
     no_nays, after = _first_read(seeded, "7011", FORM_F)
     # A second suspect in the same meeting, of the other kind.
     sentence = _stored(seeded, "7011", votes_as_first_read(FORM_H)[0], 3)
+    # A text that holds its context and no Ayes label after it: no vote is read there either.
+    no_label = _row(seeded, "7011", 4, (3, 0, 0), "a motion to suspend the rules\nwhich motion prevailed\n",
+                    "a motion to suspend the rules")
 
     found = detect(SLUG)
     votes = _by_id(found)
-    assert set(votes) == {no_nays, sentence}
+    assert set(votes) == {no_nays, sentence, no_label}
     assert votes[no_nays]["stored"] == (35, 0, 0)
     assert votes[no_nays]["read"] is None
+    assert votes[no_label]["read"] is None
     assert votes[sentence]["read"] == (9, 0, 0)
     assert found["counts"] == {
-        "votes_read": 3, "suspect": 2, "no_nays_of_its_own": 1, "cannot_tell": 0, "meetings": 1,
+        "votes_read": 4, "suspect": 3, "no_nays_of_its_own": 2, "cannot_tell": 0, "meetings": 1,
     }
 
 
@@ -385,8 +399,13 @@ def test_texts_counts_each_kind_and_the_check_line(tmp_path, monkeypatch):
     }
 
     # The kinds the four forms above do not show.
-    others = _cache(tmp_path, "others", {"1": FORM_F, "2": FORM_J, "3": FORM_K, "4": FORM_I, "5": FORM_M})
+    others = _cache(tmp_path, "others", {
+        "1": FORM_F, "2": FORM_J, "3": FORM_K, "4": FORM_I, "5": FORM_M,
+        "6": FORM_Q, "7": FORM_R, "8": FORM_S, "9": FORM_T, "x1": FORM_D,
+    })
     compared = compare_texts(others)
+    # A clip that is no number comes after those that are.
+    assert [text["clip"] for text in compared["texts"]] == ["1", "2", "3", "4", "5", "6", "7", "8", "9", "x1"]
     rows = {text["clip"]: text for text in compared["texts"]}
     # F: the first label is read by the first reading and by the rule not at all.
     assert (rows["1"]["no_longer_read"], rows["1"]["text_only"], rows["1"]["tally_differs"]) == (1, 1, 0)
@@ -398,10 +417,20 @@ def test_texts_counts_each_kind_and_the_check_line(tmp_path, monkeypatch):
     assert (rows["4"]["tally_differs"], rows["4"]["empty_nays"], rows["4"]["other_block"]) == (1, 1, 0)
     # M: a repeated label; the names are the same and the number is not, and the block holds two labels.
     assert (rows["5"]["same"], rows["5"]["text_only"], rows["5"]["other_block"]) == (1, 1, 0)
+    # Q: the names are the same, the context is the same, and the text is not: the check line counts it.
+    first, new = votes_as_first_read(FORM_Q)[0], parse_minutes(FORM_Q).votes[0]
+    assert first.context == new.context and first.raw_text != new.raw_text
+    assert (rows["6"]["same"], rows["6"]["text_only"], rows["6"]["other_block"]) == (1, 1, 1)
+    # R: the clerk's sentence was read as the nays, but the block holds two labels: neither count takes it.
+    assert (rows["7"]["tally_differs"], rows["7"]["empty_nays"], rows["7"]["other_block"]) == (1, 0, 0)
+    # S: an empty Nays line that both readings read the same is not of the empty-Nays kind.
+    assert (rows["8"]["same"], rows["8"]["empty_nays"], rows["8"]["other_block"]) == (2, 0, 0)
+    # T: the line after the first Nays label is empty, but the ayes are not the rule's: the check line counts it.
+    assert (rows["9"]["tally_differs"], rows["9"]["empty_nays"], rows["9"]["other_block"]) == (1, 0, 1)
     assert compared["counts"] == {
-        "texts": 5, "first": 8, "new": 8,
-        "same": 3, "tally_differs": 2, "text_only": 2, "no_longer_read": 1, "added": 1,
-        "empty_nays": 1, "other_block": 1, "added_and_no_tally_differs": 1,
+        "texts": 10, "first": 18, "new": 18,
+        "same": 10, "tally_differs": 4, "text_only": 3, "no_longer_read": 1, "added": 1,
+        "empty_nays": 1, "other_block": 3, "added_and_no_tally_differs": 1,
     }
 
 
