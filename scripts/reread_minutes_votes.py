@@ -4,8 +4,8 @@ The minutes reader gives one vote for each printed tally. The votes stored
 before that rule hold what the reading before it gave: a block that ran past
 its own tally and stored two or more votes as one, or the line after an empty
 ``Nays:`` line stored as the nays (``docket.services.minutes_reread``). Only
-``apply`` writes to the database, and only ``fetch`` asks the city for
-anything.
+``apply`` and ``remove --apply`` write to the database, and only ``fetch``
+asks the city for anything.
 
 ``detect`` reads every first-writer minutes vote of the city and names those
 whose stored counts are not the tally their own stored text prints. It
@@ -67,13 +67,16 @@ again. It writes nothing to the database, and prints:
 
 The second line is printed only when a meeting was skipped because no PDF
 with text came back. A clip the city holds no meeting for exits 2 before
-anything is asked.
+anything is asked. Nothing is asked for a clip named with
+``--not-its-minutes N`` (which may be repeated): its link serves another
+meeting's minutes. With no ``--clip``, each meeting that holds a vote of such
+a clip word for word is taken beside the detected ones.
 
 ``dry-run`` reads the cache and the database, for the same meetings, writes
 nothing to either, and prints:
 
     city=<slug> meetings=<n>
-    minutes read=<n> not fetched=<n> not read=<n> no minutes link=<n>
+    minutes read=<n> not fetched=<n> not read=<n> no minutes link=<n> shares its minutes=<n> named as not its minutes=<n>
     stored votes=<n> unchanged=<n> tally corrected=<n> count corrected=<n> text corrected=<n> new votes=<n>
     left alone=<n> (no Nays line of its own=<n>, already stored as another vote=<n>, not found in the minutes=<n>)
     not stored, outside any stored block=<n>
@@ -83,7 +86,8 @@ nothing to either, and prints:
 
 then for each meeting in date order ``<date> clip <clip>: <state>``, the state
 ``minutes read``, ``not written, a stored vote was not found``, ``minutes not
-fetched``, ``minutes not read`` or ``no minutes link``, and under it, in the
+fetched``, ``minutes not read``, ``no minutes link``, or one of the two below
+for a meeting that holds another meeting's votes, and under it, in the
 order of the minutes, one line for each vote that is not ``unchanged``:
 
     vote 7580: tally corrected 17-0-0 passed -> 0-9-0 failed; number 1954-13 -> 1953-13; links kept 0, to deactivate 1 (item 123 by resolution_number); next match none
@@ -137,6 +141,31 @@ votes the worker's next daily matching takes up: ``none``, ``consent block``
 ``a link that stays hidden`` when the vote already holds a hidden link to
 that item, which the matcher never sets active again.
 
+A meeting may hold another meeting's minutes: the city's link for it serves
+another day's file, and its stored votes are then word for word the other
+meeting's. Two meetings of different days that share a stored vote's text
+are neither of them read, since the command cannot tell whose the minutes
+are:
+
+    2019-01-22 clip 1152: shares its minutes with clip 1219 (2019-10-22), 5 of 5 votes word for word
+    2019-10-22 clip 1219: shares its minutes with clip 1152 (2019-01-22), 5 of 5 votes word for word
+
+(a meeting that shares with several names each, joined by ``and``) until the
+operator names the one that holds the wrong minutes with
+``--not-its-minutes N`` (which may be repeated). That meeting is then
+
+    2019-10-22 clip 1219: named as not its minutes
+
+and is never read, whatever the cache holds for it, and the other is read as
+any meeting. With no ``--clip``, each named clip is listed, and each meeting
+that holds a vote of a named clip word for word is read beside the detected
+ones. Two clips of one day that share votes hold that day's minutes, both of
+them: both are read, and the line of each says so after its state:
+
+    2014-09-23 clip 794: minutes read, same day as clip 795, 12 of 12 votes word for word
+
+A clip named that the city holds no meeting for exits 2.
+
 ``--out FILE`` also saves the listing; ``--passages FILE``
 saves one JSON object per line for each vote printed but the ``text
 corrected`` and the ``not stored`` ones, for a person to read: the tally as
@@ -169,15 +198,49 @@ deletes. When the listing holds no corrected and no new vote, nothing is
 written, no save file included, and the last line is ``nothing to do``: a
 second run prints that.
 
+``remove --clip N`` lists the first-writer minutes votes of a meeting that
+holds another meeting's minutes, and writes nothing:
+
+    vote 3688 = vote 4055 of clip 1152 (2019-01-22); member rows <n>; links <n> (active <n>, manual <n>)
+    votes=<n> all word for word those of clip 1152
+    nothing written
+
+It is refused, with exit 1, unless every such vote is word for word a vote
+of one other meeting of the city, and when a person made any of their links.
+A vote no other meeting holds is printed ``vote <id>: no vote of another
+meeting holds its text; ...``, the totals line is then ``votes=<n>``, and
+each reason has a line before ``nothing written``:
+
+    refused: not word for word a vote of another meeting: vote <id>, vote <id>
+    refused: word for word votes of more than one other meeting: clip <c>, clip <c>
+    refused: a manual link: vote <id>
+
+With ``--apply --save FILE`` (``--apply`` without ``--save`` exits 2) it
+saves the votes' rows, their member rows and their links to the file as JSON
+(a file that exists is refused, exit 1, nothing removed), deletes the votes
+in one statement, and prints in place of ``nothing written``:
+
+    rows saved to <file>
+    removed=<n>
+
+The member rows and links go with the votes; nothing else of the meeting is
+touched, and ingest does not read its minutes again. A meeting with no such
+vote prints ``votes=0, no first-writer minutes vote to remove`` and then
+``nothing written`` or ``removed=0``: a second run prints that. It is run
+before ``apply``: the re-read changes the text of the other meeting's
+votes, and the removal is then refused.
+
     python scripts/reread_minutes_votes.py detect --city birmingham --out detect.txt
     python scripts/reread_minutes_votes.py texts --cache DIR
     python scripts/reread_minutes_votes.py fetch --city birmingham --cache DIR
     python scripts/reread_minutes_votes.py dry-run --city birmingham --cache DIR --withhold FILE --out dry-run.txt --passages passages.jsonl
     python scripts/reread_minutes_votes.py apply --city birmingham --cache DIR --withhold FILE --save saved.json --out apply.txt
+    python scripts/reread_minutes_votes.py remove --city birmingham --clip 1219
+    python scripts/reread_minutes_votes.py remove --city birmingham --clip 1219 --apply --save removed.json
 
 Against production the operator sets DATABASE_URL to DATABASE_PUBLIC_URL
 (``docs/specs/operations.md``). Never on the worker. Plan
-`birmingham-votes-end-at-their-own-tally`, M2 to M4.
+`birmingham-votes-end-at-their-own-tally`, M2 to M5.
 """
 
 import argparse
@@ -314,7 +377,9 @@ def reread_listing(plan: dict) -> list[str]:
     lines = [
         f"city={plan['slug']} meetings={counts['meetings']}",
         f"minutes read={counts['minutes_read']} not fetched={counts['not_fetched']} "
-        f"not read={counts['not_read']} no minutes link={counts['no_minutes_link']}",
+        f"not read={counts['not_read']} no minutes link={counts['no_minutes_link']} "
+        f"shares its minutes={counts['shares_its_minutes']} "
+        f"named as not its minutes={counts['named_as_not_its_minutes']}",
         f"stored votes={counts['stored_votes']} unchanged={counts['unchanged']} "
         f"tally corrected={counts['tally_corrected']} count corrected={counts['count_corrected']} "
         f"text corrected={counts['text_corrected']} new votes={counts['new']}",
@@ -331,7 +396,10 @@ def reread_listing(plan: dict) -> list[str]:
         f"inactive={counts['links_inactive']}",
     ]
     for meeting in plan["meetings"]:
-        lines.append(f"{meeting['meeting_date']} clip {meeting['clip']}: {meeting['state']}")
+        same_day = "".join(
+            f", same day as clip {twin['clip']}, {twin['shared']} of {twin['of']} votes word for word"
+            for twin in meeting["twins"] if twin["same_day"])
+        lines.append(f"{meeting['meeting_date']} clip {meeting['clip']}: {meeting['state']}{same_day}")
         lines += [_vote_line(vote) for vote in meeting["votes"] if vote["kind"] != reread.UNCHANGED]
     return lines
 
@@ -374,6 +442,24 @@ def reread_passages(plan: dict) -> list[str]:
     ]
 
 
+def removal_listing(plan: dict) -> list[str]:
+    lines = []
+    for vote in plan["votes"]:
+        twin = vote["twin"]
+        held = (f"vote {vote['id']} = vote {twin['id']} of clip {twin['clip']} ({twin['meeting_date']})" if twin
+                else f"vote {vote['id']}: no vote of another meeting holds its text")
+        lines.append(f"{held}; member rows {vote['member_rows']}; links {vote['links']} "
+                     f"(active {vote['links_active']}, manual {vote['links_manual']})")
+    if not plan["votes"]:
+        lines.append("votes=0, no first-writer minutes vote to remove")
+    elif plan["twin"]:
+        lines.append(f"votes={len(plan['votes'])} all word for word those of clip {plan['twin']['clip']}")
+    else:
+        lines.append(f"votes={len(plan['votes'])}")
+    lines += [f"refused: {reason}" for reason in plan["refused"]]
+    return lines
+
+
 def _detect(args) -> int:
     text = "\n".join(detect_listing(reread.detect(args.city)))
     print(text)
@@ -388,7 +474,8 @@ def _texts(args) -> int:
 
 
 def _fetch(args) -> int:
-    rows = reread.fetch(args.city, args.cache, args.clip, delay=args.delay, retry_skipped=args.retry_skipped)
+    rows = reread.fetch(args.city, args.cache, args.clip, not_its_minutes=set(args.not_its_minutes or ()),
+                        delay=args.delay, retry_skipped=args.retry_skipped)
     print("\n".join(fetch_listing(rows)))
     return 0
 
@@ -396,7 +483,7 @@ def _fetch(args) -> int:
 def _dry_run(args) -> int:
     # The rulings are read first: a file that does not parse stops the run before the database is read.
     withheld = read_withheld(args.withhold) if args.withhold is not None else None
-    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)
+    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld, set(args.not_its_minutes or ()))
     text = "\n".join(reread_listing(plan))
     print(text)
     if args.out is not None:
@@ -409,7 +496,7 @@ def _dry_run(args) -> int:
 
 def _apply(args) -> int:
     withheld = read_withheld(args.withhold) if args.withhold is not None else None
-    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)
+    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld, set(args.not_its_minutes or ()))
     lines: list[str] = []
 
     def say(line: str) -> None:
@@ -446,6 +533,26 @@ def _apply(args) -> int:
     return 0
 
 
+def _remove(args) -> int:
+    plan = reread.plan_removal(args.city, args.clip)
+    print("\n".join(removal_listing(plan)))
+    if plan["refused"]:
+        print("nothing written")
+        return 1
+    if not args.apply:
+        print("nothing written")
+        return 0
+    try:
+        removed = reread.apply_removal(args.city, args.clip, args.save)
+    except (FileExistsError, reread.RemovalRefused) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    if plan["votes"]:
+        print(f"rows saved to {args.save}")
+    print(f"removed={removed}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -465,6 +572,8 @@ def main(argv: list[str] | None = None) -> int:
                          help="the directory the minutes texts are kept in")
         sub.add_argument("--clip", action="append", default=None, metavar="N",
                          help="read this meeting; may be repeated (default: the meetings detect names)")
+        sub.add_argument("--not-its-minutes", action="append", default=None, metavar="N",
+                         help="this clip's link serves another meeting's minutes: never read it; may be repeated")
         return sub
 
     fetch = reading("fetch", "ask the city for the minutes that are not in the cache; writes no row")
@@ -485,10 +594,20 @@ def main(argv: list[str] | None = None) -> int:
                        help="save here, before the first write, every row about to change; must not exist")
     apply.add_argument("--out", type=Path, default=None, metavar="FILE",
                        help="also save the listing and the lines of the write to this file")
+    remove = commands.add_parser(
+        "remove", help="list a meeting's votes that are word for word another meeting's; --apply removes them")
+    remove.add_argument("--city", required=True, help="municipality slug")
+    remove.add_argument("--clip", required=True, metavar="N", help="the meeting that holds another meeting's minutes")
+    remove.add_argument("--apply", action="store_true",
+                        help="remove the votes (default: list them and write nothing)")
+    remove.add_argument("--save", type=Path, default=None, metavar="FILE",
+                        help="with --apply: save here, before the removal, every row removed; must not exist")
     args = parser.parse_args(argv)
+    if args.command == "remove" and args.apply and args.save is None:
+        parser.error("remove --apply wants --save FILE")
 
     run = {"detect": _detect, "texts": _texts, "fetch": _fetch, "dry-run": _dry_run,
-           "apply": _apply}[args.command]
+           "apply": _apply, "remove": _remove}[args.command]
     try:
         return run(args)
     except ValueError as exc:

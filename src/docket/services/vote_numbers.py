@@ -34,6 +34,13 @@ at ingest or by `docket.services.vote_number_recovery`. There is one
 exception: when the number such a vote holds is on a heading line at or after
 its own tally, the stored text shows where the number came from, a vote after
 this one, and it is set to NULL (`set_null_heading_after`).
+
+A vote a written ruling holds back (`withheld`, vote id to reason, read by
+`read_withheld` of `docket.services.vote_number_recovery`) has no number,
+whatever its own heading reads: one that holds a number is among the changes
+as that number to NULL, and one that holds NULL is not changed. Neither is
+counted in the totals above; both are listed apart, with the heading the rule
+reads (plan `birmingham-votes-end-at-their-own-tally`, M5).
 """
 
 from __future__ import annotations
@@ -59,14 +66,18 @@ def _city_id(cur, slug: str) -> int:
     return row["id"]
 
 
-def plan_corrections(slug: str) -> dict:
+def plan_corrections(slug: str, withheld: dict[int, str] | None = None) -> dict:
     """Return the corrections the own-number rule would make to a city's stored votes.
 
     The votes read are the first writer's: `source = 'minutes_text'` and
     `minutes_reader IS NULL`. The result holds `slug`; `changes`, one
     `{"id", "old", "new"}` per vote whose number would change, in id order;
-    `counts`; and `links`, the active `resolution_number` links of the votes in
-    `changes`, as `still_found` and `not_found` lists of `{"vote_id", "item_id"}`.
+    `counts`; `links`, the active `resolution_number` links of the votes in
+    `changes`, as `still_found` and `not_found` lists of `{"vote_id", "item_id"}`;
+    and `withheld`, one `{"id", "old", "heading"}` in id order per vote read
+    that `withheld` names: the number it holds and the heading the rule reads
+    for it. Such a vote's number is NULL: it is in `changes` as `old` to None
+    when it holds a number, and it is counted in no total but `votes_read`.
     """
     counts = {
         "votes_read": 0,
@@ -84,6 +95,8 @@ def plan_corrections(slug: str) -> dict:
     changes: list[dict] = []
     links: dict[str, list[dict]] = {"still_found": [], "not_found": []}
     changed_votes: dict[int, dict] = {}
+    withheld = withheld or {}
+    held_back: list[dict] = []
 
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         city_id = _city_id(cur, slug)
@@ -103,6 +116,14 @@ def plan_corrections(slug: str) -> dict:
             # vote's tally is cut before it.
             text = own_text(vote["raw_text"], vote["match_context"])
             tallies = tally_count(text)
+            if vote["id"] in withheld:
+                # A written ruling holds the number back, whatever the heading reads.
+                old = vote["resolution_number"]
+                held_back.append({"id": vote["id"], "old": old, "heading": own_number(text) if tallies else None})
+                if old is not None:
+                    changes.append({"id": vote["id"], "old": old, "new": None})
+                    changed_votes[vote["id"]] = {**vote, "resolution_number": None}
+                continue
             if tallies == 0:
                 counts["no_tally"] += 1
                 continue
@@ -162,7 +183,7 @@ def plan_corrections(slug: str) -> dict:
                 links[kind].append({"vote_id": link["vote_id"], "item_id": link["agenda_item_id"]})
                 counts[f"links_{kind}"] += 1
 
-    return {"slug": slug, "changes": changes, "counts": counts, "links": links}
+    return {"slug": slug, "changes": changes, "counts": counts, "links": links, "withheld": held_back}
 
 
 def apply_corrections(slug: str, plan: dict) -> int:

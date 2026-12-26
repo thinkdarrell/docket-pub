@@ -29,6 +29,24 @@ text cannot rule on it, so it is left alone whatever it holds
 (``scripts/recover_vote_numbers.py`` reads the minutes themselves for such a
 vote). A vote with no tally in its stored text is left alone too.
 
+``--withhold FILE`` names a Markdown file of written rulings that hold a
+vote's number back (``- vote <id> | withhold | <reason>``, as
+``docs/runbooks/birmingham-vote-numbers-withheld.md`` holds them; a file that
+does not parse exits 2 before the database is read). A vote it names has no
+number, whatever its own heading reads. With the flag one line more is
+printed after ``set from NULL=``:
+
+    withheld by a written ruling=<n>
+
+and, after the vote lines, one line per withheld vote:
+
+    withheld: vote <id> holds <old>, its own heading <new>
+
+A withheld vote that holds a number also has its vote line,
+``vote <id>  <old> -> NULL``, and is written as one; one that holds NULL is
+not changed. Neither is counted in the other totals. Without the flag the
+output is what it was before the flag existed, line for line.
+
 Without ``--apply`` that is all, and the last line is ``nothing written``.
 With ``--apply`` the numbers are written in one statement, a row written only
 while it still holds the number that was read, and the last line is
@@ -37,10 +55,12 @@ prints ``updated=0``.
 
     python scripts/correct_vote_resolution_numbers.py --city birmingham --out vote-numbers.txt
     python scripts/correct_vote_resolution_numbers.py --city birmingham --apply
+    python scripts/correct_vote_resolution_numbers.py --city birmingham --withhold FILE --out vote-numbers.txt
 
 Against production the operator sets DATABASE_URL to DATABASE_PUBLIC_URL
 (``docs/specs/operations.md``). The undo is the saved listing: it holds every
-old number beside the new one. Plan `birmingham-items-match-city-documents`, M2.
+old number beside the new one. Plan `birmingham-items-match-city-documents`, M2;
+``--withhold`` is plan `birmingham-votes-end-at-their-own-tally`, M5.
 """
 
 import argparse
@@ -48,13 +68,15 @@ import sys
 from pathlib import Path
 
 from docket.services import vote_numbers
+from docket.services.vote_number_recovery import read_withheld
 
 
 def _shown(number: str | None) -> str:
     return "NULL" if number is None else number
 
 
-def listing(plan: dict) -> list[str]:
+def listing(plan: dict, *, withhold: bool = False) -> list[str]:
+    """The lines printed for a plan; with `withhold`, the count and the lines of the votes a ruling holds back."""
     counts = plan["counts"]
     left_alone = counts["window_cannot_tell_null"] + counts["window_cannot_tell_numbered"]
     links = counts["links_still_found"] + counts["links_not_found"]
@@ -73,7 +95,14 @@ def listing(plan: dict) -> list[str]:
         f"active resolution_number links of a changed vote={links} "
         f"(found again={counts['links_still_found']}, not found again={counts['links_not_found']})",
     ]
+    if withhold:
+        lines.insert(5, f"withheld by a written ruling={len(plan['withheld'])}")
     lines += [f"vote {c['id']}  {_shown(c['old'])} -> {_shown(c['new'])}" for c in plan["changes"]]
+    if withhold:
+        lines += [
+            f"withheld: vote {vote['id']} holds {_shown(vote['old'])}, its own heading {_shown(vote['heading'])}"
+            for vote in plan["withheld"]
+        ]
     lines += [
         f"link not found again: vote {link['vote_id']} item {link['item_id']}"
         for link in plan["links"]["not_found"]
@@ -87,15 +116,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--apply", action="store_true",
                         help="write the numbers (default: print what would change and write nothing)")
     parser.add_argument("--out", type=Path, default=None, metavar="FILE", help="also save the listing to this file")
+    parser.add_argument("--withhold", type=Path, default=None, metavar="FILE",
+                        help="written rulings that hold a vote's number back")
     args = parser.parse_args(argv)
 
     try:
-        plan = vote_numbers.plan_corrections(args.city)
+        # The rulings are read first: a file that does not parse stops the run before the database is read.
+        withheld = read_withheld(args.withhold) if args.withhold is not None else None
+        plan = vote_numbers.plan_corrections(args.city, withheld)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 2
 
-    text = "\n".join(listing(plan))
+    text = "\n".join(listing(plan, withhold=args.withhold is not None))
     print(text)
     if args.out is not None:
         args.out.write_text(text + "\n")

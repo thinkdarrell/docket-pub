@@ -66,7 +66,25 @@ hidden. Every statement after the first is limited to the rows the first
 changed, and a statement with nothing to write is not issued. No link is
 written or deleted and no vote is deleted.
 
-Plan `birmingham-votes-end-at-their-own-tally`, M2 to M4.
+A meeting may hold another meeting's minutes: the city's link for it serves
+another day's file, and its stored votes are then word for word that other
+meeting's. `plan_reread` reads neither of two meetings of different days
+that share a stored vote's text (`shares its minutes with clip ...`), since
+it cannot tell which of them the minutes belong to, until the operator names
+the one that holds the wrong minutes (`not_its_minutes`): that one is `named
+as not its minutes` and never read, and the other is read as any meeting.
+Two clips of one day that share votes hold that day's minutes, both, and
+are both read. `fetch` asks nothing for a named clip.
+
+`plan_removal` lists the first-writer minutes votes of such a meeting, each
+with the vote of another meeting it is word for word, and `apply_removal`
+saves them, with their member rows and links, and deletes them in one
+statement. It is refused unless every vote is word for word a vote of one
+other meeting, and when any of their links was made by a person. Nothing
+else of the meeting is touched: its `votes_scanned` flag stays set, so
+ingest does not read the wrong file again.
+
+Plan `birmingham-votes-end-at-their-own-tally`, M2 to M5.
 """
 
 from __future__ import annotations
@@ -321,42 +339,90 @@ _MEETING_COLUMNS = ("id, external_id, title, meeting_date, meeting_type, "
                     "agenda_url, minutes_url, video_url, source_url")
 
 
-def _meetings_to_read(slug: str, clips: list[str] | None) -> tuple[dict, list[dict]]:
-    """The city's row, and the meetings named by `clips` or, with none named, those `detect` names.
+def _twins(cur, city_id: int, meeting_ids: list[int]) -> dict[int, list[dict]]:
+    """For each meeting given, the other meetings of the city that hold one of its votes word for word.
 
-    In the order of their dates. Raises `ValueError` for an unknown city and
-    for a clip the city holds no meeting for.
+    A vote is a first-writer minutes vote, and two are word for word each
+    other's when their stored texts are equal. One `{"meeting_id", "clip",
+    "meeting_date", "shared"}` per other meeting, in the order of their
+    dates: `shared` is how many of the meeting's own votes the other holds.
+    One SELECT.
+    """
+    cur.execute(
+        """SELECT v.meeting_id, w.meeting_id AS twin_id, m.external_id AS clip, m.meeting_date,
+                  count(DISTINCT v.id) AS shared
+             FROM votes v
+             JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id
+             JOIN meetings m ON m.id = w.meeting_id
+            WHERE v.meeting_id = ANY(%s)
+              AND v.source = 'minutes_text'
+              AND v.minutes_reader IS NULL
+              AND w.source = 'minutes_text'
+              AND w.minutes_reader IS NULL
+              AND m.municipality_id = %s
+            GROUP BY v.meeting_id, w.meeting_id, m.external_id, m.meeting_date
+            ORDER BY v.meeting_id, m.meeting_date, w.meeting_id""",
+        (meeting_ids, city_id),
+    )
+    twins: dict[int, list[dict]] = {}
+    for row in cur.fetchall():
+        twins.setdefault(row["meeting_id"], []).append({
+            "meeting_id": row["twin_id"], "clip": row["clip"], "meeting_date": row["meeting_date"],
+            "shared": row["shared"]})
+    return twins
+
+
+def _meetings_to_read(slug: str, clips: list[str] | None,
+                      named: frozenset[str] | set[str] = frozenset()) -> tuple[dict, list[dict], dict]:
+    """The city's row, the meetings to read, and for each the meetings that hold its votes word for word.
+
+    The meetings are those `clips` names. With none named they are those
+    `detect` names, each clip of `named` (the clips the operator names as
+    not holding their own minutes), and each meeting that holds a vote of a
+    `named` clip word for word. In the order of their dates. Raises
+    `ValueError` for an unknown city and for a clip, of `clips` or of
+    `named`, that the city holds no meeting for.
     """
     detected = None if clips else sorted({vote["meeting_id"] for vote in detect(slug)["votes"]})
+    wanted = [str(clip) for clip in clips or ()]
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         city = _city(cur, slug)
-        if clips:
-            named = [str(clip) for clip in clips]
+        asked = list(dict.fromkeys([*wanted, *sorted(named)]))
+        meetings: list[dict] = []
+        if asked:
             cur.execute(
                 f"""SELECT {_MEETING_COLUMNS}
                       FROM meetings
                      WHERE municipality_id = %s AND external_id = ANY(%s)
                      ORDER BY meeting_date, id""",
-                (city["id"], named),
+                (city["id"], asked),
             )
             meetings = cur.fetchall()
             held = {meeting["external_id"] for meeting in meetings}
-            missing = [clip for clip in named if clip not in held]
+            missing = [clip for clip in asked if clip not in held]
             if missing:
                 raise ValueError(f"no meeting of {slug!r} with clip {', '.join(missing)}")
+        if clips:
+            meetings = [meeting for meeting in meetings if meeting["external_id"] in wanted]
         else:
+            ids = set(detected) | {meeting["id"] for meeting in meetings}
+            if meetings:
+                held_by = _twins(cur, city["id"], [meeting["id"] for meeting in meetings])
+                ids |= {twin["meeting_id"] for twins in held_by.values() for twin in twins}
             cur.execute(
                 f"""SELECT {_MEETING_COLUMNS}
                       FROM meetings
                      WHERE id = ANY(%s)
                      ORDER BY meeting_date, id""",
-                (detected,),
+                (sorted(ids),),
             )
             meetings = cur.fetchall()
-    return city, meetings
+        twins = _twins(cur, city["id"], [meeting["id"] for meeting in meetings])
+    return city, meetings, twins
 
 
 def fetch(slug: str, cache_dir: Path, clips: list[str] | None = None, *,
+          not_its_minutes: set[str] | None = None,
           delay: float = MIN_DELAY, retry_skipped: bool = False) -> list[dict]:
     """Keep in `cache_dir` the minutes text of the meetings named, or of the detected ones when none is named.
 
@@ -364,10 +430,15 @@ def fetch(slug: str, cache_dir: Path, clips: list[str] | None = None, *,
     order, as `fetch_meeting_texts` of the recovery gives them: a meeting
     whose text is cached is not asked for, one recorded as skipped is asked
     for again only with `retry_skipped`, and the requests are never less
-    than `MIN_DELAY` seconds apart. The database is read and closed before
-    the first request; nothing is written to it.
+    than `MIN_DELAY` seconds apart. Nothing is asked for a clip of
+    `not_its_minutes`, whose link serves another meeting's minutes; with no
+    clip named, each meeting that holds a vote of such a clip word for word
+    is taken beside the detected ones. The database is read and closed
+    before the first request; nothing is written to it.
     """
-    city, meetings = _meetings_to_read(slug, clips)
+    named = {str(clip) for clip in not_its_minutes or ()}
+    city, meetings, _ = _meetings_to_read(slug, clips, named)
+    meetings = [meeting for meeting in meetings if meeting["external_id"] not in named]
     return fetch_meeting_texts(slug, city, meetings, Path(cache_dir), delay=delay, retry_skipped=retry_skipped)
 
 
@@ -387,6 +458,8 @@ NOT_FOUND = "not found in the minutes"
 
 MINUTES_READ = "minutes read"
 NOT_WRITTEN = "not written, a stored vote was not found"
+NOT_ITS_MINUTES = "named as not its minutes"
+SHARES_ITS_MINUTES = "shares its minutes with"
 
 NO_HEADING = "no heading in its passage"
 
@@ -419,6 +492,7 @@ _COUNT_OF_STATE = {
     NOT_FETCHED: "not_fetched",
     NOT_READ: "not_read",
     NO_MINUTES_LINK: "no_minutes_link",
+    NOT_ITS_MINUTES: "named_as_not_its_minutes",
 }
 _COUNT_OF_NUMBER = {
     "kept": "number_kept",
@@ -729,17 +803,30 @@ def _plan_links(planned: list[dict]) -> None:
 
 
 def plan_reread(slug: str, cache_dir: Path, clips: list[str] | None = None,
-                withheld: dict[int, str] | None = None) -> dict:
+                withheld: dict[int, str] | None = None,
+                not_its_minutes: set[str] | None = None) -> dict:
     """Say, for each stored vote of the meetings read, how it stands against the votes its minutes print.
 
     The meetings are those `clips` names or, with none named, those `detect`
-    names. Returns `{"slug", "meetings", "counts"}`. A meeting has
-    `meeting_id`, `clip`, `meeting_date`, `state`, `write`, `stored_votes`
-    and `votes`. The state is `minutes read`; `not written, a stored vote
-    was not found`; or, as in the recovery, `no minutes link` or `minutes
-    not read` (a skip file in the cache) or `minutes not fetched` (no text
-    in it), and such a meeting holds no vote. `write` is true for a meeting
-    read with every stored row found.
+    names, each clip of `not_its_minutes` and each meeting that holds a vote
+    of such a clip word for word. Returns `{"slug", "meetings", "counts"}`.
+    A meeting has `meeting_id`, `clip`, `meeting_date`, `state`, `write`,
+    `stored_votes`, `twins` and `votes`. The state is `minutes read`; `not
+    written, a stored vote was not found`; or, as in the recovery, `no
+    minutes link` or `minutes not read` (a skip file in the cache) or
+    `minutes not fetched` (no text in it), and such a meeting holds no vote.
+    `write` is true for a meeting read with every stored row found.
+
+    `twins` holds the other meetings of the city that hold one of the
+    meeting's first-writer minutes votes word for word, in date order, each
+    `clip`, `meeting_date`, `shared` (how many of the meeting's votes it
+    holds), `of` (how many the meeting has) and `same_day`. A clip of
+    `not_its_minutes` has the state `named as not its minutes`, whatever
+    the cache holds for it. Any other meeting with a twin of another day
+    that is not so named has the state `shares its minutes with clip <c>
+    (<date>), <n> of <m> votes word for word`, one clip after another
+    joined by ` and `. Neither is read, and neither holds a vote. A twin of
+    the same day is another clip of one meeting, and is no refusal.
 
     `votes` holds one entry per stored first-writer minutes vote and per
     vote of the minutes no stored row claims, in the order of the minutes
@@ -772,8 +859,9 @@ def plan_reread(slug: str, cache_dir: Path, clips: list[str] | None = None,
     included. Nothing is written, to the database or to the cache.
     """
     withheld = withheld or {}
+    named = {str(clip) for clip in not_its_minutes or ()}
     cache_dir = Path(cache_dir)
-    city, meetings = _meetings_to_read(slug, clips)
+    city, meetings, twins = _meetings_to_read(slug, clips, named)
     stored: dict[int, list[dict]] = {}
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(
@@ -792,6 +880,7 @@ def plan_reread(slug: str, cache_dir: Path, clips: list[str] | None = None,
 
     counts = dict.fromkeys((
         "meetings", "minutes_read", "not_fetched", "not_read", "no_minutes_link",
+        "shares_its_minutes", "named_as_not_its_minutes",
         "stored_votes", "unchanged", "tally_corrected", "count_corrected", "text_corrected", "new",
         "left_alone", "no_nays_of_its_own", "already_stored", "not_found",
         "not_stored", "meetings_not_written",
@@ -801,16 +890,27 @@ def plan_reread(slug: str, cache_dir: Path, clips: list[str] | None = None,
     planned: list[dict] = []
     for meeting in meetings:
         clip = meeting["external_id"]
+        rows = stored.get(meeting["id"], [])
         entry = {"meeting_id": meeting["id"], "clip": clip, "meeting_date": meeting["meeting_date"],
-                 "state": None, "write": False, "stored_votes": 0, "votes": []}
+                 "state": None, "write": False, "stored_votes": 0, "votes": [],
+                 "twins": [{"clip": twin["clip"], "meeting_date": twin["meeting_date"], "shared": twin["shared"],
+                            "of": len(rows), "same_day": twin["meeting_date"] == meeting["meeting_date"]}
+                           for twin in twins.get(meeting["id"], [])]}
         planned.append(entry)
+        # A meeting of another day that holds this meeting's votes, and that the operator has not named.
+        others = [twin for twin in entry["twins"] if not twin["same_day"] and twin["clip"] not in named]
         text_path, skip_path = _text_path(cache_dir, clip), _skip_path(cache_dir, clip)
-        if skip_path.exists():
+        if clip in named:
+            entry["state"] = NOT_ITS_MINUTES
+        elif others:
+            entry["state"] = f"{SHARES_ITS_MINUTES} " + " and ".join(
+                f"clip {twin['clip']} ({twin['meeting_date']}), {twin['shared']} of {twin['of']} "
+                "votes word for word" for twin in others)
+        elif skip_path.exists():
             entry["state"] = NO_MINUTES_LINK if skip_path.read_text().strip() == SKIP_NO_LINK else NOT_READ
         elif not text_path.exists():
             entry["state"] = NOT_FETCHED
         else:
-            rows = stored.get(meeting["id"], [])
             text = text_path.read_bytes().decode("utf-8")
             entry["votes"], entry["write"] = _plan_meeting(meeting, rows, text, roster, withheld)
             entry["state"] = MINUTES_READ if entry["write"] else NOT_WRITTEN
@@ -819,7 +919,7 @@ def plan_reread(slug: str, cache_dir: Path, clips: list[str] | None = None,
 
     for meeting in planned:
         counts["meetings"] += 1
-        counts[_COUNT_OF_STATE[meeting["state"]]] += 1
+        counts[_COUNT_OF_STATE.get(meeting["state"], "shares_its_minutes")] += 1
         counts["meetings_not_written"] += meeting["state"] == NOT_WRITTEN
         counts["stored_votes"] += meeting["stored_votes"]
         for vote in meeting["votes"]:
@@ -1060,3 +1160,123 @@ def apply_reread(slug: str, plan: dict, save_path: Path, *,
         if report is not None:
             report(done)
     return result
+
+
+# --- the removal of a meeting's votes that are another meeting's -------------------
+
+
+class RemovalRefused(Exception):
+    """The meeting's votes are not all one other meeting's, or a person made one of their links."""
+
+
+def plan_removal(slug: str, clip: str) -> dict:
+    """List the first-writer minutes votes of a meeting that holds another meeting's minutes.
+
+    Returns `{"slug", "clip", "meeting_id", "meeting_date", "votes", "twin",
+    "refused"}`. `votes` holds one entry per first-writer minutes vote of
+    the meeting, in id order: `id`; `twin`, the vote of another meeting of
+    the city whose stored text is this vote's (`id`, `clip`,
+    `meeting_date`; the earliest meeting's lowest id when there are
+    several), or None; `member_rows`; and `links`, `links_active` and
+    `links_manual`, the numbers of its links. `twin` is the one other
+    meeting every vote is word for word a vote of (`clip`, `meeting_date`),
+    or None. `refused` holds why the removal is refused, and is empty when
+    it is not: a vote that is no other meeting's, votes that are more than
+    one other meeting's, a vote with a manual link, active or not. A
+    meeting with no such vote has nothing to remove and is not refused.
+    Raises `ValueError` for an unknown city and for a clip the city holds
+    no meeting for. Three SELECTs; nothing is written.
+    """
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        city = _city(cur, slug)
+        cur.execute(
+            "SELECT id, meeting_date FROM meetings WHERE municipality_id = %s AND external_id = %s",
+            (city["id"], str(clip)),
+        )
+        meeting = cur.fetchone()
+        if meeting is None:
+            raise ValueError(f"no meeting of {slug!r} with clip {clip}")
+        cur.execute(
+            """SELECT v.id,
+                      (SELECT count(*) FROM member_votes mv WHERE mv.vote_id = v.id) AS member_rows,
+                      (SELECT count(*) FROM vote_agenda_items l WHERE l.vote_id = v.id) AS links,
+                      (SELECT count(*) FROM vote_agenda_items l WHERE l.vote_id = v.id AND l.is_active)
+                          AS links_active,
+                      (SELECT count(*) FROM vote_agenda_items l WHERE l.vote_id = v.id AND l.is_manual)
+                          AS links_manual
+                 FROM votes v
+                WHERE v.meeting_id = %s
+                  AND v.source = 'minutes_text'
+                  AND v.minutes_reader IS NULL
+                ORDER BY v.id""",
+            (meeting["id"],),
+        )
+        votes = [{"id": row["id"], "twin": None, "member_rows": row["member_rows"], "links": row["links"],
+                  "links_active": row["links_active"], "links_manual": row["links_manual"]}
+                 for row in cur.fetchall()]
+        cur.execute(
+            """SELECT v.id, w.id AS twin_id, m.external_id AS clip, m.meeting_date
+                 FROM votes v
+                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id
+                 JOIN meetings m ON m.id = w.meeting_id
+                WHERE v.meeting_id = %s
+                  AND v.source = 'minutes_text'
+                  AND v.minutes_reader IS NULL
+                  AND w.source = 'minutes_text'
+                  AND w.minutes_reader IS NULL
+                  AND m.municipality_id = %s
+                ORDER BY m.meeting_date, m.id, w.id""",
+            (meeting["id"], city["id"]),
+        )
+        twins = cur.fetchall()
+
+    by_id = {vote["id"]: vote for vote in votes}
+    others: dict[str, dict] = {}        # the other meetings, in the order of their dates
+    for row in twins:
+        others.setdefault(row["clip"], {"clip": row["clip"], "meeting_date": row["meeting_date"]})
+        if by_id[row["id"]]["twin"] is None:
+            by_id[row["id"]]["twin"] = {"id": row["twin_id"], "clip": row["clip"],
+                                        "meeting_date": row["meeting_date"]}
+    refused: list[str] = []
+    alone = [vote["id"] for vote in votes if vote["twin"] is None]
+    if alone:
+        refused.append("not word for word a vote of another meeting: "
+                       + ", ".join(f"vote {vote_id}" for vote_id in alone))
+    if len(others) > 1:
+        refused.append("word for word votes of more than one other meeting: "
+                       + ", ".join(f"clip {other}" for other in others))
+    manual = [vote["id"] for vote in votes if vote["links_manual"]]
+    if manual:
+        refused.append("a manual link: " + ", ".join(f"vote {vote_id}" for vote_id in manual))
+    one = next(iter(others.values())) if len(others) == 1 and not alone else None
+    return {"slug": slug, "clip": str(clip), "meeting_id": meeting["id"], "meeting_date": meeting["meeting_date"],
+            "votes": votes, "twin": one, "refused": refused}
+
+
+def apply_removal(slug: str, clip: str, save_path: Path) -> int:
+    """Remove the first-writer minutes votes of a meeting that holds another meeting's minutes; how many went.
+
+    The meeting is read as `plan_removal` reads it, and `RemovalRefused` is
+    raised, with nothing written, when that refuses it. With no vote to
+    remove nothing is written, the save file included, and 0 is returned.
+    Otherwise the votes' rows, their member rows and their links are saved
+    to `save_path` as JSON, in the form `apply_reread` saves
+    (`FileExistsError` when the file exists, and nothing is removed), and
+    the votes are deleted in one statement, by id and meeting: their member
+    rows and links go with them by cascade. Nothing else is written: the
+    meeting, its `processing_status`, its agenda items and the votes of
+    other sources and readers stay as they are.
+    """
+    plan = plan_removal(slug, clip)
+    if plan["refused"]:
+        raise RemovalRefused("; ".join(plan["refused"]))
+    if not plan["votes"]:
+        return 0
+    meeting = {"meeting_id": plan["meeting_id"], "clip": plan["clip"], "meeting_date": plan["meeting_date"]}
+    _save_rows(slug, [(meeting, plan["votes"])], Path(save_path))
+    with db() as conn, conn.cursor() as cur:
+        cur.execute(
+            "DELETE FROM votes WHERE id = ANY(%s) AND meeting_id = %s",
+            ([vote["id"] for vote in plan["votes"]], plan["meeting_id"]),
+        )
+        return cur.rowcount

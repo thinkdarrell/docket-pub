@@ -123,6 +123,15 @@ ROLL_NONE_A = ROLL.replace("Absent: Scales", "Absent: None") + FORM_A
 WITH_A_WORD = PRE + "Ayes: Abbott, Austin, William, William Nays:\nNone\n" + DECL + NEXT
 
 
+def _own(text: str, clip: str) -> str:
+    """A built text as one meeting's own minutes: the same votes, and a last line no other meeting's text holds.
+
+    Two meetings of different days seeded from one text hold each other's votes word for word, and the
+    re-read reads neither (M5); a test whose meetings are to be read gives each its own text with this.
+    """
+    return f"{text}Minute book entry {clip}.\n"
+
+
 def _filler(subject: str, lines: int = 26) -> str:
     """At least 1,700 characters of ordinary sentences, so a window of 1,500 lies inside it."""
     text = "".join(
@@ -697,6 +706,7 @@ def test_fetch_of_named_clips_only(seeded, tmp_path, monkeypatch):
 def _counts(**given) -> dict:
     counts = dict.fromkeys((
         "meetings", "minutes_read", "not_fetched", "not_read", "no_minutes_link",
+        "shares_its_minutes", "named_as_not_its_minutes",
         "stored_votes", "unchanged", "tally_corrected", "count_corrected", "text_corrected", "new",
         "left_alone", "no_nays_of_its_own", "already_stored", "not_found",
         "not_stored", "meetings_not_written",
@@ -986,16 +996,17 @@ def test_plan_number_is_the_one_heading_and_null_for_several(seeded, tmp_path):
     several, _ = _seed(seeded, "7252", SEVERAL, on=date(2013, 10, 2))
     none, _ = _seed(seeded, "7253", NO_HEADING, on=date(2013, 10, 3))
     kept, _ = _seed(seeded, "7254", SAME_TWICE, on=date(2013, 10, 4))
-    from_null, _ = _seed(seeded, "7255", FORM_A, on=date(2013, 10, 5))
+    from_null, _ = _seed(seeded, "7255", _own(FORM_A, "7255"), on=date(2013, 10, 5))
     swallowed, _ = _seed(seeded, "7256", SWALLOWED_SEVERAL, on=date(2013, 10, 6))
-    null_kept, _ = _seed(seeded, "7257", NO_HEADING, on=date(2013, 10, 7))
+    null_kept, _ = _seed(seeded, "7257", _own(NO_HEADING, "7257"), on=date(2013, 10, 7))
     assert len(votes_as_first_read(FORM_C)[0].ayes) > 9
     repeated, _ = _seed(seeded, "7258", FORM_C, on=date(2013, 10, 8))
     _set_number(kept, "1953-13")
     _set_number(from_null, None)
     _set_number(null_kept, None)
-    texts = {"7251": FORM_A, "7252": SEVERAL, "7253": NO_HEADING, "7254": SAME_TWICE, "7255": FORM_A,
-             "7256": SWALLOWED_SEVERAL, "7257": NO_HEADING, "7258": FORM_C}
+    texts = {"7251": FORM_A, "7252": SEVERAL, "7253": NO_HEADING, "7254": SAME_TWICE,
+             "7255": _own(FORM_A, "7255"), "7256": SWALLOWED_SEVERAL, "7257": _own(NO_HEADING, "7257"),
+             "7258": FORM_C}
     cache = _cache(tmp_path, "cache", texts)
 
     plan = plan_reread(SLUG, cache)
@@ -1039,10 +1050,10 @@ def test_plan_holds_back_a_withheld_vote(seeded, tmp_path):
     from docket.services.minutes_reread import plan_reread
 
     merged, _ = _seed(seeded, "7261", FORM_A, on=date(2013, 10, 1))
-    null_merged, _ = _seed(seeded, "7262", FORM_A, on=date(2013, 10, 2))
+    null_merged, _ = _seed(seeded, "7262", _own(FORM_A, "7262"), on=date(2013, 10, 2))
     sentence, _ = _seed(seeded, "7263", FORM_H, on=date(2013, 10, 3))
     _set_number(null_merged, None)
-    cache = _cache(tmp_path, "cache", {"7261": FORM_A, "7262": FORM_A, "7263": FORM_H})
+    cache = _cache(tmp_path, "cache", {"7261": FORM_A, "7262": _own(FORM_A, "7262"), "7263": FORM_H})
     withheld = {merged: "a motion to close the nominations", null_merged: "the same", sentence: "no effect",
                 999999999: "names no vote"}
 
@@ -1073,12 +1084,12 @@ def test_plan_holds_back_a_withheld_vote(seeded, tmp_path):
 def test_minutes_not_fetched_and_skipped_are_listed(seeded, tmp_path):
     from docket.services.minutes_reread import plan_reread, planned_writes
 
-    _seed(seeded, "7271", FORM_A, on=date(2013, 10, 1))
-    _seed(seeded, "7272", FORM_A, on=date(2013, 10, 2))
-    _seed(seeded, "7273", FORM_A, on=date(2013, 10, 3))
-    merged, after = _seed(seeded, "7274", FORM_A, on=date(2013, 10, 4))
+    _seed(seeded, "7271", _own(FORM_A, "7271"), on=date(2013, 10, 1))
+    _seed(seeded, "7272", _own(FORM_A, "7272"), on=date(2013, 10, 2))
+    _seed(seeded, "7273", _own(FORM_A, "7273"), on=date(2013, 10, 3))
+    merged, after = _seed(seeded, "7274", _own(FORM_A, "7274"), on=date(2013, 10, 4))
     # A skip file outranks a text left beside it, as in the recovery.
-    cache = _cache(tmp_path, "cache", {"7272": FORM_A, "7274": FORM_A})
+    cache = _cache(tmp_path, "cache", {"7272": _own(FORM_A, "7272"), "7274": _own(FORM_A, "7274")})
     (cache / "minutes-7271.skip").write_text("no minutes link\n")
     (cache / "minutes-7272.skip").write_text(SKIP_NO_TEXT + "\n")
 
@@ -1095,7 +1106,8 @@ def test_minutes_not_fetched_and_skipped_are_listed(seeded, tmp_path):
     assert [vote["id"] for vote in planned_writes(plan)] == [merged, after]
     lines = _lines(plan)
     assert lines[:2] == [f"city={SLUG} meetings=4",
-                         "minutes read=1 not fetched=1 not read=1 no minutes link=1"]
+                         "minutes read=1 not fetched=1 not read=1 no minutes link=1 "
+                         "shares its minutes=0 named as not its minutes=0"]
     assert [line for line in lines[7:] if " clip " in line] == [
         "2013-10-01 clip 7271: no minutes link",
         "2013-10-02 clip 7272: minutes not read",
@@ -1257,7 +1269,7 @@ def test_dry_run_prints_the_listing_and_writes_nothing(seeded, tmp_path, monkeyp
     merged, bare = _seed(seeded, "7321", FORM_G, on=date(2013, 10, 1))
     sentence, _ = _seed(seeded, "7322", FORM_H, on=date(2013, 10, 8))
     _seed(seeded, "7323", FORM_A, on=date(2013, 10, 15))
-    _seed(seeded, "7324", FORM_A, on=date(2013, 10, 22))
+    _seed(seeded, "7324", _own(FORM_A, "7324"), on=date(2013, 10, 22))
     with db_cursor() as cur:
         cur.execute("UPDATE meetings SET minutes_url = NULL WHERE external_id = '7323' AND municipality_id = %s",
                     (seeded["city_id"],))
@@ -1295,7 +1307,8 @@ def test_dry_run_prints_the_listing_and_writes_nothing(seeded, tmp_path, monkeyp
                  "--passages", str(passages_file)]) == 0
     listing = (
         f"city={SLUG} meetings=4\n"
-        "minutes read=2 not fetched=0 not read=1 no minutes link=1\n"
+        "minutes read=2 not fetched=0 not read=1 no minutes link=1 "
+        "shares its minutes=0 named as not its minutes=0\n"
         "stored votes=4 unchanged=1 tally corrected=1 count corrected=1 text corrected=1 new votes=1\n"
         "left alone=0 (no Nays line of its own=0, already stored as another vote=0, not found in the minutes=0)\n"
         "not stored, outside any stored block=0\n"
@@ -1346,7 +1359,8 @@ def test_dry_run_prints_the_listing_and_writes_nothing(seeded, tmp_path, monkeyp
                  "--withhold", str(rulings)]) == 0
     assert capsys.readouterr().out == (
         f"city={SLUG} meetings=1\n"
-        "minutes read=1 not fetched=0 not read=0 no minutes link=0\n"
+        "minutes read=1 not fetched=0 not read=0 no minutes link=0 "
+        "shares its minutes=0 named as not its minutes=0\n"
         "stored votes=2 unchanged=0 tally corrected=1 count corrected=0 text corrected=1 new votes=1\n"
         "left alone=0 (no Nays line of its own=0, already stored as another vote=0, not found in the minutes=0)\n"
         "not stored, outside any stored block=0\n"
@@ -1546,12 +1560,12 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     _link(merged, last, method="resolution_number")
     _link(after, last, method="resolution_number")
     # The same row with only that link: the item its own number names is where the next matching puts it.
-    lone, _ = _seed(seeded, "7402", LONG_A, on=date(2013, 10, 2))
+    lone, _ = _seed(seeded, "7402", _own(LONG_A, "7402"), on=date(2013, 10, 2))
     lone_own = _item(seeded, "7402", "1", AVONDALE, amends="1953-13")
     lone_last = _item(seeded, "7402", "2", SIDEWALK, amends="1954-13")
     _link(lone, lone_last, method="resolution_number")
     # And in a meeting none of whose items the corrected vote names.
-    nowhere, _ = _seed(seeded, "7403", LONG_A, on=date(2013, 10, 3))
+    nowhere, _ = _seed(seeded, "7403", _own(LONG_A, "7403"), on=date(2013, 10, 3))
     nowhere_last = _item(seeded, "7403", "2", SIDEWALK, amends="1954-13")
     _link(nowhere, nowhere_last, method="resolution_number")
     # A block that ran on into the consent vote was linked as a consent vote; the corrected vote is none.
@@ -1564,7 +1578,8 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     for vote_id in (ran_on, consent_vote):
         _link(vote_id, named, kind="consent_named", method="consent_block_named")
         _link(vote_id, implicit, kind="consent_implicit", method="consent_block_default")
-    cache = _cache(tmp_path, "cache", {"7401": LONG_A, "7402": LONG_A, "7403": LONG_A, "7404": CONSENT_LATER})
+    cache = _cache(tmp_path, "cache", {"7401": LONG_A, "7402": _own(LONG_A, "7402"), "7403": _own(LONG_A, "7403"),
+                                       "7404": CONSENT_LATER})
 
     plan = plan_reread(SLUG, cache)
     entry = _entry(plan, merged)
@@ -1613,9 +1628,9 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     # The tiers are asked with the surnames of the council on the meeting's day, as the matcher asks them:
     # a member's name is no proper noun of the vote, so the structured-fact tier passes and the title's
     # words answer; the name of somebody not on the council that day is one.
-    remarks, _ = _seed(seeded, "7405", LONG_A, on=date(2013, 10, 5))
+    remarks, _ = _seed(seeded, "7405", _own(LONG_A, "7405"), on=date(2013, 10, 5))
     item = _item(seeded, "7405", "1", "Remarks of Councilmember Tyson")
-    (cache / "minutes-7405.txt").write_bytes(LONG_A.encode("utf-8"))
+    (cache / "minutes-7405.txt").write_bytes(_own(LONG_A, "7405").encode("utf-8"))
 
     def method() -> str:
         return _entry(plan_reread(SLUG, cache, ["7405"]), remarks)["next_match"]["method"]
@@ -1654,9 +1669,9 @@ def test_plan_links_of_a_corrected_consent_vote_keep_consent_links(seeded, tmp_p
     _link(merged, implicit, kind="consent_implicit", method="consent_block_default")
     _link(merged, explicit, method=None)
     # A corrected consent vote with no link is the consent matcher's, which is not predicted further.
-    unlinked, _ = _seed(seeded, "7412", CONSENT_FIRST, on=date(2013, 10, 2))
+    unlinked, _ = _seed(seeded, "7412", _own(CONSENT_FIRST, "7412"), on=date(2013, 10, 2))
     _item(seeded, "7412", "1", ENGINES, consent=True)
-    cache = _cache(tmp_path, "cache", {"7411": CONSENT_FIRST, "7412": CONSENT_FIRST})
+    cache = _cache(tmp_path, "cache", {"7411": CONSENT_FIRST, "7412": _own(CONSENT_FIRST, "7412")})
 
     plan = plan_reread(SLUG, cache)
     entry = _entry(plan, merged)
@@ -1684,12 +1699,12 @@ def test_plan_keeps_manual_and_inactive_links(seeded, tmp_path):
     _link(merged, last, method="resolution_number")
     _link(merged, by_hand, manual=True)
     # A row whose every link is hidden or a hidden manual one: nothing is active after the write.
-    hidden, _ = _seed(seeded, "7422", LONG_A, on=date(2013, 10, 2))
+    hidden, _ = _seed(seeded, "7422", _own(LONG_A, "7422"), on=date(2013, 10, 2))
     hidden_own = _item(seeded, "7422", "1", AVONDALE, amends="1953-13")
     hidden_by_hand = _item(seeded, "7422", "3", ENGINES)
     _link(hidden, hidden_own, method="resolution_number", active=False)
     _link(hidden, hidden_by_hand, manual=True, active=False)
-    cache = _cache(tmp_path, "cache", {"7421": LONG_A, "7422": LONG_A})
+    cache = _cache(tmp_path, "cache", {"7421": LONG_A, "7422": _own(LONG_A, "7422")})
 
     plan = plan_reread(SLUG, cache)
     entry = _entry(plan, merged)
@@ -1938,19 +1953,20 @@ def test_apply_leaves_a_row_changed_since_the_plan_was_read(seeded, tmp_path):
     item = _item(seeded, "7471", "2", SIDEWALK, amends="1954-13")
     _link(merged, item, method="resolution_number")
     # Rows that are no longer a first-writer minutes vote of their meeting when the write comes.
-    other_reader, counted_since = _seed(seeded, "7472", LONG_A, on=date(2013, 10, 2))
-    other_source, _ = _seed(seeded, "7473", LONG_A, on=date(2013, 10, 3))
-    moved, _ = _seed(seeded, "7474", LONG_A, on=date(2013, 10, 4))
+    other_reader, counted_since = _seed(seeded, "7472", _own(LONG_A, "7472"), on=date(2013, 10, 2))
+    other_source, _ = _seed(seeded, "7473", _own(LONG_A, "7473"), on=date(2013, 10, 3))
+    moved, _ = _seed(seeded, "7474", _own(LONG_A, "7474"), on=date(2013, 10, 4))
     # A meeting whose every row another hand changed.
-    both = _seed(seeded, "7475", LONG_A, on=date(2013, 10, 5))
+    both = _seed(seeded, "7475", _own(LONG_A, "7475"), on=date(2013, 10, 5))
     # A meeting with a stored vote not found in its minutes: none of it is written.
-    not_written, _ = _seed(seeded, "7476", LONG_A, on=date(2013, 10, 6))
+    not_written, _ = _seed(seeded, "7476", _own(LONG_A, "7476"), on=date(2013, 10, 6))
     _row(seeded, "7476", 9, (9, 0, 0), "A vote of some other minutes.\nAyes: Abbott\nNays: None\n", "other minutes",
          on=date(2013, 10, 6))
     # A vote left alone in a meeting that is written.
     long_f = _FILLER_PAVING + FORM_F
     no_nays, no_nays_after = _seed(seeded, "7477", long_f, on=date(2013, 10, 7))
-    texts = {"7471": LONG_G, "7477": long_f, **{clip: LONG_A for clip in ("7472", "7473", "7474", "7475", "7476")}}
+    texts = {"7471": LONG_G, "7477": long_f,
+             **{clip: _own(LONG_A, clip) for clip in ("7472", "7473", "7474", "7475", "7476")}}
     cache = _cache(tmp_path, "cache", texts)
 
     plan = plan_reread(SLUG, cache, sorted(texts))
@@ -1982,7 +1998,7 @@ def test_apply_leaves_a_row_changed_since_the_plan_was_read(seeded, tmp_path):
     assert _vote_row(after)["raw_text"] == parsed[2].raw_text
     # A text-corrected row takes its text and keeps the count another hand gave it.
     row = _vote_row(counted_since)
-    assert row["raw_text"] == parse_minutes(LONG_A).votes[1].raw_text and row["yeas"] == 7
+    assert row["raw_text"] == parse_minutes(_own(LONG_A, "7472")).votes[1].raw_text and row["yeas"] == 7
     assert _vote_row(no_nays_after)["raw_text"] == parse_minutes(long_f).votes[0].raw_text
     # A meeting in which no row was changed is listed with nothing corrected and not counted as written;
     # a meeting not to be written is not listed.
@@ -2029,7 +2045,8 @@ def test_apply_saves_the_rows_first_refuses_a_save_file_that_exists_and_prints_e
     out = capsys.readouterr().out
     listing = (
         f"city={SLUG} meetings=1\n"
-        "minutes read=1 not fetched=0 not read=0 no minutes link=0\n"
+        "minutes read=1 not fetched=0 not read=0 no minutes link=0 "
+        "shares its minutes=0 named as not its minutes=0\n"
         "stored votes=2 unchanged=0 tally corrected=1 count corrected=0 text corrected=1 new votes=1\n"
         "left alone=0 (no Nays line of its own=0, already stored as another vote=0, not found in the minutes=0)\n"
         "not stored, outside any stored block=0\n"
@@ -2288,9 +2305,9 @@ def test_a_meeting_that_shares_its_minutes_is_refused_until_one_is_named(seeded,
 
     wrong = _seed(seeded, "7601", LONG_A, on=date(2019, 10, 22))
     right = _seed(seeded, "7602", LONG_A, on=date(2019, 1, 22))
-    # Not twins: another city's meeting, a video's votes and another reader's votes that hold the same texts.
+    # Not twins: another city's meeting, a video's vote and another reader's votes that hold the same texts.
     _first_read(seeded, "7603", LONG_A, on=date(2019, 3, 5), city="other_city_id")
-    _first_read(seeded, "7604", LONG_A, on=date(2019, 4, 2), source="video_ocr")
+    _copy(seeded, "7604", 1, votes_as_first_read(LONG_A)[0], on=date(2019, 4, 2), source="video_ocr")
     _first_read(seeded, "7605", LONG_A, on=date(2019, 5, 7), reader="mobile_minutes_v1")
     cache = _cache(tmp_path, "cache", {"7601": LONG_A, "7602": LONG_A})
     before = _checksums()
@@ -2506,7 +2523,11 @@ def test_remove_lists_and_writes_nothing_without_apply(seeded, tmp_path, capsys)
 
 
 def test_remove_refuses_a_meeting_whose_votes_are_not_all_another_meetings(seeded, tmp_path, capsys):
-    from docket.services.minutes_reread import RemovalRefused, apply_removal, plan_removal
+    from docket.services.minutes_reread import (
+        RemovalRefused,
+        apply_removal,
+        plan_removal,
+    )
 
     main = _script_main()
     # One of its two votes is no other meeting's.
@@ -2517,10 +2538,10 @@ def test_remove_refuses_a_meeting_whose_votes_are_not_all_another_meetings(seede
     spread = _seed(seeded, "7633", LONG_G, on=date(2019, 10, 29))
     one = _copy(seeded, "7635", 1, merged, on=date(2019, 2, 12))
     other = _copy(seeded, "7634", 1, after, on=date(2019, 2, 5))
-    # Its texts are held by another city's meeting, by a video's votes and by another reader's: none is a twin.
+    # Its texts are held by another city's meeting, by a video's vote and by another reader's: none is a twin.
     alone = _seed(seeded, "7636", LONG_B, on=date(2019, 11, 5))
     _first_read(seeded, "7637", LONG_B, on=date(2019, 3, 5), city="other_city_id")
-    _first_read(seeded, "7638", LONG_B, on=date(2019, 4, 2), source="video_ocr")
+    _copy(seeded, "7638", 1, votes_as_first_read(LONG_B)[0], on=date(2019, 4, 2), source="video_ocr")
     _first_read(seeded, "7639", LONG_B, on=date(2019, 5, 7), reader="mobile_minutes_v1")
     before = _checksums()
 
@@ -2566,7 +2587,11 @@ def test_remove_refuses_a_meeting_whose_votes_are_not_all_another_meetings(seede
 
 
 def test_remove_refuses_a_manual_link(seeded, tmp_path, capsys):
-    from docket.services.minutes_reread import RemovalRefused, apply_removal, plan_removal
+    from docket.services.minutes_reread import (
+        RemovalRefused,
+        apply_removal,
+        plan_removal,
+    )
 
     main = _script_main()
     wrong = _seed(seeded, "7641", LONG_A, on=date(2019, 10, 22))
