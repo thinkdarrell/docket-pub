@@ -71,6 +71,14 @@ The observations below are the reviser's (Claude, in an interactive session at t
 - Observation (revision, 2026-12-25): the revised rule and today's reader on the built texts, old and new, are under "What the revised rule gives" in Artifacts and Notes.
   Evidence: `scripts/spikes/minutes_reread/forms.py`, run with no argument.
 
+The observations below are the M1 session's (Claude, a `cycle-run` milestone session, 2026-12-26 UTC), each from a command the session ran in this worktree.
+
+- Observation (M1, 2026-12-26): the starting state. `./tools/verify`, run at commit `7874507` before any edit, exited 0 and ended `verify: 107s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 107s.`
+  Evidence: the run's own last two lines.
+
+- Observation (M1, 2026-12-26): the before state, with the twenty new tests and the restated recovery test written and `src/` untouched. The first command of Concrete Steps (with `--suffix m1` and the session's scratch directory) printed `rc=1` and `18 failed, 93 passed, 1 warning in 7.47s`. The eighteen are seventeen of the twenty new functions of `tests/unit/test_minutes_parser.py` and `test_a_block_the_parser_reads_across_two_tallies_is_read_at_its_first_tally` of `tests/services/test_vote_number_recovery.py`; the three new functions that passed are the three pins Validation names. This is the state of the commit that holds the tests failing.
+  Evidence: the `FAILED` lines of that run, eighteen of them, none an `ERROR`.
+
 ## Decision Log
 
 - Decision: the tally rule. A tally begins at an `Ayes:` label and its ayes run to the next `Nays:` label; an `Ayes:` label with another `Ayes:` label before its `Nays:` yields no vote, except that one repeated label standing directly before the `Nays:` label on its line, after text that is only names, belongs to the same tally. The nays are read as before (white space skipped, then to the end of that line), and so is an `Abstain` line. Votes are returned in the order of the text.
