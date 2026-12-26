@@ -94,6 +94,11 @@ The observations below are the M1 session's (Claude, a `cycle-run` milestone ses
 - Observation (M1, 2026-12-26): the closing state. `./tools/verify`, run at commit `4ec2a99` on a clean tree (`git status --short` printed nothing), exited 0 and ended `verify: 108s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 108s.` The commits after `4ec2a99` in this milestone change the plan file only, so `4ec2a99` is the commit a passing run was made on, for the rule of `skills/plan-execute/SKILL.md` that lets the next session read its starting run from the plan.
   Evidence: the run's last two lines.
 
+The observations below are the M2 session's (Claude, a `cycle-run` milestone session, 2026-12-25 UTC by the session's clock), each from a command the session ran in this worktree.
+
+- Observation (M2, 2026-12-25): the before state, with the eight tests of `tests/services/test_minutes_reread.py` written and neither `src/docket/services/minutes_reread.py` nor `scripts/reread_minutes_votes.py` in the tree. `DATABASE_URL=$(tools/test-db --suffix m2) venv/bin/python -m pytest tests/services/test_minutes_reread.py -q -p no:cacheprovider -rfE` printed `rc=1` and `8 failed, 1 warning in 0.40s`: eight `FAILED` lines, no `ERROR`, seven for `No module named 'docket.services.minutes_reread'` (one of them as `cannot import name 'minutes_reread'`) and one for `No module named 'scripts.reread_minutes_votes'`. This is the state of the commit that holds the tests failing.
+  Evidence: the run's `FAILED` lines and its last line.
+
 ## Decision Log
 
 - Decision: the tally rule. A tally begins at an `Ayes:` label and its ayes run to the next `Nays:` label; an `Ayes:` label with another `Ayes:` label before its `Nays:` yields no vote, except that one repeated label standing directly before the `Nays:` label on its line, after text that is only names, belongs to the same tally. The nays are read as before (white space skipped, then to the end of that line), and so is an `Abstain` line. Votes are returned in the order of the text.
@@ -213,6 +218,12 @@ The decisions below are the M1 session's (Claude, a `cycle-run` milestone sessio
 - Decision: the session added assertions beyond what the Plan of Work lists for the twenty functions, inside those functions, and no new function. Before the commit that holds the tests failing: the offsets (`block_end`, `tally_start`, `block_start`) in the tests of forms A, C, H, K and of the first reading; `none` in small letters followed by an `Abstained` line (form A's test); a tally of `Ayes:` and `Nays: None` with no name (form B's test); two `Ayes:` lines of names in a row, and names then words then an empty label (form F's test); a repeated label before `Nays: Scales` (form M's test). After that commit, with the code written: an abstention printed without its colon after `Nays: None` (form J's test), and a text that ends on the line after an empty `Nays:` line or on an `Abstained` line (form K's test).
   Rationale: each is a clause of the tally rule the built texts alone leave free; the removal check is what shows which clause each pins (Surprises & Discoveries has its lines). The two added after the failing commit pass on the first run of the code, and their removals are among those the tool reports `failed`.
   Date/Author: 2026-12-26, the M1 session.
+
+The decisions below are the M2 session's (Claude, a `cycle-run` milestone session, 2026-12-25 UTC by the session's clock).
+
+- Decision: the session did not make the starting run of `./tools/verify` and reads it from the plan, by the rule of `skills/plan-execute/SKILL.md`.
+  Rationale: the plan names `4ec2a99` as the commit M1's closing run passed on (`verify: all 7 checks passed in 108s.`). At the session's start `git status --short` printed nothing and `git diff --stat 4ec2a99 HEAD -- . ':(exclude)plans'` printed nothing, so nothing but the plan file differs from the tree that run measured. The closing run of this milestone is made.
+  Date/Author: 2026-12-25, the M2 session.
 
 ## Outcomes & Retrospective
 
