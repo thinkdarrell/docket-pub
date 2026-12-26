@@ -239,6 +239,21 @@ The observations below are the M5 session's (Claude, a `cycle-run` milestone ses
 - Observation (M6, 2026-12-26): the closing state. `./tools/verify`, run at commit `cd0abf6` on a clean tree (`git status --short` printed nothing before and after), exited 0 and ended `verify: 109s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 109s.` After it, the count of lines beginning `- vote ` or `- new vote ` in `docs/runbooks/birmingham-votes-reread-reading.md` printed `134`, `wc -l data/minutes_cache/reread/passages.jsonl` printed `134`, the `read_withheld` line of Validation printed `3` (2 and the one line added), and `git diff --stat c35d24b HEAD -- src` printed nothing. The commit after `cd0abf6` in this milestone changes the plan file only, so `cd0abf6` is the commit a passing run was made on, for the rule of `skills/plan-execute/SKILL.md` that lets the next session read its starting run from the plan.
   Evidence: the run's last two lines and the four commands' output.
 
+- Observation (M7, 2026-12-26): the lines of the new runbook, `docs/runbooks/birmingham-votes-reread.md`, were run in the order of its steps on a throwaway database (`tools/test-db --suffix m7`) holding four meetings of `birmingham` seeded from the built texts of `tests/services/test_minutes_reread.py` as the first reading stored them (clips 687, 688, 1152 and 1219, the last two from one text), with the texts of 687, 688 and 1152 in a cache directory of the scratchpad. Not run: `scripts/deploy.sh`, the `export` with its `railway` call, anything against production or the city. `fetch` printed `meetings=3 fetched=0 cached=3 skipped=0`, so no request was made. What each line printed is in the runbook under "What a session ran"; in short: `echo "${PGOPTIONS:-not set}"` printed `not set`; the three `diff` lines of steps 3 and 5 printed nothing; `remove --clip 1219 --apply --save` ended `removed=2`, and the dry-run line after it printed `votes=0, no first-writer minutes vote to remove`; `apply --clip 687 --clip 688` ended `meetings written=2 votes corrected=3 votes added=1 links deactivated=0` after `inserted vote 9 after vote 3 clip 688 external_id 688-vote-3`; the same line again ended `nothing to do` and left no save file; `detect` then listed only the vote of clip 1152, the meeting left out; the statement of step 8 printed `4|2019-10-22|0`; the statement of step 9 exited 0 with no row; the undo's `DELETE` printed `DELETE 1`. The paths under `data/minutes_cache/` were scratch directories standing for it, with the same program and flags, so that the operator's files in this worktree's `data/minutes_cache/reread/` were not written over.
+  Evidence: the runbook's section, written from the run's output; the database was dropped after (`tools/test-db --drop --suffix m7`).
+
+- Observation (M7, 2026-12-26): after the removal of the named clip's votes, the dry run with `--not-its-minutes 1219` prints the listing it printed before the removal, line for line: `diff` of the two saved listings printed nothing and exited 0. The named clip is still listed `named as not its minutes` (it has no vote line before or after) and the first line still counts it (`city=birmingham meetings=4` on the built texts). "Operator, after the merge" step 6 says of this second dry run "its lines for clip 1219 differ from step 3's and nothing else does"; on built texts nothing differs. The runbook says to expect the `diff` to print nothing and to read any line it prints.
+  Evidence: `diff .../after-merge/dry-run.txt .../after-merge/dry-run-2.txt; echo "diff rc=$?"` printed `diff rc=0` alone.
+
+- Observation (M7, 2026-12-26): `apply`'s `corrected=` counts the `text corrected` rows too. Clip 688 on the built texts held one `tally corrected` vote and one `text corrected` vote and printed `clip 688: corrected=2 added=1 links deactivated=0`. So on production the last line's `votes corrected` for the 20 meetings is the 15 votes of the reading and the `text corrected` votes of those meetings, a number the operator's saved files give only per meeting; the runbook says so and gives no total nobody observed.
+  Evidence: the `apply` output quoted in the runbook.
+
+- Observation (M7, 2026-12-26): what the operator's saved files give for the 20 meetings with no `stop` line, counted by the session from `data/minutes_cache/reread/passages.jsonl` and the reading file (no database, no request): 78 clips hold a passage, 58 hold a `stop` line, and the 20 without are the clips the M6 entry lists. In those 20 the passages are 11 `left alone`, 11 `count corrected` and 4 `tally corrected` (votes 7634 of clip 685, 7580 of clip 688, 7554 of clip 696, 5963 of clip 927), no `new` vote; eight of the 20 (230, 338, 447, 646, 985, 1025, 1133, 1376) hold only votes left alone. The only name `not on the roster` among the 15 votes to write is `OCT` (vote 7557). The links to deactivate are two (item 41018 of vote 7580, item 40901 of vote 7554); the next matches are item 41255 by `structured_fact` (vote 7634), none (7580 and 7554) and item 33538 `REQUEST FROM THE PUBLIC` by `text_similarity` (5963). None of the five other pairs of meetings that share votes (952 and 953, 453 and 454, 1253 and 1329, 600 and 605, 511 and 576) is among the 79 meetings of `dry-run.txt`: a `grep -c "clip <n>:"` for each of the ten clips printed 0, which is why the run listed `shares its minutes=0`.
+  Evidence: the session's count over the two files, and the ten `grep -c` lines.
+
+- Observation (M7, 2026-12-26): the correction's lines as `docs/runbooks/birmingham-vote-numbers.md` now gives them, run on an empty throwaway database (`--suffix m7b`): with `--withhold docs/runbooks/birmingham-vote-numbers-withheld.md --out <file>` the listing is ten lines, the sixth `withheld by a written ruling=0`, the last `nothing written`, exit 0; with `--apply` the last line is `updated=0`; without it again, `nothing written`. The session's first try passed the flag and its file as one shell word (zsh does not split an unquoted variable) and was refused by argparse with `unrecognized arguments`; that was the session's line, not the runbook's.
+  Evidence: the three runs' last lines.
+
 ## Decision Log
 
 - Decision: the tally rule. A tally begins at an `Ayes:` label and its ayes run to the next `Nays:` label; an `Ayes:` label with another `Ayes:` label before its `Nays:` yields no vote, except that one repeated label standing directly before the `Nays:` label on its line, after text that is only names, belongs to the same tally. The nays are read as before (white space skipped, then to the end of that line), and so is an `Abstain` line. Votes are returned in the order of the text.
@@ -547,6 +562,30 @@ The decisions below are the M5 session's (Claude, a `cycle-run` milestone sessio
   Rationale: the line form has two verdicts; a `stop` on a vote `apply` never writes would keep its meeting's other votes from being corrected and change nothing about the vote itself. The seven left with a merged tally are named under Surprises & Discoveries for M7's debt row.
   Date/Author: 2026-12-26, the M6 session.
 
+- Decision: the M7 session did not make the starting run of `./tools/verify` and read it from the plan.
+  Rationale: the M6 closing run passed on commit `cd0abf6` (Surprises & Discoveries); at the start of this session `git status --short` printed nothing and `git diff --stat cd0abf6 HEAD -- . ':(exclude)plans'` printed nothing (`skills/plan-execute/SKILL.md`). The closing run was made.
+  Date/Author: 2026-12-26, the M7 session.
+
+- Decision: the decision record is `0160` and the new debt rows are `D256` to `D265`, taken from the refs the session had.
+  Rationale: the rule of `D70` is the lowest number above every one spent on `origin/main` and on any open pull request. The session was told nothing outside the repository is available, so it made no fetch and read no pull request: `HEAD`, `origin/main` (`ddb1b4a`) and `origin/plan/birmingham-votes-carry-printed-numbers` (`53991da`) each hold `0159` and `D255` as their highest. The second half of the rule, the open pull requests, falls to the operator or the retro, as `D70` records of earlier plans; a collision is a renumbering of this plan's record and rows before the merge.
+  Date/Author: 2026-12-26, the M7 session.
+
+- Decision: the runbook's writing steps name the 20 meetings with no `stop` line, the other 58 are held by a section of their own at the runbook's top and by row `D257`, and the removal of clip 1219's votes is not held.
+  Rationale: the M6 entry in Outcomes asks that M7 not write the operator's steps as ready to run on the stopped meetings until the operator has ruled, and step 4 of "Operator, after the merge" already leaves a stopped meeting out with `--clip`. Writing no step at all was the alternative and loses the 15 votes that read right. `--clip` names the meetings to read, so leaving 58 out is naming the other 20, and the list is in the runbook. The removal deletes five votes that are another day's whatever member rows they hold, saves them first, and must come before clip 1152 is ever written, so nothing is gained by holding it.
+  Date/Author: 2026-12-26, the M7 session.
+
+- Decision: row `D254` is rewritten, not deleted, and holds the seven votes left with a merged tally.
+  Rationale: Validation allows either. What the operator's run left of the row's subject is exactly the tallies whose `Nays` label the rule does not read, which M6 asked M7's debt rows to carry; and `tests/unit/test_minutes_parser.py` names "the form row `D254` names" in a docstring, which a deleted row would leave pointing nowhere and which this milestone, of documents, does not edit. The rewritten row still says which form it named until 2026-12-26.
+  Date/Author: 2026-12-26, the M7 session.
+
+- Decision: rows and sentences beyond the list of M7's paragraph, each for a finding of M6: `D257` (the member rows `apply` would take away); the five votes stored nowhere in detected meetings, in `D260`; vote 4195 left alone, in `D261`; the heading `RESOLUTION NO 1683-09`, in `D242`; the links that read wrong, on `D26`; the month counted in four votes and the misprints, in `D264`. The narrow counter of the check line of `texts` (it counts vote 7602's empty `Abstained:` line) is stated in `docs/specs/votes.md` and has no row.
+  Rationale: the M6 entry in Outcomes names each as M7's. The counter is no fault of what is stored or shown, and its one counted vote is explained where the command is described; changing it is code.
+  Date/Author: 2026-12-26, the M7 session.
+
+- Decision: in `docs/runbooks/birmingham-vote-numbers.md` the figures of 2026-12-25 are left as printed and one paragraph at the top says they are superseded; the sentence that the correction "has no way to leave one out" is restated, because it now has one.
+  Rationale: M7's paragraph says the figures are marked as superseded and not replaced by figures nobody observed. The sentence about leaving a vote out told the operator to stop; with `--withhold` on the correction the way to leave a vote out is a line in the rulings file, as vote 4195 has, and leaving the old sentence beside the new flag would be two instructions that disagree.
+  Date/Author: 2026-12-26, the M7 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-25, nothing has been executed and there is no outcome to report.
@@ -799,6 +838,8 @@ From the main checkout on a clean `main` that holds the merge, on the Legion in 
 10. The steps of `D242`, with a fresh listing and `--withhold` on the correction.
 
 The re-read runs from the checkout and needs no deploy of its own; step 1 is for the meetings the worker reads next.
+
+As observed by the M7 session on 2026-12-26 (Surprises & Discoveries): step 4, as the reading stands, leaves out 58 meetings, so step 6's `apply` names the 20 others with `--clip` until the operator has ruled on the member rows (`D257` of `docs/DEBT.md`); and step 6's second dry run printed, on built texts, the same listing as step 3's, the line of clip 1219 included. `docs/runbooks/birmingham-votes-reread.md` is the text the operator follows.
 
 ## Idempotence and Recovery
 
