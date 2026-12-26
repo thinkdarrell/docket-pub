@@ -103,6 +103,24 @@ constrains:
    with one heading each, record ten of ten and name nothing to hold
    back, with nothing but a sentence to keep a doubted row out of the
    apply. The revision read all 138 that remained and held back two.
+   Where the write deletes rows and writes them again from a new reading
+   (a vote's member rows, a meeting's votes), the count that matters is
+   of the stored rows the write would not put back. The author measures
+   it on real rows before deciding what the write puts back, and the
+   plan has the dry run print those rows, each one, under the parent row
+   that loses it; a list of what the new reading could not place is not
+   that list, and a kind of row kept off the line is a kind nobody
+   reads. Plan `birmingham-votes-end-at-their-own-tally` decided that its
+   re-read writes a member row only for a name the roster resolves, from
+   a count of stored rows with no member (almost none) and from the
+   words the reader takes for names; nobody counted the stored rows
+   whose name the roster does not resolve on the meeting's day. The
+   operator's dry run found them on 102 of the 122 votes to write, five
+   council members' rows, so the runbook writes 17 of 78 meetings and the
+   rest wait for another plan (debt row `D257`); and because the dry run
+   printed unresolved voters and kept unresolved absentees off the line,
+   the reading of all 134 passages passed three votes that the closing
+   review then found would lose an absent member's row.
    When the work changes the values a column may hold, or the transitions
    a status column makes, the research lists every reader of that column
    (a search for its name across the services, routes, templates, and any

@@ -1,0 +1,604 @@
+{
+  "tests": [
+    "tests/services/test_minutes_reread.py"
+  ],
+  "removals": [
+    {
+      "label": "a meeting is no twin of itself",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "             JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n             JOIN meetings m ON m.id = w.meeting_id\n            WHERE v.meeting_id = ANY(%s)",
+      "replace": "             JOIN votes w ON w.raw_text = v.raw_text\n             JOIN meetings m ON m.id = w.meeting_id\n            WHERE v.meeting_id = ANY(%s)"
+    },
+    {
+      "label": "a twin holds the vote's text, not any text",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "             JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n             JOIN meetings m ON m.id = w.meeting_id\n            WHERE v.meeting_id = ANY(%s)",
+      "replace": "             JOIN votes w ON w.meeting_id <> v.meeting_id\n             JOIN meetings m ON m.id = w.meeting_id\n            WHERE v.meeting_id = ANY(%s)"
+    },
+    {
+      "label": "only a meeting's minutes votes are shared",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "              AND v.source = 'minutes_text'\n              AND v.minutes_reader IS NULL\n              AND w.source = 'minutes_text'\n              AND w.minutes_reader IS NULL\n              AND m.municipality_id = %s\n            GROUP BY",
+      "replace": "              AND v.minutes_reader IS NULL\n              AND w.source = 'minutes_text'\n              AND w.minutes_reader IS NULL\n              AND m.municipality_id = %s\n            GROUP BY"
+    },
+    {
+      "label": "only a meeting's first-writer votes are shared",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "              AND v.source = 'minutes_text'\n              AND v.minutes_reader IS NULL\n              AND w.source = 'minutes_text'\n              AND w.minutes_reader IS NULL\n              AND m.municipality_id = %s\n            GROUP BY",
+      "replace": "              AND v.source = 'minutes_text'\n              AND w.source = 'minutes_text'\n              AND w.minutes_reader IS NULL\n              AND m.municipality_id = %s\n            GROUP BY"
+    },
+    {
+      "label": "a twin holds the text as a minutes vote",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "              AND v.source = 'minutes_text'\n              AND v.minutes_reader IS NULL\n              AND w.source = 'minutes_text'\n              AND w.minutes_reader IS NULL\n              AND m.municipality_id = %s\n            GROUP BY",
+      "replace": "              AND v.source = 'minutes_text'\n              AND v.minutes_reader IS NULL\n              AND w.minutes_reader IS NULL\n              AND m.municipality_id = %s\n            GROUP BY"
+    },
+    {
+      "label": "a twin holds the text as a first-writer vote",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "              AND v.source = 'minutes_text'\n              AND v.minutes_reader IS NULL\n              AND w.source = 'minutes_text'\n              AND w.minutes_reader IS NULL\n              AND m.municipality_id = %s\n            GROUP BY",
+      "replace": "              AND v.source = 'minutes_text'\n              AND v.minutes_reader IS NULL\n              AND w.source = 'minutes_text'\n              AND m.municipality_id = %s\n            GROUP BY"
+    },
+    {
+      "label": "a twin is a meeting of the city",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "              AND v.source = 'minutes_text'\n              AND v.minutes_reader IS NULL\n              AND w.source = 'minutes_text'\n              AND w.minutes_reader IS NULL\n              AND m.municipality_id = %s\n            GROUP BY",
+      "replace": "              AND v.source = 'minutes_text'\n              AND v.minutes_reader IS NULL\n              AND w.source = 'minutes_text'\n              AND w.minutes_reader IS NULL\n              AND %s IS NOT NULL\n            GROUP BY"
+    },
+    {
+      "label": "shared counts the meeting's own votes, each once",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "count(DISTINCT v.id) AS shared",
+      "replace": "count(*) AS shared"
+    },
+    {
+      "label": "twins are in the order of their dates",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "ORDER BY v.meeting_id, m.meeting_date, w.meeting_id",
+      "replace": "ORDER BY v.meeting_id, w.meeting_id"
+    },
+    {
+      "label": "a named clip the city holds no meeting for is refused",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            missing = [clip for clip in asked if clip not in held]",
+      "replace": "            missing = [clip for clip in wanted if clip not in held]"
+    },
+    {
+      "label": "with no clip, each named clip is among the meetings",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            ids = set(detected) | {meeting[\"id\"] for meeting in meetings}",
+      "replace": "            ids = set(detected)"
+    },
+    {
+      "label": "with no clip, each twin of a named clip is among the meetings",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                ids |= {twin[\"meeting_id\"] for twins in held_by.values() for twin in twins}",
+      "replace": "                pass"
+    },
+    {
+      "label": "with --clip, only the clips so named are read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            meetings = [meeting for meeting in meetings if meeting[\"external_id\"] in wanted]",
+      "replace": "            meetings = list(meetings)"
+    },
+    {
+      "label": "fetch asks nothing for a named clip",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    meetings = [meeting for meeting in meetings if meeting[\"external_id\"] not in named]\n",
+      "replace": "    meetings = list(meetings)\n"
+    },
+    {
+      "label": "fetch takes the twins of the named clips",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    city, meetings, _ = _meetings_to_read(slug, clips, named)",
+      "replace": "    city, meetings, _ = _meetings_to_read(slug, clips)"
+    },
+    {
+      "label": "the plan takes the named clips and their twins",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    city, meetings, twins = _meetings_to_read(slug, clips, named)",
+      "replace": "    city, meetings, twins = _meetings_to_read(slug, clips)"
+    },
+    {
+      "label": "a named clip is never read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if clip in named:\n            entry[\"state\"] = NOT_ITS_MINUTES",
+      "replace": "        if False:\n            entry[\"state\"] = NOT_ITS_MINUTES"
+    },
+    {
+      "label": "a meeting that shares its minutes with another day's is not read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        elif others:\n",
+      "replace": "        elif False:\n"
+    },
+    {
+      "label": "a twin of the same day is no refusal",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        others = [twin for twin in entry[\"twins\"] if not twin[\"same_day\"] and twin[\"clip\"] not in named]",
+      "replace": "        others = [twin for twin in entry[\"twins\"] if twin[\"clip\"] not in named]"
+    },
+    {
+      "label": "a twin the operator named is no refusal",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        others = [twin for twin in entry[\"twins\"] if not twin[\"same_day\"] and twin[\"clip\"] not in named]",
+      "replace": "        others = [twin for twin in entry[\"twins\"] if not twin[\"same_day\"]]"
+    },
+    {
+      "label": "the same day is the meeting's own date",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\"same_day\": twin[\"meeting_date\"] == meeting[\"meeting_date\"]}",
+      "replace": "\"same_day\": False}"
+    },
+    {
+      "label": "of is how many votes the meeting holds",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\"of\": len(rows), ",
+      "replace": "\"of\": twin[\"shared\"], "
+    },
+    {
+      "label": "every meeting shared with is named in the state",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\"votes word for word\" for twin in others)",
+      "replace": "\"votes word for word\" for twin in others[:1])"
+    },
+    {
+      "label": "the state gives the twin's date",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "f\"clip {twin['clip']} ({twin['meeting_date']}), {twin['shared']} of",
+      "replace": "f\"clip {twin['clip']}, {twin['shared']} of"
+    },
+    {
+      "label": "the state gives how many votes are shared",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "({twin['meeting_date']}), {twin['shared']} of {twin['of']} \"",
+      "replace": "({twin['meeting_date']}), {twin['of']} of {twin['of']} \""
+    },
+    {
+      "label": "a meeting that shares its minutes is counted as one",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "_COUNT_OF_STATE.get(meeting[\"state\"], \"shares_its_minutes\")",
+      "replace": "_COUNT_OF_STATE.get(meeting[\"state\"], \"minutes_read\")"
+    },
+    {
+      "label": "a named meeting is counted as one",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    NOT_ITS_MINUTES: \"named_as_not_its_minutes\",",
+      "replace": "    NOT_ITS_MINUTES: \"minutes_read\","
+    },
+    {
+      "label": "the meeting removed from is the city's",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\"SELECT id, meeting_date FROM meetings WHERE municipality_id = %s AND external_id = %s\"",
+      "replace": "\"SELECT id, meeting_date FROM meetings WHERE %s IS NOT NULL AND external_id = %s\""
+    },
+    {
+      "label": "only minutes votes are listed for removal",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                WHERE v.meeting_id = %s\n                  AND v.source = 'minutes_text'\n                  AND v.minutes_reader IS NULL\n                ORDER BY v.id\"\"\",",
+      "replace": "                WHERE v.meeting_id = %s\n                  AND v.minutes_reader IS NULL\n                ORDER BY v.id\"\"\","
+    },
+    {
+      "label": "only first-writer votes are listed for removal",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                WHERE v.meeting_id = %s\n                  AND v.source = 'minutes_text'\n                  AND v.minutes_reader IS NULL\n                ORDER BY v.id\"\"\",",
+      "replace": "                WHERE v.meeting_id = %s\n                  AND v.source = 'minutes_text'\n                ORDER BY v.id\"\"\","
+    },
+    {
+      "label": "the votes are listed in id order",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                WHERE v.meeting_id = %s\n                  AND v.source = 'minutes_text'\n                  AND v.minutes_reader IS NULL\n                ORDER BY v.id\"\"\",",
+      "replace": "                WHERE v.meeting_id = %s\n                  AND v.source = 'minutes_text'\n                  AND v.minutes_reader IS NULL\n                ORDER BY v.id DESC\"\"\","
+    },
+    {
+      "label": "member rows are the vote's own",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "(SELECT count(*) FROM member_votes mv WHERE mv.vote_id = v.id) AS member_rows",
+      "replace": "(SELECT count(*) FROM member_votes mv) AS member_rows"
+    },
+    {
+      "label": "active links are counted apart",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "WHERE l.vote_id = v.id AND l.is_active)",
+      "replace": "WHERE l.vote_id = v.id)"
+    },
+    {
+      "label": "manual links are counted apart",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "WHERE l.vote_id = v.id AND l.is_manual)",
+      "replace": "WHERE l.vote_id = v.id)"
+    },
+    {
+      "label": "removal: a vote of the meeting itself is no twin",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.source = 'minutes_text'\n                  AND w.minutes_reader IS NULL\n                  AND m.municipality_id = %s\n                ORDER BY m.meeting_date, w.id\"\"\",",
+      "replace": "                 JOIN votes w ON w.raw_text = v.raw_text\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.source = 'minutes_text'\n                  AND w.minutes_reader IS NULL\n                  AND m.municipality_id = %s\n                ORDER BY m.meeting_date, w.id\"\"\","
+    },
+    {
+      "label": "removal: a twin is a minutes vote",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.source = 'minutes_text'\n                  AND w.minutes_reader IS NULL\n                  AND m.municipality_id = %s\n                ORDER BY m.meeting_date, w.id\"\"\",",
+      "replace": "                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.minutes_reader IS NULL\n                  AND m.municipality_id = %s\n                ORDER BY m.meeting_date, w.id\"\"\","
+    },
+    {
+      "label": "removal: a twin is a first-writer vote",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.source = 'minutes_text'\n                  AND w.minutes_reader IS NULL\n                  AND m.municipality_id = %s\n                ORDER BY m.meeting_date, w.id\"\"\",",
+      "replace": "                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.source = 'minutes_text'\n                  AND m.municipality_id = %s\n                ORDER BY m.meeting_date, w.id\"\"\","
+    },
+    {
+      "label": "removal: a twin is a vote of the city",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.source = 'minutes_text'\n                  AND w.minutes_reader IS NULL\n                  AND m.municipality_id = %s\n                ORDER BY m.meeting_date, w.id\"\"\",",
+      "replace": "                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.source = 'minutes_text'\n                  AND w.minutes_reader IS NULL\n                  AND %s IS NOT NULL\n                ORDER BY m.meeting_date, w.id\"\"\","
+    },
+    {
+      "label": "removal: the other meetings in the order of their dates",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.source = 'minutes_text'\n                  AND w.minutes_reader IS NULL\n                  AND m.municipality_id = %s\n                ORDER BY m.meeting_date, w.id\"\"\",",
+      "replace": "                 JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id\n                 JOIN meetings m ON m.id = w.meeting_id\n                WHERE v.id = ANY(%s)\n                  AND w.source = 'minutes_text'\n                  AND w.minutes_reader IS NULL\n                  AND m.municipality_id = %s\n                ORDER BY w.id\"\"\","
+    },
+    {
+      "label": "removal: a vote is listed with the earliest meeting's twin",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if by_id[row[\"id\"]][\"twin\"] is None:\n",
+      "replace": "        if True:\n"
+    },
+    {
+      "label": "refused: a vote that is no other meeting's",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if alone:\n        refused.append(",
+      "replace": "    if False:\n        refused.append("
+    },
+    {
+      "label": "refused: votes of more than one other meeting",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if len(others) > 1:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "refused: a manual link",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if manual:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "the one other meeting is given only when every vote is its",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "if len(others) == 1 and not alone else None",
+      "replace": "if len(others) == 1 else None"
+    },
+    {
+      "label": "apply_removal refuses what the plan refuses",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if plan[\"refused\"]:\n        raise RemovalRefused(",
+      "replace": "    if False:\n        raise RemovalRefused("
+    },
+    {
+      "label": "with no vote to remove nothing is saved",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if not plan[\"votes\"]:\n        return 0\n",
+      "replace": ""
+    },
+    {
+      "label": "the rows removed are saved",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    _save_rows(slug, [(meeting, plan[\"votes\"])], Path(save_path))\n    with db() as conn, conn.cursor() as cur:\n        cur.execute(\n            \"DELETE FROM votes WHERE id = ANY(%s) AND meeting_id = %s\",\n            ([vote[\"id\"] for vote in plan[\"votes\"]], plan[\"meeting_id\"]),\n        )\n        return cur.rowcount\n",
+      "replace": "    Path(save_path)\n    with db() as conn, conn.cursor() as cur:\n        cur.execute(\n            \"DELETE FROM votes WHERE id = ANY(%s) AND meeting_id = %s\",\n            ([vote[\"id\"] for vote in plan[\"votes\"]], plan[\"meeting_id\"]),\n        )\n        return cur.rowcount\n"
+    },
+    {
+      "label": "the rows are saved before they are removed",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    _save_rows(slug, [(meeting, plan[\"votes\"])], Path(save_path))\n    with db() as conn, conn.cursor() as cur:\n        cur.execute(\n            \"DELETE FROM votes WHERE id = ANY(%s) AND meeting_id = %s\",\n            ([vote[\"id\"] for vote in plan[\"votes\"]], plan[\"meeting_id\"]),\n        )\n        return cur.rowcount\n",
+      "replace": "    with db() as conn, conn.cursor() as cur:\n        cur.execute(\n            \"DELETE FROM votes WHERE id = ANY(%s) AND meeting_id = %s\",\n            ([vote[\"id\"] for vote in plan[\"votes\"]], plan[\"meeting_id\"]),\n        )\n        removed = cur.rowcount\n    _save_rows(slug, [(meeting, plan[\"votes\"])], Path(save_path))\n    return removed\n"
+    },
+    {
+      "label": "the delete names the meeting",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\"DELETE FROM votes WHERE id = ANY(%s) AND meeting_id = %s\"",
+      "replace": "\"DELETE FROM votes WHERE id = ANY(%s) AND %s IS NOT NULL\""
+    },
+    {
+      "label": "the number of votes removed is returned",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        return cur.rowcount\n",
+      "replace": "        return len(plan[\"votes\"])\n"
+    },
+    {
+      "label": "the head counts the meetings that share their minutes",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "f\"shares its minutes={counts['shares_its_minutes']} \"",
+      "replace": "f\"shares its minutes=0 \""
+    },
+    {
+      "label": "the head counts the meetings named",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "f\"named as not its minutes={counts['named_as_not_its_minutes']}\",",
+      "replace": "f\"named as not its minutes=0\","
+    },
+    {
+      "label": "the same-day note is for a twin of the same day",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "for twin in meeting[\"twins\"] if twin[\"same_day\"])",
+      "replace": "for twin in meeting[\"twins\"])"
+    },
+    {
+      "label": "a meeting with a twin of the same day says so",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "for twin in meeting[\"twins\"] if twin[\"same_day\"])",
+      "replace": "for twin in meeting[\"twins\"] if False)"
+    },
+    {
+      "label": "the same-day note says how many votes are shared",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "f\", same day as clip {twin['clip']}, {twin['shared']} of {twin['of']} votes word for word\"",
+      "replace": "f\", same day as clip {twin['clip']}\""
+    },
+    {
+      "label": "fetch --not-its-minutes reaches the service",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "not_its_minutes=set(args.not_its_minutes or ()),",
+      "replace": "not_its_minutes=None,"
+    },
+    {
+      "label": "dry-run --not-its-minutes reaches the service",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld, set(args.not_its_minutes or ()))\n    text = ",
+      "replace": "    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)\n    text = "
+    },
+    {
+      "label": "apply --not-its-minutes reaches the service",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld, set(args.not_its_minutes or ()))\n    lines: list[str] = []",
+      "replace": "    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)\n    lines: list[str] = []"
+    },
+    {
+      "label": "remove: a vote no other meeting holds is said so",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        held = (f\"vote {vote['id']} = vote {twin['id']} of clip {twin['clip']} ({twin['meeting_date']})\" if twin\n",
+      "replace": "        held = (f\"vote {vote['id']} = vote {twin['id']} of clip {twin['clip']} ({twin['meeting_date']})\" if True\n"
+    },
+    {
+      "label": "remove: the line gives the links, the active and the manual",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "f\"(active {vote['links_active']}, manual {vote['links_manual']})\")",
+      "replace": "f\"(active {vote['links_active']})\")"
+    },
+    {
+      "label": "remove: a meeting with no vote says so",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if not plan[\"votes\"]:\n        lines.append(\"votes=0, no first-writer minutes vote to remove\")\n    elif plan[\"twin\"]:",
+      "replace": "    if False:\n        lines.append(\"votes=0, no first-writer minutes vote to remove\")\n    elif plan[\"twin\"]:"
+    },
+    {
+      "label": "remove: the totals line names the one other meeting",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    elif plan[\"twin\"]:\n",
+      "replace": "    elif False:\n"
+    },
+    {
+      "label": "remove: each reason of a refusal is printed",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    lines += [f\"refused: {reason}\" for reason in plan[\"refused\"]]",
+      "replace": "    lines += []"
+    },
+    {
+      "label": "remove: refused is exit 1",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if plan[\"refused\"]:\n        print(\"nothing written\")\n        return 1",
+      "replace": "    if plan[\"refused\"]:\n        print(\"nothing written\")\n        return 0"
+    },
+    {
+      "label": "remove: refused, --apply removes nothing and says nothing written",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if plan[\"refused\"]:\n        print(\"nothing written\")\n        return 1",
+      "replace": "    if False:\n        print(\"nothing written\")\n        return 1"
+    },
+    {
+      "label": "remove: without --apply nothing is removed",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if not args.apply:\n        print(\"nothing written\")\n        return 0",
+      "replace": "    if not args.apply:\n        print(\"nothing written\")\n    if False:\n        return 0"
+    },
+    {
+      "label": "remove: a save file that exists is exit 1",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    except (FileExistsError, reread.RemovalRefused) as exc:",
+      "replace": "    except reread.RemovalRefused as exc:"
+    },
+    {
+      "label": "remove: a refusal of the write itself is exit 1",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    except (FileExistsError, reread.RemovalRefused) as exc:",
+      "replace": "    except FileExistsError as exc:"
+    },
+    {
+      "label": "remove: rows saved to is printed only when rows were saved",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if plan[\"votes\"]:\n        print(f\"rows saved to {args.save}\")",
+      "replace": "    if True:\n        print(f\"rows saved to {args.save}\")"
+    },
+    {
+      "label": "remove: rows saved to is printed",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if plan[\"votes\"]:\n        print(f\"rows saved to {args.save}\")",
+      "replace": "    if False:\n        print(f\"rows saved to {args.save}\")"
+    },
+    {
+      "label": "remove: removed=<n> is the number removed",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    print(f\"removed={removed}\")",
+      "replace": "    print(f\"removed={len(plan['votes'])}\")"
+    },
+    {
+      "label": "remove --apply wants --save",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if args.command == \"remove\" and args.apply and args.save is None:",
+      "replace": "    if False:"
+    },
+    {
+      "label": "remove wants --clip",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    remove.add_argument(\"--clip\", required=True,",
+      "replace": "    remove.add_argument(\"--clip\", required=False,"
+    },
+    {
+      "label": "remove removes only with --apply, not with --save alone",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if not args.apply:\n        print(\"nothing written\")\n        return 0",
+      "replace": "    if not args.apply and args.save is None:\n        print(\"nothing written\")\n        return 0"
+    },
+    {
+      "label": "a withheld vote is held back by the correction",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "            if vote[\"id\"] in withheld:\n",
+      "replace": "            if False:\n",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "a withheld vote that holds NULL is not among the changes",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "                if old is not None:\n                    changes.append({\"id\": vote[\"id\"], \"old\": old, \"new\": None})",
+      "replace": "                if True:\n                    changes.append({\"id\": vote[\"id\"], \"old\": old, \"new\": None})",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "a withheld vote that holds a number is among the changes",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "                if old is not None:\n                    changes.append({\"id\": vote[\"id\"], \"old\": old, \"new\": None})",
+      "replace": "                if False:\n                    changes.append({\"id\": vote[\"id\"], \"old\": old, \"new\": None})",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "a withheld vote's number is NULL whatever its heading",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "changes.append({\"id\": vote[\"id\"], \"old\": old, \"new\": None})",
+      "replace": "changes.append({\"id\": vote[\"id\"], \"old\": old, \"new\": own_number(text)})",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the links of a withheld vote that held a number are counted",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "                    changed_votes[vote[\"id\"]] = {**vote, \"resolution_number\": None}\n",
+      "replace": "                    pass\n",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the number tier is asked with no number for a withheld vote",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "                    changed_votes[vote[\"id\"]] = {**vote, \"resolution_number\": None}\n",
+      "replace": "                    changed_votes[vote[\"id\"]] = {**vote}\n",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "a withheld vote is counted in no other total",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "                    changed_votes[vote[\"id\"]] = {**vote, \"resolution_number\": None}\n                continue\n",
+      "replace": "                    changed_votes[vote[\"id\"]] = {**vote, \"resolution_number\": None}\n",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the heading the rule reads is listed with a withheld vote",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "\"heading\": own_number(text)})",
+      "replace": "\"heading\": None})",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the number a withheld vote holds is listed with it",
+      "file": "src/docket/services/vote_numbers.py",
+      "find": "held_back.append({\"id\": vote[\"id\"], \"old\": old, ",
+      "replace": "held_back.append({\"id\": vote[\"id\"], \"old\": None, ",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the correction's count line is printed only with --withhold",
+      "file": "scripts/correct_vote_resolution_numbers.py",
+      "find": "    if withhold:\n        lines.insert(5,",
+      "replace": "    if True:\n        lines.insert(5,",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the correction's count line stands after set from NULL",
+      "file": "scripts/correct_vote_resolution_numbers.py",
+      "find": "        lines.insert(5, f\"withheld",
+      "replace": "        lines.insert(4, f\"withheld",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the correction's count is of the votes withheld",
+      "file": "scripts/correct_vote_resolution_numbers.py",
+      "find": "f\"withheld by a written ruling={len(plan['withheld'])}\")",
+      "replace": "f\"withheld by a written ruling={len(plan['changes'])}\")",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "each withheld vote has its line",
+      "file": "scripts/correct_vote_resolution_numbers.py",
+      "find": "        for vote in plan[\"withheld\"]\n    ]\n",
+      "replace": "        for vote in plan[\"withheld\"][:0]\n    ]\n",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the withheld lines stand before the link lines",
+      "file": "scripts/correct_vote_resolution_numbers.py",
+      "find": "    # (No vote is withheld without the flag.)\n    lines += [\n        f\"withheld: vote {vote['id']} holds {_shown(vote['old'])}, its own heading {_shown(vote['heading'])}\"\n        for vote in plan[\"withheld\"]\n    ]\n    lines += [\n        f\"link not found again: vote {link['vote_id']} item {link['item_id']}\"\n        for link in plan[\"links\"][\"not_found\"]\n    ]\n",
+      "replace": "    lines += [\n        f\"link not found again: vote {link['vote_id']} item {link['item_id']}\"\n        for link in plan[\"links\"][\"not_found\"]\n    ]\n    lines += [\n        f\"withheld: vote {vote['id']} holds {_shown(vote['old'])}, its own heading {_shown(vote['heading'])}\"\n        for vote in plan[\"withheld\"]\n    ]\n",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "--withhold's rulings reach the correction",
+      "file": "scripts/correct_vote_resolution_numbers.py",
+      "find": "        withheld = read_withheld(args.withhold) if args.withhold is not None else None\n",
+      "replace": "        withheld = None\n",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the rulings are read before the database",
+      "file": "scripts/correct_vote_resolution_numbers.py",
+      "find": "        withheld = read_withheld(args.withhold) if args.withhold is not None else None\n        plan = vote_numbers.plan_corrections(args.city, withheld)",
+      "replace": "        plan = vote_numbers.plan_corrections(args.city, None)\n        withheld = read_withheld(args.withhold) if args.withhold is not None else None\n        plan = vote_numbers.plan_corrections(args.city, withheld)",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    },
+    {
+      "label": "the listing is told the flag was given",
+      "file": "scripts/correct_vote_resolution_numbers.py",
+      "find": "listing(plan, withhold=args.withhold is not None)",
+      "replace": "listing(plan)",
+      "tests": [
+        "tests/services/test_vote_numbers.py"
+      ]
+    }
+  ]
+}

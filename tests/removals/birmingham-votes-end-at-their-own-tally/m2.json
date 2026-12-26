@@ -1,0 +1,284 @@
+{
+  "tests": [
+    "tests/services/test_minutes_reread.py"
+  ],
+  "removals": [
+    {
+      "label": "detect reads only minutes votes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                  AND v.source = 'minutes_text'\n",
+      "replace": ""
+    },
+    {
+      "label": "detect reads only first-writer votes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                  AND v.minutes_reader IS NULL\n",
+      "replace": ""
+    },
+    {
+      "label": "detect reads only the city's votes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                WHERE m.municipality_id = %s\n",
+      "replace": "                WHERE %s IS NOT NULL\n"
+    },
+    {
+      "label": "the suspects are in the order of the meetings' dates",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "ORDER BY m.meeting_date, m.id, v.id",
+      "replace": "ORDER BY v.id"
+    },
+    {
+      "label": "a vote with no text is cannot tell",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if not raw_text or not context:\n",
+      "replace": "    if not context:\n"
+    },
+    {
+      "label": "a vote with no context is cannot tell",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if not raw_text or not context:\n",
+      "replace": "    if not raw_text:\n"
+    },
+    {
+      "label": "a text that does not hold its context is cannot tell",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if first < 0:\n        return None\n",
+      "replace": "    if False:\n        return None\n"
+    },
+    {
+      "label": "the context's own occurrence ends within the window's length",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if at < 0 or at + len(context) > CONTEXT_END_LIMIT:\n",
+      "replace": "        if at < 0:\n"
+    },
+    {
+      "label": "the last occurrence within the window's length, not the first",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            break\n        end = at + len(context)\n",
+      "replace": "            break\n        pass\n"
+    },
+    {
+      "label": "the first occurrence when none ends within the window's length",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    end = first + len(context)\n    at = first\n",
+      "replace": "    end = first + len(context) if first + len(context) <= CONTEXT_END_LIMIT else None\n    at = first\n"
+    },
+    {
+      "label": "the window's length is that of the stored window",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "CONTEXT_END_LIMIT = PRE_VOTE_WINDOW + 5",
+      "replace": "CONTEXT_END_LIMIT = PRE_VOTE_WINDOW - 300"
+    },
+    {
+      "label": "the five characters past the window's length",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "CONTEXT_END_LIMIT = PRE_VOTE_WINDOW + 5",
+      "replace": "CONTEXT_END_LIMIT = PRE_VOTE_WINDOW",
+      "survives": "The stored text and the context are both stripped of white space, which can only bring the context's end forward: in a row stored as ingest stores it the own context ends at or before character 1,500, so no such row tells 1,505 from 1,500. The five are the plan's allowance, kept as written (Decision Log, `detect` finds a vote's own tally)."
+    },
+    {
+      "label": "the own tally is the first label at or after the context's end",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    label = _AYES_LABEL_RE.search(raw_text, end)\n",
+      "replace": "    label = _AYES_LABEL_RE.search(raw_text)\n"
+    },
+    {
+      "label": "no label after the context is a vote the rule does not read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if label is None:\n        return True, None\n",
+      "replace": "    if label is None:\n        return False, None\n"
+    },
+    {
+      "label": "the vote read is the one at the own label",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if vote.tally_start == label.start():\n",
+      "replace": "        if True:\n"
+    },
+    {
+      "label": "a label the rule reads no vote at is suspect",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "len(vote.abstentions))\n    return True, None\n",
+      "replace": "len(vote.abstentions))\n    return False, None\n"
+    },
+    {
+      "label": "the ayes are compared",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if read == stored:\n",
+      "replace": "        if read is not None and read[1:] == stored[1:]:\n"
+    },
+    {
+      "label": "the nays are compared",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if read == stored:\n",
+      "replace": "        if read is not None and (read[0], read[2]) == (stored[0], stored[2]):\n"
+    },
+    {
+      "label": "the abstentions are compared",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if read == stored:\n",
+      "replace": "        if read is not None and read[:2] == stored[:2]:\n"
+    },
+    {
+      "label": "the votes with no Nays line of their own are counted apart",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "sum(1 for vote in votes if vote[\"read\"] is None)",
+      "replace": "0"
+    },
+    {
+      "label": "meetings counts meetings, not votes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "len({vote[\"meeting_id\"] for vote in votes})",
+      "replace": "len(votes)"
+    },
+    {
+      "label": "same: the names are equal",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    return (_names(first) == _names(new) and first.resolution_number",
+      "replace": "    return (first.resolution_number"
+    },
+    {
+      "label": "same: the number is equal",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": " and first.resolution_number == new.resolution_number\n",
+      "replace": "\n"
+    },
+    {
+      "label": "same: the context is equal",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            and first.context == new.context and first.raw_text",
+      "replace": "            and first.raw_text"
+    },
+    {
+      "label": "same: the text is equal",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "first.context == new.context and first.raw_text == new.raw_text)",
+      "replace": "first.context == new.context)"
+    },
+    {
+      "label": "a first-reading vote with no vote of the rule at its label is no longer read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        new = new_at.get(first.tally_start)\n",
+      "replace": "        new = new_at.get(first.tally_start) or new_votes[-1]\n"
+    },
+    {
+      "label": "empty Nays: only a vote of one tally",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        empty_nays = (one_tally and kind ==",
+      "replace": "        empty_nays = (kind =="
+    },
+    {
+      "label": "empty Nays: only a vote whose names differ",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "(one_tally and kind == \"tally_differs\" and first.ayes",
+      "replace": "(one_tally and new is not None and first.ayes"
+    },
+    {
+      "label": "empty Nays: the ayes are the rule's ayes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\"tally_differs\" and first.ayes == new.ayes\n",
+      "replace": "\"tally_differs\"\n"
+    },
+    {
+      "label": "empty Nays: the Nays label stands alone on its line",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                      and _nays_line_is_empty(text, first))\n",
+      "replace": "                      )\n"
+    },
+    {
+      "label": "the check line leaves out the empty-Nays votes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        elif one_tally and first.read_by",
+      "replace": "        if one_tally and first.read_by"
+    },
+    {
+      "label": "the check line: only a vote of one tally",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        elif one_tally and first.read_by",
+      "replace": "        elif first.read_by"
+    },
+    {
+      "label": "the check line: only a vote the block pattern read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "first.read_by == \"block\" and kind != \"same\":",
+      "replace": "kind != \"same\":"
+    },
+    {
+      "label": "the check line: only a vote that is not the same",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "first.read_by == \"block\" and kind != \"same\":",
+      "replace": "first.read_by == \"block\":"
+    },
+    {
+      "label": "added: only a vote of the rule paired with none",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "sum(1 for vote in new_votes if vote.tally_start not in paired)",
+      "replace": "len(new_votes)"
+    },
+    {
+      "label": "texts with an added vote: only with no tally that differs",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "1 for text in texts if text[\"added\"] and not text[\"tally_differs\"])",
+      "replace": "1 for text in texts if text[\"added\"])"
+    },
+    {
+      "label": "texts with an added vote: only with an added vote",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "1 for text in texts if text[\"added\"] and not text[\"tally_differs\"])",
+      "replace": "1 for text in texts if not text[\"tally_differs\"])"
+    },
+    {
+      "label": "the texts are in the order of the clips' numbers",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        key=_clip_order,\n",
+      "replace": ""
+    },
+    {
+      "label": "a clip that is no number is read, after the numbers",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    return (0, int(clip), \"\") if clip.isdigit() else (1, 0, clip)",
+      "replace": "    return (0, int(clip), \"\")"
+    },
+    {
+      "label": "only minutes-<clip>.txt files are read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "re.compile(r\"^minutes-(.+)\\.txt$\")",
+      "replace": "re.compile(r\"^(?:minutes-)?(.+)\\.txt$\")"
+    },
+    {
+      "label": "a cache that is no directory is refused",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if not cache_dir.is_dir():\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "the script: a text whose votes are all the same has no line",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        if row[\"same\"] != row[\"first\"] or row[\"added\"]\n",
+      "replace": "        if True\n"
+    },
+    {
+      "label": "the script: a text with only an added vote has its line",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        if row[\"same\"] != row[\"first\"] or row[\"added\"]\n",
+      "replace": "        if row[\"same\"] != row[\"first\"]\n"
+    },
+    {
+      "label": "the script: --out saves the listing",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        args.out.write_text(text + \"\\n\")\n",
+      "replace": "        pass\n"
+    },
+    {
+      "label": "the script: an unknown city or a missing directory exits 2",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    except ValueError as exc:\n",
+      "replace": "    except KeyError as exc:\n"
+    },
+    {
+      "label": "the script: a vote with no Nays line of its own says so",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "(\"its own Ayes line has no Nays line of its own\" if vote[\"read\"] is None\n",
+      "replace": "(\"its own tally reads none\" if vote[\"read\"] is None\n"
+    }
+  ]
+}
