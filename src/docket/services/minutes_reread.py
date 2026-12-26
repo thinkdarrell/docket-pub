@@ -860,8 +860,6 @@ def _save_rows(slug: str, meetings: list[tuple[dict, list[dict]]], save_path: Pa
     column, their `member_votes` rows and their `vote_agenda_items` rows.
     Raises `FileExistsError` when the file exists; it is never written over.
     """
-    if save_path.exists():
-        raise FileExistsError(f"{save_path} exists and is not written over; name a save file that does not exist")
     ids = [vote["id"] for _, votes in meetings for vote in votes if vote["id"] is not None]
     saved = {
         vote["id"]: {"votes": [], "member_votes": [], "vote_agenda_items": []}
@@ -882,7 +880,12 @@ def _save_rows(slug: str, meetings: list[tuple[dict, list[dict]]], save_path: Pa
         for table in ("votes", "member_votes", "vote_agenda_items"):
             kept[table].sort(key=lambda row: row["id"])
         document["meetings"].append(kept)
-    with open(save_path, "x") as handle:
+    try:
+        handle = open(save_path, "x")
+    except FileExistsError:
+        raise FileExistsError(
+            f"{save_path} exists and is not written over; name a save file that does not exist") from None
+    with handle:
         json.dump(document, handle, default=str, indent=1)
         handle.write("\n")
 
@@ -982,8 +985,7 @@ def _write_meeting(meeting: dict, votes: list[dict]) -> dict:
                 f"INSERT INTO member_votes (vote_id, council_member_id, member_name, position) VALUES {values}")
 
         # Five: the links of the tally-corrected rows that the matcher would not make again.
-        hide = [(vote["id"], link["item_id"]) for vote in corrected
-                if vote["kind"] == TALLY_CORRECTED and vote["id"] in changed
+        hide = [(vote["id"], link["item_id"]) for vote in corrected if vote["id"] in changed
                 for link in vote["links"] or () if link["verdict"] == TO_DEACTIVATE]
         if hide:
             values = _values(cur, "(%s::int, %s::int)", hide)

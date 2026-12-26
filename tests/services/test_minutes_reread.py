@@ -1607,6 +1607,34 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     assert _link_counts(plan) == (1, 5, 0, 0)
     assert _lines(plan)[7] == "links of tally-corrected votes: kept=1 to deactivate=5 manual=0 inactive=0"
 
+    # The tiers are asked with the surnames of the council on the meeting's day, as the matcher asks them:
+    # a member's name is no proper noun of the vote, so the structured-fact tier passes and the title's
+    # words answer; the name of somebody not on the council that day is one.
+    remarks, _ = _seed(seeded, "7405", LONG_A, on=date(2013, 10, 5))
+    item = _item(seeded, "7405", "1", "Remarks of Councilmember Tyson")
+    (cache / "minutes-7405.txt").write_bytes(LONG_A.encode("utf-8"))
+
+    def method() -> str:
+        return _entry(plan_reread(SLUG, cache, ["7405"]), remarks)["next_match"]["method"]
+
+    def tyson(**columns) -> None:
+        with db_cursor() as cur:
+            cur.execute(
+                "UPDATE council_members SET active = %s, term_start = %s, term_end = %s WHERE id = %s",
+                (columns.get("active", True), columns.get("term_start"), columns.get("term_end"),
+                 seeded["members"]["Tyson"]))
+
+    assert _entry(plan_reread(SLUG, cache, ["7405"]), remarks)["next_match"]["item_id"] == item
+    assert method() == "text_similarity"
+    tyson(active=False)
+    assert method() == "structured_fact"
+    tyson(term_end=date(2013, 1, 1))
+    assert method() == "structured_fact"
+    tyson(term_start=date(2014, 1, 1))
+    assert method() == "structured_fact"
+    tyson(term_start=date(2013, 1, 1), term_end=date(2014, 1, 1))
+    assert method() == "text_similarity"
+
 
 def test_plan_links_of_a_corrected_consent_vote_keep_consent_links(seeded, tmp_path):
     from docket.analysis.vote_matcher import _classify_vote
@@ -1621,7 +1649,7 @@ def test_plan_links_of_a_corrected_consent_vote_keep_consent_links(seeded, tmp_p
     explicit = _item(seeded, "7411", "3", SIDEWALK, amends="1954-13")
     _link(merged, named, kind="consent_named", method="consent_block_named")
     _link(merged, implicit, kind="consent_implicit", method="consent_block_default")
-    _link(merged, explicit, method="resolution_number")
+    _link(merged, explicit, method=None)
     # A corrected consent vote with no link is the consent matcher's, which is not predicted further.
     unlinked, _ = _seed(seeded, "7412", CONSENT_FIRST, on=date(2013, 10, 2))
     _item(seeded, "7412", "1", ENGINES, consent=True)
@@ -1635,7 +1663,7 @@ def test_plan_links_of_a_corrected_consent_vote_keep_consent_links(seeded, tmp_p
     assert _line_of(plan, merged) == (
         f"vote {merged}: tally corrected {ayes}-0-0 passed -> 9-0-0 passed; "
         "number 1954-13 -> NULL (no heading in its passage); "
-        f"links kept 2, to deactivate 1 (item {explicit} by resolution_number)")
+        f"links kept 2, to deactivate 1 (item {explicit} by no method)")
     entry = _entry(plan, unlinked)
     assert entry["links"] == [] and entry["next_match"] == "consent block"
     assert _line_of(plan, unlinked).endswith("; links kept 0, to deactivate 0; next match consent block")
@@ -1703,8 +1731,11 @@ def test_apply_corrects_in_place_adds_new_votes_and_keeps_ids(seeded, tmp_path):
     merged, after = _seed(seeded, "7431", LONG_G, on=date(2013, 10, 1))
     # Votes of another source in the meeting: the highest number any of them holds is not used again.
     _video_row(seeded, "7431", "7431-vote-7", 10.0)
+    # Not a number of this meeting's: letters after the digits, another clip's prefix, another city's meeting.
     _video_row(seeded, "7431", "7431-vote-9x", 20.0)
-    _video_row(seeded, "7431", "x7431-vote-50", 30.0)
+    _video_row(seeded, "7431", "8431-vote-50", 30.0)
+    ordinary = parse_minutes(FORM_D).votes[0]
+    _row(seeded, "7431", 40, (9, 0, 0), ordinary.raw_text, ordinary.context[-200:], city="other_city_id")
     assert _tally(votes_as_first_read(LONG_B)[0]) == (35, 0, 0, "passed")
     no_ayes, no_ayes_after = _seed(seeded, "7432", LONG_B, on=date(2013, 10, 2))
     cache = _cache(tmp_path, "cache", {"7431": LONG_G, "7432": LONG_B})
@@ -1810,13 +1841,24 @@ def test_apply_deactivates_and_never_deletes_a_link(seeded, tmp_path):
     _link(merged, by_hand, manual=True)
     _link(merged, hidden, active=False)
     _link(after, last, method="resolution_number")
+    since_by_hand = _item(seeded, "7451", "5", "Repairs to the Legion Field scoreboard")
+    since_hidden = _item(seeded, "7451", "6", "Mowing of the Oak Hill cemetery")
+    _link(merged, since_by_hand)
+    _link(merged, since_hidden)
     cache = _cache(tmp_path, "cache", {"7451": LONG_A})
-    before = {link["agenda_item_id"]: link for link in _links_of(merged)}
-    after_before = _links_of(after)
 
     plan = plan_reread(SLUG, cache)
     assert _verdicts(_entry(plan, merged)) == {
-        own: "kept", last: "to deactivate", by_hand: "manual", hidden: "inactive"}
+        own: "kept", last: "to deactivate", by_hand: "manual", hidden: "inactive",
+        since_by_hand: "to deactivate", since_hidden: "to deactivate"}
+    # Since the plan was read another hand has made one of the links manual and hidden another.
+    with db_cursor() as cur:
+        cur.execute("UPDATE vote_agenda_items SET is_manual = TRUE WHERE vote_id = %s AND agenda_item_id = %s",
+                    (merged, since_by_hand))
+        cur.execute("UPDATE vote_agenda_items SET is_active = FALSE WHERE vote_id = %s AND agenda_item_id = %s",
+                    (merged, since_hidden))
+    before = {link["agenda_item_id"]: link for link in _links_of(merged)}
+    after_before = _links_of(after)
     result = apply_reread(SLUG, plan, tmp_path / "saved.json")
     assert result["counts"]["links_deactivated"] == 1 and result["meetings"][0]["links_deactivated"] == 1
 
@@ -1827,8 +1869,10 @@ def test_apply_deactivates_and_never_deletes_a_link(seeded, tmp_path):
     for column in ("id", "match_method", "is_manual", "association_type", "match_confidence", "provisional",
                    "excerpt_context", "created_at"):
         assert now[last][column] == before[last][column]
-    for item in (own, by_hand, hidden):
+    # The statement hides a link only while it is active and not manual.
+    for item in (own, by_hand, hidden, since_by_hand, since_hidden):
         assert now[item] == before[item]
+    assert now[since_by_hand]["is_active"] is True
     # A text-corrected vote keeps every link.
     assert _links_of(after) == after_before
 
@@ -1890,26 +1934,63 @@ def test_apply_leaves_a_row_changed_since_the_plan_was_read(seeded, tmp_path):
     merged, after = _seed(seeded, "7471", LONG_G, on=date(2013, 10, 1))
     item = _item(seeded, "7471", "2", SIDEWALK, amends="1954-13")
     _link(merged, item, method="resolution_number")
-    cache = _cache(tmp_path, "cache", {"7471": LONG_G})
+    # Rows that are no longer a first-writer minutes vote of their meeting when the write comes.
+    other_reader, counted_since = _seed(seeded, "7472", LONG_A, on=date(2013, 10, 2))
+    other_source, _ = _seed(seeded, "7473", LONG_A, on=date(2013, 10, 3))
+    moved, _ = _seed(seeded, "7474", LONG_A, on=date(2013, 10, 4))
+    # A meeting whose every row another hand changed.
+    both = _seed(seeded, "7475", LONG_A, on=date(2013, 10, 5))
+    # A meeting with a stored vote not found in its minutes: none of it is written.
+    not_written, _ = _seed(seeded, "7476", LONG_A, on=date(2013, 10, 6))
+    _row(seeded, "7476", 9, (9, 0, 0), "A vote of some other minutes.\nAyes: Abbott\nNays: None\n", "other minutes",
+         on=date(2013, 10, 6))
+    # A vote left alone in a meeting that is written.
+    long_f = _FILLER_PAVING + FORM_F
+    no_nays, no_nays_after = _seed(seeded, "7477", long_f, on=date(2013, 10, 7))
+    texts = {"7471": LONG_G, "7477": long_f, **{clip: LONG_A for clip in ("7472", "7473", "7474", "7475", "7476")}}
+    cache = _cache(tmp_path, "cache", texts)
 
-    plan = plan_reread(SLUG, cache)
+    plan = plan_reread(SLUG, cache, sorted(texts))
     assert [vote["kind"] for vote in _meeting_of(plan, "7471")["votes"]] == [
         "tally corrected", "new", "text corrected"]
     assert _verdicts(_entry(plan, merged)) == {item: "to deactivate"}
-    # Another hand changes the merged row after the plan was read.
+    assert (_meeting_of(plan, "7476")["write"], _entry(plan, not_written)["kind"]) == (False, "tally corrected")
+    assert [(vote["kind"], vote["reason"]) for vote in _meeting_of(plan, "7477")["votes"]] == [
+        ("left alone", "no Nays line of its own"), ("text corrected", None)]
+    # Another hand changes rows after the plan was read.
     with db_cursor() as cur:
-        cur.execute("UPDATE votes SET raw_text = raw_text || ' (edited)' WHERE id = %s", (merged,))
-    row, members, links = _vote_row(merged), _member_votes(merged), _links_of(merged)
+        cur.execute("UPDATE votes SET raw_text = raw_text || ' (edited)' WHERE id = ANY(%s)", ([merged, *both],))
+        cur.execute("UPDATE votes SET minutes_reader = 'another reader' WHERE id = %s", (other_reader,))
+        cur.execute("UPDATE votes SET yeas = 7 WHERE id = %s", (counted_since,))
+        cur.execute("UPDATE votes SET source = 'manual' WHERE id = %s", (other_source,))
+        cur.execute("UPDATE votes SET meeting_id = %s WHERE id = %s", (_meeting_id(seeded, "7475"), moved))
+    left = (merged, *both, other_reader, other_source, moved, not_written, not_written + 1, no_nays)
+    rows = {vote_id: (_vote_row(vote_id), _member_votes(vote_id), _links_of(vote_id)) for vote_id in left}
+    votes_before = len(_votes_of(seeded, "7471")) + len(_votes_of(seeded, "7476"))
 
     result = apply_reread(SLUG, plan, tmp_path / "saved.json")
-    # The row keeps its counts, its member rows and its active link, and the vote its block swallowed is not added.
-    assert _vote_row(merged) == row and row["yeas"] == 54
-    assert _member_votes(merged) == members and _links_of(merged) == links and links[0]["is_active"] is True
-    assert [vote["id"] for vote in _votes_of(seeded, "7471")] == [merged, after]
+    # Each keeps its counts, its text, its member rows and its links.
+    for vote_id in left:
+        assert (_vote_row(vote_id), _member_votes(vote_id), _links_of(vote_id)) == rows[vote_id], vote_id
+    assert rows[merged][0]["yeas"] == 54 and rows[merged][2][0]["is_active"] is True
+    # The vote a block swallowed is not added when the block's row was not written.
+    assert len(_votes_of(seeded, "7471")) + len(_votes_of(seeded, "7476")) == votes_before
     # The other vote of the meeting is written.
     assert _vote_row(after)["raw_text"] == parsed[2].raw_text
-    assert result["counts"] == {"meetings_written": 1, "corrected": 1, "added": 0, "links_deactivated": 0}
-    assert result["meetings"][0]["inserted"] == []
+    # A text-corrected row takes its text and keeps the count another hand gave it.
+    row = _vote_row(counted_since)
+    assert row["raw_text"] == parse_minutes(LONG_A).votes[1].raw_text and row["yeas"] == 7
+    assert _vote_row(no_nays_after)["raw_text"] == parse_minutes(long_f).votes[0].raw_text
+    # A meeting in which no row was changed is listed with nothing corrected and not counted as written;
+    # a meeting not to be written is not listed.
+    assert [(done["clip"], done["corrected"], done["added"], done["links_deactivated"], done["inserted"])
+            for done in result["meetings"]] == [
+        ("7471", 1, 0, 0, []), ("7472", 1, 0, 0, []), ("7473", 1, 0, 0, []), ("7474", 1, 0, 0, []),
+        ("7475", 0, 0, 0, []), ("7477", 1, 0, 0, [])]
+    assert result["counts"] == {"meetings_written": 5, "corrected": 5, "added": 0, "links_deactivated": 0}
+    # The rows of a meeting not written are not in the save file.
+    saved = json.loads((tmp_path / "saved.json").read_text())
+    assert [meeting["clip"] for meeting in saved["meetings"]] == ["7471", "7472", "7473", "7474", "7475", "7477"]
 
 
 def test_apply_saves_the_rows_first_refuses_a_save_file_that_exists_and_prints_each_inserted_id(
@@ -2090,9 +2171,10 @@ def test_the_runbooks_lines_first_run_second_run_and_a_run_resumed(seeded, tmp_p
     # Holding no number, the merged row is one the recovery of numbers reads; it cannot find it.
     _set_number(first, None)
     second, _ = _seed(seeded, "7522", LONG_G, on=date(2013, 10, 8))
-    cache = _cache(tmp_path, "cache", {"7521": HEADINGS_BEFORE_THE_WINDOW, "7522": LONG_G})
+    third, _ = _seed(seeded, "7523", FORM_H, on=date(2013, 10, 15))
+    cache = _cache(tmp_path, "cache", {"7521": HEADINGS_BEFORE_THE_WINDOW, "7522": LONG_G, "7523": FORM_H})
     rulings = tmp_path / "withheld.md"
-    rulings.write_text("# Rulings\n\nNo vote is held back.\n")
+    rulings.write_text(f"# Rulings\n\n- vote {second} | withhold | a motion to close the nominations\n")
     common = ["--city", SLUG, "--cache", str(cache), "--withhold", str(rulings)]
     tables = ("votes", "member_votes", "vote_agenda_items")
     before = {table: _checksum(table) for table in tables}
@@ -2103,7 +2185,7 @@ def test_the_runbooks_lines_first_run_second_run_and_a_run_resumed(seeded, tmp_p
     # The dry run writes nothing.
     assert main(["dry-run", *common, "--out", str(tmp_path / "dry-run.txt")]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == f"city={SLUG} meetings=2" and lines[-1] == "nothing written"
+    assert lines[0] == f"city={SLUG} meetings=3" and lines[-1] == "nothing written"
     assert (f"vote {first}: tally corrected 36-0-0 passed -> 9-0-0 passed; "
             "number NULL -> NULL (2 headings in its passage); links kept 0, to deactivate 0; next match none") in lines
     assert {table: _checksum(table) for table in tables} == before
@@ -2122,11 +2204,22 @@ def test_the_runbooks_lines_first_run_second_run_and_a_run_resumed(seeded, tmp_p
     rest = tmp_path / "saved-rest.json"
     assert main(["apply", *common, "--save", str(rest)]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == f"city={SLUG} meetings=1" and lines[8] == "2013-10-08 clip 7522: minutes read"
-    assert lines[-2:] == ["clip 7522: corrected=2 added=1 links deactivated=0",
-                          "meetings written=1 votes corrected=2 votes added=1 links deactivated=0"]
-    assert _vote_row(second)["yeas"] == 9
-    assert [meeting["clip"] for meeting in json.loads(rest.read_text())["meetings"]] == ["7522"]
+    assert lines[0] == f"city={SLUG} meetings=2" and lines[8] == "2013-10-08 clip 7522: minutes read"
+    assert (f"vote {second}: tally corrected 54-0-0 passed -> 9-0-0 passed; "
+            "number 1954-13 -> NULL, withheld by a written ruling; links kept 0, to deactivate 0; "
+            "next match none") in lines
+    added = next(row for row in _votes_of(seeded, "7522") if row["external_id"] == "7522-vote-3")
+    # The rows are saved once, and each meeting's lines follow as it is written.
+    assert lines[-5:] == [
+        f"rows saved to {rest}",
+        f"inserted vote {added['id']} after vote {second} clip 7522 external_id 7522-vote-3",
+        "clip 7522: corrected=2 added=1 links deactivated=0",
+        "clip 7523: corrected=1 added=0 links deactivated=0",
+        "meetings written=2 votes corrected=3 votes added=1 links deactivated=0"]
+    # The ruling holds the number back in the write as in the listing.
+    assert _vote_row(second)["yeas"] == 9 and _vote_row(second)["resolution_number"] is None
+    assert _vote_row(third)["nays"] == 0
+    assert [meeting["clip"] for meeting in json.loads(rest.read_text())["meetings"]] == ["7522", "7523"]
 
     # A second run has nothing to do and writes no save file.
     none = tmp_path / "saved-none.json"
