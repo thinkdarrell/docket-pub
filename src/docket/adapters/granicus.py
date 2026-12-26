@@ -30,6 +30,7 @@ from docket.analysis.agenda_match import (
 )
 from docket.analysis.agenda_parser import parse_agenda, parse_minutes_approval
 from docket.analysis.minutes_parser import (
+    MinutesParseResult,
     download_minutes_pdf,
     extract_text_from_pdf,
     parse_minutes,
@@ -96,6 +97,57 @@ def parse_duration_cell(text: str) -> int | None:
         return None
     hours, minutes, seconds = (int(g) if g else 0 for g in match.groups())
     return hours * 3600 + minutes * 60 + seconds
+
+
+def raw_votes_from_parse(result: MinutesParseResult, meeting_external_id: str) -> list[RawVote]:
+    """What ingest stores for each parsed vote of a meeting's minutes, in the order of `result.votes`.
+
+    One `RawVote` per vote: `external_id` `<meeting>-vote-<n>` with n the
+    vote's place in the list from 1, the three counts, the last 200
+    characters of its context as `match_context`, its `raw_text`, and one
+    member entry per name read (`yea`, `nay`, `abstain`) plus `absent` for
+    each member the meeting's last roll call lists as absent and the vote
+    does not name. `fetch_votes` and the re-read of stored votes
+    (`docket.services.minutes_reread`) both call this, so a vote written
+    again is written as ingest writes it.
+    """
+    raw_votes = []
+    for i, vote in enumerate(result.votes):
+        member_votes = []
+        for name in vote.ayes:
+            member_votes.append({"member": name, "vote": "yea"})
+        for name in vote.nays:
+            member_votes.append({"member": name, "vote": "nay"})
+        for name in vote.abstentions:
+            member_votes.append({"member": name, "vote": "abstain"})
+
+        # Mark absent members from attendance record
+        if result.attendance:
+            # Use the last attendance record (regular meeting, not pre-council)
+            att = result.attendance[-1]
+            voted_names = {n for n in vote.ayes + vote.nays + vote.abstentions}
+            for name in att.absent:
+                if name not in voted_names:
+                    member_votes.append({"member": name, "vote": "absent"})
+
+        raw_votes.append(
+            RawVote(
+                external_id=f"{meeting_external_id}-vote-{i + 1}",
+                meeting_external_id=meeting_external_id,
+                agenda_item_external_id=None,
+                result=vote.result,
+                yeas=len(vote.ayes),
+                nays=len(vote.nays),
+                abstentions=len(vote.abstentions),
+                member_votes=member_votes,
+                source="minutes_text",
+                confidence="high",
+                resolution_number=vote.resolution_number,
+                match_context=vote.context[-200:] if vote.context else None,
+                raw_text=vote.raw_text or None,
+            )
+        )
+    return raw_votes
 
 
 class GranicusAdapter:
@@ -518,44 +570,7 @@ class GranicusAdapter:
         if not text:
             return []
 
-        result = parse_minutes(text)
-
-        raw_votes = []
-        for i, vote in enumerate(result.votes):
-            member_votes = []
-            for name in vote.ayes:
-                member_votes.append({"member": name, "vote": "yea"})
-            for name in vote.nays:
-                member_votes.append({"member": name, "vote": "nay"})
-            for name in vote.abstentions:
-                member_votes.append({"member": name, "vote": "abstain"})
-
-            # Mark absent members from attendance record
-            if result.attendance:
-                # Use the last attendance record (regular meeting, not pre-council)
-                att = result.attendance[-1]
-                voted_names = {n for n in vote.ayes + vote.nays + vote.abstentions}
-                for name in att.absent:
-                    if name not in voted_names:
-                        member_votes.append({"member": name, "vote": "absent"})
-
-            raw_votes.append(
-                RawVote(
-                    external_id=f"{meeting.external_id}-vote-{i + 1}",
-                    meeting_external_id=meeting.external_id,
-                    agenda_item_external_id=None,
-                    result=vote.result,
-                    yeas=len(vote.ayes),
-                    nays=len(vote.nays),
-                    abstentions=len(vote.abstentions),
-                    member_votes=member_votes,
-                    source="minutes_text",
-                    confidence="high",
-                    resolution_number=vote.resolution_number,
-                    match_context=vote.context[-200:] if vote.context else None,
-                    raw_text=vote.raw_text or None,
-                )
-            )
+        raw_votes = raw_votes_from_parse(parse_minutes(text), meeting.external_id)
 
         logger.info(
             "Parsed %d votes from minutes for %s (%s)",

@@ -75,6 +75,11 @@ FORM_S = PRE + f"Ayes: {NINE}\nNays:\nNone\n" + DECL + NEXT
 # first reading's ayes ran to the second, so its ayes are not the rule's.
 FORM_T = PRE + "Ayes: Abbott, Austin Nays:\nHoyt\nThe motion carried.\nNays: None\n" + DECL + NEXT
 
+_FILLER_PAVING = "".join(
+    f"Section {i}. The Mayor is authorized to execute the paving agreement as presented.\n" for i in range(1, 27)
+)
+assert len(_FILLER_PAVING) >= 1700
+
 # Built for the plan of the re-read (M3). A roll call with one member absent,
 # and two meetings whose tallies name the eight present.
 ROLL = (
@@ -99,6 +104,10 @@ SWALLOWED_SEVERAL = (
     + "RESOLUTION NO. 20-13\nBE IT RESOLVED that the second claim be paid.\n"
     + PRE.replace("1953", "1952") + "Ayes: Abbott, Austin Nays:\nHoyt\n" + DECL + NEXT
 )
+# Form A after more text than a vote's window holds, as minutes are: the window of the second vote
+# begins at its preamble under the rule and at its label under the first reading, so the texts differ.
+LONG_A = _FILLER_PAVING + FORM_A
+LONG_G = _FILLER_PAVING + FORM_G
 # A word that is no member's name among the ayes of the vote a merged block begins with.
 WITH_A_WORD = PRE + "Ayes: Abbott, Austin, William Nays:\nNone\n" + DECL + NEXT
 
@@ -772,8 +781,8 @@ def test_plan_pairs_a_merged_row_with_its_first_tally_and_keeps_its_id(seeded, t
         f"vote {merged}: tally corrected {len(first[0].ayes)}-0-0 passed -> 8-0-0 passed; number 1954-13 -> 1953-13",
         f"vote {after}: text corrected",
         "2013-10-15 clip 7202: minutes read",
-        f"vote {word}: tally corrected {len(votes_as_first_read(WITH_A_WORD)[0].ayes)}-0-0 passed -> 3-0-0 passed; "
-        "number 1954-13 -> 1953-13; not on the roster: William",
+        (f"vote {word}: tally corrected {len(votes_as_first_read(WITH_A_WORD)[0].ayes)}-0-0 passed -> 3-0-0 passed; "
+         "number 1954-13 -> 1953-13; not on the roster: William"),
         f"vote {word + 1}: text corrected",
     ]
 
@@ -781,10 +790,12 @@ def test_plan_pairs_a_merged_row_with_its_first_tally_and_keeps_its_id(seeded, t
 def test_plan_calls_a_swallowed_tally_stored_nowhere_a_new_vote(seeded, tmp_path):
     from docket.services.minutes_reread import plan_reread
 
-    parsed = parse_minutes(FORM_G).votes
+    # After more text than a window holds, as minutes are: no two votes of the meeting share a stored text.
+    parsed = parse_minutes(LONG_G).votes
+    assert len({vote.raw_text for vote in parsed + votes_as_first_read(LONG_G)}) == 5
     assert [_tally(vote) for vote in parsed] == [(9, 0, 0, "passed"), (2, 1, 0, "passed"), (9, 0, 0, "passed")]
-    merged, after = _seed(seeded, "7211", FORM_G, on=date(2013, 10, 8))
-    cache = _cache(tmp_path, "cache", {"7211": FORM_G})
+    merged, after = _seed(seeded, "7211", LONG_G, on=date(2013, 10, 8))
+    cache = _cache(tmp_path, "cache", {"7211": LONG_G})
 
     plan = plan_reread(SLUG, cache)
     # In the order of the minutes: the vote the block swallowed stands between the two stored ones.
@@ -815,17 +826,17 @@ def test_plan_calls_a_swallowed_tally_stored_nowhere_a_new_vote(seeded, tmp_path
 def test_plan_calls_a_row_whose_window_moved_text_corrected(seeded, tmp_path):
     from docket.services.minutes_reread import plan_reread
 
-    first, new = votes_as_first_read(FORM_A)[1], parse_minutes(FORM_A).votes[1]
+    first, new = votes_as_first_read(LONG_A)[1], parse_minutes(LONG_A).votes[1]
     assert first.read_by == "bare" and (first.ayes, first.nays) == (new.ayes, new.nays)
-    assert first.raw_text != new.raw_text
-    merged, after = _seed(seeded, "7221", FORM_A, on=date(2013, 10, 8))
+    assert first.raw_text != new.raw_text and first.context[-200:] != new.context[-200:]
+    _, after = _seed(seeded, "7221", LONG_A, on=date(2013, 10, 8))
     # An ordinary meeting whose stored texts differ from the minutes' in white space alone.
     spaced = [
         _row(seeded, "7222", n, _tally(vote)[:3], vote.raw_text.replace("\n", "  \n"), vote.context[-200:],
              on=date(2013, 10, 15))
         for n, vote in enumerate(parse_minutes(FORM_D).votes, 1)
     ]
-    cache = _cache(tmp_path, "cache", {"7221": FORM_A, "7222": FORM_D})
+    cache = _cache(tmp_path, "cache", {"7221": LONG_A, "7222": FORM_D})
 
     plan = plan_reread(SLUG, cache, ["7221", "7222"])
     entry = _entry(plan, after)
@@ -878,11 +889,11 @@ def test_plan_leaves_alone_a_row_not_found_and_a_row_with_no_nays_of_its_own(see
     stray = _row(seeded, "7241", 3, (1, 0, 0), "words no vote of these minutes holds\nAyes: Abbott\nNays: None\n",
                  "words no vote of these minutes holds", on=date(2013, 10, 8))
     # One vote stored twice: as the rule reads it, and as the first reading did.
-    rule_second, first_second = parse_minutes(FORM_A).votes[1], votes_as_first_read(FORM_A)[1]
+    rule_second, first_second = parse_minutes(LONG_A).votes[1], votes_as_first_read(LONG_A)[1]
     assert rule_second.tally_start == first_second.tally_start and rule_second.raw_text != first_second.raw_text
     kept = _stored(seeded, "7242", rule_second, 1, on=date(2013, 10, 15))
     twin = _stored(seeded, "7242", first_second, 2, on=date(2013, 10, 15))
-    cache = _cache(tmp_path, "cache", {"7241": FORM_F, "7242": FORM_A})
+    cache = _cache(tmp_path, "cache", {"7241": FORM_F, "7242": LONG_A})
 
     plan = plan_reread(SLUG, cache, ["7241", "7242"])
     entry = _entry(plan, no_nays)
@@ -1079,8 +1090,9 @@ def test_plan_calls_a_one_tally_row_with_the_clerks_sentence_as_nays_count_corre
     assert (entry["kind"], entry["stored"], entry["read"]) == (
         "count corrected", (9, 0, 2, "passed"), (9, 0, 0, "passed"))
     assert _entry(plan, word)["unresolved"] == ["William"]
+    # (The second vote of clip 7282's minutes has no stored row.)
     assert plan["counts"] == _counts(
-        meetings=5, minutes_read=5, stored_votes=9, unchanged=4, count_corrected=5)
+        meetings=5, minutes_read=5, stored_votes=9, unchanged=4, count_corrected=5, not_stored=1)
     lines = _lines(plan)
     assert f"vote {sentence}: count corrected 9-2-0 passed -> 9-0-0 passed" in lines
     assert f"vote {abstained}: count corrected 8-1-0 passed -> 8-0-1 passed" in lines
