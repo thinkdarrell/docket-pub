@@ -22,7 +22,7 @@ The plan also covers two cases the goal names. A roll call that is not ayes and 
 
 ## Progress
 
-- [ ] M1. The minutes reader gives one vote for each printed tally, in the order the minutes print them: a tally never runs past another `Ayes:` label, and the reading as it was is kept as a function for finding stored rows.
+- [x] (2026-12-26 03:48Z) M1. The minutes reader gives one vote for each printed tally, in the order the minutes print them: a tally never runs past another `Ayes:` label, and the reading as it was is kept as a function for finding stored rows.
 - [ ] M2. A command lists the stored Birmingham minutes votes whose tally is not the one their own stored text prints, and compares the old reading with the new on saved minutes texts without a database; neither writes.
 - [ ] M3. The command fetches the minutes of the named or detected meetings into the cache and its dry run prints each stored vote against the votes the minutes print, with each vote's number; nothing is written.
 - [ ] M4. The dry run says which links of a corrected vote are kept and which are hidden, and `apply` writes a meeting in at most five statements, keeps every stored vote's id, and prints `nothing to do` on a second run.
@@ -87,6 +87,12 @@ The observations below are the M1 session's (Claude, a `cycle-run` milestone ses
 
 - Observation (M1, 2026-12-26): two of the committed research scripts read the parser as it stood at commit `7874507`. `scripts/spikes/minutes_reread/compare_readings.py` names `mp._VOTE_BLOCK_RE` and `mp._AYES_NAYS_RE` (line 52), which M1 renames as the plan says, so it no longer runs as committed; `forms.py` and `nays_lines.py` call `parse_minutes` for their "today's reader" line, which is now the tally rule. They are dated research and were not edited; to run one as the reviser did, check out `7874507`. M2's `texts` subcommand is the kept form of `compare_readings.py`.
   Evidence: `grep -n "_VOTE_BLOCK_RE\|_AYES_NAYS_RE" -r scripts src tests` printed that one line of the spike and nothing else outside the parser's renamed patterns.
+
+- Observation (M1, 2026-12-26): the removal check, on a clean tree. `tools/removal-check tests/removals/birmingham-votes-end-at-their-own-tally/m1.json` exited 0. Its first line: `removal-check: commit 4ec2a996ad7a tree clean | removals tests/removals/birmingham-votes-end-at-their-own-tally/m1.json sha256 cde9c009a980 | 23 removals | 1 test sets | timeout 300s`. Its baseline: `removal-check: baseline 1 ok: 29 passed (tests/unit/test_minutes_parser.py)`. Its last line: `removal-check: 23 tried: 23 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.` The 23 are twenty clauses of the tally rule (no tally past another `Ayes:` label; the repeated label and its three conditions; a label inside a tally already read; the nays on the label's own line; the next line looked at only after an empty `Nays:` line, and taken only when `None` or names, each alone; the `Abstain` line on its own line; each of the three lines allowed to end the text; no vote without an aye or a nay; `failed` by count; the block's start at the preamble, and only a preamble directly before the label; the number cut at the vote's own label) and three of the first reading (its number cut at the match's end, the bare pattern's skip, `read_by`). No removal survived, so the file holds no `survives` reason. Removals 008 (`the next line is looked at only when the Nays line is empty`) and 014 and 015 (the line after an empty `Nays:` line, and an `Abstain` line, may end the text) fail only on the assertions added after the commit that holds the tests failing (Decision Log); the other twenty fail on assertions that commit, `17ba24f`, already held.
+  Evidence: the tool's output, one `failed` line for each of 001 to 023, each naming a function of `tests/unit/test_minutes_parser.py`.
+
+- Observation (M1, 2026-12-26): the closing state. `./tools/verify`, run at commit `4ec2a99` on a clean tree (`git status --short` printed nothing), exited 0 and ended `verify: 108s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 108s.` The commits after `4ec2a99` in this milestone change the plan file only, so `4ec2a99` is the commit a passing run was made on, for the rule of `skills/plan-execute/SKILL.md` that lets the next session read its starting run from the plan.
+  Evidence: the run's last two lines.
 
 ## Decision Log
 
@@ -211,6 +217,8 @@ The decisions below are the M1 session's (Claude, a `cycle-run` milestone sessio
 ## Outcomes & Retrospective
 
 As authored on 2026-12-25, nothing has been executed and there is no outcome to report.
+
+M1, 2026-12-26. Met as Validation states it: the two files print `rc=0` and `111 passed` (29 and 82), the commit `17ba24f` holds the tests with seventeen of the twenty new functions and the restated recovery test failing and the three pins passing, and `./tools/verify` exits 0 before and after. No carve-out. What exists now: `parse_minutes` gives one vote for each printed tally in the order of the text, each `ParsedVote` carries `block_start`, `tally_start`, `tally_end`, `block_end` and `read_by`, and `votes_as_first_read(text)` gives the reading as it was, which nothing in ingest calls. What it does not show: the rule on real minutes. The session could open neither the saved minutes nor production; the reviser's figures for the 157 texts were made with the prototype, which the module matches on the 16 built texts, and the operator's `texts` run before M6 is the first reading of real minutes by the module itself. Until the worker is deployed from a `main` that holds this, production's ingest still reads with the old patterns. Next: M2.
 
 ## Context and Orientation
 
