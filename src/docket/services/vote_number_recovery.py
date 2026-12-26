@@ -248,6 +248,23 @@ def fetch_minutes(slug: str, cache_dir: Path, old: dict | None = None, *,
 
     # The connection is closed before the first request: the requests are
     # seconds apart and the database is not held open across them.
+    return fetch_meeting_texts(slug, city, meetings, cache_dir, delay=delay, retry_skipped=retry_skipped)
+
+
+def fetch_meeting_texts(slug: str, city: dict, meetings: list[dict], cache_dir: Path, *,
+                        delay: float = MIN_DELAY, retry_skipped: bool = False) -> list[dict]:
+    """Keep in `cache_dir` the minutes text of each of `meetings`, asking the city only for those it lacks.
+
+    `city` is the municipality's row (`adapter_class`, `adapter_config`) and
+    `meetings` are rows with `external_id`, `title`, `meeting_date`,
+    `meeting_type`, `agenda_url`, `minutes_url`, `video_url` and
+    `source_url`, in the order they are asked for. The rows returned, the
+    cache files and the pause between requests are those `fetch_minutes`
+    describes; it and the re-read of stored votes
+    (`docket.services.minutes_reread`) both call this. No database is
+    opened here.
+    """
+    cache_dir = Path(cache_dir)
     config = dict(city["adapter_config"] or {})
     config["delay"] = max(float(delay), MIN_DELAY)
     adapter = get_adapter(city["adapter_class"], slug, config)

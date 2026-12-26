@@ -4,6 +4,10 @@ The operator's steps that correct the Birmingham minutes votes holding a later v
 
 None of these steps is a factory session's. Nothing below is evidence until the operator has run it and written what it printed under "Record" at the end. Every figure given as expected comes from the second read-only run, of 2026-12-25, recorded there; a vote ingested or changed since can move it.
 
+Run the re-read first (added 2026-12-26 by plan `birmingham-votes-end-at-their-own-tally`). `docs/runbooks/birmingham-votes-reread.md` corrects the stored votes whose tally is not their own and removes the votes of clip 1219, and its steps come before step 1 below; the order is row `D256` of `docs/DEBT.md`. The re-read changes the stored text, the context and, for a vote whose tally it corrects, the number of the votes these steps read, and it removes five votes (3686 to 3690), so every figure below that is quoted from the run of 2026-12-25 is superseded: the totals of step 2, its 27 vote lines and the 14 votes named under it, the `link not found again` pair, the totals of step 3 and the 136 of step 4. None is replaced here by a figure nobody observed. After the re-read the operator makes the listings afresh (step 2's first command, then step 3's dry run), reads them, and takes the expected figures of the later steps from those fresh listings; the `diff` lines against `run2/` are then expected to print differences, and each is read, not taken for a stop by itself. Until the 58 meetings the re-read's runbook holds back are written (row `D257`), their merged votes are still as the run of 2026-12-25 read them.
+
+The correction now takes `--withhold` (same plan): a vote a written ruling names is set to NULL when it holds a number and is given none, is counted in `votes read` and in no other total, and is listed `withheld: vote <id> holds <old>, its own heading <new>` after the vote lines; the line `withheld by a written ruling=<n>` stands after `set from NULL=`. Every command of the correction below carries the flag, so that vote 4195 (a motion to close nominations, which holds the number of the resolution after it) and votes 2823 and 11154 are not numbered by it. Without the flag the script prints what it printed on 2026-12-25.
+
 ## Where every command is run
 
 One machine, the Legion. One window, a WSL terminal. One folder, the main checkout `/home/thinkdarrell/docket-pub`, on a clean `main` that holds the merge (`git status` prints nothing to commit; `git log --oneline -1` is the merge or later). Never on the worker: a second heavy Python process there runs it out of memory. No deploy is needed: the worker runs none of the code these steps use. Set once in that terminal:
@@ -34,9 +38,9 @@ If the worktree is gone, copy `vote-numbers.txt` from `data/archived_agendas/kep
 
 ## Step 2. The correction by the vote's own tally
 
-    venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham --out data/minutes_cache/vote-numbers/vote-numbers-2.txt
+    venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham --withhold docs/runbooks/birmingham-vote-numbers-withheld.md --out data/minutes_cache/vote-numbers/vote-numbers-2.txt
 
-It writes nothing to production; its last line is `nothing written`. Its first eight lines on the second read-only run were:
+It writes nothing to production; its last line is `nothing written`. Its first eight lines on the second read-only run, made without `--withhold` and before the re-read, and so superseded (the top of this runbook), were:
 
     city=birmingham votes read=10246
     unchanged=6260
@@ -53,17 +57,17 @@ then 27 lines `vote <id>  <old> -> <new>` (listed under Record) and one line `li
 
 It prints nothing when the two agree. A line it prints is a vote that changed in between; read it. Read any `link not found again` line: the pair `vote 4055 item 21168` has a ruling (`deactivate`); any other pair has none, and is written down and left as it is.
 
-What no session read before this write (the review of 2026-12-25 after the plan's last milestone; added by the plan's retro). Fourteen of the 27 lines give a vote a number it does not hold now: the 11 `changed` (votes 3267, 3688, 3942, 4055, 4195, 4596, 5936, 7580, 7618, 8098 and 9989) and the 3 `set from NULL` (votes 10431, 10433 and 10435). Each new number is the last heading of the vote's own text as stored, the rule row `D255` of `docs/DEBT.md` describes; nobody read the heading and the motion of the 14 as every recovered vote of step 3 was read, and this script takes no `--withhold`. The review found two of them, votes 4055 and 8098, in the saved minutes, each with one heading that reads right; the minutes of the other twelve are not in the cache. The listing counts `resolution_number` links only, so it does not say whether each of the 14 holds an active link of any method: one that holds none is asked of the matcher's number tier, with its new number, at the next daily matching. This prints how many active links each holds (run by the retro on a throwaway database with no vote, where it printed no row; not run on production):
+What no session read before this write (the review of 2026-12-25 after the plan's last milestone; added by the plan's retro). Fourteen of the 27 lines give a vote a number it does not hold now: the 11 `changed` (votes 3267, 3688, 3942, 4055, 4195, 4596, 5936, 7580, 7618, 8098 and 9989) and the 3 `set from NULL` (votes 10431, 10433 and 10435). Each new number is the last heading of the vote's own text as stored, the rule row `D255` of `docs/DEBT.md` describes; nobody read the heading and the motion of the 14 as every recovered vote of step 3 was read, and this script took no `--withhold` then (it does now, and the commands here carry it; vote 4195 of the 14 has a ruling since 2026-12-26). The review found two of them, votes 4055 and 8098, in the saved minutes, each with one heading that reads right; the minutes of the other twelve are not in the cache. The listing counts `resolution_number` links only, so it does not say whether each of the 14 holds an active link of any method: one that holds none is asked of the matcher's number tier, with its new number, at the next daily matching. This prints how many active links each holds (run by the retro on a throwaway database with no vote, where it printed no row; not run on production):
 
     psql "$DATABASE_URL" -c "SELECT v.id, v.resolution_number, count(vai.id) FILTER (WHERE vai.is_active) AS active_links FROM votes v LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id WHERE v.id IN (3267, 3688, 3942, 4055, 4195, 4596, 5936, 7580, 7618, 8098, 9989, 10431, 10433, 10435) GROUP BY v.id, v.resolution_number ORDER BY v.id;"
 
-A vote of the 14 whose stored text (`votes.raw_text`) does not show the new number as the heading of the motion voted on is one to leave out, and the script has no way to leave one out: that is a stop, not a line to skip. Then write:
+A vote of the 14 whose stored text (`votes.raw_text`) does not show the new number as the heading of the motion voted on is one to leave out. Until 2026-12-26 the script had no way to leave one out; it now leaves out a vote named by a `withhold` line in `docs/runbooks/birmingham-vote-numbers-withheld.md`, so such a vote gets a line there, with its reason, and the listing is made again before anything is written. Then write:
 
-    venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham --apply
+    venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham --withhold docs/runbooks/birmingham-vote-numbers-withheld.md --apply
 
 Its last line is `updated=<n>`, n the number of `vote` lines (27 on the second run). It writes one statement, each vote only while it still holds the number the listing read, and changes no link. Then, without `--apply`:
 
-    venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham
+    venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham --withhold docs/runbooks/birmingham-vote-numbers-withheld.md
 
 Expect `changed=0`, `set to NULL=0 (whole passage read=0, a heading after the vote=0)` and `set from NULL=0`, and no `vote` line. Stop before step 3 if any of the three is above 0, and read the `vote` lines.
 
@@ -107,7 +111,7 @@ The undo is one statement setting `resolution_number = NULL` on the ids of the `
 
 ## Step 5. The correction agrees
 
-    venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham
+    venv/bin/python scripts/correct_vote_resolution_numbers.py --city birmingham --withhold docs/runbooks/birmingham-vote-numbers-withheld.md
 
 It writes nothing. Expect the three zeros of step 2 again (`changed=0`, `set to NULL=0 (whole passage read=0, a heading after the vote=0)`, `set from NULL=0`), and on the line `own tally only and no heading in the stored text, left alone=<n> (holding NULL=<n>, holding a number=<n>)` a `holding a number=` of at least the n of step 4. On the second read-only run that line read `left alone=3959 (holding NULL=3959, holding a number=0)`. This is the check that the correction and the recovery agree on production. If `set to NULL` or `changed` is above 0, do not run the correction with `--apply`; read the `vote <id>` lines it prints and find out why.
 

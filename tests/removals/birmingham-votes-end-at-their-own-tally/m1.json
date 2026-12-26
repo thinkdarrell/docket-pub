@@ -1,0 +1,145 @@
+{
+  "tests": [
+    "tests/unit/test_minutes_parser.py"
+  ],
+  "removals": [
+    {
+      "label": "a tally never runs past another Ayes label",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "        if between:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "a repeated label before the Nays label belongs to the tally before it",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "                ayes_end = repeated.start()\n            else:\n                continue",
+      "replace": "                continue\n            else:\n                continue"
+    },
+    {
+      "label": "the repeated label: only white space between it and the Nays label",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "not text[repeated.end():nays_label.start()].strip()",
+      "replace": "True"
+    },
+    {
+      "label": "the repeated label: a line end between it and the Nays label is white space",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "not text[repeated.end():nays_label.start()].strip()",
+      "replace": "not text[repeated.end():nays_label.start()].strip(\" \\t\")"
+    },
+    {
+      "label": "the repeated label: the text before it is only names",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "\n                    and _only_names(text[label.end():repeated.start()])):",
+      "replace": "):"
+    },
+    {
+      "label": "a label inside a tally already read starts no vote",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "        if label.start() < consumed:\n            continue\n",
+      "replace": "        if False:\n            continue\n"
+    },
+    {
+      "label": "the nays are what follows the label on its own line",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "_REST_OF_LINE_RE = re.compile(r\"[ \\t]*([^\\n]*)(?:\\n|\\Z)\")",
+      "replace": "_REST_OF_LINE_RE = re.compile(r\"\\s*([^\\n]*)(?:\\n|\\Z)\")"
+    },
+    {
+      "label": "the next line is looked at only when the Nays line is empty",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "        if not nays_text.strip():\n            following",
+      "replace": "        if True:\n            following"
+    },
+    {
+      "label": "the line after an empty Nays line is the nays only when None or names",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "if following and (_is_none(following.group(1)) or _only_names(following.group(1))):",
+      "replace": "if following:"
+    },
+    {
+      "label": "the line after an empty Nays line: None in any case",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "if following and (_is_none(following.group(1)) or _only_names(following.group(1))):",
+      "replace": "if following and _only_names(following.group(1)):"
+    },
+    {
+      "label": "the line after an empty Nays line: only names",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "if following and (_is_none(following.group(1)) or _only_names(following.group(1))):",
+      "replace": "if following and _is_none(following.group(1)):"
+    },
+    {
+      "label": "the Abstain line is read on its own line",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": ":[ \\t]*([^\\n]*)(?:\\n|\\Z)\", re.IGNORECASE)",
+      "replace": ":\\s*([^\\n]*)(?:\\n|\\Z)\", re.IGNORECASE)"
+    },
+    {
+      "label": "a Nays line may end the text",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "_REST_OF_LINE_RE = re.compile(r\"[ \\t]*([^\\n]*)(?:\\n|\\Z)\")",
+      "replace": "_REST_OF_LINE_RE = re.compile(r\"[ \\t]*([^\\n]*)\\n\")"
+    },
+    {
+      "label": "the line after an empty Nays line may end the text",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "_NEXT_LINE_RE = re.compile(r\"[ \\t]*([^\\n]+)(?:\\n|\\Z)\")",
+      "replace": "_NEXT_LINE_RE = re.compile(r\"[ \\t]*([^\\n]+)\\n\")"
+    },
+    {
+      "label": "an Abstain line may end the text",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": ":[ \\t]*([^\\n]*)(?:\\n|\\Z)\", re.IGNORECASE)",
+      "replace": ":[ \\t]*([^\\n]*)\\n\", re.IGNORECASE)"
+    },
+    {
+      "label": "a tally with no aye and no nay is no vote",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "        if not ayes and not nays:\n            continue\n\n        preamble",
+      "replace": "        if False:\n            continue\n\n        preamble"
+    },
+    {
+      "label": "more nays than ayes is failed",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "return \"failed\" if len(nays) > len(ayes) else \"passed\"",
+      "replace": "return \"passed\""
+    },
+    {
+      "label": "the block starts at the preamble phrase before the label",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "start = preamble.start() if preamble else label.start()",
+      "replace": "start = label.start()"
+    },
+    {
+      "label": "the preamble counts only directly before the label",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "being\\s+called)[:\\s]*\\Z\",",
+      "replace": "being\\s+called)[:\\s]*\","
+    },
+    {
+      "label": "the number is read with the minutes cut at the vote's own label",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "resolution_number=own_number(text[:label.end()]),",
+      "replace": "resolution_number=own_number(text[:end]),"
+    },
+    {
+      "label": "first reading: its number is read with the minutes cut at the end of the match",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "resolution_number=own_number(text[:match.end()]),",
+      "replace": "resolution_number=own_number(text[:label.end()]),"
+    },
+    {
+      "label": "first reading: the bare pattern skips what the block pattern read",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "        if any(abs(match.start() - pos) < 50 for pos in seen_positions):\n            continue",
+      "replace": "        if False:\n            continue"
+    },
+    {
+      "label": "first reading: a vote says which pattern read it",
+      "file": "src/docket/analysis/minutes_parser.py",
+      "find": "tally_end=label.end() if label else -1,\n        read_by=read_by,",
+      "replace": "tally_end=label.end() if label else -1,"
+    }
+  ]
+}

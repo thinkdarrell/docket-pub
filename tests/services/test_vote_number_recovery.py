@@ -1119,20 +1119,44 @@ SPANNED = (
 )
 
 
+def _stored_as_first_read(s: dict, clip: str, text: str, i: int) -> int:
+    """As `_stored`, with the i-th vote of the reading before the tally rule: a row as production holds it."""
+    from docket.analysis.minutes_parser import votes_as_first_read
+
+    first = votes_as_first_read(text)[i]
+    path = s["cache"] / f"minutes-{clip}.txt"
+    if not path.exists():
+        path.write_bytes(text.encode("utf-8"))
+    with db_cursor() as cur:
+        cur.execute("SELECT id FROM meetings WHERE municipality_id = %s AND external_id = %s",
+                    (s["city_id"], clip))
+        row = cur.fetchone()
+        meeting_id = row["id"] if row else _meeting(cur, s["city_id"], clip)
+        return _vote(cur, meeting_id, f"{clip}-vote-{i + 1}", first.raw_text,
+                     match_context=first.context[-200:])
+
+
 def test_a_block_the_parser_reads_across_two_tallies_is_read_at_its_first_tally(seeded):
-    """`Nays:` on the `Ayes:` line: the parser's block runs on to the next vote, and its number is that vote's."""
+    """`Nays:` on the `Ayes:` line: the first reading's block ran on to the next vote and took its number.
+
+    The parser now ends the vote at its own tally, so a row stored with the
+    first reading's text is no vote of the minutes as they are read today:
+    the recovery does not find it until the re-read of plan
+    `birmingham-votes-end-at-their-own-tally` has corrected its text, which is
+    why the re-read runs before the recovery.
+    """
+    from docket.analysis.minutes_parser import votes_as_first_read
     from docket.services.vote_number_recovery import plan_recovery
 
+    first = votes_as_first_read(SPANNED)
+    assert first[0].resolution_number == "223-109"
+    assert tally_count(first[0].raw_text) == 2 and "RESOLUTION NO. 223-109" in first[0].raw_text
     parsed = parse_minutes(SPANNED).votes
-    assert parsed[0].resolution_number == "223-109"
-    assert tally_count(parsed[0].raw_text) == 2 and "RESOLUTION NO. 223-109" in parsed[0].raw_text
-    vote_id = _stored(seeded, "9021", SPANNED, 0)
+    assert parsed[0].resolution_number == "222-19"
+    assert [len(v.ayes) for v in parsed] == [3, 3]
+    vote_id = _stored_as_first_read(seeded, "9021", SPANNED, 0)
     vote = _by_id(plan_recovery(SLUG, seeded["cache"]))[vote_id]
-    # The one heading of the vote's own passage, not the parser's number.
-    assert (vote["outcome"], vote["number"], vote["headings"]) == ("recovered", "222-19", ["222-19"])
-    shown = vote["passage_head"] + vote["passage_tail"]
-    assert shown.endswith("upon the roll being called the vote was as follows:\n")
-    assert "223-109" not in shown
+    assert (vote["outcome"], vote["number"]) == ("vote not found in the text", None)
 
 
 def test_a_shared_excerpt_is_read_at_the_hits_own_place(seeded):

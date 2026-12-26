@@ -1,0 +1,655 @@
+{
+  "tests": [
+    "tests/services/test_minutes_reread.py"
+  ],
+  "removals": [
+    {
+      "label": "links and the next match are looked at only for tally-corrected and new votes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "if vote[\"kind\"] in (TALLY_CORRECTED, NEW)]\n    if not looked:",
+      "replace": "if vote[\"kind\"] in (TALLY_CORRECTED, COUNT_CORRECTED, NEW)]\n    if not looked:"
+    },
+    {
+      "label": "a vote's links are listed in the order of their items",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "ORDER BY vai.agenda_item_id\"\"\",",
+      "replace": "ORDER BY vai.agenda_item_id DESC\"\"\","
+    },
+    {
+      "label": "the tiers are asked with the items of the vote's own meeting",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "match = _next_match(asked, items.get(vote[\"meeting_id\"], []),",
+      "replace": "match = _next_match(asked, [item for found in items.values() for item in found],"
+    },
+    {
+      "label": "the tiers are asked with the council's surnames",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                            surnames.get(vote[\"meeting_id\"], set()), None, [])",
+      "replace": "                            set(), None, [])"
+    },
+    {
+      "label": "the surnames are those of active members",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                 AND cm.active = TRUE\n                 AND (cm.term_start IS NULL OR cm.term_start <= m.meeting_date)",
+      "replace": "                 AND (cm.term_start IS NULL OR cm.term_start <= m.meeting_date)"
+    },
+    {
+      "label": "the surnames are those of members whose term had begun on the day",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                 AND (cm.term_start IS NULL OR cm.term_start <= m.meeting_date)\n",
+      "replace": ""
+    },
+    {
+      "label": "the surnames are those of members whose term had not ended on the day",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\n                 AND (cm.term_end IS NULL OR cm.term_end >= m.meeting_date)\"\"\",\n            (meeting_ids,),\n        )\n        for row in cur.fetchall():\n            if row[\"name\"]",
+      "replace": "\"\"\",\n            (meeting_ids,),\n        )\n        for row in cur.fetchall():\n            if row[\"name\"]"
+    },
+    {
+      "label": "the vote is asked with the number it will hold",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "asked = {\"id\": vote[\"id\"], \"resolution_number\": vote[\"number_new\"],",
+      "replace": "asked = {\"id\": vote[\"id\"], \"resolution_number\": vote[\"number_old\"],"
+    },
+    {
+      "label": "the vote is asked with the text it will hold",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\"match_context\": vote[\"match_context\"], \"raw_text\": vote[\"raw_text\"]}\n        # What the matcher",
+      "replace": "\"match_context\": vote[\"match_context\"], \"raw_text\": vote[\"stored_text\"] or vote[\"raw_text\"]}\n        # What the matcher"
+    },
+    {
+      "label": "a manual link is manual",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            if link[\"is_manual\"]:\n                link[\"verdict\"] = MANUAL",
+      "replace": "            if False:\n                link[\"verdict\"] = MANUAL"
+    },
+    {
+      "label": "a manual link is manual whether active or not",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            if link[\"is_manual\"]:\n                link[\"verdict\"] = MANUAL",
+      "replace": "            if link[\"is_manual\"] and link[\"is_active\"]:\n                link[\"verdict\"] = MANUAL"
+    },
+    {
+      "label": "an inactive link is inactive",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            elif not link[\"is_active\"]:\n                link[\"verdict\"] = INACTIVE",
+      "replace": "            elif False:\n                link[\"verdict\"] = INACTIVE"
+    },
+    {
+      "label": "of a consent vote's links only the consent links are kept",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "link[\"verdict\"] = KEPT if link[\"association_type\"] in _CONSENT_LINKS else TO_DEACTIVATE",
+      "replace": "link[\"verdict\"] = KEPT"
+    },
+    {
+      "label": "a consent_named link of a consent vote is kept",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "_CONSENT_LINKS = (\"consent_named\", \"consent_implicit\")",
+      "replace": "_CONSENT_LINKS = (\"consent_implicit\",)"
+    },
+    {
+      "label": "a consent_implicit link of a consent vote is kept",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "_CONSENT_LINKS = (\"consent_named\", \"consent_implicit\")",
+      "replace": "_CONSENT_LINKS = (\"consent_named\",)"
+    },
+    {
+      "label": "a consent vote's links are judged as a consent vote's",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            elif match == CONSENT_BLOCK:\n                link[\"verdict\"]",
+      "replace": "            elif False:\n                link[\"verdict\"]"
+    },
+    {
+      "label": "of a substantive vote's links only the one to the item the tiers name is kept",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "chosen = match is not None and match[\"item_id\"] == link[\"item_id\"]",
+      "replace": "chosen = match is not None"
+    },
+    {
+      "label": "the link to the item the tiers name is kept",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "chosen = match is not None and match[\"item_id\"] == link[\"item_id\"]",
+      "replace": "chosen = False"
+    },
+    {
+      "label": "only a tally-corrected vote holds links in the plan",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if vote[\"kind\"] == TALLY_CORRECTED:\n            vote[\"links\"] = own",
+      "replace": "        if True:\n            vote[\"links\"] = own"
+    },
+    {
+      "label": "a vote left with an active link has no next match",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if any(link[\"is_active\"] and link[\"verdict\"] != TO_DEACTIVATE for link in own):\n            continue",
+      "replace": "        if False:\n            continue"
+    },
+    {
+      "label": "an active manual link is an active link",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if any(link[\"is_active\"] and link[\"verdict\"] != TO_DEACTIVATE for link in own):",
+      "replace": "        if any(link[\"verdict\"] == KEPT for link in own):"
+    },
+    {
+      "label": "a link to deactivate is not an active link after the write",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if any(link[\"is_active\"] and link[\"verdict\"] != TO_DEACTIVATE for link in own):",
+      "replace": "        if any(link[\"is_active\"] for link in own):"
+    },
+    {
+      "label": "an inactive link is not an active link",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if any(link[\"is_active\"] and link[\"verdict\"] != TO_DEACTIVATE for link in own):",
+      "replace": "        if any(link[\"verdict\"] != TO_DEACTIVATE for link in own):"
+    },
+    {
+      "label": "no tier answering is next match none",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if match is None:\n            vote[\"next_match\"] = NO_MATCH",
+      "replace": "        if match is None:\n            vote[\"next_match\"] = None"
+    },
+    {
+      "label": "a consent vote's next match is the consent block",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            vote[\"next_match\"] = CONSENT_BLOCK",
+      "replace": "            vote[\"next_match\"] = NO_MATCH"
+    },
+    {
+      "label": "a link the vote already holds to the next item stays hidden",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\"stays_hidden\": any(link[\"item_id\"] == match[\"item_id\"] for link in own),",
+      "replace": "\"stays_hidden\": False,"
+    },
+    {
+      "label": "only a link to the next item itself stays hidden",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "\"stays_hidden\": any(link[\"item_id\"] == match[\"item_id\"] for link in own),",
+      "replace": "\"stays_hidden\": bool(own),"
+    },
+    {
+      "label": "the links are planned",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    _plan_links(planned)\n",
+      "replace": ""
+    },
+    {
+      "label": "each link is counted by its verdict",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "counts[_COUNT_OF_VERDICT[link[\"verdict\"]]] += 1",
+      "replace": "counts[_COUNT_OF_VERDICT[link[\"verdict\"]]] += 0"
+    },
+    {
+      "label": "a new vote carries the confidence ingest would store",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        entry[\"confidence\"] = raws[place].confidence\n",
+      "replace": ""
+    },
+    {
+      "label": "the save file is never written over",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "handle = open(save_path, \"x\")",
+      "replace": "handle = open(save_path, \"w\")"
+    },
+    {
+      "label": "the votes rows are saved",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "for table, key in ((\"votes\", \"id\"), (\"member_votes\", \"vote_id\"), (\"vote_agenda_items\", \"vote_id\")):",
+      "replace": "for table, key in ((\"member_votes\", \"vote_id\"), (\"vote_agenda_items\", \"vote_id\")):"
+    },
+    {
+      "label": "the member rows are saved",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "for table, key in ((\"votes\", \"id\"), (\"member_votes\", \"vote_id\"), (\"vote_agenda_items\", \"vote_id\")):",
+      "replace": "for table, key in ((\"votes\", \"id\"), (\"vote_agenda_items\", \"vote_id\")):"
+    },
+    {
+      "label": "the links are saved",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "for table, key in ((\"votes\", \"id\"), (\"member_votes\", \"vote_id\"), (\"vote_agenda_items\", \"vote_id\")):",
+      "replace": "for table, key in ((\"votes\", \"id\"), (\"member_votes\", \"vote_id\")):"
+    },
+    {
+      "label": "the rows are saved",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    _save_rows(slug, meetings, save_path)\n    result[\"save_path\"] = save_path\n",
+      "replace": "    result[\"save_path\"] = save_path\n"
+    },
+    {
+      "label": "the rows are saved before the first write",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    _save_rows(slug, meetings, save_path)\n    result[\"save_path\"] = save_path\n    for meeting, votes in meetings:\n        done = _write_meeting(meeting, votes)\n",
+      "replace": "    result[\"save_path\"] = save_path\n    for meeting, votes in meetings:\n        done = _write_meeting(meeting, votes)\n        save_path.exists() or _save_rows(slug, meetings, save_path)\n"
+    },
+    {
+      "label": "with nothing to write no save file is written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if not meetings:\n        return result\n",
+      "replace": ""
+    },
+    {
+      "label": "a plan made for another city is refused",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "    if plan.get(\"slug\") != slug:\n        raise ValueError(f\"the plan was made for",
+      "replace": "    if False:\n        raise ValueError(f\"the plan was made for"
+    },
+    {
+      "label": "a meeting with a stored vote not found is not written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "if vote[\"kind\"] in _WRITTEN_KINDS] if meeting[\"write\"] else []",
+      "replace": "if vote[\"kind\"] in _WRITTEN_KINDS] if True else []"
+    },
+    {
+      "label": "a vote left alone is not written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "votes = [vote for vote in meeting[\"votes\"] if vote[\"kind\"] in _WRITTEN_KINDS] if meeting[\"write\"] else []",
+      "replace": "votes = [vote for vote in meeting[\"votes\"] if vote[\"kind\"] != UNCHANGED] if meeting[\"write\"] else []"
+    },
+    {
+      "label": "a meeting with no vote to write is not listed",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if votes:\n            meetings.append((meeting, votes))",
+      "replace": "        if True:\n            meetings.append((meeting, votes))"
+    },
+    {
+      "label": "a corrected row is written only while it holds the text the plan read",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                       AND v.raw_text = x.stored_text\n",
+      "replace": ""
+    },
+    {
+      "label": "a corrected row is written only while it is a vote of the meeting",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                       AND v.meeting_id = {int(meeting_id)}\n",
+      "replace": ""
+    },
+    {
+      "label": "a corrected row is written only while it is a minutes vote",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                       AND v.source = 'minutes_text'\n                       AND v.minutes_reader IS NULL\n                 RETURNING v.id",
+      "replace": "                       AND v.minutes_reader IS NULL\n                 RETURNING v.id"
+    },
+    {
+      "label": "a corrected row is written only while it is the first writer's",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                       AND v.minutes_reader IS NULL\n                 RETURNING v.id",
+      "replace": "                 RETURNING v.id"
+    },
+    {
+      "label": "a text-corrected row's counts are not written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "[(vote[\"id\"], vote[\"stored_text\"], vote[\"kind\"] in _RECOUNTED_KINDS,",
+      "replace": "[(vote[\"id\"], vote[\"stored_text\"], True,"
+    },
+    {
+      "label": "a recounted row's counts are written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "[(vote[\"id\"], vote[\"stored_text\"], vote[\"kind\"] in _RECOUNTED_KINDS,",
+      "replace": "[(vote[\"id\"], vote[\"stored_text\"], False,"
+    },
+    {
+      "label": "the yeas are written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "SET yeas = CASE WHEN x.counted THEN x.yeas ELSE v.yeas END,",
+      "replace": "SET yeas = v.yeas,"
+    },
+    {
+      "label": "the nays are written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "nays = CASE WHEN x.counted THEN x.nays ELSE v.nays END,",
+      "replace": "nays = v.nays,"
+    },
+    {
+      "label": "the abstentions are written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "abstentions = CASE WHEN x.counted THEN x.abstentions ELSE v.abstentions END,",
+      "replace": "abstentions = v.abstentions,"
+    },
+    {
+      "label": "the result is written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "result = CASE WHEN x.counted THEN x.result ELSE v.result END,",
+      "replace": "result = v.result,"
+    },
+    {
+      "label": "a count-corrected row's number is not written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                  vote[\"kind\"] == TALLY_CORRECTED, *vote[\"read\"], vote[\"number_new\"],",
+      "replace": "                  True, *vote[\"read\"], vote[\"number_new\"],"
+    },
+    {
+      "label": "a tally-corrected row's number is written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                  vote[\"kind\"] == TALLY_CORRECTED, *vote[\"read\"], vote[\"number_new\"],",
+      "replace": "                  False, *vote[\"read\"], vote[\"number_new\"],"
+    },
+    {
+      "label": "the text is written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                           raw_text = x.raw_text,\n",
+      "replace": "                           raw_text = v.raw_text,\n"
+    },
+    {
+      "label": "the context is written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                           match_context = x.match_context\n                      FROM",
+      "replace": "                           match_context = v.match_context\n                      FROM"
+    },
+    {
+      "label": "corrected counts the rows the first statement changed",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        done[\"corrected\"] = len(changed)",
+      "replace": "        done[\"corrected\"] = len(corrected)"
+    },
+    {
+      "label": "the member rows of a recounted row are deleted",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            cur.execute(\"DELETE FROM member_votes WHERE vote_id = ANY(%s)\", ([vote[\"id\"] for vote in recounted],))",
+      "replace": "            cur.execute(\"SELECT 1 WHERE 0 = ANY(%s)\", ([vote[\"id\"] for vote in recounted],))"
+    },
+    {
+      "label": "only a recounted row's member rows are rewritten",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "recounted = [vote for vote in corrected if vote[\"kind\"] in _RECOUNTED_KINDS and vote[\"id\"] in changed]",
+      "replace": "recounted = [vote for vote in corrected if vote[\"members\"] is not None and vote[\"id\"] in changed]\n        cur.execute(\"DELETE FROM member_votes WHERE vote_id = ANY(%s)\", ([vote[\"id\"] for vote in corrected],))"
+    },
+    {
+      "label": "a count-corrected row's member rows are rewritten",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "_RECOUNTED_KINDS = (TALLY_CORRECTED, COUNT_CORRECTED)",
+      "replace": "_RECOUNTED_KINDS = (TALLY_CORRECTED,)"
+    },
+    {
+      "label": "the member rows of a row the first statement did not change are kept",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "recounted = [vote for vote in corrected if vote[\"kind\"] in _RECOUNTED_KINDS and vote[\"id\"] in changed]",
+      "replace": "recounted = [vote for vote in corrected if vote[\"kind\"] in _RECOUNTED_KINDS]"
+    },
+    {
+      "label": "a new vote is added only when its swallowing row was changed",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "new = [vote for vote in votes if vote[\"kind\"] == NEW and vote[\"after_id\"] in changed]",
+      "replace": "new = [vote for vote in votes if vote[\"kind\"] == NEW]"
+    },
+    {
+      "label": "a new vote's number is above the highest of the meeting",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "%s::text || (top.n + x.place)::text,",
+      "replace": "%s::text || (top.n + x.place - 1)::text,"
+    },
+    {
+      "label": "the highest number is of votes of any source",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                    WHERE meeting_id = %s\n                      AND left(external_id, %s) = %s",
+      "replace": "                    WHERE meeting_id = %s AND source = 'minutes_text'\n                      AND left(external_id, %s) = %s"
+    },
+    {
+      "label": "the highest number is of the meeting's votes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                    WHERE meeting_id = %s\n                      AND left(external_id, %s) = %s",
+      "replace": "                    WHERE %s IS NOT NULL\n                      AND left(external_id, %s) = %s"
+    },
+    {
+      "label": "the highest number is of ids that begin with the clip",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                      AND left(external_id, %s) = %s\n",
+      "replace": "                      AND %s > 0 AND %s <> ''\n"
+    },
+    {
+      "label": "the new votes are numbered in the order of the minutes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "for place, vote in enumerate(new, 1)],",
+      "replace": "for place, vote in enumerate(reversed(new), 1)],"
+    },
+    {
+      "label": "each inserted id is the vote's in the order of the minutes",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "inserted = sorted(cur.fetchall(), key=lambda row: int(row[\"external_id\"][len(prefix):]))",
+      "replace": "inserted = sorted(cur.fetchall(), key=lambda row: -int(row[\"external_id\"][len(prefix):]))"
+    },
+    {
+      "label": "a new vote is a minutes vote",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                           'minutes_text', x.confidence, x.number,",
+      "replace": "                           'manual', x.confidence, x.number,"
+    },
+    {
+      "label": "a new vote takes its number",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "'minutes_text', x.confidence, x.number, x.match_context, x.raw_text",
+      "replace": "'minutes_text', x.confidence, NULL, x.match_context, x.raw_text"
+    },
+    {
+      "label": "the votes added are counted",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            done[\"added\"] = len(inserted)",
+      "replace": "            done[\"added\"] = 0"
+    },
+    {
+      "label": "each vote added is reported with the row that swallowed it",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                done[\"inserted\"].append({\"id\": row[\"id\"], \"after_id\": vote[\"after_id\"],",
+      "replace": "                done[\"inserted\"].append({\"id\": row[\"id\"], \"after_id\": None,"
+    },
+    {
+      "label": "a new vote's member rows are written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                members += [(row[\"id\"], member[\"council_member_id\"], member[\"member_name\"], member[\"position\"])\n                            for member in vote[\"members\"]]",
+      "replace": "                members += []"
+    },
+    {
+      "label": "a recounted row's member rows are written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            (vote[\"id\"], member[\"council_member_id\"], member[\"member_name\"], member[\"position\"])\n            for vote in recounted for member in vote[\"members\"]\n",
+      "replace": "            (vote[\"id\"], member[\"council_member_id\"], member[\"member_name\"], member[\"position\"])\n            for vote in recounted for member in vote[\"members\"][:0]\n"
+    },
+    {
+      "label": "a member row carries its member",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "values = _values(cur, \"(%s::int, %s::int, %s::text, %s::text)\", members)",
+      "replace": "values = _values(cur, \"(%s::int, NULLIF(%s::int, %s::int), %s::text, %s::text)\", [(m[0], m[1], *m[1:]) for m in members])"
+    },
+    {
+      "label": "only the links to deactivate are hidden",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "for link in vote[\"links\"] or () if link[\"verdict\"] == TO_DEACTIVATE]",
+      "replace": "for link in vote[\"links\"] or () if link[\"verdict\"] in (TO_DEACTIVATE, KEPT)]"
+    },
+    {
+      "label": "the links of a row the first statement did not change are kept",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "hide = [(vote[\"id\"], link[\"item_id\"]) for vote in corrected if vote[\"id\"] in changed",
+      "replace": "hide = [(vote[\"id\"], link[\"item_id\"]) for vote in corrected"
+    },
+    {
+      "label": "a link is hidden only while active",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                       AND vai.is_active\n                       AND vai.is_manual = FALSE\"\"\"",
+      "replace": "                       AND vai.is_manual = FALSE\"\"\""
+    },
+    {
+      "label": "a link is hidden only while not manual",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                       AND vai.is_active\n                       AND vai.is_manual = FALSE\"\"\"",
+      "replace": "                       AND vai.is_active\"\"\""
+    },
+    {
+      "label": "a hidden link's updated_at is set",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                       SET is_active = FALSE, updated_at = NOW()\n                      FROM (VALUES {values}) AS x(vote_id, item_id)",
+      "replace": "                       SET is_active = FALSE\n                      FROM (VALUES {values}) AS x(vote_id, item_id)"
+    },
+    {
+      "label": "the links hidden are counted",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            done[\"links_deactivated\"] = cur.rowcount",
+      "replace": "            done[\"links_deactivated\"] = len(hide)"
+    },
+    {
+      "label": "a meeting in which no row was changed is not counted as written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "result[\"counts\"][\"meetings_written\"] += done[\"corrected\"] > 0",
+      "replace": "result[\"counts\"][\"meetings_written\"] += 1"
+    },
+    {
+      "label": "each meeting is reported when written",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        if report is not None:\n            report(done)\n",
+      "replace": ""
+    },
+    {
+      "label": "the totals add up the meetings",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "            result[\"counts\"][key] += done[key]",
+      "replace": "            result[\"counts\"][key] = done[key]"
+    },
+    {
+      "label": "the listing's head holds the links of tally-corrected votes",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        f\"links of tally-corrected votes: kept={counts['links_kept']} \"\n        f\"to deactivate={counts['links_to_deactivate']} manual={counts['links_manual']} \"\n        f\"inactive={counts['links_inactive']}\",\n",
+      "replace": ""
+    },
+    {
+      "label": "a tally-corrected vote's line holds its links",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "            line += f\"; {_number_part(vote)}; {_links_part(vote['links'])}\"",
+      "replace": "            line += f\"; {_number_part(vote)}\""
+    },
+    {
+      "label": "each link to deactivate is named",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if hide:\n        part += \" (\" + \", \".join(",
+      "replace": "    if False:\n        part += \" (\" + \", \".join("
+    },
+    {
+      "label": "a link made by no method says so",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "by {link['match_method'] or 'no method'}\" for link in hide",
+      "replace": "by {link['match_method']}\" for link in hide"
+    },
+    {
+      "label": "manual and inactive links are named only when there are any",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        if of(verdict):\n            part += f\", {verdict} {len(of(verdict))}\"",
+      "replace": "        if True:\n            part += f\", {verdict} {len(of(verdict))}\""
+    },
+    {
+      "label": "manual links are named",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "for verdict in (reread.MANUAL, reread.INACTIVE):",
+      "replace": "for verdict in (reread.INACTIVE,):"
+    },
+    {
+      "label": "inactive links are named",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "for verdict in (reread.MANUAL, reread.INACTIVE):",
+      "replace": "for verdict in (reread.MANUAL,):"
+    },
+    {
+      "label": "the next match is printed",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if vote[\"next_match\"] is not None:\n        line += f\"; {_next_match_part(vote['next_match'])}\"\n",
+      "replace": ""
+    },
+    {
+      "label": "a next match that stays hidden says so",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "return part + (\", a link that stays hidden\" if next_match[\"stays_hidden\"] else \"\")",
+      "replace": "return part"
+    },
+    {
+      "label": "the next match stands before the names not on the roster",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    if vote[\"next_match\"] is not None:\n        line += f\"; {_next_match_part(vote['next_match'])}\"\n    if vote[\"unresolved\"]:\n        line += f\"; not on the roster: {', '.join(vote['unresolved'])}\"\n",
+      "replace": "    if vote[\"unresolved\"]:\n        line += f\"; not on the roster: {', '.join(vote['unresolved'])}\"\n    if vote[\"next_match\"] is not None:\n        line += f\"; {_next_match_part(vote['next_match'])}\"\n"
+    },
+    {
+      "label": "a passage holds the vote's links",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "            \"links\": vote[\"links\"],\n",
+      "replace": ""
+    },
+    {
+      "label": "a passage holds the vote's next match",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "            \"next_match\": vote[\"next_match\"],\n",
+      "replace": ""
+    },
+    {
+      "label": "apply reads the written rulings",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    withheld = read_withheld(args.withhold) if args.withhold is not None else None\n    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)\n    lines: list[str] = []",
+      "replace": "    withheld = None\n    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)\n    lines: list[str] = []"
+    },
+    {
+      "label": "apply reads the named clips",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    plan = reread.plan_reread(args.city, args.cache, args.clip, withheld)\n    lines: list[str] = []",
+      "replace": "    plan = reread.plan_reread(args.city, args.cache, None, withheld)\n    lines: list[str] = []"
+    },
+    {
+      "label": "apply prints the listing",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    for line in reread_listing(plan):\n        say(line)\n",
+      "replace": ""
+    },
+    {
+      "label": "apply says where the rows are saved, once",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        if not lines or not lines[-1].startswith((\"inserted vote \", \"clip \")):\n            say(f\"rows saved to {args.save}\")",
+      "replace": "        if True:\n            say(f\"rows saved to {args.save}\")"
+    },
+    {
+      "label": "apply says where the rows are saved",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        if not lines or not lines[-1].startswith((\"inserted vote \", \"clip \")):\n            say(f\"rows saved to {args.save}\")",
+      "replace": "        if False:\n            say(f\"rows saved to {args.save}\")"
+    },
+    {
+      "label": "apply prints each inserted vote",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        for vote in meeting[\"inserted\"]:\n            say(",
+      "replace": "        for vote in meeting[\"inserted\"][:0]:\n            say("
+    },
+    {
+      "label": "apply prints each meeting's line",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        say(f\"clip {meeting['clip']}: corrected={meeting['corrected']} added={meeting['added']} \"\n            f\"links deactivated={meeting['links_deactivated']}\")\n",
+      "replace": "        pass\n"
+    },
+    {
+      "label": "apply says nothing to do",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "            say(\"nothing to do\")",
+      "replace": "            say(\"nothing written\")"
+    },
+    {
+      "label": "apply prints the totals",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "            say(f\"meetings written={counts['meetings_written']} votes corrected={counts['corrected']} \"\n                f\"votes added={counts['added']} links deactivated={counts['links_deactivated']}\")",
+      "replace": "            pass"
+    },
+    {
+      "label": "a save file that exists is exit 1",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        print(str(exc), file=sys.stderr)\n        return 1\n    finally:",
+      "replace": "        print(str(exc), file=sys.stderr)\n        return 0\n    finally:"
+    },
+    {
+      "label": "the refusal names the file",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        print(str(exc), file=sys.stderr)\n        return 1\n    finally:",
+      "replace": "        print(\"refused\", file=sys.stderr)\n        return 1\n    finally:"
+    },
+    {
+      "label": "--out keeps the listing and the lines of the write",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "        if args.out is not None:\n            args.out.write_text(\"\".join(line + \"\\n\" for line in lines))\n    return 0",
+      "replace": "        if False:\n            args.out.write_text(\"\".join(line + \"\\n\" for line in lines))\n    return 0"
+    },
+    {
+      "label": "apply wants --save",
+      "file": "scripts/reread_minutes_votes.py",
+      "find": "    apply.add_argument(\"--save\", required=True, type=Path, metavar=\"FILE\",",
+      "replace": "    apply.add_argument(\"--save\", default=Path(\"saved.json\"), type=Path, metavar=\"FILE\","
+    }
+  ]
+}
