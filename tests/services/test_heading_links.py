@@ -938,3 +938,767 @@ def test_a_heading_with_no_title_is_printed_as_such(city, capsys):
     assert capsys.readouterr().out.splitlines()[1] == (
         "1 (no title) | one-to-one=1 (text_similarity=1) consent=0 video=0 | votes=1 meetings=1 "
         "| 2012-10-02..2012-10-02")
+
+
+# --- the apply (plan `birmingham-vote-links-stop-the-damage`, M6) -----------------
+#
+# `apply_hide` is the one function of the module that writes. Each test below holds it to
+# one property: it deletes no row; it writes only the links its own transaction listed, and
+# only while each is still active, not manual and on the vote and item listed; it is held to
+# the two counts it is given; it saves the rows first, to a file it never writes over; a dry
+# run and a second run write nothing; and a database without migration 053 is refused.
+
+KEPT_TEXT = "Councilmember Smith moved that the nominations to the Library Board be confirmed." + TALLY
+
+HIDE_SQL = (
+    "UPDATE vote_agenda_items vai SET is_active = FALSE, deactivated_reason = 'heading', updated_at = NOW() "
+    "FROM unnest(%s::int[], %s::int[], %s::int[]) AS listed(id, vote_id, item_id) "
+    "WHERE vai.id = listed.id AND vai.vote_id = listed.vote_id AND vai.agenda_item_id = listed.item_id "
+    "AND vai.is_active AND vai.is_manual = FALSE"
+)
+KEEP_SQL = (
+    "UPDATE vote_agenda_items vai SET is_manual = TRUE, updated_at = NOW() "
+    "FROM unnest(%s::int[], %s::int[], %s::int[]) AS listed(id, vote_id, item_id) "
+    "WHERE vai.id = listed.id AND vai.vote_id = listed.vote_id AND vai.agenda_item_id = listed.item_id "
+    "AND vai.is_active AND vai.is_manual = FALSE"
+)
+SAVE_SQL = "SELECT * FROM vote_agenda_items WHERE id = ANY(%s) ORDER BY id FOR UPDATE"
+
+
+@pytest.fixture
+def hideable(city):
+    """What a meeting on production holds: six listed links (two one-to-one, a consent link, a
+    video link, a link of another kind, and a one-to-one link a ruling keeps) and beside them
+    every link the apply must not touch."""
+    s = dict(city)
+    with db_cursor() as cur:
+        m = s["meeting_id"] = _meeting(cur, s["city_id"], "9161", date(2012, 11, 6))
+        s["roll"] = _item(cur, m, "ROLL CALL", number="1")
+        s["old"] = _item(cur, m, "OLD AND NEW BUSINESS", description="", cue=200.0)
+        s["clerk"] = _item(cur, m, "COMMUNICATIONS FROM THE CITY CLERK", consent=True)
+        s["nominations"] = _item(cur, m, "NOMINATIONS TO BOARDS AND AGENCIES")
+        s["pledge"] = _item(cur, m, "PLEDGE OF ALLEGIANCE: COUNCIL PRESIDENT")
+        s["invocation"] = _item(cur, m, "INVOCATION")
+        s["consent_item"] = _item(cur, m, "CONSENT ITEM 2.\nA Resolution accepting a bid", number="2",
+                                  consent=True)
+        s["lien"] = _item(cur, m, "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", number="7")
+        s["pharmacy"] = _item(cur, m, "ITEM 6.\nAn Ordinance rezoning certain property for a pharmacy",
+                              number="8")
+        # Listed.
+        s["none"] = _vote(cur, m, ONLY_THE_HEADING)
+        s["none_link"] = _link(cur, s["none"], s["roll"])
+        s["text"] = _vote(cur, m, THE_LIEN)
+        s["text_link"] = _link(cur, s["text"], s["roll"], method="structured_fact", confidence=0.85)
+        s["consent"] = _vote(cur, m, CONSENT_VOTE)
+        s["consent_link"] = _link(cur, s["consent"], s["clerk"], kind="consent_named",
+                                  method="consent_block_named", confidence=1.0)
+        s["consent_real_link"] = _link(cur, s["consent"], s["consent_item"], kind="consent_implicit",
+                                       method="consent_block_default", confidence=0.8)
+        s["video"] = _vote(cur, m, None, source="video_ocr", at=250.0)
+        s["video_link"] = _link(cur, s["video"], s["old"], method="timestamp", confidence=1.0)
+        s["positional"] = _vote(cur, m)
+        s["positional_link"] = _link(cur, s["positional"], s["nominations"], kind="positional", method=None,
+                                     confidence=0.5)
+        s["kept"] = _vote(cur, m, KEPT_TEXT)
+        s["kept_link"] = _link(cur, s["kept"], s["nominations"])
+        # Not listed: a link to a row with a marker, a manual link and a hidden link to a
+        # heading, and another city's link to a heading.
+        s["to_marker"] = _vote(cur, m)
+        s["to_marker_link"] = _link(cur, s["to_marker"], s["pharmacy"])
+        s["manual"] = _vote(cur, m)
+        s["manual_link"] = _link(cur, s["manual"], s["pledge"], manual=True)
+        s["hidden"] = _vote(cur, m)
+        s["hidden_link"] = _link(cur, s["hidden"], s["invocation"], active=False)
+        other = _meeting(cur, s["other_city_id"], "9162", date(2012, 11, 6))
+        s["other_city_link"] = _link(cur, _vote(cur, other), _item(cur, other, "ROLL CALL"))
+    s["hide"] = sorted(s[key] for key in ("none_link", "text_link", "consent_link", "video_link",
+                                          "positional_link"))
+    s["keep"] = [(s["kept"], s["nominations"])]
+    return s
+
+
+def _rows() -> dict:
+    """Every row of the link table, whole, by id."""
+    with db_cursor() as cur:
+        cur.execute("SELECT * FROM vote_agenda_items ORDER BY id")
+        return {row["id"]: dict(row) for row in cur.fetchall()}
+
+
+def _as_json(row: dict) -> dict:
+    return json.loads(json.dumps(row, default=str))
+
+
+def _apply_hide(s: dict, save_path, **kwargs):
+    from docket.services.heading_links import apply_hide
+
+    args = {"expect_hide": 5, "expect_keep": 1, "keep": s["keep"], "save_path": save_path, **kwargs}
+    return apply_hide(SLUG, **args)
+
+
+def _elsewhere(statement: str, params=None) -> None:
+    """Run and commit one statement on a connection of its own, as another writer would."""
+    from docket.config import DATABASE_URL
+
+    conn = psycopg2.connect(DATABASE_URL)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SET lock_timeout = '300ms'")
+            cur.execute(statement, params)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _recording_apply(monkeypatch, before=None) -> list[str]:
+    """Record every statement the apply's cursor runs; `before(statement)` is called ahead of
+    each, and may write through `_elsewhere`, which this cursor class does not see."""
+    from docket.services import heading_links
+
+    made: list[str] = []
+
+    class Recording(psycopg2.extras.RealDictCursor):
+        def execute(self, query, vars=None):
+            statement = " ".join((query if isinstance(query, str) else query.decode()).split())
+            if before is not None:
+                before(statement)
+            made.append(statement)
+            return super().execute(query, vars)
+
+    monkeypatch.setattr(heading_links.psycopg2.extras, "RealDictCursor", Recording)
+    return made
+
+
+def _keep_file(tmp_path, s: dict, *more: str):
+    path = tmp_path / "kept.md"
+    path.write_text("\n".join([
+        "# Links to a heading that are kept", "",
+        f"- vote {s['kept']} item {s['nominations']} | keep | the vote confirmed the nominations",
+        *more, ""]))
+    return path
+
+
+def _apply_args(s: dict, keep_path, save_path, *more: str, hide=5, keep=1) -> list[str]:
+    return ["apply", "--city", SLUG, "--keep", str(keep_path), "--expect-hide", str(hide),
+            "--expect-keep", str(keep), "--save", str(save_path), *more]
+
+
+def test_apply_hides_the_listed_links_with_the_reason_and_deletes_nothing(hideable, tmp_path):
+    s = hideable
+    before, sums = _rows(), _checksums()
+    save_path = tmp_path / "saved.json"
+
+    result = _apply_hide(s, save_path, write=True)
+
+    assert result == {"slug": SLUG, "outcome": "written", "to_hide": 5, "to_keep": 1, "not_listed": [],
+                      "hidden": 5, "kept": 1, "save_path": save_path}
+    after = _rows()
+    # No row deleted and none added.
+    assert sorted(after) == sorted(before)
+    for link_id in s["hide"]:
+        was, now = before[link_id], after[link_id]
+        assert was["is_active"] is True and was["deactivated_reason"] is None
+        assert now == {**was, "is_active": False, "deactivated_reason": "heading", "updated_at": now["updated_at"]}
+        assert now["updated_at"] > was["updated_at"]
+    was, now = before[s["kept_link"]], after[s["kept_link"]]
+    assert now == {**was, "is_manual": True, "updated_at": now["updated_at"]}
+    assert now["updated_at"] > was["updated_at"] and now["is_active"] is True and now["deactivated_reason"] is None
+    # Every other link, of this city and of any other, is as it was, column for column.
+    written = {*s["hide"], s["kept_link"]}
+    assert {i: row for i, row in after.items() if i not in written} == {
+        i: row for i, row in before.items() if i not in written}
+    for key in ("consent_real_link", "to_marker_link", "manual_link", "hidden_link", "other_city_link"):
+        assert after[s[key]] == before[s[key]]
+    # And no vote and no agenda row was written.
+    now_sums = _checksums()
+    assert (now_sums[0], now_sums[2]) == (sums[0], sums[2])
+    assert now_sums[1][0] == sums[1][0]
+
+
+def test_apply_is_one_statement_for_the_hide_and_one_for_the_kept(hideable, tmp_path, monkeypatch):
+    """Decision `0026`: one targeted statement, never a statement per row. And no statement
+    of the apply deletes or inserts."""
+    s = hideable
+    made = _recording_apply(monkeypatch)
+
+    _apply_hide(s, tmp_path / "saved.json", write=True)
+    made = list(made)
+
+    assert made[0].startswith("SELECT 1 FROM information_schema.columns ")
+    assert made[-3:] == [SAVE_SQL, HIDE_SQL, KEEP_SQL]
+    assert all(statement.startswith("SELECT ") for statement in made[:-2])
+    assert not any(word in statement.upper() for statement in made
+                   for word in ("DELETE", "INSERT", "TRUNCATE", "DROP ", "ALTER "))
+    assert "FOR UPDATE" not in " ".join(made[:-3])
+
+
+def test_apply_runs_no_statement_for_a_half_that_is_empty(hideable, tmp_path, monkeypatch):
+    s = hideable
+    made = _recording_apply(monkeypatch)
+
+    # No link kept: the hide alone.
+    result = _apply_hide(s, tmp_path / "saved.json", keep=[], expect_hide=6, expect_keep=0, write=True)
+    assert (result["hidden"], result["kept"]) == (6, 0)
+    assert [x for x in made if x.startswith("UPDATE")] == [HIDE_SQL]
+    document = json.loads((tmp_path / "saved.json").read_text())
+    assert len(document["hidden"]) == 6 and document["kept_as_manual"] == []
+
+
+def test_apply_with_every_listed_link_kept_hides_none(hideable, tmp_path, monkeypatch):
+    s = hideable
+    made = _recording_apply(monkeypatch)
+    before = _rows()
+    with db_cursor() as cur:
+        cur.execute("SELECT vote_id, agenda_item_id FROM vote_agenda_items WHERE id = ANY(%s) ORDER BY id",
+                    ([*s["hide"], s["kept_link"]],))
+        every = [(row["vote_id"], row["agenda_item_id"]) for row in cur.fetchall()]
+    del made[:]
+
+    result = _apply_hide(s, tmp_path / "saved.json", keep=every, expect_hide=0, expect_keep=6, write=True)
+
+    assert (result["outcome"], result["hidden"], result["kept"]) == ("written", 0, 6)
+    assert [x for x in made if x.startswith("UPDATE")] == [KEEP_SQL]
+    after = _rows()
+    assert all(after[i]["is_active"] and after[i]["is_manual"] and after[i]["deactivated_reason"] is None
+               for i in [*s["hide"], s["kept_link"]])
+    assert sorted(after) == sorted(before)
+
+
+@pytest.mark.parametrize("write", [True, False])
+@pytest.mark.parametrize("expect_hide, expect_keep", [(4, 1), (6, 1), (5, 0), (5, 2), (1, 5)])
+def test_apply_refuses_when_the_count_is_not_the_one_expected(hideable, tmp_path, write, expect_hide, expect_keep):
+    s = hideable
+    before = _rows()
+    save_path = tmp_path / "saved.json"
+
+    result = _apply_hide(s, save_path, expect_hide=expect_hide, expect_keep=expect_keep, write=write)
+
+    assert result == {"slug": SLUG, "outcome": "not as expected", "to_hide": 5, "to_keep": 1, "not_listed": [],
+                      "hidden": 0, "kept": 0, "save_path": None}
+    assert _rows() == before
+    assert not save_path.exists()
+
+
+def test_the_script_refuses_a_count_it_was_not_told_to_expect(hideable, tmp_path, capsys):
+    s = hideable
+    before = _rows()
+    keep_path, save_path = _keep_file(tmp_path, s), tmp_path / "saved.json"
+
+    assert _script_main()(_apply_args(s, keep_path, save_path, "--yes", hide=4)) == 3
+
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == ["to hide=5 expected=4", "to keep=1 expected=1"]
+    assert captured.err.splitlines() == ["refused: the listing is not the one expected; nothing written"]
+    assert _rows() == before and not save_path.exists()
+
+    assert _script_main()(_apply_args(s, keep_path, save_path, keep=0)) == 3
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == ["to hide=5 expected=5", "to keep=1 expected=0"]
+    assert captured.err.splitlines() == ["refused: the listing is not the one expected; nothing written"]
+    assert _rows() == before and not save_path.exists()
+
+
+CHANGES = {
+    "made manual": "UPDATE vote_agenda_items SET is_manual = TRUE WHERE id = %(link)s",
+    "hidden": "UPDATE vote_agenda_items SET is_active = FALSE WHERE id = %(link)s",
+    "moved to another item": "UPDATE vote_agenda_items SET agenda_item_id = %(item)s WHERE id = %(link)s",
+    "moved to another vote": "UPDATE vote_agenda_items SET vote_id = %(vote)s WHERE id = %(link)s",
+    "deleted": "DELETE FROM vote_agenda_items WHERE id = %(link)s",
+}
+
+
+@pytest.mark.parametrize("change", sorted(CHANGES))
+@pytest.mark.parametrize("target", ["none_link", "kept_link"])
+def test_apply_rolls_back_when_a_row_changed_under_it(hideable, tmp_path, monkeypatch, change, target):
+    """A link changed by a second connection between the listing and the statement: the
+    statement does not reach it, its row count is short, and the whole apply is rolled back."""
+    from docket.services.heading_links import Refused
+
+    s = hideable
+    save_path = tmp_path / "saved.json"
+    changed: list[dict] = []
+
+    def before(statement):
+        if statement == SAVE_SQL:
+            _elsewhere(CHANGES[change], {"link": s[target], "item": s["pharmacy"], "vote": s["hidden"]})
+            changed.append(_rows())
+
+    made = _recording_apply(monkeypatch, before)
+
+    with pytest.raises(Refused) as refused:
+        _apply_hide(s, save_path, write=True)
+    made = list(made)
+
+    assert str(refused.value) == (
+        "refused: 4 rows would change where 5 were listed; rolled back" if target == "none_link"
+        else "refused: 0 rows would change where 1 were listed; rolled back")
+    # The hide is tried first, and the kept link's statement only after it held.
+    assert [x for x in made if x.startswith("UPDATE")] == ([HIDE_SQL] if target == "none_link"
+                                                           else [HIDE_SQL, KEEP_SQL])
+    # Nothing of the apply is left: every row is as the other writer left it.
+    assert len(changed) == 1 and _rows() == changed[0]
+    assert not save_path.exists() and list(tmp_path.iterdir()) == []
+
+
+def test_the_script_says_rolled_back_and_exits_3(hideable, tmp_path, monkeypatch, capsys):
+    s = hideable
+    keep_path, save_path = _keep_file(tmp_path, s), tmp_path / "saved.json"
+    changed: list[dict] = []
+
+    def before(statement):
+        if statement == SAVE_SQL:
+            _elsewhere(CHANGES["made manual"], {"link": s["video_link"]})
+            changed.append(_rows())
+
+    _recording_apply(monkeypatch, before)
+
+    assert _script_main()(_apply_args(s, keep_path, save_path, "--yes")) == 3
+
+    captured = capsys.readouterr()
+    assert captured.err.splitlines() == ["refused: 4 rows would change where 5 were listed; rolled back"]
+    assert captured.out == ""
+    assert _rows() == changed[0] and not save_path.exists()
+
+
+def test_the_rows_are_locked_from_the_save_to_the_end(hideable, tmp_path, monkeypatch):
+    """Between the read that is saved and the statements no other writer can change a listed
+    row, so the file holds what the statements wrote over."""
+    s = hideable
+    before_rows = _rows()
+    save_path = tmp_path / "saved.json"
+    tried: list[str] = []
+
+    def before(statement):
+        if statement in (HIDE_SQL, KEEP_SQL):
+            for link in (s["text_link"], s["kept_link"]):
+                try:
+                    _elsewhere("UPDATE vote_agenda_items SET match_confidence = 0.01 WHERE id = %s", (link,))
+                    tried.append("written")
+                except psycopg2.errors.LockNotAvailable:
+                    tried.append("locked")
+            # A link that is not listed is not locked.
+            _elsewhere("UPDATE vote_agenda_items SET match_confidence = match_confidence WHERE id = %s",
+                       (s["to_marker_link"],))
+
+    _recording_apply(monkeypatch, before)
+
+    assert _apply_hide(s, save_path, write=True)["outcome"] == "written"
+
+    assert tried == ["locked"] * 4
+    document = json.loads(save_path.read_text())
+    assert document["hidden"] == [_as_json(before_rows[i]) for i in s["hide"]]
+    assert document["kept_as_manual"] == [_as_json(before_rows[s["kept_link"]])]
+
+
+def test_apply_saves_the_rows_first_and_refuses_a_save_file_that_exists(hideable, tmp_path, monkeypatch, capsys):
+    s = hideable
+    before_rows = _rows()
+    save_path = tmp_path / "saved.json"
+    expected = {
+        "slug": SLUG,
+        "hidden": [_as_json(before_rows[i]) for i in s["hide"]],
+        "kept_as_manual": [_as_json(before_rows[s["kept_link"]])],
+    }
+    seen: list = []
+
+    def before(statement):
+        if statement.startswith("UPDATE"):
+            # The file is whole on disk before the first row is written, and the rows are
+            # then still as they were.
+            seen.append((json.loads(save_path.read_text()), _rows() == before_rows))
+
+    _recording_apply(monkeypatch, before)
+
+    assert _apply_hide(s, save_path, write=True)["save_path"] == save_path
+
+    assert seen == [(expected, True), (expected, True)]
+    assert json.loads(save_path.read_text()) == expected
+    # Whole rows: every column of the table, the reason's included.
+    assert set(expected["hidden"][0]) == set(before_rows[s["none_link"]]) and "deactivated_reason" in expected["hidden"][0]
+    assert all(row["is_active"] is True and row["is_manual"] is False and row["deactivated_reason"] is None
+               for row in expected["hidden"] + expected["kept_as_manual"])
+    monkeypatch.undo()
+
+    # A file that exists is never written over, whatever it holds, and nothing is written.
+    with db_cursor() as cur:
+        cur.execute(
+            """UPDATE vote_agenda_items SET is_active = TRUE, is_manual = FALSE, deactivated_reason = NULL
+                WHERE id = ANY(%s)""", ([*s["hide"], s["kept_link"]],))
+    again = _rows()
+    mine = tmp_path / "mine.json"
+    mine.write_text("mine")
+    with pytest.raises(FileExistsError, match="exists and is not written over"):
+        _apply_hide(s, mine, write=True)
+    assert mine.read_text() == "mine" and _rows() == again
+    with pytest.raises(FileExistsError):
+        _apply_hide(s, save_path, write=True)
+    assert json.loads(save_path.read_text()) == expected and _rows() == again
+
+    capsys.readouterr()
+    assert _script_main()(_apply_args(s, _keep_file(tmp_path, s), mine, "--yes")) == 2
+    captured = capsys.readouterr()
+    assert captured.err.splitlines() == [f"{mine} exists and is not written over; name a save file that does not exist"]
+    assert captured.out == "" and mine.read_text() == "mine" and _rows() == again
+
+
+def test_the_save_file_undoes_the_apply(hideable, tmp_path):
+    """The undo statements of the plan's Idempotence and Recovery, with the ids the save file
+    holds: every row is again what it was, `updated_at` aside."""
+    s = hideable
+    before = _rows()
+    save_path = tmp_path / "saved.json"
+    _apply_hide(s, save_path, write=True)
+    document = json.loads(save_path.read_text())
+
+    with db_cursor() as cur:
+        cur.execute(
+            """UPDATE vote_agenda_items SET is_active = TRUE, deactivated_reason = NULL, updated_at = NOW()
+                WHERE id = ANY(%s) AND NOT is_active AND deactivated_reason = 'heading'""",
+            ([row["id"] for row in document["hidden"]],))
+        assert cur.rowcount == 5
+        cur.execute(
+            "UPDATE vote_agenda_items SET is_manual = FALSE, updated_at = NOW() WHERE id = ANY(%s) AND is_manual",
+            ([row["id"] for row in document["kept_as_manual"]],))
+        assert cur.rowcount == 1
+
+    after = _rows()
+    assert {i: {**row, "updated_at": None} for i, row in after.items()} == {
+        i: {**row, "updated_at": None} for i, row in before.items()}
+    assert len(_listing()["links"]) == 6
+
+
+def test_a_dry_run_writes_nothing(hideable, tmp_path, monkeypatch, capsys):
+    s = hideable
+    before = _rows()
+    save_path = tmp_path / "saved.json"
+    made = _recording_apply(monkeypatch)
+
+    # Without `write`, which is the default.
+    result = _apply_hide(s, save_path)
+    made = list(made)
+
+    assert result == {"slug": SLUG, "outcome": "dry run", "to_hide": 5, "to_keep": 1, "not_listed": [],
+                      "hidden": 0, "kept": 0, "save_path": None}
+    assert made[0] == "SET TRANSACTION READ ONLY"
+    assert made[1].startswith("SELECT 1 FROM information_schema.columns ")
+    assert all(statement.startswith("SELECT ") for statement in made[1:])
+    assert not any("FOR UPDATE" in statement for statement in made)
+    assert _rows() == before and list(tmp_path.iterdir()) == []
+    monkeypatch.undo()
+
+    # The script without --yes, and in a session that may not write.
+    keep_path = _keep_file(tmp_path, s)
+    capsys.readouterr()
+    assert _script_main()(_apply_args(s, keep_path, save_path)) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "to hide=5 expected=5", "to keep=1 expected=1", "nothing written; --yes writes"]
+    assert _rows() == before and not save_path.exists()
+    monkeypatch.setenv("PGOPTIONS", "-c default_transaction_read_only=on")
+    assert _script_main()(_apply_args(s, keep_path, save_path)) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "nothing written; --yes writes"
+    # There the writing form is refused by the database, before the save file is made.
+    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):
+        _script_main()(_apply_args(s, keep_path, save_path, "--yes"))
+    monkeypatch.delenv("PGOPTIONS")
+    assert _rows() == before and not save_path.exists()
+
+
+def test_a_kept_link_is_made_manual_and_stays_active(hideable, tmp_path, capsys):
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    s = hideable
+    # A line ruled `deactivate` is allowed and changes nothing: its link is hidden as listed.
+    keep_path = _keep_file(tmp_path, s, f"- vote {s['none']} item {s['roll']} | deactivate | a roll call")
+    save_path = tmp_path / "saved.json"
+
+    assert _script_main()(_apply_args(s, keep_path, save_path, "--yes")) == 0
+
+    assert capsys.readouterr().out.splitlines() == [
+        "to hide=5 expected=5", "to keep=1 expected=1", f"hidden=5 kept as manual=1 saved={save_path}"]
+    rows = _rows()
+    kept = rows[s["kept_link"]]
+    assert (kept["is_active"], kept["is_manual"], kept["deactivated_reason"]) == (True, True, None)
+    assert (kept["vote_id"], kept["agenda_item_id"], kept["association_type"], kept["match_method"]) == (
+        s["kept"], s["nominations"], "explicit", "text_similarity")
+    assert (rows[s["none_link"]]["is_active"], rows[s["none_link"]]["is_manual"]) == (False, False)
+    # The other link to the same heading was not kept with it.
+    assert (rows[s["positional_link"]]["is_active"], rows[s["positional_link"]]["is_manual"]) == (False, False)
+    # It is no longer listed, and the matcher leaves it and its vote alone.
+    assert _listing()["links"] == []
+    match_votes_for_meeting(s["meeting_id"])
+    assert _rows()[s["kept_link"]] == kept
+    with db_cursor() as cur:
+        cur.execute("SELECT count(*) AS n FROM vote_agenda_items WHERE vote_id = %s", (s["kept"],))
+        assert cur.fetchone()["n"] == 1
+
+
+def test_a_ruling_for_a_link_not_listed_changes_nothing(hideable, tmp_path, capsys):
+    s = hideable
+    before = _rows()
+    not_listed = [(s["to_marker"], s["pharmacy"]), (s["manual"], s["pledge"]), (s["hidden"], s["invocation"]),
+                  (s["none"], s["pharmacy"]), (987654321, 987654322)]
+    save_path = tmp_path / "saved.json"
+
+    result = _apply_hide(s, save_path, keep=[not_listed[0], *s["keep"], *not_listed[1:]], write=True)
+
+    assert result["not_listed"] == not_listed
+    assert (result["outcome"], result["to_hide"], result["to_keep"], result["hidden"], result["kept"]) == (
+        "written", 5, 1, 5, 1)
+    after = _rows()
+    for key in ("to_marker_link", "manual_link", "hidden_link"):
+        assert after[s[key]] == before[s[key]]
+    assert after[s["to_marker_link"]]["is_manual"] is False
+    assert sorted(i for i in after if after[i] != before[i]) == sorted([*s["hide"], s["kept_link"]])
+    document = json.loads(save_path.read_text())
+    assert [row["id"] for row in document["kept_as_manual"]] == [s["kept_link"]]
+
+    # The script prints each, in the file's order, before the figures.
+    with db_cursor() as cur:
+        cur.execute(
+            """UPDATE vote_agenda_items SET is_active = TRUE, is_manual = FALSE, deactivated_reason = NULL
+                WHERE id = ANY(%s)""", ([*s["hide"], s["kept_link"]],))
+    keep_path = _keep_file(
+        tmp_path, s, f"- vote {s['to_marker']} item {s['pharmacy']} | keep | a real item",
+        "- vote 987654321 item 987654322 | keep | no such link",
+        f"- vote {s['manual']} item {s['pledge']} | deactivate | not printed: not a keep")
+    assert _script_main()(_apply_args(s, keep_path, tmp_path / "second.json")) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        f"ruling for a link not listed: vote {s['to_marker']} item {s['pharmacy']}",
+        "ruling for a link not listed: vote 987654321 item 987654322",
+        "to hide=5 expected=5", "to keep=1 expected=1", "nothing written; --yes writes"]
+
+
+def test_a_second_apply_has_nothing_to_do(hideable, tmp_path, monkeypatch, capsys):
+    s = hideable
+    keep_path, save_path = _keep_file(tmp_path, s), tmp_path / "saved.json"
+    assert _script_main()(_apply_args(s, keep_path, save_path, "--yes")) == 0
+    capsys.readouterr()
+    after, saved = _rows(), save_path.read_text()
+    made = _recording_apply(monkeypatch)
+
+    # The same line again: the save file it names now exists, and is not looked at.
+    assert _script_main()(_apply_args(s, keep_path, save_path, "--yes")) == 0
+    made = list(made)
+
+    assert capsys.readouterr().out.splitlines() == [
+        f"ruling for a link not listed: vote {s['kept']} item {s['nominations']}", "nothing to do"]
+    assert all(statement.startswith("SELECT ") for statement in made)
+    assert not any("FOR UPDATE" in statement for statement in made)
+    assert _rows() == after and save_path.read_text() == saved
+    monkeypatch.undo()
+
+    # With another save file, with other figures, and without --yes: the same, and no file.
+    second = tmp_path / "second.json"
+    for more in (["--yes"], []):
+        assert _script_main()(_apply_args(s, keep_path, second, *more, hide=77, keep=3)) == 0
+        assert capsys.readouterr().out.splitlines()[-1] == "nothing to do"
+    assert _apply_hide(s, second, write=True) == {
+        "slug": SLUG, "outcome": "nothing to do", "to_hide": 0, "to_keep": 0, "not_listed": s["keep"],
+        "hidden": 0, "kept": 0, "save_path": None}
+    assert _rows() == after and not second.exists()
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["kept.md", "saved.json"]
+
+
+def test_the_matcher_run_after_the_apply_links_no_vote_to_a_heading(hideable, tmp_path):
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    s = hideable
+    _apply_hide(s, tmp_path / "saved.json", write=True)
+    after = _rows()
+
+    match_votes_for_meeting(s["meeting_id"])
+
+    assert _listing()["links"] == []
+    rows = _rows()
+    # Every link the apply wrote is as the apply left it: hidden with its reason, or kept.
+    for link_id in [*s["hide"], s["kept_link"]]:
+        assert rows[link_id] == after[link_id]
+    headings = [s[key] for key in ("roll", "old", "clerk", "nominations", "pledge", "invocation")]
+    assert {(row["vote_id"], row["agenda_item_id"]) for row in rows.values()
+            if row["is_active"] and row["agenda_item_id"] in headings} == {
+        (s["kept"], s["nominations"]), (s["manual"], s["pledge"])}
+    # The vote whose text names the lien item is filed under it by the daily matching.
+    new = [row for i, row in rows.items() if i not in after]
+    assert [(row["vote_id"], row["agenda_item_id"], row["match_method"], row["is_active"]) for row in new] == [
+        (s["text"], s["lien"], "text_similarity", True)]
+
+
+def test_apply_refuses_a_database_without_the_reason_column(hideable, tmp_path, capsys):
+    """Migration 053 adds `deactivated_reason`; without it the apply says so and writes
+    nothing, the save file included, where the hide statement would otherwise fail on the
+    column with the file already written."""
+    from docket.migrations import runner
+    from docket.services.heading_links import Refused
+
+    s = hideable
+    keep_path, save_path = _keep_file(tmp_path, s), tmp_path / "saved.json"
+    message = ("refused: this database has no column vote_agenda_items.deactivated_reason "
+               "(migration 053_vote_link_reasons is not applied); nothing written")
+    with db() as conn:
+        runner.rollback_migration(conn, 53)
+    try:
+        before = _rows()
+        assert "deactivated_reason" not in before[s["none_link"]]
+        # The listing itself still reads such a database.
+        assert len(_listing()["links"]) == 6
+
+        for write in (True, False):
+            with pytest.raises(Refused) as refused:
+                _apply_hide(s, save_path, write=write)
+            assert str(refused.value) == message
+        capsys.readouterr()
+        assert _script_main()(_apply_args(s, keep_path, save_path, "--yes")) == 3
+        captured = capsys.readouterr()
+        assert captured.err.splitlines() == [message] and captured.out == ""
+        assert _rows() == before and not save_path.exists()
+    finally:
+        with db() as conn:
+            runner.apply_migrations(conn)
+    capsys.readouterr()
+    assert _apply_hide(s, save_path)["outcome"] == "dry run"
+
+
+def test_apply_of_an_unknown_city_or_a_rulings_file_that_does_not_parse(hideable, tmp_path, monkeypatch, capsys):
+    from docket.services import heading_links
+
+    s = hideable
+    before = _rows()
+    keep_path, save_path = _keep_file(tmp_path, s), tmp_path / "saved.json"
+
+    with pytest.raises(ValueError, match="no_such_city"):
+        heading_links.apply_hide("no_such_city", expect_hide=0, expect_keep=0, keep=[], save_path=save_path,
+                                 write=True)
+    args = _apply_args(s, keep_path, save_path, "--yes")
+    args[2] = "no_such_city"
+    assert _script_main()(args) == 1
+    captured = capsys.readouterr()
+    assert captured.err.splitlines() == ["no municipality with slug 'no_such_city'"] and captured.out == ""
+
+    # A rulings file that does not parse, or is not there, stops the script before the
+    # database is read.
+    def unread(*args, **kwargs):
+        raise AssertionError("the database was read")
+
+    monkeypatch.setattr(heading_links, "apply_hide", unread)
+    monkeypatch.setattr(heading_links, "list_heading_links", unread)
+    bad = tmp_path / "bad.md"
+    bad.write_text(f"- vote {s['kept']} item {s['nominations']} | kept | a word that is no ruling\n")
+    twice = tmp_path / "twice.md"
+    twice.write_text(f"- vote 1 item 2 | keep | once\n- vote 1 item 2 | keep | twice\n")
+    for path, says in ((bad, "line 1 is not a ruling"), (twice, "line 2 rules again on vote 1 item 2"),
+                       (tmp_path / "absent.md", "absent.md")):
+        for command in (_apply_args(s, path, save_path, "--yes"), _apply_args(s, path, save_path),
+                        ["list", "--city", SLUG, "--keep", str(path)]):
+            assert _script_main()(command) == 2
+            captured = capsys.readouterr()
+            assert says in captured.err and captured.out == ""
+    assert _rows() == before and not save_path.exists()
+
+
+def test_split_listing_says_what_the_hide_leaves_a_vote_with_a_kept_link(city):
+    """A kept link stays active, so the matcher does not take its vote up: the vote's other
+    listed link has no next match and counts the kept one."""
+    from docket.services.heading_links import split_listing
+
+    with db_cursor() as cur:
+        m = _meeting(cur, city["city_id"], "9171", date(2012, 12, 4))
+        roll, old = _item(cur, m, "ROLL CALL"), _item(cur, m, "OLD AND NEW BUSINESS")
+        lien = _item(cur, m, "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", number="7")
+        two = _vote(cur, m, THE_LIEN)
+        to_roll, to_old = _link(cur, two, roll), _link(cur, two, old)
+        one = _vote(cur, m, THE_LIEN)
+        one_link = _link(cur, one, roll)
+    listing = _listing()
+    assert [(x["link_id"], x["other_active_links"], x["next_match"] and x["next_match"]["item_id"])
+            for x in listing["links"]] == [(to_roll, 0, lien), (to_old, 0, lien), (one_link, 0, lien)]
+
+    split = split_listing(listing, [(two, old), (5, 6)])
+
+    assert set(split) == {"links", "hide", "keep", "not_listed"}
+    assert [(x["link_id"], x["kept"], x["other_active_links"], x["next_match"] and x["next_match"]["item_id"])
+            for x in split["links"]] == [(to_roll, False, 1, None), (to_old, True, 0, None), (one_link, False, 0, lien)]
+    assert [x["link_id"] for x in split["hide"]] == [to_roll, one_link]
+    assert [x["link_id"] for x in split["keep"]] == [to_old]
+    assert split["not_listed"] == [(5, 6)]
+    assert all(set(x) == LINK_KEYS | {"kept"} for x in split["links"])
+    # The listing given is not changed.
+    assert listing == _listing()
+    # With no ruling, every link is to hide and is as listed.
+    none = split_listing(listing, [])
+    assert none["keep"] == [] and none["not_listed"] == []
+    assert none["hide"] == [{**x, "kept": False} for x in listing["links"]]
+
+
+def test_list_with_keep_prints_the_two_figures_the_apply_is_held_to(hideable, tmp_path, capsys):
+    s = hideable
+    before = _rows()
+    keep_path = _keep_file(tmp_path, s, "- vote 987654321 item 987654322 | keep | no such link")
+    out_path = tmp_path / "links.jsonl"
+
+    assert _script_main()(["list", "--city", SLUG]) == 0
+    plain = capsys.readouterr().out.splitlines()
+    assert _script_main()(["list", "--city", SLUG, "--keep", str(keep_path), "--out", str(out_path)]) == 0
+    with_keep = capsys.readouterr().out.splitlines()
+
+    header = (f"city={SLUG} links to a heading=6 (one-to-one=3, consent=1, video=1, other=1) votes=6 "
+              "headings=4 meetings=1")
+    assert plain[0] == header and plain[-1] == "nothing written"
+    assert with_keep[0] == header + " to hide=5 to keep=1"
+    # The kept vote is one the matcher will not take up.
+    assert plain[-2] == ("after the hide, the daily matching would file: none=2, resolution_number=0, "
+                         "item_number=0, structured_fact=0, text_similarity=1, consent block=0, "
+                         "has another active link=0")
+    assert with_keep[-3] == plain[-2].replace("none=2", "none=1").replace(
+        "has another active link=0", "has another active link=1")
+    assert with_keep[1:-3] == plain[1:-2]
+    assert with_keep[-2:] == ["ruling for a link not listed: vote 987654321 item 987654322", "nothing written"]
+    objects = [json.loads(line) for line in out_path.read_text().splitlines()]
+    assert all(set(obj) == LINK_KEYS | {"kept"} for obj in objects)
+    assert [obj["link_id"] for obj in objects if obj["kept"]] == [s["kept_link"]]
+    assert _rows() == before
+
+
+def test_the_runbooks_lines_first_run_second_run(hideable, tmp_path, capsys):
+    """The operator's order on what a production meeting holds: `list --keep`, the two figures
+    it prints, `apply` without and then with `--yes`, `apply` again, `list --keep` again."""
+    import re
+
+    s = hideable
+    main = _script_main()
+    keep_path, save_path = _keep_file(tmp_path, s), tmp_path / "saved.json"
+    before = _rows()
+
+    assert main(["list", "--city", SLUG, "--keep", str(keep_path), "--top", "40"]) == 0
+    listed = capsys.readouterr().out.splitlines()
+    figures = re.search(r" to hide=(\d+) to keep=(\d+)$", listed[0])
+    assert figures is not None and figures.groups() == ("5", "1") and listed[-1] == "nothing written"
+    line = ["apply", "--city", SLUG, "--keep", str(keep_path), "--expect-hide", figures.group(1),
+            "--expect-keep", figures.group(2), "--save", str(save_path)]
+
+    assert main(line) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "to hide=5 expected=5", "to keep=1 expected=1", "nothing written; --yes writes"]
+    assert _rows() == before and not save_path.exists()
+
+    assert main([*line, "--yes"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "to hide=5 expected=5", "to keep=1 expected=1", f"hidden=5 kept as manual=1 saved={save_path}"]
+    after = _rows()
+    assert sorted(i for i in after if not after[i]["is_active"] and after[i]["deactivated_reason"] == "heading") \
+        == s["hide"]
+    saved = save_path.read_text()
+
+    assert main([*line, "--yes"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        f"ruling for a link not listed: vote {s['kept']} item {s['nominations']}", "nothing to do"]
+    assert _rows() == after and save_path.read_text() == saved
+
+    assert main(["list", "--city", SLUG, "--keep", str(keep_path), "--top", "40"]) == 0
+    again = capsys.readouterr().out.splitlines()
+    assert again[0] == (f"city={SLUG} links to a heading=0 (one-to-one=0, consent=0, video=0, other=0) votes=0 "
+                        "headings=0 meetings=0 to hide=0 to keep=0")
+    assert again[-2:] == [f"ruling for a link not listed: vote {s['kept']} item {s['nominations']}",
+                          "nothing written"]
+    # The ids the runbook's undo takes from the save file.
+    document = json.loads(saved)
+    assert [row["id"] for row in document["hidden"]] == s["hide"]
+    assert [row["id"] for row in document["kept_as_manual"]] == [s["kept_link"]]
