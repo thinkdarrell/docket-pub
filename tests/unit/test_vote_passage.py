@@ -279,6 +279,7 @@ def test_no_vote_no_passage():
     ("the resolution failed", "adoption", "failed"),
     ("the ordinance denied", "adoption", "failed"),
     ("the resolution withdrawn", "adoption", None),
+    ("the resolution appropriating $1,500.00 to the Fund adopted", "adoption", "passed"),
     ("said resolutions and ordinances adopted", "consent_block", "passed"),
     ("the ordinances adopted", "consent_block", "passed"),
     ("said resolutions NOT adopted", "consent_block", "failed"),
@@ -366,6 +367,18 @@ def test_a_declaration_with_no_full_stop_ends_with_its_line():
     assert p.declared_text == "the resolution adopted by Reference and approved"
 
 
+def test_a_declaration_of_more_than_300_characters_is_not_read():
+    words = "the resolution " + "as amended and amended again " * 10 + "adopted"
+    assert 300 < len(words) < 320
+    text = HEAD + _document() + MOVED + _tally() + "The Presiding Officer declared " + words + ".\n" + AFTER
+    (p,) = _read(text)
+    assert (p.declared_text, p.role, p.declared_result) == (None, "unknown", None)
+    shorter = "the resolution " + "as amended and amended again " * 9 + "adopted"
+    text = HEAD + _document() + MOVED + _tally() + "The Presiding Officer declared " + shorter + ".\n" + AFTER
+    (p,) = _read(text)
+    assert (p.declared_text, p.role, p.declared_result) == (shorter, "adoption", "passed")
+
+
 def test_a_tally_with_no_declaration_before_the_next_tally():
     text = (HEAD + _document() + CONSENT_MOTION + _tally() + SAID_MOTION + _tally()
             + _declared("said resolution adopted") + AFTER)
@@ -408,7 +421,7 @@ def test_the_passage_begins_at_the_last_introduction_of_its_span():
 
 def test_the_words_of_an_introduction_inside_a_line_are_no_introduction():
     quoting = ("The Council heard that the following resolution was adopted in 2015 and that\n"
-               "RESOLUTION NO. 7-15\nstands.\n")
+               "RESOLUTION NO. 7-15\nstands. The following resolution was cited by the Clerk as well.\n")
     text = HEAD + _adoption("100-16") + quoting + SAID_MOTION + _tally() + _declared("said resolution adopted")
     _first, second = _read(text)
     assert (second.opens_document, second.introductions, second.heading_numbers) == (False, 0, ())
@@ -561,6 +574,13 @@ def test_the_caption_is_cut_at_400_characters():
     (p,) = _read(HEAD + body + MOVED + _tally() + _declared("the resolution adopted"))
     assert len(p.caption) == 400
     assert p.caption == _single("RESOLUTION NO. 100-16\n" + long)[:400]
+    # A space at the cut is dropped.
+    long = "WHEREAS, the City supports strong development in the City; and\n" * 12
+    body = ("The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n"
+            + long + "BE IT RESOLVED that it be done.\n")
+    (p,) = _read(HEAD + body + MOVED + _tally() + _declared("the resolution adopted"))
+    assert _single("RESOLUTION NO. 100-16\n" + long)[399] == " "
+    assert p.caption == _single("RESOLUTION NO. 100-16\n" + long)[:399] and len(p.caption) == 399
 
 
 def test_a_vote_with_no_motion_printed_has_none():

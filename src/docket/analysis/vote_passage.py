@@ -133,7 +133,7 @@ _DEFER_RE = re.compile(r"\bmotion\s+to\s+(?:defer|delay|refer|table|continue|hol
 _MOTION_RE = re.compile(r"made\s+a\s+(?:substitute\s+)?motion|\bmoved\b", re.IGNORECASE)
 _SENTENCE_END_RE = re.compile(r"\.\s")
 # A full stop that ends a line; the full stop of an initial (`Jeffrey V.`) does not.
-_CAPTION_END_RE = re.compile(r"(?<!\s[A-Z])\.[ \t]*(?:\n|\Z)")
+_CAPTION_END_RE = re.compile(r"(?<!\s[A-Z])\.[ \t]*\n")
 _SPACE_RE = re.compile(r"\s+")
 
 
@@ -160,7 +160,7 @@ class _Minutes:
                 at.append(at_clean)
                 origins.append(clean)
                 at_clean += stamp_start - clean
-            clean = max(clean, stamp_end)
+            clean = stamp_end
         if clean < end:
             pieces.append(self.text[clean:end])
             at.append(at_clean)

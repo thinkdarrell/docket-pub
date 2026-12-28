@@ -309,6 +309,8 @@ THE_THREE = {
     "passage_chars": {"under_600": 5, "600_to_1499": 8, "1500_to_4999": 11, "5000_and_over": 5, "median": 2054},
 }
 
+MEDIAN_OF_TWO = 1726      # clips 985 and 1602, 22 passages: the middle lengths are 1,726 and 2,054
+
 _ANNOUNCED = "The vote was then announced by the City Clerk, whereupon the Presiding Officer\ndeclared "
 _DOCUMENT = ("The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n"
              "BE IT RESOLVED that the Mayor be authorized to sign.\n")
@@ -316,24 +318,37 @@ _CONSENT = ("The resolution was read by the City Clerk, whereupon Councilmember 
             "unanimous consent be granted to adopt said resolution, and upon the roll being called, ")
 _SAID = "Whereupon Councilmember Abbott made a motion that said resolution be adopted, and upon the roll being called, "
 
-# One document and three tallies: unanimous consent refused on one nay of five votes, the
-# resolution then put all the same with nothing declared, and a motion to recess.
+# A resolution laid on the table, then one document and three tallies: unanimous consent
+# refused on one nay of five votes, the resolution then put all the same with nothing
+# declared, and a motion to recess declared not adopted though three of five voted for it.
 BUILT_MINUTES = (
-    "REGULAR MEETING\n" + _DOCUMENT + _CONSENT
+    "REGULAR MEETING\n"
+    + "The following resolution was introduced by Councilmember Tyson:\nRESOLUTION NO. 99-16\n"
+    + "BE IT RESOLVED that the fee be waived.\nThe resolution was laid on the table.\n"
+    + _DOCUMENT + _CONSENT
     + "the vote was as follows:\nAyes: Abbott, Austin, Hoyt, Parker\nNays: Tyson\n"
     + _ANNOUNCED + "the motion to give unanimous consent NOT granted.\n"
     + _SAID + "the vote was as follows:\nAyes: Abbott, Austin, Hoyt\nNays: Parker, Tyson\n"
     + "Councilmember Tyson made a motion to go into recess, and upon the roll being called, "
-    + "the vote was as follows:\nAyes: Abbott, Austin\nNays: Hoyt, Parker, Tyson\n"
+    + "the vote was as follows:\nAyes: Abbott, Austin, Hoyt\nNays: Parker, Tyson\n"
     + _ANNOUNCED + "the motion to go into recess NOT adopted.\n"
+)
+
+# A text no clerk wrote, for the arithmetic alone: unanimous consent declared granted where
+# the nays outnumber the ayes. Its declared result differs from its count, and it is no
+# unanimous-consent motion declared failed.
+GRANTED_AGAINST_ITS_COUNT = (
+    "REGULAR MEETING\n" + _DOCUMENT + _CONSENT
+    + "the vote was as follows:\nAyes: Abbott\nNays: Parker, Tyson\n"
+    + _ANNOUNCED + "the motion to give unanimous consent granted.\n"
 )
 
 BUILT = {
     "texts": 1, "votes": 3,
-    "declared": 2, "declared_result": 2, "differs_from_count": 1,
+    "declared": 2, "declared_result": 2, "differs_from_count": 2,
     "opens_document": 1, "with_number": 1, "motion": 3, "caption": 1,
     "earlier_unit": 1, "no_unit": 1,
-    "two_introductions": 0, "heading_differs": 0,
+    "two_introductions": 1, "heading_differs": 0,
     "roles": {"adoption": 0, "unanimous_consent": 1, "amend": 0, "substitute": 0, "defer": 0,
               "reconsider": 0, "consent_block": 0, "procedural": 1, "unknown": 1},
     "units": 1, "units_with_more_votes": 1,
@@ -369,6 +384,8 @@ def test_read_texts_reads_the_clips_named_and_no_other(minutes_cache):
     assert one["roles"]["consent_block"] == 1 and one["unread_tallies"] == 0
     two = read_texts(minutes_cache, ["1602", "985"])
     assert (two["texts"], two["votes"], two["unread_tallies"]) == (2, 22, 1)
+    # Of an even number of passages the median is the lower of the two middle lengths.
+    assert two["passage_chars"]["median"] == MEDIAN_OF_TWO
     assert one["votes"] + two["votes"] == THE_THREE["votes"]
 
 
@@ -377,6 +394,10 @@ def test_read_texts_counts_what_was_declared_against_the_count(tmp_path):
 
     (tmp_path / "minutes-7.txt").write_text(BUILT_MINUTES)
     assert read_texts(tmp_path) == BUILT
+    (tmp_path / "minutes-8.txt").write_text(GRANTED_AGAINST_ITS_COUNT)
+    other = read_texts(tmp_path, ["8"])
+    assert (other["votes"], other["differs_from_count"], other["consent_failed_against_count"]) == (1, 1, 0)
+    assert other["roles"]["unanimous_consent"] == 1
 
 
 def test_read_texts_of_an_empty_cache_counts_nothing(tmp_path):
@@ -432,10 +453,10 @@ def test_script_read_prints_what_was_declared_against_the_count(tmp_path, capsys
     assert _script("read", "--cache", tmp_path) == 0
     assert capsys.readouterr().out.splitlines() == [
         "texts=1 votes=3",
-        "declared=2 declared result=2 differs from the count=1",
+        "declared=2 declared result=2 differs from the count=2",
         "opens a document=1 with a number=1 motion=3 caption=1",
         "takes an earlier vote's unit=1 no unit=1",
-        "two or more introductions=0 first and last heading differ=0",
+        "two or more introductions=1 first and last heading differ=0",
         ("roles: adoption=0 amend=0 consent_block=0 defer=0 procedural=1 reconsider=0 substitute=0 "
          "unanimous_consent=1 unknown=1"),
         "units=1 with more than one vote=1",
