@@ -495,7 +495,9 @@ def test_rows_whose_stored_text_was_misdecoded_are_matched_and_the_plan_keeps_th
                 "§ 11-44C-21 of the Code of Alabama, said funds being the city’s own")
 
     def stored(n):
-        return printed(n).encode("utf-8").decode("cp1252")
+        # Byte 0x9D, the last of a closing quotation mark, is undefined in Windows-1252 and comes
+        # through as the control character of that number.
+        return "".join(bytes([b]).decode("cp1252") if b != 0x9D else "\x9d" for b in printed(n).encode("utf-8"))
 
     assert "â€œ" in stored(1) and "Â§" in stored(1) and "â€“" in stored(1)
     with db_cursor() as cur:

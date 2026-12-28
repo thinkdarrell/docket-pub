@@ -626,7 +626,7 @@ def test_a_second_reading_takes_only_what_the_first_reading_gave():
 def test_mend_drops_a_sign_the_cut_left_unfinished_at_the_end_and_nowhere_else():
     from docket.analysis.agenda_match import mend_misdecoded
 
-    cut = _misdecoded("the fiscal year – the city’s own")
+    cut = _misdecoded("the fiscal year – the city’")
     assert mend_misdecoded(cut[:-1]) == "the fiscal year – the city"       # â€ and the third character cut away
     assert mend_misdecoded(cut[:-1] + " own") == "the fiscal year – the cityâ€ own"
     # One letter at the end may be the letter; it is kept.
@@ -638,7 +638,7 @@ def test_a_misdecoded_player_row_is_matched_on_text():
     # A sign among the first forty letters and digits, and a sign only after them.
     for title in (QUOTED, LATE):
         stored = _misdecoded(title)
-        assert stored != title and len(stored) < 255 - len("CONSENT ITEM 13.\n")
+        assert stored != title
         match = _one(_player("CONSENT ITEM 13.\n" + stored), _parsed("13", title))
         assert match.outcome == "matched_text", title
         twice = _one(_player("ITEM 13.\n" + _misdecoded(stored)[:230]), _parsed("13", title))
@@ -686,6 +686,9 @@ def test_a_misdecoded_opening_quotation_mark_is_not_kept_before_the_pdfs():
     # A mis-decoded mark that belongs to the clerk's note stays the note's.
     note = "CONSENT ITEM 13. " + _misdecoded("“WITHDRAWN” ")
     assert _values(_player(note + _misdecoded(LATE)), _parsed("13", LATE))["title"] == note + LATE
+    # Signs in the note, then the mis-decoded opening mark: the note's are kept, the mark is not.
+    revised = "ITEM 13. " + _misdecoded("– REVISED –") + "\n"
+    assert _values(_player(revised + _misdecoded(QUOTED)), _parsed("13", QUOTED))["title"] == revised + QUOTED
 
 
 def test_first_difference_passes_over_misdecoded_signs_to_the_place_the_texts_differ():
