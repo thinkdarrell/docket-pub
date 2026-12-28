@@ -20,7 +20,7 @@ How to see it working. In the repository, the tests named under Validation and A
 
 Seven milestones, each one session. A completed entry is written as `- [x] (YYYY-MM-DD HH:MMZ) <text>` with the time the work was observed, never an estimate, and an entry's text is never reworded once written (decision `0037`; the judge in `docs/capabilities/judge-milestone.md` identifies entries by their text). As authored on 2026-12-28 (UTC), nothing has been executed.
 
-- [ ] M1: `scripts/pilot_snapshot.py`, over `src/docket/services/pilot_snapshot.py`, creates a local database named `docket_pilot_votes`, exports a city's rows for named years from any database in one read-only transaction to files with a manifest, loads those files into the local database and into no database of another name, prints the copy's address only when it is the copy, and lists each meeting with its class (`held_out`, `reserve`, `tuning`); proved on seeded throwaway databases.
+- [x] (2026-12-28 11:04Z) M1: `scripts/pilot_snapshot.py`, over `src/docket/services/pilot_snapshot.py`, creates a local database named `docket_pilot_votes`, exports a city's rows for named years from any database in one read-only transaction to files with a manifest, loads those files into the local database and into no database of another name, prints the copy's address only when it is the copy, and lists each meeting with its class (`held_out`, `reserve`, `tuning`); proved on seeded throwaway databases.
 - [ ] M2: on the copy, step 1's links to headings are hidden and the check passes; the agenda items of each of the three years are matched to the city's cached agenda PDFs by the existing dry run and, for each year the dry run does not stop, the text is written to the copy; each year's figures and a reading of the rows that did not match are recorded in `docs/research/2026-12-28-vote-linking-pilot/`.
 - [ ] M3: `item_sections` in `src/docket/analysis/agenda_parser.py` gives each agenda item the section heading it stands under, and `scripts/vote_pilot.py items` writes the copy's items that are not headings, each with its full text and its section, to one file for the tuning meetings and one for the held meetings, and prints each year's share with full text and with a section.
 - [ ] M4: `read_passages` in `src/docket/analysis/vote_passage.py` gives, for each vote a minutes text prints, its own passage, the number of its document, its caption, its motion, the declaration, the declared result, its role and the vote that opened its document; `scripts/vote_pilot.py read` prints the totals over cached texts; proved on three whole minutes texts saved as fixtures, with the expected readings this plan states.
@@ -386,6 +386,8 @@ The class is `meeting_class(external_id: str) -> str` in the service, as the Dec
 
 Tests, `tests/services/test_pilot_snapshot.py`, on throwaway databases only. The source is the test's own database (`docket_test_*`), seeded with one city, meetings in two years and in a third that is not asked for, items, votes, member rows, links (one to an item of the year not asked for) and a second city. The target is a database the test creates and drops, named `docket_pilot_t_` followed by the test database's own name, so that parallel workers do not share one. Committed failing first, then passing: the export of the two years holds exactly the rows of those meetings and none of the second city or the third year, and the link to the outside item is left out and counted; the export under a session that may not write succeeds and writes nothing; a load into a database of another name is refused with nothing written; a load gives the same rows, value for value, for every exported column, with the migration 053 columns NULL; a second load is refused; `url` prints nothing and exits 3 for a database that holds no `pilot_snapshot` row and for a name that does not begin `docket_pilot_`; `meeting_class` gives the nine values above; a file changed after the export is refused by its sha256.
 
+As built by the M1 session (each difference from the text above is a Decision Log entry of that session). `create` takes `--name` for a copy of another name that begins `docket_pilot_`; the tests use it and the directing session does not. A refusal of any command is one line on standard error that begins `refused: `, exit 3. `export` and `create` refuse an empty `DATABASE_URL`. A failed export that is not a refusal prints `export failed: <the error's class>; ...` and exits 1, and never what the error said. `export` prints, after its eight table lines, `links left out, their item not in the export=<n>` and `exported: 8 tables from <the database's own name> as of <time> to <DIR>`. `load` prints, before its eight table lines, `cleared: <table> rows=<n> (rows the migrations seeded)` for every table its truncate emptied, and after them `set NULL: <table>.<column> rows=<n> (<why>)` for each column it set NULL; it also refuses a copy that is not on this machine, loads with the tables' triggers off, and sets NULL a `member_votes.council_member_id` whose council member is not in the export. `meetings` prints `-` for the clip and the class of a meeting with no `external_id` and ends that year's line ` no clip id=<n>`. The test file holds 41 test functions that collect as 50 cases.
+
 ### After M1, the directing session: the export, the load and the two fetches
 
 These are not a milestone's. The lines are under Concrete Steps. In order: make the run directory and the copy; export from production, read-only; load; fetch the agendas of the three years into `$RUN/agendas`; copy the minutes already cached in the main checkout into `$RUN/minutes` and fetch the rest. Everything a later milestone needs then lies on this machine, and no later milestone reaches production or the city.
@@ -561,6 +563,12 @@ The directing session, after M1. `RUN` is set once; the production address is ta
 
 Expected: `create` prints the database's name and writes `$RUN/database-url`; `export` prints one line per table and writes nine files; `load` ends `loaded: 8 tables from <the source database's name> as of <time>`; the last three lines of `meetings.txt` are the three years' totals, near `meetings=53` each.
 
+Observed by the M1 session, which ran each of these lines' commands on throwaway databases (the source a `docket_test_*` database seeded with four Birmingham meetings of the three years and one of 2018, the copy made with `--name docket_pilot_t_m1check`; the transcript is under Artifacts and Notes): `create` exits 0 and prints `created: <name> on this machine, its schema built by the migration runner` and `wrote: <RUN>/database-url`; `export`, under `PGOPTIONS='-c default_transaction_read_only=on'`, exits 0, prints the eight `<table> rows=<n>` lines, `links left out, their item not in the export=<n>` and `exported: 8 tables from <name> as of <time> to <RUN>/snapshot`, and writes nine files; `load` exits 0 and prints five `cleared:` lines, the eight table lines, four `set NULL:` lines and `loaded: 8 tables from <name> as of <time>`; `meetings` exits 0 and ends with one line for each year. The session did not run the `railway` pipeline, did not reach production, and did not make `docket_pilot_votes`.
+
+Three things for the directing session, from that run. First, read the name in the export's last line before loading: it is the name the server gives the database that was read (`current_database()`), and when `DATABASE_URL` was not set at all the export reads the database of `.env`, the developer's `docket_db`, read-only, and says so there; an empty `DATABASE_URL` (the `railway` pipeline printed nothing) is refused with exit 3. Second, a failed export prints one line, `export failed: <the error's class>; what the error said is withheld, so that the address of the database read is never printed`, and exits 1: `OperationalError` is a connection that failed (the address, the password, the network), and the cause has to be found with another tool, because the command will not print it. Third, `create` exits 3 with `refused: the database docket_pilot_votes exists; --replace drops it and builds it again` on a second run, and the export exits 3 on a directory that holds a manifest; neither is written over.
+
+For M2, what the copy is after the load. It holds one city. Besides the eight tables, `load` empties every table that points at them; on a database the migration runner has just built those are `districts` (20 rows), `mayoral_terms` (2) and `priority_badges_config` (4), so on the copy Birmingham has no district, no mayoral term and no badge configuration, and every `council_members.district_id` is NULL. `meetings.calendar_event_id`, `hidden_by` and `type_locked_by` are NULL on every row. The exported columns are otherwise the source's, `search_vector` and `updated_at` included; the columns of migration 053 are NULL when the source has not applied it. The copy has a ninth table, `pilot_snapshot`, whose one row holds the manifest (`SELECT manifest->>'exported_at', manifest->>'source_database', manifest->>'highest_migration' FROM pilot_snapshot`). A write to `meetings` or `agenda_items` on the copy fires the two search triggers as on production. A command that reads `DATABASE_URL` reaches the copy only after the guard lines below; `load`, `url` and `meetings` read `$RUN/database-url` and never `DATABASE_URL`.
+
 The guard lines. Every line below that reads or writes the copy, in this section and in every milestone, is run in a shell or from a script file that has first run these, so that no command falls back to another database:
 
     export RUN=/home/thinkdarrell/docket-pub-runs/vote-pilot
@@ -616,6 +624,37 @@ Each code milestone (M1, M3, M4, M5): the new tests are committed failing before
 ### M1
 
 `tests/services/test_pilot_snapshot.py` passes, holding the cases the Plan of Work names. Against a throwaway database with no `pilot_snapshot` table, `scripts/pilot_snapshot.py url --run <a directory whose database-url names it>` prints nothing on standard output and exits 3. `scripts/pilot_snapshot.py load` given a `database-url` that names a `docket_test_*` database prints a line beginning `refused:` and exits 3, and a count of that database's meetings is what it was.
+
+Observed by the M1 session on 2026-12-28. The tests: committed failing at `d246ed7` (`41 failed, 1 warning in 0.53s`, each a failing test, none an error of collection), passing from `ca72474`; on the tree of the milestone's last code commit, `ceaa987`, `venv/bin/python -m pytest tests/services/test_pilot_snapshot.py -q -p no:cacheprovider` with `DATABASE_URL` naming the throwaway `docket_test_bc7c121d_m1` that `tools/test-db --suffix m1` built ended `50 passed, 1 warning in 4.29s`. The removal check, `tools/removal-check tests/removals/birmingham-vote-linking-pilot/m1.json`, on that commit with a clean tree: first line `removal-check: commit ceaa98774d94 tree clean | removals tests/removals/birmingham-vote-linking-pilot/m1.json sha256 3db2496efc79 | 105 removals | 1 test sets | timeout 300s`, last line `removal-check: 105 tried: 99 failed a test, 6 survived (6 accepted), 0 timed out, 0 refused. As the file expects.`, exit 0. The six that survive carry their reasons in the file: no year named; a generated column (the eight tables have none); the cross-check of a file's lines against the server's count; the manifest written under another name until it is whole; the files checked before the connection; the loaded rows checked against the manifest's count. Which assertions came after the commit that holds the tests failing is under Surprises & Discoveries.
+
+The safety properties, each with the test of `tests/services/test_pilot_snapshot.py` that fails when it is removed (the removal's label in `m1.json` in brackets). The export reads in one read-only transaction: `test_export_reads_every_table_in_one_read_only_transaction_at_one_snapshot`, in which the export's own cursor tries a write before each table and is refused with no `PGOPTIONS` set, and a meeting another session commits between two tables is not exported ("export: the transaction is declared read-only", "export: the transaction reads at one snapshot"). The export writes nothing and runs in a session that may not write: `test_export_runs_in_a_session_that_may_not_write_and_writes_nothing`, which compares the count of the database's relations and a hash of every row of nine tables before and after. The export never gives the address it read: `test_export_never_gives_the_address_of_the_database_it_reads` (the host, the port, the password and the whole address are in no file, no printed line and no log record, and the manifest and the printed lines hold no `://`) and `test_export_that_cannot_connect_does_not_print_the_address`, for a server that does not answer and for one that refuses the password ("export script: a failure prints the error's class and not what it said", "export script: any error is caught, not only the database's", "export: the source's name is the server's own"). `create` refuses a server that is not this machine: `test_create_refuses_a_server_that_is_not_this_machine_before_it_connects`, four addresses, with the connection function replaced by one that fails the test, and the two tests of `_is_local` ("create: a server that is not this machine is refused" and the eleven "local:" removals). `create` never drops a database outside `docket_pilot_`: `test_drop_never_takes_a_database_whose_name_does_not_begin_docket_pilot`, which hands the one dropping function a database made for the test and finds it still there, and `test_create_refuses_a_name_that_does_not_begin_docket_pilot` ("drop: no database is dropped whose name does not begin docket_pilot_", "create: the name begins docket_pilot_", "create: the name is checked before anything connects"). `load` refuses a database of another name: `test_load_refuses_a_database_of_another_name_before_it_connects` and `test_load_into_the_test_database_is_refused_and_its_rows_are_what_they_were` ("copy address: the name begins docket_pilot_"). `load` refuses a copy that is not empty: `test_a_second_load_is_refused_and_changes_nothing`, `test_a_second_load_is_refused_though_the_first_brought_no_meeting` and `test_load_refuses_a_copy_whose_meetings_table_holds_a_row` (the two "load: a copy ..." removals). `load` refuses files that are not the manifest's: `test_load_refuses_files_that_are_not_the_manifests`, six cases (the six "load: a file ..." and "load: a manifest ..." removals). `url` prints an address only for a loaded copy: `test_url_gives_the_address_of_a_loaded_copy_alone`, `test_url_is_refused_for_a_database_of_another_name_though_it_holds_the_table`, `test_url_is_refused_with_no_address_file_and_with_one_that_is_no_address` and `test_url_is_refused_when_the_copy_does_not_exist` (the "url:" removals and "copy address: the name begins docket_pilot_").
+
+The two commands of the acceptance, run by hand on throwaway databases. `scripts/pilot_snapshot.py url --run <a directory whose database-url names docket_pilot_t_m1check, created and not loaded>` printed `refused: the database docket_pilot_t_m1check holds no pilot_snapshot table: it is not loaded; `load` fills it` on standard error and exited 3; for a directory whose `database-url` names `docket_test_bc7c121d_m1`, which has no such table either, it wrote 0 bytes to standard output and exited 3. `scripts/pilot_snapshot.py load --run <that directory> --from <an export>` printed `refused: the database <path>/database-url names, docket_test_bc7c121d_m1, does not begin docket_pilot_` and exited 3, and `SELECT count(*) FROM meetings` on that database printed 5 before and 5 after.
+
+`./tools/verify` at `ceaa987`, tree clean, exit 0:
+
+    verify: pytest tiers run with -n auto on 8 cores.
+    verify: running unit+web+services: venv/bin/python -m pytest tests/unit tests/web tests/services -q -p no:cacheprovider -n auto --dist loadfile
+    5420 passed, 5 skipped, 4 xfailed, 10 warnings in 46.97s
+    verify: running integration: venv/bin/python -m pytest tests/integration -q -p no:cacheprovider -n auto --dist loadfile
+    1233 passed, 17 warnings in 27.52s
+    verify: running judge-fixtures: tools/fixtures/judge/run
+    verify: running workflows: tools/check-workflows
+    verify: running transcriber: venv/bin/python -m pytest transcriber/tests -q -p no:cacheprovider
+    verify: running plans: tools/check-plans
+    verify: running removal-check-fixtures: tools/fixtures/removal-check/run
+    verify: test-db ... ok (0s) <the throwaway database>
+    verify: unit+web+services ... ok (49s)
+    verify: integration ... ok (28s)
+    verify: judge-fixtures ... ok (0s)
+    verify: workflows ... ok (1s)
+    verify: transcriber ... ok (10s)
+    verify: plans ... ok (1s)
+    verify: removal-check-fixtures ... ok (19s)
+    verify: 109s of the 480 s budget (AGENTS.md Commands).
+    verify: all 7 checks passed in 109s.
+
+The two pytest totals are 5,420 and 1,233: the first is above the starting run's 5,370 by the 50 cases `tests/services/test_pilot_snapshot.py` collects, and the second is unchanged, the milestone adding no integration test.
 
 ### M2
 
@@ -690,6 +729,86 @@ When the pilot is over (after part two), the copy is dropped with `dropdb docket
 
 ## Artifacts and Notes
 
+The five commands on throwaway databases, as the M1 session ran them on 2026-12-28 (`$SRC` a `docket_test_*` database, `$RUN` a scratch directory; `==` lines are the script's own labels, standard error is shown with standard output, and the lines of the seeding, of two listings of files and of the two acceptance commands, which Validation and Acceptance quotes, are left out; the three lines after `guard passed` are `SELECT count(*)` of the copy's `meetings` and `municipalities` and its `pilot_snapshot` row):
+
+    == create
+    created: docket_pilot_t_m1check on this machine, its schema built by the migration runner
+    wrote: <RUN>/database-url
+    exit=0
+    == create again, no --replace
+    refused: the database docket_pilot_t_m1check exists; --replace drops it and builds it again
+    exit=3
+    == create against a server that is not this machine
+    refused: the server DATABASE_URL names is not this machine; the copy is made on this machine only
+    exit=3
+    == url before the load
+    refused: the database docket_pilot_t_m1check holds no pilot_snapshot table: it is not loaded; `load` fills it
+    exit=3
+    == export, read-only session
+    municipalities rows=1
+    council_members rows=12
+    meetings rows=4
+    agenda_items rows=2
+    votes rows=3
+    member_votes rows=0
+    vote_agenda_items rows=0
+    minutes_texts rows=0
+    links left out, their item not in the export=0
+    exported: 8 tables from docket_test_bc7c121d_m1 as of 2026-12-28T10:52:28Z to <RUN>/snapshot
+    exit=0
+    == export again into the same directory
+    refused: <RUN>/snapshot already holds a manifest; a new export goes to a new directory
+    exit=3
+    == export, unknown city
+    no municipality with slug 'no_such_city'
+    exit=2
+    == export, a server that does not answer
+    export failed: OperationalError; what the error said is withheld, so that the address of the database read is never printed
+    exit=1
+    == load
+    cleared: council_members rows=32 (rows the migrations seeded)
+    cleared: districts rows=20 (rows the migrations seeded)
+    cleared: mayoral_terms rows=2 (rows the migrations seeded)
+    cleared: municipalities rows=4 (rows the migrations seeded)
+    cleared: priority_badges_config rows=4 (rows the migrations seeded)
+    municipalities rows=1
+    council_members rows=12
+    meetings rows=4
+    agenda_items rows=2
+    votes rows=3
+    member_votes rows=0
+    vote_agenda_items rows=0
+    minutes_texts rows=0
+    set NULL: council_members.district_id rows=9 (districts is not in the export)
+    set NULL: meetings.calendar_event_id rows=0 (city_calendar_events is not in the export)
+    set NULL: meetings.hidden_by rows=0 (admin_users is not in the export)
+    set NULL: meetings.type_locked_by rows=0 (admin_users is not in the export)
+    loaded: 8 tables from docket_test_bc7c121d_m1 as of 2026-12-28T10:52:28Z
+    exit=0
+    == load again
+    refused: the database docket_pilot_t_m1check is not empty: it holds meetings or a snapshot; `create --replace` builds it again
+    exit=3
+    == meetings
+    exit=0
+    2010-08-24 clip 478 council tuning items=1 minutes votes=1 video votes=0 agenda link=yes minutes link=yes
+    2016-04-12 clip 952 council held_out items=1 minutes votes=1 video votes=0 agenda link=yes minutes link=yes
+    2016-04-19 clip 953 council reserve items=0 minutes votes=0 video votes=0 agenda link=yes minutes link=yes
+    2022-09-13 clip 1602 council tuning items=0 minutes votes=1 video votes=0 agenda link=yes minutes link=yes
+    2010: meetings=1 held_out=0 reserve=0 tuning=1 votes=1
+    2016: meetings=2 held_out=1 reserve=1 tuning=0 votes=1
+    2022: meetings=1 held_out=0 reserve=0 tuning=1 votes=1
+    == the guard lines
+    guard passed for docket_pilot_t_m1check
+    4
+    1
+    1|docket_test_bc7c121d_m1|[2010, 2016, 2022]
+    exit=0
+    == guard lines against a run directory that is not a loaded copy
+    refused: the database <RUN>/acc/database-url names, docket_test_bc7c121d_m1, does not begin docket_pilot_
+    exit=1
+
+The seeded meeting of 2018 is in no file and no line. The databases the run made were dropped at its end, and `SELECT count(*) FROM pg_database WHERE datname LIKE 'docket_pilot%'` then printed 0.
+
 The forms of the declaration over the 496 votes of the 33 cached texts, leading `the`, `said` and `above` removed and the target of a motion to refer or defer elided (the author's count):
 
     236 resolution adopted
@@ -723,7 +842,7 @@ In `src/docket/services/pilot_snapshot.py`:
     TABLES = ("municipalities", "council_members", "meetings", "agenda_items", "votes", "member_votes", "vote_agenda_items", "minutes_texts")
 
     def meeting_class(external_id: str) -> str: ...            # 'held_out' | 'reserve' | 'tuning'
-    def create_copy(run_dir: Path, *, replace: bool = False) -> str: ...
+    def create_copy(run_dir: Path, *, replace: bool = False, name: str = COPY_NAME) -> str: ...   # the database's name
     def export_snapshot(slug: str, years: Sequence[int], out_dir: Path) -> dict: ...   # the manifest
     def load_snapshot(run_dir: Path, from_dir: Path) -> dict: ...
     def copy_url(run_dir: Path) -> str: ...                      # raises NotTheCopy
@@ -732,7 +851,7 @@ In `src/docket/services/pilot_snapshot.py`:
     class Refused(Exception): ...
     class NotTheCopy(Refused): ...
 
-`scripts/pilot_snapshot.py` exits 0, 2 for an unknown city or a usage error, 3 for a refusal.
+`scripts/pilot_snapshot.py` exits 0, 1 for an export that failed, 2 for an unknown city or a usage error, 3 for a refusal. As built, `export_snapshot` returns the manifest with the keys `exported_at`, `source_database`, `server_version`, `highest_migration`, `slug`, `years`, `links_left_out` and `tables` (for each table `columns`, `rows`, `sha256`); `load_snapshot` returns `{"database", "source_database", "exported_at", "cleared", "tables", "nulled"}`; `list_meetings` returns `{"meetings", "years"}`; and the copy's table is `pilot_snapshot (id integer PRIMARY KEY, loaded_at timestamptz NOT NULL DEFAULT now(), manifest jsonb NOT NULL)`.
 
 In `src/docket/analysis/agenda_parser.py`: `def item_sections(text: str) -> dict[str, str | None]`.
 
@@ -764,3 +883,5 @@ Each has the default the plan takes if it is not answered.
 ## Revision notes
 
 2026-12-28 (UTC), authored. Nothing revised.
+
+2026-12-28 (UTC), the M1 session. M1 executed. Added, and nothing of the author's reworded: the session's entries under Surprises & Discoveries and the Decision Log; an "As built" paragraph at the end of Plan of Work M1; under Concrete Steps, what the directing session's lines printed on throwaway databases, three things for the directing session and what M2 finds on the copy; the observed acceptance under Validation and Acceptance M1; the transcript under Artifacts and Notes. Changed in Interfaces and Dependencies, because the code is the fact: `create_copy` takes `name` and returns the database's name, and the script has a fourth exit status, 1.
