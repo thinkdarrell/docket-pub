@@ -2249,6 +2249,9 @@ def test_no_item_refuses_a_database_without_the_reason_column(markable, tmp_path
     with db() as conn:
         runner.rollback_migration(conn, 53)
     try:
+        # A column of that name in another table is not the column asked for.
+        with db_cursor() as cur:
+            cur.execute("CREATE TABLE m7_another_table (no_item_reason TEXT)")
         before = _everything()
         assert "no_item_reason" not in before[0][s["minutes"]]
         for write in (True, False):
@@ -2262,6 +2265,8 @@ def test_no_item_refuses_a_database_without_the_reason_column(markable, tmp_path
             assert captured.err.splitlines() == [NO_ITEM_COLUMN] and captured.out == ""
         assert _everything() == before and not save_path.exists()
     finally:
+        with db_cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS m7_another_table")
         with db() as conn:
             runner.apply_migrations(conn)
     # The migration back, no vote is marked, and six of the ten would be.
@@ -2381,9 +2386,12 @@ def stated(city):
         # Meeting c, with no date and one agenda row: two waiting votes.
         _vote(cur, c)
         _vote(cur, c, None, source="video_ocr", at=40.0)
-        # Another city: a vote of each state and a link to a heading, none of them counted.
+        # Another city: a vote of each state and each of the three faults, none of them counted.
         other = _meeting(cur, s["other_city_id"], "9193", date(2012, 4, 3))
-        _link(cur, _vote(cur, other), _item(cur, other, "ROLL CALL"))
+        faulty = _vote(cur, other)
+        _reason(cur, faulty, "off_agenda")
+        cur.execute("UPDATE vote_agenda_items SET deactivated_reason = 'reread' WHERE id = %s",
+                    (_link(cur, faulty, _item(cur, other, "ROLL CALL")),))
         _reason(cur, _vote(cur, other), "procedural")
         _vote(cur, other)
         _vote(cur, _meeting(cur, s["other_city_id"], "9194", date(2014, 1, 7)))
@@ -2634,6 +2642,28 @@ def test_check_on_a_database_without_migration_053(stated, monkeypatch, capsys):
         with db() as conn:
             runner.apply_migrations(conn)
     assert _check()["migrated"] is True
+
+
+@pytest.mark.parametrize("table, column", [("votes", "no_item_reason"), ("vote_agenda_items", "deactivated_reason")])
+def test_check_reads_neither_column_when_one_of_the_two_is_missing(stated, table, column):
+    """The two columns come from one migration; a database with one and not the other is read
+    as one without it."""
+    from docket.migrations import runner
+
+    s = stated
+    with db_cursor() as cur:
+        cur.execute(f"ALTER TABLE {table} DROP COLUMN {column}")
+    try:
+        result = _check()
+        assert (result["migrated"], result["votes"], result["no_item"], result["active_with_reason"]) == (
+            False, 15, None, None)
+        assert result["linked"] + result["source_missing"] + result["waiting"] == 15
+    finally:
+        with db() as conn:
+            runner.rollback_migration(conn, 53)
+        with db() as conn:
+            runner.apply_migrations(conn)
+    assert _check()["migrated"] is True and s["result"]["migrated"] is True
 
 
 # --- the runbook's order ------------------------------------------------------------

@@ -688,8 +688,7 @@ _STATES_SQL = """SELECT s.year, s.state, s.reason, count(*) AS n
           FROM votes v
           JOIN meetings m ON m.id = v.meeting_id
          WHERE m.municipality_id = %s) s
- GROUP BY s.year, s.state, s.reason
- ORDER BY s.year, s.state, s.reason"""
+ GROUP BY s.year, s.state, s.reason"""
 
 _STATES = ("linked", "no_item", "source_missing", "waiting")
 
