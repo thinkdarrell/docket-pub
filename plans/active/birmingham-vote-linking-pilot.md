@@ -47,6 +47,9 @@ As authored on 2026-12-28 (UTC), nothing has been executed. The observations bel
 - Observation (the directing session, before M1): counts P1 to P5 were run on production on 2026-12-28, read-only (`PGOPTIONS='-c default_transaction_read_only=on'`), and saved as `docs/research/2026-12-28-vote-linking-pilot/counts-p1-p5.txt` with the statements beside it; each assumption the plan states holds, with three things it did not state.
   Evidence: P1: council meetings 52 (2010), 53 (2016), 53 (2022), all archived, with agenda links 52, 53, 51 and minutes links 50, 52, 49; council meetings with no stored item 1, 3, 3; no full minutes stored. Not stated: 2022 also holds 107 committee meetings and 2016 two, none archived, none with a link or an item, and 2010 one archived meeting of type `other` with an agenda link and no item. P2: 405, 706 and 440 votes, all `minutes_text` and first-writer, linked 177, 454 and 285 (the figures of step 1's `check --by-year`), 2.8 million characters of stored text. Not stated: the 405 votes of 2010 lie in 33 meetings, though 50 council meetings of that year have a minutes link (49 of 52 in 2016, 44 of 49 in 2022). P3: 2,770, 3,973 and 3,011 items, none with a description, about 667, 663 and 593 headings (24%, 17%, 20%), 10.9 MB. P4: 6,914 links (6,829 active) and 12,322 member rows. P5: the two pairs, 454 with 453 (18 votes) and 953 with 952 (21 votes).
 
+- Observation (M1 session): the new tests fail before the service exists, each as a failing test and none as an error of collection. `tests/services/test_pilot_snapshot.py` imports the service inside each test, creates its target database on first use from inside a test, and holds 34 test functions that collect as 41 cases.
+  Evidence: at the commit that adds the test file alone, `DATABASE_URL=<the throwaway docket_test_bc7c121d_m1 of tools/test-db --suffix m1> venv/bin/python -m pytest tests/services/test_pilot_snapshot.py -q -p no:cacheprovider` ended `41 failed, 1 warning in 0.53s` (2026-12-28 10:21Z).
+
 ## Decision Log
 
 Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
@@ -114,6 +117,10 @@ Every entry below is the author's, made on 2026-12-28 (UTC) while writing the pl
 - Decision: `D258` (Birmingham's `result` is read by count where the clerk declares otherwise), whose trigger is "the next plan that reads a declaration from Birmingham's minutes", is tripped by M4 and re-deferred to step 3's plan. M7 writes a dated sentence on the row with the count M5 finds.
   Rationale: This plan reads the declaration and writes no vote, so it cannot pay the row; it can say how large it is.
   Date/Author: 2026-12-28, plan author.
+
+- Decision (M1 session): the starting `./tools/verify` was run, not read from the plan.
+  Rationale: `skills/plan-execute/SKILL.md` lets a session read the run from the plan only when `git diff --stat <the commit of the passing run> HEAD -- . ':(exclude)plans'` prints nothing. `git status --short` printed nothing, but `git diff --stat 0588cf9 HEAD -- . ':(exclude)plans'` printed two files, `docs/research/2026-12-28-vote-linking-pilot/counts-p1-p5.sql` and `counts-p1-p5.txt` (98 insertions), and this worktree's `venv/` was built after that run and had never run the check. The run, at `f71b0a1` before any edit: `5370 passed, 5 skipped, 4 xfailed`, `1233 passed`, `verify: all 7 checks passed in 116s.`, exit 0.
+  Date/Author: 2026-12-28, M1 session.
 
 ## Outcomes & Retrospective
 
