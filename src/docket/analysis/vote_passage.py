@@ -40,10 +40,12 @@ first vote) to the vote's own `Ayes:` label.
 
 The role and the declared result are read from the declaration (`_role_and_result`).
 The result is always the declaration's. The role is the motion's where the declaration
-says only that a document was adopted or not and the motion was something else (below).
+says only that a document was adopted or not and the motion was something else, and where
+the declaration names no kind of motion at all (below).
 
-An introduction line begins `The following resolution(s)` or `The following ordinance(s)`.
-A vote whose span holds one opens a document, and its passage begins at the last such line
+An introduction line begins `The following resolution(s)` or `The following ordinance(s)`,
+the noun in either case (`The following Resolution was introduced`), or `The following item
+was picked up from the table` (`items were`). A vote whose span holds one opens a document, and its passage begins at the last such line
 of the span (at the first for the consent agenda's vote, which introduces many); the passage
 of a vote that opens nothing begins where its span does. A passage ends at the vote's
 `Ayes:` label. An `Ayes:` label inside the span is a tally `parse_minutes` did not read
@@ -52,7 +54,15 @@ of a vote that opens nothing begins where its span does. A passage ends at the v
 
 The number of a vote that opens a document is the first heading line of its passage: a
 document quotes other documents, and the last heading may be one it quotes. The consent
-agenda's vote has no number of its own.
+agenda's vote has no number of its own. A heading the clerk printed with an underscore
+after its number (`ORDINANCE NO. 10-93_`) is read as the number without it: the line is
+cleaned before the headings are read, and the passage keeps the minutes' own words.
+
+A vote that opens nothing has a number in one case (plan
+`birmingham-vote-linking-pilot-rematch`, M2): its motion is `to adopt the resolution as
+amended as follows:` and the clerk prints the document again under the number it was
+adopted by. The first heading after those words is the vote's number, and the headings
+after them its heading numbers; it still opens nothing and keeps its unit.
 
 The caption is the opening of the document: from its first heading line (with none, from
 the end of the introduction line) to the first full stop that ends a line.
@@ -79,7 +89,12 @@ The role, again. Where the declaration reads as an adoption (`the ordinance NOT 
 and the motion's kind is another, the role is the motion's: the clerk declares a failed
 motion to amend an ordinance in the words of a failed ordinance. The declaration's role
 stands for the consent agenda's block and for the denial form, whose declaration speaks
-of the `application` (decision `0166`).
+of the `application` (decision `0166`). Where the declaration's role is `unknown` (`the
+motion adopted`, `the original motion to approve the ordinance adopted`, or nothing read)
+or `procedural` (a motion's declaration that names none of the kinds: `the motion to be
+reconsider adopted`, `the motion to override the Veto adopted`) and the motion has a
+kind, the role is the motion's (M2). A motion to override a veto is read `reconsider`: the
+roles have no value for it. A declaration that names its motion's kind stands.
 
 The unit is the index of the vote that opened this vote's matter. A vote whose span holds
 an introduction line opens its document and is its own unit. A procedural vote has none.
@@ -94,7 +109,8 @@ No.` or `Ordinance No.` and a number in the motion clause. With a key or a named
 the unit is that of the nearest earlier vote, the consent agenda's block apart, whose
 passage holds the key in its letters and digits or whose heading numbers hold the number;
 with no such vote, the vote opens its own matter (`opens_document` is true, the unit is
-its own index, and it has no introduction, number or caption). With neither, the unit is
+its own index, and it has no introduction or caption; its number, and its one heading
+number, is the number the motion names, or it has none). With neither, the unit is
 the current matter: the unit of the most recent vote that has one, where a vote that opens
 a document is the current matter from then on, a procedural one included. So the second
 vote of a unanimous-consent pair, which only moves `said resolution`, reaches the document
@@ -160,7 +176,14 @@ _DECLARATION_RE = re.compile(
     r"|(?:(?<=adopted)|(?<=granted)|(?<=carried)|(?<=denied)|(?<=failed)|(?<=lost))[ \t]*\n(?=[A-Z]))",
     re.DOTALL)
 _AYES_LABEL_RE = re.compile(r"\bAyes?:", re.IGNORECASE)
-_INTRODUCTION_RE = re.compile(r"^[ \t]*The following (?:resolution|ordinance)s?\b[^\n]*", re.MULTILINE)
+_INTRODUCTION_RE = re.compile(
+    r"^[ \t]*The following (?:(?i:resolution|ordinance)s?\b|items? (?:was|were) picked up from the table)[^\n]*",
+    re.MULTILINE)
+# A heading line whose number the clerk printed with an underscore after it (`ORDINANCE NO. 10-93_`).
+_UNDERSCORED_HEADING_RE = re.compile(
+    r"^([ \t]*(?:RESOLUTION|ORDINANCE)[ \t]+NO\.[^\n]*?\d)_+[ \t]*$", re.MULTILINE)
+# After these words the clerk prints the document again, under the number it was adopted by.
+_AS_AMENDED_RE = re.compile(r"as\s+amended\s+as\s+follows\s*:", re.IGNORECASE)
 _LEADING_WORDS_RE = re.compile(r"^(?:(?:the|said|above)\s+)+", re.IGNORECASE)
 _FAILED_RE = re.compile(r"\bnot\s+adopted\b|\bnot\s+granted\b|\blost\b|\bfailed\b|\bdenied\b", re.IGNORECASE)
 _PASSED_RE = re.compile(r"\badopted\b|\bgranted\b|\bcarried\b", re.IGNORECASE)
@@ -343,6 +366,11 @@ def _motion_kind(clause: str) -> str | None:
     return first[1] if first else None
 
 
+def _headings(passage: str) -> tuple[str, ...]:
+    """The numbers on the heading lines of a passage, an underscore after a number left out."""
+    return tuple(heading_numbers(_UNDERSCORED_HEADING_RE.sub(r"\1", passage)))
+
+
 def _letters(text: str) -> str:
     return _NOT_KEY_RE.sub("", text.lower())
 
@@ -411,11 +439,12 @@ def read_passages(text: str) -> list[VotePassage]:
         clause = _motion_clause(passage)
         motion_kind = _motion_kind(passage[clause[0]:clause[1]]) if clause else None
         role = declared_role
-        if (declared_role == "adoption" and motion_kind is not None
-                and "application" not in declared_text.lower()):
+        if motion_kind is not None and (
+                declared_role in ("unknown", "procedural")
+                or (declared_role == "adoption" and "application" not in declared_text.lower())):
             role = motion_kind
 
-        numbers = tuple(heading_numbers(passage)) if opens else ()
+        numbers = _headings(passage) if opens else ()
         is_block = role == "consent_block"
         number = numbers[0] if numbers and not is_block else None
         caption = _caption(passage) if opens and not is_block else None
@@ -444,10 +473,19 @@ def read_passages(text: str) -> list[VotePassage]:
                         unit = matter
                         break
                 if unit < 0:
-                    # The motion names a matter no earlier vote holds: it opens its own.
+                    # The motion names a matter no earlier vote holds: it opens its own,
+                    # under the number the motion names.
                     opens, unit = True, index
+                    if named_number is not None:
+                        numbers, number = (named_number,), named_number
             if unit >= 0:
                 current = unit
+        if not opens:
+            # The document printed again after the motion, under its number.
+            amended = _AS_AMENDED_RE.search(passage)
+            if amended:
+                numbers = _headings(passage[amended.end():])
+                number = numbers[0] if numbers else None
 
         passages.append(VotePassage(
             index=index, span_start=span_start, start=start, end=vote.tally_start,

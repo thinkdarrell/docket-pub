@@ -1,0 +1,243 @@
+{
+ "tests": [
+  "tests/unit/test_vote_passage.py",
+  "tests/services/test_vote_pilot.py"
+ ],
+ "removals": [
+  {
+   "label": "role: the motion's where the declaration is unknown",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "declared_role in (\"unknown\", \"procedural\")",
+   "replace": "declared_role in (\"procedural\",)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: the motion's where the declaration is procedural",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "declared_role in (\"unknown\", \"procedural\")",
+   "replace": "declared_role in (\"unknown\",)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a motion to override a veto is reconsider",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bto\\s+override\\b",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: Resolution and Ordinance in either case",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?i:resolution|ordinance)s?\\b|items?",
+   "replace": "(?:resolution|ordinance)s?\\b|items?",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: an item picked up from the table",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|items? (?:was|were) picked up from the table)",
+   "replace": ")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: items, in the plural",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|items? (?:was",
+   "replace": "|item (?:was",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: items were",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?:was|were) picked up",
+   "replace": "(?:was) picked up",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: item was",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?:was|were) picked up",
+   "replace": "(?:were) picked up",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: picked up from the table, not picked up alone",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "picked up from the table)[^\\n]*\"",
+   "replace": "picked up)[^\\n]*\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "underscore: the heading line is cleaned before its numbers are read",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "return tuple(heading_numbers(_UNDERSCORED_HEADING_RE.sub(r\"\\1\", passage)))",
+   "replace": "return tuple(heading_numbers(passage))",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "underscore: more than one",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\d)_+[ \\t]*$\"",
+   "replace": "\\d)_[ \\t]*$\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "underscore: white space after it",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\d)_+[ \\t]*$\"",
+   "replace": "\\d)_+$\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "underscore: white space before the heading",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"^([ \\t]*(?:RESOLUTION|ORDINANCE)[ \\t]+NO\\.[^\\n]*?\\d)",
+   "replace": "r\"^((?:RESOLUTION|ORDINANCE)[ \\t]+NO\\.[^\\n]*?\\d)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "underscore: an ordinance's heading",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"^([ \\t]*(?:RESOLUTION|ORDINANCE)[ \\t]+NO\\.[^\\n]*?\\d)",
+   "replace": "r\"^([ \\t]*(?:RESOLUTION)[ \\t]+NO\\.[^\\n]*?\\d)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "underscore: a resolution's heading",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"^([ \\t]*(?:RESOLUTION|ORDINANCE)[ \\t]+NO\\.[^\\n]*?\\d)",
+   "replace": "r\"^([ \\t]*(?:ORDINANCE)[ \\t]+NO\\.[^\\n]*?\\d)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "underscore: read for a vote that opens a document",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "numbers = _headings(passage) if opens else ()",
+   "replace": "numbers = tuple(heading_numbers(passage)) if opens else ()",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "underscore: read after as amended as follows",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "numbers = _headings(passage[amended.end():])",
+   "replace": "numbers = tuple(heading_numbers(passage[amended.end():]))",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "named number: the vote that opens its own matter takes it as its number",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "numbers, number = (named_number,), named_number",
+   "replace": "numbers, number = (), None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "named number: and holds it among its heading numbers",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "numbers, number = (named_number,), named_number",
+   "replace": "number = named_number",
+   "tests": [
+    "tests/unit/test_vote_passage.py",
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "as amended: the number after those words is the vote's",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "amended = _AS_AMENDED_RE.search(passage)",
+   "replace": "amended = None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "as amended: only a heading after those words",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "numbers = _headings(passage[amended.end():])",
+   "replace": "numbers = _headings(passage)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "as amended: the first heading after them",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "number = numbers[0] if numbers else None\n\n",
+   "replace": "number = numbers[-1] if numbers else None\n\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "as amended: only for a vote that opens nothing",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        if not opens:\n            # The document printed again",
+   "replace": "        if True:\n            # The document printed again",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "as amended: in either case",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"as\\s+amended\\s+as\\s+follows\\s*:\", re.IGNORECASE)",
+   "replace": "r\"as\\s+amended\\s+as\\s+follows\\s*:\")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "as amended: white space before the colon",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "_AS_AMENDED_RE = re.compile(r\"as\\s+amended\\s+as\\s+follows\\s*:\"",
+   "replace": "_AS_AMENDED_RE = re.compile(r\"as\\s+amended\\s+as\\s+follows:\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "as amended: any white space between the words",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "_AS_AMENDED_RE = re.compile(r\"as\\s+amended\\s+as\\s+follows",
+   "replace": "_AS_AMENDED_RE = re.compile(r\"as amended as follows",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  }
+ ]
+}
