@@ -2383,7 +2383,12 @@ def test_the_next_match_of_a_meeting_before_2024_is_the_number_tiers_alone(linke
     the meeting's date, foretells none of their links (plan `birmingham-vote-links-stop-the-damage`,
     M9). The matcher's own run does what each listing said."""
     from docket.analysis.vote_matcher import match_votes_for_meeting
-    from docket.services.vote_number_recovery import list_links
+    from docket.services.vote_number_recovery import _next_match, list_links
+
+    # The date is the caller's to give: a call without it is refused, not answered by every tier.
+    with pytest.raises(TypeError):
+        _next_match({"id": 1, "resolution_number": None, "match_context": None, "raw_text": "a motion"},
+                    [], set(), 1, [], archived=True)
 
     s = linked
     words = _linked_vote(s, "a motion about paving Elm Street" + QUIET_TALLY, "A", n=5)

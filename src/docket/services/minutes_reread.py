@@ -805,11 +805,10 @@ def _plan_links(planned: list[dict]) -> None:
         if any(link["is_active"] and link["verdict"] != TO_DEACTIVATE for link in own):
             continue
         # What the daily matching would do with it: the tiers it asks of a meeting of that day.
-        if match is not None and match != CONSENT_BLOCK:
-            match = _next_match(asked, items.get(vote["meeting_id"], []),
-                                surnames.get(vote["meeting_id"], set()), None, [],
-                                archived=archived[vote["meeting_id"]],
-                                meeting_date=held_on[vote["meeting_id"]])
+        match = _next_match(asked, items.get(vote["meeting_id"], []),
+                            surnames.get(vote["meeting_id"], set()), None, [],
+                            archived=archived[vote["meeting_id"]],
+                            meeting_date=held_on[vote["meeting_id"]])
         if match is None:
             vote["next_match"] = NO_MATCH
         elif match == CONSENT_BLOCK:

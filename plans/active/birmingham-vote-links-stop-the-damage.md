@@ -1087,6 +1087,11 @@ M8, the operator's lines in their place. `docs/runbooks/birmingham-heading-links
 
 Run by the M8 session on 2026-12-28 (UTC), from a script file that exits unless the database's name begins `docket_test_`: `4 passed, 150 deselected, 1 warning in 1.27s`. The session also ran every line of the runbook but the production address, the `git` line, the deploys and the `railway` lines against a throwaway database, with nothing seeded and with one seeded meeting (Surprises & Discoveries; the runbook's "What a session ran"); not run against production.
 
+M9, the tests of the cut and the removal check, from this worktree with `DATABASE_URL` naming a database built by `tools/test-db --suffix m9` (the removal check builds its own):
+
+    venv/bin/python -m pytest tests/unit/test_vote_matcher.py tests/services/test_heading_links.py tests/services/test_vote_number_recovery.py tests/services/test_minutes_reread.py -q -p no:cacheprovider
+    tools/removal-check tests/removals/birmingham-vote-links-stop-the-damage/m9.json
+
 ## Validation and Acceptance
 
 Each milestone's acceptance is the named tests failing before its change (recorded from a run at the commit that adds them) and passing after, and `./tools/verify` passing at its end. The removal check of `skills/plan-execute/SKILL.md` is run on each rule a milestone adds.
