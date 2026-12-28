@@ -1,0 +1,81 @@
+$ PYTHONPATH=src venv/bin/python docs/research/2026-12-28-vote-linking-pilot/m7-scripts/01-counts.py
+== meetings.txt: meetings that hold a minutes vote, by year and class
+2010 held_out meetings=8 stored minutes votes=93
+2010 reserve meetings=5 stored minutes votes=47
+2010 tuning meetings=20 stored minutes votes=265
+2016 held_out meetings=12 stored minutes votes=216
+2016 reserve meetings=13 stored minutes votes=176
+2016 tuning meetings=24 stored minutes votes=314
+2022 held_out meetings=12 stored minutes votes=108
+2022 reserve meetings=14 stored minutes votes=131
+2022 tuning meetings=18 stored minutes votes=201
+== passages-held.jsonl: paired votes by class and year, and those the sample's rule calls rare
+held_out 2010 paired votes=93 meetings=8 rare by the sample's rule=11
+held_out 2016 paired votes=195 meetings=11 rare by the sample's rule=14
+held_out 2022 paired votes=108 meetings=12 rare by the sample's rule=0
+reserve 2010 paired votes=47 meetings=5 rare by the sample's rule=3
+reserve 2016 paired votes=155 meetings=12 rare by the sample's rule=10
+reserve 2022 paired votes=131 meetings=14 rare by the sample's rule=5
+== items-tuning.jsonl: what an item's text holds that a vote's passage could share (tuning meetings only)
+2010 items=1232 with full text=1182 holds a dollar amount with cents=628 holds an amount no other printed number of its meeting holds=588 cites a resolution or ordinance by number=160 holds a case number=39
+2016 items=1609 with full text=1545 holds a dollar amount with cents=737 holds an amount no other printed number of its meeting holds=647 cites a resolution or ordinance by number=33 holds a case number=41
+2022 items=800 with full text=781 holds a dollar amount with cents=397 holds an amount no other printed number of its meeting holds=358 cites a resolution or ordinance by number=83 holds a case number=24
+exit=0
+
+$ PYTHONPATH=src venv/bin/python docs/research/2026-12-28-vote-linking-pilot/m7-scripts/02-mend-and-writes.py
+signs after the point of agreement only | matched_text | the part kept is the stored title's own characters=True | kept='ITEM 7.\n' | the part kept still holds a sign the mend would read=False
+a note with a sign, then a mis-decoded opening mark | matched_text | the part kept is the stored title's own characters=True | kept='ITEM 7.\nWITHDRAWN â€“ ' | the part kept still holds a sign the mend would read=True
+a note with a sign, no opening mark stored | matched_text | the part kept is the stored title's own characters=True | kept='ITEM 7.\nREVISED Â§ ' | the part kept still holds a sign the mend would read=True
+a bare marker followed by a mis-decoded dash | matched_number_only | the part kept is the stored title's own characters=True | kept='ITEM 7. â€“\n' | the part kept still holds a sign the mend would read=True
+exit=0
+
+$ grep -rn 'mend_misdecoded\|_mended\|_normalised_stored' src scripts --include='*.py'
+src/docket/analysis/agenda_match.py:29:    compared as the text its bytes were (`mend_misdecoded`). Text that holds
+src/docket/analysis/agenda_match.py:223:def _mended(text: str) -> tuple[str, list[int] | None]:
+src/docket/analysis/agenda_match.py:236:def mend_misdecoded(text: str) -> str:
+src/docket/analysis/agenda_match.py:256:    return _mended(text)[0]
+src/docket/analysis/agenda_match.py:259:def _normalised_stored(text: str) -> tuple[str, list[int]]:
+src/docket/analysis/agenda_match.py:262:    mended, origin = _mended(text)
+src/docket/analysis/agenda_match.py:275:    stored, offsets = _normalised_stored(title[marker.end:])
+src/docket/analysis/agenda_match.py:291:    return not _normalised_stored(title[marker.end:])[0]
+src/docket/analysis/agenda_match.py:366:    before, origin = _mended(title[marker.end:at])
+src/docket/analysis/agenda_match.py:430:    stored, stored_at = _normalised_stored(stored_title[start:])
+exit=0
+
+# the precondition of M7: rows whose operator column is neither right nor wrong
+$ awk -F'\t' 'NR > 1 && $15 != "right" && $15 != "wrong"' docs/research/2026-12-28-vote-linking-pilot/passage-sample.tsv | wc -l
+0
+exit=0
+
+# the operator's rulings by stratum
+$ awk -F'\t' 'NR>1{c[$2" "$15]++} END{for(k in c)print k, c[k]}' docs/research/2026-12-28-vote-linking-pilot/passage-sample.tsv | sort
+2010 right 27
+2010 wrong 3
+2016 right 26
+2016 wrong 4
+2022 right 30
+rare right 20
+rare wrong 10
+exit=0
+
+# the operator's wrong rows by field, the year stratum and the rare stratum apart (a row may name several)
+$ awk -F'\t' 'NR>1 && $15=="wrong"{n=split($13,a,/[ ,;]+/); for(i=1;i<=n;i++) c[($2=="rare"?"rare":"year")" "a[i]]++} END{for(k in c)print k,c[k]}' docs/research/2026-12-28-vote-linking-pilot/passage-sample.tsv | sort
+rare number 1
+rare opens_document 3
+rare role 6
+rare unit 4
+year number 2
+year opens_document 2
+year role 4
+year unit 4
+exit=0
+
+# rows whose operator column is not the proposal; rows with an operator_note
+$ awk -F'\t' 'NR>1 && $12!=$15' docs/research/2026-12-28-vote-linking-pilot/passage-sample.tsv | wc -l
+0
+exit=0
+
+$ awk -F'\t' 'NR>1 && $16!=""' docs/research/2026-12-28-vote-linking-pilot/passage-sample.tsv | wc -l
+0
+exit=0
+

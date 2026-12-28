@@ -14,6 +14,7 @@ docket.pub files each Birmingham City Council vote under the agenda item it was 
 - In this directory: `counts-p1-p5.sql` and `.txt` (production, read-only, before M1); for M2, `hide-on-the-copy.txt`, `agenda-dry-run-<year>.txt`, `agenda-apply-<year>.txt` and `agenda-apply-<year>-second.txt`, `m2-figures.txt`, `unmatched-reading.md`, and `m2-scripts/` (copies of the script files, each of which begins with the plan's guard lines through `guard.sh`).
 - For M3: `agenda-dry-run-2016-with-the-mend.txt`, `agenda-apply-2016.txt` and `agenda-apply-2016-second.txt`, `m3-figures.txt` (everything the M3 scripts printed, and the removal check's lines), and `m3-scripts/`. Under `$RUN/out/`: the dump `copy-before-m3.dump`, the plan file `agenda-plan-2016-with-the-mend.jsonl` and the applied file `agenda-applied-2016.jsonl`, the compared plan files `m3-compare/`, and the item files `items-tuning.jsonl` and `items-held.jsonl`. The held file and the plan files hold held meetings' rows and are not opened.
 - For M5: `m5-figures.txt` (everything the M5 scripts printed, and the removal check's lines) and `m5-scripts/`. Under `$RUN/out/`: `passages-tuning.jsonl` (741 lines) and `passages-held.jsonl` (729 lines, not opened by any session), `passage-sample.tsv` and `passage-sample.md` (the reading sample of 120 votes, for M6, which copies them here once read), `m5-detect.txt` (the whole listing of `detect`, which names votes of held meetings and is counted, not read) and `m5-0<n>-*.txt`, each script's output.
+- For M6 and M7: `passage-sample.tsv` (the 120 rows, with the M6 session's proposals and, since commit `c72c491`, the operator's ruling on every row), `passage-sample.md` (the sheet), `passage-sample-own-readings.tsv`, `m6-scripts/`, `operator-rulings-2026-12-28.md` (the operator's own document, the only source of the operator's words quoted below), and `m7-scripts/` with `m7-figures.txt` (the counts the three closing sections add; no database).
 
 ## The item side
 
@@ -429,3 +430,182 @@ Every quotation is in the minutes of its row's clip: `fill_verdicts.py` compares
 ### What part two and the mending take from this
 
 By kind, for the reader's mending (no rule was changed in M6): read the role from the motion when the declaration is `the motion adopted`, `the motion not adopted`, `the original motion to ...`, absent, or names a document the motion did not move (kinds 1 and 2: 9 of the 17); take `reconsider` from the motion (kind 3); give a vote whose motion names its own matter no earlier document's unit (kind 4); match the introduction line without regard to case (kind 5); read a heading number that a stray underscore follows (kind 6); and read a number printed after `to adopt the resolution as amended as follows:`. Seen in passing and not a sampled row: vote 5798 (clip 944), the first vote on Item No. 39, moved `to adopt “A Resolution authorizing the Council President to sign the contract of Masters Solutions LLC ...”` with no introduction line, has the unit of Resolution 307-16.
+
+## What the pilot found, part one (M7)
+
+Written by the M7 session on 2026-12-28 from the files of this directory. Every figure is the copy's, for the three years, and is a line of the file named beside it; none is production's. The operator's words are quoted from `operator-rulings-2026-12-28.md` and from nowhere else. The counts this section adds are `m7-figures.txt`, the output of `m7-scripts/00-figures.sh` (no database).
+
+Part one had two questions.
+
+### Do the agenda PDFs of the three years serve and parse?
+
+They serve: every agenda asked for was fetched, 156 of 156, and none was refused. They parse: every one the dry run compared was read, but four one-page budget-hearing agendas that hold no item.
+
+                                                  2022          2016                      2010
+    council meetings in the window                53            53                        52
+      with an agenda link                         51            53                        52
+      agenda fetched                              51            53                        52
+    planned                                       48 (94.1%)    49 (92.5%)                50 (96.2%)
+    skipped: no agenda                            2             0                         0
+    skipped: no stored items                      1             3                         1
+    skipped: no marker found in the text          2             1                         1
+    unmatched of rows with a marker               58 of 2,418   183 of 3,310, then 141    85 of 2,103
+      share                                       2.40%         5.53% (STOP), then 4.26%  4.04%
+    rows that are not headings, with full text    2,360 (97.6%) 3,169 (95.7%)             2,018 (96.0%)
+
+Sources: `agenda-dry-run-<year>.txt`, `agenda-dry-run-2016-with-the-mend.txt`, `m3-figures.txt`. Over the three years 7,547 of the 7,831 rows that are not headings hold the agenda's text (96.4%).
+
+The promotion rule of M2 (in each year at least nine in ten council meetings with an agenda link planned, and the dry run does not stop): 2022 and 2010 hold with the code as it stood. 2016 held its first half and stopped at 5.53%; with the mend of mis-decoded stored titles that M3 added to the comparison it does not stop (4.26%) and holds. So the design of step 2 is promoted for the three years with that mend, and not without it for 2016. Production holds 449 such titles in 2014 to 2018.
+
+What the answer does not cover, each from the sections above: in 2010, 1,819 of the 2,018 rows given text were matched on the marker's number alone, with no word compared ("For steps 2 and 3" below says what the code shows of this and what it does not); no item was inserted in any year, and 65 PDF items in 23 planned meetings are named by no stored row; five council meetings have no stored item, three of them with votes (38 votes); addendum and floor items stay cut.
+
+### Does the passage reader give the motion, the declared result and the role?
+
+How often something is read (M5, `m5-figures.txt`, the paired votes):
+
+                                                  2010      2016      2022      all
+    paired, of the votes of minutes read          99.5%     99.8%     100.0%    99.8%
+    a declaration read, of the paired             100.0%    99.8%     100.0%    99.9%
+    a declared result                             367/367   657/663   440/440   1,464 of 1,470 (99.6%)
+    a role other than `unknown`                   362/367   654/663   440/440   1,456 of 1,470 (99.0%)
+    a motion                                      353/367   641/663   439/440   1,433 of 1,470 (97.5%)
+
+The promotion rule of M5 (at least 95% paired, a declaration for at least 98% of the paired, under 3% `unknown`) holds in each year.
+
+Whether what is read is right is the sample's, and the operator ruled on it. The ruling, in the operator's words: "Yes — let the proposals stand as written." The directing session filled the `operator` column of all 120 rows with the proposal (commit `c72c491`); no row's ruling differs from its proposal and no `operator_note` is written (`m7-figures.txt`: 0 and 0).
+
+`awk -F'\t' 'NR>1{c[$2" "$15]++} END{for(k in c)print k, c[k]}' passage-sample.tsv | sort`, the operator's column:
+
+| Stratum | Rows | Right | Wrong |
+|---|---|---|---|
+| 2010 | 30 | 27 | 3 |
+| 2016 | 30 | 26 | 4 |
+| 2022 | 30 | 30 | 0 |
+| The year stratum | 90 | 83 (92.2%) | 7 |
+| The rare stratum | 30 | 20 | 10 |
+| All | 120 | 103 | 17 |
+
+By field, over the rows ruled wrong (a row may name several):
+
+| Field | Year stratum (7 rows) | Rare stratum (10 rows) |
+|---|---|---|
+| `role` | 4 | 6 |
+| `unit` | 4 | 4 |
+| `opens_document` | 2 | 3 |
+| `number` | 2 | 1 |
+| `declared_result` | 0 | 0 |
+
+The declared result was read right in all 120 rows. The motion's text has no column of its own in the sample; it is on the sheet, and the six kinds of wrong reading above say where the role was read from the declaration against what the motion says.
+
+**The reader is not promoted.** The plan's rule is at least 86 of the 90 rows of the year stratum right for the reader to go to part two as it stands; the operator's rulings give 83. The operator: "The reader scored 83/90 (92%) on the by-year sample against the 86/90 threshold", and "Even if borderline rows were overturned, a parser that confuses a failed amendment with a failed ordinance should not feed the rematch step."
+
+Two more rulings of the operator bear on the count. A resolution of denial reads `adoption`, `passed` (rows 15, 97, 98, 99, 100, ruled right): "Side with the reader (`adoption, passed`) at the data layer; handle clarity in the UI." That a page must make plain that what passed was a denial is row `D271`. And a role left `unknown` counts as wrong: "Yes — keep counting `unknown` as wrong when the minutes explicitly state the motion."
+
+So, to the second question: the declared result, yes, in every row read; the role and the unit, not yet. In the year stratum the role is wrong in 4 of 90 rows and the unit in 4 of 90, and two of the six kinds of miss state something false about a vote (a floor motion or a motion on the meeting itself filed under the nearest earlier document; a motion to amend read as the ordinance failing).
+
+### What else the three years showed
+
+- The stored `result` is not the declared one for 32 of the 1,464 paired votes with a declared result (14 of 2010, 14 of 2016, 4 of 2022; 19 in tuning meetings, listed in "The vote side (M5)", 13 in held ones, counted): ties stored `passed`, resolutions of denial stored `failed`, unanimous consent refused or a document declared not adopted on a count that passes, and one stored count that is itself wrong. The operator: "Track these as a dedicated follow-up fix once the minutes reader is validated so they do not get buried in the linking work." It is row `D270` of `docs/DEBT.md`.
+- The number the reader gives a vote from its own passage agrees with the stored `resolution_number` in 469 of the 470 votes that have both, and the reader gives a number to 447 votes that store none. The operator: "This should be preserved and leveraged for cross-meeting matter linking" (row `D273`).
+- Four meetings hold another day's minutes (clips 453 and 454 of 2010, 952 and 953 of 2016; 78 stored votes). They were read by no command and are in no sample.
+- Step 1's hide on the copy leaves 639 of 1,551 votes linked (41.2%), and 74 of 405 in 2010 (18.3%).
+
+## For part two
+
+Part two is the successor plan `birmingham-vote-linking-pilot-rematch`, not yet authored. This section is what it inherits; the same is held as row `D269` of `docs/DEBT.md`.
+
+### The reader first: mend, then measure again on the reserve class
+
+The reader does not go to the rematch as it stands. By the operator's ruling of 2026-12-28 part two opens by mending the six kinds of miss named in "Each kind of wrong reading" above, and then measures the reader again. The core decision, in the operator's words: "Let the Section 7 proposals stand, mend the six failure modes in the minutes reader, and re-measure on a fresh sample drawn from the reserve quarter before running the rematch."
+
+The order of the mends. The operator: "Prioritize document-boundary and declaration fixes. Among the six failure modes, the 5 "wrong document" errors and 2 "motion taken from declaration" errors actively produce false records. Ensure the mend specifically tightens how floor motions and Executive Session motions are prevented from attaching to the nearest prior resolution." In this record's terms those are kind 4 (a vote on a matter named in its own motion, given the unit of the nearest earlier document: rows 19, 93, 96, 115, 117) and kind 2 (the role taken from a declaration that names the document when the motion was something else: rows 16 and 60). A floor motion, and a motion to go into executive session, must not take the unit of the nearest earlier resolution. Then kinds 1, 3, 5 and 6, and the number printed only after `to adopt the resolution as amended as follows:`, which the sample showed and no sampled row was charged with.
+
+The sample. The operator: "Draw the fresh re-measurement sample from the reserve quarter. Because the initial 120 rows have now been inspected, the re-measurement sample must come strictly from the untouched reserve quarter (not the tuning half or previously seen held-out quarter) so the 86/90 verification remains genuinely blind." This replaces the plan's own rule, which had the fresh sample drawn from tuning meetings.
+
+**This spends reserve meetings.** The reserve class was the second held-out set, kept for the case that the first is spoiled. Once a session or the operator reads a reserve meeting's passages, that meeting is no longer unread, and part two's plan must state what it holds out for its own later samples (the tuning sample of proposed links and the held-out sample the bar is measured on). What the files say of the room there is, by count alone (`m7-figures.txt`, the held file counted and not opened by eye):
+
+                  meetings with a paired vote    paired votes    rare by the sample's rule
+    reserve 2010  5                              47              3
+    reserve 2016  12                             155             10
+    reserve 2022  14                             131             5
+    held_out 2010 8                              93              11
+    held_out 2016 11                             195             14
+    held_out 2022 12                             108             0
+
+A year stratum of 30 a year can be drawn from the reserve class (in 2010 it is 30 of 47 votes, from five meetings, so nearly every reserve meeting of 2010 is touched). A rare stratum of 30 cannot: the reserve class holds 18 votes the sample's rule calls rare. The 86-of-90 rule is on the year stratum. The mended reader changes the passages file, so the new sample is drawn from a new file, and this sample's TSV is kept beside it and not written over (the plan's Idempotence and Recovery).
+
+### The files and their forms
+
+All under `$RUN/out/` (`/home/thinkdarrell/docket-pub-runs/vote-pilot/out/`), outside the repository; the copy and the run directory are to be kept until part two closes.
+
+- `items-tuning.jsonl` (3,641 lines) and `items-held.jsonl` (4,190: 2,025 `held_out`, 2,165 `reserve`): one JSON object for each agenda item that is not a heading, with `item_id`, `meeting_id`, `clip`, `meeting_date`, `class`, `printed_number`, `marker`, `is_consent`, `section`, `title`, `description`, `position`. Written by `scripts/vote_pilot.py items`; the form is in "The item file (M3)".
+- `passages-tuning.jsonl` (741 lines) and `passages-held.jsonl` (729: 396 `held_out`, 333 `reserve`): one object for each stored minutes vote paired with a printed vote, with the stored row's fields, how it was paired, the md5 of the stored `raw_text`, and the reading: `text` (the passage; a consent agenda's passage over 6,000 characters cut to its two ends), `span_start`, `start`, `end`, `declared_end` (offsets into `$RUN/minutes/minutes-<clip>.txt`), `number`, `heading_numbers`, `caption`, `motion_text`, `declared_text`, `declared_result`, `role`, `opens_document`, `introductions`, `unread_tallies`, `unit`, `unit_vote_id`, `tally`, `after_tally`, and `item_ids` (the vote's active links on the copy). Written by `scripts/vote_pilot.py passages`; the form is the docstring of `plan_passages` in `src/docket/services/vote_pilot.py`.
+- `meetings.txt`: every meeting of the copy with its class.
+- The copy itself, `docket_pilot_votes`, in the state M3 left it: step 1's hide applied with the proposed rulings, the agenda's text on 7,547 rows. The dumps `copy-before-m2.dump`, `copy-after-hide.dump` and `copy-before-m3.dump` bring earlier states back.
+
+### The class rule, and what no session may read
+
+A meeting's class is `int(md5(external_id).hexdigest()[:8], 16) % 4`: 0 is `held_out`, 1 is `reserve`, 2 and 3 are `tuning` (`meeting_class` in `src/docket/services/pilot_snapshot.py`). No session reads a row of a `held_out` or `reserve` meeting: commands may count over them. The files that hold such rows and are not opened by eye: `items-held.jsonl`, `passages-held.jsonl`, `m5-detect.txt` after its fourth line, the plan files `agenda-plan-<year>.jsonl` and `agenda-plan-2016-with-the-mend.jsonl` and those under `m3-compare/` (every meeting's rows; filter by class first, as `m2-scripts/06-figures.py` does), and the minutes and agenda texts of held meetings under `$RUN/minutes/` and `$RUN/agendas/`. Nothing of a held meeting has been read row by row by any session of this plan. The one exception is the plan author's, before the plan: the agendas of clips 952 and 1572, both `held_out`, of which the author read the item count, the headings found and the first item's title.
+
+### What has already been read by eye in the tuning meetings
+
+A sample drawn from tuning meetings again would meet these.
+
+- The eight clips left out of this sample because the author and M4 read them: 478, 482, 483, 955, 985, 991, 1602, 1611 (105 lines of the tuning file). Clips 478, 985 and 1602 are the reader's fixtures, whole.
+- The 120 sampled votes, in 42 clips: 437, 439, 447, 448, 451, 459, 466, 467, 468, 470, 477, 480, 481, 485, 935, 936, 937, 943, 944, 950, 980, 984, 992, 997, 1004, 1005, 1008, 1010, 1518, 1528, 1532, 1533, 1543, 1545, 1550, 1559, 1576, 1579, 1584, 1586, 1601, 1612. Their vote ids are column 3 of `passage-sample.tsv`. Around the offsets of some rows M6 read more of the minutes of clips 439, 451, 459, 468, 480, 943, 944 and 1010.
+- The nineteen votes of tuning meetings whose declared result is not the stored one, listed with the reader's declaration in "The vote side (M5)".
+- On the item side, the 170 unmatched rows of the tuning meetings (`unmatched-reading.md`).
+- The twin clips 453 and 454 (tuning) have no line in any file and were not read.
+
+### What the rematch must and must not take from the files
+
+- **Compare against the vote's full document text, not the caption.** `caption` is the opening of the document, at most 400 characters. The operator accepted it "with caveat": "Fine for display, provided the Step 4 rematch compares against the full document text rather than the 400-character caption so trailing case numbers are not truncated." The full text is `text` of the passages file; for a consent agenda's vote that field is cut to 6,000 characters, and the whole passage is the minutes at `start` to `end`.
+- **Keep the numbers the reader recovers.** `number` of the passages file, the first heading of the vote's own passage: 469 of 470 agree with the stored number and 447 are numbers no stored row holds. They are to be carried through part two's files and not dropped, for linking a matter across meetings later (row `D273`). The agenda does not print an item's own number (a number is assigned at adoption), so the number is not an anchor from vote to item inside one meeting.
+- What an item's text holds that a passage could share, counted over the tuning file (`m7-figures.txt`; patterns in `m7-scripts/01-counts.py`): a dollar amount with cents in 628 of 1,232 items of 2010, 737 of 1,609 of 2016 and 397 of 800 of 2022, and in 588, 647 and 358 of them an amount that no other printed number of the meeting holds; a resolution or ordinance cited by number in 160, 33 and 83 (earlier documents the item refers to); the words `Case No.` in 39, 41 and 24. About half the items of each year hold no amount with cents at all. These are counts of what the text holds, not of what matches a passage.
+- A row with a section and no full text (47 in the tuning file) has its section by number alone. One item stands on several rows (39, 24 and 25 printed numbers on 82, 51 and 54 rows). `is_consent` and the marker's word disagree on 14 rows. In 2010 an item's text was given by the marker's number alone for nine rows in ten.
+- A unit may be a vote whose own unit is -1 (a procedural vote that opens a document); every unit of a paired vote is a stored vote that was paired (1,458).
+- Twin meetings stay out of every sample. The operator: "Appropriate so duplicates do not skew pilot metrics, but a deduplication and cleanup plan is required before Steps 4–5 run in production" (`D263`).
+- The copy carries step 1's proposed rulings (17 `keep`, 23 `procedural`), which the operator accepted for the local copy: "Acceptable on the local copy". Part two's count of links confirmed and contradicted is over the copy's links after that hide.
+- The operator did not rule on whether the old text rules stay on after step 1's hide ("Consider overruling / pause"). That question is step 1's, and the directing session has put it back to the operator; nothing here depends on it, since the daily matcher does not run on the copy.
+
+## For steps 2 and 3
+
+Step 2 gives every agenda item of 2008 to 2023 its full text on production; step 3 stores each vote's passage and reading there. Neither is planned yet. The figures are the copy's; each "times sixteen over three" is arithmetic on three years and not a measurement of sixteen.
+
+### Bytes
+
+Step 2. Text alone, from the dry runs: 6,515,157 bytes of description for the three years (2,241,656, 1,903,607 and 2,369,894) and about 1.05 MB of title (M2's count, 2016 before the mend), which times 16/3 is about 40 MB. The copy's size as the applies printed it, with nothing vacuumed: 8,699,904 bytes more after 2022's apply, 5,718,016 after 2010's and 7,692,288 after 2016's, 22,110,208 for three years, which times 16/3 is about 118 MB. Production stood at 440 MB on a 1 GB volume, and the apply refuses to start above 800 MB.
+
+Step 3. The passages of the 1,470 paired votes are 3,929,306 bytes as written (a consent agenda's passage cut to 6,000 characters; whole, they are more, and how much was not counted), where the stored `raw_text` of the same votes is 2,664,075: 1,265,231 more, or about 2,670 bytes a vote in place of about 1,810. Times 16/3 the passages are about 21 MB, about 7 MB more than the text they would replace.
+
+### Meetings skipped, and why
+
+Step 2 on the three years skipped 11 council meetings of 158: two with no agenda link (clips 1563 and 1627 of 2022), five with no stored item (clips 460; 954, 985, 988; 1541), and four one-page budget-hearing agendas with no item (clips 465, 972, 1551, 1557), which lose nothing. The five with no stored item are the case the existing script does not handle; three of them hold 38 votes that the check counts `source missing`. One archived meeting of type `other` (clip 440) has an agenda link and no item, and the commands read council meetings only.
+
+Step 3 on the three years read the minutes of 122 of the 126 meetings that hold a minutes vote. The four not read are the twins. Every meeting had a minutes link and the city served every text. Three stored votes were not found in their minutes (9719 and 9721 of clip 447, 5510 of clip 985) and eleven were found only by the first reading, the rows the votes re-read has not rewritten (`D256`).
+
+### How far 2010's `matched_number_only` rows can be trusted
+
+The operator asked that this be confirmed before step 2 runs on the early years: "explicitly confirm that the pilot matched printed item numbers from the title against the PDF (not row positions) before running Step 2 across 2008–2013."
+
+What the code shows (`match_rows` in `src/docket/analysis/agenda_match.py`). A stored row whose title begins with a marker is matched by the number in that marker, the number the clerk typed at the start of the title (`by_number.get(marker.number)`, where `by_number` is the agenda PDF's items by their printed number). Such a row is never matched by its `item_number`, which on a player row is its position in the player's list; the module's docstring says so and the code reads `item_number` only for a row with a description and no marker (`pdf_row`). In the three years no row took that path: `pdf_row` is 0 in each dry run. So no row of the pilot was matched by a row position.
+
+What the code also shows. For a bare marker, a title in which no letter or digit follows the marker, the outcome is `matched_number_only` and no word is compared: the row is given whatever the served PDF prints under that number. 1,819 of 2010's 2,018 matched rows are of this kind, against 133 of 2,360 in 2022 and 42 of 3,169 in 2016.
+
+What the figures show and do not show. Where a row of 2010 did carry words, they could be compared: 199 agreed with the PDF's item of the marker's number and 59 did not (52 `text_differs`, 7 `tail_differs`). M2 read the tuning meetings' share of those 59 (`unmatched-reading.md`): most are a clerk's note or correction on the item of that number, and a few are another item than the one the PDF prints under the number (clip 488, `ITEM 36 AFTER RECONSIDERATION`, marked twice). Clip 457 (2010-04-20) was held from a later agenda than the PDF the city serves: it has floor items 49 to 52, a run of `SHOULD READ` corrections, and one item whose text stands in the PDF under another number; its bare markers were matched all the same. Nothing measured says how often a bare marker's number names another item than the served PDF prints under it: the row holds no word to test, and the per-meeting test (more than a quarter unmatched) does not see it, since a bare marker always matches. That is the open part, and it is row `D272`.
+
+### Readers a write must trace
+
+`agenda_items.section`. The pilot computes a section (`item_sections`) and writes it to no column. The column is read: `src/docket/web/templates/item_detail.html` prints `item.section` in the item page's byline, and six queries of `src/docket/services/query.py` select `ai.section`. A stored section would appear on every Birmingham item page; whether it should is step 2's, with the operator.
+
+`votes.raw_text`. The pilot writes passages to files and no column of `votes`. Three services find a stored vote in its minutes by the stored text: `_find_vote` in `src/docket/services/vote_number_recovery.py`, `_own_tally` in `src/docket/services/minutes_reread.py`, and the pairing of `plan_reread` in the same module. A step that stores the passage in place of the 1,500-character slice must give each of them another way to find the vote, or run after both runbooks are finished (`D242`, `D256`).
+
+The mend of mis-decoded titles is in the comparison the daily Granicus adapter shares (`docs/specs/item-text.md`, "Stored text that was decoded wrongly"). It changes what is compared and never what is kept of a stored title: a title that was mis-decoded and did not match stays mis-decoded on the page (`D274`).
+
+### The counts for `D239`, `D255` and `D258`
+
+`D239` (titles before 2024 stay cut): the three years' figures are the first table of "What the pilot found, part one". An earlier year was fetched and dry-run before any write, as the row's trigger asks; the unmatched shares are 2.40%, 4.26% with the mend (5.53% without) and 4.04%.
+
+`D255` (`own_number` gives the last of several headings): of the 1,470 paired votes, two, both of 2010, have a passage whose last heading line is not its first, so `own_number` would give another number than the reader's. Over every printed vote of the tuning meetings M4 counted 2 of 779.
+
+`D258` (the result read by count where the clerk declares otherwise): 32 of 1,464 declared results are not the stored `result`. By the operator's ruling the declared result stands, a resolution of denial declared adopted included.
