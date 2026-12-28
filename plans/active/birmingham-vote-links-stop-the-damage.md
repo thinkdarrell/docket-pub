@@ -98,6 +98,9 @@ The observations below are the M3 session's (Claude, a milestone session started
 - Observation (M3, 2026-12-28), for M5 and the later steps: the number tier is still asked over every row, headings included, in three places that are not `_next_match`, and this milestone left them, since the Plan of Work names only `_next_match`. `found_again` in `list_links` (`src/docket/services/vote_number_recovery.py`, the `again = _try_resolution_match(...)` over `items`), the `would_link_item` of `plan_recovery` in the same module (two calls of `_try_resolution_match`), and the correction of stored numbers in `src/docket/services/vote_numbers.py` each call `_try_resolution_match` with the meeting's rows unfiltered. So a listing can say a link is `found again`, or that the number tier `would newly link` a vote, for a row that is a heading whose title holds a resolution number, which the matcher will not link. Q2 of the operator's counts found such rows rare (`a resolution stored with no marker`, 8 links or fewer a group). Nothing is written by any of the three.
   Evidence: `grep -n "_try_resolution_match\|candidate_items" src/docket/services/*.py` printed five lines, the import and lines 553, 556 and 806 of `vote_number_recovery.py` and the import and line 181 of `vote_numbers.py`, and no `candidate_items`.
 
+- Observation (M3, 2026-12-28), a correction of two entries above and of one Decision Log entry: the instrumented measurement named sixteen existing tests, and they are seven of the eight that failed (the ghost-link test fails on the count and the rewritten row, not on a row left out, and was not named), the two tests of the M2 session, `test_the_matchers_run_after_the_apply_and_the_deactivation_is_what_the_listing_said`, and six that pass and were left as they are, not five: the four of the recovery's file and the two of the re-read's that the entry lists by name. "The eight above" in that entry should read seven of them, and "the five passing tests" in the Decision Log entry on the seeds should read six.
+  Evidence: the session's count of the file's lines by test id, read again: three ids of `tests/services/test_minutes_reread.py` that are existing tests, eleven of `tests/services/test_vote_number_recovery.py`, two of `tests/unit/test_vote_matcher.py`.
+
 ## Decision Log
 
 Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
@@ -218,6 +221,10 @@ The entries below are the M3 session's (Claude, 2026-12-28 UTC).
 
 - Decision (M3): the seeds mended, with no assertion changed by a mend. `tests/services/test_vote_number_recovery.py`: `_as_pdf_rows` gains `but=`, the rows to leave as they are; `test_the_listing_says_what_the_next_match_would_be` calls it for every row but item A (whose stored description that test pins as empty, the case the M2 session's note named); `test_a_link_found_again_with_the_recovered_number_is_marked`, `test_the_listing_says_how_each_link_stands` and `test_the_next_match_is_asked_with_the_number_the_vote_will_hold` call it for their meeting before they read a listing. `tests/services/test_minutes_reread.py`: a helper `_as_pdf_rows(s, clip)` gives each row of a meeting that has no description its title as one, and `test_plan_links_of_a_corrected_substantive_vote` calls it for clip `7405` (the Tyson row, which the test failed on) and for clip `7404` (the two consent rows, over which the test asserts the tiers answer `none` for a corrected vote: with headings that would hold whatever the vote said). `tests/unit/test_vote_matcher.py`: `_seed_meeting` gains `external_id=`. The five passing tests of the Surprises entry were not mended.
   Rationale: a description that repeats the title makes the row a PDF row without giving any tier a word it did not have (the M2 session's reason). The five left alone assert nothing that a row's being a heading bears on, and a changed seed there would be a diff with nothing to show for it.
+  Date/Author: 2026-12-28, M3 session.
+
+- Decision (M3): after the commit that holds the change, one statement of `_match_substantive` was made simpler while the removals were written: the read of the meeting's `external_id` is `is_archived_meeting(cur.fetchone()["external_id"])`, with no guard for a meeting that has no row.
+  Rationale: the function has already returned when the meeting has no item, and an item references its meeting, so the row is there; a guard for its absence is a clause no test can reach, and the removal check would have reported it as one that survives.
   Date/Author: 2026-12-28, M3 session.
 
 ## Outcomes & Retrospective
@@ -495,6 +502,12 @@ M2, the removal check on the rules the milestone adds (the file is committed by 
 Expected: the last line ends `As the file expects.` and the exit status is 0.
 
 Run by the M2 session on 2026-12-28 (UTC) at commit `0347e39`: `removal-check: 16 tried: 16 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.`, exit 0.
+
+M3, the removal check on the rules the milestone adds (the file is committed by the M3 session; what the run printed is under Surprises & Discoveries):
+
+    tools/removal-check tests/removals/birmingham-vote-links-stop-the-damage/m3.json
+
+Expected: the last line ends `As the file expects.` and the exit status is 0.
 
 M5 to M7, each command once against a throwaway database after seeding nothing (expected lines as given in the Plan of Work with every count 0, `nothing written` or `nothing to do` or `check: ok`, exit 0) and once with `--city nowhere` (expected: the error on stderr, exit 1):
 

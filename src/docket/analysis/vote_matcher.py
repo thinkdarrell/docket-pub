@@ -324,9 +324,9 @@ def _match_substantive(meeting_id: int) -> int:
             if not items:
                 return 0
 
+            # The meeting has a row: its items, read above, reference it.
             cur.execute("SELECT external_id FROM meetings WHERE id = %s", (meeting_id,))
-            meeting = cur.fetchone()
-            archived = is_archived_meeting(meeting["external_id"] if meeting else None)
+            archived = is_archived_meeting(cur.fetchone()["external_id"])
 
             cur.execute(
                 """SELECT v.id, v.resolution_number, v.match_context, v.raw_text

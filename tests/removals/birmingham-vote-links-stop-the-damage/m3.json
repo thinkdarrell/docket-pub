@@ -1,0 +1,212 @@
+{
+  "tests": [
+    "tests/unit/test_vote_matcher.py",
+    "tests/services/test_vote_number_recovery.py"
+  ],
+  "removals": [
+    {
+      "label": "an archived meeting's id is not empty or absent",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    return bool(external_id) and _ARCHIVED_ID_RE.fullmatch(external_id) is not None\n",
+      "replace": "    return _ARCHIVED_ID_RE.fullmatch(external_id) is not None\n"
+    },
+    {
+      "label": "an archived meeting's id is digits from its first character to its last",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    return bool(external_id) and _ARCHIVED_ID_RE.fullmatch(external_id) is not None\n",
+      "replace": "    return bool(external_id) and _ARCHIVED_ID_RE.match(external_id) is not None\n"
+    },
+    {
+      "label": "an archived meeting's id is digits only: a line break after them is not one",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    return bool(external_id) and _ARCHIVED_ID_RE.fullmatch(external_id) is not None\n",
+      "replace": "    return bool(external_id) and re.match(r\"[0-9]+$\", external_id) is not None\n"
+    },
+    {
+      "label": "the digits of an archived meeting's id are 0 to 9",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "_ARCHIVED_ID_RE = re.compile(r\"[0-9]+\")\n",
+      "replace": "_ARCHIVED_ID_RE = re.compile(r\"\\d+\")\n"
+    },
+    {
+      "label": "first_tier_match leaves out headings",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "replace": "    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n"
+    },
+    {
+      "label": "the item-number tier is not asked of an archived meeting",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "replace": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or _try_item_number_match(vote, items)\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n"
+    },
+    {
+      "label": "the item-number tier is asked of a meeting that is not archived",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "replace": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n"
+    },
+    {
+      "label": "the number tier is asked before the item-number tier",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "replace": "    items = candidate_items(items)\n    return (\n        (None if archived else _try_item_number_match(vote, items))\n        or _try_resolution_match(vote, items)\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n"
+    },
+    {
+      "label": "the item-number tier is asked before the shared facts",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "replace": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_keyword_match(vote, items)\n    )\n"
+    },
+    {
+      "label": "the shared facts are asked before the title's words",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "replace": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_keyword_match(vote, items)\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n    )\n"
+    },
+    {
+      "label": "first_tier_match gives the structured-fact tier the surnames it is given",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "replace": "    items = candidate_items(items)\n    return (\n        _try_resolution_match(vote, items)\n        or (None if archived else _try_item_number_match(vote, items))\n        or _try_structured_fact_match(vote, items, council_surnames=set())\n        or _try_keyword_match(vote, items)\n    )\n"
+    },
+    {
+      "label": "a hidden pair is not written",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    if existing and (existing[\"is_manual\"] or not existing[\"is_active\"]):\n",
+      "replace": "    if existing and existing[\"is_manual\"]:\n"
+    },
+    {
+      "label": "_upsert_link returns False for a pair it does not write",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "        return False  # human-locked or hidden, leave alone\n",
+      "replace": "        return True  # human-locked or hidden, leave alone\n"
+    },
+    {
+      "label": "_upsert_link returns True when it writes",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "            match_confidence, excerpt_context, provisional,\n        ),\n    )\n    return True\n",
+      "replace": "            match_confidence, excerpt_context, provisional,\n        ),\n    )\n    return False\n"
+    },
+    {
+      "label": "the timestamp path counts only a link written",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                    provisional=False,\n                ):\n                    matched += 1\n",
+      "replace": "                    provisional=False,\n                ) or True:\n                    matched += 1\n"
+    },
+    {
+      "label": "the text tiers' path counts only a link written",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                        provisional=False,\n                    ):\n                        matched += 1\n",
+      "replace": "                        provisional=False,\n                    ) or True:\n                        matched += 1\n"
+    },
+    {
+      "label": "the consent path counts an item named by its number only when written",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                                provisional=True,\n                            ):\n                                matched += 1\n",
+      "replace": "                                provisional=True,\n                            ) or True:\n                                matched += 1\n"
+    },
+    {
+      "label": "the consent path counts an item named by its words only when written",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                            provisional=True,\n                        ):\n                            matched += 1\n",
+      "replace": "                            provisional=True,\n                        ) or True:\n                            matched += 1\n"
+    },
+    {
+      "label": "the consent path counts an item not named only when written",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                        provisional=True,\n                    ):\n                        matched += 1\n",
+      "replace": "                        provisional=True,\n                    ) or True:\n                        matched += 1\n"
+    },
+    {
+      "label": "the timestamp path passes over a vote with a no_item_reason",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                     AND v.video_timestamp IS NOT NULL\n                     AND v.no_item_reason IS NULL\n",
+      "replace": "                     AND v.video_timestamp IS NOT NULL\n"
+    },
+    {
+      "label": "the text tiers' path passes over a vote with a no_item_reason",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                \"\"\"SELECT v.id, v.resolution_number, v.match_context, v.raw_text\n                   FROM votes v\n                   LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id AND vai.is_active\n                   WHERE v.meeting_id = %s AND v.source = 'minutes_text'\n                     AND v.minutes_reader IS NULL\n                     AND v.no_item_reason IS NULL\n",
+      "replace": "                \"\"\"SELECT v.id, v.resolution_number, v.match_context, v.raw_text\n                   FROM votes v\n                   LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id AND vai.is_active\n                   WHERE v.meeting_id = %s AND v.source = 'minutes_text'\n                     AND v.minutes_reader IS NULL\n"
+    },
+    {
+      "label": "the consent path passes over a vote with a no_item_reason",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                \"\"\"SELECT v.id, v.raw_text, v.match_context, v.resolution_number\n                   FROM votes v\n                   LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id AND vai.is_active\n                   WHERE v.meeting_id = %s AND v.source = 'minutes_text'\n                     AND v.minutes_reader IS NULL\n                     AND v.no_item_reason IS NULL\n",
+      "replace": "                \"\"\"SELECT v.id, v.raw_text, v.match_context, v.resolution_number\n                   FROM votes v\n                   LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id AND vai.is_active\n                   WHERE v.meeting_id = %s AND v.source = 'minutes_text'\n                     AND v.minutes_reader IS NULL\n"
+    },
+    {
+      "label": "the enumerated list adds no link to a vote with a no_item_reason",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                         AND v.no_item_reason IS NULL\n",
+      "replace": ""
+    },
+    {
+      "label": "the daily task does not list a meeting for a vote with a no_item_reason",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                 AND v.no_item_reason IS NULL\n               ORDER BY v.meeting_id",
+      "replace": "               ORDER BY v.meeting_id"
+    },
+    {
+      "label": "the matcher reads whether its meeting is archived",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "            archived = is_archived_meeting(cur.fetchone()[\"external_id\"])\n",
+      "replace": "            cur.fetchone()\n            archived = False\n"
+    },
+    {
+      "label": "the matcher asks first_tier_match and holds no chain of its own",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                result = first_tier_match(\n                    vote, items, council_surnames=council_surnames, archived=archived\n                )\n",
+      "replace": "                kept = candidate_items(items)\n                result = (\n                    _try_resolution_match(vote, kept)\n                    or (None if archived else _try_item_number_match(vote, kept))\n                    or _try_structured_fact_match(vote, kept, council_surnames=council_surnames)\n                    or _try_keyword_match(vote, kept)\n                )\n"
+    },
+    {
+      "label": "the matcher hands first_tier_match the council's surnames",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                result = first_tier_match(\n                    vote, items, council_surnames=council_surnames, archived=archived\n                )\n",
+      "replace": "                result = first_tier_match(\n                    vote, items, council_surnames=set(), archived=archived\n                )\n"
+    },
+    {
+      "label": "the next match is asked without the item-number tier in a clip",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    result = first_tier_match(asked, items, council_surnames=surnames, archived=archived)\n",
+      "replace": "    result = first_tier_match(asked, items, council_surnames=surnames, archived=False)\n"
+    },
+    {
+      "label": "the next match is asked with the council's surnames",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "    result = first_tier_match(asked, items, council_surnames=surnames, archived=archived)\n",
+      "replace": "    result = first_tier_match(asked, items, council_surnames=set(), archived=archived)\n"
+    },
+    {
+      "label": "the link listing says a clip is archived",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            archived=is_archived_meeting(vote[\"clip\"]))\n",
+      "replace": "            archived=False)\n"
+    },
+    {
+      "label": "the link listing says a meeting that is not a clip is not archived",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "            archived=is_archived_meeting(vote[\"clip\"]))\n",
+      "replace": "            archived=True)\n"
+    },
+    {
+      "label": "the re-read says a clip is archived",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                            archived=archived[vote[\"meeting_id\"]])\n",
+      "replace": "                            archived=False)\n",
+      "tests": [
+        "tests/services/test_minutes_reread.py"
+      ]
+    },
+    {
+      "label": "the re-read says a meeting that is not a clip is not archived",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                            archived=archived[vote[\"meeting_id\"]])\n",
+      "replace": "                            archived=True)\n",
+      "tests": [
+        "tests/services/test_minutes_reread.py"
+      ]
+    }
+  ]
+}
