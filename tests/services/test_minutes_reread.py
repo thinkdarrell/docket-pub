@@ -2981,3 +2981,51 @@ def test_apply_writes_reread_on_a_link_it_hides(seeded, tmp_path):
     assert {link["agenda_item_id"]: (link["is_active"], link["deactivated_reason"]) for link in _links_of(merged)} == {
         own: (True, None), last: (False, "reread"), by_hand: (True, None), hidden: (False, None)}
     assert [(link["is_active"], link["deactivated_reason"]) for link in _links_of(after)] == [(True, None)]
+
+
+def test_plan_links_of_a_meeting_before_2024_foretell_no_link_by_the_text_tiers(seeded, tmp_path):
+    """For a meeting held before 2024-01-01 the matcher asks neither the shared-facts tier nor the
+    title's-words tier (plan `birmingham-vote-links-stop-the-damage`, M9), and the dry run's
+    `next match`, which is the matcher's own, says `none` where it would have named an item by
+    one of them. On the first day of 2024 it names the item as before."""
+    from docket.services.minutes_reread import plan_reread
+
+    votes, items = {}, {}
+    texts = {clip: _own(LONG_A, clip) for clip in ("7441", "7442")}
+    for clip, on in (("7441", date(2023, 12, 31)), ("7442", date(2024, 1, 1))):
+        votes[clip], _ = _seed(seeded, clip, texts[clip], on=on)
+        items[clip] = _item(seeded, clip, "1", "Remarks of Councilmember Tyson")
+        _as_pdf_rows(seeded, clip)
+    cache = _cache(tmp_path, "cache", texts)
+
+    plan = plan_reread(SLUG, cache)
+
+    assert _entry(plan, votes["7441"])["next_match"] == "none"
+    assert _line_of(plan, votes["7441"]).endswith("; next match none")
+    after = _entry(plan, votes["7442"])["next_match"]
+    assert (after["item_id"], after["method"]) == (items["7442"], "text_similarity")
+
+
+def test_plan_links_of_a_meeting_before_2024_keep_a_link_the_text_tiers_name(seeded, tmp_path):
+    """The link rule of the re-read is not the daily matching and is asked as it was: a link of a
+    tally-corrected vote is kept when the first of all four tiers to answer, on the corrected
+    vote, names its item, in a meeting of any year. So the cut on the two text tiers hides no
+    link of a meeting before 2024 that the re-read kept before it; only the `next match` of a
+    vote left with no link is asked with the meeting's date."""
+    from docket.services.minutes_reread import plan_reread
+
+    text = _own(LONG_A, "7443")
+    kept, _ = _seed(seeded, "7443", text, on=date(2013, 10, 6))
+    named = _item(seeded, "7443", "1", "Remarks of Councilmember Tyson")
+    other = _item(seeded, "7443", "2", SIDEWALK)
+    _as_pdf_rows(seeded, "7443")
+    _link(kept, named)
+    _link(kept, other)
+    cache = _cache(tmp_path, "cache", {"7443": text})
+
+    plan = plan_reread(SLUG, cache)
+
+    entry = _entry(plan, kept)
+    assert entry["kind"] == "tally corrected"
+    assert _verdicts(entry) == {named: "kept", other: "to deactivate"}
+    assert entry["next_match"] is None

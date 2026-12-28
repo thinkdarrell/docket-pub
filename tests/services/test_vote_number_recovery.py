@@ -2375,3 +2375,49 @@ def test_a_deactivation_by_ruling_writes_its_reason(linked):
     assert {name: _reason(*six[name]) for name in left_alone} == {
         "manual": (True, None), "by_title": (True, None), "inactive": (False, None),
         "reader": (True, None), "video": (True, None), "other_city": (True, None)}
+
+
+def test_the_next_match_of_a_meeting_before_2024_is_the_number_tiers_alone(linked, tmp_path):
+    """For a meeting held before 2024-01-01 the matcher asks neither the shared-facts tier nor the
+    title's-words tier, and the listing, which asks the matcher's one owner of the tier order with
+    the meeting's date, foretells none of their links (plan `birmingham-vote-links-stop-the-damage`,
+    M9). The matcher's own run does what each listing said."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+    from docket.services.vote_number_recovery import list_links
+
+    s = linked
+    words = _linked_vote(s, "a motion about paving Elm Street" + QUIET_TALLY, "A", n=5)
+    facts = _linked_vote(s, HOSPITAL_TEXT, "A", n=6)
+    number = _linked_vote(s, RULES_TEXT, "B", number="1969-25", n=7)
+    pairs = [(words, s["A"]), (facts, s["A"]), (number, s["B"])]
+    old = {"numbers": {}, "all_numbers": {}, "links": pairs}
+    _as_pdf_rows(s["links_meeting"])
+
+    def said() -> list:
+        matches = [record["next_match"] for record in list_links(SLUG, pairs, s["cache"], old)]
+        return [match if match is None else (match["item_id"], match["method"]) for match in matches]
+
+    def held_on(day: date) -> None:
+        _update("UPDATE meetings SET meeting_date = %s WHERE id = %s", (day, s["links_meeting"]))
+
+    def matched() -> list:
+        """What the matcher does with each vote left with no link at all; the links it writes are taken away."""
+        _update("DELETE FROM vote_agenda_items WHERE vote_id = ANY(%s)", ([words, facts, number],))
+        match_votes_for_meeting(s["links_meeting"])
+        filed = [(_active_links(vote) or [None])[0] for vote in (words, facts, number)]
+        return filed
+
+    as_before = [(s["B"], "text_similarity"), (s["D"], "structured_fact"), (s["A"], "resolution_number")]
+    number_alone = [None, None, (s["A"], "resolution_number")]
+    held_on(date(2024, 1, 1))
+    on_the_first_day = said()
+    held_on(date(2023, 12, 31))
+    the_day_before = said()
+    held_on(date(2010, 3, 2))
+    in_2010 = said()
+    assert (on_the_first_day, the_day_before, in_2010) == (as_before, number_alone, number_alone)
+
+    # The matcher, on each side of the cut.
+    assert matched() == number_alone
+    held_on(date(2024, 1, 1))
+    assert matched() == as_before

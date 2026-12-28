@@ -2953,3 +2953,83 @@ def test_the_runbooks_command_lines_run_as_written(hideable, tmp_path, capsys, m
     monkeypatch.delenv("PGOPTIONS")
     match_votes_for_meeting(s["meeting_id"])
     assert run(next_day) == (0, checked)
+
+
+# --- the text tiers are off for a meeting before 2024 (plan birmingham-vote-links-stop-the-damage, M9) ---
+
+THE_HOSPITAL = (
+    "the chair recognized the staff of Zebulon Quartermaine Hospital and the matter carried." + TALLY
+)
+WOULD_FILE = "after the hide, the daily matching would file: "
+
+
+def _text_tier_meeting(cur, city_id: int, clip: str, on: date) -> dict:
+    """A clip held on `on` with three votes, each linked one-to-one to `ROLL CALL`: one whose
+    words are the lien item's title, one that shares a name with the hospital item, and one
+    whose number the amending item cites."""
+    s = {"meeting_id": _meeting(cur, city_id, clip, on)}
+    m = s["meeting_id"]
+    s["roll"] = _item(cur, m, "ROLL CALL", number="1")
+    s["lien"] = _item(cur, m, "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", number="7")
+    s["hospital"] = _item(cur, m, "ITEM 6.\nA Resolution honoring Zebulon Quartermaine Hospital", number="8")
+    s["amended"] = _item(cur, m, "ITEM 9.\nA Resolution amending Resolution No. 1777-12", number="9")
+    s["words"] = _vote(cur, m, THE_LIEN)
+    s["facts"] = _vote(cur, m, THE_HOSPITAL)
+    s["number"] = _vote(cur, m, ONLY_THE_HEADING, number="1777-12")
+    for key in ("words", "facts", "number"):
+        _link(cur, s[key], s["roll"])
+    return s
+
+
+def _methods(s: dict) -> dict:
+    by_vote = _by_vote(_listing())
+    return {key: (by_vote[s[key]]["next_match"] or {}).get("method") for key in ("words", "facts", "number")}
+
+
+def _filed_after_the_hide(s: dict) -> dict:
+    """The links to the heading hidden by hand and the matcher run: each vote's active links."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    votes = [s[key] for key in ("words", "facts", "number")]
+    with db_cursor() as cur:
+        cur.execute(
+            "UPDATE vote_agenda_items SET is_active = FALSE, deactivated_reason = 'heading' "
+            "WHERE vote_id = ANY(%s)", (votes,))
+    match_votes_for_meeting(s["meeting_id"])
+    with db_cursor() as cur:
+        cur.execute("SELECT vote_id, match_method FROM vote_agenda_items WHERE vote_id = ANY(%s) AND is_active",
+                    (votes,))
+        filed = {row["vote_id"]: row["match_method"] for row in cur.fetchall()}
+    return {key: filed.get(s[key]) for key in ("words", "facts", "number")}
+
+
+def test_the_listing_says_the_text_tiers_file_no_vote_of_a_meeting_before_2024(city, capsys):
+    """For a meeting held before 2024-01-01 the daily matching asks the number tier and nothing
+    after it, and the listing's line says so: the votes the shared facts and the title's words
+    would have filed are counted under `none`. The matcher, the links hidden, does what the
+    listing said."""
+    with db_cursor() as cur:
+        s = _text_tier_meeting(cur, city["city_id"], "9191", date(2023, 12, 31))
+
+    assert _methods(s) == {"words": None, "facts": None, "number": "resolution_number"}
+    assert _script_main()(["list", "--city", SLUG]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert [line for line in out if line.startswith(WOULD_FILE)] == [
+        WOULD_FILE + "none=2, resolution_number=1, item_number=0, structured_fact=0, text_similarity=0, "
+        "consent block=0, has another active link=0"]
+    assert _filed_after_the_hide(s) == {"words": None, "facts": None, "number": "resolution_number"}
+
+
+def test_the_listing_says_the_text_tiers_file_a_vote_of_a_meeting_of_2024(city, capsys):
+    """The same votes and rows in a meeting of 2024-01-01 are foretold, and filed, as before."""
+    with db_cursor() as cur:
+        s = _text_tier_meeting(cur, city["city_id"], "9192", date(2024, 1, 1))
+
+    as_before = {"words": "text_similarity", "facts": "structured_fact", "number": "resolution_number"}
+    assert _methods(s) == as_before
+    assert _script_main()(["list", "--city", SLUG]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert [line for line in out if line.startswith(WOULD_FILE)] == [
+        WOULD_FILE + "none=0, resolution_number=1, item_number=0, structured_fact=1, text_similarity=1, "
+        "consent block=0, has another active link=0"]
+    assert _filed_after_the_hide(s) == as_before
