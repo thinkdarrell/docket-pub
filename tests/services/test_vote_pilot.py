@@ -410,8 +410,8 @@ READ_LINES_OF_THE_THREE = [
     "opens a document=23 with a number=19 motion=28 caption=20",
     "takes an earlier vote's unit=6 no unit=0",
     "two or more introductions=0 first and last heading differ=1",
-    "roles: adoption=20 amend=0 consent_block=3 defer=1 procedural=0 reconsider=0 substitute=0 "
-    "unanimous_consent=5 unknown=0",
+    ("roles: adoption=20 amend=0 consent_block=3 defer=1 procedural=0 reconsider=0 substitute=0 "
+     "unanimous_consent=5 unknown=0"),
     "units=23 with more than one vote=6",
     "unanimous consent declared failed though its count passes=0",
     "a tally inside the passage that was not read=1",
@@ -436,8 +436,8 @@ def test_script_read_prints_what_was_declared_against_the_count(tmp_path, capsys
         "opens a document=1 with a number=1 motion=3 caption=1",
         "takes an earlier vote's unit=1 no unit=1",
         "two or more introductions=0 first and last heading differ=0",
-        "roles: adoption=0 amend=0 consent_block=0 defer=0 procedural=1 reconsider=0 substitute=0 "
-        "unanimous_consent=1 unknown=1",
+        ("roles: adoption=0 amend=0 consent_block=0 defer=0 procedural=1 reconsider=0 substitute=0 "
+         "unanimous_consent=1 unknown=1"),
         "units=1 with more than one vote=1",
         "unanimous consent declared failed though its count passes=1",
         "a tally inside the passage that was not read=0",

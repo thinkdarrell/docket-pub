@@ -35,6 +35,29 @@ and then
 item has full text when its description holds a character that is not white space. A
 meeting with no agenda text is one that holds such an item and has no file in the cache.
 Exit 0; 2 for an unknown city, with nothing written.
+
+    python scripts/vote_pilot.py read --cache DIR [--clip N ...]
+
+Needs no database. Reads the cached minutes text `DIR/minutes-<clip>.txt` of each clip named,
+or every such file, with the reader of a vote's own passage
+(`docket.analysis.vote_passage.read_passages`), and prints totals only, no vote's reading:
+
+    texts=<n> votes=<n>
+    declared=<n> declared result=<n> differs from the count=<n>
+    opens a document=<n> with a number=<n> motion=<n> caption=<n>
+    takes an earlier vote's unit=<n> no unit=<n>
+    two or more introductions=<n> first and last heading differ=<n>
+    roles: adoption=<n> amend=<n> consent_block=<n> defer=<n> procedural=<n> reconsider=<n> substitute=<n> unanimous_consent=<n> unknown=<n>
+    units=<n> with more than one vote=<n>
+    unanimous consent declared failed though its count passes=<n>
+    a tally inside the passage that was not read=<n>
+    passage chars under 600=<n> 600 to 1499=<n> 1500 to 4999=<n> 5000 and over=<n> median=<n>
+
+`differs from the count` counts the votes whose declared result is not the one the count
+gives (failed when the nays outnumber the ayes, else passed). `first and last heading
+differ` counts the votes with a number whose passage's last heading line prints another.
+A unit is a document some vote names as its own; `with more than one vote` counts the
+units two or more votes name. Exit 0; 2 for a clip named whose text is not in the cache.
 """
 
 import argparse
@@ -75,6 +98,30 @@ def _items(args) -> int:
     return 0
 
 
+def read_listing(t: dict) -> list[str]:
+    chars = t["passage_chars"]
+    return [
+        f"texts={t['texts']} votes={t['votes']}",
+        (f"declared={t['declared']} declared result={t['declared_result']} "
+         f"differs from the count={t['differs_from_count']}"),
+        (f"opens a document={t['opens_document']} with a number={t['with_number']} "
+         f"motion={t['motion']} caption={t['caption']}"),
+        f"takes an earlier vote's unit={t['earlier_unit']} no unit={t['no_unit']}",
+        f"two or more introductions={t['two_introductions']} first and last heading differ={t['heading_differs']}",
+        "roles: " + " ".join(f"{role}={t['roles'][role]}" for role in sorted(t["roles"])),
+        f"units={t['units']} with more than one vote={t['units_with_more_votes']}",
+        f"unanimous consent declared failed though its count passes={t['consent_failed_against_count']}",
+        f"a tally inside the passage that was not read={t['unread_tallies']}",
+        (f"passage chars under 600={chars['under_600']} 600 to 1499={chars['600_to_1499']} "
+         f"1500 to 4999={chars['1500_to_4999']} 5000 and over={chars['5000_and_over']} median={chars['median']}"),
+    ]
+
+
+def _read(args) -> int:
+    print("\n".join(read_listing(vote_pilot.read_texts(args.cache, args.clip))))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -86,6 +133,11 @@ def main(argv: list[str] | None = None) -> int:
     items.add_argument("--cache", required=True, type=Path, help="the directory of cached agenda texts, <clip>.txt")
     items.add_argument("--out-dir", required=True, type=Path)
     items.set_defaults(run=_items)
+
+    read = commands.add_parser("read", help="the totals of the passage reader over cached minutes texts; no database")
+    read.add_argument("--cache", required=True, type=Path, help="the directory of cached minutes texts, minutes-<clip>.txt")
+    read.add_argument("--clip", action="append", help="a clip to read; may be given more than once (default: every text)")
+    read.set_defaults(run=_read)
 
     args = parser.parse_args(argv)
     try:

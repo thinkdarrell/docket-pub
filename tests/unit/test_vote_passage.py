@@ -410,7 +410,7 @@ def test_the_words_of_an_introduction_inside_a_line_are_no_introduction():
     quoting = ("The Council heard that the following resolution was adopted in 2015 and that\n"
                "RESOLUTION NO. 7-15\nstands.\n")
     text = HEAD + _adoption("100-16") + quoting + SAID_MOTION + _tally() + _declared("said resolution adopted")
-    first, second = _read(text)
+    _first, second = _read(text)
     assert (second.opens_document, second.introductions, second.heading_numbers) == (False, 0, ())
     assert (second.number, second.caption, second.unit) == (None, None, 0)
     for words in ("The following ordinances were introduced:\n", "  The following resolutions were read:\n"):
@@ -471,7 +471,7 @@ def test_a_procedural_vote_whose_passage_opens_a_document_has_no_unit_and_the_ne
     text = (HEAD + _adoption("90-16") + _document("100-16") + recess + _tally()
             + _declared("the motion to go into recess adopted")
             + SAID_MOTION + _tally() + _declared("said resolution adopted") + AFTER)
-    first, procedural, adoption = _read(text)
+    _first, procedural, adoption = _read(text)
     assert (procedural.role, procedural.unit, procedural.opens_document) == ("procedural", -1, True)
     # The document's opening is in the procedural vote's passage, and the adoption names that vote.
     assert procedural.number == "100-16" and procedural.caption.startswith("RESOLUTION NO. 100-16")
@@ -519,7 +519,7 @@ def test_a_line_that_is_not_a_page_stamp_alone_stays(line):
 def test_a_page_stamp_at_the_start_of_a_span_and_before_the_introduction():
     text = (HEAD + _adoption("90-16") + "234 AUG 24 2010\n" + _document("100-16") + "AUG 24 2010 235\n"
             + MOVED + _tally() + _declared("the resolution adopted"))
-    first, second = _read(text)
+    _first, second = _read(text)
     assert text[second.span_start:].startswith("\n234 AUG 24 2010\nThe following")
     assert text[second.start:].startswith("The following resolution was introduced")
     assert second.text == _document("100-16") + MOVED + "the vote was as follows:\n"
@@ -546,6 +546,12 @@ def test_the_caption_ends_at_the_first_full_stop_that_ends_a_line():
             "BE IT RESOLVED that the fee be waived\n")
     (p,) = _read(HEAD + body + ROLL + _tally() + _declared("the resolution adopted"))
     assert p.caption == "RESOLUTION NO. 100-16 BE IT RESOLVED that the fee be waived and upon the roll being called, the vote was as follows:"
+
+
+def test_a_document_with_nothing_after_its_introduction_line_has_no_caption():
+    (p,) = _read(HEAD + "The following resolution was picked up from the table:\n"
+                 + "Ayes: Abbott, Austin, Hoyt\nNays: None\n" + _declared("the resolution adopted"))
+    assert (p.opens_document, p.caption, p.number, p.unit) == (True, None, None, 0)
 
 
 def test_the_caption_is_cut_at_400_characters():
