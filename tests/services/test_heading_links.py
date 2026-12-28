@@ -1583,7 +1583,7 @@ def test_apply_of_an_unknown_city_or_a_rulings_file_that_does_not_parse(hideable
     bad = tmp_path / "bad.md"
     bad.write_text(f"- vote {s['kept']} item {s['nominations']} | kept | a word that is no ruling\n")
     twice = tmp_path / "twice.md"
-    twice.write_text(f"- vote 1 item 2 | keep | once\n- vote 1 item 2 | keep | twice\n")
+    twice.write_text("- vote 1 item 2 | keep | once\n- vote 1 item 2 | keep | twice\n")
     for path, says in ((bad, "line 1 is not a ruling"), (twice, "line 2 rules again on vote 1 item 2"),
                        (tmp_path / "absent.md", "absent.md")):
         for command in (_apply_args(s, path, save_path, "--yes"), _apply_args(s, path, save_path),

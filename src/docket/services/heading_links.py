@@ -46,13 +46,35 @@ listed), since the matcher takes up only a vote with none, and for a vote
 written by a minutes reader, which the matcher never visits. No other tier or
 rule is asked, so the field never names a row the matcher would not link.
 
-Plan `birmingham-vote-links-stop-the-damage`, M5.
+`apply_hide` hides the listed links, and is the one function here that writes.
+It makes the listing's reads again inside its own transaction, so what it
+writes is what that transaction read and not what a person read earlier, and
+it is held to two counts the operator gives it, the links to hide and the
+links to keep: a listing of any other size is refused with nothing written.
+A link a written ruling keeps (`- vote <id> item <id> | keep | <reason>`) is
+not hidden; it is locked as manual, which no automatic writer changes and the
+listing no longer names. Before any row is written the rows about to change
+are read whole, locked against any other writer until the transaction ends,
+and saved as JSON to a file that is never written over. Then one statement
+hides (`is_active` false, `deactivated_reason` `heading`) and one locks the
+kept (`is_manual` true), each reaching only a row that still has the id, the
+vote and the item the listing gave it and is still active and not manual, and
+each held to its row count: a count that is not the listed one rolls the
+transaction back and takes the save file away. No row is deleted, no other
+column but `updated_at` is written, and no other table is. Without `write`
+the transaction is declared read-only and stops before the save file. The
+reason column is migration 053's, and a database without it is refused before
+anything is read. A second run finds no link listed and has nothing to do.
+
+Plan `birmingham-vote-links-stop-the-damage`, M5 and M6.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import sys
+from pathlib import Path
 
 import psycopg2.extras
 
@@ -70,6 +92,16 @@ CONSENT_BLOCK = "consent block"
 
 KEY_LENGTH = 60
 TAIL_LENGTH = 600
+
+# What `apply_hide` says it did.
+NOTHING_TO_DO = "nothing to do"
+NOT_AS_EXPECTED = "not as expected"
+DRY_RUN = "dry run"
+WRITTEN = "written"
+
+
+class Refused(Exception):
+    """A write that was refused, with nothing written: the message is the line to print."""
 
 # Every character `str.strip` takes off, which is what "only white space" means to
 # `is_heading`. PostgreSQL's `\S` is narrower (a no-break space is not white space to it), so
@@ -301,3 +333,146 @@ def list_heading_links(slug: str, *, read_only: bool = True) -> dict:
         if read_only:
             cur.execute("SET TRANSACTION READ ONLY")
         return _read_listing(cur, slug)
+
+
+def split_listing(listing: dict, keep: list[tuple[int, int]]) -> dict:
+    """A listing's links split by the written rulings: `{"links", "hide", "keep", "not_listed"}`.
+
+    `keep` is the `(vote_id, item_id)` pairs ruled `keep`. `links` is every
+    listed link in the listing's order, each a copy that also says whether it
+    is `kept`; `hide` and `keep` are the two halves of it; `not_listed` is the
+    pairs ruled on that the listing does not name, in the order given. A kept
+    link stays active, so the vote that holds one is not taken up by the
+    matcher: each of its links has `next_match` None, and each of its other
+    listed links counts the kept one among its `other_active_links`.
+    """
+    pairs = set(keep)
+    kept_of_vote: dict[int, int] = {}
+    for link in listing["links"]:
+        if (link["vote_id"], link["item_id"]) in pairs:
+            kept_of_vote[link["vote_id"]] = kept_of_vote.get(link["vote_id"], 0) + 1
+    links = []
+    for link in listing["links"]:
+        kept = (link["vote_id"], link["item_id"]) in pairs
+        link = {**link, "kept": kept}
+        others = kept_of_vote.get(link["vote_id"], 0) - (1 if kept else 0)
+        if link["vote_id"] in kept_of_vote:
+            link["next_match"] = None
+            link["other_active_links"] += others
+        links.append(link)
+    listed = {(link["vote_id"], link["item_id"]) for link in links}
+    return {
+        "links": links,
+        "hide": [link for link in links if not link["kept"]],
+        "keep": [link for link in links if link["kept"]],
+        "not_listed": [pair for pair in keep if pair not in listed],
+    }
+
+
+_LISTED_SQL = """
+  FROM unnest(%s::int[], %s::int[], %s::int[]) AS listed(id, vote_id, item_id)
+ WHERE vai.id = listed.id
+   AND vai.vote_id = listed.vote_id
+   AND vai.agenda_item_id = listed.item_id
+   AND vai.is_active
+   AND vai.is_manual = FALSE"""
+
+_HIDE_SQL = """UPDATE vote_agenda_items vai
+   SET is_active = FALSE, deactivated_reason = 'heading', updated_at = NOW()""" + _LISTED_SQL
+
+_KEEP_SQL = """UPDATE vote_agenda_items vai
+   SET is_manual = TRUE, updated_at = NOW()""" + _LISTED_SQL
+
+
+def _listed(links: list[dict]) -> tuple[list[int], list[int], list[int]]:
+    return ([link["link_id"] for link in links], [link["vote_id"] for link in links],
+            [link["item_id"] for link in links])
+
+
+def apply_hide(slug: str, *, expect_hide: int, expect_keep: int, keep: list[tuple[int, int]],
+               save_path: Path, write: bool = False) -> dict:
+    """Hide the listed links to a heading and lock as manual those a ruling keeps.
+
+    Returns `{"slug", "outcome", "to_hide", "to_keep", "not_listed", "hidden",
+    "kept", "save_path"}`. `to_hide` and `to_keep` count the listing this
+    transaction read, split by `keep` (the `(vote_id, item_id)` pairs ruled
+    `keep`); `not_listed` is the pairs ruled on that it does not name, which
+    change nothing. `outcome` is one of four. `nothing to do`: no link is
+    listed. `not as expected`: `to_hide` is not `expect_hide` or `to_keep` is
+    not `expect_keep`. `dry run`: the counts are the expected ones and `write`
+    is false. In those three nothing is written, the save file included, and
+    `hidden`, `kept` and `save_path` are 0, 0 and None. `written`: the rows
+    were saved to `save_path` and then written, and `hidden` and `kept` are
+    the two statements' row counts.
+
+    One transaction, read-only by declaration unless `write`. The save file is
+    `{"slug", "hidden", "kept_as_manual"}`, the last two the whole
+    `vote_agenda_items` rows as they stood, in id order, read under a row lock
+    that holds until the transaction ends. Raises `ValueError` for an unknown
+    slug; `FileExistsError`, before any row is written, when `save_path`
+    exists; and `Refused`, with nothing written, when the database has no
+    `deactivated_reason` column or when a statement's row count is not the
+    listed one, in which case the transaction is rolled back and the save
+    file removed.
+    """
+    save_path = Path(save_path)
+    result = {"slug": slug, "outcome": NOTHING_TO_DO, "to_hide": 0, "to_keep": 0, "not_listed": [],
+              "hidden": 0, "kept": 0, "save_path": None}
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        if not write:
+            cur.execute("SET TRANSACTION READ ONLY")
+        cur.execute(
+            """SELECT 1 FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'vote_agenda_items'
+                  AND column_name = 'deactivated_reason'"""
+        )
+        if cur.fetchone() is None:
+            raise Refused(
+                "refused: this database has no column vote_agenda_items.deactivated_reason "
+                "(migration 053_vote_link_reasons is not applied); nothing written")
+        split = split_listing(_read_listing(cur, slug), keep)
+        to_hide, to_keep = split["hide"], split["keep"]
+        result.update(to_hide=len(to_hide), to_keep=len(to_keep), not_listed=split["not_listed"])
+        if not to_hide and not to_keep:
+            return result
+        if len(to_hide) != expect_hide or len(to_keep) != expect_keep:
+            result["outcome"] = NOT_AS_EXPECTED
+            return result
+        if not write:
+            result["outcome"] = DRY_RUN
+            return result
+
+        # The rows as they stand, locked: no other writer changes one between this read
+        # and the statements below, so the file holds what the statements wrote over.
+        cur.execute(
+            "SELECT * FROM vote_agenda_items WHERE id = ANY(%s) ORDER BY id FOR UPDATE",
+            (sorted(link["link_id"] for link in split["links"]),),
+        )
+        kept_ids = {link["link_id"] for link in to_keep}
+        document: dict = {"slug": slug, "hidden": [], "kept_as_manual": []}
+        for row in cur.fetchall():
+            document["kept_as_manual" if row["id"] in kept_ids else "hidden"].append(dict(row))
+        try:
+            handle = open(save_path, "x")
+        except FileExistsError:
+            raise FileExistsError(
+                f"{save_path} exists and is not written over; name a save file that does not exist") from None
+        try:
+            with handle:
+                json.dump(document, handle, default=str, indent=1)
+                handle.write("\n")
+            for statement, links, key in ((_HIDE_SQL, to_hide, "hidden"), (_KEEP_SQL, to_keep, "kept")):
+                if not links:
+                    continue
+                cur.execute(statement, _listed(links))
+                if cur.rowcount != len(links):
+                    raise Refused(
+                        f"refused: {cur.rowcount} rows would change where {len(links)} were listed; rolled back")
+                result[key] = cur.rowcount
+        except BaseException:
+            # Nothing of this transaction is kept, so the file would describe a write
+            # that was not made.
+            save_path.unlink()
+            raise
+        result.update(outcome=WRITTEN, save_path=save_path)
+        return result
