@@ -1304,6 +1304,34 @@ def test_a_link_removed_by_hand_survives_the_file_that_takes_the_meeting(mobile)
     assert [(r["agenda_item_id"], r["is_active"]) for r in _links(new["id"])] == [(item, False)]
 
 
+def test_a_carried_hidden_link_keeps_its_reason(mobile):
+    """Plan `birmingham-vote-links-stop-the-damage`, M4: a hidden link carried to the vote that
+    replaces its own keeps why it was hidden, and a link with no reason is carried with none."""
+    from docket.services.minutes_votes import link_votes_by_code
+
+    meeting = _meeting("e1", date(2022, 3, 15))
+    item = _item(meeting, "i1", "40-948 Declare the structure")
+    other = _item(meeting, "i2", "41-100 Call for public hearing")
+    pages = _text("MARCH 15, 2022", _coded("40-948-2022"), _coded("41-100-2022"))
+    _run(mobile, [_file("211", "e7")], _Pages({"211": pages}))
+    assert link_votes_by_code(mobile) == 2
+    old = {v["resolution_number"]: v for v in _votes(meeting)}
+    with db_cursor() as cur:
+        cur.execute(
+            "UPDATE vote_agenda_items SET is_active = FALSE, deactivated_reason = 'reread' WHERE vote_id = %s",
+            (old["40-948-2022"]["id"],))
+        cur.execute("UPDATE vote_agenda_items SET is_active = FALSE WHERE vote_id = %s", (old["41-100-2022"]["id"],))
+
+    _run(mobile, [_file("625", "e1")], _Pages({"625": pages}))
+
+    new = {v["resolution_number"]: v for v in _votes(meeting)}
+    assert new["40-948-2022"]["id"] != old["40-948-2022"]["id"]
+    assert [(r["agenda_item_id"], r["is_active"], r["deactivated_reason"])
+            for r in _links(new["40-948-2022"]["id"])] == [(item, False, "reread")]
+    assert [(r["agenda_item_id"], r["is_active"], r["deactivated_reason"])
+            for r in _links(new["41-100-2022"]["id"])] == [(other, False, None)]
+
+
 def test_a_link_set_by_hand_on_a_vote_with_no_code_survives_a_reread_by_the_votes_own_words(mobile, monkeypatch):
     from docket.analysis import mobile_minutes
 

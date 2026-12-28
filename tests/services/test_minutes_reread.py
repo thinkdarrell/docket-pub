@@ -2951,3 +2951,33 @@ def test_the_wrong_meeting_is_removed_first_and_its_twin_is_then_reread(seeded, 
         "nothing written",
     ]
     assert not refused.exists() and [_vote_row(vote_id) for vote_id in late] == before
+
+
+def test_apply_writes_reread_on_a_link_it_hides(seeded, tmp_path):
+    """Plan `birmingham-vote-links-stop-the-damage`, M4: the link the re-read hides says so
+    (`reread`); a link it keeps, a manual link and a link hidden before are given no reason."""
+    from docket.services.minutes_reread import apply_reread, plan_reread
+
+    merged, after = _seed(seeded, "7457", LONG_A, on=date(2013, 10, 1))
+    own = _item(seeded, "7457", "1", AVONDALE, amends="1953-13")
+    last = _item(seeded, "7457", "2", SIDEWALK, amends="1954-13")
+    by_hand = _item(seeded, "7457", "3", ENGINES)
+    hidden = _item(seeded, "7457", "4", WAREHOUSE)
+    _link(merged, own)
+    _link(merged, last, method="resolution_number")
+    _link(merged, by_hand, manual=True)
+    _link(merged, hidden, active=False)
+    _link(after, last, method="resolution_number")
+    cache = _cache(tmp_path, "cache", {"7457": LONG_A})
+
+    plan = plan_reread(SLUG, cache)
+    assert _verdicts(_entry(plan, merged)) == {
+        own: "kept", last: "to deactivate", by_hand: "manual", hidden: "inactive"}
+    assert {link["deactivated_reason"] for link in _links_of(merged) + _links_of(after)} == {None}
+
+    result = apply_reread(SLUG, plan, tmp_path / "saved.json")
+
+    assert result["counts"]["links_deactivated"] == 1
+    assert {link["agenda_item_id"]: (link["is_active"], link["deactivated_reason"]) for link in _links_of(merged)} == {
+        own: (True, None), last: (False, "reread"), by_hand: (True, None), hidden: (False, None)}
+    assert [(link["is_active"], link["deactivated_reason"]) for link in _links_of(after)] == [(True, None)]

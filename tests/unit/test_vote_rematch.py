@@ -461,3 +461,73 @@ def test_rematch_leaves_a_near_cue_vote_on_the_first_cued_item(near_cue_meeting)
     assert moves == []
     (row,) = _rows(vid)
     assert row["agenda_item_id"] == items["63"] and row["is_active"] is True
+
+
+# Plan `birmingham-vote-links-stop-the-damage`, M4: the re-match says why it
+# hides a link, clears the reason of a link it brings back, and never brings
+# back a link hidden as a heading.
+
+def _reasons(vote_id):
+    """item id -> (is_active, deactivated_reason) for every link row of the vote."""
+    with db() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                "SELECT agenda_item_id, is_active, deactivated_reason FROM vote_agenda_items WHERE vote_id = %s",
+                (vote_id,),
+            )
+            return {r["agenda_item_id"]: (r["is_active"], r["deactivated_reason"]) for r in cur.fetchall()}
+
+
+def _set_reason(link_id, reason):
+    with db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE vote_agenda_items SET deactivated_reason = %s WHERE id = %s", (reason, link_id))
+        conn.commit()
+
+
+def test_rematch_writes_its_reason_on_the_link_it_hides(near_cue_meeting):
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    near = _vote(mid, 2256.0, link_to=items["64"])
+    far = _vote(mid, 2300.0, link_to=items["64"])
+
+    moves = _moves("birmingham", mid)
+
+    assert [(m.reason, m.link.vote_id) for m in moves] == [("near_cue", near)]
+    assert _reasons(near) == {items["64"]: (False, "near_cue_rematch"), items["3"]: (True, None)}
+    assert _reasons(far) == {items["64"]: (True, None)}
+
+
+@pytest.mark.parametrize("reason", ["near_cue_rematch", "consent_pulled", "number_ruling", "reread"])
+def test_rematch_clears_the_reason_on_a_link_it_revives(near_cue_meeting, reason):
+    """A hidden link for the same vote and the re-match's own target comes back with no
+    reason, whatever writer hid it, a heading's hide excepted (the next test)."""
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    vid = _vote(mid, 2256.0, link_to=items["64"])
+    ghost = _link(vid, items["3"], confidence=0.5, provisional=True, is_active=False)
+    _set_reason(ghost, reason)
+
+    moves = _moves("birmingham", mid)
+
+    assert [m.reason for m in moves] == ["near_cue"]
+    assert _reasons(vid) == {items["64"]: (False, "near_cue_rematch"), items["3"]: (True, None)}
+    assert {r["agenda_item_id"]: r["id"] for r in _rows(vid)}[items["3"]] == ghost
+
+
+def test_rematch_does_not_revive_a_link_hidden_as_a_heading(near_cue_meeting):
+    """The target row holds a link hidden as `heading`: the upsert leaves that row as it is,
+    not a column written, and the vote ends with no active link, as it does when the target
+    holds a manual tombstone."""
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    vid = _vote(mid, 2256.0, link_to=items["64"])
+    ghost = _link(vid, items["3"], confidence=0.5, provisional=True, is_active=False)
+    _set_reason(ghost, "heading")
+    before = {r["id"]: r for r in _rows(vid)}[ghost]
+
+    moves = _moves("birmingham", mid)
+
+    assert [m.reason for m in moves] == ["near_cue"]
+    assert {r["id"]: r for r in _rows(vid)}[ghost] == before
+    assert _reasons(vid) == {items["64"]: (False, "near_cue_rematch"), items["3"]: (False, "heading")}

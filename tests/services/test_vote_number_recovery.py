@@ -2343,3 +2343,35 @@ def test_the_runbooks_deactivation_first_run_and_second_run(linked, tmp_path, ca
         "deactivated=0\n"
     )
     assert _links_checksum() == after_first
+
+
+def _reason(vote_id: int, item_id: int) -> tuple:
+    """(is_active, deactivated_reason) of the pair's link."""
+    with db_cursor() as cur:
+        cur.execute(
+            "SELECT is_active, deactivated_reason FROM vote_agenda_items WHERE vote_id = %s AND agenda_item_id = %s",
+            (vote_id, item_id),
+        )
+        row = cur.fetchone()
+        return (row["is_active"], row["deactivated_reason"])
+
+
+def test_a_deactivation_by_ruling_writes_its_reason(linked):
+    """Plan `birmingham-vote-links-stop-the-damage`, M4: the link a ruling hides says so
+    (`number_ruling`); a link the statement leaves alone is given no reason, a link hidden
+    before among them, and the listing without the writing flag writes none."""
+    from docket.services.vote_number_recovery import deactivate_links
+
+    s = linked
+    six = _six_links(s)
+    left_alone = ["manual", "by_title", "inactive", "reader", "video", "other_city"]
+    pairs = [six["live"]] + [six[name] for name in left_alone]
+
+    assert deactivate_links(SLUG, pairs)["deactivated"] == 0
+    assert _reason(*six["live"]) == (True, None)
+
+    assert deactivate_links(SLUG, pairs, apply=True)["deactivated"] == 1
+    assert _reason(*six["live"]) == (False, "number_ruling")
+    assert {name: _reason(*six[name]) for name in left_alone} == {
+        "manual": (True, None), "by_title": (True, None), "inactive": (False, None),
+        "reader": (True, None), "video": (True, None), "other_city": (True, None)}

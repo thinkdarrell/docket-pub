@@ -1715,3 +1715,86 @@ def test_a_vote_ruled_to_have_no_item_is_passed_over_by_every_path(monkeypatch):
         assert _all_links(video) == [(rows["lien"], "explicit", "timestamp", True)]
     finally:
         _delete_meeting(mid)
+
+
+# ---------------------------------------------------------------------------
+# Plan `birmingham-vote-links-stop-the-damage`, M4: the re-parse of adopted
+# minutes writes why it hides a link, and no statement of it rewrites a link
+# that is already hidden.
+# ---------------------------------------------------------------------------
+
+def test_strict_reparse_writes_consent_pulled_on_the_link_it_hides(consent_block_meeting):
+    """The link of an item pulled from the consent agenda (absent from the enumerated list,
+    voted on separately) is hidden with the reason `consent_pulled`; the links the re-parse
+    keeps carry no reason."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting, strict_reparse_meeting
+
+    mid, vid = consent_block_meeting["meeting_id"], consent_block_meeting["vote_id"]
+    hcl, olb, east_side = consent_block_meeting["agenda_item_ids"]
+    match_votes_for_meeting(mid)
+    _add_separate_vote_for(mid, east_side)
+
+    result = strict_reparse_meeting(mid, minutes_text=(
+        "RESOLUTION 1854-25 A Resolution authorizing HCL Contracting paving services 9th Avenue\n"
+        "RESOLUTION 1855-25 A Resolution authorizing OLB Enterprises liquor license\n"
+    ))
+
+    assert result["deactivated"] == 1
+    pulled = _link_row(vid, east_side)
+    assert (pulled["is_active"], pulled["deactivated_reason"]) == (False, "consent_pulled")
+    for kept in (hcl, olb):
+        row = _link_row(vid, kept)
+        assert (row["is_active"], row["deactivated_reason"]) == (True, None), kept
+
+
+def test_strict_reparse_does_not_rewrite_a_hidden_link():
+    """Two statements of the re-parse were guarded on `is_manual` and not on `is_active`: the
+    promotion of the links of enumerated items, and the pass that makes an explicit link
+    official. A hidden link either reaches is left as it is, `updated_at` and its reason
+    included, and is not counted as promoted; the active link beside it is written as before."""
+    from docket.analysis.vote_matcher import strict_reparse_meeting
+
+    mid, rows = _seed_meeting("TEST_REPARSE_HIDDEN", "2099-01-15", [
+        ("hidden", "CONSENT ITEM 2.\nA Resolution authorizing a paving contract with Acme Paving Company",
+         "4", True, None),
+        ("active", "CONSENT ITEM 3.\nA Resolution accepting a bid for mowing equipment", "5", True, None),
+        ("lien", "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", "7", False, None),
+    ])
+    try:
+        consent = _insert_minutes_vote(mid, CONSENT_VOTE_TEXT)
+        substantive = _insert_minutes_vote(mid, LIEN_TEXT)
+        other = _insert_minutes_vote(mid, LIEN_TEXT + " again")
+        hidden_consent = _seed_link(consent, rows["hidden"], "consent_implicit", "consent_block_default", 0.8,
+                                    active=False, provisional=True, excerpt=None)
+        _seed_link(consent, rows["active"], "consent_implicit", "consent_block_default", 0.8,
+                   active=True, provisional=True, excerpt=None)
+        hidden_explicit = _seed_link(substantive, rows["lien"], "explicit", "text_similarity", 0.75,
+                                     active=False, provisional=True)
+        _seed_link(other, rows["lien"], "explicit", "text_similarity", 0.75, active=True, provisional=True)
+        with db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE vote_agenda_items SET deactivated_reason = 'number_ruling' "
+                    "WHERE vote_id = %s AND agenda_item_id = %s", (substantive, rows["lien"]))
+            conn.commit()
+        hidden_explicit = _link_row(substantive, rows["lien"])
+
+        result = strict_reparse_meeting(mid, minutes_text=(
+            "RESOLUTION 1858-25 A Resolution authorizing a paving contract with Acme Paving Company\n"
+            "RESOLUTION 1859-25 A Resolution accepting a bid for mowing equipment\n"
+        ))
+
+        assert _link_row(consent, rows["hidden"]) == hidden_consent
+        assert _link_row(substantive, rows["lien"]) == hidden_explicit
+        # Only the active consent link is promoted and counted.
+        assert result == {"promoted": 1, "deactivated": 0}
+        promoted = _link_row(consent, rows["active"])
+        assert (promoted["match_method"], promoted["association_type"], promoted["provisional"],
+                promoted["is_active"]) == ("consent_enumerated", "consent_named", False, True)
+        assert promoted["match_confidence"] == pytest.approx(1.0)
+        # The active explicit link still marked provisional is made official, as before.
+        official = _link_row(other, rows["lien"])
+        assert (official["provisional"], official["is_active"], official["match_method"]) == (
+            False, True, "text_similarity")
+    finally:
+        _delete_meeting(mid)
