@@ -1362,3 +1362,526 @@ def test_script_sample_exits_2_for_a_file_with_a_held_meetings_line(passages_fil
     captured = capsys.readouterr()
     assert captured.out == "" and "a line of a held_out meeting" in captured.err
     assert not out.exists()
+
+
+# --- `sample-held` and `compare-sample`: the reader's second sample ------------------------
+#
+# Plan `birmingham-vote-linking-pilot-rematch`, M3. No database. The lines and the minutes are
+# built here: the test marks a line `reserve` or `held_out` whatever the arithmetic of its clip
+# says, and no line or text of a held meeting is read. A vote whose id is a multiple of four is
+# a motion to amend, which is rare.
+
+HELD_CLIPS = {      # clip: (the day, the class the test gives its lines, the first vote id, its votes)
+    "447": ("2010-02-02", "reserve", 1, 20),
+    "448": ("2010-03-09", "reserve", 21, 20),
+    "451": ("2016-04-05", "reserve", 101, 12),
+    "455": ("2022-05-03", "reserve", 201, 5),
+    "443": ("2016-06-07", "held_out", 401, 2),
+}
+BLIND_HEADER = ["n", "vote_id", "clip", "meeting_date", "stored_tally", "index", "tally_offset", "earlier_tallies",
+                "role", "result", "number", "opens", "unit", "quote", "note"]
+KEYED_HEADER = ["n", "stratum", "vote_id", "clip", "meeting_date", "role", "declared_result", "stored_result",
+                "number", "unit_vote_id", "opens_document", "proposed", "wrong_fields", "quote", "operator",
+                "operator_note", "unit"]
+
+
+def _key2(vote_id: int) -> str:
+    import hashlib
+
+    return hashlib.md5(f"passage-sample-2:{vote_id}".encode()).hexdigest()
+
+
+# The one vote of clip 444, of 2010: the odd id of 41 to 79 with the highest key, so that the
+# year's thirty leave it out and its meeting has no sampled row.
+LONE = max(range(41, 81, 2), key=_key2)
+OF_2010 = [*range(1, 41), LONE]
+THIRTY_OF_2010 = sorted(OF_2010, key=_key2)[:30]
+RARE_OF_2010 = [n for n in OF_2010 if n not in THIRTY_OF_2010 and n % 4 == 0]
+DRAWN = sorted([*THIRTY_OF_2010, *RARE_OF_2010, *range(101, 113), *range(201, 206)], key=_key2)
+
+
+def _held_lines(clip: str, day: str, klass: str, first: int, count: int) -> tuple[str, list[dict]]:
+    """The minutes of a meeting of `count` votes, and the line of each."""
+    from docket.analysis.minutes_parser import parse_minutes
+
+    text = "REGULAR MEETING\n" + "".join(_printed(f"{first + i}-16") for i in range(count))
+    votes = parse_minutes(text).votes
+    assert len(votes) == count
+    lines = []
+    for index, vote in enumerate(votes):
+        line = _sample_line(first + index, int(day[:4]), clip=clip, meeting_date=day, meeting_id=int(clip),
+                            index=index, unit=index, tally=text[vote.tally_start:vote.block_end].strip())
+        line["class"] = klass
+        if (first + index) % 4 == 0:
+            line["role"] = "amend"
+        lines.append(line)
+    return text, lines
+
+
+@pytest.fixture
+def held_file(tmp_path):
+    cache = tmp_path / "minutes"
+    cache.mkdir()
+    lines, texts = [], {}
+    for clip, (day, klass, first, count) in {**HELD_CLIPS, "444": ("2010-01-05", "reserve", LONE, 1)}.items():
+        texts[clip], of_clip = _held_lines(clip, day, klass, first, count)
+        (cache / f"minutes-{clip}.txt").write_text(texts[clip], encoding="utf-8")
+        lines += of_clip
+    path = tmp_path / "passages-held.jsonl"
+    return {"path": path, "cache": cache, "lines": lines, "texts": texts, "out": tmp_path / "out" / "reserve-sample"}
+
+
+def _write_lines(s: dict) -> None:
+    s["path"].write_text("".join(json.dumps(line, ensure_ascii=False) + "\n" for line in s["lines"]), encoding="utf-8")
+
+
+def _held(s: dict, klass: str = "reserve") -> dict:
+    from docket.services.vote_pilot import sample_held
+
+    return sample_held(s["lines"], klass, s["cache"])
+
+
+def _table(path: Path) -> list[list[str]]:
+    rows = [line.split("\t") for line in path.read_text(encoding="utf-8").split("\n")]
+    assert rows[-1] == [""]
+    return rows[:-1]
+
+
+def test_the_second_sample_takes_thirty_of_each_year_by_its_own_key_and_every_rare_vote_besides(held_file):
+    rows = _held(held_file)["rows"]
+    by_stratum: dict[str, list[int]] = {}
+    for row in rows:
+        by_stratum.setdefault(row["stratum"], []).append(row["vote_id"])
+    assert sorted(by_stratum) == ["2010", "2016", "2022", "rare"]
+    # 2010 has 41 votes and gives the thirty with the lowest md5 of `passage-sample-2:<vote id>`,
+    # which are not the thirty part one's key gives; 2016 and 2022 have fewer and give all.
+    assert sorted(by_stratum["2010"]) == sorted(THIRTY_OF_2010)
+    assert sorted(THIRTY_OF_2010) != sorted(sorted(OF_2010, key=_key)[:30])
+    assert sorted(by_stratum["2016"]) == list(range(101, 113)) and sorted(by_stratum["2022"]) == list(range(201, 206))
+    # The rare stratum is every rare vote of the rest. A rare vote among a year's thirty is of the year.
+    assert sorted(by_stratum["rare"]) == RARE_OF_2010 and RARE_OF_2010
+    assert any(n % 4 == 0 for n in THIRTY_OF_2010) and LONE not in THIRTY_OF_2010
+    # The rows stand in the order of that md5, all strata together, numbered from 1.
+    assert [row["vote_id"] for row in rows] == DRAWN
+    assert [row["n"] for row in rows] == list(range(1, len(DRAWN) + 1))
+    # No line of the other held class is drawn.
+    assert not {row["clip"] for row in rows} & {"443"}
+
+
+def test_the_rare_stratum_of_the_second_sample_has_no_limit(tmp_path):
+    from docket.services.vote_pilot import sample_held
+
+    text, lines = _held_lines("448", "2010-03-09", "reserve", 1, 80)
+    for line in lines:
+        line["role"] = "defer"
+    (tmp_path / "minutes-448.txt").write_text(text, encoding="utf-8")
+    rows = sample_held(lines, "reserve", tmp_path)["rows"]
+    assert [row["stratum"] for row in rows].count("2010") == 30
+    assert [row["stratum"] for row in rows].count("rare") == 50
+
+
+def test_a_keyed_row_holds_part_ones_sixteen_columns_and_the_unit_as_the_reader_gave_it(held_file):
+    of_451 = {line["index"]: line for line in held_file["lines"] if line["clip"] == "451"}
+    of_451[5].update(unit=3, unit_vote_id=104, opens_document=False, number=None)          # vote 106
+    of_451[6].update(unit=-1, unit_vote_id=None, declared_result=None)                     # vote 107
+    of_451[7].update(unit=0, unit_vote_id=None, opens_document=False)                      # vote 108
+    rows = {row["vote_id"]: row for row in _held(held_file)["rows"]}
+    assert all(list(row) == KEYED_HEADER for row in rows.values())
+    row = rows[106]
+    assert [row[k] for k in KEYED_HEADER[1:11]] == [
+        "2016", 106, "451", "2016-04-05", "adoption", "passed", "passed", None, 104, False]
+    assert [row[k] for k in ("proposed", "wrong_fields", "quote", "operator", "operator_note")] == [""] * 5
+    # The unit as the blind reading names it: `own`, `none`, or the index of the earlier tally,
+    # which says what `unit_vote_id` cannot where the vote of the unit is no stored vote.
+    assert (rows[106]["unit"], rows[107]["unit"], rows[108]["unit"], rows[105]["unit"]) == (3, "none", 0, "own")
+    assert rows[107]["unit_vote_id"] is None and rows[108]["unit_vote_id"] is None
+    assert rows[104]["role"] == "amend" and rows[104]["stratum"] == "2016"
+
+
+def test_a_blind_row_holds_the_tallies_of_the_meeting_and_the_minutes_words_and_no_reading(held_file):
+    from docket.analysis.minutes_parser import parse_minutes
+
+    result = _held(held_file)
+    blind = {row["vote_id"]: row for row in result["blind"]}
+    assert [row["vote_id"] for row in result["blind"]] == DRAWN
+    assert [(row["n"], row["vote_id"]) for row in result["blind"]] == [(r["n"], r["vote_id"]) for r in result["rows"]]
+    assert all(list(row) == [*BLIND_HEADER, "minutes_url", "before", "tally", "after"] for row in blind.values())
+    text = held_file["texts"]["451"]
+    votes = parse_minutes(text).votes
+    row, vote = blind[106], votes[5]
+    assert [row[k] for k in BLIND_HEADER[:7]] == [row["n"], 106, "451", "2016-04-05", "9-0-0", 5, vote.tally_start]
+    # Each earlier tally of the meeting by its index and its offset, the parser's.
+    assert row["earlier_tallies"] == " ".join(f"{i}@{votes[i].tally_start}" for i in range(5))
+    assert row["earlier_tallies"].startswith("0@") and blind[101]["earlier_tallies"] == ""
+    # The minutes' own words: 1,500 characters before the tally, the tally, 400 after.
+    assert row["before"] == text[vote.tally_start - 1500:vote.tally_start] and len(row["before"]) == 1500
+    assert row["tally"] == text[vote.tally_start:vote.block_end] and row["tally"].startswith("Ayes: ")
+    assert row["after"] == text[vote.block_end:vote.block_end + 400] and len(row["after"]) == 400
+    assert row["minutes_url"] == "http://city.invalid/MinutesViewer.php?clip_id=451"
+    # The seven columns the reading fills are empty.
+    assert all([r[k] for k in BLIND_HEADER[8:]] == [""] * 7 for r in blind.values())
+
+
+def test_a_blind_row_of_a_tally_near_the_head_or_the_foot_of_the_minutes(tmp_path):
+    from docket.analysis.minutes_parser import parse_minutes
+    from docket.services.vote_pilot import sample_held
+
+    text = ("REGULAR MEETING\n" + _DOCUMENT + _SAID + "the vote was as follows:\nAyes: Abbott, Austin\nNays: None\n"
+            + _ANNOUNCED + "the resolution adopted.\n")
+    (vote,) = parse_minutes(text).votes
+    assert 0 < vote.tally_start < 1500 and len(text) - vote.block_end < 400
+    line = _sample_line(7, 2016, clip="451", index=0, unit=0, yeas=2, nays=0, abstentions=None,
+                        tally=text[vote.tally_start:vote.block_end].strip())
+    line["class"] = "reserve"
+    (tmp_path / "minutes-451.txt").write_text(text, encoding="utf-8")
+    (row,) = sample_held([line], "reserve", tmp_path)["blind"]
+    assert row["before"] == text[:vote.tally_start] and row["after"] == text[vote.block_end:]
+    assert row["stored_tally"] == "2-0-" and row["tally_offset"] == vote.tally_start
+
+
+def test_the_counts_of_the_second_sample(held_file):
+    assert _held(held_file)["counts"] == {
+        "lines": 60, "of_class": 58, "passed_over": 2,
+        "years": {
+            "2010": {"votes": 41, "meetings": 3, "of_the_year": 30, "rare": len(RARE_OF_2010),
+                     "meetings_with_a_row": 2, "meetings_with_none": 1, "votes_of_those": 1},
+            "2016": {"votes": 12, "meetings": 1, "of_the_year": 12, "rare": 0,
+                     "meetings_with_a_row": 1, "meetings_with_none": 0, "votes_of_those": 0},
+            "2022": {"votes": 5, "meetings": 1, "of_the_year": 5, "rare": 0,
+                     "meetings_with_a_row": 1, "meetings_with_none": 0, "votes_of_those": 0},
+        },
+    }
+
+
+@pytest.mark.parametrize("klass", ["tuning", "held_out", "reserved"])
+def test_the_second_sample_is_drawn_for_the_reserve_class_and_no_other(held_file, klass):
+    with pytest.raises(ValueError, match=f"class {klass}: the second sample is drawn from the reserve class only"):
+        _held(held_file, klass)
+
+
+def test_the_second_sample_refuses_a_file_with_a_tuning_line(held_file):
+    next(line for line in held_file["lines"] if line["clip"] == "443")["class"] = "tuning"     # no draw would take it
+    with pytest.raises(ValueError, match="a line of a tuning meeting"):
+        _held(held_file)
+
+
+@pytest.mark.parametrize("clip", ["453", "454", "952", "953"])
+def test_the_second_sample_refuses_a_line_of_a_meeting_that_shares_its_minutes(held_file, clip):
+    # A held_out line, which no draw would take: of whatever class, it is refused.
+    next(line for line in held_file["lines"] if line["clip"] == "443")["clip"] = clip
+    with pytest.raises(ValueError, match=f"a line of clip {clip}, which shares its minutes"):
+        _held(held_file)
+
+
+def test_the_second_sample_refuses_minutes_that_are_not_the_ones_the_lines_were_read_from(held_file):
+    s = held_file
+    (s["cache"] / "minutes-455.txt").unlink()
+    with pytest.raises(ValueError, match="no minutes text of clip 455"):
+        _held(s)
+    # A text with fewer tallies than the line's index, and one whose tally there is another.
+    text = s["texts"]["455"]
+    (s["cache"] / "minutes-455.txt").write_text(text[:len(text) // 2], encoding="utf-8")
+    with pytest.raises(ValueError, match="the minutes text of clip 455 is not the one"):
+        _held(s)
+    (s["cache"] / "minutes-455.txt").write_text(text.replace(f"Ayes: {NINE}", f"Ayes: {EIGHT}"), encoding="utf-8")
+    with pytest.raises(ValueError, match="the minutes text of clip 455 is not the one"):
+        _held(s)
+    # The minutes of a meeting no row is drawn from are not asked for.
+    (s["cache"] / "minutes-455.txt").write_text(text, encoding="utf-8")
+    (s["cache"] / "minutes-443.txt").unlink()
+    (s["cache"] / "minutes-444.txt").unlink()
+    assert len(_held(s)["rows"]) == len(DRAWN)
+
+
+def test_the_second_sample_opens_no_database(held_file, monkeypatch):
+    from docket.services import vote_pilot
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("the sample opened a database")
+
+    monkeypatch.setattr(vote_pilot, "db", refuse)
+    assert len(_held(held_file)["rows"]) == len(DRAWN)
+
+
+def test_script_sample_held_prints_counts_and_writes_the_blind_files_and_the_keyed_file(held_file, capsys):
+    s = held_file
+    _write_lines(s)
+    assert _script("sample-held", "--passages", s["path"], "--class", "reserve", "--cache", s["cache"],
+                   "--out", s["out"]) == 0
+    rare, rows = len(RARE_OF_2010), len(DRAWN)
+    names = [Path(f"{s['out']}-blind.md"), Path(f"{s['out']}-blind.tsv"), Path(f"{s['out']}.tsv")]
+    assert capsys.readouterr().out.splitlines() == [
+        "lines=60 of class reserve=58 of another held class, passed over=2",
+        (f"2010: votes=41 meetings=3 | rows={30 + rare} (of the year=30 rare={rare}) | meetings with a row=2 "
+         "| meetings with no row=1 holding votes=1"),
+        "2016: votes=12 meetings=1 | rows=12 (of the year=12 rare=0) | meetings with a row=1 "
+        "| meetings with no row=0 holding votes=0",
+        "2022: votes=5 meetings=1 | rows=5 (of the year=5 rare=0) | meetings with a row=1 "
+        "| meetings with no row=0 holding votes=0",
+        (f"all: votes=58 meetings=5 | rows={rows} (of the year=47 rare={rare}) | meetings with a row=4 "
+         "| meetings with no row=1 holding votes=1"),
+        f"votes with no row={58 - rows}",
+        *[f"wrote: {name} rows={rows}" for name in names],
+    ]
+    assert sorted(p.name for p in s["out"].parent.iterdir()) == sorted(name.name for name in names)
+
+    blind = _table(names[1])
+    assert blind[0] == BLIND_HEADER and len(blind) == rows + 1
+    assert [cells[1] for cells in blind[1:]] == [str(n) for n in DRAWN]
+    assert [cells[0] for cells in blind[1:]] == [str(n) for n in range(1, rows + 1)]
+    assert all(len(cells) == 15 and cells[8:] == [""] * 7 for cells in blind[1:])
+    keyed = _table(names[2])
+    assert keyed[0] == KEYED_HEADER and len(keyed) == rows + 1
+    assert [cells[:1] + cells[2:5] for cells in keyed[1:]] == [cells[:4] for cells in blind[1:]]
+    assert all(len(cells) == 17 and cells[11:16] == [""] * 5 for cells in keyed[1:])
+    by_vote = {cells[2]: cells for cells in keyed[1:]}
+    assert by_vote["104"][1:11] == ["2016", "104", "451", "2016-04-05", "amend", "passed", "passed", "104-16",
+                                    "104", "yes"]
+    assert by_vote["104"][16] == "own"
+    assert {cells[1] for cells in keyed[1:]} == {"2010", "2016", "2022", "rare"}
+
+    from docket.analysis.minutes_parser import parse_minutes
+
+    sheet = names[0].read_text(encoding="utf-8")
+    assert sheet.startswith(f"# The second sample of readings, read blind: {rows} votes\n")
+    assert "`reserve-sample-blind.tsv`" in sheet.split("\n## ")[0] and sheet.count("\n## ") == rows
+    text = s["texts"]["451"]
+    vote = parse_minutes(text).votes[3]
+    cells = next(cells for cells in blind[1:] if cells[1] == "104")
+    assert cells[4:8] == ["9-0-0", "3", str(vote.tally_start),
+                          " ".join(f"{i}@{v.tally_start}" for i, v in enumerate(parse_minutes(text).votes[:3]))]
+    section = sheet.split(f"\n## {cells[0]}. ")[1].split("\n## ")[0]
+    assert section.startswith("vote 104, 2016-04-05, clip 451\n\n"
+                              "Minutes: http://city.invalid/MinutesViewer.php?clip_id=451\n\n"
+                              f"Stored tally: 9-0-0. Its tally is index 3 of the meeting's, at offset "
+                              f"{vote.tally_start} of `minutes-451.txt`.\n\n"
+                              f"Earlier tallies of the meeting, index@offset: {cells[7]}\n\n"
+                              "The minutes' 1500 characters before the tally:\n\n")
+    before = text[vote.tally_start - 1500:vote.tally_start]
+    assert section.split("before the tally:\n\n")[1].split("\nThe tally:\n")[0] == "".join(
+        f"    {line}".rstrip() + "\n" for line in before.strip("\n").split("\n"))
+    assert f"The tally:\n\n    Ayes: {NINE}\n    Nays: None\n" in section
+    assert ("The minutes' 400 characters after the tally:\n\n    The vote was then announced by the City Clerk, "
+            "whereupon the Presiding Officer\n    declared the resolution adopted.\n") in section
+    first = next(cells for cells in blind[1:] if cells[1] == "101")
+    assert "Earlier tallies of the meeting, index@offset: none\n" in sheet.split(f"\n## {first[0]}. ")[1]
+
+
+def test_the_blind_files_hold_no_value_of_the_reader_and_no_stratum(held_file, capsys):
+    s = held_file
+    for line in s["lines"]:
+        line.update(role="ROLEMARK", declared_result="DECLAREDRESULTMARK", number="NUMBERMARK", result="STOREDMARK",
+                    caption="CAPTIONMARK", motion_text="MOTIONMARK", declared_text="DECLARATIONMARK",
+                    text="PASSAGEMARK", heading_numbers=["HEADINGMARK"], unit_vote_id=987654321, paired="PAIREDMARK")
+    _write_lines(s)
+    assert _script("sample-held", "--passages", s["path"], "--class", "reserve", "--cache", s["cache"],
+                   "--out", s["out"]) == 0
+    sheet = Path(f"{s['out']}-blind.md").read_text(encoding="utf-8")
+    table = Path(f"{s['out']}-blind.tsv").read_text(encoding="utf-8")
+    assert set(table.split("\n")[0].split("\t")) == set(BLIND_HEADER)
+    for blind in (sheet, table):
+        assert "MARK" not in blind and "987654321" not in blind
+        assert "stratum" not in blind and "rare" not in blind.lower()
+    # The keyed file holds them: the marks were there to be written.
+    keyed = Path(f"{s['out']}.tsv").read_text(encoding="utf-8")
+    for mark in ("ROLEMARK", "DECLAREDRESULTMARK", "NUMBERMARK", "STOREDMARK", "987654321", "rare"):
+        assert mark in keyed
+
+
+def test_script_sample_held_twice_writes_the_same_bytes(held_file, capsys):
+    s = held_file
+    _write_lines(s)
+    args = ("sample-held", "--passages", s["path"], "--class", "reserve", "--cache", s["cache"], "--out", s["out"])
+    names = [Path(f"{s['out']}-blind.md"), Path(f"{s['out']}-blind.tsv"), Path(f"{s['out']}.tsv")]
+    assert _script(*args) == 0
+    first = [name.read_bytes() for name in names]
+    # The order of the file's lines is no part of the sample.
+    s["lines"].reverse()
+    _write_lines(s)
+    assert _script(*args) == 0
+    assert [name.read_bytes() for name in names] == first
+
+
+@pytest.mark.parametrize("klass, said", [("tuning", "class tuning: the second sample"),
+                                         ("held_out", "class held_out: the second sample")])
+def test_script_sample_held_exits_2_for_another_class_and_writes_nothing(held_file, capsys, klass, said):
+    s = held_file
+    _write_lines(s)
+    assert _script("sample-held", "--passages", s["path"], "--class", klass, "--cache", s["cache"],
+                   "--out", s["out"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and said in captured.err
+    assert not s["out"].parent.exists()
+
+
+def _blind_row(n: int, vote_id: int, index: int = 4, **read) -> dict:
+    row = {"n": str(n), "vote_id": str(vote_id), "clip": "451", "meeting_date": "2016-04-05", "stored_tally": "9-0-0",
+           "index": str(index), "tally_offset": "5000", "earlier_tallies": "0@100 1@900 2@1700 3@2500",
+           "role": "adoption", "result": "passed", "number": "100-16", "opens": "yes", "unit": "own",
+           "quote": "the resolution adopted", "note": ""}
+    row.update(read)
+    return row
+
+
+def _keyed_row(n: int, vote_id: int, stratum: str = "2016", **read) -> dict:
+    row = {"n": str(n), "stratum": stratum, "vote_id": str(vote_id), "clip": "451", "meeting_date": "2016-04-05",
+           "role": "adoption", "declared_result": "passed", "stored_result": "passed", "number": "100-16",
+           "unit_vote_id": str(vote_id), "opens_document": "yes", "proposed": "", "wrong_fields": "", "quote": "",
+           "operator": "", "operator_note": "", "unit": "own"}
+    row.update(read)
+    return row
+
+
+def _compare(blind: list[dict], keyed: list[dict]) -> list[dict]:
+    from docket.services.vote_pilot import compare_sample
+
+    return compare_sample(blind, keyed)
+
+
+def test_a_reading_equal_to_the_readers_in_the_five_fields_is_right():
+    keyed = [_keyed_row(1, 11)]
+    (row,) = _compare([_blind_row(1, 11)], keyed)
+    assert list(row) == KEYED_HEADER
+    assert (row["proposed"], row["wrong_fields"]) == ("right", "")
+    assert {k: v for k, v in row.items() if k not in ("proposed", "wrong_fields")} == {
+        k: v for k, v in keyed[0].items() if k not in ("proposed", "wrong_fields")}
+    assert keyed[0]["proposed"] == ""          # the rows given are not changed
+
+
+@pytest.mark.parametrize("blind, keyed, wrong", [
+    ({"role": "amend"}, {}, "role"),
+    ({"result": "failed"}, {}, "declared_result"),
+    ({"number": "101-16"}, {}, "number"),
+    ({"opens": "no"}, {}, "opens_document"),
+    ({"unit": "3"}, {}, "unit"),
+    ({"unit": "none"}, {}, "unit"),
+    ({"unit": "own"}, {"unit": "3"}, "unit"),
+    ({"unit": "2"}, {"unit": "3"}, "unit"),
+    ({"number": ""}, {}, "number"),
+    ({"result": ""}, {}, "declared_result"),
+    ({"opens": ""}, {}, "opens_document"),
+    ({"role": "amend", "result": "failed", "number": "", "opens": "no", "unit": "3"}, {},
+     "role,declared_result,number,opens_document,unit"),
+    ({"number": "", "unit": "2"}, {"role": "amend"}, "role,number,unit"),
+])
+def test_a_reading_that_differs_names_the_fields(blind, keyed, wrong):
+    (row,) = _compare([_blind_row(1, 11, **blind)], [_keyed_row(1, 11, **keyed)])
+    assert (row["proposed"], row["wrong_fields"]) == ("differs", wrong)
+
+
+@pytest.mark.parametrize("blind, keyed", [
+    # What the reading left empty, or wrote as `none` or a dash, is nothing read.
+    ({"result": ""}, {"declared_result": ""}),
+    ({"result": "none"}, {"declared_result": ""}),
+    ({"number": "-"}, {"number": ""}),
+    ({"number": "None"}, {"number": ""}),
+    ({"unit": "none"}, {"unit": "none"}),
+    ({"unit": ""}, {"unit": "none"}),
+    ({"unit": "-"}, {"unit": "none"}),
+    # The space around a value and its capitals are no difference.
+    ({"role": " Adoption "}, {}),
+    ({"result": "Passed"}, {}),
+    ({"opens": "Yes "}, {}),
+    ({"number": "2065-g"}, {"number": "2065-G"}),
+    ({"unit": " Own"}, {}),
+    # The vote's own index is its own unit; an earlier tally's index is that tally.
+    ({"unit": "4"}, {}),
+    ({"unit": "3"}, {"unit": "3"}),
+    ({"unit": " 3 "}, {"unit": "3"}),
+])
+def test_what_is_no_difference_between_two_readings(blind, keyed):
+    (row,) = _compare([_blind_row(1, 11, **blind)], [_keyed_row(1, 11, **keyed)])
+    assert (row["proposed"], row["wrong_fields"]) == ("right", "")
+
+
+def test_the_comparison_refuses_a_blind_file_with_a_row_not_read():
+    blind = [_blind_row(1, 11), _blind_row(2, 12, role=""), _blind_row(3, 13, role="  ")]
+    keyed = [_keyed_row(1, 11), _keyed_row(2, 12), _keyed_row(3, 13)]
+    with pytest.raises(ValueError, match=r"no role on rows 2, 3 of the blind file"):
+        _compare(blind, keyed)
+
+
+def test_the_comparison_refuses_two_files_that_do_not_hold_the_same_rows():
+    blind = [_blind_row(1, 11), _blind_row(2, 12)]
+    for keyed in ([_keyed_row(1, 11)], [_keyed_row(1, 11), _keyed_row(2, 13)], [_keyed_row(2, 12), _keyed_row(1, 11)],
+                  [_keyed_row(1, 11), _keyed_row(3, 12)]):
+        with pytest.raises(ValueError, match="the two files do not hold the same rows"):
+            _compare(blind, keyed)
+
+
+def _fill(path: Path, keyed: list[list[str]], change: dict[str, dict]) -> None:
+    """Fill the blind table with the keyed file's own readings, but for the votes of `change`."""
+    table = _table(path)
+    readings = {cells[2]: dict(zip(KEYED_HEADER, cells)) for cells in keyed[1:]}
+    out = [table[0]]
+    for cells in table[1:]:
+        row = dict(zip(BLIND_HEADER, cells))
+        read = readings[row["vote_id"]]
+        row.update(role=read["role"], result=read["declared_result"], number=read["number"],
+                   opens=read["opens_document"], unit=read["unit"], quote="the words of the minutes")
+        row.update(change.get(row["vote_id"], {}))
+        out.append([row[column] for column in BLIND_HEADER])
+    path.write_text("".join("\t".join(cells) + "\n" for cells in out), encoding="utf-8")
+
+
+def test_script_compare_sample_fills_the_keyed_file_and_prints_counts(held_file, capsys):
+    s = held_file
+    _write_lines(s)
+    assert _script("sample-held", "--passages", s["path"], "--class", "reserve", "--cache", s["cache"],
+                   "--out", s["out"]) == 0
+    blind_path, keyed_path = Path(f"{s['out']}-blind.tsv"), Path(f"{s['out']}.tsv")
+    capsys.readouterr()
+    # An unfilled blind file is refused, and the keyed file is left as it was.
+    before = keyed_path.read_bytes()
+    assert _script("compare-sample", "--blind", blind_path, "--keyed", keyed_path) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "no role on rows 1, 2, 3, " in captured.err
+    assert keyed_path.read_bytes() == before
+
+    keyed = _table(keyed_path)
+    rare = str(RARE_OF_2010[0])
+    _fill(blind_path, keyed, {"104": {"role": "adoption", "unit": "2"}, "203": {"number": ""},
+                              rare: {"role": "adoption"}})
+    assert _script("compare-sample", "--blind", blind_path, "--keyed", keyed_path) == 0
+    rows = len(DRAWN)
+    assert capsys.readouterr().out.splitlines() == [
+        f"rows={rows} right={rows - 3} differs=3",
+        "differs by field: role=2 declared_result=0 number=1 opens_document=0 unit=1",
+        f"stratum 2010: rows=30 right=30 differs=0",
+        f"stratum 2016: rows=12 right=11 differs=1",
+        f"stratum 2022: rows=5 right=4 differs=1",
+        f"stratum rare: rows={len(RARE_OF_2010)} right={len(RARE_OF_2010) - 1} differs=1",
+        f"wrote: {keyed_path} rows={rows}",
+    ]
+    after = _table(keyed_path)
+    assert after[0] == KEYED_HEADER
+    by_vote = {cells[2]: cells for cells in after[1:]}
+    assert by_vote["104"][11:13] == ["differs", "role,unit"] and by_vote["203"][11:13] == ["differs", "number"]
+    assert by_vote[rare][11:13] == ["differs", "role"]
+    assert all(cells[11:13] == ["right", ""] for vote, cells in by_vote.items() if vote not in ("104", "203", rare))
+    # Nothing else of the keyed file is changed, and a second run writes the same bytes.
+    assert [cells[:11] + cells[13:] for cells in after] == [cells[:11] + cells[13:] for cells in keyed]
+    written = keyed_path.read_bytes()
+    assert _script("compare-sample", "--blind", blind_path, "--keyed", keyed_path) == 0
+    assert keyed_path.read_bytes() == written
+
+
+def test_script_compare_sample_refuses_a_file_that_is_not_the_one_it_names(held_file, capsys):
+    s = held_file
+    _write_lines(s)
+    assert _script("sample-held", "--passages", s["path"], "--class", "reserve", "--cache", s["cache"],
+                   "--out", s["out"]) == 0
+    blind_path, keyed_path = Path(f"{s['out']}-blind.tsv"), Path(f"{s['out']}.tsv")
+    _fill(blind_path, _table(keyed_path), {})
+    capsys.readouterr()
+    before = keyed_path.read_bytes()
+    # The keyed file given as the blind one, and the blind one as the keyed.
+    assert _script("compare-sample", "--blind", keyed_path, "--keyed", keyed_path) == 2
+    assert "is not a blind file" in capsys.readouterr().err
+    assert _script("compare-sample", "--blind", blind_path, "--keyed", blind_path) == 2
+    assert "is not a keyed file" in capsys.readouterr().err
+    # A row with a cell too many: a tab inside a quotation.
+    filled = blind_path.read_text(encoding="utf-8")
+    blind_path.write_text(filled.replace("the words of the minutes", "the words\tof the minutes", 1), encoding="utf-8")
+    assert _script("compare-sample", "--blind", blind_path, "--keyed", keyed_path) == 2
+    assert "row 1 of" in capsys.readouterr().err and keyed_path.read_bytes() == before

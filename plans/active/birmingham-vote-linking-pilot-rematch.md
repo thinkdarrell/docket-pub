@@ -124,6 +124,9 @@ As authored on 2026-12-28 (UTC), nothing has been executed. The entries below ar
 - Decision (M2 session): row 117 is left `reconsider`, and the difference of three in held_out's changed readings is recorded and not pursued.
   Rationale: for row 117 the plan's rule for a veto (Open question 2's default) and its expectation of the own readings contradict each other in one field; the rule is the later and the explicit statement, the operator did not rule the role, and the acceptance allows a Surprises entry that quotes the minutes. For held_out, finding the three votes would need either a held line opened by eye or rules compared by their counts over held meetings; decision `0165` forbids the first and the second would make the final measurement less than blind. The directing session is told of both.
   Date/Author: 2026-12-28, the M2 session.
+- Decision (M3 session): the starting run of `./tools/verify` was not made; the baseline is read from this plan.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit of a passing run and nothing but the plan differs from that tree. M2's last Observed paragraph names `b00f575` (`verify: all 7 checks passed in 111s.`, `5765 passed, 5 skipped, 4 xfailed` and `1233 passed`). At `7529f9e`, before any edit, `git status --short` printed nothing and `git diff --stat b00f575 HEAD -- . ':(exclude)plans'` printed nothing. The closing run of the milestone is made.
+  Date/Author: 2026-12-28, the M3 session.
 
 ## Outcomes & Retrospective
 
@@ -469,6 +472,8 @@ The removal check, on the clean tree at `b00f575`: `tools/removal-check tests/re
 Tests: `sample-held` refuses a tuning line, a twin clip, and a class not asked for; draws 30 a year by the stated key and every rare line besides; writes the same bytes twice; its blind files hold no column or word of the reader's values (a test reads the blind TSV's header and asserts the set of columns, and asserts that a line's `role` value planted as a marker string appears nowhere in either blind file); `compare-sample` marks `right` and `differs` and names the fields, and refuses an unfilled blind file.
 
 On the files: `reserve-sample.tsv` has 90 rows of year strata, 30 a year, and the rare rows besides (the author's count is 17, so about 107; fewer if rare votes fall inside the year strata); every row's class is reserve and none is of clip 953 (counted by program). A second run is byte for byte the first (`cmp`). The session records what is left of reserve with no sampled row, by year. Removal check on `m3.json`. `./tools/verify` passes.
+
+Observed by the M3 session on 2026-12-28, the tests before the code. The new cases are at the foot of `tests/services/test_vote_pilot.py`, over minutes and lines built in the test (the test marks a line `reserve` or `held_out`; no line or text of a held meeting is read). The session wrote them beside a draft of the two commands, set the draft aside as a patch in its scratchpad so that `src/` and `scripts/` stood as at `7529f9e` (`git status --short` then named the test file alone), and ran the line of Concrete Steps with the suffix `m3` (`DATABASE_URL=$(tools/test-db --suffix m3) venv/bin/python -m pytest tests/unit/test_vote_passage.py tests/services/test_vote_pilot.py -q -p no:cacheprovider -rfE`): `54 failed, 299 passed, 1 warning in 5.62s`, exit 1, 54 `FAILED` lines, no `ERROR` line and no error of collection. The 299 are every case the two files held at `7529f9e`, none edited; the 54 are every case added, in 22 test functions. The commit that holds this paragraph is that state.
 
 ### M4
 
