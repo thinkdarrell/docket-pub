@@ -1,0 +1,1081 @@
+{
+ "tests": [
+  "tests/services/test_vote_pilot.py"
+ ],
+ "removals": [
+  {
+   "label": "passages: the transaction is declared read-only",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        cur.execute(\"SET TRANSACTION READ ONLY\")\n        cur.execute(\"SELECT id FROM municipalities WHERE slug = %s\", (slug,))\n        city = cur.fetchone()\n        if city is None:\n            raise ValueError(f\"no municipality with slug {slug!r}\")\n        cur.execute(\n            \"\"\"SELECT m.id, m.external_id AS clip",
+   "replace": "        cur.execute(\"SELECT id FROM municipalities WHERE slug = %s\", (slug,))\n        city = cur.fetchone()\n        if city is None:\n            raise ValueError(f\"no municipality with slug {slug!r}\")\n        cur.execute(\n            \"\"\"SELECT m.id, m.external_id AS clip",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "passages: the meetings are the city's",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                WHERE m.municipality_id = %s\n                  AND m.external_id ~ '^[0-9]+$'\n                  AND m.meeting_date BETWEEN",
+   "replace": "                WHERE %s IS NOT NULL\n                  AND m.external_id ~ '^[0-9]+$'\n                  AND m.meeting_date BETWEEN",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "passages: archived meetings only",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                  AND m.external_id ~ '^[0-9]+$'\n                  AND m.meeting_date BETWEEN",
+   "replace": "                  AND m.meeting_date BETWEEN",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "passages: the window's start",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "AND m.meeting_date BETWEEN %s AND %s",
+   "replace": "AND %s::date IS NOT NULL AND m.meeting_date <= %s",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "passages: the window's end",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "AND m.meeting_date BETWEEN %s AND %s",
+   "replace": "AND m.meeting_date >= %s AND %s::date IS NOT NULL",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "passages: the clips named alone",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "OR m.external_id = ANY(%s::text[]))",
+   "replace": "OR %s::text[] IS NOT NULL)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "passages: a video vote is no minutes vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                if row[\"source\"] == \"minutes_text\":",
+   "replace": "                if row[\"source\"]:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "passages: video votes are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        counts[\"video_votes\"] += video\n        counts[\"meetings\"] += 1",
+   "replace": "        counts[\"meetings\"] += 1",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "passages: the video votes of a meeting with no minutes vote are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            if video:\n                plan[\"years\"].setdefault(year, _new_passage_counts())[\"video_votes\"] += video\n            continue",
+   "replace": "            continue",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ],
+   "survives": "No seeded meeting holds a video vote and no minutes vote; the copy holds no video vote at all (`video votes=0` in every year), and the count is one addition."
+  },
+  {
+   "label": "passages: active links only",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "WHERE v.meeting_id = ANY(%s) AND l.is_active",
+   "replace": "WHERE v.meeting_id = ANY(%s)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "passages: a vote's items in the order of their ids",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                    ORDER BY l.vote_id, l.agenda_item_id",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "twin: the other vote is a minutes vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "ON w.raw_text = v.raw_text AND w.source = 'minutes_text'",
+   "replace": "ON w.raw_text = v.raw_text",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "twin: the meeting's own vote is a minutes vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "WHERE v.meeting_id = ANY(%s) AND v.source = 'minutes_text'",
+   "replace": "WHERE v.meeting_id = ANY(%s)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "twin: a meeting of the same city",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "ON m2.id = w.meeting_id AND m2.municipality_id = m1.municipality_id\n",
+   "replace": "ON m2.id = w.meeting_id\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "twin: a meeting of another date",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                                     AND m2.meeting_date <> m1.meeting_date\n",
+   "replace": "                                     AND m2.id <> m1.id\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "twin: the first in the order of the dates is named",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "ORDER BY v.meeting_id, m2.meeting_date, m2.id",
+   "replace": "ORDER BY v.meeting_id, m2.meeting_date DESC, m2.id",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "twin: the same words",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "ON w.raw_text = v.raw_text AND",
+   "replace": "ON w.id <> v.id AND",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "state: no minutes link, though the text is cached",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        if not meeting[\"minutes_url\"]:",
+   "replace": "        if meeting[\"minutes_url\"] is False:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "state: no minutes link comes before no cached text",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        if not meeting[\"minutes_url\"]:",
+   "replace": "        if not meeting[\"minutes_url\"] and text_path.is_file():",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "state: no cached text comes before the shared minutes",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        if not text_path.is_file():",
+   "replace": "        if not text_path.is_file() and meeting[\"id\"] not in twins:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "state: a meeting that shares its minutes is not read",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        if meeting[\"id\"] in twins:",
+   "replace": "        if meeting[\"id\"] in twins and False:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "state: the votes of a meeting that shares its minutes are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            counts[\"votes_shares\"] += len(rows)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "state: the votes of a meeting with no link are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            counts[\"votes_no_minutes_link\"] += len(rows)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "state: the votes of a meeting not fetched are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            counts[\"votes_not_fetched\"] += len(rows)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "shares: a held meeting is counted and not named",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            if meeting[\"class\"] == TUNING:\n                plan[\"shares\"].append",
+   "replace": "            if meeting[\"class\"]:\n                plan[\"shares\"].append",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "shares: the held meetings are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                plan[\"held_counts\"][\"shares\"] += 1",
+   "replace": "                pass",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "pair: first by its text, as the recovery finds a vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if hit is not None:\n        return BY_TEXT,",
+   "replace": "    if hit is not None and False:\n        return BY_TEXT,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "pair: the stored text is compared with white space made single",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    stored = _norm(row[\"raw_text\"])",
+   "replace": "    stored = row[\"raw_text\"] or \"\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "pair: the first reading's text is compared with white space made single",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if _norm(vote.raw_text) == stored]",
+   "replace": "if vote.raw_text == stored]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "pair: exactly one vote of the first reading",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if len(same) == 1:\n        for place",
+   "replace": "    if same:\n        for place",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "pair: the tally-rule vote at the first reading's label",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            if vote.tally_start == same[0].tally_start:",
+   "replace": "            if vote.tally_start >= 0:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "pair: failing both, not found",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    return NOT_FOUND, None",
+   "replace": "    return BY_TEXT, 0",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "paired twice: two stored votes on one printed vote are not read",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "for place, pairs in found.items() if len(pairs) == 1}",
+   "replace": "for place, pairs in found.items()}",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "paired twice: both are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                    counts[\"paired_twice\"] += 1\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "paired twice: both are named",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                    name(PAIRED_TWICE, meeting, row)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "printed and not stored: the printed votes no stored vote is paired with",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"printed_not_stored\"] += len(parsed) - len(found)",
+   "replace": "counts[\"printed_not_stored\"] += len(parsed) - len(rows)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "not found: counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                counts[\"not_found\"] += 1\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "not found: named",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                name(NOT_FOUND, meeting, row)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "listing: a held meeting's vote is counted and not named",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        if meeting[\"class\"] == TUNING:\n            plan[\"listed\"].append",
+   "replace": "        if meeting[\"class\"]:\n            plan[\"listed\"].append",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "listing: the held meetings' votes are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            plan[\"held_counts\"][kind] += 1",
+   "replace": "            pass",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "files: a held meeting's line goes to the held list",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "plan[TUNING if meeting[\"class\"] == TUNING else \"held\"].append(line)",
+   "replace": "plan[TUNING].append(line)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "files: the lines of a meeting in the order of the minutes",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        for place in sorted(found):",
+   "replace": "        for place in sorted(found, reverse=True):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: the md5 of the stored text as stored",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "hashlib.md5((row[\"raw_text\"] or \"\").encode(\"utf-8\")).hexdigest()",
+   "replace": "hashlib.md5(_norm(row[\"raw_text\"]).encode(\"utf-8\")).hexdigest()",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: only the consent agenda's passage is cut",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if passage.role == \"consent_block\" and len(passage.text) > 2 * CONSENT_KEEP:",
+   "replace": "    if len(passage.text) > 2 * CONSENT_KEEP:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: a consent agenda's passage of fewer than 6,000 characters is whole",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if passage.role == \"consent_block\" and len(passage.text) > 2 * CONSENT_KEEP:",
+   "replace": "    if passage.role == \"consent_block\":",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: the first and the last 3,000 characters",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "CONSENT_KEEP = 3000 ",
+   "replace": "CONSENT_KEEP = 2999 ",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: the mark between the two ends",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "CUT_MARK = \"\\n[...]\\n\"",
+   "replace": "CUT_MARK = \"\\n\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: passage_chars is the whole passage's length",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    line[\"passage_chars\"] = len(passage.text)",
+   "replace": "    line[\"passage_chars\"] = len(line[\"text\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: the tally from the vote's label to its end",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "text[vote.tally_start:vote.block_end].strip()",
+   "replace": "text[vote.block_start:vote.block_end].strip()",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: the minutes' 400 characters after the tally",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "AFTER_TALLY = 400 ",
+   "replace": "AFTER_TALLY = 300 ",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: the unit's stored vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "unit_row[0][\"id\"] if unit_row else None, links",
+   "replace": "row[\"id\"], links",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: a unit no stored vote is paired with is null",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            unit_row = once.get(passage.unit)",
+   "replace": "            unit_row = once.get(passage.unit, once[place])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "line: the items of the vote's own links",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "links.get(row[\"id\"], []))",
+   "replace": "links.get(row[\"id\"], [0]))",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: a result that was not declared is not compared",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            if line[\"declared_result\"] is not None and line[\"declared_result\"] != row[\"result\"]:",
+   "replace": "            if line[\"declared_result\"] != row[\"result\"]:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: the declared result against the stored result",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"same_as_stored\" if line[\"declared_result\"] == row[\"result\"] else \"differs\"",
+   "replace": "\"same_as_stored\" if line[\"declared_result\"] == vote.result else \"differs\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: unanimous consent declared failed against a passing count, the role",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            line[\"role\"] == \"unanimous_consent\" and line[\"declared_result\"] == \"failed\"",
+   "replace": "            line[\"declared_result\"] == \"failed\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: unanimous consent declared failed against a passing count, the count",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\n            and vote.result == \"passed\")",
+   "replace": ")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ],
+   "survives": "No seeded unanimous-consent motion fails by its count and by its declaration both; on the copy the figure is 4 of 1,470 and the clause keeps a motion that lost its roll call out of it."
+  },
+  {
+   "label": "count: a vote that opens nothing and has a unit",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"earlier_unit\"] += not line[\"opens_document\"] and line[\"unit\"] >= 0",
+   "replace": "counts[\"earlier_unit\"] += not line[\"opens_document\"]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ],
+   "survives": "No seeded vote opens no document and has no unit: the fixture and the built minutes open a document before every such vote. `read` pins the same clause on its own built text (M4)."
+  },
+  {
+   "label": "count: a unit that is a stored vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"unit_stored\"] += line[\"unit_vote_id\"] is not None",
+   "replace": "counts[\"unit_stored\"] += line[\"unit\"] >= 0",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: the number read against the stored number, the same",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"number_same\" if read == stored else \"number_differs\"] += 1",
+   "replace": "counts[\"number_same\"] += 1",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: a stored number and none read",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    elif stored is not None:\n        counts[\"stored_not_read\"] += 1",
+   "replace": "    elif stored is not None:\n        counts[\"number_neither\"] += 1",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: a number read and none stored",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    elif read is not None:\n        counts[\"read_not_stored\"] += 1",
+   "replace": "    elif read is not None:\n        counts[\"number_neither\"] += 1",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: the last heading is not the first",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "read is not None and line[\"heading_numbers\"][-1] != read",
+   "replace": "read is not None and line[\"heading_numbers\"][0] != read",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: the bytes of the stored texts",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"raw_text_bytes\"] += len((row[\"raw_text\"] or \"\").encode(\"utf-8\"))",
+   "replace": "counts[\"raw_text_bytes\"] += len(row[\"raw_text\"] or \"\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: the bytes of the passages as written",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"passage_bytes\"] += len(line[\"text\"].encode(\"utf-8\"))",
+   "replace": "counts[\"passage_bytes\"] += line[\"passage_chars\"]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: the totals are the years' sums",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        for key in _COUNTS:\n            total[key] += counts[key]",
+   "replace": "        for key in _COUNTS:\n            total[key] = counts[key]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "count: the totals' median is of every passage",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        total[\"lengths\"] += counts[\"lengths\"]",
+   "replace": "        total[\"lengths\"] = counts[\"lengths\"]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: a line of another class is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        if line[\"class\"] != TUNING:\n            raise ValueError",
+   "replace": "        if line[\"class\"] is None:\n            raise ValueError",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: clip 478 is left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"478\", ",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: clip 482 is left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"482\", ",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: clip 483 is left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"483\", ",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: clip 955 is left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"955\", ",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: clip 985 is left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"985\", ",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: clip 991 is left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"991\", ",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: clip 1602 is left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"1602\", ",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: clip 1611 is left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": ", \"1611\")",
+   "replace": ")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: thirty of each year",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "SAMPLE_PER_YEAR = 30",
+   "replace": "SAMPLE_PER_YEAR = 31",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: thirty rare",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "SAMPLE_RARE = 30",
+   "replace": "SAMPLE_RARE = 31",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: the key is the md5 of passage-sample:<vote id>",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "f\"passage-sample:{line['vote_id']}\"",
+   "replace": "f\"{line['vote_id']}\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: a year's votes by the lowest key",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if line[\"meeting_date\"][:4] == year), key=_sample_key)",
+   "replace": "if line[\"meeting_date\"][:4] == year), key=_minutes_order)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: the rare stratum is drawn from the rest",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if line[\"vote_id\"] not in taken and _is_rare(line)",
+   "replace": "if _is_rare(line)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: the rare by the lowest key",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "and _is_rare(line)), key=_sample_key)",
+   "replace": "and _is_rare(line)), key=_minutes_order)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: only a rare vote is in the rare stratum",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "not in taken and _is_rare(line)), key",
+   "replace": "not in taken), key",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rare: a role that is not one of the three common ones",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    return (line[\"role\"] not in _COMMON_ROLES\n            or (",
+   "replace": "    return ((",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rare: a declared result that is not the stored one",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            or (line[\"declared_result\"] is not None and line[\"declared_result\"] != line[\"result\"])\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rare: a result that was not read is no difference",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "(line[\"declared_result\"] is not None and line[\"declared_result\"] != line[\"result\"])",
+   "replace": "(line[\"declared_result\"] != line[\"result\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rare: two or more introductions",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            or line[\"introductions\"] >= 2)",
+   "replace": ")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rare: adoption is a common role",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "_COMMON_ROLES = (\"adoption\", ",
+   "replace": "_COMMON_ROLES = (",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rare: unanimous_consent is a common role",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"unanimous_consent\", \"consent_block\")",
+   "replace": "\"consent_block\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rare: consent_block is a common role",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": ", \"consent_block\")\nSAMPLE_COLUMNS",
+   "replace": ")\nSAMPLE_COLUMNS",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: a year's rows in the order of the minutes",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "stratum = sorted(of_year[:SAMPLE_PER_YEAR], key=_minutes_order)",
+   "replace": "stratum = of_year[:SAMPLE_PER_YEAR]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: the rare rows in the order of the minutes",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "for line in sorted(rest[:SAMPLE_RARE], key=_minutes_order)]",
+   "replace": "for line in rest[:SAMPLE_RARE]]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: the order of the minutes is by the date first",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "return (line[\"meeting_date\"], line[\"meeting_id\"], line[\"index\"])",
+   "replace": "return (line[\"meeting_id\"], line[\"index\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: then by the meeting",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "return (line[\"meeting_date\"], line[\"meeting_id\"], line[\"index\"])",
+   "replace": "return (line[\"meeting_date\"], line[\"index\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: then by the vote's place",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "return (line[\"meeting_date\"], line[\"meeting_id\"], line[\"index\"])",
+   "replace": "return (line[\"meeting_date\"], line[\"meeting_id\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: the years in their order",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "for year in sorted({line[\"meeting_date\"][:4] for line in population}):",
+   "replace": "for year in sorted({line[\"meeting_date\"][:4] for line in population}, reverse=True):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: a vote that is its own unit has no other line beside it",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if unit is not None and unit != line[\"vote_id\"] else None",
+   "replace": "if unit is not None else None",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample: the unit's line is looked up among every line of the file",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    by_id = {line[\"vote_id\"]: line for line in lines}\n    population",
+   "replace": "    by_id = {line[\"vote_id\"]: line for line in lines if line[\"clip\"] not in AUTHOR_READ_CLIPS}\n    population",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script passages: the JSON is written with its characters as they are",
+   "file": "scripts/vote_pilot.py",
+   "find": "path.write_text(\"\".join(json.dumps(line, ensure_ascii=False) + \"\\n\" for line in lines), encoding=\"utf-8\")",
+   "replace": "path.write_text(\"\".join(json.dumps(line) + \"\\n\" for line in lines), encoding=\"utf-8\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script passages: not read is the three reasons' votes",
+   "file": "scripts/vote_pilot.py",
+   "find": "not_read = c[\"votes_no_minutes_link\"] + c[\"votes_not_fetched\"] + c[\"votes_shares\"]",
+   "replace": "not_read = c[\"votes_no_minutes_link\"] + c[\"votes_shares\"]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script passages: the share paired is of the votes of minutes read",
+   "file": "scripts/vote_pilot.py",
+   "find": "_share(paired, c['minutes_votes'] - not_read)",
+   "replace": "_share(paired, c['minutes_votes'])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script passages: the lists in the order of their kinds",
+   "file": "scripts/vote_pilot.py",
+   "find": "for kind in (vote_pilot.RESULT_DIFFERS, vote_pilot.NOT_FOUND, vote_pilot.PAIRED_TWICE):",
+   "replace": "for kind in (vote_pilot.NOT_FOUND, vote_pilot.RESULT_DIFFERS, vote_pilot.PAIRED_TWICE):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script passages: the held meetings' counts are printed",
+   "file": "scripts/vote_pilot.py",
+   "find": "    lines.append(\n        f\"held meetings, counted and not listed:",
+   "replace": "    str(\n        f\"held meetings, counted and not listed:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script passages: the meetings that share their minutes are listed",
+   "file": "scripts/vote_pilot.py",
+   "find": "              for m in plan[\"shares\"]]",
+   "replace": "              for m in plan[\"shares\"][:0]]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script passages: the clips named are passed on",
+   "file": "scripts/vote_pilot.py",
+   "find": "args.since, args.until, args.cache, args.clip)",
+   "replace": "args.since, args.until, args.cache)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: what was not read is an empty cell",
+   "file": "scripts/vote_pilot.py",
+   "find": "    if value is None:\n        return \"\"",
+   "replace": "    if value is None:\n        return \"None\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: yes for a vote that opens a document",
+   "file": "scripts/vote_pilot.py",
+   "find": "    if value is True:\n        return \"yes\"\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: no for one that opens none",
+   "file": "scripts/vote_pilot.py",
+   "find": "    if value is False:\n        return \"no\"\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: a passage under 1,600 characters is whole",
+   "file": "scripts/vote_pilot.py",
+   "find": "SHEET_WHOLE = 1600 ",
+   "replace": "SHEET_WHOLE = 16 ",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: a longer passage is its two ends",
+   "file": "scripts/vote_pilot.py",
+   "find": "SHEET_WHOLE = 1600 ",
+   "replace": "SHEET_WHOLE = 160000 ",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: the first and the last 800 characters",
+   "file": "scripts/vote_pilot.py",
+   "find": "SHEET_END = 800 ",
+   "replace": "SHEET_END = 801 ",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: the mark between the two ends",
+   "file": "scripts/vote_pilot.py",
+   "find": "+ [\"    [...]\"] +",
+   "replace": "+",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: the unit's number and caption",
+   "file": "scripts/vote_pilot.py",
+   "find": "unit = f\"vote {u['vote_id']} (number {_cell(u['number']) or 'none'}; caption {_as_read(u['caption'])})\"",
+   "replace": "unit = f\"vote {u['vote_id']}\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: a unit that is no stored vote",
+   "file": "scripts/vote_pilot.py",
+   "find": "unit = \"none of the stored votes\" if p[\"unit\"] >= 0 else \"none\"",
+   "replace": "unit = \"none\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: a vote that is its own unit",
+   "file": "scripts/vote_pilot.py",
+   "find": "        elif row[\"unit_passage\"] is None:\n            unit = \"its own\"\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: the tally on the sheet",
+   "file": "scripts/vote_pilot.py",
+   "find": "        out += [\"Tally:\", \"\"] + _block(p[\"tally\"])\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: the minutes after the tally on the sheet",
+   "file": "scripts/vote_pilot.py",
+   "find": "+ _block(p[\"after_tally\"])\n",
+   "replace": "\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: nothing is written for a refused file",
+   "file": "scripts/vote_pilot.py",
+   "find": "    rows = vote_pilot.sample_passages(lines)\n    left_out",
+   "replace": "    args.out_dir.mkdir(parents=True, exist_ok=True)\n    rows = vote_pilot.sample_passages(lines)\n    left_out",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample: the clips left out are counted",
+   "file": "scripts/vote_pilot.py",
+   "find": "if line[\"clip\"] in vote_pilot.AUTHOR_READ_CLIPS)",
+   "replace": "if line[\"clip\"] in vote_pilot.AUTHOR_READ_CLIPS[:1])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  }
+ ]
+}

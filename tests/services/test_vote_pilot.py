@@ -476,10 +476,16 @@ def test_script_read_exits_2_for_a_clip_whose_text_is_not_cached(minutes_cache, 
 #
 # The minutes are files, `minutes-<clip>.txt`; the votes are stored under this file's city.
 # Clip 478's text is the fixture, whose readings tests/unit/test_vote_passage.py holds vote
-# by vote; the other texts are built here. Clips 447, 448, 451, 453, 454, 455 and 688 are
-# `tuning` by the arithmetic of their ids, 952 is `held_out` and 953 `reserve`.
+# by vote; the other texts are built here. Clips 444, 447, 448, 451, 453, 454, 455, 457 and
+# 688 are `tuning` by the arithmetic of their ids, 443 and 952 `held_out`, 441 and 953 `reserve`.
 
 NINE = "Abbott, Austin, Hoyt, Lundy, Parker, Rafferty, Roberson, Scales, Tyson"
+EIGHT = "Abbott, Austin, Hoyt, Lundy, Parker, Rafferty, Roberson, Scales"
+_MOVED = ("The resolution was read by the City Clerk, whereupon Councilmember Abbott moved its adoption, which motion\n"
+          "was seconded by Councilmember Tyson, and upon the roll being called, the vote was as follows:\n")
+_BLOCK_INTRODUCED = ("The following resolutions and ordinances designated as Consent Agenda items were introduced by "
+                     "Councilmember Abbott:\n")
+_INTRODUCED = "The following resolution was introduced by Councilmember Abbott:\n"
 
 
 def _sections(number: str) -> str:
@@ -490,33 +496,34 @@ def _sections(number: str) -> str:
         for i in range(1, 27))
 
 
-_MOVED = ("The resolution was read by the City Clerk, whereupon Councilmember Abbott moved its adoption, which motion\n"
-          "was seconded by Councilmember Tyson, and upon the roll being called, the vote was as follows:\n")
-
-
-def _printed(number: str, *, nays: str = "None", declared: str | None = "the resolution adopted",
-             merged: bool = False, opens: bool = True) -> str:
+def _printed(number: str, *, ayes: str = NINE, nays: str = "None", declared: str | None = "the resolution adopted",
+             merged: bool = False, opens: bool = True, block: bool = False) -> str:
     """One vote as the minutes print it: its document, the motion, the tally and the declaration.
 
     `merged` prints the `Nays:` label at the end of the `Ayes:` line, which the reading before
-    the tally rule ran past; `opens` False prints the second motion of a pair and no document.
+    the tally rule ran past; `opens` False prints the second motion of a pair and no document;
+    `block` introduces the document as the consent agenda's.
     """
-    document = (f"The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. {number}\n"
+    document = ((_BLOCK_INTRODUCED if block else _INTRODUCED) + f"RESOLUTION NO. {number}\n"
                 f"BE IT RESOLVED that agreement {number} be signed.\n" + _sections(number) + _MOVED)
     if not opens:
         document = _SAID + "the vote was as follows:\n"
-    tally = f"Ayes: {NINE} Nays:\n{nays}\n" if merged else f"Ayes: {NINE}\nNays: {nays}\n"
+    tally = f"Ayes: {ayes} Nays:\n{nays}\n" if merged else f"Ayes: {ayes}\nNays: {nays}\n"
     return document + tally + (_ANNOUNCED + declared + ".\n" if declared else "")
 
 
-# Clip 688: a merged tally, a vote nobody stored, and the second vote of that vote's pair.
+_CONSENT_ADOPTED = "the motion to give unanimous consent for adoption of said resolution adopted"
+# Clip 688: a vote, then a merged tally, then a pair whose first vote nobody stored.
 MINUTES_688 = (
-    "REGULAR MEETING\n" + _printed("1001-16", merged=True)
-    + _printed("1002-16", declared="the motion to give unanimous consent for adoption of said resolution adopted")
-    + _printed("-", opens=False))
-# Clip 447: a vote stored twice, and a resolution declared not adopted though nine voted for it.
-MINUTES_447 = ("REGULAR MEETING\n" + _printed("2001-16") + _printed("2002-16", declared="the resolution NOT adopted"))
-# Clips 453 and 454, of two days, were stored from one text.
+    "REGULAR MEETING\n" + _printed("1000-16") + _printed("1001-16", merged=True)
+    + _printed("1002-16", declared=_CONSENT_ADOPTED) + _printed("-", opens=False))
+# Clip 447: a vote stored twice; a resolution declared not adopted though nine voted for it; a
+# consent agenda of one short document; unanimous consent refused on one nay of nine votes.
+MINUTES_447 = (
+    "REGULAR MEETING\n" + _printed("2001-16") + _printed("2002-16", declared="the resolution NOT adopted")
+    + _printed("2003-16", block=True, declared="said resolutions and ordinances adopted")
+    + _printed("2004-16", ayes=EIGHT, nays="Tyson", declared="the motion to give unanimous consent NOT granted"))
+# Clips 453, 454 and 444, of three days, were stored from one text.
 MINUTES_TWINS = "REGULAR MEETING\n" + _printed("3001-10") + _printed("3002-10")
 # Clip 952, held out: a resolution and a motion to amend it.
 MINUTES_952 = ("REGULAR MEETING\n" + _printed("4001-16")
@@ -524,6 +531,10 @@ MINUTES_952 = ("REGULAR MEETING\n" + _printed("4001-16")
 # Clip 953, reserve: one tally and nothing declared after it.
 MINUTES_953 = "REGULAR MEETING\n" + _printed("5001-16", declared=None)
 MINUTES_448 = "REGULAR MEETING\n" + _printed("6001-10")
+# Clip 457: one passage three times over, so that the first two votes share a stored text.
+MINUTES_457 = "REGULAR MEETING\n" + _printed("7001-16") * 3
+# Clips 441 and 443, held, of two days, were stored from one text.
+MINUTES_HELD_TWINS = "REGULAR MEETING\n" + _printed("8001-16")
 NOWHERE = "the vote was as follows:\nAyes: Abbott\nNays: None\nThese words are in no minutes text."
 
 
@@ -563,8 +574,8 @@ def _link(cur, vote_id: int, item_id: int, *, active: bool = True) -> None:
 
 @pytest.fixture
 def votes_seeded(tmp_path):
-    """Nine meetings with minutes votes, each in one of the states `plan_passages` gives a
-    meeting or a vote, and votes that are not this window's or this city's."""
+    """Meetings with minutes votes, each in one of the states `plan_passages` gives a meeting
+    or a vote, and votes that are not this window's or this city's."""
     from docket.analysis.minutes_parser import parse_minutes, votes_as_first_read
 
     _delete_cities()
@@ -589,43 +600,62 @@ def votes_seeded(tmp_path):
         _link(cur, s["a_votes"][0], s["a_item"])
         _link(cur, s["a_votes"][1], s["a_item"], active=False)
 
-        # Clip 688, tuning, 2016. Stored: the merged block as the first reading read it; the
-        # third vote; a row whose words no minutes hold. The second vote was never stored.
+        # Clip 688, tuning, 2016. Stored: the first vote; the merged block as the first reading
+        # read it, its white space not the minutes'; the fourth vote, which opens no document,
+        # under the place the first reading gave it and with the number of its pair's; a row
+        # whose words no minutes hold. The third vote was never stored.
         b = s["b"] = _vote_meeting(cur, city, "688", date(2016, 3, 1))
         votes_688, first_688 = cached("688", MINUTES_688), votes_as_first_read(MINUTES_688)
-        assert first_688[0].raw_text not in [vote.raw_text for vote in votes_688]       # the seed is a merged block
-        s["b_merged"] = _store(cur, b, "688-vote-1", first_688[0])
-        # The third vote opens no document and is stored with the number of its pair's.
-        s["b_third"] = _store(cur, b, "688-vote-2", votes_688[2], number="1002-16")
-        s["b_nowhere"] = _store(cur, b, "688-vote-3", votes_688[2], raw_text=NOWHERE)
+        merged = next(vote for vote in first_688 if "1001-16" in vote.raw_text and "1002-16" in vote.raw_text)
+        assert merged.raw_text not in [vote.raw_text for vote in votes_688]       # the seed is a merged block
+        s["b_first"] = _store(cur, b, "688-vote-1", votes_688[0])
+        s["b_merged"] = _store(cur, b, "688-vote-2", merged, raw_text=merged.raw_text.replace("\n", " \n"))
+        s["b_fourth"] = _store(cur, b, "688-vote-3", votes_688[3], number="1002-16")
+        s["b_nowhere"] = _store(cur, b, "688-vote-4", votes_688[3], raw_text=NOWHERE)
         # A video vote that holds the words of a minutes vote of another day is nobody's twin.
         s["b_video"] = _store(cur, b, "688-ocr-1", votes_478[1], source="video_ocr")
 
-        # Clip 447, tuning, 2016. The first vote stored twice; the second declared not adopted.
+        # Clip 447, tuning, 2016. The first vote stored twice; the second declared not adopted,
+        # stored with another vote's number; the consent agenda's; unanimous consent refused.
         c = s["c"] = _vote_meeting(cur, city, "447", date(2016, 5, 10))
         votes_447 = cached("447", MINUTES_447)
         s["c_first"] = _store(cur, c, "447-vote-1", votes_447[0])
         s["c_again"] = _store(cur, c, "447-vote-7", votes_447[0])
         s["c_second"] = _store(cur, c, "447-vote-2", votes_447[1], number="9999-16")
+        s["c_block"] = _store(cur, c, "447-vote-3", votes_447[2])
+        s["c_refused"] = _store(cur, c, "447-vote-4", votes_447[3])
         # Clip 455, of the same day, holds the second vote word for word, and its minutes were
         # never fetched: two clips of one day share nothing that keeps either from being read.
         s["e"] = _vote_meeting(cur, city, "455", date(2016, 5, 10))
         s["e_vote"] = _store(cur, s["e"], "455-vote-1", votes_447[1])
 
-        # Clips 453 and 454, tuning, two days of 2010 stored from one text.
+        # Clip 457, tuning, 2016: one row, stored under no place, whose text two printed votes hold.
+        g = s["g"] = _vote_meeting(cur, city, "457", date(2016, 6, 7))
+        votes_457 = cached("457", MINUTES_457)
+        assert votes_457[0].raw_text == votes_457[1].raw_text != votes_457[2].raw_text
+        s["g_vote"] = _store(cur, g, "457-recount", votes_457[0])
+
+        # Clips 453 and 454, tuning, two days of 2010 stored from one text; clip 444, a third
+        # day, holds one of the votes too, and its minutes were never fetched.
         votes_twins = cached("453", MINUTES_TWINS)
         cached("454", MINUTES_TWINS)
         d1 = s["d1"] = _vote_meeting(cur, city, "453", date(2010, 3, 23))
         d2 = s["d2"] = _vote_meeting(cur, city, "454", date(2010, 3, 30))
         s["d_votes"] = [_store(cur, meeting, f"{clip}-vote-{n}", vote)
                         for meeting, clip in ((d1, "453"), (d2, "454")) for n, vote in enumerate(votes_twins, 1)]
+        s["d3"] = _vote_meeting(cur, city, "444", date(2010, 4, 6))
+        s["d3_vote"] = _store(cur, s["d3"], "444-vote-1", votes_twins[0])
 
         # Clip 448, tuning, 2010: its minutes are cached and the meeting has no minutes link.
+        # Clip 451 has neither a link nor a cached text.
         s["f"] = _vote_meeting(cur, city, "448", date(2010, 2, 16), link=False)
-        s["f_vote"] = _store(cur, s["f"], "448-vote-1", cached("448", MINUTES_448)[0])
+        votes_448 = cached("448", MINUTES_448)
+        s["f_vote"] = _store(cur, s["f"], "448-vote-1", votes_448[0])
+        s["f2_vote"] = _store(cur, _vote_meeting(cur, city, "451", date(2010, 2, 23), link=False), "451-vote-1",
+                              votes_448[0], raw_text=NOWHERE + " Neither.")
 
         # Clip 952, held out, 2016: one vote stored with a result its declaration does not give,
-        # the motion to amend, and a row found nowhere.
+        # the motion to amend, stored with no number, and a row found nowhere.
         h = s["h"] = _vote_meeting(cur, city, "952", date(2016, 4, 12))
         votes_952 = cached("952", MINUTES_952)
         s["h_first"] = _store(cur, h, "952-vote-1", votes_952[0], result="failed")
@@ -634,9 +664,18 @@ def votes_seeded(tmp_path):
         # Clip 953, reserve, 2016.
         r = s["r"] = _vote_meeting(cur, city, "953", date(2016, 4, 19))
         s["r_vote"] = _store(cur, r, "953-vote-1", cached("953", MINUTES_953)[0])
+        # Clips 441 (reserve) and 443 (held out), two days of 2016 stored from one text.
+        held_twin = cached("441", MINUTES_HELD_TWINS)[0]
+        cached("443", MINUTES_HELD_TWINS)
+        s["t_votes"] = [
+            _store(cur, _vote_meeting(cur, city, "441", date(2016, 7, 5)), "441-vote-1", held_twin),
+            _store(cur, _vote_meeting(cur, city, "443", date(2016, 7, 12)), "443-vote-1", held_twin)]
 
-        # Not this window's or this city's: a meeting after the window, an upcoming row, and
-        # another city's meeting of another day that holds a vote of clip 478 word for word.
+        # Not this window's or this city's: a meeting before the window and one after it, an
+        # upcoming row, and another city's meeting of another day that holds a vote of clip
+        # 478 word for word.
+        _store(cur, _vote_meeting(cur, city, "437", date(2009, 12, 29)), "437-vote-1", votes_478[0],
+               raw_text=NOWHERE + " Earlier.")
         _store(cur, _vote_meeting(cur, city, "1602", date(2022, 10, 25)), "1602-vote-1", votes_478[0],
                raw_text=NOWHERE + " Later.")
         _store(cur, _vote_meeting(cur, city, "event-9", date(2016, 5, 3)), "event-9-vote-1", votes_478[0],
@@ -656,8 +695,9 @@ def _plan(s: dict, clips=None) -> dict:
 def test_the_classes_of_the_clips_the_votes_are_seeded_under():
     from docket.services.pilot_snapshot import meeting_class
 
-    assert {meeting_class(c) for c in ("447", "448", "453", "454", "455", "478", "688")} == {"tuning"}
-    assert (meeting_class("952"), meeting_class("953")) == ("held_out", "reserve")
+    assert {meeting_class(c) for c in ("444", "447", "448", "451", "453", "454", "455", "457", "478", "688")} == {
+        "tuning"}
+    assert [meeting_class(c) for c in ("952", "443", "953", "441")] == ["held_out", "held_out", "reserve", "reserve"]
 
 
 def test_every_vote_of_the_fixture_minutes_is_paired_by_its_text(votes_seeded):
@@ -685,7 +725,8 @@ def test_a_line_holds_the_stored_row_the_reading_and_the_minutes_own_words(votes
     s = votes_seeded
     fixture = (PILOT_MINUTES / "minutes-478.txt").read_text(encoding="utf-8")
     parsed, passages = parse_minutes(fixture).votes, read_passages(fixture)
-    lines = [line for line in _plan(s)["tuning"] if line["clip"] == "478"]
+    plan = _plan(s)
+    lines = [line for line in plan["tuning"] if line["clip"] == "478"]
     first = lines[0]
     assert list(first) == [
         "vote_id", "meeting_id", "clip", "meeting_date", "class", "paired", "raw_text_md5", "result",
@@ -711,38 +752,60 @@ def test_a_line_holds_the_stored_row_the_reading_and_the_minutes_own_words(votes
         assert line["tally"] == fixture[vote.tally_start:vote.block_end].strip()
         assert line["tally"].startswith("Ayes:") and "Nays:" in line["tally"]
         assert line["after_tally"] == fixture[vote.block_end:vote.block_end + 400]
-    # A passage is written whole; the consent agenda's is its first and its last 3,000 characters.
-    assert lines[0]["text"] == passages[0].text and lines[4]["text"] == passages[4].text
+    assert "Presiding Officer" in first["after_tally"]
+    # A passage is written whole, however long; the consent agenda's is its first and its last
+    # 3,000 characters, and a consent agenda's of fewer than 6,000 is whole too.
+    assert lines[0]["text"] == passages[0].text
+    assert lines[4]["text"] == passages[4].text and len(passages[4].text) > 6000
     block = passages[2].text
     assert len(block) > 6000
     assert lines[2]["text"] == block[:3000] + "\n[...]\n" + block[-3000:]
     assert lines[2]["passage_chars"] == len(block)
-    assert "Presiding Officer" in first["after_tally"]
+    short = next(line for line in plan["tuning"] if line["vote_id"] == s["c_block"])
+    assert short["role"] == "consent_block" and "[...]" not in short["text"]
+    assert short["text"] == read_passages(MINUTES_447)[2].text and 2000 < len(short["text"]) < 6000
+    # The stored text's md5 is of the text as stored, not as it was compared.
+    merged = next(line for line in plan["tuning"] if line["vote_id"] == s["b_merged"])
+    with db_cursor() as cur:
+        cur.execute("SELECT md5(raw_text) AS md5 FROM votes WHERE id = %s", (s["b_merged"],))
+        assert merged["raw_text_md5"] == cur.fetchone()["md5"]
 
 
 def test_a_merged_block_is_paired_by_the_first_reading_and_a_text_found_nowhere_is_not_found(votes_seeded):
     s = votes_seeded
     plan = _plan(s)
     lines = {line["vote_id"]: line for line in plan["tuning"]}
+    assert (lines[s["b_first"]]["paired"], lines[s["b_first"]]["index"]) == ("by its text", 0)
     merged = lines[s["b_merged"]]
-    # The merged block is the tally-rule vote at its own `Ayes:` label: the first the minutes print.
+    # The merged block is the tally-rule vote at its own `Ayes:` label, the second the minutes
+    # print, though its stored white space is not the minutes'.
     assert (merged["paired"], merged["index"], merged["number"], merged["role"]) == (
-        "by the first reading", 0, "1001-16", "adoption")
-    # The third vote, stored under the place the first reading gave it, is found by its text.
-    third = lines[s["b_third"]]
-    assert (third["paired"], third["index"], third["opens_document"], third["unit"]) == ("by its text", 2, False, 1)
+        "by the first reading", 1, "1001-16", "adoption")
+    # The number stored for it is the number of the vote its block ran on to.
+    assert merged["resolution_number"] == "1002-16"
+    # The fourth vote, stored under the place the first reading gave it, is found by its text.
+    fourth = lines[s["b_fourth"]]
+    assert (fourth["paired"], fourth["index"], fourth["opens_document"], fourth["unit"]) == ("by its text", 3, False, 2)
     # Its document was opened by a vote no stored row is paired with.
-    assert third["unit_vote_id"] is None and merged["unit_vote_id"] == s["b_merged"]
+    assert fourth["unit_vote_id"] is None and merged["unit_vote_id"] == s["b_merged"]
     assert s["b_nowhere"] not in lines and s["b_video"] not in lines
     assert {"kind": "not found in the minutes", "vote_id": s["b_nowhere"], "meeting_date": "2016-03-01",
             "clip": "688"} in plan["listed"]
+
+
+def test_a_stored_text_that_two_printed_votes_hold_is_not_found(votes_seeded):
+    s = votes_seeded
+    plan = _plan(s, ["457"])
+    assert plan["tuning"] == [] and plan["all"]["not_found"] == 1 and plan["all"]["printed_not_stored"] == 3
+    assert plan["listed"] == [{"kind": "not found in the minutes", "vote_id": s["g_vote"],
+                               "meeting_date": "2016-06-07", "clip": "457"}]
 
 
 def test_two_stored_votes_paired_with_one_printed_vote_are_listed_and_not_read(votes_seeded):
     s = votes_seeded
     plan = _plan(s)
     of_447 = [line["vote_id"] for line in plan["tuning"] if line["clip"] == "447"]
-    assert of_447 == [s["c_second"]]
+    assert of_447 == [s["c_second"], s["c_block"], s["c_refused"]]
     assert [v["vote_id"] for v in plan["listed"] if v["kind"] == "paired twice"] == [s["c_first"], s["c_again"]]
     # A printed vote that two stored votes are paired with is not `printed and not stored`.
     assert _plan(s, ["447"])["all"]["printed_not_stored"] == 0
@@ -752,7 +815,9 @@ def test_meetings_of_two_days_stored_from_one_text_share_their_minutes_and_are_n
     s = votes_seeded
     plan = _plan(s)
     listed = {line["vote_id"] for line in plan["tuning"] + plan["held"]}
-    assert not listed & set(s["d_votes"])
+    assert not listed & {*s["d_votes"], s["d3_vote"], *s["t_votes"]}
+    # Each names the first of the days that hold its votes; clip 444, whose minutes were never
+    # fetched, is `minutes not fetched` and not listed here.
     assert plan["shares"] == [
         {"clip": "453", "meeting_date": "2010-03-23", "with": "454", "votes": 2},
         {"clip": "454", "meeting_date": "2010-03-30", "with": "453", "votes": 2},
@@ -760,14 +825,20 @@ def test_meetings_of_two_days_stored_from_one_text_share_their_minutes_and_are_n
     # Two clips of one day, another city's meeting and a video vote make no twin: clips 447,
     # 478 and 688 are read.
     assert {line["clip"] for line in plan["tuning"]} == {"447", "478", "688"}
+    # The held meetings that share their minutes are counted and not named.
+    assert plan["held_counts"]["shares"] == 2
+    assert (plan["years"][2016]["shares"], plan["years"][2016]["votes_shares"]) == (2, 2)
 
 
 def test_a_meeting_with_no_minutes_link_or_no_cached_text_is_counted_and_not_read(votes_seeded):
     s = votes_seeded
     plan = _plan(s)
     listed = {line["vote_id"] for line in plan["tuning"] + plan["held"]}
-    assert s["f_vote"] not in listed and s["e_vote"] not in listed
-    assert (plan["years"][2010]["no_minutes_link"], plan["years"][2010]["votes_no_minutes_link"]) == (1, 1)
+    assert not listed & {s["f_vote"], s["f2_vote"], s["e_vote"], s["d3_vote"]}
+    # With neither a link nor a text a meeting has no minutes link; a text that was never
+    # fetched comes before the minutes it would share.
+    assert (plan["years"][2010]["no_minutes_link"], plan["years"][2010]["votes_no_minutes_link"]) == (2, 2)
+    assert (plan["years"][2010]["not_fetched"], plan["years"][2010]["votes_not_fetched"]) == (1, 1)
     assert (plan["years"][2016]["not_fetched"], plan["years"][2016]["votes_not_fetched"]) == (1, 1)
 
 
@@ -777,14 +848,15 @@ def test_a_held_meetings_votes_are_in_the_held_list_and_named_in_no_listing(vote
     assert [(line["vote_id"], line["class"]) for line in plan["held"]] == [
         (s["h_first"], "held_out"), (s["h_second"], "held_out"), (s["r_vote"], "reserve")]
     assert {line["class"] for line in plan["tuning"]} == {"tuning"}
-    held_ids = {s["h_first"], s["h_second"], s["h_nowhere"], s["r_vote"]}
+    held_ids = {s["h_first"], s["h_second"], s["h_nowhere"], s["r_vote"], *s["t_votes"]}
     assert not held_ids & {v["vote_id"] for v in plan["listed"]}
-    assert not {"952", "953"} & ({v["clip"] for v in plan["listed"]} | {m["clip"] for m in plan["shares"]})
-    # They are counted: one declared result that is not the stored one, one vote not found.
-    assert plan["held_counts"] == {"result differs": 1, "not found in the minutes": 1, "paired twice": 0, "shares": 0}
+    assert not {"441", "443", "952", "953"} & ({v["clip"] for v in plan["listed"]} | {m["clip"] for m in plan["shares"]})
+    # They are counted: one declared result that is not the stored one, one vote not found,
+    # two meetings that share their minutes.
+    assert plan["held_counts"] == {"result differs": 1, "not found in the minutes": 1, "paired twice": 0, "shares": 2}
     by_id = {line["vote_id"]: line for line in plan["held"]}
     assert (by_id[s["h_second"]]["role"], by_id[s["h_second"]]["declared_result"]) == ("amend", "passed")
-    # Nothing was declared after the reserve meeting's one tally.
+    # Nothing was declared after the reserve meeting's one tally: no result is compared.
     assert (by_id[s["r_vote"]]["role"], by_id[s["r_vote"]]["declared_text"], by_id[s["r_vote"]]["number"]) == (
         "unknown", None, "5001-16")
 
@@ -794,31 +866,35 @@ def test_a_declared_result_that_is_not_the_stored_one_is_listed_for_a_tuning_mee
     plan = _plan(s)
     assert [v for v in plan["listed"] if v["kind"] == "result differs"] == [
         {"kind": "result differs", "vote_id": s["c_second"], "meeting_date": "2016-05-10", "clip": "447",
-         "result": "passed", "yeas": 9, "nays": 0, "declared_text": "the resolution NOT adopted"}]
+         "result": "passed", "yeas": 9, "nays": 0, "declared_text": "the resolution NOT adopted"},
+        {"kind": "result differs", "vote_id": s["c_refused"], "meeting_date": "2016-05-10", "clip": "447",
+         "result": "passed", "yeas": 8, "nays": 1, "declared_text": "the motion to give unanimous consent NOT granted"},
+    ]
 
 
 YEAR_2010 = {
-    "meetings": 4, "minutes_read": 1, "no_minutes_link": 1, "not_fetched": 0, "shares": 2,
-    "minutes_votes": 12, "by_text": 7, "by_first_reading": 0, "not_found": 0, "paired_twice": 0,
-    "votes_no_minutes_link": 1, "votes_not_fetched": 0, "votes_shares": 4, "printed_not_stored": 0, "video_votes": 0,
-    "declared": 7, "declared_result": 7, "same_as_stored": 7, "differs": 0,
-    "opens_document": 5, "earlier_unit": 2, "no_unit": 0, "two_introductions": 0, "unit_stored": 7,
-    "with_number": 4, "number_same": 3, "number_differs": 1, "stored_not_read": 1, "read_not_stored": 0,
-    "number_neither": 2, "heading_differs": 1, "motion": 7, "caption": 4,
+    "meetings": 6, "minutes_read": 1, "no_minutes_link": 2, "not_fetched": 1, "shares": 2, "minutes_votes": 14,
+    "by_text": 7, "by_first_reading": 0, "not_found": 0, "paired_twice": 0, "votes_no_minutes_link": 2,
+    "votes_not_fetched": 1, "votes_shares": 4, "printed_not_stored": 0, "video_votes": 0, "declared": 7,
+    "declared_result": 7, "same_as_stored": 7, "differs": 0, "opens_document": 5, "earlier_unit": 2, "no_unit": 0,
+    "two_introductions": 0, "unit_stored": 7, "with_number": 4, "number_same": 3, "number_differs": 1,
+    "stored_not_read": 1, "read_not_stored": 0, "number_neither": 2, "heading_differs": 1, "motion": 7, "caption": 4,
     "consent_failed_against_count": 0, "unread_tallies": 0,
 }
 YEAR_2016 = {
-    "meetings": 5, "minutes_read": 4, "no_minutes_link": 0, "not_fetched": 1, "shares": 0,
-    "minutes_votes": 11, "by_text": 5, "by_first_reading": 1, "not_found": 2, "paired_twice": 2,
-    "votes_no_minutes_link": 0, "votes_not_fetched": 1, "votes_shares": 0, "printed_not_stored": 1, "video_votes": 1,
-    "declared": 5, "declared_result": 5, "same_as_stored": 3, "differs": 2,
-    "opens_document": 5, "earlier_unit": 1, "no_unit": 0, "two_introductions": 0, "unit_stored": 5,
-    "with_number": 5, "number_same": 2, "number_differs": 2, "stored_not_read": 1, "read_not_stored": 1,
-    "number_neither": 0, "heading_differs": 0, "motion": 6, "caption": 5,
-    "consent_failed_against_count": 0, "unread_tallies": 0,
+    "meetings": 8, "minutes_read": 5, "no_minutes_link": 0, "not_fetched": 1, "shares": 2, "minutes_votes": 17,
+    "by_text": 8, "by_first_reading": 1, "not_found": 3, "paired_twice": 2, "votes_no_minutes_link": 0,
+    "votes_not_fetched": 1, "votes_shares": 2, "printed_not_stored": 4, "video_votes": 1, "declared": 8,
+    "declared_result": 8, "same_as_stored": 5, "differs": 3, "opens_document": 8, "earlier_unit": 1, "no_unit": 0,
+    "two_introductions": 0, "unit_stored": 8, "with_number": 7, "number_same": 4, "number_differs": 2,
+    "stored_not_read": 2, "read_not_stored": 1, "number_neither": 0, "heading_differs": 0, "motion": 9, "caption": 7,
+    "consent_failed_against_count": 1, "unread_tallies": 0,
 }
-ROLES_2016 = {"adoption": 4, "unanimous_consent": 0, "amend": 1, "substitute": 0, "defer": 0, "reconsider": 0,
-              "consent_block": 0, "procedural": 0, "unknown": 1}
+ROLES_2010 = {"adoption": 4, "unanimous_consent": 2, "amend": 0, "substitute": 0, "defer": 0, "reconsider": 0,
+              "consent_block": 1, "procedural": 0, "unknown": 0}
+ROLES_2016 = {"adoption": 5, "unanimous_consent": 1, "amend": 1, "substitute": 0, "defer": 0, "reconsider": 0,
+              "consent_block": 1, "procedural": 0, "unknown": 1}
+PAIRED = 16        # 7 of clip 478, 3 of clip 688, 3 of clip 447, 2 of clip 952, 1 of clip 953
 
 
 def test_the_years_figures_of_the_passages(votes_seeded):
@@ -827,41 +903,46 @@ def test_the_years_figures_of_the_passages(votes_seeded):
     for year, expected in ((2010, YEAR_2010), (2016, YEAR_2016)):
         found = plan["years"][year]
         assert {key: found[key] for key in expected} == expected, year
-    assert plan["years"][2010]["roles"] == {
-        "adoption": 4, "unanimous_consent": 2, "amend": 0, "substitute": 0, "defer": 0, "reconsider": 0,
-        "consent_block": 1, "procedural": 0, "unknown": 0}
-    assert plan["years"][2016]["roles"] == ROLES_2016
+    assert plan["years"][2010]["roles"] == ROLES_2010 and plan["years"][2016]["roles"] == ROLES_2016
     # `all` is the two years' sum, and its median the median of every passage's length.
     total = plan["all"]
     assert {key: total[key] for key in YEAR_2010} == {key: YEAR_2010[key] + YEAR_2016[key] for key in YEAR_2010}
-    assert total["roles"]["adoption"] == 8 and total["roles"]["unknown"] == 1
+    assert total["roles"] == {role: ROLES_2010[role] + ROLES_2016[role] for role in ROLES_2010}
     lengths = sorted(line["passage_chars"] for line in plan["tuning"] + plan["held"])
-    assert len(lengths) == 13 and total["passage_chars"]["median"] == lengths[6]
-    assert sum(v for k, v in total["passage_chars"].items() if k != "median") == 13
+    assert len(lengths) == PAIRED and total["passage_chars"]["median"] == lengths[PAIRED // 2 - 1]
+    assert sum(v for k, v in total["passage_chars"].items() if k != "median") == PAIRED
     assert plan["years"][2010]["passage_chars"] == {
         "under_600": 2, "600_to_1499": 1, "1500_to_4999": 2, "5000_and_over": 2, "median": 2095}
     # The bytes of the stored texts paired and of the passages as written, the consent agenda's cut.
     lines = [line for line in plan["tuning"] if line["clip"] == "478"]
     assert plan["years"][2010]["passage_bytes"] == sum(len(line["text"].encode("utf-8")) for line in lines)
-    assert plan["years"][2010]["raw_text_bytes"] > 7 * 1500
+    assert plan["years"][2010]["passage_bytes"] < sum(line["passage_chars"] for line in lines) - 40000
+    with db_cursor() as cur:
+        cur.execute("SELECT sum(octet_length(raw_text)) AS n FROM votes WHERE id = ANY(%s)", (votes_seeded["a_votes"],))
+        assert plan["years"][2010]["raw_text_bytes"] == cur.fetchone()["n"]
 
 
 def test_in_each_year_the_minutes_votes_are_paired_not_found_paired_twice_or_not_read(votes_seeded):
     plan = _plan(votes_seeded)
     for counts in [*plan["years"].values(), plan["all"]]:
         not_read = counts["votes_no_minutes_link"] + counts["votes_not_fetched"] + counts["votes_shares"]
-        assert (counts["by_text"] + counts["by_first_reading"] + counts["not_found"] + counts["paired_twice"]
-                + not_read) == counts["minutes_votes"]
+        paired = counts["by_text"] + counts["by_first_reading"]
+        assert paired + counts["not_found"] + counts["paired_twice"] + not_read == counts["minutes_votes"]
         assert counts["meetings"] == (counts["minutes_read"] + counts["no_minutes_link"] + counts["not_fetched"]
                                       + counts["shares"])
-    assert len(plan["tuning"]) + len(plan["held"]) == plan["all"]["by_text"] + plan["all"]["by_first_reading"] == 13
+        # Every paired vote is counted once in each comparison.
+        assert counts["same_as_stored"] + counts["differs"] == counts["declared_result"]
+        assert (counts["number_same"] + counts["number_differs"] + counts["stored_not_read"]
+                + counts["read_not_stored"] + counts["number_neither"]) == paired == sum(counts["roles"].values())
+        assert counts["opens_document"] + counts["earlier_unit"] + counts["no_unit"] >= paired
+    assert len(plan["tuning"]) + len(plan["held"]) == plan["all"]["by_text"] + plan["all"]["by_first_reading"] == PAIRED
 
 
 def test_passages_of_the_clips_named_alone(votes_seeded):
     s = votes_seeded
     plan = _plan(s, ["688", "952", "453"])
     assert {line["clip"] for line in plan["tuning"]} == {"688"} and {line["clip"] for line in plan["held"]} == {"952"}
-    assert plan["all"]["meetings"] == 3 and plan["all"]["minutes_votes"] == 8
+    assert plan["all"]["meetings"] == 3 and plan["all"]["minutes_votes"] == 9
     # A meeting named still shares its minutes with one that is not.
     assert plan["shares"] == [{"clip": "453", "meeting_date": "2010-03-23", "with": "454", "votes": 2}]
     assert plan["all"]["video_votes"] == 1
@@ -880,7 +961,7 @@ def test_passages_are_read_in_a_read_only_transaction_and_nothing_is_written(vot
                             f"FROM {table} t")
                 sums.append(dict(cur.fetchone()))
             cur.execute("SELECT count(*) AS n FROM pg_class WHERE relnamespace = 'public'::regnamespace")
-            return sums + [cur.fetchone()["n"]]
+            return [*sums, cur.fetchone()["n"]]
 
     before = checksums()
     made: list[str] = []
@@ -891,7 +972,7 @@ def test_passages_are_read_in_a_read_only_transaction_and_nothing_is_written(vot
             return super().execute(query, vars)
 
     monkeypatch.setattr(vote_pilot.psycopg2.extras, "RealDictCursor", Recording)
-    assert len(_plan(votes_seeded)["tuning"]) == 10
+    assert len(_plan(votes_seeded)["tuning"]) == 13
     statements = [" ".join(statement.split()) for statement in made]
     assert statements[0] == "SET TRANSACTION READ ONLY"
     assert all(statement.startswith("SELECT") for statement in statements[1:]) and len(statements) == 6
@@ -912,57 +993,86 @@ def test_script_passages_prints_each_years_lines_and_the_tuning_meetings_lists(v
     s = votes_seeded
     assert _script(*PASSAGES_ARGS, "--cache", s["cache"], "--out-dir", s["out"]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[:12] == [
-        "2010: meetings=4 minutes read=1 no minutes link=1 minutes not fetched=0 shares its minutes=2",
-        ("2010: minutes votes=12 paired=7 (by its text=7, by the first reading=0) not found=0 paired twice=0 "
-         "not read=5 | printed and not stored=0 | video votes=0"),
-        "2010: not read: no minutes link=1 minutes not fetched=0 shares its minutes=4",
+    years = _plan(s)
+    bytes_of = {label: (counts["raw_text_bytes"], counts["passage_bytes"])
+                for label, counts in (("2010", years["years"][2010]), ("2016", years["years"][2016]),
+                                      ("all", years["all"]))}
+    assert lines[:36] == [
+        "2010: meetings=6 minutes read=1 no minutes link=2 minutes not fetched=1 shares its minutes=2",
+        ("2010: minutes votes=14 paired=7 (by its text=7, by the first reading=0) not found=0 paired twice=0 "
+         "not read=7 | printed and not stored=0 | video votes=0"),
+        "2010: not read: no minutes link=2 minutes not fetched=1 shares its minutes=4",
         "2010: declared=7 declared result=7 same as stored=7 differs=0",
         "2010: opens a document=5 takes an earlier vote's unit=2 no unit=0 two or more introductions=0",
-        ("2010: a unit that is a stored vote=7 unanimous consent declared failed though its count passes=0 "
-         "a tally inside the passage that was not read=0"),
-        ("2010: with a number=4 stored number the same=3 differs=1 stored and not read=1 read and not stored=0 "
-         "neither=2 | first and last heading differ=1"),
+        ("2010: a unit that is a stored vote=7 unanimous consent declared failed though its count passes=0 a "
+         "tally inside the passage that was not read=0"),
+        ("2010: with a number=4 stored number the same=3 differs=1 stored and not read=1 read and not "
+         "stored=0 neither=2 | first and last heading differ=1"),
         "2010: motion=7 caption=4",
         ("2010: roles: adoption=4 amend=0 consent_block=1 defer=0 procedural=0 reconsider=0 substitute=0 "
          "unanimous_consent=2 unknown=0"),
         "2010: passage chars under 600=2 600 to 1499=1 1500 to 4999=2 5000 and over=2 median=2095",
-        (f"2010: bytes: stored raw_text={_plan(s)['years'][2010]['raw_text_bytes']} "
-        f"passages={_plan(s)['years'][2010]['passage_bytes']} (consent passages cut to 6000)"),
-        ("2010: shares: paired 100.0% of the votes of minutes read, declared 100.0% of the paired, "
-        "unknown 0.0% of the paired"),
+        (f"2010: bytes: stored raw_text={bytes_of['2010'][0]} passages={bytes_of['2010'][1]} "
+        "(consent passages cut to 6000)"),
+        ("2010: shares: paired 100.0% of the votes of minutes read, declared 100.0% of the paired, unknown "
+         "0.0% of the paired"),
+        "2016: meetings=8 minutes read=5 no minutes link=0 minutes not fetched=1 shares its minutes=2",
+        ("2016: minutes votes=17 paired=9 (by its text=8, by the first reading=1) not found=3 paired twice=2 "
+         "not read=3 | printed and not stored=4 | video votes=1"),
+        "2016: not read: no minutes link=0 minutes not fetched=1 shares its minutes=2",
+        "2016: declared=8 declared result=8 same as stored=5 differs=3",
+        "2016: opens a document=8 takes an earlier vote's unit=1 no unit=0 two or more introductions=0",
+        ("2016: a unit that is a stored vote=8 unanimous consent declared failed though its count passes=1 a "
+         "tally inside the passage that was not read=0"),
+        ("2016: with a number=7 stored number the same=4 differs=2 stored and not read=2 read and not "
+         "stored=1 neither=0 | first and last heading differ=0"),
+        "2016: motion=9 caption=7",
+        ("2016: roles: adoption=5 amend=1 consent_block=1 defer=0 procedural=0 reconsider=0 substitute=0 "
+         "unanimous_consent=1 unknown=1"),
+        "2016: passage chars under 600=1 600 to 1499=0 1500 to 4999=8 5000 and over=0 median=2565",
+        (f"2016: bytes: stored raw_text={bytes_of['2016'][0]} passages={bytes_of['2016'][1]} "
+        "(consent passages cut to 6000)"),
+        ("2016: shares: paired 64.3% of the votes of minutes read, declared 88.9% of the paired, unknown "
+         "11.1% of the paired"),
+        "all: meetings=14 minutes read=6 no minutes link=2 minutes not fetched=2 shares its minutes=4",
+        ("all: minutes votes=31 paired=16 (by its text=15, by the first reading=1) not found=3 paired twice=2 "
+         "not read=10 | printed and not stored=4 | video votes=1"),
+        "all: not read: no minutes link=2 minutes not fetched=2 shares its minutes=6",
+        "all: declared=15 declared result=15 same as stored=12 differs=3",
+        "all: opens a document=13 takes an earlier vote's unit=3 no unit=0 two or more introductions=0",
+        ("all: a unit that is a stored vote=15 unanimous consent declared failed though its count passes=1 a "
+         "tally inside the passage that was not read=0"),
+        ("all: with a number=11 stored number the same=7 differs=3 stored and not read=3 read and not "
+         "stored=1 neither=2 | first and last heading differ=1"),
+        "all: motion=16 caption=11",
+        ("all: roles: adoption=9 amend=1 consent_block=2 defer=0 procedural=0 reconsider=0 substitute=0 "
+         "unanimous_consent=3 unknown=1"),
+        "all: passage chars under 600=3 600 to 1499=1 1500 to 4999=10 5000 and over=2 median=2565",
+        (f"all: bytes: stored raw_text={bytes_of['all'][0]} passages={bytes_of['all'][1]} "
+        "(consent passages cut to 6000)"),
+        ("all: shares: paired 76.2% of the votes of minutes read, declared 93.8% of the paired, unknown 6.2% "
+         "of the paired"),
     ]
-    assert lines[12:15] == [
-        "2016: meetings=5 minutes read=4 no minutes link=0 minutes not fetched=1 shares its minutes=0",
-        ("2016: minutes votes=11 paired=6 (by its text=5, by the first reading=1) not found=2 paired twice=2 "
-         "not read=1 | printed and not stored=1 | video votes=1"),
-        "2016: not read: no minutes link=0 minutes not fetched=1 shares its minutes=0",
-    ]
-    assert lines[15] == "2016: declared=5 declared result=5 same as stored=3 differs=2"
-    assert lines[20] == ("2016: roles: adoption=4 amend=1 consent_block=0 defer=0 procedural=0 reconsider=0 "
-                         "substitute=0 unanimous_consent=0 unknown=1")
-    assert lines[23] == ("2016: shares: paired 60.0% of the votes of minutes read, declared 83.3% of the paired, "
-                         "unknown 16.7% of the paired")
-    assert lines[24] == "all: meetings=9 minutes read=5 no minutes link=1 minutes not fetched=1 shares its minutes=2"
-    assert lines[25] == ("all: minutes votes=23 paired=13 (by its text=12, by the first reading=1) not found=2 "
-                         "paired twice=2 not read=6 | printed and not stored=1 | video votes=1")
     assert lines[36:] == [
         (f"result differs: vote {s['c_second']} 2016-05-10 clip 447 stored passed 9-0 "
         'declared "the resolution NOT adopted"'),
+        (f"result differs: vote {s['c_refused']} 2016-05-10 clip 447 stored passed 8-1 "
+        'declared "the motion to give unanimous consent NOT granted"'),
         f"not found in the minutes: vote {s['b_nowhere']} 2016-03-01 clip 688",
+        f"not found in the minutes: vote {s['g_vote']} 2016-06-07 clip 457",
         f"paired twice: vote {s['c_first']} 2016-05-10 clip 447",
         f"paired twice: vote {s['c_again']} 2016-05-10 clip 447",
         "shares its minutes: 2010-03-23 clip 453 with clip 454 votes=2",
         "shares its minutes: 2010-03-30 clip 454 with clip 453 votes=2",
         ("held meetings, counted and not listed: result differs=1 not found in the minutes=1 paired twice=0 "
-         "meetings that share their minutes=0"),
-        f"wrote: {s['out'] / 'passages-tuning.jsonl'} votes=10",
+         "meetings that share their minutes=2"),
+        f"wrote: {s['out'] / 'passages-tuning.jsonl'} votes=13",
         f"wrote: {s['out'] / 'passages-held.jsonl'} votes=3",
     ]
     # No line names a vote or a clip of a held meeting.
-    held = [str(s[k]) for k in ("h_first", "h_second", "h_nowhere", "r_vote")]
+    held = [str(v) for v in (s["h_first"], s["h_second"], s["h_nowhere"], s["r_vote"], *s["t_votes"])]
     assert not any(f"vote {vote_id} " in line for line in lines for vote_id in held)
-    assert not any("clip 952" in line or "clip 953" in line for line in lines)
+    assert not any(f"clip {clip}" in line for line in lines for clip in ("441", "443", "952", "953"))
 
 
 def test_script_passages_writes_the_tuning_votes_and_the_held_votes_to_two_files(votes_seeded, capsys):
@@ -977,7 +1087,8 @@ def test_script_passages_writes_the_tuning_votes_and_the_held_votes_to_two_files
     assert {line["class"] for line in tuning} == {"tuning"} and {line["class"] for line in held} == {
         "held_out", "reserve"}
     # The minutes' own characters are written as they are, and a second run writes the same bytes.
-    assert "“" in first[0].decode("utf-8") or "\\u" not in first[0].decode("utf-8")
+    written = first[0].decode("utf-8")
+    assert "\\u" not in written and any(ord(char) > 127 for char in written)
     assert _script(*args) == 0
     assert [(s["out"] / name).read_bytes() for name in names] == first
 
@@ -1008,7 +1119,7 @@ THE_EIGHT = ("478", "482", "483", "955", "985", "991", "1602", "1611")
 
 def _sample_line(vote_id: int, year: int, clip: str = "447", **given) -> dict:
     line = {
-        "vote_id": vote_id, "meeting_id": int(clip), "clip": clip, "meeting_date": f"{year}-03-0{vote_id % 9 + 1}",
+        "vote_id": vote_id, "meeting_id": 1000 - vote_id % 5, "clip": clip, "meeting_date": f"{year}-03-0{vote_id % 9 + 1}",
         "class": "tuning", "paired": "by its text", "result": "passed", "resolution_number": None,
         "yeas": 9, "nays": 0, "abstentions": 0, "index": vote_id, "text": f"The passage of vote {vote_id}.\n",
         "opens_document": True, "introductions": 1, "unread_tallies": 0, "heading_numbers": [f"{vote_id}-16"],
@@ -1095,6 +1206,12 @@ def test_a_declared_result_that_was_not_read_makes_no_vote_rare():
     for line in lines:
         line.update(role="unknown")
     assert [row["stratum"] for row in _sample(lines)] == ["2022"] * 30 + ["rare"] * 10
+
+
+@pytest.mark.parametrize("role", ["adoption", "unanimous_consent", "consent_block"])
+def test_none_of_the_three_common_roles_makes_a_vote_rare(role):
+    lines = [_sample_line(n, 2022, clip="451", role=role) for n in range(201, 241)]
+    assert [row["stratum"] for row in _sample(lines)] == ["2022"] * 30
 
 
 def test_a_sample_row_holds_the_sixteen_columns_the_line_and_the_line_of_its_unit():

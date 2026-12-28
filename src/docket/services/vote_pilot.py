@@ -445,8 +445,7 @@ def plan_passages(slug: str, since: date, until: date, cache_dir: Path,
                  FROM meetings m
                 WHERE m.municipality_id = %s
                   AND m.external_id ~ '^[0-9]+$'
-                  AND m.meeting_date >= %s
-                  AND m.meeting_date <= %s
+                  AND m.meeting_date BETWEEN %s AND %s
                   AND (%s::text[] IS NULL OR m.external_id = ANY(%s::text[]))
                 ORDER BY m.meeting_date, m.id""",
             (city["id"], since, until, list(clips) if clips is not None else None,
@@ -488,8 +487,7 @@ def plan_passages(slug: str, since: date, until: date, cache_dir: Path,
                 """SELECT DISTINCT v.meeting_id, m2.external_id AS clip, m2.meeting_date, m2.id
                      FROM votes v
                      JOIN meetings m1 ON m1.id = v.meeting_id
-                     JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id
-                                 AND w.source = 'minutes_text'
+                     JOIN votes w ON w.raw_text = v.raw_text AND w.source = 'minutes_text'
                      JOIN meetings m2 ON m2.id = w.meeting_id AND m2.municipality_id = m1.municipality_id
                                      AND m2.meeting_date <> m1.meeting_date
                     WHERE v.meeting_id = ANY(%s) AND v.source = 'minutes_text'
