@@ -1639,7 +1639,8 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     # The tiers are asked with the surnames of the council on the meeting's day, as the matcher asks them:
     # a member's name is no proper noun of the vote, so the structured-fact tier passes and the title's
     # words answer; the name of somebody not on the council that day is one.
-    remarks, _ = _seed(seeded, "7405", _own(LONG_A, "7405"), on=date(2013, 10, 5))
+    # The meeting is of 2024: the two text tiers are not asked of a meeting held before it (M9).
+    remarks, _ = _seed(seeded, "7405", _own(LONG_A, "7405"), on=date(2024, 10, 5))
     item = _item(seeded, "7405", "1", "Remarks of Councilmember Tyson")
     _as_pdf_rows(seeded, "7405")
     (cache / "minutes-7405.txt").write_bytes(_own(LONG_A, "7405").encode("utf-8"))
@@ -1658,11 +1659,11 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     assert method() == "text_similarity"
     tyson(active=False)
     assert method() == "structured_fact"
-    tyson(term_end=date(2013, 1, 1))
+    tyson(term_end=date(2024, 1, 1))
     assert method() == "structured_fact"
-    tyson(term_start=date(2014, 1, 1))
+    tyson(term_start=date(2025, 1, 1))
     assert method() == "structured_fact"
-    tyson(term_start=date(2013, 1, 1), term_end=date(2014, 1, 1))
+    tyson(term_start=date(2024, 1, 1), term_end=date(2025, 1, 1))
     assert method() == "text_similarity"
 
 

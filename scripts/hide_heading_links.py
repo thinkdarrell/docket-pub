@@ -49,7 +49,9 @@ ruling that the vote has no agenda item) and the votes whose text does not.
 worker's next daily matching would do with each once its link is hidden: the
 method by which the matcher's tiers would file it under an item of its
 meeting (headings left out, the item-number tier off for an archived
-meeting), ``consent block`` for a vote the consent matcher would take up,
+meeting, the shared-facts and title's-words tiers off for a meeting held
+before 2024-01-01, so that ``structured_fact`` and ``text_similarity`` count
+only votes of 2024 and later), ``consent block`` for a vote the consent matcher would take up,
 ``none``, or ``has another active link`` for a vote the matcher will not take
 up because a link the hide leaves is still active.
 

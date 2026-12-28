@@ -1,5 +1,7 @@
 """Tests for the new vote matcher pipeline."""
 
+import datetime
+
 import pytest
 import psycopg2.extras
 
@@ -1432,13 +1434,19 @@ def _asked(text: str, number: str | None = None) -> dict:
     return {"id": 99, "resolution_number": number, "raw_text": text, "match_context": None}
 
 
+# A day on which every tier is asked: the shared-facts and title's-words tiers are off for a
+# meeting held before 2024-01-01 (M9, below).
+A_DAY_OF_EVERY_TIER = datetime.date(2025, 12, 9)
+
+
 def test_first_tier_match_asks_the_tiers_in_their_order():
     """The one owner of the tier order: the number, then the item number, then the shared
     facts, then the title's words; the first to answer names the item."""
     from docket.analysis.vote_matcher import first_tier_match
 
     def ask(vote, archived=False):
-        return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=archived)
+        return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=archived,
+                                meeting_date=A_DAY_OF_EVERY_TIER)
 
     # Its number is cited by row 2 and it reads `Item 9`, row 3's: the number comes first.
     assert ask(_asked("Item 9 was called and the matter was approved.", "1969-25")) == (
@@ -1457,14 +1465,15 @@ def test_first_tier_match_does_not_ask_the_item_number_tier_of_an_archived_meeti
     from docket.analysis.vote_matcher import first_tier_match
 
     vote = _asked("Item 10 was called. a motion honoring Carol Woods Hospital and its staff")
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False) == (
+    day = A_DAY_OF_EVERY_TIER
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False, meeting_date=day) == (
         4, 0.7, "item_number")
     # The other tiers are asked as before: the shared fact names row 3.
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=True) == (
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=True, meeting_date=day) == (
         3, 0.8, "structured_fact")
     # And the surnames given are the structured-fact tier's: a member named Woods is no fact.
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames={"Woods"}, archived=True) == (
-        3, 0.75, "text_similarity")
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames={"Woods"}, archived=True,
+                            meeting_date=day) == (3, 0.75, "text_similarity")
 
 
 def test_first_tier_match_leaves_out_headings():
@@ -1474,12 +1483,14 @@ def test_first_tier_match_leaves_out_headings():
 
     vote = _asked("Item 7 was called. councilmember smith moved that the matter be approved.")
     assert _try_item_number_match(vote, FIRST_TIER_ROWS) == (1, 0.7, "item_number")
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False) is None
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False,
+                            meeting_date=A_DAY_OF_EVERY_TIER) is None
 
 
 def test_match_substantive_asks_first_tier_match(monkeypatch):
     """The text tiers have one owner. `_match_substantive` hands it the vote, the meeting's rows,
-    the council's surnames and whether the meeting is archived, and writes what it answers."""
+    the council's surnames, whether the meeting is archived and the day it was held, and writes
+    what it answers."""
     from docket.analysis import vote_matcher
 
     mid, rows = _seed_meeting(
@@ -1489,8 +1500,8 @@ def test_match_substantive_asks_first_tier_match(monkeypatch):
     )
     asked: list[tuple] = []
 
-    def answer(vote, items, *, council_surnames, archived):
-        asked.append((vote["id"], sorted(item["id"] for item in items), archived))
+    def answer(vote, items, *, council_surnames, archived, meeting_date):
+        asked.append((vote["id"], sorted(item["id"] for item in items), archived, meeting_date))
         return (rows["J"], 0.5, "text_similarity")
 
     monkeypatch.setattr(vote_matcher, "first_tier_match", answer, raising=False)
@@ -1499,7 +1510,7 @@ def test_match_substantive_asks_first_tier_match(monkeypatch):
 
         result = vote_matcher.match_votes_for_meeting(mid)
 
-        assert asked == [(vid, sorted(rows.values()), True)]
+        assert asked == [(vid, sorted(rows.values()), True, datetime.date(2099, 1, 10))]
         assert _all_links(vid) == [(rows["J"], "explicit", "text_similarity", True)]
         assert result["substantive_matched"] == 1
     finally:

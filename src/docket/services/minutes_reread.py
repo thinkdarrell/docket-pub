@@ -726,12 +726,22 @@ def _plan_links(planned: list[dict]) -> None:
     whether its meeting is a clip (`is_archived_meeting` of the meeting's
     `clip`), where the matcher does not ask the item-number tier. Three
     SELECTs, and none when no vote is tally-corrected or new.
+
+    The tiers are asked twice where the two answers can differ. The link
+    rule (is a link the vote holds still the one its corrected text names)
+    is asked without the meeting's date, so of every tier, as it was before
+    the matcher stopped asking the shared-facts and title's-words tiers of
+    a meeting held before 2024 (`TEXT_TIERS_FROM` in
+    docket.analysis.vote_matcher): that cut is on what the daily matching
+    files, and hides no link here. The `next_match` of a vote left with no
+    active link foretells the daily matching and is asked with the date.
     """
     looked = [vote for meeting in planned for vote in meeting["votes"] if vote["kind"] in (TALLY_CORRECTED, NEW)]
     if not looked:
         return
     meeting_ids = sorted({vote["meeting_id"] for vote in looked})
     archived = {meeting["meeting_id"]: is_archived_meeting(meeting["clip"]) for meeting in planned}
+    held_on = {meeting["meeting_id"]: meeting["meeting_date"] for meeting in planned}
     items: dict[int, list[dict]] = {}
     links: dict[int, list[dict]] = {}
     surnames: dict[int, set[str]] = {}
@@ -774,10 +784,10 @@ def _plan_links(planned: list[dict]) -> None:
     for vote in looked:
         asked = {"id": vote["id"], "resolution_number": vote["number_new"],
                  "match_context": vote["match_context"], "raw_text": vote["raw_text"]}
-        # What the matcher would do with the vote had it no link at all.
+        # What the matcher's tiers, every one, name for the vote had it no link at all.
         match = _next_match(asked, items.get(vote["meeting_id"], []),
                             surnames.get(vote["meeting_id"], set()), None, [],
-                            archived=archived[vote["meeting_id"]])
+                            archived=archived[vote["meeting_id"]], meeting_date=None)
         own = links.get(vote["id"], []) if vote["kind"] == TALLY_CORRECTED else []
         for link in own:
             if link["is_manual"]:
@@ -794,6 +804,12 @@ def _plan_links(planned: list[dict]) -> None:
         # The daily matching takes up only a vote with no active link.
         if any(link["is_active"] and link["verdict"] != TO_DEACTIVATE for link in own):
             continue
+        # What the daily matching would do with it: the tiers it asks of a meeting of that day.
+        if match is not None and match != CONSENT_BLOCK:
+            match = _next_match(asked, items.get(vote["meeting_id"], []),
+                                surnames.get(vote["meeting_id"], set()), None, [],
+                                archived=archived[vote["meeting_id"]],
+                                meeting_date=held_on[vote["meeting_id"]])
         if match is None:
             vote["next_match"] = NO_MATCH
         elif match == CONSENT_BLOCK:
