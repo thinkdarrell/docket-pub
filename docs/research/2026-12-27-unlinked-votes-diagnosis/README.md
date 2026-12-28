@@ -76,3 +76,4 @@ AI summaries and headlines are not read by any matching rule.
 - `agenda_items.section` is empty on every Birmingham row. The one trigger on `agenda_items` maintains `search_vector`.
 - `votes.caption`, `votes.motion_text` and `votes.declared_text` exist (migration 050) and are empty for Birmingham; `meeting_detail.html` already prints `motion_text` when a vote has one.
 - `plan-outline.md`: the outline the operator agreed on 2026-12-27 after two reviews (revision 5): six steps and a three-year pilot, what was taken from each review and what was dropped. It is input to the ExecPlans under `plans/`, which govern once written.
+- `plan-counts-q1-q4.txt`: the four counts plan `birmingham-vote-links-stop-the-damage` asks for before its merge, as run on production on 2026-12-28 05:46 UTC; the statements are in the plan.

@@ -1,0 +1,101 @@
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+         run_at_utc         
+----------------------------
+ 2026-12-28 05:46:18.434125
+(1 row)
+
+== Q1
+ association_type |    source    |     match_method      | links | votes 
+------------------+--------------+-----------------------+-------+-------
+ consent_named    | minutes_text | consent_block_named   |  1628 |   809
+ explicit         | minutes_text | text_similarity       |  1535 |  1535
+ explicit         | minutes_text | structured_fact       |   222 |   222
+ explicit         | minutes_text | item_number           |    87 |    87
+ consent_implicit | minutes_text | consent_block_default |    77 |    46
+ explicit         | video_ocr    | timestamp             |    19 |    19
+ consent_named    | minutes_text | consent_enumerated    |     5 |     5
+ explicit         | minutes_text | resolution_number     |     4 |     4
+(8 rows)
+
+== Q2
+                                                                                                                            heading                                                                                                                            | links | one_to_one |   first    |    last    
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------+------------+------------+------------
+ CONSIDERATION OF CONSENT AGENDA                                                                                                                                                                                                                               |   856 |         84 | 2008-02-26 | 2026-05-12
+ ROLL CALL                                                                                                                                                                                                                                                     |   658 |        658 | 2008-02-26 | 2026-04-21
+ APPROVAL OF CONSENT AGENDA                                                                                                                                                                                                                                    |   617 |         68 | 2008-04-29 | 2026-10-20
+ APPROVAL OF THE CONSENT AGENDA                                                                                                                                                                                                                                |   278 |         34 | 2008-06-17 | 2026-02-10
+ REQUEST FROM THE PUBLIC                                                                                                                                                                                                                                       |   225 |        225 | 2012-03-13 | 2026-01-13
+ OLD AND NEW BUSINESS                                                                                                                                                                                                                                          |   216 |        216 | 2008-02-26 | 2026-04-28
+ COMMUNICATIONS FROM THE CITY CLERK                                                                                                                                                                                                                            |   160 |        160 | 2011-11-01 | 2025-12-09
+ PLEDGE OF ALLEGIANCE                                                                                                                                                                                                                                          |   129 |        129 | 2008-04-08 | 2025-01-28
+ INVOCATION                                                                                                                                                                                                                                                    |    93 |         93 | 2008-02-26 | 2026-04-21
+ STATEMENT OF CONDUCT OF BUSINESS                                                                                                                                                                                                                              |    78 |          8 | 2024-01-02 | 2025-12-30
+ COMMUNICATIONS FROM THE MAYOR                                                                                                                                                                                                                                 |    33 |         33 | 2009-02-24 | 2026-01-27
+ PRESENTATIONS                                                                                                                                                                                                                                                 |    23 |         23 | 2008-07-08 | 2026-01-06
+ STATEMENT OF CONDUCT OF BUSINESS                                                                                                                                                                                                                              |    20 |          1 | 2024-01-23 | 2025-12-02
+ REQUESTS FROM THE PUBLIC                                                                                                                                                                                                                                      |    19 |         19 | 2008-03-04 | 2012-01-24
+ COMMUNICATION FROM THE CITY CLERK                                                                                                                                                                                                                             |    11 |         11 | 2012-10-23 | 2022-03-08
+ APPROVAL OF CONSENT                                                                                                                                                                                                                                           |     9 |          2 | 2008-07-15 | 2022-09-06
+ MAYOR BELL RECOGNIZED COUNCILMEMBER ROBERSON WHO INTRODUCED DR. MARY JO WELKER OF THE AMERICAN ACADEMY OF FAMILY PHYSICIANS FOUNDATION (AAFP) AND DR. MONA FOUAD OF UAB WHO ANNOUNCED THE LAUNCH OF THE "CITIES FOR LIFE AWARENESS CAMPAIGN" A NEW PRO        |     8 |          8 | 2012-04-24 | 2012-04-24
+ UC REQUEST COUNCILLOR AUSTIN                                                                                                                                                                                                                                  |     8 |          8 | 2010-03-09 | 2010-03-09
+ NOMINATIONS TO BOARDS AND AGENCIES                                                                                                                                                                                                                            |     7 |          7 | 2008-07-15 | 2020-03-17
+ CONSENT(PH) ITEM. #                                                                                                                                                                                                                                           |     6 |          0 | 2017-12-12 | 2017-12-12
+ IITEM #.                                                                                                                                                                                                                                                      |     6 |          6 | 2009-10-13 | 2009-10-13
+ PRESENTATION OF THE MAYOR'S PROPOSED GENERAL FUND; CAPITAL BUDGET AND BUDGET MESSAGE FOR FISCAL YEAR #-#                                                                                                                                                      |     6 |          6 | 2013-05-14 | 2017-05-16
+ UNANIMOUS CONSENT                                                                                                                                                                                                                                             |     6 |          0 | 2008-04-08 | 2008-10-21
+ MINUTES NOT READY                                                                                                                                                                                                                                             |     5 |          5 | 2009-05-19 | 2021-03-23
+ UNANIMOUS CONSENT ORDINANCE                                                                                                                                                                                                                                   |     4 |          4 | 2022-01-18 | 2022-01-18
+ CONSENT TEM #.                                                                                                                                                                                                                                                |     4 |          0 | 2009-09-08 | 2026-03-10
+ APPROVAL OF MINUTES FROM PREVIOUS MEETINGS                                                                                                                                                                                                                    |     3 |          3 | 2020-09-29 | 2022-09-20
+ SUSPEND THE RULES                                                                                                                                                                                                                                             |     3 |          3 | 2008-11-25 | 2009-03-31
+ #. AFTER PICKING UP FROM THE TABLE                                                                                                                                                                                                                            |     3 |          3 | 2010-08-17 | 2010-08-17
+ PRESENTATION OF THE MAYOR'S PROPOSED GENERAL FUND BUDGET; AND BUDGET MESSAGE FOR FISCAL YEAR #-#                                                                                                                                                              |     3 |          3 | 2008-05-20 | 2009-05-19
+ CONSIDERATION OF THE CONSENT AGENDA                                                                                                                                                                                                                           |     3 |          0 | 2008-05-20 | 2014-11-04
+ PRESENTATIONS                                                                                                                                                                                                                                                 |     3 |          3 | 2011-12-06 | 2011-12-06
+ EXECUTIVE SESSION                                                                                                                                                                                                                                             |     2 |          2 | 2010-09-07 | 2021-06-01
+ AN ORDINANCE AUTHORIZING THE MAYOR TO EXECUTE A QUIT DEED TO WILLIAM B. EYSTER, JR., UPON RECEIPT OF PAYMENT IN THE AMOUNT OF $#,#.#, FOR THE SALE OF PROPERTY LEGALLY DESCRIBED AS LOTS #, BLOCK #, ACCORDING TO THE BIRMINGHAM BLOCKS, RECORDED IN MA       |     2 |          2 | 2015-11-17 | 2015-11-17
+ APPROVAL                                                                                                                                                                                                                                                      |     2 |          2 | 2026-03-31 | 2026-03-31
+ APPROVAL OF MINUTES FROM PREVIOUS MEETING                                                                                                                                                                                                                     |     2 |          2 | 2008-04-22 | 2008-04-22
+ APPROVAL OF THE CONSENT                                                                                                                                                                                                                                       |     2 |          0 | 2009-03-24 | 2014-12-23
+ APPROVE CONSENT AGENDA                                                                                                                                                                                                                                        |     2 |          1 | 2025-09-09 | 2025-09-09
+ A RESOLUTION APPROVING PAYMENT TO LONG LEWIS FORD OF THE SHOALS, INC., MUSCLE SHOALS, AL, FOR ONE (#) FULL SIZE CREW CAB PICKUP TRUCK IN THE AMOUNT OF $#,#.# FOR THE POLICE DEPARTMENT BASED ON BID AWARDED CONTRACT, BY THE STATE OF ALABAMA CONTRACT NO.   |     2 |          2 | 2009-05-19 | 2009-05-19
+ A RESOLUTION RELATIVE TO THE APPLICATION OF JESSE CARL SAMUEL, # AVENUE U, BIRMINGHAM, FOR AN ITINERANT JUNK DEALER'S PERMIT, AND THE HEARING OF ALL INTERESTED PARTIES. (NO RECOMMENDATION FROM THE PUBLIC SAFETY COMMITTEE                                  |     2 |          2 | 2009-05-19 | 2009-05-19
+ BEFORE CONSENT AGENDA                                                                                                                                                                                                                                         |     2 |          0 | 2014-04-29 | 2014-04-29
+ COMMUNICATIONS FROM CITY CLERK                                                                                                                                                                                                                                |     2 |          2 | 2023-01-03 | 2023-01-03
+ CONSENT AGENDA APPROVAL- ALL VOTED YES                                                                                                                                                                                                                        |     2 |          0 | 2014-04-29 | 2014-04-29
+ CONSENT ITEM# .                                                                                                                                                                                                                                               |     2 |          0 | 2009-09-08 | 2015-01-27
+ CONSENT LTEM #.                                                                                                                                                                                                                                               |     2 |          0 | 2025-02-04 | 2025-02-11
+ IITEM # AN ORDINANCE "TO FURTHER AMEND THE CAPTIAL FUND BUDGET" BY TRANSFERRING $#,#.# FROM #TH WAY NORTH AND APPROPRIATING $#,#.# TO COALBURG ROAD. (RECOMMENDED BY THE                                                                                      |     2 |          2 | 2009-07-28 | 2009-07-28
+ NEW ITEM. AN ORDINANCE DESIGNATING THE COUNCIL PRESIDENT TO EXECUTE CONTRACTS, APPOINTMENTS, GRANT APPLICATIONS AND OTHER DOCUMENTS RELATING TO FEDERALLY FUNDED PROJECTS, IN PLACE OF THE MAYOR AND ON BEHALF OF THE CITY, AS CONTRACTS, APPOINTMENTS, GRANT |     2 |          2 | 2009-04-07 | 2009-04-07
+ P #.                                                                                                                                                                                                                                                          |     2 |          2 | 2017-11-14 | 2017-11-14
+ RESOLUTION RESCINDING RESOLUTION #-# ADOPTED BY THE COUNCIL SEPT. #, #                                                                                                                                                                                        |     2 |          2 | 2010-09-28 | 2010-09-28
+ UC. A RESOLUTION AUTHORIZING THE MAYOR TO EXECUTE AND DELIVER AN AGREEMENT WITH BIRMINGHAM AIDS OUTREACH, INC., NOT TO EXCEED $#,#.# FROM COUNCILOR WILLIAMS' DISCRETIONARY FUNDS.                                                                            |     2 |          2 | 2018-02-13 | 2018-02-13
+ UC. CS/HW; CS/WA - AN ORDINANCE ACCEPTING THE DONATION FROM MAYOR RANDALL WOODFIN OF #% OF HIS SALARY. (ADOPTED)                                                                                                                                              |     2 |          2 | 2020-08-18 | 2020-08-18
+ UC TRAVEL PARKER MONTGOMERY #ST M- JH/ WA #ND-HW/ WA                                                                                                                                                                                                          |     2 |          2 | 2020-10-20 | 2020-10-20
+ UC WAS FIRST MUST SHOW IN THE MINUTES                                                                                                                                                                                                                         |     2 |          0 | 2015-03-17 | 2015-03-17
+ CONSENT ITEMS #.                                                                                                                                                                                                                                              |     1 |          0 | 2021-11-30 | 2021-11-30
+ OLD & NEW BUSINESS                                                                                                                                                                                                                                            |     1 |          1 | 2012-01-31 | 2012-01-31
+ ANNOUNCEMENT OF BOARDS AND AGENCIES EXPIRATIONS - OCTOBER, #                                                                                                                                                                                                  |     1 |          1 | 2008-09-02 | 2008-09-02
+ P ADDENDUM ITEM. #                                                                                                                                                                                                                                            |     1 |          1 | 2015-06-30 | 2015-06-30
+ PITEM#                                                                                                                                                                                                                                                        |     1 |          1 | 2020-05-19 | 2020-05-19
+ #B. MOTION TO RESCIND RESOLUTION NO. #-#, BOTH APPROVED ON APRIL #, #.                                                                                                                                                                                        |     1 |          1 | 2012-07-10 | 2012-07-10
+ PRESENTATION                                                                                                                                                                                                                                                  |     1 |          1 | 2012-03-27 | 2012-03-27
+(60 rows)
+
+== Q3
+ archived | count 
+----------+-------
+ t        |   201
+(1 row)
+
+== Q4
+    slug    |    source    | count 
+------------+--------------+-------
+ birmingham | minutes_text | 10241
+ birmingham | video_ocr    |   279
+(2 rows)
+
