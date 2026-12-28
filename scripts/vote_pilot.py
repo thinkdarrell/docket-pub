@@ -158,6 +158,81 @@ and the space around a value are no difference; a `unit` that is the row's own i
 
 Exit 0; 2, with the keyed file left as it was, for a blind file with no `role` on some row,
 for two files that do not hold the same rows, and for a file whose columns are not its own.
+
+    python scripts/vote_pilot.py rematch --passages FILE --items FILE --cache DIR --class CLASS --out FILE
+
+Needs no database and writes no link. For the meetings of `CLASS` (`tuning`, `held_out` or
+`reserve`) in the passages file, reads each meeting's minutes `--cache DIR/minutes-<clip>.txt`
+again with the passage reader, sets each vote's unit against the meeting's items of the item
+file (`docket.analysis.vote_item_match.propose_links`), and writes one JSON object a line for
+each paired vote to `--out`: `vote_id`, `clip`, `meeting_date`, `class`, `index`, `unit`,
+`unit_vote_id` (the stored vote that opened the unit), `role`, `number`, `proposal` (`link`,
+`no_item` or `unlinked`), `item_ids` (many for the consent agenda's vote), `other_rows` (the
+other rows of the items' merge groups), `method`, `evidence`, `reason` and `stored_item_ids`
+(the vote's active links). It prints counts only, for each year and then for `all`:
+
+    <year>: votes=<n> link=<n> no_item=<n> unlinked=<n>
+    <year>: votes linked by method: consent_section=<n> amount=<n> ... text+order=<n>
+    <year>: links by method: consent_section=<n> ...          (a consent vote is many links)
+    <year>: no link by reason: procedural=<n> role_unknown=<n> no_unit=<n> no_items=<n> no_candidate=<n> two_or_more=<n> no_consent_items=<n> consent_unit=<n>
+    <year>: against the stored active links: proposed links=<n> agree=<n> differ=<n> new=<n> | stored links=<n> with no proposal=<n>
+    <year>: against the stored, <method>: links=<n> agree=<n> differ=<n> new=<n>   (each method with a link)
+
+and `wrote: <file> votes=<n>`. `link + no_item + unlinked` is `votes`. A proposed link agrees
+when the vote has an active link to a row of the proposed item, differs when it has active
+links and none to that item, and is new when it has none; a stored link has no proposal when
+no proposal for its vote names its row. Run with `--class held_out` or `reserve`, the file
+it writes is not opened by any session before the final reading. Exit 0; 2, with nothing
+written, for a class that is none of the three, a passages file with no line of the class, a
+line of a meeting that shares its minutes, and minutes that are not in the cache or are not
+the text the lines were read from.
+
+    python scripts/vote_pilot.py sample-links --proposed FILE --items FILE --cache DIR --class CLASS --key KEY --out PREFIX [--per-method 30] [--unlinked-per-year 20] [--leave-out CLIP ...]
+
+Needs no database. Draws the sample of proposals from `FILE`, the file `rematch` wrote for
+`CLASS`: for each method the 30 links (one vote and one item; the consent agenda's vote gives
+many) with the lowest md5 of `KEY:<vote id>:<item id>`, and for each year the 20 votes
+proposed `no_item` or `unlinked` with the lowest md5 of `KEY:<vote id>:`; the lines of a clip
+left out are passed over. It writes three files, the rows of each in the order of that md5,
+links and votes with none together, numbered from 1:
+
+- `PREFIX-blind.tsv` and `PREFIX-blind.md`, what a reading is made from. They hold no
+  proposal, no method, no reason and no stratum. A row has the vote's id, clip, date and the
+  index of its tally, `asks`, and three empty columns for the reading: `item`, `quote`,
+  `note`. Where `asks` is empty the question is which item of the meeting, if any, the vote
+  acted on, and `item` takes the item's printed number or `none`. Where `asks` holds a
+  printed number the vote is the consent agenda's, the question is whether it adopted that
+  item, and `item` takes `yes` or `no`. The sheet shows beside each row the minutes' own
+  words (the vote's unit in full; for the consent agenda's vote the words around its tally
+  and the item asked about), and after the rows, once for each meeting, its items that are
+  not headings by printed number, with the first 300 characters of each one's text.
+- `PREFIX.tsv`, the keyed file, with the proposal, the method and the item of each row. It is
+  not opened before the blind reading is committed.
+
+Run twice on one file it writes the same bytes. It prints counts only:
+
+    lines=<n> of clips left out=<n>
+    <method>: links=<n> drawn=<n> short of <per-method>=<n>      (each method)
+    <year>: votes with no link=<n> drawn=<n> short of <unlinked-per-year>=<n>
+    rows=<n> links=<n> votes with no link=<n>
+    wrote: <file> rows=<n>                            (the three files)
+
+Exit 0; 2, with nothing written, for a class that is none of the three, a line of another
+class or of a meeting that shares its minutes, and minutes that are not in the cache.
+
+    python scripts/vote_pilot.py compare-links --blind FILE --keyed FILE
+
+Needs no database. Sets the blind file, read and filled, against the keyed file and writes
+the keyed file's `proposed`: for a proposed link `right` when the reading's `item` is the
+proposed item's printed number (for a consent row, when it is `yes`), else `differs`; for a
+vote proposed no link `right` when the reading says `none`, else `should link`. It prints
+
+    rows=<n> right=<n> differs=<n> should link=<n>
+    stratum <stratum>: rows=<n> right=<n> differs=<n> should link=<n>   (one line per stratum)
+    wrote: <file> rows=<n>
+
+Exit 0; 2, with the keyed file left as it was, for a blind file with no `item` on some row,
+for two files that do not hold the same rows, and for a file whose columns are not its own.
 """
 
 import argparse
@@ -464,6 +539,120 @@ def _compare_sample(args) -> int:
     return 0
 
 
+def _json_lines(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def rematch_listing(found: dict) -> list[str]:
+    lines = []
+    for label, c in [*found["years"].items(), ("all", found["all"])]:
+        totals = {how: sum(against[how] for against in c["against_stored"].values()) for how in ("agree", "differ", "new")}
+        lines += [
+            (f"{label}: votes={c['votes']} link={c[vote_pilot.LINK]} no_item={c[vote_pilot.NO_ITEM]} "
+             f"unlinked={c[vote_pilot.UNLINKED]}"),
+            f"{label}: votes linked by method: " + " ".join(f"{m}={n}" for m, n in c["votes_by_method"].items()),
+            f"{label}: links by method: " + " ".join(f"{m}={n}" for m, n in c["links_by_method"].items()),
+            f"{label}: no link by reason: " + " ".join(f"{r}={n}" for r, n in c["reasons"].items()),
+            (f"{label}: against the stored active links: proposed links={sum(c['links_by_method'].values())} "
+             f"agree={totals['agree']} differ={totals['differ']} new={totals['new']} "
+             f"| stored links={c['stored_links']} with no proposal={c['stored_without']}"),
+        ]
+        lines += [
+            (f"{label}: against the stored, {method}: links={c['links_by_method'][method]} "
+             f"agree={against['agree']} differ={against['differ']} new={against['new']}")
+            for method, against in c["against_stored"].items() if c["links_by_method"][method]]
+    return lines
+
+
+def _rematch(args) -> int:
+    found = vote_pilot.rematch(_json_lines(args.passages), _json_lines(args.items), args.klass, args.cache)
+    print("\n".join(rematch_listing(found)))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text("".join(json.dumps(line, ensure_ascii=False) + "\n" for line in found["lines"]),
+                        encoding="utf-8")
+    print(f"wrote: {args.out} votes={len(found['lines'])}")
+    return 0
+
+
+def links_sheet(sample: dict, table: str) -> str:
+    rows = sample["blind"]
+    out = [
+        f"# The sample of proposed links, read blind: {len(rows)} rows",
+        "",
+        (f"One section for each row of `{table}`, by its `n`, and after them the items of each meeting. A row is "
+         "one stored vote and the minutes' own words about it; nothing here says what any program proposed for it. "
+         "Where a row asks which item, the reading fills `item` with the printed number of the item of that "
+         "meeting the vote acted on, or `none` when it acted on no item of the agenda. Where a row asks about one "
+         "item, the vote is the consent agenda's, and the reading fills `item` with `yes` when that vote adopted "
+         "that item and `no` when it did not (the item was pulled and voted on by itself, or was not taken up). "
+         "`quote` takes at most 200 characters of the minutes that bear the reading out."),
+        "",
+    ]
+    for row in rows:
+        out += [f"## {row['n']}. vote {row['vote_id']}, {row['meeting_date']}, clip {row['clip']}", "",
+                f"Its tally is index {row['index']} of the tallies of `minutes-{row['clip']}.txt`.", ""]
+        if row["asks"]:
+            out += [f"Asks: did this vote, the consent agenda's, adopt item {row['asks']} of the meeting?", "",
+                    f"Item {row['asks']}:", "", *_block(row["asked"]),
+                    "The minutes' words around the vote's tally:", "", *_block(row["words"])]
+        else:
+            out += [(f"Asks: which item of the meeting (see `Items of clip {row['clip']}` below), if any, did this "
+                     "vote act on?"), "",
+                    f"The minutes' words for the vote's unit ({len(row['words'])} characters):", "",
+                    *_block(row["words"])]
+    for clip in sorted(sample["agendas"], key=int):
+        out += [f"## Items of clip {clip}", ""]
+        for item in sample["agendas"][clip]:
+            marker = " ".join((item["marker"] or "").split())
+            text = " ".join(item["text"].split())
+            out += [f"- {item['printed_number']} ({marker}): {text[:vote_pilot.ITEM_SHOWN]}"]
+        out += [""]
+    return "\n".join(out)
+
+
+def _sample_links(args) -> int:
+    sample = vote_pilot.sample_links(
+        _json_lines(args.proposed), _json_lines(args.items), args.klass, args.cache, args.key,
+        per_method=args.per_method, unlinked_per_year=args.unlinked_per_year, leave_out=tuple(args.leave_out or ()))
+    counts, rows = sample["counts"], len(sample["rows"])
+    print(f"lines={counts['lines']} of clips left out={counts['left_out']}")
+    for method, links in counts["links"].items():
+        drawn = counts["drawn"][method]
+        print(f"{method}: links={links} drawn={drawn} short of {args.per_method}={args.per_method - drawn}")
+    for year, votes in counts["unlinked"].items():
+        drawn = counts["unlinked_drawn"][year]
+        print(f"{year}: votes with no link={votes} drawn={drawn} "
+              f"short of {args.unlinked_per_year}={args.unlinked_per_year - drawn}")
+    links = sum(counts["drawn"].values())
+    print(f"rows={rows} links={links} votes with no link={rows - links}")
+    blind_table = Path(f"{args.out}-blind.tsv")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    for path, body in ((Path(f"{args.out}-blind.md"), links_sheet(sample, blind_table.name)),
+                       (blind_table, _tsv(vote_pilot.BLIND_LINK_COLUMNS, sample["blind"])),
+                       (Path(f"{args.out}.tsv"), _tsv(vote_pilot.LINK_COLUMNS, sample["rows"]))):
+        path.write_text(body, encoding="utf-8")
+        print(f"wrote: {path} rows={rows}")
+    return 0
+
+
+def _compare_links(args) -> int:
+    blind = _read_tsv(args.blind, vote_pilot.BLIND_LINK_COLUMNS, "blind")
+    keyed = _read_tsv(args.keyed, vote_pilot.LINK_COLUMNS, "keyed")
+    rows = vote_pilot.compare_links(blind, keyed)
+    verdicts = (vote_pilot.RIGHT, vote_pilot.DIFFERS, vote_pilot.SHOULD_LINK)
+
+    def tally(of: list[dict]) -> str:
+        return f"rows={len(of)} " + " ".join(
+            f"{verdict}={sum(1 for row in of if row['proposed'] == verdict)}" for verdict in verdicts)
+
+    print(tally(rows))
+    for stratum in sorted({row["stratum"] for row in rows}):
+        print(f"stratum {stratum}: " + tally([row for row in rows if row["stratum"] == stratum]))
+    args.keyed.write_text(_tsv(vote_pilot.LINK_COLUMNS, rows), encoding="utf-8")
+    print(f"wrote: {args.keyed} rows={len(rows)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -506,6 +695,31 @@ def main(argv: list[str] | None = None) -> int:
     compare.add_argument("--blind", required=True, type=Path, help="the blind file, read and filled")
     compare.add_argument("--keyed", required=True, type=Path, help="the keyed file, whose `proposed` is written")
     compare.set_defaults(run=_compare_sample)
+
+    rematch = commands.add_parser("rematch", help="propose a link for each paired vote of a class; no database")
+    rematch.add_argument("--passages", required=True, type=Path, help="a passages file")
+    rematch.add_argument("--items", required=True, type=Path, help="the item file of the same meetings")
+    rematch.add_argument("--cache", required=True, type=Path, help="the directory of cached minutes texts, minutes-<clip>.txt")
+    rematch.add_argument("--class", required=True, dest="klass", help="tuning, held_out or reserve")
+    rematch.add_argument("--out", required=True, type=Path, help="the file of proposals written")
+    rematch.set_defaults(run=_rematch)
+
+    links = commands.add_parser("sample-links", help="draw the sample of proposals, blind and keyed; no database")
+    links.add_argument("--proposed", required=True, type=Path, help="the file rematch wrote")
+    links.add_argument("--items", required=True, type=Path, help="the item file of the same meetings")
+    links.add_argument("--cache", required=True, type=Path, help="the directory of cached minutes texts, minutes-<clip>.txt")
+    links.add_argument("--class", required=True, dest="klass", help="the class every line must be of")
+    links.add_argument("--key", required=True, help="the key of the draw")
+    links.add_argument("--per-method", type=int, default=vote_pilot.LINKS_PER_METHOD)
+    links.add_argument("--unlinked-per-year", type=int, default=vote_pilot.UNLINKED_PER_YEAR)
+    links.add_argument("--leave-out", action="append", metavar="CLIP", help="a clip to pass over; may be given more than once")
+    links.add_argument("--out", required=True, type=Path, help="the prefix of the three files written")
+    links.set_defaults(run=_sample_links)
+
+    compare_links = commands.add_parser("compare-links", help="set a blind reading of the proposals against the keyed file")
+    compare_links.add_argument("--blind", required=True, type=Path, help="the blind file, read and filled")
+    compare_links.add_argument("--keyed", required=True, type=Path, help="the keyed file, whose `proposed` is written")
+    compare_links.set_defaults(run=_compare_links)
 
     args = parser.parse_args(argv)
     try:

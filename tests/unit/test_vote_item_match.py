@@ -301,10 +301,33 @@ def test_an_amount_that_stands_in_one_item_names_it(printed, in_item):
     assert proposal.evidence == "12345.67"
 
 
+# An item whose words the unit holds better than any other's, and under the floor: what names it is a token or nothing.
+FEW = "alfa bravo charlie delta echo foxtrot golf hotel india juliet kilo lima"
+
+
+def _few(token: str) -> list[dict]:
+    return [item(44, 1, f"{FEW} {token}"), item(45, 2, "zulu")]
+
+
 @pytest.mark.parametrize("printed", ["$12,345", "$12,345.6", "$12,345.678", "12,345.67"])
 def test_what_is_no_amount_with_cents(printed):
-    items = [*OTHERS, item(44, 4, f"An Ordinance fixing the fee for a kennel license at {printed} a year.")]
-    assert _shape(_one(f"{PLAIN} in the amount of {printed}", items)) == ("unlinked", None, (), "no_candidate")
+    assert _shape(_one(f"alfa {printed}", _few(printed))) == ("unlinked", None, (), "no_candidate")
+    # The same words with an amount: the item is named.
+    assert _shape(_one("alfa $12,345.67", _few("$12,345.67"))) == ("link", "amount", (44,), None)
+
+
+@pytest.mark.parametrize("printed", ["Case No. ABC2016-00012", "Case No. ZAC2016-0001", "Case No. ZAC16-00012"])
+def test_what_is_no_case_number(printed):
+    assert _shape(_one(f"alfa {printed}", _few(printed))) == ("unlinked", None, (), "no_candidate")
+    assert _shape(_one("alfa Case No. ZAC2016-00012", _few("Case No. ZAC2016-00012"))) == (
+        "link", "case_number", (44,), None)
+
+
+@pytest.mark.parametrize("printed", ["Permit No. 54-09", "No. 54-09", "Resolution 54-09"])
+def test_what_is_no_cited_number(printed):
+    assert _shape(_one(f"alfa {printed}", _few(printed))) == ("unlinked", None, (), "no_candidate")
+    assert _shape(_one("alfa Resolution No. 54-09", _few("Resolution No. 54-09"))) == (
+        "link", "cited_number", (44,), None)
 
 
 def test_an_amount_that_stands_in_two_items_names_neither():
@@ -363,12 +386,13 @@ def test_a_case_number_that_stands_in_two_items_names_neither():
     ("Ordinance No. 1887-G", "Ordinance No. 1887-G"),
     ("Resolution No. 54-09", "Resolution No.54-09"),
     ("resolution No 54-09", "Resolution No. 54-09"),
+    ("Ordinance No. 1887-g", "Ordinance No. 1887-G"),
 ])
 def test_a_number_the_unit_cites_that_one_item_cites_names_it(cited, in_item):
     items = [*OTHERS, item(44, 4, f"A Resolution rescinding {in_item} adopted by the Council.")]
     proposal = _one(f"{PLAIN}, and that {cited}, be rescinded", items)
     assert _shape(proposal) == ("link", "cited_number", (44,), None)
-    assert proposal.evidence == cited.split()[-1]
+    assert proposal.evidence == cited.split()[-1].upper()
 
 
 def test_a_cited_number_that_two_items_cite_names_neither():
@@ -393,6 +417,28 @@ def test_the_item_whose_words_the_unit_holds_is_named_by_text():
     proposal = _one(LIBRARY, AGENDA)
     assert _shape(proposal) == ("link", "text", (12,), None)
     assert proposal.evidence == "0.855 over 0.194"
+
+
+def test_the_one_item_of_an_agenda_has_no_second_to_lead():
+    proposal = _one(LIBRARY, AGENDA[1:2])
+    assert _shape(proposal) == ("link", "text", (12,), None)
+    assert proposal.evidence.endswith(" over 0.000")
+
+
+def test_a_number_printed_at_a_later_vote_of_the_unit_is_the_units_own_too():
+    # The resolution as amended is printed again under another number, which an item of the agenda cites.
+    later = "An Ordinance repealing in part Resolution No. 101-16 and funding drainage maintenance on Oporto Avenue."
+    text = ("REGULAR MEETING\n"
+            + document("100-16", PLAIN, moved="made a motion to amend the resolution by striking Section 2",
+                       declared="the motion to amend adopted")
+            + "Councilmember Abbott made a motion that the resolution be adopted as amended as follows:\n"
+              "RESOLUTION NO. 101-16\n" + PLAIN + "\n" + ROLL.lstrip(", ").capitalize() + tally("the resolution adopted"))
+    from docket.analysis.vote_passage import read_passages
+
+    amend, adoption = read_passages(text)
+    assert (amend.heading_numbers, adoption.unit, adoption.heading_numbers) == (("100-16",), 0, ("101-16",))
+    proposals = _propose(text, [*OTHERS, item(44, 4, later)])
+    assert [_shape(p) for p in proposals] == [("unlinked", None, (), "no_candidate")] * 2
 
 
 def test_a_word_weighs_one_over_the_items_that_hold_it():
@@ -508,6 +554,64 @@ def test_order_reads_the_neighbours_in_either_order_of_the_agenda():
     assert _shape(budget) == ("link", "text+order", (61,), None)
 
 
+def test_order_reads_the_nearest_of_two_units_before_and_of_two_after():
+    # Before the budget: the kennel item (place 5) and then the paving item (place 1). After it: the library item (place 3).
+    proposals = _propose(_meeting(KENNEL, PAVING, SAME_BUDGET, LIBRARY), BUDGETS)
+    assert _shape(proposals[2]) == ("link", "text+order", (61,), None)
+    # After the budget: the library item (place 3) and then the kennel item (place 5).
+    proposals = _propose(_meeting(PAVING, SAME_BUDGET, LIBRARY, KENNEL), BUDGETS)
+    assert _shape(proposals[1]) == ("link", "text+order", (61,), None)
+
+
+NATO = "alfa bravo charlie delta echo foxtrot golf hotel india"
+RADIO = "juliet kilo lima mike november oscar papa quebec romeo"
+
+
+def _placed(*between_and_after: dict) -> list[dict]:
+    """The paving item, an item or two, the library item, and what follows, numbered as they stand."""
+    rows = [AGENDA[0], *between_and_after[:-1], AGENDA[1], between_and_after[-1]]
+    return [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(rows, start=1)]
+
+
+def test_order_chooses_among_the_items_within_the_lead_of_the_first_and_no_other():
+    # Two items the unit holds whole stand after the library item; one it holds by half stands between.
+    items = _placed(item(71, 0, "alfa bravo charlie delta"), item(72, 0, "juliet kilo"))
+    items.append({**item(73, 5, "lima mike"), "position": 5})
+    proposals = _propose(_meeting(PAVING, "alfa bravo juliet kilo lima mike", LIBRARY), items)
+    assert _shape(proposals[1]) == ("unlinked", None, (), "two_or_more")
+    assert proposals[1].evidence is None
+
+
+def test_order_chooses_among_the_items_over_the_floor_and_no_other():
+    # Five of nine words of one item and four of nine of the next: the second is under the floor, and
+    # only keeps the first from its lead. Both stand between the neighbours' items.
+    items = _placed(item(71, 0, NATO), item(72, 0, RADIO), item(73, 0, "zulu"))
+    proposals = _propose(_meeting(PAVING, "alfa bravo charlie delta echo juliet kilo lima mike", LIBRARY), items)
+    assert _shape(proposals[1]) == ("link", "text+order", (71,), None)
+    assert proposals[1].evidence == "0.556 over 0.444"
+
+
+def test_order_takes_no_item_that_a_neighbour_took():
+    # The words hold the paving item, which the unit before took, and the item after it, alike.
+    items = _placed(item(71, 0, NATO), item(73, 0, "zulu"))
+    paving_item_words = ("A Resolution authorizing the Mayor to execute a paving agreement with Dunn Construction for "
+                         "Montclair Road. Submitted by the Mayor")
+    proposals = _propose(_meeting(PAVING, f"{paving_item_words} {NATO}", LIBRARY), items)
+    assert _shape(proposals[0]) == ("link", "text", (11,), None)
+    assert _shape(proposals[1]) == ("link", "text+order", (71,), None)
+    assert proposals[1].evidence == "1.000 over 1.000"
+
+
+def test_order_leaves_a_unit_that_a_later_method_gave_an_item():
+    # Two case numbers of two items, one of them between the neighbours' items; and a cited number of one item.
+    items = _placed(item(71, 0, "An Ordinance to amend the zoning map, Case No. ZAC2016-00011."),
+                    item(72, 0, "An Ordinance to amend the zoning map, Case No. ZAC2016-00022."))
+    items.append({**item(73, 5, "A Resolution rescinding Resolution No. 54-09."), "position": 5})
+    body = "Case No. ZAC2016-00011 and Case No. ZAC2016-00022, and that Resolution No. 54-09 be rescinded"
+    proposals = _propose(_meeting(PAVING, body, LIBRARY), items)
+    assert _shape(proposals[1]) == ("link", "cited_number", (73,), None)
+
+
 def test_order_needs_a_neighbour_on_either_side():
     assert _shape(_propose(_meeting(PAVING, SAME_BUDGET), BUDGETS)[1]) == ("unlinked", None, (), "two_or_more")
     assert _shape(_propose(_meeting(SAME_BUDGET, LIBRARY), BUDGETS)[0]) == ("unlinked", None, (), "two_or_more")
@@ -544,16 +648,18 @@ def test_order_chooses_among_the_items_a_token_names_too():
 def test_the_rows_of_one_printed_number_are_one_item_named_by_its_first_row():
     rows = [
         {**item(82, 2, "A Resolution appointing Harriet Quimby to the Library Board."), "position": 3},
-        {**item(81, 2, "ADDENDUM for a term of four years."), "position": 2},
+        {**item(81, 2, "ADDENDUM The term is four years."), "position": 2},
         item(83, 1, "A Resolution regarding drainage."),
     ]
     proposal = _one(LIBRARY, rows)
     # Neither row alone holds the item's words; together they are one item, its first row by agenda place.
     assert (proposal.kind, proposal.item_ids, proposal.other_rows) == ("link", (81,), (82,))
+    assert proposal.evidence == "0.769 over 0.333"
 
 
 def test_a_consent_vote_names_each_merge_group_once():
-    rows = [item(91, 1, "A Resolution fixing an assessment.", consent=True),
+    # Of the two rows of the first item the second alone is marked: the item is a consent item.
+    rows = [item(91, 1, "A Resolution fixing an assessment."),
             {**item(92, 1, "The assessment is of 12 Elm Street.", consent=True), "position": 2},
             {**item(93, 2, "A Resolution accepting a bid.", consent=True), "position": 3}]
     (block,) = _propose("REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed."), rows)
@@ -727,3 +833,13 @@ def test_the_matcher_imports_nothing_of_the_matcher_the_database_or_the_web():
     assert {name for name in imports if name.startswith("docket")} == {
         "docket.analysis.agenda_match", "docket.analysis.agenda_match.is_heading",
         "docket.analysis.vote_passage", "docket.analysis.vote_passage.VotePassage"}
+
+
+def test_what_the_minutes_print_after_a_declaration_is_not_the_units():
+    # Between the first document's declaration and the next introduction the clerk records another item.
+    gap = "The following matter was laid on the table: a Resolution approving payment of $12,345.67 to a vendor.\n"
+    items = [*AGENDA, item(44, 4, "A Resolution approving payment of $12,345.67 to a vendor.")]
+    text = "REGULAR MEETING\n" + document("100-16", PLAIN) + gap + document("101-16", PAVING)
+    first, second = _propose(text, items)
+    assert _shape(first) == ("unlinked", None, (), "no_candidate")
+    assert _shape(second) == ("link", "text", (11,), None)

@@ -1,0 +1,1376 @@
+{
+ "tests": [
+  "tests/unit/test_vote_item_match.py",
+  "tests/services/test_vote_pilot.py"
+ ],
+ "removals": [
+  {
+   "label": "amount: a dollar sign opens it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "_AMOUNT_RE = re.compile(r\"\\$\\s*(\\d[\\d,]*\\.\\d\\d)(?!\\d)\")",
+   "replace": "_AMOUNT_RE = re.compile(r\"\\$?\\s*(\\d[\\d,]*\\.\\d\\d)(?!\\d)\")",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: two digits of cents and no third",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(\\d[\\d,]*\\.\\d\\d)(?!\\d)\")",
+   "replace": "(\\d[\\d,]*\\.\\d+)\")",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: the cents are needed",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(\\d[\\d,]*\\.\\d\\d)(?!\\d)\")",
+   "replace": "(\\d[\\d,]*(?:\\.\\d\\d)?)(?!\\d)\")",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: the commas are no part of it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "return {found.replace(\",\", \"\") for found in _AMOUNT_RE.findall(text)}",
+   "replace": "return set(_AMOUNT_RE.findall(text))",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "case number: ZAC and SUB alone",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "\\b(ZAC|SUB)\\s*",
+   "replace": "\\b([A-Z]{3})\\s*",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "case number: five digits after the year",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "\\s*-\\s*(\\d{5})\\b\")",
+   "replace": "\\s*-\\s*(\\d{4,5})\\b\")",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "case number: the spaces are no part of it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "return {\"\".join(found) for found in _CASE_RE.findall(text)}",
+   "replace": "return {\" \".join(found) for found in _CASE_RE.findall(text)}",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "cited number: Resolution or Ordinance No. before it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "\\b(?:Resolution|Ordinance)\\s+No\\.?\\s*(\\d+-[\\dA-Z]+)\\b",
+   "replace": "\\b(?:No\\.?)\\s*(\\d+-[\\dA-Z]+)\\b",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "cited number: in either case",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(\\d+-[\\dA-Z]+)\\b\", re.IGNORECASE)",
+   "replace": "(\\d+-[\\dA-Z]+)\\b\")",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "cited number: its letters in one case",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "return {found.upper() for found in _CITED_RE.findall(text)}",
+   "replace": "return set(_CITED_RE.findall(text))",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "item text: the description, the title where it is empty",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "return description if description.strip() else (row.get(\"title\") or \"\")",
+   "replace": "return description",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "item text: never the title beside a description",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "return description if description.strip() else (row.get(\"title\") or \"\")",
+   "replace": "return description + \" \" + (row.get(\"title\") or \"\")",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "items: a heading is no item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "kept = sorted((row for row in rows if not is_heading(row)), key=lambda row: row[\"position\"])",
+   "replace": "kept = sorted(rows, key=lambda row: row[\"position\"])",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "items: in agenda order",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "kept = sorted((row for row in rows if not is_heading(row)), key=lambda row: row[\"position\"])",
+   "replace": "kept = [row for row in rows if not is_heading(row)]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "items: rows of one printed number are one item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "groups.setdefault((\"row\", row[\"item_id\"]) if number is None else number, []).append(row)",
+   "replace": "groups.setdefault((\"row\", row[\"item_id\"]), []).append(row)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "items: rows with no printed number are each their own",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "groups.setdefault((\"row\", row[\"item_id\"]) if number is None else number, []).append(row)",
+   "replace": "groups.setdefault(number, []).append(row)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: the flag marks an item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "consent=any(row.get(\"is_consent\") or _CONSENT_RE.search(row.get(\"marker\") or \"\") for row in group),",
+   "replace": "consent=any(_CONSENT_RE.search(row.get(\"marker\") or \"\") for row in group),",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: the marker marks an item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "consent=any(row.get(\"is_consent\") or _CONSENT_RE.search(row.get(\"marker\") or \"\") for row in group),",
+   "replace": "consent=any(row.get(\"is_consent\") for row in group),",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: any row of the group",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "consent=any(row.get(\"is_consent\") or",
+   "replace": "consent=all(row.get(\"is_consent\") or",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "item text: every row of the group",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "text=\"\\n\".join(_row_text(row) for row in group))",
+   "replace": "text=_row_text(group[0]))",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "unit text: the opening vote, whatever its role",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if vote.index == unit or (vote.unit == unit and vote.role != \"unknown\")]",
+   "replace": "if vote.unit == unit and vote.role != \"unknown\"]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "unit text: a vote of role unknown is left out",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if vote.index == unit or (vote.unit == unit and vote.role != \"unknown\")]",
+   "replace": "if vote.index == unit or vote.unit == unit]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "unit text: every vote of the unit",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if vote.index == unit or (vote.unit == unit and vote.role != \"unknown\")]",
+   "replace": "if vote.index == unit]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "unit text: from the start of the passage",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "text[vote.start:vote.declared_end] for vote",
+   "replace": "text[vote.span_start:vote.declared_end] for vote",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "unit text: to the end of the declaration",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "text[vote.start:vote.declared_end] for vote",
+   "replace": "text[vote.start:vote.end] for vote",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "unit text: nothing the minutes print after the declaration",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "text[vote.start:vote.declared_end] for vote",
+   "replace": "text[vote.start:(passages[vote.index + 1].start if vote.index + 1 < len(passages) else len(text))] for vote",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "named: a token in two items names neither",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if len(holders) == 1:\n",
+   "replace": "        if holders:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "score: each word by its weight",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "scores.append(sum(weight[word] for word in words & unit_words) / whole if whole else 0.0)",
+   "replace": "scores.append(len(words & unit_words) / len(words) if whole else 0.0)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "role: a procedural vote takes no item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if vote.role == \"procedural\":\n",
+   "replace": "        if vote.role == \"no such role\":\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "role: a vote of role unknown is unlinked",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        elif vote.role == \"unknown\":\n",
+   "replace": "        elif vote.role == \"no such role\":\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "role: procedural is no_item, not unlinked",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "settle(vote, NO_ITEM, PROCEDURAL)",
+   "replace": "settle(vote, UNLINKED, PROCEDURAL)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "role: unknown is unlinked, not no_item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "settle(vote, UNLINKED, ROLE_UNKNOWN)",
+   "replace": "settle(vote, NO_ITEM, ROLE_UNKNOWN)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "unit: a unit that is no vote is refused",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        elif vote.unit not in indexes:\n",
+   "replace": "        elif vote.unit < -1:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "items: a meeting with none",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        elif not agenda:\n            settle(vote, UNLINKED, NO_ITEMS)",
+   "replace": "        elif not agenda:\n            settle(vote, UNLINKED, NO_CANDIDATE)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "weight: a word of many items weighs less",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "weight = {word: 1 / count for word, count in counts.items()}",
+   "replace": "weight = {word: 1.0 for word, count in counts.items()}",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "own number: the unit's own number names nothing",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "named = _named(tokens - own if name == CITED_NUMBER else tokens, held[name])",
+   "replace": "named = _named(tokens, held[name])",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "own number: of every vote of the unit",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "own = {number.upper() for vote in _unit_votes(passages, unit) for number in vote.heading_numbers}",
+   "replace": "own = {number.upper() for number in opening[unit].heading_numbers}",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: only an item with the top text score",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "named = {place: found for place, found in named.items() if scores[place] == scores[top]}",
+   "replace": "pass",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: the rule is of the amount alone",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            if name == AMOUNT:\n",
+   "replace": "            if name in ANCHORS:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "anchor: two items named are no link",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            if len(named) == 1:\n                (place, found), = named.items()",
+   "replace": "            if named:\n                (place, found) = sorted(named.items())[0]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "anchor: the first that names one item decides",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                taken[unit] = (agenda[place], name, \" \".join(found))\n                break",
+   "replace": "                taken[unit] = (agenda[place], name, \" \".join(found))\n                continue",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "anchor: the order of the three",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "ANCHORS = (AMOUNT, CASE_NUMBER, CITED_NUMBER)",
+   "replace": "ANCHORS = (CITED_NUMBER, CASE_NUMBER, AMOUNT)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "text: the floor",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "TEXT_FLOOR = 0.5",
+   "replace": "TEXT_FLOOR = 0.3",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "text: the floor is reached at 0.5",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            if scores[top] >= TEXT_FLOOR:\n",
+   "replace": "            if scores[top] > TEXT_FLOOR + 0.1:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "text: the lead",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "TEXT_LEAD = 0.15",
+   "replace": "TEXT_LEAD = 0.01",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "text: the lead is over the second",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if scores[top] - second >= TEXT_LEAD:",
+   "replace": "if scores[top] >= TEXT_LEAD:",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "text: with one item there is no second",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "second = scores[ranked[1]] if len(ranked) > 1 else 0.0",
+   "replace": "second = scores[ranked[1]] if len(ranked) > 1 else scores[top]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "text: the evidence is the two scores",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "evidence = f\"{scores[top]:.3f} over {second:.3f}\"",
+   "replace": "evidence = f\"{scores[top]:.3f}\"",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: the near items are those within the lead",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if scores[place] >= TEXT_FLOOR and scores[top] - scores[place] < TEXT_LEAD]",
+   "replace": "if scores[place] >= TEXT_FLOOR]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: the near items are over the floor",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if scores[place] >= TEXT_FLOOR and scores[top] - scores[place] < TEXT_LEAD]",
+   "replace": "if scores[top] - scores[place] < TEXT_LEAD]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: a unit with a link is left as it is",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if unit in taken:\n            continue\n        before",
+   "replace": "        before",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: a linked unit on each side",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if not before or not after:\n            continue",
+   "replace": "        before, after = before or [-1], after or [len(agenda)]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: the nearest linked unit before",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "low, high = sorted((before[-1], after[0]))",
+   "replace": "low, high = sorted((before[0], after[0]))",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: the nearest linked unit after",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "low, high = sorted((before[-1], after[0]))",
+   "replace": "low, high = sorted((before[-1], after[-1]))",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: strictly between",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "between = [place for place in places if low < place < high]",
+   "replace": "between = [place for place in places if low <= place <= high]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: no bound at all",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "between = [place for place in places if low < place < high]",
+   "replace": "between = list(places)[:1]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: exactly one item between",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            if len(between) == 1:\n",
+   "replace": "            if between:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: the method says so",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "chosen[unit] = (agenda[between[0]], name + ORDER, evidence)",
+   "replace": "chosen[unit] = (agenda[between[0]], name, evidence)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: a link by order bounds no other",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    taken.update(chosen)\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order: links by order are made after all are sought",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "chosen[unit] = (agenda[between[0]], name + ORDER, evidence)",
+   "replace": "chosen[unit] = taken[unit] = (agenda[between[0]], name + ORDER, evidence); firm = sorted(taken)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "reason: two or more against no candidate",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "settle(vote, UNLINKED, TWO_OR_MORE if unit in several else NO_CANDIDATE)",
+   "replace": "settle(vote, UNLINKED, NO_CANDIDATE)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "unit: every vote of a unit takes its item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        for vote in votes:\n            if unit in taken:",
+   "replace": "        for vote in votes[:1]:\n            if unit in taken:",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "link: the item is its first row",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "item_ids=(item.ids[0],) if item else (), other_rows=item.ids[1:] if item else (),",
+   "replace": "item_ids=item.ids if item else (), other_rows=(),",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: an item another unit took is not the block's",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "block = [item for item in agenda if item.consent and item.place not in pulled]",
+   "replace": "block = [item for item in agenda if item.consent]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: only consent items",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "block = [item for item in agenda if item.consent and item.place not in pulled]",
+   "replace": "block = [item for item in agenda if item.place not in pulled]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: the consent unit seeks no item by anchor or text",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if unit in consent_units:\n            continue\n        words = unit_text(passages, text, unit)",
+   "replace": "        words = unit_text(passages, text, unit)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: the unit is one whose opening vote is the block",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "consent_units = [unit for unit in members if opening[unit].role == \"consent_block\"]",
+   "replace": "consent_units = []",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: another vote of the consent unit takes nothing",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            if vote.index != unit:\n                settle(vote, UNLINKED, CONSENT_UNIT)",
+   "replace": "            if False:\n                settle(vote, UNLINKED, CONSENT_UNIT)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: no consent item is no link",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            elif not block:\n                settle(vote, UNLINKED, NO_CONSENT_ITEMS)",
+   "replace": "            elif not block:\n                settle(vote, UNLINKED, NO_CANDIDATE)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: the other rows of its items",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "other_rows=tuple(row for item in block for row in item.ids[1:]),",
+   "replace": "other_rows=(),",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "consent: the evidence counts its items",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "method=CONSENT_SECTION, evidence=f\"{len(block)} consent items\", reason=None)",
+   "replace": "method=CONSENT_SECTION, evidence=None, reason=None)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "proposals: one for each passage in order",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "return [proposals[passage.index] for passage in passages]",
+   "replace": "return [proposals[index] for index in sorted(proposals, reverse=True)]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "rematch: a class that is none is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if klass not in CLASSES:\n        raise ValueError(f\"class {klass}: a class is one of",
+   "replace": "    if False:\n        raise ValueError(f\"class {klass}: a class is one of",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: only the lines of the class",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "of_class = [line for line in lines if line[\"class\"] == klass]",
+   "replace": "of_class = list(lines)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: a twin clip is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if twins:\n",
+   "replace": "    if False and twins:\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: a twin of another class is passed over",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "twins = [line[\"clip\"] for line in of_class if line[\"clip\"] in TWIN_CLIPS]",
+   "replace": "twins = [line[\"clip\"] for line in lines if line[\"clip\"] in TWIN_CLIPS]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: no line of the class is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if not lines:\n        raise ValueError(f\"no line of class {klass} in the passages file\")",
+   "replace": "    if False:\n        raise ValueError(f\"no line of class {klass} in the passages file\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: minutes not cached are refused by name",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    except FileNotFoundError:\n        raise ValueError(f\"no minutes text of clip {clip} in {cache_dir}\") from None",
+   "replace": "    except FileNotFoundError:\n        raise",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the tally of the line is the tally of the text",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if printed is None or text[printed.tally_start:printed.block_end].strip() != line[\"tally\"]:",
+   "replace": "if printed is None:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: an index beyond the text is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "printed = votes[line[\"index\"]] if line[\"index\"] < len(votes) else None",
+   "replace": "printed = votes[min(line[\"index\"], len(votes) - 1)]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: only the meeting's own items",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        proposals = propose_links(read, text, items_by_clip.get(clip, []))",
+   "replace": "        proposals = propose_links(read, text, [item for of in items_by_clip.values() for item in of])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: a meeting with no item line",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "items_by_clip.get(clip, [])",
+   "replace": "items_by_clip[clip]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the unit's stored vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"unit_vote_id\": stored_at.get(passage.unit),",
+   "replace": "\"unit_vote_id\": line[\"vote_id\"],",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the role as read now",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"role\": passage.role, \"number\": passage.number, \"proposal\": proposal.kind,",
+   "replace": "\"role\": None, \"number\": None, \"proposal\": proposal.kind,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the other rows are written",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"item_ids\": list(proposal.item_ids), \"other_rows\": list(proposal.other_rows),",
+   "replace": "\"item_ids\": list(proposal.item_ids), \"other_rows\": [],",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the stored links are written",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                \"stored_item_ids\": list(line[\"item_ids\"]),",
+   "replace": "                \"stored_item_ids\": [],",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the year is the meeting's",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts = years.setdefault(line[\"meeting_date\"][:4], _new_rematch_counts())",
+   "replace": "counts = years.setdefault(\"2010\", _new_rematch_counts())",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: a consent vote is one vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"votes_by_method\"][proposal.method] += 1",
+   "replace": "counts[\"votes_by_method\"][proposal.method] += len(proposal.item_ids)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: a consent vote is as many links as items",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"links_by_method\"][proposal.method] += len(proposal.item_ids)",
+   "replace": "counts[\"links_by_method\"][proposal.method] += 1",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: agree by any row of the merge group",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "against[\"new\" if not stored else \"agree\" if stored & rows_of[item_id] else \"differ\"] += 1",
+   "replace": "against[\"new\" if not stored else \"agree\" if item_id in stored else \"differ\"] += 1",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: new when the vote has no stored link",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "against[\"new\" if not stored else \"agree\" if stored & rows_of[item_id] else \"differ\"] += 1",
+   "replace": "against[\"agree\" if stored & rows_of[item_id] else \"differ\"] += 1",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the reasons are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"reasons\"][proposal.reason] += 1",
+   "replace": "pass",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the stored links are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"stored_links\"] += len(stored)",
+   "replace": "counts[\"stored_links\"] += 1 if stored else 0",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: stored links no proposal names",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "counts[\"stored_without\"] += len(stored - named)",
+   "replace": "counts[\"stored_without\"] += len(stored - set(proposal.item_ids))",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: merge groups are of one meeting",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "groups.setdefault((item[\"clip\"], (\"row\", item[\"item_id\"]) if number is None else number), set()).add(",
+   "replace": "groups.setdefault(((\"row\", item[\"item_id\"]) if number is None else number), set()).add(",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the lines in the file's order",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "return {\"lines\": [proposed[line[\"vote_id\"]] for line in lines], \"years\": dict(sorted(years.items())),",
+   "replace": "return {\"lines\": sorted(proposed.values(), key=lambda p: -p[\"vote_id\"]), \"years\": dict(sorted(years.items())),",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "rematch: the years in order",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"years\": dict(sorted(years.items())),",
+   "replace": "\"years\": dict(sorted(years.items(), reverse=True)),",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: thirty of each method",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "LINKS_PER_METHOD = 30",
+   "replace": "LINKS_PER_METHOD = 31",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: twenty votes with no link of each year",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "UNLINKED_PER_YEAR = 20",
+   "replace": "UNLINKED_PER_YEAR = 21",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the first 300 characters of an item",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "ITEM_SHOWN = 300 ",
+   "replace": "ITEM_SHOWN = 301 ",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: 600 characters before the consent tally",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "CONSENT_BEFORE = 600 ",
+   "replace": "CONSENT_BEFORE = 601 ",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the key is of the draw",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "return hashlib.md5(f\"{key}:{vote_id}:{item_id}\".encode()).hexdigest()",
+   "replace": "return hashlib.md5(f\":{vote_id}:{item_id}\".encode()).hexdigest()",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the item is of the key",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "return hashlib.md5(f\"{key}:{vote_id}:{item_id}\".encode()).hexdigest()",
+   "replace": "return hashlib.md5(f\"{key}:{vote_id}:\".encode()).hexdigest()",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: a line of another class is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if len(_of_class(lines, klass)) != len(lines):\n",
+   "replace": "    if len(_of_class(lines, klass)) > len(lines):\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the clips left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "population = [line for line in lines if line[\"clip\"] not in leave_out]",
+   "replace": "population = list(lines)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: a consent vote is a link for each item",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            for item_id in line[\"item_ids\"]:\n                links.setdefault",
+   "replace": "            for item_id in line[\"item_ids\"][:1]:\n                links.setdefault",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the links are drawn by method",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "links.setdefault(line[\"method\"], []).append(",
+   "replace": "links.setdefault(\"link\", []).append(",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the votes with none are drawn by year",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "unlinked.setdefault(line[\"meeting_date\"][:4], []).append(",
+   "replace": "unlinked.setdefault(\"all\", []).append(",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the lowest of each method",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "sorted(of_method, key=lambda d: d[0])[:per_method]]",
+   "replace": "of_method[:per_method]]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the lowest of each year",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "sorted(of_year, key=lambda d: d[0])[:unlinked_per_year]]",
+   "replace": "of_year[:unlinked_per_year]]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the rows in the order of the md5",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    drawn.sort(key=lambda d: d[0])\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: a heading is no item of the agenda shown",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if item[\"clip\"] in clips and not is_heading(item):",
+   "replace": "if item[\"clip\"] in clips:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: only the agendas of the meetings sampled",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if item[\"clip\"] in clips and not is_heading(item):",
+   "replace": "if not is_heading(item):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the agenda in agenda order",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "for item in sorted(of_clip, key=lambda item: item[\"position\"]):",
+   "replace": "for item in sorted(of_clip, key=lambda item: -item[\"position\"]):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: rows of one number are one item shown",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "groups.setdefault((\"row\", item[\"item_id\"]) if number is None else number, []).append(item)",
+   "replace": "groups.setdefault((\"row\", item[\"item_id\"]), []).append(item)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the texts of the rows joined",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"text\": \"\\n\".join(_item_text(item) for item in group)}",
+   "replace": "\"text\": _item_text(group[0])}",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: a consent row shows 600 characters before",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "words = text[max(passage.span_start, vote.tally_start - CONSENT_BEFORE):passage.declared_end]",
+   "replace": "words = text[passage.span_start:passage.declared_end]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: a consent row starts no earlier than the vote's stretch",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "words = text[max(passage.span_start, vote.tally_start - CONSENT_BEFORE):passage.declared_end]",
+   "replace": "words = text[max(0, vote.tally_start - CONSENT_BEFORE):passage.declared_end]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: a vote of role unknown shows its own words too",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            if passage.role == \"unknown\" and passage.unit != passage.index:\n                words += \"\\n\" + own",
+   "replace": "            if False:\n                words += \"\\n\" + own",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: a vote with no unit shows its own words",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        elif passage.unit >= 0:\n",
+   "replace": "        elif True:\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the stratum of a vote with none is its year",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"n\": n, \"stratum\": line[\"method\"] if item_id is not None else line[\"meeting_date\"][:4],",
+   "replace": "\"n\": n, \"stratum\": line[\"method\"] if item_id is not None else \"none\",",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the keyed row holds the reason",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"proposal\": line[\"proposal\"], \"method\": line[\"method\"], \"reason\": line[\"reason\"], \"item_id\": item_id,",
+   "replace": "\"proposal\": line[\"proposal\"], \"method\": line[\"method\"], \"reason\": None, \"item_id\": item_id,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the keyed row holds the evidence",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"printed_number\": number_of[item_id] if item_id is not None else None, \"evidence\": line[\"evidence\"],",
+   "replace": "\"printed_number\": number_of[item_id] if item_id is not None else None, \"evidence\": None,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: only a consent row asks about one item",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"index\": line[\"index\"], \"asks\": number_of[item_id] if consent else \"\",",
+   "replace": "\"index\": line[\"index\"], \"asks\": number_of[item_id] if item_id is not None else \"\",",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-links: the lines left out are counted",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"lines\": len(lines), \"left_out\": len(lines) - len(population),",
+   "replace": "\"lines\": len(lines), \"left_out\": 0,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: the same rows by n and vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if not same:\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: the same number of rows",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "same = len(blind) == len(keyed) and all(",
+   "replace": "same = all(",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: the same rows by vote id",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "(own[\"n\"], own[\"vote_id\"]) == (row[\"n\"], row[\"vote_id\"]) for own, row in zip(blind, keyed))",
+   "replace": "own[\"n\"] == row[\"n\"] for own, row in zip(blind, keyed))",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: a row not read is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if no_item:\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: a cell of spaces is not read",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "no_item = [row[\"n\"] for row in blind if not row[\"item\"].strip()]",
+   "replace": "no_item = [row[\"n\"] for row in blind if not row[\"item\"]]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: a vote with no link read to an item should link",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "verdict = RIGHT if not said else SHOULD_LINK",
+   "replace": "verdict = RIGHT",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: a consent link is right when the reading says yes",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "verdict = RIGHT if said == YES else DIFFERS",
+   "replace": "verdict = RIGHT if said else DIFFERS",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: a consent row is judged by yes, not the number",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        elif row[\"method\"] == CONSENT_SECTION:\n            verdict = RIGHT if said == YES else DIFFERS",
+   "replace": "        elif False:\n            verdict = RIGHT if said == YES else DIFFERS",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: a link is right by the printed number",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "verdict = RIGHT if said == _said(row[\"printed_number\"]) else DIFFERS",
+   "replace": "verdict = RIGHT if said else DIFFERS",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare-links: the rows given are not written into",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "out.append({**row, \"proposed\": verdict})",
+   "replace": "row[\"proposed\"] = verdict; out.append(row)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script rematch: a method with no link prints no line",
+   "file": "scripts/vote_pilot.py",
+   "find": "for method, against in c[\"against_stored\"].items() if c[\"links_by_method\"][method]]",
+   "replace": "for method, against in c[\"against_stored\"].items()]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script rematch: the sums after the years",
+   "file": "scripts/vote_pilot.py",
+   "find": "for label, c in [*found[\"years\"].items(), (\"all\", found[\"all\"])]:",
+   "replace": "for label, c in [(\"all\", found[\"all\"]), *found[\"years\"].items()]:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script rematch: the file is written",
+   "file": "scripts/vote_pilot.py",
+   "find": "    args.out.write_text(\"\".join(json.dumps(line, ensure_ascii=False) + \"\\n\" for line in found[\"lines\"]),\n                        encoding=\"utf-8\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script rematch: the directory is made",
+   "file": "scripts/vote_pilot.py",
+   "find": "    args.out.parent.mkdir(parents=True, exist_ok=True)\n    args.out.write_text(\"\".join(json.dumps(line, ensure_ascii=False)",
+   "replace": "    args.out.write_text(\"\".join(json.dumps(line, ensure_ascii=False)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script rematch: the counts before the file",
+   "file": "scripts/vote_pilot.py",
+   "find": "    print(\"\\n\".join(rematch_listing(found)))\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-links: the sheet names no proposal for a consent row",
+   "file": "scripts/vote_pilot.py",
+   "find": "out += [f\"Asks: did this vote, the consent agenda's, adopt item {row['asks']} of the meeting?\", \"\",",
+   "replace": "out += [f\"Asks: did this vote adopt item {row['asks']} of the meeting?\", \"\",",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-links: the sheet shows the item asked about",
+   "file": "scripts/vote_pilot.py",
+   "find": "*_block(row[\"asked\"]),",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-links: the sheet shows the words",
+   "file": "scripts/vote_pilot.py",
+   "find": "                    *_block(row[\"words\"])]\n    for clip",
+   "replace": "                    ]\n    for clip",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-links: each meeting's items once, after the rows",
+   "file": "scripts/vote_pilot.py",
+   "find": "for clip in sorted(sample[\"agendas\"], key=int):",
+   "replace": "for clip in []:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-links: the first 300 characters of an item's text",
+   "file": "scripts/vote_pilot.py",
+   "find": "{text[:vote_pilot.ITEM_SHOWN]}\"]",
+   "replace": "{text}\"]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-links: the marker on one line",
+   "file": "scripts/vote_pilot.py",
+   "find": "marker = \" \".join((item[\"marker\"] or \"\").split())",
+   "replace": "marker = item[\"marker\"] or \"\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-links: the limits are its arguments",
+   "file": "scripts/vote_pilot.py",
+   "find": "per_method=args.per_method, unlinked_per_year=args.unlinked_per_year, leave_out=tuple(args.leave_out or ()))",
+   "replace": "leave_out=tuple(args.leave_out or ()))",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-links: the clips to leave out",
+   "file": "scripts/vote_pilot.py",
+   "find": "unlinked_per_year=args.unlinked_per_year, leave_out=tuple(args.leave_out or ()))",
+   "replace": "unlinked_per_year=args.unlinked_per_year)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-links: the blind table holds the blind columns",
+   "file": "scripts/vote_pilot.py",
+   "find": "(blind_table, _tsv(vote_pilot.BLIND_LINK_COLUMNS, sample[\"blind\"])),",
+   "replace": "(blind_table, _tsv(vote_pilot.LINK_COLUMNS, sample[\"rows\"])),",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script compare-links: the blind file is a blind file",
+   "file": "scripts/vote_pilot.py",
+   "find": "blind = _read_tsv(args.blind, vote_pilot.BLIND_LINK_COLUMNS, \"blind\")",
+   "replace": "blind = _read_tsv(args.blind, vote_pilot.LINK_COLUMNS, \"blind\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script compare-links: the keyed file is written",
+   "file": "scripts/vote_pilot.py",
+   "find": "    args.keyed.write_text(_tsv(vote_pilot.LINK_COLUMNS, rows), encoding=\"utf-8\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script compare-links: each stratum's line",
+   "file": "scripts/vote_pilot.py",
+   "find": "tally([row for row in rows if row[\"stratum\"] == stratum]))",
+   "replace": "tally(rows))",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  }
+ ]
+}

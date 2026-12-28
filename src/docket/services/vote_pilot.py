@@ -25,6 +25,13 @@ rules on, from the tuning list alone.
 around each tally and nothing the reader read, and the keyed rows, which hold the reader's
 values. `compare_sample` sets a blind reading against the keyed rows. Neither opens a
 database.
+
+`rematch` sets each vote's own passage against its meeting's items
+(`docket.analysis.vote_item_match.propose_links`) for the meetings of one class and gives one
+proposal for each paired vote, with counts; `sample_links` draws the sample of proposals a
+reading rules on, blind rows apart from keyed rows, and `compare_links` sets the reading
+against the keyed rows. None of the three opens a database, and a proposal is a line of a
+file: nothing here writes a link.
 """
 
 from __future__ import annotations
@@ -41,6 +48,16 @@ import psycopg2.extras
 from docket.analysis.agenda_match import is_heading, leading_marker
 from docket.analysis.agenda_parser import item_sections
 from docket.analysis.minutes_parser import parse_minutes, votes_as_first_read
+from docket.analysis.vote_item_match import (
+    CONSENT_SECTION,
+    LINK,
+    METHODS,
+    NO_ITEM,
+    REASONS,
+    UNLINKED,
+    propose_links,
+    unit_text,
+)
 from docket.analysis.vote_passage import ROLES, read_passages
 from docket.db import db
 from docket.services.pilot_snapshot import meeting_class
@@ -824,4 +841,322 @@ def compare_sample(blind: Sequence[dict], keyed: Sequence[dict]) -> list[dict]:
             if said != _said(read[name]):
                 wrong.append(name)
         out.append({**read, "proposed": DIFFERS if wrong else RIGHT, "wrong_fields": ",".join(wrong)})
+    return out
+
+
+# --- The rematch: each vote's own passage set against its meeting's items --------------------
+
+CLASSES = (TUNING, "held_out", RESERVE)
+PROPOSED_FIELDS = ("vote_id", "clip", "meeting_date", "class", "index", "unit", "unit_vote_id", "role", "number",
+                   "proposal", "item_ids", "other_rows", "method", "evidence", "reason", "stored_item_ids")
+
+
+def _new_rematch_counts() -> dict:
+    return {
+        "votes": 0, LINK: 0, NO_ITEM: 0, UNLINKED: 0,
+        "votes_by_method": {method: 0 for method in METHODS},
+        "links_by_method": {method: 0 for method in METHODS},
+        "reasons": {reason: 0 for reason in REASONS},
+        "against_stored": {method: {"agree": 0, "differ": 0, "new": 0} for method in METHODS},
+        "stored_links": 0, "stored_without": 0,
+    }
+
+
+def _minutes_of(cache_dir: Path, clip: str) -> str:
+    try:
+        return (cache_dir / f"minutes-{clip}.txt").read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise ValueError(f"no minutes text of clip {clip} in {cache_dir}") from None
+
+
+def _of_class(lines: list[dict], klass: str) -> list[dict]:
+    """The lines of one class of a passages or proposals file; a class that is none, or a twin clip, is refused."""
+    if klass not in CLASSES:
+        raise ValueError(f"class {klass}: a class is one of {', '.join(CLASSES)}")
+    of_class = [line for line in lines if line["class"] == klass]
+    twins = [line["clip"] for line in of_class if line["clip"] in TWIN_CLIPS]
+    if twins:
+        raise ValueError(f"a line of clip {twins[0]}, which shares its minutes with another meeting")
+    return of_class
+
+
+def _merge_rows(items: Iterable[dict]) -> dict[int, frozenset]:
+    """Of each item row, the rows of its merge group: those of its meeting that print its number."""
+    groups: dict[tuple, set] = {}
+    for item in items:
+        number = item["printed_number"]
+        groups.setdefault((item["clip"], ("row", item["item_id"]) if number is None else number), set()).add(
+            item["item_id"])
+    return {row: frozenset(group) for group in groups.values() for row in group}
+
+
+def rematch(passages: Iterable[dict], items: Iterable[dict], klass: str, cache_dir: Path) -> dict:
+    """A proposal for each paired vote of the meetings of one class. Opens no database, writes nothing.
+
+    `passages` are the lines of a passages file and `items` those of an item file; the lines of
+    `klass` (`tuning`, `held_out` or `reserve`) are taken and the others passed over. A class
+    that is none of the three, a file with no line of the class, a line of one of `TWIN_CLIPS`,
+    a meeting whose minutes are not in `cache_dir`, and minutes whose tally at a line's `index`
+    is not the line's `tally` are each a ValueError.
+
+    Each meeting's minutes are read again with `read_passages` and set against the meeting's
+    item lines with `propose_links`; a stored vote is the printed vote at its line's `index`.
+
+    Returns `{"lines", "years", "all"}`. `lines` holds one dict for each line of the class, in
+    the file's order, with the `PROPOSED_FIELDS`: the vote and its meeting; `index` and, as read
+    now, `unit`, `role` and `number`; `unit_vote_id`, the stored vote paired with the unit's
+    opening vote, or None; `proposal` (`link`, `no_item` or `unlinked`), `item_ids`,
+    `other_rows`, `method`, `evidence` and `reason` as the `Proposal` has them; and
+    `stored_item_ids`, the items the vote's active links name.
+
+    `years` holds the counts of each year and `all` their sums: `votes`; the votes of each
+    proposal; `votes_by_method` and `links_by_method` (a consent vote is one vote and as many
+    links as it takes items); `reasons`, the votes with no link by reason; and against the
+    stored active links, for each method, how many proposed links `agree` (the vote has an
+    active link to a row of the proposed item's merge group), `differ` (it has active links and
+    none to that item) and are `new` (it has none), with `stored_links` and `stored_without`,
+    the stored active links to a row no proposal for the vote names.
+    """
+    cache_dir = Path(cache_dir)
+    lines = _of_class(list(passages), klass)
+    if not lines:
+        raise ValueError(f"no line of class {klass} in the passages file")
+    by_clip: dict[str, list[dict]] = {}
+    for line in lines:
+        by_clip.setdefault(line["clip"], []).append(line)
+    items_by_clip: dict[str, list[dict]] = {}
+    for item in items:
+        if item["clip"] in by_clip:
+            items_by_clip.setdefault(item["clip"], []).append(item)
+    rows_of = _merge_rows(item for of_clip in items_by_clip.values() for item in of_clip)
+
+    proposed: dict[int, dict] = {}
+    years: dict[str, dict] = {}
+    for clip, of_clip in by_clip.items():
+        text = _minutes_of(cache_dir, clip)
+        votes = parse_minutes(text).votes
+        read = read_passages(text)
+        for line in of_clip:
+            printed = votes[line["index"]] if line["index"] < len(votes) else None
+            if printed is None or text[printed.tally_start:printed.block_end].strip() != line["tally"]:
+                raise ValueError(f"the minutes text of clip {clip} is not the one its lines were read from")
+        proposals = propose_links(read, text, items_by_clip.get(clip, []))
+        stored_at = {line["index"]: line["vote_id"] for line in of_clip}
+        for line in of_clip:
+            passage, proposal = read[line["index"]], proposals[line["index"]]
+            stored = set(line["item_ids"])
+            proposed[line["vote_id"]] = {
+                "vote_id": line["vote_id"], "clip": clip, "meeting_date": line["meeting_date"], "class": klass,
+                "index": line["index"], "unit": passage.unit, "unit_vote_id": stored_at.get(passage.unit),
+                "role": passage.role, "number": passage.number, "proposal": proposal.kind,
+                "item_ids": list(proposal.item_ids), "other_rows": list(proposal.other_rows),
+                "method": proposal.method, "evidence": proposal.evidence, "reason": proposal.reason,
+                "stored_item_ids": list(line["item_ids"]),
+            }
+            counts = years.setdefault(line["meeting_date"][:4], _new_rematch_counts())
+            counts["votes"] += 1
+            counts[proposal.kind] += 1
+            named: set[int] = set()
+            if proposal.kind == LINK:
+                counts["votes_by_method"][proposal.method] += 1
+                counts["links_by_method"][proposal.method] += len(proposal.item_ids)
+                against = counts["against_stored"][proposal.method]
+                for item_id in proposal.item_ids:
+                    named |= rows_of[item_id]
+                    against["new" if not stored else "agree" if stored & rows_of[item_id] else "differ"] += 1
+            else:
+                counts["reasons"][proposal.reason] += 1
+            counts["stored_links"] += len(stored)
+            counts["stored_without"] += len(stored - named)
+
+    total = _new_rematch_counts()
+    for counts in years.values():
+        for key, value in counts.items():
+            if isinstance(value, int):
+                total[key] += value
+            elif key == "against_stored":
+                for method, against in value.items():
+                    for how, count in against.items():
+                        total[key][method][how] += count
+            else:
+                for name, count in value.items():
+                    total[key][name] += count
+    return {"lines": [proposed[line["vote_id"]] for line in lines], "years": dict(sorted(years.items())),
+            "all": total}
+
+
+# --- The sample of proposals, read blind ------------------------------------------------------
+
+LINKS_PER_METHOD = 30
+UNLINKED_PER_YEAR = 20
+ITEM_SHOWN = 300             # of an item's text, the characters the sheet shows
+CONSENT_BEFORE = 600         # of the consent agenda's vote, the minutes' words shown before its tally
+LINK_COLUMNS = ("n", "stratum", "vote_id", "clip", "meeting_date", "proposal", "method", "reason", "item_id",
+                "printed_number", "evidence", "proposed", "quote", "operator", "operator_note")
+BLIND_LINK_COLUMNS = ("n", "vote_id", "clip", "meeting_date", "index", "asks", "item", "quote", "note")
+SHOULD_LINK = "should link"
+YES = "yes"
+
+
+def _link_key(key: str, vote_id: int, item_id: int | str) -> str:
+    return hashlib.md5(f"{key}:{vote_id}:{item_id}".encode()).hexdigest()
+
+
+def _item_text(item: dict) -> str:
+    description = item.get("description") or ""
+    return description if description.strip() else (item.get("title") or "")
+
+
+def sample_links(proposed: Iterable[dict], items: Iterable[dict], klass: str, cache_dir: Path, key: str,
+                 per_method: int = LINKS_PER_METHOD, unlinked_per_year: int = UNLINKED_PER_YEAR,
+                 leave_out: Sequence[str] = ()) -> dict:
+    """The sample of proposals a reading rules on, drawn from the lines `rematch` wrote. Opens no database.
+
+    Every line of `proposed` must be of `klass`: a line of another class is a ValueError, as is
+    a class that is none of the three and a line of one of `TWIN_CLIPS`. The lines of the
+    clips of `leave_out` are passed over and counted.
+
+    A proposed link is one vote and one item, so a consent vote gives as many as it takes
+    items. For each method, the `per_method` links with the lowest
+    `md5('<key>:<vote id>:<item id>')` are drawn, all when there are fewer; for each year, the
+    `unlinked_per_year` votes proposed `no_item` or `unlinked` with the lowest
+    `md5('<key>:<vote id>:')`. The rows stand in the order of that md5, links and votes with
+    none together, numbered from 1.
+
+    Returns `{"rows", "blind", "agendas", "counts"}`, the first two of one length and order.
+
+    `rows` is the keyed file: the fifteen `LINK_COLUMNS` (`stratum` the method, or the year for
+    a vote with no link; `item_id` and `printed_number` of the proposed item, empty for a vote
+    with none; the last four empty).
+
+    `blind` is what a reading is made from and holds no proposal, method, reason or stratum:
+    the nine `BLIND_LINK_COLUMNS` (`asks` is empty where the question is which item of the
+    meeting, if any, the vote acted on; for a link of the consent agenda's vote it is the
+    printed number of the item asked about, and the question is whether that vote adopted that
+    item; `item`, `quote` and `note` are empty, for the reading) and `words`, the minutes' own
+    words: the vote's unit text in full (`docket.analysis.vote_item_match.unit_text`) and,
+    where that does not hold it, the vote's own stretch; for the consent agenda's vote, the
+    600 characters before its tally, the tally and the declaration. A consent row has
+    `asked`, the text of the item asked about.
+
+    `agendas` holds, for each clip with a row, the meeting's items that are not headings, one
+    for each printed number in agenda order: `printed_number`, `marker` and `text` (the rows'
+    texts joined). `counts` holds `lines`, `left_out`, `links` and `drawn` by method, and
+    `unlinked` and `unlinked_drawn` by year.
+    """
+    cache_dir = Path(cache_dir)
+    lines = list(proposed)
+    others = sorted({line["class"] for line in lines} - {klass})
+    if len(_of_class(lines, klass)) != len(lines):
+        raise ValueError(f"a line of a {others[0]} meeting in a sample of class {klass}")
+    population = [line for line in lines if line["clip"] not in leave_out]
+
+    links: dict[str, list[tuple[str, dict, int]]] = {}
+    unlinked: dict[str, list[tuple[str, dict, None]]] = {}
+    for line in population:
+        if line["proposal"] == LINK:
+            for item_id in line["item_ids"]:
+                links.setdefault(line["method"], []).append((_link_key(key, line["vote_id"], item_id), line, item_id))
+        else:
+            unlinked.setdefault(line["meeting_date"][:4], []).append((_link_key(key, line["vote_id"], ""), line, None))
+    drawn = [draw for of_method in links.values() for draw in sorted(of_method, key=lambda d: d[0])[:per_method]]
+    drawn += [draw for of_year in unlinked.values() for draw in sorted(of_year, key=lambda d: d[0])[:unlinked_per_year]]
+    drawn.sort(key=lambda d: d[0])
+
+    clips = {line["clip"] for _key, line, _item in drawn}
+    by_clip: dict[str, list[dict]] = {}
+    for item in items:
+        if item["clip"] in clips and not is_heading(item):
+            by_clip.setdefault(item["clip"], []).append(item)
+    agendas: dict[str, list[dict]] = {}
+    number_of: dict[int, str] = {}
+    text_of: dict[int, str] = {}
+    for clip, of_clip in by_clip.items():
+        groups: dict[object, list[dict]] = {}
+        for item in sorted(of_clip, key=lambda item: item["position"]):
+            number = item["printed_number"]
+            groups.setdefault(("row", item["item_id"]) if number is None else number, []).append(item)
+        agendas[clip] = []
+        for group in groups.values():
+            entry = {"printed_number": group[0]["printed_number"], "marker": group[0]["marker"],
+                     "text": "\n".join(_item_text(item) for item in group)}
+            agendas[clip].append(entry)
+            for item in group:
+                number_of[item["item_id"]] = entry["printed_number"]
+                text_of[item["item_id"]] = entry["text"]
+
+    read: dict[str, tuple[str, list, list]] = {}
+    rows, blind = [], []
+    for n, (_key, line, item_id) in enumerate(drawn, start=1):
+        clip = line["clip"]
+        if clip not in read:
+            text = _minutes_of(cache_dir, clip)
+            read[clip] = (text, parse_minutes(text).votes, read_passages(text))
+        text, votes, passages = read[clip]
+        passage, vote = passages[line["index"]], votes[line["index"]]
+        consent = line["method"] == CONSENT_SECTION
+        own = text[passage.span_start:passage.declared_end]
+        if consent:
+            words = text[max(passage.span_start, vote.tally_start - CONSENT_BEFORE):passage.declared_end]
+        elif passage.unit >= 0:
+            words = unit_text(passages, text, passage.unit)
+            if passage.role == "unknown" and passage.unit != passage.index:
+                words += "\n" + own
+        else:
+            words = own
+        rows.append({
+            "n": n, "stratum": line["method"] if item_id is not None else line["meeting_date"][:4],
+            "vote_id": line["vote_id"], "clip": clip, "meeting_date": line["meeting_date"],
+            "proposal": line["proposal"], "method": line["method"], "reason": line["reason"], "item_id": item_id,
+            "printed_number": number_of[item_id] if item_id is not None else None, "evidence": line["evidence"],
+            "proposed": "", "quote": "", "operator": "", "operator_note": "",
+        })
+        blind.append({
+            "n": n, "vote_id": line["vote_id"], "clip": clip, "meeting_date": line["meeting_date"],
+            "index": line["index"], "asks": number_of[item_id] if consent else "",
+            "item": "", "quote": "", "note": "", "words": words,
+            "asked": text_of[item_id] if consent else None,
+        })
+
+    counts = {
+        "lines": len(lines), "left_out": len(lines) - len(population),
+        "links": {method: len(links.get(method, ())) for method in METHODS},
+        "drawn": {method: sum(1 for row in rows if row["item_id"] is not None and row["method"] == method)
+                  for method in METHODS},
+        "unlinked": {year: len(of_year) for year, of_year in sorted(unlinked.items())},
+        "unlinked_drawn": {year: sum(1 for row in rows if row["item_id"] is None and row["meeting_date"][:4] == year)
+                           for year in sorted(unlinked)},
+    }
+    return {"rows": rows, "blind": blind, "agendas": agendas, "counts": counts}
+
+
+def compare_links(blind: Sequence[dict], keyed: Sequence[dict]) -> list[dict]:
+    """A blind reading of the sample of proposals set against the keyed file. Rows of cells, as the TSVs hold them.
+
+    The two must hold the same rows, by `n` and `vote_id`, in one order, and every blind row
+    must have an `item` (the printed number of the item the vote acted on, or `none`; for a
+    consent row `yes` or `no`): else a ValueError, and for the second it names the rows.
+    Returns the keyed rows, each a new dict, with `proposed` filled. For a proposed link:
+    `right` when the reading's item is the proposed item's printed number (the rows of a merge
+    group print one number), or, for a link of the consent agenda's vote, when the reading says
+    `yes`; else `differs`. For a vote proposed no link: `right` when the reading found no item
+    (`none`), else `should link`. Cells are compared as `_said` gives them.
+    """
+    same = len(blind) == len(keyed) and all(
+        (own["n"], own["vote_id"]) == (row["n"], row["vote_id"]) for own, row in zip(blind, keyed))
+    if not same:
+        raise ValueError("the two files do not hold the same rows")
+    no_item = [row["n"] for row in blind if not row["item"].strip()]
+    if no_item:
+        raise ValueError(f"no item on rows {', '.join(no_item)} of the blind file: every row is read before the comparison")
+    out = []
+    for own, row in zip(blind, keyed):
+        said = _said(own["item"])
+        if row["proposal"] != LINK:
+            verdict = RIGHT if not said else SHOULD_LINK
+        elif row["method"] == CONSENT_SECTION:
+            verdict = RIGHT if said == YES else DIFFERS
+        else:
+            verdict = RIGHT if said == _said(row["printed_number"]) else DIFFERS
+        out.append({**row, "proposed": verdict})
     return out

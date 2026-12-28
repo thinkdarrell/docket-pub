@@ -2089,6 +2089,14 @@ def test_the_rematch_sets_its_links_against_the_stored_active_links(m5):
     assert (total["stored_links"], total["stored_without"]) == (7, 4)
 
 
+def test_a_stored_link_to_another_meetings_item_of_the_same_number_does_not_agree(m5):
+    # The library vote of 2016 is proposed item 1 of its meeting; the stored link is to item 1 of clip 448.
+    lines = [{**line, "item_ids": [801]} if line["vote_id"] == 9360 else line for line in _m5_lines()]
+    y2016 = _m5_rematch(m5, lines=lines)["years"]["2016"]
+    assert y2016["against_stored"]["text"] == {"agree": 0, "differ": 1, "new": 0}
+    assert (y2016["stored_links"], y2016["stored_without"]) == (1, 1)
+
+
 def test_the_rematch_of_a_held_class_takes_that_classes_lines_and_no_other(m5):
     held = _m5_rematch(m5, "held_out")
     assert [(line["vote_id"], line["class"], line["proposal"], line["item_ids"]) for line in held["lines"]] == [
@@ -2343,6 +2351,28 @@ def test_the_words_of_a_consent_row_are_the_six_hundred_characters_before_the_ta
     start = parse_minutes(long_block).votes[0].tally_start - 600
     assert row["words"] == long_block[start:].rstrip("\n")
     assert not row["words"].startswith("The following resolutions")
+
+
+def test_the_words_of_a_consent_row_start_no_earlier_than_the_votes_own_stretch(tmp_path):
+    from docket.services import vote_pilot
+
+    # A consent agenda of under 600 characters, after another vote.
+    text = "REGULAR MEETING\n" + _m5_document("2-10", _M5_PAVING) + _M5_BLOCK
+    (tmp_path / "minutes-448.txt").write_text(text, encoding="utf-8")
+    line = {**_m5_proposed()[40], "index": 1, "item_ids": [801]}
+    (row,) = vote_pilot.sample_links([line], M5_ITEMS, "tuning", tmp_path, "k")["blind"]
+    assert row["words"] == ("\n" + _M5_BLOCK).rstrip("\n")
+
+
+def test_the_words_of_a_vote_with_no_unit_are_its_own_and_no_other_such_votes(tmp_path):
+    from docket.services import vote_pilot
+
+    recess = _m5_motion("to go into recess", "the motion to go into recess adopted")
+    text = "REGULAR MEETING\n" + recess + _m5_document("2-10", _M5_PAVING) + recess
+    (tmp_path / "minutes-448.txt").write_text(text, encoding="utf-8")
+    line = {**next(line for line in _m5_proposed() if line["vote_id"] == 5000), "index": 2}
+    (row,) = vote_pilot.sample_links([line], M5_ITEMS, "tuning", tmp_path, "k")["blind"]
+    assert row["words"] == ("\n" + recess).rstrip("\n")
 
 
 def test_the_agenda_of_a_sampled_meeting_is_its_items_by_printed_number(m5):
