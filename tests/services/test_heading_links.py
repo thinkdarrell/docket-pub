@@ -266,6 +266,7 @@ def test_the_kind_of_a_link():
     assert kind_of("consent_implicit", "video_ocr") == "consent"
     assert kind_of("explicit", "api") == "other"
     assert kind_of("positional", "minutes_text") == "other"
+    assert kind_of("positional", "video_ocr") == "other"
 
 
 def test_a_vote_with_two_listed_links_has_no_other_active_link(city):
@@ -282,6 +283,8 @@ def test_a_vote_with_two_listed_links_has_no_other_active_link(city):
         _link(cur, kept, roll)
         _link(cur, kept, pledge, manual=True)
         _link(cur, kept, old, active=False)
+        # A hidden link to a row that is an item is not an active link either.
+        _link(cur, two, _item(cur, m, "ITEM 5.\nA Resolution fixing a lien"), active=False)
 
     links = _listing()["links"]
 
@@ -322,6 +325,10 @@ def test_groups_by_the_heading_key(city):
                    _item(cur, third, "PLEDGE OF ALLEGIANCE: COUNCIL PRESIDENT")]
         addenda = [_item(cur, second, "ADDENDUM 54.\nA Resolution"), _item(cur, second, "ADDENDUM 61.\nAn Ordinance")]
         roll = _item(cur, third, "ROLL CALL")
+        welcome = _item(cur, first, "WELCOME")
+        # Welcome: two links, in the earliest meeting, so first in the listing's order.
+        _link(cur, _vote(cur, first), welcome)
+        _link(cur, _vote(cur, first), welcome)
         # Pledge: two text links and a number link of three votes, a consent link of a vote
         # that also holds one of them, and a video link; three meetings.
         a = _vote(cur, first)
@@ -358,6 +365,10 @@ def test_groups_by_the_heading_key(city):
          "by_kind": {"one-to-one": 2, "consent": 0, "video": 0, "other": 0},
          "by_method": {"text_similarity": 2},
          "votes": 2, "meetings": 1, "first": date(2013, 7, 2), "last": date(2013, 7, 2), "heading_sign": True},
+        {"heading": "WELCOME", "links": 2,
+         "by_kind": {"one-to-one": 2, "consent": 0, "video": 0, "other": 0},
+         "by_method": {"text_similarity": 2},
+         "votes": 2, "meetings": 1, "first": date(2011, 5, 3), "last": date(2011, 5, 3), "heading_sign": False},
     ]
     # by_method is in the order the script prints: most links first, then by name.
     assert list(groups[0]["by_method"]) == ["text_similarity", "structured_fact"]
@@ -447,8 +458,18 @@ def test_a_vote_is_proposed_only_on_both_signs(city):
         _link(cur, consent, roll, kind="consent_implicit", method="consent_block_default")
         video = _vote(cur, m, minutes_text, source="video_ocr", at=5.0)
         _link(cur, video, roll, method="timestamp")
+        # A vote with a link of each kind: its consent link carries neither, its one-to-one both.
+        mixed = _vote(cur, m, minutes_text)
+        mixed_consent = _link(cur, mixed, roll, kind="consent_named", method="consent_block_named")
+        mixed_one = _link(cur, mixed, old)
 
-    by_vote = _by_vote(_listing())
+    listing = _listing()
+    by_link = {x["link_id"]: x for x in listing["links"]}
+    assert [by_link[mixed_consent][key] for key in ("heading_sign", "text_sign", "proposed", "tail")] == [
+        False, False, False, None]
+    assert [by_link[mixed_one][key] for key in ("heading_sign", "text_sign", "proposed")] == [False, True, False]
+    listing["links"] = [x for x in listing["links"] if x["vote_id"] != mixed]
+    by_vote = _by_vote(listing)
 
     def signs(vote_id):
         return tuple(by_vote[vote_id][key] for key in ("heading_sign", "text_sign", "proposed"))
@@ -527,6 +548,66 @@ def test_next_match_says_what_the_tiers_give_once_the_link_is_hidden(next_matche
     assert {vote_id: link["next_match"] for vote_id, link in by_vote.items()} == _expected_next(s)
     assert by_vote[s["other_link"]]["other_active_links"] == 1
     assert by_vote[s["reader"]]["other_active_links"] == 0
+
+
+def _member(cur, city_id: int, name: str, *, active=True, start=None, end=None) -> None:
+    cur.execute(
+        "INSERT INTO council_members (municipality_id, name, active, term_start, term_end) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        (city_id, name, active, start, end),
+    )
+
+
+def test_next_match_is_asked_with_the_council_seated_on_the_meetings_day(city):
+    """The structured-fact tier leaves out a phrase that holds a council member's surname, and
+    the council is the city's active members whose term holds the meeting's date, as the
+    matcher reads it. Six votes each name one person, and one item names each: for the two
+    whose surname is a seated member's that tier does not answer and the title's words do,
+    and for the four others it answers."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    people = ["Marlon Abbott", "Nadia Brock", "Oscar Crane", "Petra Drake", "Quinn Ellis", "Rosa Foster"]
+    votes, items = {}, {}
+    try:
+        with db_cursor() as cur:
+            _member(cur, city["city_id"], "Ann Abbott")
+            _member(cur, city["city_id"], "Ben Brock", active=False)
+            _member(cur, city["city_id"], "Cal Crane", start=date(2012, 6, 1))
+            _member(cur, city["city_id"], "Dee Drake", end=date(2012, 4, 30))
+            _member(cur, city["city_id"], "Eve Ellis", start=date(2012, 5, 15), end=date(2012, 5, 15))
+            _member(cur, city["other_city_id"], "Finn Foster")
+            m = _meeting(cur, city["city_id"], "9133", date(2012, 5, 15))
+            roll = _item(cur, m, "ROLL CALL")
+            for n, person in enumerate(people, 3):
+                items[person] = _item(cur, m, f"ITEM {n}.\nA Resolution commending {person} upon retirement",
+                                      number=str(n))
+                votes[person] = _vote(cur, m, f"the chair recognized {person} and the matter carried." + TALLY)
+                _link(cur, votes[person], roll)
+
+        by_vote = _by_vote(_listing())
+
+        seated = ("Marlon Abbott", "Quinn Ellis")
+        assert {person: by_vote[votes[person]]["next_match"] for person in people} == {
+            person: {
+                "item_id": items[person], "item_number": str(n),
+                "title": f"ITEM {n}.\nA Resolution commending {person} upon retirement",
+                "method": "text_similarity" if person in seated else "structured_fact"}
+            for n, person in enumerate(people, 3)
+        }
+        # And the matcher, the links hidden, does the same.
+        with db_cursor() as cur:
+            cur.execute("UPDATE vote_agenda_items SET is_active = FALSE WHERE vote_id = ANY(%s)", (list(votes.values()),))
+        match_votes_for_meeting(m)
+        with db_cursor() as cur:
+            cur.execute("SELECT vote_id, agenda_item_id, match_method FROM vote_agenda_items "
+                        "WHERE vote_id = ANY(%s) AND is_active", (list(votes.values()),))
+            assert {row["vote_id"]: (row["agenda_item_id"], row["match_method"]) for row in cur.fetchall()} == {
+                votes[person]: (items[person], "text_similarity" if person in seated else "structured_fact")
+                for person in people}
+    finally:
+        with db_cursor() as cur:
+            cur.execute("DELETE FROM council_members WHERE municipality_id = ANY(%s)",
+                        ([city["city_id"], city["other_city_id"]],))
 
 
 def test_next_match_is_asked_of_one_to_one_links_only(city):
@@ -618,6 +699,9 @@ def test_the_listing_reads_in_a_transaction_it_declares_read_only(next_matches, 
     assert made[0] == "SET TRANSACTION READ ONLY"
     assert len(made) > 4 and all(statement.startswith("SELECT ") for statement in made[1:])
     assert not any("TEMP" in statement.upper() or " INTO " in statement.upper() for statement in made)
+    # No column of migration 053 is read, so the listing runs on a database that has not had it.
+    assert not any(column in statement for statement in made
+                   for column in ("deactivated_reason", "no_item_reason", "vote_role"))
 
 
 def test_the_listing_writes_nothing(next_matches, kinds):
@@ -829,6 +913,19 @@ def test_a_city_with_no_link_to_a_heading(city, tmp_path, capsys):
     assert out_path.read_text() == ""
     # The sentence and the blank line under it, and no ruling.
     assert len(propose_path.read_text().splitlines()) == 2 and "- vote" not in propose_path.read_text()
+
+
+def test_the_header_counts_a_vote_with_two_listed_links_once(city, capsys):
+    with db_cursor() as cur:
+        m = _meeting(cur, city["city_id"], "9152", date(2012, 10, 9))
+        vote = _vote(cur, m, CONSENT_VOTE)
+        _link(cur, vote, _item(cur, m, "ROLL CALL"))
+        _link(cur, vote, _item(cur, m, "OLD AND NEW BUSINESS"), kind="consent_implicit", method="consent_block_default")
+
+    assert _script_main()(["list", "--city", SLUG]) == 0
+
+    assert capsys.readouterr().out.splitlines()[0] == (
+        f"city={SLUG} links to a heading=2 (one-to-one=1, consent=1, video=0, other=0) votes=1 headings=2 meetings=1")
 
 
 def test_a_heading_with_no_title_is_printed_as_such(city, capsys):

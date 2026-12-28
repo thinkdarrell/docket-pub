@@ -102,7 +102,7 @@ def kind_of(association_type: str, source: str) -> str:
 
 def has_heading_sign(key: str) -> bool:
     """Whether a heading key reads as the roll call, the minutes or the adjournment."""
-    return _HEADING_SIGN_RE.match(key) is not None
+    return _HEADING_SIGN_RE.search(key) is not None
 
 
 def vote_tail(raw_text: str | None, match_context: str | None) -> str:

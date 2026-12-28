@@ -646,6 +646,12 @@ Expected: the last line ends `As the file expects.` and the exit status is 0.
 
 Run by the M4 session on 2026-12-28 (UTC) at commit `a1d573f`: `removal-check: 21 tried: 21 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.`, exit 0.
 
+M5, the removal check on the rules the milestone adds (the file is committed by the M5 session; what the run printed is under Surprises & Discoveries):
+
+    tools/removal-check tests/removals/birmingham-vote-links-stop-the-damage/m5.json
+
+Expected: the last line ends `As the file expects.` and the exit status is 0. The run takes about seven minutes here (109 removals, each a run of one of two test files on a throwaway database).
+
 M5 to M7, each command once against a throwaway database after seeding nothing (expected lines as given in the Plan of Work with every count 0, `nothing written` or `nothing to do` or `check: ok`, exit 0) and once with `--city nowhere` (expected: the error on stderr, exit 1):
 
     DATABASE_URL=$(tools/test-db --suffix m5) venv/bin/python scripts/hide_heading_links.py list --city birmingham; echo "exit=$?"; tools/test-db --drop --suffix m5
