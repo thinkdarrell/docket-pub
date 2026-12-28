@@ -621,6 +621,8 @@ def test_a_second_reading_takes_only_what_the_first_reading_gave():
     # space; read a second time those two would be taken for the bytes of à.
     assert mend_misdecoded("SÃ" + _misdecoded("\u00a0") + "O") == "SÃ\u00a0O"
     assert mend_misdecoded("â" + _misdecoded("€") + _misdecoded("œ")) == "â€œ"
+    # Nor is a real â with a mended € after it, at the end, taken for a sign the cut left unfinished.
+    assert mend_misdecoded("â" + _misdecoded("€")) == "â€"
 
 
 def test_mend_drops_a_sign_the_cut_left_unfinished_at_the_end_and_nowhere_else():

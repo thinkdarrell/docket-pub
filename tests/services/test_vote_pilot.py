@@ -98,8 +98,10 @@ def seeded(tmp_path):
         s["t1"] = _row(cur, t, _text(1), number="1", description=_text(1) + MAYOR)
         # Item 2 again on a second row, as the clerk placed two markers for one item.
         s["t2_again"] = _row(cur, t, f"CONSENT ITEM 2.\n{_text(2)}", number="12", description=_text(2) + MAYOR, consent=True)
-        # Added on the floor: the agenda prints no item 40.
-        s["t40"] = _row(cur, t, "ADDENDUM ITEM 40.", number="13")
+        # Added on the floor: the agenda prints no item 10. Its description is white space, which is no text.
+        s["t10"] = _row(cur, t, "ADDENDUM ITEM 10.", number="13", description="\n ")
+        # A row with a description and neither a marker nor a number: an item, and it has no printed number.
+        s["t_none"] = _row(cur, t, "APPROVAL OF MINUTES FROM PREVIOUS MEETINGS", number=None, description="August 3, 2010")
         s["t_heading_2"] = _row(cur, t, "CONSIDERATION OF CONSENT AGENDA", number=None, description="  \n")
 
         # Held out, 2016.
@@ -120,7 +122,8 @@ def seeded(tmp_path):
         s["u1"] = _row(cur, u, f"ITEM 1.\n{_text(31)}", number="1")
         _row(cur, _meeting(cur, city, "482", date(2016, 9, 20)), "ROLL CALL", number="1")
 
-        # Not this window's: an upcoming row, a meeting after the window, another city.
+        # Not this window's: an upcoming row, a meeting after the window and one before it, another city.
+        _row(cur, _meeting(cur, city, "437", date(2009, 12, 29)), f"ITEM 1.\n{_text(40)}", description=_text(40))
         _row(cur, _meeting(cur, city, "event-77", date(2016, 5, 3)), f"ITEM 1.\n{_text(41)}", description=_text(41))
         _row(cur, _meeting(cur, city, "1602", date(2022, 9, 13)), f"ITEM 1.\n{_text(42)}", description=_text(42))
         _row(cur, _meeting(cur, _city(cur, OTHER_SLUG), "478", date(2010, 8, 24)), f"ITEM 1.\n{_text(43)}",
@@ -144,7 +147,8 @@ def test_the_classes_of_the_seeded_clips():
 def test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either(seeded):
     s = seeded
     found = _items(s)
-    assert [i["item_id"] for i in found["tuning"]] == [s["t1"], s["t2"], s["t2_again"], s["t3_cut"], s["t40"], s["u1"]]
+    assert [i["item_id"] for i in found["tuning"]] == [
+        s["t1"], s["t2"], s["t2_again"], s["t3_cut"], s["t10"], s["t_none"], s["u1"]]
     assert [i["item_id"] for i in found["held"]] == [s["h1"], s["h2"], s["r1"]]
     assert {i["class"] for i in found["tuning"]} == {"tuning"}
     assert [i["class"] for i in found["held"]] == ["held_out", "held_out", "reserve"]
@@ -168,8 +172,10 @@ def test_each_item_holds_its_text_its_printed_number_its_section_and_its_place(s
     }
     # A player row's number is its marker's, not its item_number (its place in the player's list).
     assert [(by_id[s[k]]["printed_number"], by_id[s[k]]["section"], by_id[s[k]]["position"])
-            for k in ("t2_again", "t3_cut", "t40")] == [("2", INTRODUCTION, 3), ("3", INTRODUCTION, 4), ("40", None, 5)]
-    assert by_id[s["t3_cut"]]["description"] is None and by_id[s["t40"]]["marker"] == "ADDENDUM ITEM 40."
+            for k in ("t2_again", "t3_cut", "t10")] == [("2", INTRODUCTION, 3), ("3", INTRODUCTION, 4), ("10", None, 5)]
+    assert by_id[s["t3_cut"]]["description"] is None and by_id[s["t10"]]["marker"] == "ADDENDUM ITEM 10."
+    # A row with no number at all comes after the numbered ones.
+    assert [by_id[s["t_none"]][k] for k in ("printed_number", "marker", "section", "position")] == [None, None, None, 6]
     assert [(by_id[s[k]]["printed_number"], by_id[s[k]]["section"], by_id[s[k]]["position"])
             for k in ("h1", "h2")] == [("1", INTRODUCTION, 1), ("2", INTRODUCTION, 2)]
     # No agenda text in the cache: no section.
@@ -181,7 +187,7 @@ def test_the_years_figures(seeded):
     years = _items(seeded)["years"]
     assert sorted(years) == [2010, 2016]
     assert years[2010] == {
-        "items": 5, "headings": 2, "full_text": 3, "with_section": 4, "consent": 2,
+        "items": 6, "headings": 2, "full_text": 4, "with_section": 4, "consent": 2,
         "sections": {FINAL_PASSAGE: 1, INTRODUCTION: 3}, "meetings_no_text": 0,
     }
     # Clips 953 and 985 hold an item and no agenda text; clip 482 holds a heading alone and is not counted.
@@ -233,16 +239,16 @@ def test_script_items_writes_the_two_files_and_prints_each_years_line(seeded, ca
     assert _script("items", "--city", SLUG, "--since", "2010-01-01", "--until", "2016-12-31",
                    "--cache", s["cache"], "--out-dir", s["out"]) == 0
     assert capsys.readouterr().out.splitlines() == [
-        "2010: items=5 headings left out=2 with full text=3 (60.0%) with a section=4 (80.0%) consent=2",
+        "2010: items=6 headings left out=2 with full text=4 (66.7%) with a section=4 (66.7%) consent=2",
         f"2010: section {FINAL_PASSAGE}=1",
         f"2010: section {INTRODUCTION}=3",
-        "2010: no section=1",
+        "2010: no section=2",
         "2010: meetings with no agenda text=0",
         "2016: items=4 headings left out=3 with full text=3 (75.0%) with a section=2 (50.0%) consent=1",
         f"2016: section {INTRODUCTION}=2",
         "2016: no section=2",
         "2016: meetings with no agenda text=2",
-        f"wrote: {s['out'] / 'items-tuning.jsonl'} items=6",
+        f"wrote: {s['out'] / 'items-tuning.jsonl'} items=7",
         f"wrote: {s['out'] / 'items-held.jsonl'} items=3",
     ]
     tuning = [json.loads(line) for line in (s["out"] / "items-tuning.jsonl").read_text().splitlines()]
