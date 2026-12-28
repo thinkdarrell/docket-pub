@@ -13,6 +13,7 @@ docket.pub files each Birmingham City Council vote under the agenda item it was 
 - Each meeting's class (`held_out`, `reserve`, `tuning`): `scripts/pilot_snapshot.py meetings --run $RUN`, saved as `$RUN/out/meetings.txt`. No session reads the rows of a `held_out` or `reserve` meeting.
 - In this directory: `counts-p1-p5.sql` and `.txt` (production, read-only, before M1); for M2, `hide-on-the-copy.txt`, `agenda-dry-run-<year>.txt`, `agenda-apply-<year>.txt` and `agenda-apply-<year>-second.txt`, `m2-figures.txt`, `unmatched-reading.md`, and `m2-scripts/` (copies of the script files, each of which begins with the plan's guard lines through `guard.sh`).
 - For M3: `agenda-dry-run-2016-with-the-mend.txt`, `agenda-apply-2016.txt` and `agenda-apply-2016-second.txt`, `m3-figures.txt` (everything the M3 scripts printed, and the removal check's lines), and `m3-scripts/`. Under `$RUN/out/`: the dump `copy-before-m3.dump`, the plan file `agenda-plan-2016-with-the-mend.jsonl` and the applied file `agenda-applied-2016.jsonl`, the compared plan files `m3-compare/`, and the item files `items-tuning.jsonl` and `items-held.jsonl`. The held file and the plan files hold held meetings' rows and are not opened.
+- For M5: `m5-figures.txt` (everything the M5 scripts printed, and the removal check's lines) and `m5-scripts/`. Under `$RUN/out/`: `passages-tuning.jsonl` (741 lines) and `passages-held.jsonl` (729 lines, not opened by any session), `passage-sample.tsv` and `passage-sample.md` (the reading sample of 120 votes, for M6, which copies them here once read), `m5-detect.txt` (the whole listing of `detect`, which names votes of held meetings and is counted, not read) and `m5-0<n>-*.txt`, each script's output.
 
 ## The item side
 
@@ -235,3 +236,140 @@ Over the minutes of the 62 tuning meetings of the three years (20 of 2010, 24 of
 
 What the reader was developed on: the minutes of clips 478, 985 and 1602 and constructed text, and no other minutes text was opened. The plan's Surprises hold the one expected reading that was corrected (a declaration printed with no full stop, clip 1602) and what the reader leaves rough.
 
+
+## The vote side (M5)
+
+`scripts/vote_pilot.py passages` pairs every stored minutes vote of the copy with the vote its meeting's cached minutes print, and writes each paired vote's reading (`read_passages`, M4) to `$RUN/out/passages-tuning.jsonl` (741 lines) and `$RUN/out/passages-held.jsonl` (729 lines, `held_out` and `reserve`; counted, never opened). It reads the copy in one read-only transaction and was run in a session that may not write; the copy's rows hash the same before and after. `m5-figures.txt` is the output of the four scripts in `m5-scripts/` (2026-12-28), and every figure below is a line of it. The lists in it name tuning meetings only; of the held meetings it holds counts.
+
+How a stored vote is paired. `by its text`: the vote the tally rule reads in the minutes holds the stored `raw_text` (`_find_vote` of the number recovery). `by the first reading`: the stored text is a vote's of the reading before the tally rule (`votes_as_first_read`), and the vote is the tally rule's at the same `Ayes:` label; these are the rows the votes re-read has not yet rewritten. `not found`: neither. Two stored votes on one printed vote would be `paired twice`; the copy has none.
+
+### What the command printed
+
+    2010: meetings=33 minutes read=31 no minutes link=0 minutes not fetched=0 shares its minutes=2
+    2010: minutes votes=405 paired=367 (by its text=365, by the first reading=2) not found=2 paired twice=0 not read=36 | printed and not stored=2 | video votes=0
+    2010: not read: no minutes link=0 minutes not fetched=0 shares its minutes=36
+    2010: declared=367 declared result=367 same as stored=353 differs=14
+    2010: opens a document=260 takes an earlier vote's unit=106 no unit=1 two or more introductions=9
+    2010: a unit that is a stored vote=366 unanimous consent declared failed though its count passes=1 a tally inside the passage that was not read=0
+    2010: with a number=211 stored number the same=117 differs=1 stored and not read=20 read and not stored=93 neither=136 | first and last heading differ=2
+    2010: motion=353 caption=229
+    2010: roles: adoption=224 amend=11 consent_block=31 defer=11 procedural=1 reconsider=0 substitute=0 unanimous_consent=84 unknown=5
+    2010: passage chars under 600=99 600 to 1499=127 1500 to 4999=87 5000 and over=54 median=890
+    2010: bytes: stored raw_text=664007 passages=790375 (consent passages cut to 6000)
+    2010: shares: paired 99.5% of the votes of minutes read, declared 100.0% of the paired, unknown 1.4% of the paired
+    2016: meetings=49 minutes read=47 no minutes link=0 minutes not fetched=0 shares its minutes=2
+    2016: minutes votes=706 paired=663 (by its text=654, by the first reading=9) not found=1 paired twice=0 not read=42 | printed and not stored=0 | video votes=0
+    2016: not read: no minutes link=0 minutes not fetched=0 shares its minutes=42
+    2016: declared=662 declared result=657 same as stored=643 differs=14
+    2016: opens a document=496 takes an earlier vote's unit=160 no unit=7 two or more introductions=7
+    2016: a unit that is a stored vote=656 unanimous consent declared failed though its count passes=3 a tally inside the passage that was not read=1
+    2016: with a number=419 stored number the same=237 differs=0 stored and not read=37 read and not stored=182 neither=207 | first and last heading differ=0
+    2016: motion=641 caption=449
+    2016: roles: adoption=461 amend=7 consent_block=47 defer=5 procedural=7 reconsider=0 substitute=0 unanimous_consent=127 unknown=9
+    2016: passage chars under 600=168 600 to 1499=222 1500 to 4999=164 5000 and over=109 median=1072
+    2016: bytes: stored raw_text=1199248 passages=1781576 (consent passages cut to 6000)
+    2016: shares: paired 99.8% of the votes of minutes read, declared 99.8% of the paired, unknown 1.4% of the paired
+    2022: meetings=44 minutes read=44 no minutes link=0 minutes not fetched=0 shares its minutes=0
+    2022: minutes votes=440 paired=440 (by its text=440, by the first reading=0) not found=0 paired twice=0 not read=0 | printed and not stored=0 | video votes=0
+    2022: not read: no minutes link=0 minutes not fetched=0 shares its minutes=0
+    2022: declared=440 declared result=440 same as stored=436 differs=4
+    2022: opens a document=336 takes an earlier vote's unit=101 no unit=4 two or more introductions=2
+    2022: a unit that is a stored vote=436 unanimous consent declared failed though its count passes=0 a tally inside the passage that was not read=0
+    2022: with a number=287 stored number the same=115 differs=0 stored and not read=16 read and not stored=172 neither=137 | first and last heading differ=0
+    2022: motion=439 caption=292
+    2022: roles: adoption=293 amend=0 consent_block=44 defer=0 procedural=4 reconsider=0 substitute=0 unanimous_consent=99 unknown=0
+    2022: passage chars under 600=104 600 to 1499=108 1500 to 4999=138 5000 and over=90 median=1651
+    2022: bytes: stored raw_text=800820 passages=1357355 (consent passages cut to 6000)
+    2022: shares: paired 100.0% of the votes of minutes read, declared 100.0% of the paired, unknown 0.0% of the paired
+    all: meetings=126 minutes read=122 no minutes link=0 minutes not fetched=0 shares its minutes=4
+    all: minutes votes=1551 paired=1470 (by its text=1459, by the first reading=11) not found=3 paired twice=0 not read=78 | printed and not stored=2 | video votes=0
+    all: not read: no minutes link=0 minutes not fetched=0 shares its minutes=78
+    all: declared=1469 declared result=1464 same as stored=1432 differs=32
+    all: opens a document=1092 takes an earlier vote's unit=367 no unit=12 two or more introductions=18
+    all: a unit that is a stored vote=1458 unanimous consent declared failed though its count passes=4 a tally inside the passage that was not read=1
+    all: with a number=917 stored number the same=469 differs=1 stored and not read=73 read and not stored=447 neither=480 | first and last heading differ=2
+    all: motion=1433 caption=970
+    all: roles: adoption=978 amend=18 consent_block=122 defer=16 procedural=12 reconsider=0 substitute=0 unanimous_consent=310 unknown=14
+    all: passage chars under 600=371 600 to 1499=457 1500 to 4999=389 5000 and over=253 median=1202
+    all: bytes: stored raw_text=2664075 passages=3929306 (consent passages cut to 6000)
+    all: shares: paired 99.8% of the votes of minutes read, declared 99.9% of the paired, unknown 1.0% of the paired
+
+In each year `paired + not found + paired twice + not read` is `minutes votes`: 367 + 2 + 0 + 36 = 405, 663 + 1 + 0 + 42 = 706, 440 + 0 + 0 + 0 = 440. Every line from `declared` on counts the paired votes.
+
+### The pairing
+
+1,470 of the 1,551 stored minutes votes are paired with a printed vote, 1,459 by their text and 11 by the first reading (2 of 2010, 9 of 2016, none of 2022). Three are not found, all in tuning meetings: votes 9719 and 9721 (2010-02-09, clip 447) and vote 5510 (2016-06-28, clip 985). Clip 985's is the row M4 expected: its minutes print a ninth tally, `Nays Roberson` with no colon, which the first reading stored in a block that ran on and which the tally rule reads no vote from. Two printed votes of 2010 have no stored row (`printed and not stored`); which meetings they stand in was not looked at. No stored vote shares a printed vote with another (`paired twice=0`), so no merged tally is hidden behind a pairing: the eleven rows paired by the first reading are the merged or mis-read rows, each paired with the vote at its own `Ayes:` label.
+
+The 78 votes not read are those of the four meetings that hold another day's minutes (`D263`): clips 453 and 454 of 2010 (18 votes each, tuning) and two held meetings of 2016 (42 votes together). Nobody knows which meeting of a pair the minutes belong to; the four are counted apart, have no line in either file, and so cannot be drawn into a sample. Every other meeting with a minutes vote has a minutes link and a cached text.
+
+### What the reader gives for the paired votes
+
+| | 2010 | 2016 | 2022 | all |
+|---|---|---|---|---|
+| paired | 367 | 663 | 440 | 1,470 |
+| a declaration read | 367 | 662 | 440 | 1,469 (99.9%) |
+| a declared result | 367 | 657 | 440 | 1,464 (99.6%) |
+| a role other than `unknown` | 362 | 654 | 440 | 1,456 (99.0%) |
+| opens a document | 260 | 496 | 336 | 1,092 (74.3%) |
+| a number read | 211 | 419 | 287 | 917 |
+| a caption | 229 | 449 | 292 | 970 |
+| a motion | 353 | 641 | 439 | 1,433 (97.5%) |
+| a unit | 366 | 656 | 436 | 1,458 (99.2%) |
+| a unit that is a stored vote | 366 | 656 | 436 | 1,458 |
+
+A number is read for 917 of the 970 votes that open a document and are not the consent agenda's (94.5%); the 53 without one are documents whose passage holds no heading line. Every unit the reader gives is a stored vote that was paired, so part two can link a vote and the votes of its unit as one for all 1,458. The twelve with no unit are the twelve procedural votes.
+
+### The declared result against the stored result
+
+The stored `result` is the count's (`D258`). Of 1,464 declared results 1,432 are the stored one and 32 are not: 14 of 2010, 14 of 2016, 4 of 2022; 19 in tuning meetings and 13 in held ones. The nineteen, as the command lists them:
+
+    result differs: vote 9754 2010-01-05 clip 437 stored passed 4-4 declared "the motion to amend the agreement NOT adopted due to a tie vote"
+    result differs: vote 9755 2010-01-05 clip 437 stored passed 4-4 declared "the motion NOT adopted due to a tie vote"
+    result differs: vote 9683 2010-03-09 clip 451 stored passed 5-1 declared "the motion to give unanimous consent NOT granted"
+    result differs: vote 9589 2010-06-08 clip 466 stored passed 9-0 declared "the ordinance NOT adopted"
+    result differs: vote 9590 2010-06-08 clip 466 stored passed 9-0 declared "the ordinance NOT adopted"
+    result differs: vote 9578 2010-06-15 clip 467 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+    result differs: vote 9579 2010-06-15 clip 467 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+    result differs: vote 9559 2010-06-22 clip 468 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+    result differs: vote 9560 2010-06-22 clip 468 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+    result differs: vote 9561 2010-06-22 clip 468 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+    result differs: vote 9549 2010-07-06 clip 470 stored passed 4-4 declared "the substitute motion to defer the ordinance two (2) weeks NOT adopted"
+    result differs: vote 9387 2010-10-12 clip 485 stored passed 3-3 declared "the resolution NOT adopted"
+    result differs: vote 5788 2016-02-23 clip 944 stored passed 6-2 declared "the ordinance was NOT adopted"
+    result differs: vote 5791 2016-02-23 clip 944 stored passed 4-4 declared "the motion not adopted"
+    result differs: vote 5804 2016-02-23 clip 944 stored passed 5-1 declared "the motion to give unanimous consent NOT adopted and said ordinance is held over until March 1, 2016"
+    result differs: vote 5437 2016-08-16 clip 991 stored passed 4-4 declared "the ordinance NOT adopted"
+    result differs: vote 5440 2016-08-16 clip 991 stored passed 203-0 declared "the resolution NOT adopted"
+    result differs: vote 2493 2022-06-28 clip 1559 stored passed 8-1 declared "the ordinance not adopted due to the item being an item of permanent operation and therefore needing unanimous consent to be adopted at it's first reading"
+    result differs: vote 2346 2022-10-18 clip 1601 stored passed 8-1 declared "the ordinance not adopted due to the item being an item of permanent operation and therefore needing unanimous consent to be adopted at it's first reading"
+
+By the declarations' own words they are of five kinds: a tie stored as `passed` (six, the parser's rule that a tie passes); a resolution of denial adopted with no aye for the application, stored `failed` (five, `D258`'s case); unanimous consent refused, or an ordinance of permanent operation not adopted, on a count that passes (four); a document declared not adopted on a count that passes, 9-0 twice and 6-2 once (three); and a stored count that is itself wrong, `203-0` (one, in clip 991). The session printed these lines and did not open the passages behind them; whether each declaration was read right is for the sample, which drew 12 of the 19.
+
+### The stored number against the number read
+
+`votes.resolution_number` and the number the reader gives a vote (the first heading of the passage its own span opens) can be compared for 470 paired votes: 469 agree and 1 differs (a vote of 2010 in a tuning meeting). For the other 1,000 there is nothing to compare: 73 have a stored number and none read, 447 a number read and none stored, 480 neither. The 447 are votes whose own passage prints a heading and whose stored row holds no number. Of the 73, 53 are the consent agenda's vote, to which the reader gives no number of its own, 19 open no document, and 1 opens a document with no heading line.
+
+Counted over the two files with `jq` (`m5-scripts/02-by-class.sh`), the stored number against the number of the vote's unit, which for the second vote of a pair is the pair's document: in the tuning file 212 the same and 9 that differ (1, 6, 2 by year), 30 stored where the unit has none, 416 where the unit has a number and none is stored, 74 neither; in the held file 257 the same, 1 that differs, 34, 364 and 73.
+
+`first and last heading differ=2`: for two paired votes, both of 2010, `own_number` (the last heading, `D255`) would give another number than the first heading.
+
+### What the re-read would still rewrite
+
+`scripts/reread_minutes_votes.py detect --city birmingham` on the copy, its first four lines:
+
+    city=birmingham votes read=1551
+    stored tally is not its own text's=15 (no Nays line of its own=3)
+    cannot tell, no context in the stored text=0
+    meetings=11
+
+15 stored votes in 11 meetings hold a tally that is not their own text's: 4 of 2010 in 3 tuning meetings, 11 of 2016 in 8 meetings (6 votes in 4 tuning meetings, 5 in 4 held ones), none of 2022. Three of them have an `Ayes:` line with no `Nays:` line of its own (2 of 2010, 1 of 2016). The lines after the fourth name single votes and were counted, not read. Beside M5's pairing, which found 11 stored rows by the first reading alone and 3 not at all: the two are different rules (`detect` compares a row's stored counts with the tally of its own stored text; the pairing compares its stored text with the minutes), and which votes each names was not compared.
+
+### The promotion rule
+
+The plan's rule for the design of step 3: in each year at least 95% of the minutes votes of meetings whose minutes were read are paired, a declaration is read for at least 98% of the paired, and fewer than 3% of roles are `unknown`. All three hold in each year: paired 99.5%, 99.8% and 100.0%; declared 100.0%, 99.8% and 100.0%; `unknown` 1.4%, 1.4% and 0.0%. Whether what was read is right is not in these figures; that is the sample's.
+
+### The reading sample
+
+`scripts/vote_pilot.py sample-passages --passages $RUN/out/passages-tuning.jsonl --out-dir $RUN/out` wrote `$RUN/out/passage-sample.tsv` (120 rows) and `$RUN/out/passage-sample.md` (the sheet, 318 kB). The population is the 636 lines of the tuning file that are not of the eight clips the plan's author and M4 read by eye (478, 482, 483, 955, 985, 991, 1602, 1611; 105 lines): 184 of 2010, 277 of 2016, 175 of 2022. The year stratum is 30 votes of each year, those with the lowest md5 of `passage-sample:<vote id>`. The rare stratum is the 30 with the lowest such md5 among the 44 votes of the rest whose role is not `adoption`, `unanimous_consent` or `consent_block`, or whose declared result is not the stored one, or whose span holds two or more introductions (18 of 2010, 9 of 2016, 3 of 2022 were drawn). The twin clips 453 and 454 have no line in the file and so none in the sample; every sampled clip is a tuning meeting's by the arithmetic of its id (42 clips). A second run wrote the same bytes (sha256 of the TSV `f56f6388...`, of the sheet `078f9b6c...`).
+
+Each row has the columns `n`, `stratum`, `vote_id`, `clip`, `meeting_date`, `role`, `declared_result`, `stored_result`, `number`, `unit_vote_id`, `opens_document`, and five that are empty: `proposed`, `wrong_fields` and `quote` for M6, `operator` and `operator_note` for the operator. The sheet gives, for each `n`, the minutes' address, the reading in one line (with the number and caption of the unit's document when the unit is another vote), the passage (whole under 1,600 characters, else its first and last 800), the tally, the 400 characters the minutes print after the tally, and the declaration, the motion and the caption as read. The two files are not in this directory yet: M6 reads them, fills its three columns, and copies them here. The session that drew the sample printed counts of it and did not open its rows.
