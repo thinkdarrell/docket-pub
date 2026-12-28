@@ -1,0 +1,53 @@
+How a row of a blind sheet of proposed links is read (plan birmingham-vote-linking-pilot-rematch, M6).
+Written before any row was read and before the keyed file or any proposal was seen.
+
+The blind order
+  A reading is made from the blind sheet, the minutes of the row's own meeting and the items the
+  sheet lists for that meeting, and from nothing else. Not opened, printed or searched before the
+  blind readings are committed: the keyed file (tuning-sample.tsv, tuning-sample-2.tsv), any
+  proposed-links file, any passages file, src/docket/analysis/vote_item_match.py and its tests, the
+  stored links of any vote. scripts/vote_pilot.py is not run. Only meetings of class tuning are
+  read; mins.py refuses any other.
+
+The tools (run from the worktree root with venv/bin/python; SHEET is the blind .md)
+  view.py SHEET 3 5 18      the rows, a long printed document cut to its head, key lines and foot
+  view.py SHEET --full 3    a row whole
+  items.py SHEET 944        the items of the meeting, 170 characters each (--full: 300 of text)
+  items.py SHEET 944 word word   the items that hold every word (the reader chooses the words)
+  mins.py 944 'pattern'     where a pattern of the reader's stands in the minutes, between which tallies
+  mins.py 944 --tallies     each tally with the words before it
+  mins.py 944 --at 41200 1500   the minutes from an offset
+
+A row that asks "which item"
+  The answer is the printed number of the item of the meeting whose matter the vote acted on, or
+  none. The matter is the resolution, ordinance or other business the vote's unit is about: the
+  document introduced before the vote, or the matter its motion names.
+  - A motion for unanimous consent and the adoption after it are of the same document and take its item.
+  - A motion to amend, defer, delay, refer, table, continue, substitute or reconsider takes the item
+    of the document it is about (the operator's ruling of 2026-12-28).
+  - A motion that only governs how the meeting is run takes no item, even made during the debate of
+    a document: to suspend the rules, to let someone speak, on speaking time, to cut off debate, to
+    challenge the chair, to recess, to adjourn, to go into executive session. Answer none.
+  - A document that is not on the agenda as listed (a resolution from the floor, an item added at
+    the meeting, a matter the items of the sheet do not hold) takes none. The note says so.
+  - The item must be the same matter, not a like one: the same party, address, case number, amount
+    or subject. Two demolitions at two addresses are two items. Where the agenda lists the same text
+    twice, or two items equally fit, give the one the reading holds likelier and name the other in
+    the note; where the words cannot settle it, give the likelier and say `unsure`
+    in the note, so that the comparison shows it.
+  - A meeting with no `Items of clip` section in the sheet has no listed items: none.
+  The quotation is at most 200 characters of the minutes (of the unit's own words) that show the
+  matter: the words that also stand in the item, or for none the motion or the title.
+
+A row that asks about one item (the vote is the consent agenda's)
+  yes: the item's document is among the matters the consent agenda's vote adopted. The minutes
+  print the consent resolutions before that vote's tally; the item's own words (party, address,
+  amount, case number) stand there, in the stretch between the tally before the consent vote (or
+  the head of the minutes) and the consent vote's tally, and no roll call of its own was taken on it.
+  no: the item was voted on by itself (its document is followed by a tally of its own, before or
+  after the consent vote), or was withdrawn, deferred or not taken up, or its words are nowhere in
+  the minutes. Several patterns are tried (an address, a name, an amount with and without commas)
+  before `nowhere` is concluded; the note says what was searched.
+  The quotation is at most 200 characters of the minutes that show the item's document where it stands.
+
+The quotation is the minutes' own words, copied, on one line (line ends become spaces), with no tab.
