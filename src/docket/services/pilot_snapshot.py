@@ -402,6 +402,18 @@ def _snapshot_rows(cur) -> int | None:
     return cur.fetchone()[0]
 
 
+def _row_counts(cur) -> dict[str, int]:
+    """The row count of every table of the public schema."""
+    cur.execute(
+        """SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE c.relkind = 'r' AND n.nspname = 'public' ORDER BY c.relname""")
+    counts = {}
+    for (table,) in cur.fetchall():
+        cur.execute(f"SELECT count(*) FROM {_column_list([table])}")
+        counts[table] = cur.fetchone()[0]
+    return counts
+
+
 def _foreign_keys(cur) -> list[tuple[str, str, str, str, bool]]:
     """`(table, column, target table, target column, not null)` for every one-column foreign
     key of the tables of `TABLES`."""
@@ -427,8 +439,9 @@ def load_snapshot(run_dir: Path, from_dir: Path) -> dict:
     a column of the files that the copy's table lacks, named, and a column that must be
     set NULL and may not be.
 
-    Then, in the same transaction: the eight tables are emptied, with everything that
-    points at them, of the rows the migrations seeded (`cleared`); each table's file is
+    Then, in the same transaction: the eight tables are emptied, with every table that
+    points at them (TRUNCATE ... CASCADE), of the rows the migrations seeded, and
+    `cleared` names each table that lost rows, in the order of their names; each table's file is
     read into a temporary table, and from there into the table, in the order of `TABLES`.
     On the way, a foreign-key column that points at a table the export does not carry is
     set NULL on every row, and one that may be NULL and points at a row the export does
@@ -476,13 +489,10 @@ def load_snapshot(run_dir: Path, from_dir: Path) -> dict:
                 if not not_null:
                     to_null[table].append((column, target, target_column))
 
-            cleared = []
-            for table in TABLES:
-                cur.execute(f"SELECT count(*) FROM {table}")
-                count = cur.fetchone()[0]
-                if count:
-                    cleared.append((table, count))
+            before = _row_counts(cur)
             cur.execute("TRUNCATE " + ", ".join(TABLES) + " CASCADE")
+            after = _row_counts(cur)
+            cleared = [(table, before[table]) for table in sorted(before) if after[table] != before[table]]
 
             loaded = []
             nulled = []

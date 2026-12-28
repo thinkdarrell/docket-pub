@@ -675,10 +675,19 @@
    ]
   },
   {
-   "label": "load: the cleared rows are counted",
+   "label": "load: every table that lost rows is named, a table the cascade reached too",
    "file": "src/docket/services/pilot_snapshot.py",
-   "find": "                if count:\n                    cleared.append((table, count))",
-   "replace": "                if False:\n                    cleared.append((table, count))",
+   "find": "for table in sorted(before) if after[table] != before[table]]",
+   "replace": "for table in TABLES if after[table] != before[table]]",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a table that lost no row is not named",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "for table in sorted(before) if after[table] != before[table]]",
+   "replace": "for table in sorted(before) if before[table]]",
    "tests": [
     "tests/services/test_pilot_snapshot.py"
    ]

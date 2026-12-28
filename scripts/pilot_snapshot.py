@@ -40,7 +40,8 @@ Loads the export in DIR2 into the database `DIR/database-url` names, in one tran
 Refused for a database whose name does not begin `docket_pilot_`, one that is not on this
 machine, one that is not empty, and files that are not the manifest's. It prints
 
-    cleared: <table> rows=<n>                             (the rows the migrations seeded)
+    cleared: <table> rows=<n> (rows the migrations seeded)   (each table emptied, those the
+                                                              eight tables' truncate cascades to too)
     <table> rows=<n>                                      (eight lines)
     set NULL: <table>.<column> rows=<n> (<why>)
     loaded: 8 tables from <the source database's name> as of <time>

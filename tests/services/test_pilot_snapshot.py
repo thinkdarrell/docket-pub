@@ -775,7 +775,10 @@ def test_load_gives_the_same_rows_value_for_value(tmp_path, tmp_path_factory):
     s = _seed()
     ps = _ps()
     run = _empty_copy(tmp_path_factory)
-    _copy_sql(run, "INSERT INTO municipalities (slug, name, adapter_class) VALUES ('seeded', 'Seeded', 'X')")
+    # What a database the migrations built holds: a city, and rows of tables that point at it.
+    _copy_sql(run, "INSERT INTO municipalities (id, slug, name, adapter_class) VALUES (1, 'seeded', 'Seeded', 'X')")
+    _copy_sql(run, "INSERT INTO districts (municipality_id, name) VALUES (1, 'District 1'), (1, 'District 2')")
+    _copy_sql(run, "INSERT INTO council_members (municipality_id, name) VALUES (1, 'A Member')")
     out, manifest = _export(tmp_path)
 
     loaded = ps.load_snapshot(run, out)
@@ -784,7 +787,8 @@ def test_load_gives_the_same_rows_value_for_value(tmp_path, tmp_path_factory):
     assert loaded["source_database"] == _database_of(_test_url())
     assert loaded["exported_at"] == manifest["exported_at"]
     assert loaded["tables"] == [(table, len(s["expect"][table])) for table in TABLES]
-    assert loaded["cleared"] == [("municipalities", 1)]
+    # Every table that lost rows is named, the two the truncate reached by its cascade too.
+    assert loaded["cleared"] == [("council_members", 1), ("districts", 2), ("municipalities", 1)]
     assert [row["slug"] for row in _copy_sql(run, "SELECT slug FROM municipalities")] == [SLUG]
     # Four columns point at tables the export does not carry; one member row names a
     # council member of another city, who is not in the export.

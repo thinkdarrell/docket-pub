@@ -178,6 +178,10 @@ Every entry below is the author's, made on 2026-12-28 (UTC) while writing the pl
   Rationale: each makes SELECTs only (two and one), on the copy, and a declaration that no test can tell from its absence is a claim the code does not need. They run in a session that may not write (`test_url_and_meetings_run_in_a_session_that_may_not_write`). The export, which is pointed at production, is the one command whose declaration is the safety property, and it is pinned twice.
   Date/Author: 2026-12-28, M1 session.
 
+- Decision (M1 session): `load` names every table its truncate emptied, not the eight alone: it counts the rows of every table of the public schema before and after the TRUNCATE ... CASCADE and prints `cleared: <table> rows=<n> (rows the migrations seeded)` for each whose count changed, in the order of their names.
+  Rationale: the cascade reaches every table that points at the eight. On a database the migration runner has just built that is three more tables that hold rows, `districts` (20), `mayoral_terms` (2) and `priority_badges_config` (4), and a listing that named only `municipalities` and `council_members` would have left a later session to find the other three empty with nothing to say why. `outlets` and `priority_badge_templates` point at none of the eight and keep their rows. M2 runs on a copy in which Birmingham has no district, no mayoral term and no badge configuration (see the note under Concrete Steps).
+  Date/Author: 2026-12-28, M1 session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-28 (UTC), nothing has been executed and there is no outcome to report. The closing milestone writes here what was found against the Purpose. The plan stays under `plans/active/` after M7; the move to `plans/completed/` and the closing retrospective are the retro's.
