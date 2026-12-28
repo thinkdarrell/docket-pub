@@ -1,0 +1,22 @@
+rows=181 quotations in the minutes=181 not=0 
+proposed links: 122 cannot tell=2 right=118 wrong=2
+  consent_section  rows=30 right=29 wrong=1 cannot tell=0 | threshold ceil(0.95 n)=29 | holds
+  amount           rows=30 right=30 wrong=0 cannot tell=0 | threshold ceil(0.95 n)=29 | holds
+  case_number      rows=14 right=14 wrong=0 cannot tell=0 | threshold ceil(0.95 n)=14 | too small to show 95% (fewer than 20 rows); no miss
+  cited_number     rows= 6 right= 6 wrong=0 cannot tell=0 | threshold ceil(0.95 n)=6 | too small to show 95% (fewer than 20 rows); no miss
+  text             rows=30 right=27 wrong=1 cannot tell=2 | threshold ceil(0.95 n)=29 | does not hold
+  text+order       rows=12 right=12 wrong=0 cannot tell=0 | threshold ceil(0.95 n)=12 | too small to show 95% (fewer than 20 rows); no miss
+all links as drawn: right=118 of 122 (96.7%) | threshold ceil(0.97 n)=119 | does not hold | were the 2 `cannot tell` ruled right: 120 of 122, holds
+links as drawn without the consent agenda's: right=89 of 92 (96.7%) | threshold ceil(0.97 n)=90 | does not hold | were the 2 `cannot tell` ruled right: 91 of 92, holds
+weighted by each method's share of the held_out proposals the sample was drawn from (clip 1572 left out), with the consent agenda's links (1415 links): 96.46% right | threshold 97% | does not hold | were the `cannot tell` ruled right: 96.95%, does not hold
+weighted by each method's share of the held_out proposals the sample was drawn from (clip 1572 left out), without them (227 links): 95.37% right | threshold 97% | does not hold | were the `cannot tell` ruled right: 98.46%, holds
+weighted by each method's share of all held_out proposals, with the consent agenda's links (1450 links): 96.44% right | threshold 97% | does not hold | were the `cannot tell` ruled right: 96.95%, does not hold
+weighted by each method's share of all held_out proposals, without them (232 links): 95.26% right | threshold 97% | does not hold | were the `cannot tell` ruled right: 98.42%, holds
+votes proposed no link: 59 right=32 should link=27 | threshold floor(0.05 n)=2 | recorded, does not decide the bar (the operator, 2026-12-28)
+  by year: 2010 rows=20 should link=2; 2016 rows=20 should link=13; 2022 rows=19 should link=12
+  by reason: no_candidate rows=26 should link=2; no_items rows=18 should link=12; procedural rows=1 should link=0; two_or_more rows=14 should link=13
+  by kind: like items of one series, within the lead (two_or_more)=12; the copy holds no item row for the meeting (no_items)=12; the item file holds no text of the item, only a stub=3
+  of the 41 rows of meetings that have item rows: should link=15
+votes proposed `no_item`: 1 right=1 should have had a link=0
+all rows: cannot tell=2 right=150 should link=27 wrong=2
+wrote: docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample.tsv and docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample.md

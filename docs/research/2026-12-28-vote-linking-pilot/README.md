@@ -730,3 +730,54 @@ Mending stopped on the plan's second condition: two kinds with two or more rows 
 ### What this does and does not show
 
 It shows the matcher on meetings its rules were written against, by one session's proposals over readings made by sessions it started; the operator's ruling is not in it. It does not show the matcher on unread meetings: no held_out or reserve meeting was read, and nothing here was run with `--class held_out`. The second sample shares 37 questions with the first, so its figure is of 51 new rows more than of 88.
+
+## The final sample (part two, M8)
+
+The one measurement of the rematch on meetings no one had read: 181 rows of the held_out class, 122 proposed links and 59 votes proposed no link, drawn by M7 with the rules fixed at `bdc3211`. This is the spend of the held_out class. The verdicts below are the M8 session's proposals; the operator's column of `part-two/final-sample.tsv` is empty and the ruling is the operator's. `part-two/final-sample.md` is the sheet to rule from (58,570 bytes: the rows not proposed `right` first, by kind of miss, then every row); `part-two/m8-figures.txt` is what `m8-scripts/settle.py` printed.
+
+### How it was read
+
+The two rule files had M7's sha256 (`51342220b319...`, `6dddd0c20f61...`). The conventions (`part-two/m8-scripts/conventions.txt`) were committed at `2e3ed15` before any row was read. Six reading sessions, each with one batch of meetings, a scratch directory of its own and one output file of its own, read the rows from the blind sheet, the minutes and, where the sheet's 300 characters of an item did not settle a row, the agenda's text; none was given the keyed file or any proposal. By program every row 1 to 181 has exactly one reading, each batch file holds only rows of its own meetings, and every quotation stands in the minutes of its meeting. The blind pair was committed at `585037e`; `compare-links` was run after that, once, and its output committed at `8219801`. Then each differing row was read against the minutes by the M8 session. No single reader saw all 181 rows.
+
+### The proposed links, each beside its threshold
+
+Right of read, as proposed (per method at least `ceil(0.95 n)`, overall at least `ceil(0.97 n)`):
+
+| method | rows | right | wrong | cannot tell | threshold | as proposed |
+|---|---|---|---|---|---|---|
+| consent_section | 30 | 29 | 1 | 0 | 29 | holds |
+| amount | 30 | 30 | 0 | 0 | 29 | holds |
+| text | 30 | 27 | 1 | 2 | 29 | does not hold (29 of 30, and holds, were the two `cannot tell` ruled right) |
+| case_number | 14 | 14 | 0 | 0 | 14 | too small to show 95%; no miss |
+| cited_number | 6 | 6 | 0 | 0 | 6 | too small to show 95%; no miss |
+| text+order | 12 | 12 | 0 | 0 | 12 | too small to show 95%; no miss |
+| all links, as drawn | 122 | 118 | 2 | 2 | 119 | does not hold (120 of 122, and holds, were the two ruled right) |
+| as drawn, without the consent agenda's | 92 | 89 | 1 | 2 | 90 | does not hold (91 of 92, and holds, were the two ruled right) |
+
+Weighted by each method's share of the held_out proposals the sample was drawn from (1,415 links with clip 1572 left out: consent_section 1,188, amount 90, case_number 14, cited_number 6, text 105, text+order 12), against 97%: with the consent agenda's links 96.46%, does not hold (96.95% were the two ruled right, still under); without them (227 links) 95.37%, does not hold (98.46% were the two ruled right, holds). By the shares of all 1,450 held_out proposals the four figures are 96.44%, 96.95%, 95.26% and 98.42%. The weighted figure with the consent agenda's links rests on one row: the consent agenda's links are 84 in 100 of all proposed links, and one miss in thirty sampled puts the whole under 97% whatever the other methods do.
+
+So, as proposed: `amount` and `consent_section` hold; `text` holds or not by the ruling on rows 40 and 73; the overall figure as drawn holds or not by the same two rows; the weighted overall figure with the consent agenda's links does not hold either way.
+
+### The rows that are not right
+
+Two links are proposed `wrong`. Row 5 (clip 474): the consent agenda's vote is given item 4, marked `CONSENT(ph)`, which the minutes defer after the last tally by a motion of its own ("be deferred to the regular meeting on Tuesday, August 10, 2010"); its words stand nowhere before the consent vote. Row 84 (clip 1003): Resolution No. 2433-16 from the floor, opposing statewide Amendment 14, is given item 23, a demolition at 14 Center Place S.W., by `text` (0.510 over 0.351); no item of the agenda holds the resolution.
+
+Two links are held `cannot tell`, rows 40 and 73 (clip 949), the adoption and the motion for unanimous consent of one ordinance, so one link of one unit counted twice. The minutes adopt Ordinance No. 16-61, "$42,735,000 General Obligation Refunding Bonds, Series 2016-B"; the proposed item 57 prints "$23,990,000.00 General Obligation Refunding Bonds, Series 2016A [First Reading]". It is the only bond ordinance of the minutes and the only bond item of the agenda; the blind reading gave 57 with `unsure`, as the matcher does. The minutes do not say the two are one matter, and the session does not settle it for the matcher or against it.
+
+### The votes proposed no link
+
+Of the 59, 32 are right and 27 should have had a link, beside `floor(0.05 n)` = 2. By the operator's word of 2026-12-28 this figure does not decide the bar: it is the share of the unlinked votes that hand rulings, or a mended item side, would link. By year: 2 of 20 (2010), 13 of 20 (2016), 12 of 19 (2022). By the kind of miss:
+
+- Like items of one series, within the lead, 12 rows (the proposal's reason is `two_or_more` on each): sixteen fund budget ordinances of clip 993 that differ in the fund's name alone (rows 16, 56, 67, 78, 103); nine quit deeds to the Salvation Army of clip 945 that differ by the City Account alone (52, 55, 60, 70, 75); two urban renewal plans of clip 1578 (59, 165). In each the minutes print the word that tells the items apart.
+- The item file holds no text of the item, only a stub, 3 rows: items 21 and 46 of clip 474, whose text is `WITH 1 & 21` and the like (153, 25), and addendum item 60 of clip 1534, whose text is `GMB Basketball` (152). This is the item side's, not the matcher's.
+- The copy holds no item row for the meeting (`no_items`), 12 of the 18 such rows: clips 954 (42, 57, 87) and 1541 (54, 58, 133, 150, 151, 158, 162, 163, 167). The readers found each matter in the agenda's own text by its `ITEM` number; row 133 is the consent agenda's vote of clip 1541. No program could link these until the two agendas have item rows. The other 6 rows of these meetings are resolutions from the floor.
+
+Leaving out the 18 rows of the two meetings with no item rows, 15 of 41 should have had a link. The one vote proposed `no_item` (row 97, a motion to go into executive session) is right: no `no_item` row should have had a link.
+
+### Where the blind reading was the slip
+
+On no differing row was the blind reading wrong about the minutes. On row 133 the blind reading's `none` came from a gap in the M8 session's convention (one number cannot answer the consent agenda's vote of a meeting with no listed items); the comparison read it `right` and the session proposes `should link`. The committed blind table is unchanged.
+
+### What this does and does not show
+
+It shows that a link the matcher proposes on unread meetings is nearly always the right item (118 of 122, or 120 by the ruling on one bond ordinance), that both wrong links are of kinds the tuning reading did not mend (a consent item deferred after the consent vote; a floor resolution drawn to a short item by its words), and that the votes left without a link are far more often linkable than on tuning: nearly half of them, mostly series of like items in 2016 and two meetings whose agendas have no item rows. It does not show 95% for `case_number`, `cited_number` or `text+order`, which have 14, 6 and 12 rows. The 30 consent rows come from 17 consent votes and the weighted figure leans on them. The two meetings with no items were read against the agenda's text, a convention M6 did not use, so the unlinked figure is not like for like with M6's. Nothing was mended after this reading, and nothing can be measured blind on held_out again.
