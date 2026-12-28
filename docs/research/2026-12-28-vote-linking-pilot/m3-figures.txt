@@ -1,0 +1,241 @@
+==== m3-01-signs.txt
+guard passed: docket_pilot_votes
+2026-12-28T11:40:47Z
+2010 description 564 U+2013 '–'
+2010 description 294 U+2019 '’'
+2010 description 281 U+201C '“'
+2010 description 277 U+201D '”'
+2010 description 42 U+00BC '¼'
+2010 description 7 U+00BD '½'
+2010 description 7 U+00E9 'é'
+2010 description 1 U+2018 '‘'
+2010 description 1 U+2014 '—'
+2010 title 493 U+2013 '–'
+2010 title 275 U+201C '“'
+2010 title 271 U+201D '”'
+2010 title 247 U+2019 '’'
+2010 title 40 U+00BC '¼'
+2010 title 7 U+00E9 'é'
+2010 title 4 U+00BD '½'
+2010 title 3 U+00A0 U+00A0 '\xa0\xa0'
+2010 title 1 U+2018 '‘'
+2010 title 1 U+00A0 U+00A0 U+00A0 '\xa0\xa0\xa0'
+2010 title 1 U+00A0 '\xa0'
+2016 title 57 U+00E2 U+20AC U+201C 'â€“'
+2016 title 32 U+00E2 U+20AC U+0153 'â€œ'
+2016 title 29 U+00E2 U+20AC U+009D 'â€\x9d'
+2016 title 27 U+00C2 U+00A7 'Â§'
+2016 title 18 U+00E2 U+20AC U+2122 'â€™'
+2016 title 13 U+00A0 '\xa0'
+2016 title 4 U+00C2 U+00BC 'Â¼'
+2016 title 4 U+00C3 U+00A9 'Ã©'
+2016 title 3 U+2013 '–'
+2016 title 3 U+2019 '’'
+2016 title 2 U+201D '”'
+2016 title 1 U+00C2 U+00A0 'Â\xa0'
+2016 title 1 U+00A7 '§'
+2016 title 1 U+00C2 U+00AE 'Â®'
+2016 title 1 U+00E2 U+20AC 'â€'
+2016 title 1 U+00C2 'Â'
+2022 description 238 U+201D '”'
+2022 description 228 U+201C '“'
+2022 description 210 U+2019 '’'
+2022 description 206 U+2013 '–'
+2022 description 157 U+00A7 '§'
+2022 description 38 U+00BC '¼'
+2022 description 12 U+2122 '™'
+2022 description 6 U+00E9 'é'
+2022 description 4 U+00BD '½'
+2022 description 2 U+00AE '®'
+2022 description 2 U+2018 '‘'
+2022 title 236 U+201D '”'
+2022 title 226 U+201C '“'
+2022 title 225 U+2013 '–'
+2022 title 164 U+2019 '’'
+2022 title 157 U+00A7 '§'
+2022 title 26 U+00BC '¼'
+2022 title 12 U+2122 '™'
+2022 title 6 U+00E9 'é'
+2022 title 2 U+00AE '®'
+2022 title 2 U+2018 '‘'
+
+==== m3-02-compare-readonly.txt
+guard passed: docket_pilot_votes
+2026-12-28T11:48:40Z
+old code is: /tmp/claude-1000/s/309235200558/scratchpad/old/src/docket/analysis/agenda_match.py False
+new code is: /home/thinkdarrell/docket-pub/.claude/worktrees/birmingham-vote-pilot/src/docket/analysis/agenda_match.py True
+== 2022
+ad995c89b639ac2b739b1a3a760bb5fe8ee7fd6e9f8779cbb79fc0382ff52db3  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/plan-2022-before-the-mend.jsonl
+ad995c89b639ac2b739b1a3a760bb5fe8ee7fd6e9f8779cbb79fc0382ff52db3  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/plan-2022-with-the-mend.jsonl
+2ee263b6e351a109f5e9a9fafd1888ee27bbeb2baf44440e1f80fd07a9e19d43  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/dry-run-2022-before-the-mend.txt
+2ee263b6e351a109f5e9a9fafd1888ee27bbeb2baf44440e1f80fd07a9e19d43  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/dry-run-2022-with-the-mend.txt
+2022: the two plan files are the same bytes
+2022: the two listings are the same bytes
+0 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/dry-run-2022-before-the-mend.stderr
+0 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/dry-run-2022-with-the-mend.stderr
+0 total
+-- 2022, with the mend, on the copy as it stands (the text of M2's apply is on it):
+planned=48 skipped=5
+rows by outcome: pdf_row=0 not_an_item=586 not_in_pdf=51 addendum_bare=0 matched_number_only=0 matched_text=2360 text_differs=3 tail_differs=4
+rows that would change=0 ()
+items to insert=0
+unmatched=58 of 2418 rows with a marker (2.40%)
+merge groups=113 rows a merge would retire=134
+exit=0
+-- 2022, M2's dry run (before M2's apply), the same lines:
+planned=48 skipped=5
+rows by outcome: pdf_row=0 not_an_item=586 not_in_pdf=51 addendum_bare=0 matched_number_only=133 matched_text=2227 text_differs=3 tail_differs=4
+rows that would change=2360 (2022=2360)
+items to insert=0
+unmatched=58 of 2418 rows with a marker (2.40%)
+merge groups=113 rows a merge would retire=134
+exit=0
+== 2010
+12c675db3ad52e53e983ad51a8cb6383447260160f5a5bd66b7452c6639ddad4  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/plan-2010-before-the-mend.jsonl
+12c675db3ad52e53e983ad51a8cb6383447260160f5a5bd66b7452c6639ddad4  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/plan-2010-with-the-mend.jsonl
+327d69f4699d971a5f5120f4c224367a7a31782d80b93e62bd02f539266164ad  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/dry-run-2010-before-the-mend.txt
+327d69f4699d971a5f5120f4c224367a7a31782d80b93e62bd02f539266164ad  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/dry-run-2010-with-the-mend.txt
+2010: the two plan files are the same bytes
+2010: the two listings are the same bytes
+0 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/dry-run-2010-before-the-mend.stderr
+0 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/m3-compare/dry-run-2010-with-the-mend.stderr
+0 total
+-- 2010, with the mend, on the copy as it stands (the text of M2's apply is on it):
+planned=50 skipped=2
+rows by outcome: pdf_row=0 not_an_item=661 not_in_pdf=26 addendum_bare=0 matched_number_only=0 matched_text=2018 text_differs=52 tail_differs=7
+rows that would change=0 ()
+items to insert=0
+unmatched=85 of 2103 rows with a marker (4.04%)
+merge groups=48 rows a merge would retire=51
+exit=0
+-- 2010, M2's dry run (before M2's apply), the same lines:
+planned=50 skipped=2
+rows by outcome: pdf_row=0 not_an_item=661 not_in_pdf=26 addendum_bare=0 matched_number_only=1819 matched_text=199 text_differs=52 tail_differs=7
+rows that would change=2018 (2010=2018)
+items to insert=0
+unmatched=85 of 2103 rows with a marker (4.04%)
+merge groups=48 rows a merge would retire=51
+exit=0
+2026-12-28T11:48:43Z
+
+==== m3-03-dump-and-dry-run-2016.txt
+guard passed: docket_pilot_votes
+2026-12-28T11:48:59Z
+pg_dump exit=0
+6bf0176630b58b1ab64599198806f23917481e247a9e1e338115ca252a26f78a  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/copy-before-m3.dump
+-rw-r--r-- 1 thinkdarrell thinkdarrell 6769192 Dec 28 05:49 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/copy-before-m3.dump
+== 2016 with the mend
+city=birmingham window=2016-01-01..2016-12-31 meetings=53
+planned=49 skipped=4
+skipped, no marker found in the text=1
+skipped, no stored items=3
+rows by outcome: pdf_row=0 not_an_item=658 not_in_pdf=125 addendum_bare=0 matched_number_only=42 matched_text=3127 text_differs=15 tail_differs=1
+rows that would change=3169 (2016=3169)
+items to insert=0
+unmatched=141 of 3310 rows with a marker (4.26%)
+values that would change: is_consent=5 sponsor=1866 dollars_amount=220 topic=560
+values that would become empty=0
+hearings, old title against new: newly read=25 date newly found=0 no longer read=0 date differs=0 same=3144
+merge groups=40 rows a merge would retire=46
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=3169 (completed=3077, data_quality_skipped=42, failed_permanent=1, withdrawn=49)
+description bytes to add=1903607
+skipped: 2016-07-26 clip 988 no stored items
+skipped: 2016-06-28 clip 985 no stored items
+skipped: 2016-05-25 clip 972 no marker found in the text
+skipped: 2016-04-26 clip 954 no stored items
+nothing written
+exit=0
+      0 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/agenda-dry-run-2016-with-the-mend.stderr
+4790800 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/agenda-plan-2016-with-the-mend.jsonl
+4790800 total
+== 2016, M2's
+city=birmingham window=2016-01-01..2016-12-31 meetings=53
+planned=49 skipped=4
+skipped, no marker found in the text=1
+skipped, no stored items=3
+rows by outcome: pdf_row=0 not_an_item=658 not_in_pdf=125 addendum_bare=0 matched_number_only=42 matched_text=3085 text_differs=30 tail_differs=28
+rows that would change=3127 (2016=3127)
+items to insert=0
+unmatched=183 of 3310 rows with a marker (5.53%)
+values that would change: is_consent=5 sponsor=1825 dollars_amount=215 topic=532
+values that would become empty=0
+hearings, old title against new: newly read=25 date newly found=0 no longer read=0 date differs=0 same=3102
+merge groups=38 rows a merge would retire=44
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=3127 (completed=3035, data_quality_skipped=42, failed_permanent=1, withdrawn=49)
+description bytes to add=1882811
+skipped: 2016-07-26 clip 988 no stored items
+skipped: 2016-06-28 clip 985 no stored items
+skipped: 2016-05-25 clip 972 no marker found in the text
+skipped: 2016-04-26 clip 954 no stored items
+nothing written
+STOP: unmatched share 5.53% is above 5%
+exit=4
+2026-12-28T11:49:00Z
+
+==== m3-04-agenda-apply-2016.txt
+guard passed: docket_pilot_votes
+2026-12-28T11:49:13Z
+== 2016 first apply
+skipped: 2016-07-26 clip 988 no stored items
+skipped: 2016-06-28 clip 985 no stored items
+skipped: 2016-05-25 clip 972 no marker found in the text
+skipped: 2016-04-26 clip 954 no stored items
+database size before=55310015 bytes
+meetings applied=49 faulted=0 rows updated=3169 items inserted=0 rows left alone by the guard=0
+database size before=55310015 after=63002303 bytes
+exit=0
+50
+0 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/agenda-apply-2016.stderr
+49 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/agenda-applied-2016.jsonl
+== 2016 second apply
+city=birmingham window=2016-01-01..2016-12-31 meetings=53
+planned=49 skipped=4
+skipped, no marker found in the text=1
+skipped, no stored items=3
+rows by outcome: pdf_row=0 not_an_item=658 not_in_pdf=125 addendum_bare=0 matched_number_only=0 matched_text=3169 text_differs=15 tail_differs=1
+rows that would change=0 ()
+items to insert=0
+unmatched=141 of 3310 rows with a marker (4.26%)
+values that would change: is_consent=0 sponsor=0 dollars_amount=0 topic=0
+values that would become empty=0
+hearings, old title against new: newly read=0 date newly found=0 no longer read=0 date differs=0 same=0
+merge groups=40 rows a merge would retire=46
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=0 ()
+description bytes to add=0
+skipped: 2016-07-26 clip 988 no stored items
+skipped: 2016-06-28 clip 985 no stored items
+skipped: 2016-05-25 clip 972 no marker found in the text
+skipped: 2016-04-26 clip 954 no stored items
+database size before=63002303 bytes
+meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+database size before=63002303 after=63002303 bytes
+exit=0
+ls: cannot access '/home/thinkdarrell/docket-pub-runs/vote-pilot/out/agenda-applied-2016-second.jsonl': No such file or directory
+2026-12-28T11:49:16Z
+
+==== m3-05-figures.txt
+guard passed: docket_pilot_votes
+2026-12-28T11:49:29Z
+== check after the agenda apply of 2016
+city=birmingham votes=1551
+linked=639 (41.2%)
+no item=2 (procedural=2, off_agenda=0)
+source missing=38
+waiting=872
+2010: votes=405 linked=74 no item=0 source missing=0 waiting=331
+2016: votes=706 linked=340 no item=2 source missing=23 waiting=341
+2022: votes=440 linked=225 no item=0 source missing=15 waiting=200
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+== items by year
+2010: items=2770 headings=667 not headings=2103 with full text=2018 (96.0%) | titles that hold a sign: headings=0 with full text=0 without full text=0 | descriptions that hold a sign=0
+2016: items=3973 headings=663 not headings=3310 with full text=3169 (95.7%) | titles that hold a sign: headings=45 with full text=0 without full text=35 | descriptions that hold a sign=0
+2022: items=3011 headings=593 not headings=2418 with full text=2360 (97.6%) | titles that hold a sign: headings=0 with full text=0 without full text=0 | descriptions that hold a sign=0
+database bytes: 63002303
+

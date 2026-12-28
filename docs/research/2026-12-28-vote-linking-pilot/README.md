@@ -136,3 +136,46 @@ From the three years' figures and the reading; each is for step 2's plan to sett
 10. The apply's `--applied` file holds ids only. The old values of every changed row are in the dry run's `--out` file, so that file must be kept as the undo.
 
 What it does well, on the same figures: every agenda asked for was served (156 of 156), and every one the dry run compared was parsed but four one-page budget-hearing agendas that hold no item; in 2022 and 2016 nine in ten matched rows were matched on their words; and a second apply changed nothing.
+
+## The item side again: 2016 with the mend of mis-decoded titles (M3)
+
+Run by the M3 session on 2026-12-28 between 11:40 and 11:50 UTC, against the copy only, from the script files of `m3-scripts/` (each begins with the guard lines; the reading ones run in a session that may not write). Everything they printed is `m3-figures.txt`. The directing session extended M3 after M2 (the plan's Decision Log): the comparison of a stored title with the agenda's text first reads mis-decoded signs (`mend_misdecoded` in `src/docket/analysis/agenda_match.py`), and 2016 is run again.
+
+What the copy's titles held before, counted over every title and description with no row read (`m3-scripts/01-signs.py`): only titles of 2016 hold signs, `â€“` 57, `â€œ` 32, `â€` and U+009D 29, `Â§` 27, `â€™` 18, `Â¼` 4, `Ã©` 4, `Â` and a no-break space 1, `Â®` 1, and two titles cut inside a sign (`â€`, `Â`).
+
+2022 and 2010 are compared exactly as before. On the copy as it stands, the dry run of each year was run twice, read-only, once with the code of `c72ad8e` (before the mend) and once with the mend, each with `--out`; the two plan files and the two listings of each year are the same bytes (`cmp`; sha256 of the plan files `ad995c89...` for 2022 and `12c675db...` for 2010, of the listings `2ee263b6...` and `327d69f4...`). Beside M2's dry run of the same years, which ran before M2's apply: `unmatched=58 of 2418 rows with a marker (2.40%)` and `unmatched=85 of 2103 rows with a marker (4.04%)`, as then; `not_in_pdf`, `text_differs` and `tail_differs` 51, 3, 4 and 26, 52, 7, as then; the rows M2 matched by number alone or by text (133 and 2,227; 1,819 and 199) are all `matched_text` now (2,360; 2,018), because they hold the agenda's text; `rows that would change=0`.
+
+2016, `agenda-dry-run-2016-with-the-mend.txt` beside M2's `agenda-dry-run-2016.txt`:
+
+                                          M2 (no mend)        M3 (with the mend)
+    planned / skipped                     49 / 4              49 / 4
+    matched_text                          3,085               3,127
+    matched_number_only                   42                  42
+    not_in_pdf                            125                 125
+    text_differs                          30                  15
+    tail_differs                          28                  1
+    unmatched of rows with a marker       183 of 3,310        141 of 3,310
+    unmatched share                       5.53%, STOP         4.26%
+    rows that would change                3,127               3,169
+    description bytes to add              1,882,811           1,903,607
+    merge groups / rows a merge retires   38 / 44             40 / 46
+    exit                                  4                   0
+
+The 42 rows that left the unmatched are the 42 M2 counted as agreeing once decoded (27 `tail_differs`, 15 `text_differs`); the share is the 4.26% M2 computed. The stop rule is as it was (above 5%).
+
+The apply (`agenda-apply-2016.txt`): `meetings applied=49 faulted=0 rows updated=3169 items inserted=0 rows left alone by the guard=0`, `database size before=55310015 after=63002303 bytes`, exit 0. The same line a second time (`agenda-apply-2016-second.txt`): `meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0`, exit 0, and no applied file made. A dump of the copy before this write is `$RUN/out/copy-before-m3.dump` (`pg_dump -Fc`, sha256 `6bf0176630b58b1ab64599198806f23917481e247a9e1e338115ca252a26f78a`); the old values of every changed row are in `$RUN/out/agenda-plan-2016-with-the-mend.jsonl` (every meeting's rows: not to be opened by eye).
+
+What the copy's items hold now (`m3-scripts/05-figures.py`, counts over all meetings):
+
+                                                  2022        2016        2010        all
+    items                                         3,011       3,973       2,770       9,754
+    headings                                      593         663         667         1,923
+    not headings                                  2,418       3,310       2,103       7,831
+    with full text                                2,360       3,169       2,018       7,547
+    share with full text                          97.6%       95.7%       96.0%       96.4%
+
+After M2 the same shares were 97.6%, 0% and 96.0%. Of 2016's titles, 80 still hold a sign: 45 headings and 35 rows that are not headings and were not matched (addenda and floor items the agenda does not print); no row that holds full text does, and no description does. The mend changes no stored value; the titles that were matched hold the agenda's text after their marker.
+
+`check --city birmingham --by-year` after the apply: unchanged, `linked=639 (41.2%)`, the three faults `=0`, `check: ok`, exit 0.
+
+The promotion rule of the plan for 2016, with the mend: 49 of 53 council meetings with an agenda link planned (92.5%) and no stop, so the year now meets it as 2022 and 2010 do. Without the mend it stops. Production holds 449 such titles in 2014 to 2018 (counted read-only by the directing session), so step 2 needs the mend for those five years.
