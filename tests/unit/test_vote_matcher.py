@@ -1082,3 +1082,265 @@ def test_match_all_unmatched_does_not_list_a_meeting_whose_only_unlinked_votes_a
     visited.clear()
     vote_matcher.match_all_unmatched()
     assert visited.count(reader_only) == 1 and visited.count(other) == 1
+
+
+# --- A heading is never a candidate (plan birmingham-vote-links-stop-the-damage, M2) ---
+#
+# A heading is a stored row with no leading marker and no description
+# (`is_heading` in docket.analysis.agenda_match): `ROLL CALL` is the type case.
+# The rows below are in the shape a video player's list holds: a heading with
+# nothing but its words, and items whose titles begin with the clerk's marker.
+
+HEADING_ROWS = (
+    ("H", "ROLL CALL", "1"),
+    ("I", "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", "7"),
+    ("J", "ITEM 6.\nAn Ordinance rezoning certain property for a pharmacy", "8"),
+)
+
+
+def _seed_meeting(title: str, day: str, rows) -> tuple[int, dict]:
+    """Insert a Birmingham meeting and its rows, each (key, title, item_number,
+    is_consent, cue second), none with a description; return the meeting id and
+    the row ids by key. Sweeps an earlier meeting of the same title and day."""
+    ids: dict[str, int] = {}
+    with db() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute("DELETE FROM meetings WHERE title = %s AND meeting_date = %s", (title, day))
+            cur.execute(
+                """INSERT INTO meetings (municipality_id, title, meeting_date, meeting_type)
+                   SELECT id, %s, %s, 'council' FROM municipalities WHERE slug = 'birmingham'
+                   RETURNING id""",
+                (title, day),
+            )
+            mid = cur.fetchone()["id"]
+            for key, row_title, number, is_consent, cue in rows:
+                cur.execute(
+                    """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent,
+                                                 video_timestamp_seconds)
+                       VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+                    (mid, row_title, number, is_consent, cue),
+                )
+                ids[key] = cur.fetchone()["id"]
+        conn.commit()
+    return mid, ids
+
+
+def _delete_meeting(meeting_id: int) -> None:
+    with db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM meetings WHERE id = %s", (meeting_id,))
+        conn.commit()
+
+
+def _insert_minutes_vote(meeting_id: int, raw_text: str) -> int:
+    with db() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                """INSERT INTO votes (meeting_id, source, result, yeas, nays, abstentions,
+                                      confidence, needs_review, raw_text)
+                   VALUES (%s, 'minutes_text', 'passed', 2, 0, 0, 'high', FALSE, %s)
+                   RETURNING id""",
+                (meeting_id, raw_text),
+            )
+            vid = cur.fetchone()["id"]
+        conn.commit()
+    return vid
+
+
+def _all_links(vote_id: int) -> list[tuple]:
+    """Every link row of the vote, active or not: (item id, association type, method, active)."""
+    from docket.db import db_cursor
+    with db_cursor() as cur:
+        cur.execute(
+            "SELECT agenda_item_id, association_type, match_method, is_active FROM vote_agenda_items "
+            "WHERE vote_id = %s ORDER BY agenda_item_id", (vote_id,))
+        return [(r["agenda_item_id"], r["association_type"], r["match_method"], r["is_active"])
+                for r in cur.fetchall()]
+
+
+@pytest.fixture
+def heading_meeting():
+    """A meeting of three rows with no description: the heading H (`ROLL CALL`)
+    and the items I and J, whose titles begin with a marker."""
+    mid, ids = _seed_meeting(
+        "TEST_HEADING", "2099-01-05",
+        [(key, title, number, False, None) for key, title, number in HEADING_ROWS],
+    )
+    yield {"meeting_id": mid, "rows": ids}
+    _delete_meeting(mid)
+
+
+def test_a_vote_whose_text_names_only_the_heading_gets_no_link(heading_meeting):
+    """The words `roll call` stand in the boilerplate near a meeting's first votes. Before the
+    rule the keyword tier filed this vote under the row `ROLL CALL` (`text_similarity`, 0.75);
+    with the heading out of the candidates no tier answers, and nothing is written or counted."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    vid = _insert_minutes_vote(
+        heading_meeting["meeting_id"],
+        "the roll call showed nine members present. the following resolution was introduced by "
+        "councilmember smith, who moved its adoption, which motion was seconded by councilmember "
+        "jones. Ayes: smith, jones Nays: None",
+    )
+
+    result = match_votes_for_meeting(heading_meeting["meeting_id"])
+
+    assert _all_links(vid) == []
+    assert result["substantive_matched"] == 0
+
+
+def test_a_heading_no_longer_ties_with_the_item_voted(heading_meeting):
+    """The half of the rule that adds a right link. This vote names the lien item, and before
+    the rule it got no link at all: `ROLL CALL` and the item both scored 1.0 in the keyword
+    tier and neither had the margin. With the heading gone the item stands alone."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    vid = _insert_minutes_vote(
+        heading_meeting["meeting_id"],
+        "the roll call showed nine members present. the following resolution fixing a lien for "
+        "weed abatement costs was introduced by councilmember smith, who moved its adoption. "
+        "Ayes: smith, jones Nays: None",
+    )
+
+    result = match_votes_for_meeting(heading_meeting["meeting_id"])
+
+    assert _all_links(vid) == [(heading_meeting["rows"]["I"], "explicit", "text_similarity", True)]
+    assert result["substantive_matched"] == 1
+    from docket.db import db_cursor
+    with db_cursor() as cur:
+        cur.execute("SELECT match_confidence FROM vote_agenda_items WHERE vote_id = %s", (vid,))
+        assert cur.fetchone()["match_confidence"] == pytest.approx(0.75)
+
+
+CONSENT_VOTE_TEXT = (
+    "the resolutions and ordinances introduced as consent agenda matters were read by the City "
+    "Clerk, all public hearings having been announced, and the communications from the city clerk "
+    "were received. Ayes: smith, jones Nays: None"
+)
+
+
+def test_a_consent_vote_is_not_linked_to_a_heading_flagged_consent():
+    """The player's list flags headings as consent too. Before the rule the one vote on the
+    consent agenda was linked to `COMMUNICATIONS FROM THE CITY CLERK` as `consent_named` (its
+    three significant words are all in the vote's text); after, only to the consent item."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, rows = _seed_meeting("TEST_HEADING_CONSENT", "2099-01-06", [
+        ("item", "CONSENT ITEM 2.\nA Resolution authorizing a paving contract with Acme Paving Company",
+         "4", True, None),
+        ("heading", "COMMUNICATIONS FROM THE CITY CLERK", "3", True, None),
+    ])
+    try:
+        vid = _insert_minutes_vote(mid, CONSENT_VOTE_TEXT)
+
+        result = match_votes_for_meeting(mid)
+
+        assert _all_links(vid) == [(rows["item"], "consent_implicit", "consent_block_default", True)]
+        assert result["consent_matched"] == 1
+    finally:
+        _delete_meeting(mid)
+
+
+def test_a_consent_vote_in_a_meeting_whose_only_consent_rows_are_headings_gets_no_link():
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, _rows = _seed_meeting("TEST_HEADING_CONSENT", "2099-01-07", [
+        ("heading", "COMMUNICATIONS FROM THE CITY CLERK", "3", True, None),
+        ("other", "CONSIDERATION OF CONSENT AGENDA", "2", True, None),
+    ])
+    try:
+        vid = _insert_minutes_vote(mid, CONSENT_VOTE_TEXT)
+
+        result = match_votes_for_meeting(mid)
+
+        assert result["consent_matched"] == 0
+        assert _all_links(vid) == []
+    finally:
+        _delete_meeting(mid)
+
+
+def test_strict_reparse_does_not_add_a_link_to_a_heading():
+    """The adopted minutes enumerate what passed in the consent block, and each entry is
+    resolved to a consent row by a number or by three shared words. An entry that shares three
+    words with a heading flagged consent resolves to nothing; the entry beside it still
+    resolves to its item."""
+    from docket.analysis.vote_matcher import (
+        _resolve_enumerated_to_agenda_items, match_votes_for_meeting, strict_reparse_meeting,
+    )
+
+    mid, rows = _seed_meeting("TEST_HEADING_CONSENT", "2099-01-08", [
+        ("item", "CONSENT ITEM 2.\nA Resolution authorizing a paving contract with Acme Paving Company",
+         "4", True, None),
+        ("heading", "COMMUNICATIONS FROM THE CITY CLERK", "3", True, None),
+        ("numbered", "RESOLUTION NO. 1900-25 RECEIVED", "5", True, None),
+    ])
+    try:
+        vid = _insert_minutes_vote(mid, CONSENT_VOTE_TEXT)
+        to_the_heading = [("1857-25", "Communications from the City Clerk were received and filed")]
+        by_its_number = [("1900-25", "A Resolution of no words in common")]
+        to_the_item = [("1858-25", "A Resolution authorizing a paving contract with Acme Paving Company")]
+        with db() as conn:
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                assert _resolve_enumerated_to_agenda_items(cur, mid, to_the_heading) == set()
+                assert _resolve_enumerated_to_agenda_items(cur, mid, by_its_number) == set()
+                assert _resolve_enumerated_to_agenda_items(cur, mid, to_the_item) == {rows["item"]}
+
+        match_votes_for_meeting(mid)
+        strict_reparse_meeting(mid, minutes_text=(
+            "RESOLUTION 1857-25 Communications from the City Clerk were received and filed\n"
+            "RESOLUTION 1900-25 A Resolution of no words in common\n"
+            "RESOLUTION 1858-25 A Resolution authorizing a paving contract with Acme Paving Company\n"
+        ))
+
+        assert _all_links(vid) == [(rows["item"], "consent_named", "consent_enumerated", True)]
+    finally:
+        _delete_meeting(mid)
+
+
+def test_a_video_vote_whose_cue_is_a_heading_gets_no_link(caplog):
+    """The timestamp rule is computed over every cued row, headings included, and writes
+    nothing when the row it names is a heading: a vote read under `OLD AND NEW BUSINESS` is
+    not handed to the item before that heading. Rows cued at 100 (an item), 200 (the heading)
+    and 300 (an item): the vote at 250 is under the heading, the vote at 305 is within the
+    near-cue window of the third row and so steps back to the heading, and the vote at 400
+    goes to the third row as before."""
+    from docket.analysis.vote_matcher import item_index_for_vote, match_votes_for_meeting
+
+    assert [item_index_for_vote([100.0, 200.0, 300.0], t) for t in (250.0, 305.0, 400.0)] == [1, 1, 2]
+    mid, rows = _seed_meeting("TEST_HEADING_CUED", "2099-01-09", [
+        ("first", "ITEM 1.\nA Resolution fixing a lien for weed abatement costs", "1", False, 100.0),
+        ("heading", "OLD AND NEW BUSINESS", "2", False, 200.0),
+        ("third", "ITEM 2.\nAn Ordinance rezoning certain property for a pharmacy", "3", False, 300.0),
+    ])
+    try:
+        under_the_heading = _insert_video_vote(mid, 250.0)
+        stepped_back = _insert_video_vote(mid, 305.0)
+        under_the_third = _insert_video_vote(mid, 400.0)
+
+        with caplog.at_level("INFO", logger="docket.analysis.vote_matcher"):
+            result = match_votes_for_meeting(mid)
+
+        assert _all_links(under_the_heading) == []
+        assert _all_links(stepped_back) == []
+        assert _all_links(under_the_third) == [(rows["third"], "explicit", "timestamp", True)]
+        assert _active_links(under_the_third)[0]["match_confidence"] == pytest.approx(1.0)
+        assert result["timestamp_matched"] == 1
+        said = [r.getMessage() for r in caplog.records]
+        for vote_id in (under_the_heading, stepped_back):
+            assert (f"vote {vote_id}: the cue at or before it is a heading "
+                    f"(item {rows['heading']}); no link written") in said
+    finally:
+        _delete_meeting(mid)
+
+
+def test_candidate_items_are_the_rows_that_are_not_headings_in_order():
+    from docket.analysis.vote_matcher import candidate_items
+
+    rows = [
+        {"id": 1, "title": "ROLL CALL", "description": ""},
+        {"id": 2, "title": "ITEM 5.\nA Resolution fixing a lien", "description": ""},
+        {"id": 3, "title": "OLD AND NEW BUSINESS", "description": None},
+        {"id": 4, "title": "A Resolution authorizing the Mayor", "description": "A Resolution authorizing the Mayor"},
+    ]
+    assert [r["id"] for r in candidate_items(rows)] == [2, 4]
+    assert candidate_items([]) == []
