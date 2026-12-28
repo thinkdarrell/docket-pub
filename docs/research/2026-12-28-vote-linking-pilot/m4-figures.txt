@@ -1,0 +1,120 @@
+== the 18 clips this plan names (the author's figures are for these)
+texts=18 votes=264
+declared=264 declared result=264 differs from the count=3
+opens a document=191 with a number=159 motion=259 caption=173
+takes an earlier vote's unit=72 no unit=1
+two or more introductions=4 first and last heading differ=1
+roles: adoption=176 amend=6 consent_block=18 defer=3 procedural=1 reconsider=0 substitute=0 unanimous_consent=60 unknown=0
+units=191 with more than one vote=68
+unanimous consent declared failed though its count passes=1
+a tally inside the passage that was not read=3
+passage chars under 600=68 600 to 1499=80 1500 to 4999=78 5000 and over=38 median=1231
+exit=0
+== the three fixtures
+texts=3 votes=29
+declared=29 declared result=29 differs from the count=0
+opens a document=23 with a number=19 motion=28 caption=20
+takes an earlier vote's unit=6 no unit=0
+two or more introductions=0 first and last heading differ=1
+roles: adoption=20 amend=0 consent_block=3 defer=1 procedural=0 reconsider=0 substitute=0 unanimous_consent=5 unknown=0
+units=23 with more than one vote=6
+unanimous consent declared failed though its count passes=0
+a tally inside the passage that was not read=1
+passage chars under 600=5 600 to 1499=8 1500 to 4999=11 5000 and over=5 median=2054
+exit=0
+== 2010 tuning (held is held_out and reserve): the meetings of /home/thinkdarrell/docket-pub-runs/vote-pilot/out/meetings.txt whose minutes are cached
+texts=20 votes=265
+declared=265 declared result=265 differs from the count=12
+opens a document=186 with a number=155 motion=258 caption=166
+takes an earlier vote's unit=78 no unit=1
+two or more introductions=6 first and last heading differ=2
+roles: adoption=163 amend=6 consent_block=20 defer=7 procedural=1 reconsider=0 substitute=0 unanimous_consent=64 unknown=4
+units=186 with more than one vote=72
+unanimous consent declared failed though its count passes=1
+a tally inside the passage that was not read=2
+passage chars under 600=75 600 to 1499=97 1500 to 4999=64 5000 and over=29 median=890
+exit=0
+== 2010 held (held is held_out and reserve): the meetings of /home/thinkdarrell/docket-pub-runs/vote-pilot/out/meetings.txt whose minutes are cached
+texts=13 votes=140
+declared=140 declared result=140 differs from the count=2
+opens a document=102 with a number=82 motion=133 caption=89
+takes an earlier vote's unit=38 no unit=0
+two or more introductions=3 first and last heading differ=0
+roles: adoption=89 amend=5 consent_block=13 defer=4 procedural=0 reconsider=0 substitute=0 unanimous_consent=28 unknown=1
+units=102 with more than one vote=36
+unanimous consent declared failed though its count passes=0
+a tally inside the passage that was not read=0
+passage chars under 600=34 600 to 1499=44 1500 to 4999=35 5000 and over=27 median=1016
+exit=0
+== 2016 tuning (held is held_out and reserve): the meetings of /home/thinkdarrell/docket-pub-runs/vote-pilot/out/meetings.txt whose minutes are cached
+texts=24 votes=313
+declared=312 declared result=310 differs from the count=4
+opens a document=224 with a number=188 motion=302 caption=200
+takes an earlier vote's unit=86 no unit=3
+two or more introductions=4 first and last heading differ=0
+roles: adoption=211 amend=3 consent_block=24 defer=1 procedural=3 reconsider=0 substitute=0 unanimous_consent=66 unknown=5
+units=224 with more than one vote=75
+unanimous consent declared failed though its count passes=1
+a tally inside the passage that was not read=1
+passage chars under 600=84 600 to 1499=93 1500 to 4999=79 5000 and over=57 median=1118
+exit=0
+== 2016 held (held is held_out and reserve): the meetings of /home/thinkdarrell/docket-pub-runs/vote-pilot/out/meetings.txt whose minutes are cached
+texts=25 votes=392
+declared=392 declared result=389 differs from the count=13
+opens a document=298 with a number=253 motion=381 caption=273
+takes an earlier vote's unit=88 no unit=6
+two or more introductions=3 first and last heading differ=0
+roles: adoption=282 amend=6 consent_block=25 defer=4 procedural=6 reconsider=0 substitute=0 unanimous_consent=65 unknown=4
+units=298 with more than one vote=80
+unanimous consent declared failed though its count passes=2
+a tally inside the passage that was not read=0
+passage chars under 600=98 600 to 1499=147 1500 to 4999=93 5000 and over=54 median=977
+exit=0
+== 2022 tuning (held is held_out and reserve): the meetings of /home/thinkdarrell/docket-pub-runs/vote-pilot/out/meetings.txt whose minutes are cached
+texts=18 votes=201
+declared=201 declared result=201 differs from the count=2
+opens a document=150 with a number=129 motion=200 caption=132
+takes an earlier vote's unit=49 no unit=2
+two or more introductions=1 first and last heading differ=0
+roles: adoption=135 amend=0 consent_block=18 defer=0 procedural=2 reconsider=0 substitute=0 unanimous_consent=46 unknown=0
+units=150 with more than one vote=48
+unanimous consent declared failed though its count passes=0
+a tally inside the passage that was not read=0
+passage chars under 600=48 600 to 1499=41 1500 to 4999=77 5000 and over=35 median=2054
+exit=0
+== 2022 held (held is held_out and reserve): the meetings of /home/thinkdarrell/docket-pub-runs/vote-pilot/out/meetings.txt whose minutes are cached
+texts=26 votes=239
+declared=239 declared result=239 differs from the count=2
+opens a document=186 with a number=158 motion=239 caption=160
+takes an earlier vote's unit=52 no unit=2
+two or more introductions=1 first and last heading differ=0
+roles: adoption=158 amend=0 consent_block=26 defer=0 procedural=2 reconsider=0 substitute=0 unanimous_consent=53 unknown=0
+units=185 with more than one vote=52
+unanimous consent declared failed though its count passes=0
+a tally inside the passage that was not read=0
+passage chars under 600=56 600 to 1499=67 1500 to 4999=61 5000 and over=55 median=1456
+exit=0
+== all tuning (held is held_out and reserve): the meetings of /home/thinkdarrell/docket-pub-runs/vote-pilot/out/meetings.txt whose minutes are cached
+texts=62 votes=779
+declared=778 declared result=776 differs from the count=18
+opens a document=560 with a number=472 motion=760 caption=498
+takes an earlier vote's unit=213 no unit=6
+two or more introductions=11 first and last heading differ=2
+roles: adoption=509 amend=9 consent_block=62 defer=8 procedural=6 reconsider=0 substitute=0 unanimous_consent=176 unknown=9
+units=560 with more than one vote=195
+unanimous consent declared failed though its count passes=2
+a tally inside the passage that was not read=3
+passage chars under 600=207 600 to 1499=231 1500 to 4999=220 5000 and over=121 median=1186
+exit=0
+== all held (held is held_out and reserve): the meetings of /home/thinkdarrell/docket-pub-runs/vote-pilot/out/meetings.txt whose minutes are cached
+texts=64 votes=771
+declared=771 declared result=768 differs from the count=17
+opens a document=586 with a number=493 motion=753 caption=522
+takes an earlier vote's unit=178 no unit=8
+two or more introductions=7 first and last heading differ=0
+roles: adoption=529 amend=11 consent_block=64 defer=8 procedural=8 reconsider=0 substitute=0 unanimous_consent=146 unknown=5
+units=585 with more than one vote=168
+unanimous consent declared failed though its count passes=2
+a tally inside the passage that was not read=0
+passage chars under 600=188 600 to 1499=258 1500 to 4999=189 5000 and over=136 median=1162
+exit=0
