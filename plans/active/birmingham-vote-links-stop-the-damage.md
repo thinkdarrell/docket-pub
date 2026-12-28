@@ -46,6 +46,9 @@ The observations below are the M1 session's (Claude, a milestone session started
         [applied] 52: docket.migrations.052_agenda_item_redirects
         [applied] 53: docket.migrations.053_vote_link_reasons
 
+- Observation (M1, 2026-12-28): one clause of the migration cannot be told from its absence. The down's three `DROP CONSTRAINT IF EXISTS` statements can be taken out with every test passing, because PostgreSQL drops a CHECK constraint that names one column together with that column, and the down drops the columns next. `tests/removals/birmingham-vote-links-stop-the-damage/m1.json` holds that removal (the last of its 29) with a `survives` reason. The statements stay: the Plan of Work asks for them ("The down drops the three constraints and the three columns"), and they say what the down undoes, as the down of `044_hidden_reason` does.
+  Evidence: the removal check's line for it, in the run recorded below: `029 survived: the down drops the three constraints by name [src/docket/migrations/053_vote_link_reasons.py] 5 tests passed; accepted: ...`.
+
 ## Decision Log
 
 Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
