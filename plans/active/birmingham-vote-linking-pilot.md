@@ -311,6 +311,10 @@ Every entry below is the author's, made on 2026-12-28 (UTC) while writing the pl
   Rationale: the plan puts every spec change in M7, and until then the module's own docstring states the rule. Named here so that M7's session finds it: the plan's M7 text was written before the mend existed and lists only `item_sections` for that file.
   Date/Author: 2026-12-28, M3 session.
 
+- Decision (the directing session, after M3, under the operator's standing instruction to continue; not typed by the operator): the mend stays where M3 put it, in the comparison the daily Granicus adapter shares, and is not confined to the backfill.
+  Rationale: M3 found that `src/docket/adapters/granicus.py` calls the same `match_rows`, so a player row whose title holds a mis-decoding sign would now match its agenda where it did not. That is the wanted outcome on the daily path too, a title with no sign is compared exactly as before, and the adapter's tests pass unchanged. It is a change to what the daily path does once this branch merges, so it is named in the pull request for the operator to refuse.
+  Date: 2026-12-28
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-28 (UTC), nothing has been executed and there is no outcome to report. The closing milestone writes here what was found against the Purpose. The plan stays under `plans/active/` after M7; the move to `plans/completed/` and the closing retrospective are the retro's.
