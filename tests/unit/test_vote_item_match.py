@@ -1,0 +1,729 @@
+"""docket.analysis.vote_item_match: a vote's own passage set against its meeting's items.
+
+Plan `birmingham-vote-linking-pilot-rematch`, M5. The two fixtures are tuning meetings of
+the pilot: the minutes of clips 944 (2016-02-23) and 1602 (2022-10-25), which
+`tests/unit/test_vote_passage.py` reads vote by vote, and beside each the lines the pilot's
+item file holds for the meeting (`tests/fixtures/items/pilot/`). The expected items were
+checked against the words of each passage and of each item. Everything else is a
+constructed text, built from the sentences the clerk writes, with items built beside it.
+The matcher is imported inside each test, so the file collects before the module exists.
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+MINUTES = ROOT / "tests" / "fixtures" / "minutes" / "pilot"
+ITEMS = ROOT / "tests" / "fixtures" / "items" / "pilot"
+
+FIXTURES = {
+    "944": ("63c616ad677b7d689e27aa00dfe2491c68dbfd1c807a0b019543354c2a0e1cf4",
+            "cafd7cc7250ec2fe8af9bcd6685ff45babc2a716b0cfd6968047f6d12ffc4ffc"),
+    "1602": ("17c7f0d33171f9fe237f9622f6205d1ee64657cdceea66776446e9dcaddf3a8d",
+             "3a1ff631e501200f6b7de9dadfce4277eea6e358aed97c073a340a52a328a8b5"),
+}
+
+
+def _fixture(clip: str) -> tuple[str, list[dict]]:
+    minutes = (MINUTES / f"minutes-{clip}.txt").read_bytes()
+    items = (ITEMS / f"items-{clip}.jsonl").read_bytes()
+    assert hashlib.sha256(minutes).hexdigest() == FIXTURES[clip][0]
+    assert hashlib.sha256(items).hexdigest() == FIXTURES[clip][1]
+    return minutes.decode("utf-8"), [json.loads(line) for line in items.decode("utf-8").splitlines()]
+
+
+def _propose(text: str, items: list[dict]):
+    from docket.analysis.vote_item_match import propose_links
+    from docket.analysis.vote_passage import read_passages
+
+    return propose_links(read_passages(text), text, items)
+
+
+# --- A constructed meeting -------------------------------------------------------------------
+
+ANNOUNCED = "The vote was then announced by the City Clerk, whereupon the Presiding Officer\ndeclared "
+TALLY = "the vote was as follows:\nAyes: Abbott, Austin, Hoyt\nNays: None\n"
+ROLL = ", which motion was seconded by Councilmember Austin, and upon the roll being called, "
+
+
+def tally(declared: str | None) -> str:
+    return TALLY + (ANNOUNCED + declared + ".\n" if declared else "")
+
+
+def document(number: str, body: str, *, kind: str = "resolution", moved: str = "moved its adoption",
+             declared: str | None = None) -> str:
+    """One document as the minutes print it, and the first vote on it."""
+    declared = f"the {kind} adopted" if declared is None else declared
+    return (f"The following {kind} was introduced by Councilmember Abbott:\n{kind.upper()} NO. {number}\n{body}\n"
+            f"The {kind} was read by the City Clerk, whereupon Councilmember Abbott {moved}{ROLL}" + tally(declared))
+
+
+def motion(words: str, declared: str) -> str:
+    """A vote with no document introduced before it."""
+    return f"Councilmember Abbott made a motion {words}{ROLL}" + tally(declared)
+
+
+UC = "made a motion that unanimous consent be granted to adopt said resolution"
+UC_DECLARED = "the motion to give unanimous consent for adoption of said resolution adopted"
+SAID = motion("that said resolution be adopted", "said resolution adopted")
+
+
+def item(item_id: int, number: int, text: str, *, marker: str | None = None, consent: bool = False,
+         position: int | None = None) -> dict:
+    marker = marker if marker is not None else ("CONSENT\t\tITEM %d." if consent else "ITEM %d.") % number
+    return {"item_id": item_id, "printed_number": str(number), "marker": marker, "is_consent": consent,
+            "title": f"{marker}\n{text[:60]}", "description": text, "position": position or number}
+
+
+# Three documents whose words are their own, and the items that are theirs.
+PAVING = "BE IT RESOLVED that the Mayor execute a paving agreement with Dunn Construction for Montclair Road."
+LIBRARY = "BE IT RESOLVED that Harriet Quimby be appointed to the Library Board for a term of four years."
+KENNEL = "BE IT RESOLVED that the kennel license of Barkley Boarding on Oporto Avenue be revoked."
+AGENDA = [
+    item(11, 1, "A Resolution authorizing the Mayor to execute a paving agreement with Dunn Construction for "
+                "Montclair Road. (Submitted by the Mayor)"),
+    item(12, 2, "A Resolution appointing Harriet Quimby to the Library Board for a term of four years. (Submitted by "
+                "the Mayor)"),
+    item(13, 3, "A Resolution revoking the kennel license of Barkley Boarding on Oporto Avenue. (Submitted by the "
+                "Mayor)"),
+]
+
+
+def _shape(proposal) -> tuple:
+    return (proposal.kind, proposal.method, proposal.item_ids, proposal.reason)
+
+
+def test_every_vote_of_a_unit_takes_the_units_item():
+    text = "REGULAR MEETING\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED) + SAID
+    first, second = _propose(text, AGENDA)
+    assert (first.index, first.unit, second.index, second.unit) == (0, 0, 1, 0)
+    assert _shape(first) == ("link", "text", (11,), None)
+    assert _shape(second) == ("link", "text", (11,), None)
+    assert first.evidence == second.evidence and first.other_rows == ()
+
+
+def test_an_amendment_and_a_deferral_take_their_documents_item():
+    text = ("REGULAR MEETING\n"
+            + document("100-16", PAVING, moved="made a motion to defer the resolution for one week",
+                       declared="the motion to defer NOT adopted")
+            + motion("to amend the resolution by striking Section 2", "the motion to amend adopted")
+            + motion("that the resolution be reconsidered", "the motion to reconsider adopted")
+            + SAID)
+    proposals = _propose(text, AGENDA)
+    from docket.analysis.vote_passage import read_passages
+
+    assert [p.role for p in read_passages(text)] == ["defer", "amend", "reconsider", "adoption"]
+    assert [_shape(p) for p in proposals] == [("link", "text", (11,), None)] * 4
+    assert [p.unit for p in proposals] == [0, 0, 0, 0]
+
+
+def test_the_votes_of_clip_944_that_amend_defer_and_reconsider_take_their_documents_item():
+    text, items = _fixture("944")
+    proposals = _propose(text, items)
+    from docket.analysis.vote_passage import read_passages
+
+    roles = [p.role for p in read_passages(text)]
+    number = {row["item_id"]: row["printed_number"] for row in items}
+    took = [(p.index, roles[p.index], p.unit, p.method, number[p.item_ids[0]]) for p in proposals
+            if p.unit in (6, 9, 11, 15)]
+    assert took == [
+        # Ordinance No. 16-31, the Crossplex redevelopment agreement: item 16.
+        (6, "defer", 6, "text", "16"), (7, "defer", 6, "text", "16"), (8, "adoption", 6, "text", "16"),
+        # The two refunding resolutions, each amended and then adopted: items 19 and 20.
+        (9, "amend", 9, "text", "19"), (10, "adoption", 9, "text", "19"),
+        (11, "amend", 11, "text", "20"), (12, "adoption", 11, "text", "20"),
+        # The lobbyist's contract, adopted, amended, adopted again and reconsidered: item 39.
+        (15, "adoption", 15, "text", "39"), (18, "amend", 15, "text", "39"), (19, "adoption", 15, "text", "39"),
+        (20, "reconsider", 15, "text", "39"), (21, "unanimous_consent", 15, "text", "39"),
+    ]
+
+
+def test_a_procedural_vote_takes_no_item():
+    text = ("REGULAR MEETING\n" + document("100-16", PAVING)
+            + motion("to go into Executive Session", "the motion to go into Executive Session adopted"))
+    adopted, session = _propose(text, AGENDA)
+    assert _shape(adopted) == ("link", "text", (11,), None)
+    assert _shape(session) == ("no_item", None, (), "procedural")
+    assert session.unit == -1 and session.evidence is None
+
+
+def test_a_procedural_vote_whose_passage_introduces_a_document_takes_no_item_and_the_documents_vote_takes_it():
+    # A motion to suspend the rules stands between a document's introduction and its vote.
+    text = ("REGULAR MEETING\n"
+            "The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n" + PAVING + "\n"
+            + motion("to suspend the rules to allow a citizen to speak", "the motion to suspend the rules adopted")
+            + SAID)
+    suspended, adopted = _propose(text, AGENDA)
+    assert _shape(suspended) == ("no_item", None, (), "procedural")
+    assert (adopted.unit, _shape(adopted)) == (0, ("link", "text", (11,), None))
+
+
+# A floor motion in words the reader does not know: it is left `unknown`, in the unit of the
+# document under debate (rows 103 and 104 of the reader's second sample).
+CUT_OFF = motion("to cut off debate on Case No. ZAC2016-00009", "the motion adopted")
+ZONING = item(14, 4, "An Ordinance to change zone district boundaries, Case No. ZAC2016-00009. (Submitted by the Mayor)")
+
+
+def test_a_vote_of_role_unknown_is_unlinked_and_the_other_votes_of_its_unit_take_the_units_item():
+    text = "REGULAR MEETING\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED) + CUT_OFF + SAID
+    from docket.analysis.vote_passage import read_passages
+
+    assert [(p.role, p.unit) for p in read_passages(text)] == [
+        ("unanimous_consent", 0), ("unknown", 0), ("adoption", 0)]
+    consent, cut_off, adopted = _propose(text, [*AGENDA, ZONING])
+    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown")
+    assert cut_off.unit == 0
+    # The case number stands in the floor motion's words alone: they are no part of the unit's text.
+    assert _shape(consent) == ("link", "text", (11,), None)
+    assert _shape(adopted) == ("link", "text", (11,), None)
+
+
+def test_the_words_of_an_opening_vote_of_role_unknown_stay_in_its_units_text():
+    # The floor motion is the first vote after the introduction, so the document is in its passage.
+    text = ("REGULAR MEETING\n"
+            "The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n" + PAVING + "\n"
+            + motion("to cut off debate", "the motion adopted") + SAID)
+    from docket.analysis.vote_passage import read_passages
+
+    assert [(p.role, p.unit, p.opens_document) for p in read_passages(text)] == [
+        ("unknown", 0, True), ("adoption", 0, False)]
+    cut_off, adopted = _propose(text, AGENDA)
+    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown")
+    assert _shape(adopted) == ("link", "text", (11,), None)
+
+
+def test_a_unit_of_one_vote_of_role_unknown_is_not_matched():
+    text = ("REGULAR MEETING\n"
+            "The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n" + PAVING + "\n"
+            + motion("to cut off debate", "the motion adopted"))
+    (cut_off,) = _propose(text, AGENDA)
+    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown")
+
+
+# --- The consent agenda ----------------------------------------------------------------------
+
+BLOCK_INTRODUCED = ("The following resolutions and ordinances designated as Consent Agenda items were introduced by "
+                    "Councilmember Abbott:\n")
+BLOCK_MOVED = ("The resolutions and ordinances were read by the City Clerk, all public hearings having been announced, "
+               "and unanimous consent having been previously granted, Councilmember Abbott made a motion to adopt the "
+               "resolutions and ordinances" + ROLL)
+CONSENT_AGENDA = [
+    item(21, 1, "A Resolution fixing a special assessment of $411.07 against 12 Elm Street.", consent=True),
+    item(22, 2, "A Resolution approving payment to Vulcan Signs in the amount of $7,250.40 for street signs.",
+         consent=True),
+    item(23, 3, "A Resolution accepting the bid of Magic City Mowers for mowing equipment.", consent=True),
+    item(24, 4, "A Resolution appointing Harriet Quimby to the Library Board for a term of four years."),
+]
+
+
+def _block(*bodies: str) -> str:
+    printed = "".join(f"RESOLUTION NO. {200 + n}-16\n{body}\n" for n, body in enumerate(bodies))
+    return BLOCK_INTRODUCED + printed + BLOCK_MOVED + tally("said resolutions and ordinances adopted")
+
+
+def test_the_consent_agendas_vote_takes_every_consent_item_and_no_other():
+    text = ("REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment of $411.07 be fixed.")
+            + document("300-16", LIBRARY))
+    block, library = _propose(text, CONSENT_AGENDA)
+    assert _shape(block) == ("link", "consent_section", (21, 22, 23), None)
+    assert block.evidence == "3 consent items"
+    assert _shape(library) == ("link", "text", (24,), None)
+
+
+def test_the_consent_agendas_vote_does_not_take_an_item_another_unit_took():
+    # Item 2 was pulled from the consent agenda and voted on by itself.
+    pulled = "BE IT RESOLVED that payment to Vulcan Signs in the amount of $7,250.40 for street signs be approved."
+    text = "REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.") + document("300-16", pulled)
+    block, signs = _propose(text, CONSENT_AGENDA)
+    assert _shape(signs) == ("link", "amount", (22,), None)
+    assert _shape(block) == ("link", "consent_section", (21, 23), None)
+    assert block.evidence == "2 consent items"
+
+
+def test_an_item_is_a_consent_item_by_its_marker_or_by_its_flag():
+    text = "REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.")
+    by_marker = item(31, 1, "A Resolution fixing an assessment.", marker="CONSENT ITEM 1.")
+    by_flag = {**item(32, 2, "A Resolution, made part of the consent, approving an account."), "is_consent": True}
+    neither = item(33, 3, "A Resolution appointing a member.")
+    (block,) = _propose(text, [by_marker, by_flag, neither])
+    assert block.item_ids == (31, 32)
+    assert by_marker["is_consent"] is False and "CONSENT" not in by_flag["marker"]
+
+
+def test_a_consent_vote_with_no_consent_item_is_unlinked():
+    text = "REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.")
+    (block,) = _propose(text, AGENDA)
+    assert _shape(block) == ("unlinked", None, (), "no_consent_items")
+
+
+def test_a_vote_that_names_the_consent_agendas_vote_as_its_unit_is_unlinked():
+    text = ("REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.")
+            + motion("that the resolutions be reconsidered", "the motion to reconsider adopted"))
+    from docket.analysis.vote_passage import read_passages
+
+    assert [(p.role, p.unit) for p in read_passages(text)] == [("consent_block", 0), ("reconsider", 0)]
+    block, again = _propose(text, CONSENT_AGENDA)
+    assert _shape(block) == ("link", "consent_section", (21, 22, 23), None)
+    assert _shape(again) == ("unlinked", None, (), "consent_unit")
+
+
+# --- The four methods ------------------------------------------------------------------------
+
+# Bodies that share no telling word with any item, so that only a token can name one.
+PLAIN = "BE IT RESOLVED that the same be and hereby is approved as presented"
+OTHERS = [
+    item(41, 1, "A Resolution regarding sidewalks. (Submitted by the Mayor)"),
+    item(42, 2, "A Resolution regarding drainage. (Submitted by the Mayor)"),
+    item(43, 3, "A Resolution regarding lighting. (Submitted by the Mayor)"),
+]
+
+
+def _one(body: str, items: list[dict], **more):
+    (proposal,) = _propose("REGULAR MEETING\n" + document("100-16", body, **more), items)
+    return proposal
+
+
+@pytest.mark.parametrize("printed, in_item", [
+    ("$12,345.67", "$12,345.67"),
+    ("$ 12,345.67", "$12,345.67"),          # the clerk's tables print a space after the sign
+    ("$12,345.67.", "in the amount of $12,345.67, payable"),
+])
+def test_an_amount_that_stands_in_one_item_names_it(printed, in_item):
+    items = [*OTHERS, item(44, 4, f"A Resolution approving payment of {in_item} to a vendor.")]
+    proposal = _one(f"{PLAIN} in the amount of {printed}", items)
+    assert _shape(proposal) == ("link", "amount", (44,), None)
+    assert proposal.evidence == "12345.67"
+
+
+@pytest.mark.parametrize("printed", ["$12,345", "$12,345.6", "$12,345.678", "12,345.67"])
+def test_what_is_no_amount_with_cents(printed):
+    items = [*OTHERS, item(44, 4, f"An Ordinance fixing the fee for a kennel license at {printed} a year.")]
+    assert _shape(_one(f"{PLAIN} in the amount of {printed}", items)) == ("unlinked", None, (), "no_candidate")
+
+
+def test_an_amount_that_stands_in_two_items_names_neither():
+    items = [*OTHERS, item(44, 4, "A Resolution approving payment of $12,345.67 to a vendor."),
+             item(45, 5, "A Resolution approving a refund of $12,345.67 to a taxpayer.")]
+    assert _shape(_one(f"{PLAIN} in the amount of $12,345.67", items)) == ("unlinked", None, (), "no_candidate")
+
+
+def test_the_amounts_of_a_unit_are_named_together_as_its_evidence():
+    items = [*OTHERS, item(44, 4, "A Resolution approving payments of $12,345.67 and $89.10 to a vendor.")]
+    proposal = _one(f"{PLAIN} in the amounts of $89.10 and $12,345.67", items)
+    assert (proposal.method, proposal.item_ids, proposal.evidence) == ("amount", (44,), "12345.67 89.10")
+
+
+def test_an_amount_names_no_item_that_another_items_words_beat():
+    # A round amount stands in one item of the agenda and in a document that is another item's.
+    items = [*AGENDA, item(44, 4, "A Resolution approving the purchase of a lot on Lacey Road for $5,000.00.")]
+    proposal = _one(PAVING + " The cost shall not exceed $5,000.00.", items)
+    assert _shape(proposal) == ("link", "text", (11,), None)
+
+
+def test_an_amount_names_the_item_whose_words_are_also_the_best_held():
+    items = [*AGENDA[1:], item(44, 4, "A Resolution authorizing a paving agreement with Dunn Construction for "
+                                      "Montclair Road at a cost of $5,000.00.")]
+    proposal = _one(PAVING + " The cost shall not exceed $5,000.00.", items)
+    assert _shape(proposal) == ("link", "amount", (44,), None)
+
+
+@pytest.mark.parametrize("printed, in_item", [
+    ("Case No. ZAC2016-00012", "(Case No. ZAC2016-00012)"),
+    ("Case No. SUB 2016-00012", "Case No. SUB2016-00012."),
+    ("Case No. ZAC2016- 00012", "Case No.ZAC2016-00012"),
+])
+def test_a_case_number_that_stands_in_one_item_names_it(printed, in_item):
+    items = [*OTHERS, item(44, 4, f"An Ordinance to amend the zoning map {in_item} filed by the owner.")]
+    proposal = _one(f"{printed}\n{PLAIN}", items)
+    assert _shape(proposal) == ("link", "case_number", (44,), None)
+    assert proposal.evidence == ("SUB201600012" if "SUB" in printed else "ZAC201600012")
+
+
+def test_a_case_number_names_its_item_whatever_the_words_say():
+    # The notice of a vacation shares few words with the agenda's line for it.
+    items = [*AGENDA, item(44, 4, "A Resolution setting a public hearing to consider a vacation, Case No. SUB2016-00024.")]
+    proposal = _one(f"Case No. SUB 2016-00024\n{PAVING}", items)
+    assert _shape(proposal) == ("link", "case_number", (44,), None)
+
+
+def test_a_case_number_that_stands_in_two_items_names_neither():
+    items = [*OTHERS, item(44, 4, "An Ordinance to amend the zoning map (Case No. ZAC2016-00012)."),
+             item(45, 5, "A Resolution setting a hearing on Case No. ZAC2016-00012.")]
+    assert _shape(_one(f"Case No. ZAC2016-00012\n{PLAIN}", items)) == ("unlinked", None, (), "no_candidate")
+
+
+@pytest.mark.parametrize("cited, in_item", [
+    ("Resolution No. 54-09", "Resolution No. 54-09,"),
+    ("Ordinance No. 1887-G", "Ordinance No. 1887-G"),
+    ("Resolution No. 54-09", "Resolution No.54-09"),
+    ("resolution No 54-09", "Resolution No. 54-09"),
+])
+def test_a_number_the_unit_cites_that_one_item_cites_names_it(cited, in_item):
+    items = [*OTHERS, item(44, 4, f"A Resolution rescinding {in_item} adopted by the Council.")]
+    proposal = _one(f"{PLAIN}, and that {cited}, be rescinded", items)
+    assert _shape(proposal) == ("link", "cited_number", (44,), None)
+    assert proposal.evidence == cited.split()[-1]
+
+
+def test_a_cited_number_that_two_items_cite_names_neither():
+    items = [*OTHERS, item(44, 4, "A Resolution rescinding Resolution No. 54-09."),
+             item(45, 5, "A Resolution amending Resolution No. 54-09.")]
+    # The words then leave the two as well: neither leads the other.
+    assert _shape(_one(f"{PLAIN}, and that Resolution No. 54-09 be rescinded", items)) == (
+        "unlinked", None, (), "two_or_more")
+
+
+def test_the_units_own_number_names_nothing():
+    # The agenda prints no item's own number; an item that cites the number of this unit is another matter.
+    later = "An Ordinance repealing in part Resolution No. %s and funding drainage maintenance on Oporto Avenue."
+    proposal = _one(f"{PLAIN}, this Resolution No. 100-16 to take effect at once", [*OTHERS, item(44, 4, later % "100-16")])
+    assert _shape(proposal) == ("unlinked", None, (), "no_candidate")
+    # Any other number the same words cite does name it.
+    cites = _one(f"{PLAIN}, this Resolution No. 101-16 to take effect at once", [*OTHERS, item(44, 4, later % "101-16")])
+    assert _shape(cites) == ("link", "cited_number", (44,), None)
+
+
+def test_the_item_whose_words_the_unit_holds_is_named_by_text():
+    proposal = _one(LIBRARY, AGENDA)
+    assert _shape(proposal) == ("link", "text", (12,), None)
+    assert proposal.evidence == "0.855 over 0.194"
+
+
+def test_a_word_weighs_one_over_the_items_that_hold_it():
+    # `resolution` stands in both items and weighs a half; each other word weighs one.
+    items = [item(51, 1, "Resolution alpha beta gamma"), item(52, 2, "Resolution delta")]
+    proposal = _one("alpha beta", items, moved="moved the same")
+    # Item 1 holds resolution (0.5) and two of its three other words: 2.5 of 3.5. Item 2: 0.5 of 1.5.
+    assert (proposal.method, proposal.item_ids, proposal.evidence) == ("text", (51,), "0.714 over 0.333")
+
+
+def test_text_names_no_item_under_the_floor():
+    from docket.analysis import vote_item_match
+
+    assert vote_item_match.TEXT_FLOOR == 0.5
+    # Two of five weights: 0.4.
+    items = [item(51, 1, "alpha beta gamma delta epsilon"), item(52, 2, "zeta")]
+    assert _shape(_one("alpha beta", items, moved="moved the same")) == ("unlinked", None, (), "no_candidate")
+    # Three of six: 0.5, the floor itself.
+    at_floor = [item(51, 1, "alpha beta gamma delta epsilon zeta"), item(52, 2, "eta")]
+    assert _one("alpha beta gamma", at_floor, moved="moved the same").evidence == "0.500 over 0.000"
+
+
+def test_text_names_no_item_that_does_not_lead_the_second():
+    from docket.analysis import vote_item_match
+
+    assert vote_item_match.TEXT_LEAD == 0.15
+    # 1.0 and 0.9: both over the floor, a tenth apart.
+    close = [item(51, 1, "alpha beta"), item(52, 2, "gamma delta epsilon zeta eta theta iota kappa lambda mu")]
+    body = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda"
+    assert _shape(_one(body, close, moved="moved the same")) == ("unlinked", None, (), "two_or_more")
+    # 1.0 and 0.8: a lead of a fifth.
+    apart = [item(51, 1, "alpha beta"), item(52, 2, "gamma delta epsilon zeta eta")]
+    proposal = _one("alpha beta gamma delta epsilon zeta", apart, moved="moved the same")
+    assert (proposal.method, proposal.item_ids, proposal.evidence) == ("text", (51,), "1.000 over 0.800")
+
+
+def test_the_methods_are_tried_in_their_order():
+    # The unit holds an amount of item 4, a case number of item 5, a cited number of item 6 and the words of item 1.
+    items = [*AGENDA, item(44, 4, "A Resolution approving payment of $12,345.67."),
+             item(45, 5, "An Ordinance, Case No. ZAC2016-00012."), item(46, 6, "A Resolution amending Resolution No. 54-09.")]
+    body = f"{PAVING} Case No. ZAC2016-00012. Resolution No. 54-09 is amended."
+    assert _one(body, items).method == "case_number"
+    assert _one(body, items[:3] + items[5:]).method == "cited_number"
+    assert _one(body, items[:3]).method == "text"
+    # The amount comes first where its item's words are the best held.
+    paid = [*AGENDA[1:], item(44, 4, "A Resolution authorizing a paving agreement with Dunn Construction for Montclair "
+                                     "Road, $12,345.67."), *items[4:]]
+    assert _one(body + " $12,345.67", paid).method == "amount"
+
+
+def test_every_method_named_is_one_of_the_methods():
+    from docket.analysis import vote_item_match
+
+    assert vote_item_match.METHODS == (
+        "consent_section", "amount", "case_number", "cited_number", "text",
+        "amount+order", "case_number+order", "cited_number+order", "text+order")
+    for clip in FIXTURES:
+        for proposal in _propose(*_fixture(clip)):
+            if proposal.kind == "link":
+                assert proposal.method in vote_item_match.METHODS and proposal.reason is None
+            else:
+                assert proposal.method is None and proposal.reason in vote_item_match.REASONS
+                assert proposal.item_ids == () and proposal.other_rows == ()
+
+
+# --- Agenda order ----------------------------------------------------------------------------
+
+# Three budgets whose lines differ in one word of many: text leaves two or three of them.
+def _budget(fund: str) -> str:
+    return (f"BE IT ORDAINED that the {fund} Fund Budget for the fiscal year ending June 30, 2011, as presented by "
+            "the Mayor on May 18, 2010, attached hereto and made a part hereof, be and the same is hereby adopted")
+
+
+def _budget_item(item_id: int, number: int, fund: str) -> dict:
+    return item(item_id, number, f"An Ordinance to adopt the {fund} Fund Budget for the fiscal year ending June 30, "
+                                 "2011, as presented by the Mayor on May 18, 2010.")
+
+
+BUDGETS = [AGENDA[0], _budget_item(61, 2, "Capital"), AGENDA[1], _budget_item(62, 4, "Grants"), AGENDA[2],
+           _budget_item(63, 6, "Debt")]
+BUDGETS = [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(BUDGETS, start=1)]
+SAME_BUDGET = _budget("Reserve")       # names none of the three funds: the three items score alike
+
+
+def _meeting(*documents: str) -> str:
+    return "REGULAR MEETING\n" + "".join(document(f"{n}-16", body) for n, body in enumerate(documents, start=1))
+
+
+def test_order_takes_the_one_item_that_stands_between_the_neighbours_items():
+    # Between the paving item (place 1) and the library item (place 3) stands the Capital budget alone.
+    paving, budget, library = _propose(_meeting(PAVING, SAME_BUDGET, LIBRARY), BUDGETS)
+    assert (_shape(paving), _shape(library)) == (("link", "text", (11,), None), ("link", "text", (12,), None))
+    assert _shape(budget) == ("link", "text+order", (61,), None)
+
+
+def test_order_takes_nothing_where_two_of_the_items_stand_between_the_neighbours():
+    # Between the paving item (place 1) and the kennel item (place 5): the Capital and the Grants budgets.
+    paving, budget, kennel = _propose(_meeting(PAVING, SAME_BUDGET, KENNEL), BUDGETS)
+    assert _shape(budget) == ("unlinked", None, (), "two_or_more")
+    assert (paving.method, kennel.method) == ("text", "text")
+
+
+def test_order_takes_nothing_where_none_of_the_items_stands_between_the_neighbours():
+    library, budget, kennel = _propose(_meeting(LIBRARY, SAME_BUDGET, KENNEL), BUDGETS[:3] + BUDGETS[4:])
+    assert (library.method, kennel.method) == ("text", "text")
+    assert _shape(budget) == ("unlinked", None, (), "two_or_more")
+
+
+def test_order_reads_the_neighbours_in_either_order_of_the_agenda():
+    # The minutes take the library item before the paving item.
+    library, budget, paving = _propose(_meeting(LIBRARY, SAME_BUDGET, PAVING), BUDGETS)
+    assert (library.item_ids, paving.item_ids) == ((12,), (11,))
+    assert _shape(budget) == ("link", "text+order", (61,), None)
+
+
+def test_order_needs_a_neighbour_on_either_side():
+    assert _shape(_propose(_meeting(PAVING, SAME_BUDGET), BUDGETS)[1]) == ("unlinked", None, (), "two_or_more")
+    assert _shape(_propose(_meeting(SAME_BUDGET, LIBRARY), BUDGETS)[0]) == ("unlinked", None, (), "two_or_more")
+
+
+def test_order_reads_the_nearest_unit_on_either_side_that_has_an_item():
+    # A resolution of no item of the agenda stands between: the neighbour is the unit beyond it.
+    floor = "BE IT RESOLVED that condolences be expressed to the family of Ezekiel Thorne"
+    proposals = _propose(_meeting(PAVING, floor, SAME_BUDGET, floor, LIBRARY), BUDGETS)
+    assert [_shape(p) for p in proposals] == [
+        ("link", "text", (11,), None), ("unlinked", None, (), "no_candidate"),
+        ("link", "text+order", (61,), None), ("unlinked", None, (), "no_candidate"), ("link", "text", (12,), None)]
+
+
+def test_a_unit_that_order_placed_is_no_neighbour_of_another():
+    # Two budgets side by side: neither has an item until order, and order reads the first pass only.
+    proposals = _propose(_meeting(PAVING, SAME_BUDGET, SAME_BUDGET, KENNEL), BUDGETS[:2] + BUDGETS[4:])
+    assert [_shape(p) for p in proposals][1:3] == [("link", "text+order", (61,), None)] * 2
+
+
+def test_order_chooses_among_the_items_a_token_names_too():
+    # Two amounts of two items; the one between the neighbours is taken.
+    items = [AGENDA[0], item(71, 2, "A Resolution approving payment of $12,345.67 to a vendor of fuel."),
+             AGENDA[1], item(72, 4, "A Resolution approving payment of $76,543.21 to a vendor of fuel."), AGENDA[2]]
+    items = [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(items, start=1)]
+    body = "BE IT RESOLVED that payment of $12,345.67 and of $76,543.21 to a vendor of fuel be approved"
+    proposals = _propose(_meeting(PAVING, body, LIBRARY), items)
+    assert _shape(proposals[1]) == ("link", "amount+order", (71,), None)
+    assert proposals[1].evidence == "12345.67 76543.21"
+
+
+# --- The item side ---------------------------------------------------------------------------
+
+def test_the_rows_of_one_printed_number_are_one_item_named_by_its_first_row():
+    rows = [
+        {**item(82, 2, "A Resolution appointing Harriet Quimby to the Library Board."), "position": 3},
+        {**item(81, 2, "ADDENDUM for a term of four years."), "position": 2},
+        item(83, 1, "A Resolution regarding drainage."),
+    ]
+    proposal = _one(LIBRARY, rows)
+    # Neither row alone holds the item's words; together they are one item, its first row by agenda place.
+    assert (proposal.kind, proposal.item_ids, proposal.other_rows) == ("link", (81,), (82,))
+
+
+def test_a_consent_vote_names_each_merge_group_once():
+    rows = [item(91, 1, "A Resolution fixing an assessment.", consent=True),
+            {**item(92, 1, "The assessment is of 12 Elm Street.", consent=True), "position": 2},
+            {**item(93, 2, "A Resolution accepting a bid.", consent=True), "position": 3}]
+    (block,) = _propose("REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed."), rows)
+    assert (block.item_ids, block.other_rows) == ((91, 93), (92,))
+
+
+def test_rows_with_no_printed_number_are_each_their_own_item():
+    rows = [{**item(101, 1, "A Resolution appointing Harriet Quimby to the Library Board."), "printed_number": None},
+            {**item(102, 2, "A Resolution regarding drainage."), "printed_number": None}]
+    proposal = _one(LIBRARY, rows)
+    assert (proposal.item_ids, proposal.other_rows) == ((101,), ())
+
+
+def test_a_heading_is_never_proposed():
+    # A row with no leading marker and no description is a heading, whatever its title says.
+    heading = {"item_id": 111, "printed_number": "9", "marker": None, "is_consent": True, "position": 1,
+               "title": "A Resolution appointing Harriet Quimby to the Library Board for a term of four years.",
+               "description": None}
+    assert _shape(_one(LIBRARY, [heading, *OTHERS])) == ("unlinked", None, (), "no_candidate")
+    assert _shape(_one(LIBRARY, [heading])) == ("unlinked", None, (), "no_items")
+    (block,) = _propose("REGULAR MEETING\n" + _block("BE IT RESOLVED that an assessment be fixed."), [heading, *OTHERS])
+    assert _shape(block) == ("unlinked", None, (), "no_consent_items")
+
+
+def test_an_items_text_is_its_description_and_its_title_when_it_has_none():
+    by_title = {**item(121, 1, ""), "title": "ITEM 1.\nA Resolution appointing Harriet Quimby to the Library Board.",
+                "description": "  "}
+    assert _one(LIBRARY, [by_title, *OTHERS[1:]]).item_ids == (121,)
+    # A title's first line is not the item: the description decides.
+    by_description = {**item(122, 1, "A Resolution regarding drainage."), "title": "ITEM 1.\n" + LIBRARY}
+    assert _shape(_one(LIBRARY, [by_description, *OTHERS[1:]])) == ("unlinked", None, (), "no_candidate")
+
+
+def test_a_meeting_with_no_item_leaves_every_vote_unlinked():
+    text = ("REGULAR MEETING\n" + document("100-16", PAVING)
+            + motion("to go into Executive Session", "the motion to go into Executive Session adopted"))
+    adopted, session = _propose(text, [])
+    assert _shape(adopted) == ("unlinked", None, (), "no_items")
+    assert _shape(session) == ("no_item", None, (), "procedural")
+
+
+def test_a_vote_with_no_unit_that_is_not_procedural_is_unlinked():
+    # The first vote of the minutes moves `said resolution`: there is no matter before it.
+    (said,) = _propose("REGULAR MEETING\n" + SAID, AGENDA)
+    assert (said.unit, _shape(said)) == (-1, ("unlinked", None, (), "no_unit"))
+
+
+# --- The unit's text --------------------------------------------------------------------------
+
+def test_the_caption_is_never_what_is_read():
+    # The token stands after the 400th character of the document.
+    long_body = PLAIN + ", " + "and the terms thereof are confirmed, " * 15 + "in Case No. ZAC2016-00012"
+    assert long_body.index("ZAC2016") > 400
+    items = [*OTHERS, item(44, 4, "An Ordinance to amend the zoning map (Case No. ZAC2016-00012).")]
+    text = "REGULAR MEETING\n" + document("100-16", long_body)
+    from docket.analysis.vote_passage import read_passages
+
+    (passage,) = read_passages(text)
+    assert "ZAC2016" not in passage.caption
+    assert _shape(_propose(text, items)[0]) == ("link", "case_number", (44,), None)
+
+
+def test_the_words_before_the_introduction_line_are_not_the_units():
+    # A matter disposed of with no roll call stands between the declaration before and the introduction.
+    tabled = ("Councilmember Hoyt made a motion which was seconded by Councilmember Austin and adopted, that “A "
+              "Resolution approving payment of $39,565.00 to the Housing Authority, Case No. ZAC2016-00012” be laid "
+              "on the table.\n")
+    items = [*AGENDA, item(44, 4, "A Resolution approving payment of $39,565.00 to the Housing Authority, Case No. "
+                                  "ZAC2016-00012.")]
+    text = "REGULAR MEETING\n" + document("100-16", KENNEL) + tabled + document("101-16", LIBRARY)
+    kennel, library = _propose(text, items)
+    assert _shape(library) == ("link", "text", (12,), None)
+    assert _shape(kennel) == ("link", "text", (13,), None)
+
+
+def test_the_words_before_a_later_vote_of_the_unit_are_the_units():
+    # What is said between the first vote of a unit and its second is the unit's.
+    between = "The Clerk noted that the matter is Case No. ZAC2016-00012.\n"
+    items = [*OTHERS, item(44, 4, "An Ordinance to amend the zoning map (Case No. ZAC2016-00012).")]
+    text = "REGULAR MEETING\n" + document("100-16", PLAIN, moved=UC, declared=UC_DECLARED) + between + SAID
+    first, second = _propose(text, items)
+    assert _shape(first) == _shape(second) == ("link", "case_number", (44,), None)
+
+
+def test_the_declaration_is_part_of_the_units_text():
+    items = [*OTHERS, item(44, 4, "An Ordinance to amend the zoning map (Case No. ZAC2016-00012).")]
+    text = "REGULAR MEETING\n" + document("100-16", PLAIN, declared="the resolution in Case No. ZAC2016-00012 adopted")
+    assert _shape(_propose(text, items)[0]) == ("link", "case_number", (44,), None)
+
+
+def test_unit_text_joins_the_stretches_of_the_units_votes():
+    from docket.analysis.vote_item_match import unit_text
+    from docket.analysis.vote_passage import read_passages
+
+    text = ("REGULAR MEETING\nA communication was read.\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED)
+            + CUT_OFF + document("101-16", LIBRARY) + SAID)
+    passages = read_passages(text)
+    assert [(p.role, p.unit) for p in passages] == [
+        ("unanimous_consent", 0), ("unknown", 0), ("adoption", 2), ("adoption", 2)]
+    first = unit_text(passages, text, 0)
+    assert first.startswith("The following resolution was introduced") and first.endswith(UC_DECLARED + ".")
+    assert "communication" not in first and "cut off debate" not in first and "Library" not in first
+    second = unit_text(passages, text, 2)
+    assert second.startswith("The following resolution was introduced")
+    assert second.count("declared") == 2 and second.endswith("said resolution adopted.")
+    assert "Library" in second and "paving" not in second
+
+
+# --- The fixtures ------------------------------------------------------------------------------
+
+def test_the_proposals_of_clip_1602():
+    text, items = _fixture("1602")
+    number = {row["item_id"]: row["printed_number"] for row in items}
+    proposals = _propose(text, items)
+    assert [(p.kind, p.method or p.reason, [number[i] for i in p.item_ids] if p.method != "consent_section" else None)
+            for p in proposals] == [
+        # A resolution of congratulation from the floor, by unanimous consent: no item of the agenda.
+        ("unlinked", "no_candidate", []), ("unlinked", "no_candidate", []),
+        ("link", "consent_section", None),
+        ("link", "case_number", ["1"]),        # ZAC2022-00005
+        ("link", "case_number", ["2"]),        # ZAC2022-00009
+        ("link", "text", ["4"]),               # the agreement with the State Bureau of Investigation
+        ("link", "amount", ["5"]),             # $892,182.00
+        ("link", "amount", ["6"]),             # $30,730.91
+        ("link", "cited_number", ["7"]), ("link", "cited_number", ["7"]),      # rescinding Ordinance No. 21-114
+        ("unlinked", "no_candidate", []), ("unlinked", "no_candidate", []),
+        ("link", "amount", ["33"]),            # $8,000.00
+        ("link", "amount", ["24"]),            # $251,858.00: a consent item, picked up from the table
+    ]
+    block = proposals[2]
+    consent = [row for row in items if row["is_consent"]]
+    # The consent agenda's vote takes the consent items less item 24, which the last vote took.
+    assert len(block.item_ids) == 22 and block.evidence == "22 consent items"
+    assert proposals[13].item_ids[0] not in block.item_ids
+    assert {number[i] for i in block.item_ids} == {row["printed_number"] for row in consent} - {"24"}
+
+
+# --- Nothing in the daily path reads the pilot's modules ----------------------------------------
+
+def _imports(path: Path) -> set[str]:
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+            names |= {f"{node.module}.{alias.name}" for alias in node.names}
+    return names
+
+
+def _importers(module: str) -> set[str]:
+    files = [*sorted((ROOT / "src" / "docket").rglob("*.py")), *sorted((ROOT / "scripts").rglob("*.py")),
+             *sorted((ROOT / "transcriber").rglob("*.py"))]
+    return {str(path.relative_to(ROOT)) for path in files
+            if "tests" not in path.parts and module in _imports(path)}
+
+
+def test_only_the_pilots_service_imports_the_matcher_and_the_passage_reader():
+    assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py"}
+    # The matcher reads the reader's `VotePassage`; nothing else does.
+    assert _importers("docket.analysis.vote_passage") == {
+        "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py"}
+
+
+def test_only_the_pilots_script_imports_the_pilots_service():
+    assert _importers("docket.services.vote_pilot") == {"scripts/vote_pilot.py"}
+
+
+def test_the_matcher_imports_nothing_of_the_matcher_the_database_or_the_web():
+    imports = _imports(ROOT / "src" / "docket" / "analysis" / "vote_item_match.py")
+    assert {name for name in imports if name.startswith("docket")} == {
+        "docket.analysis.agenda_match", "docket.analysis.agenda_match.is_heading",
+        "docket.analysis.vote_passage", "docket.analysis.vote_passage.VotePassage"}

@@ -1897,3 +1897,703 @@ def test_script_compare_sample_refuses_a_file_that_is_not_the_one_it_names(held_
     blind_path.write_text("", encoding="utf-8")
     assert _script("compare-sample", "--blind", blind_path, "--keyed", keyed_path) == 2
     assert "is not a blind file" in capsys.readouterr().err and keyed_path.read_bytes() == before
+
+
+# --- The rematch, the sample of proposals and its comparison (plan `birmingham-vote-linking-pilot-rematch`, M5) --
+#
+# Four meetings built here, with their items: clips 448 (2010) and 936 (2016), tuning; 443,
+# held_out; 441, reserve. No line or text of a held meeting of the pilot is read. The rules of
+# the matcher are pinned in tests/unit/test_vote_item_match.py; here, what the service makes
+# of its proposals.
+
+_M5_TALLY = "the vote was as follows:\nAyes: Abbott, Austin, Hoyt\nNays: None\n"
+_M5_ROLL = ", which motion was seconded by Councilmember Austin, and upon the roll being called, "
+
+
+def _m5_document(number: str, body: str, *, moved: str = "moved its adoption",
+                 declared: str = "the resolution adopted") -> str:
+    return (f"The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. {number}\n{body}\n"
+            f"The resolution was read by the City Clerk, whereupon Councilmember Abbott {moved}{_M5_ROLL}"
+            + _M5_TALLY + _ANNOUNCED + declared + ".\n")
+
+
+def _m5_motion(words: str, declared: str) -> str:
+    return f"Councilmember Abbott made a motion {words}{_M5_ROLL}" + _M5_TALLY + _ANNOUNCED + declared + ".\n"
+
+
+def _m5_item(clip: str, day: str, item_id: int, number: int, text: str, *, consent: bool = False) -> dict:
+    from docket.services.pilot_snapshot import meeting_class
+
+    marker = ("CONSENT\t\tITEM %d." if consent else "ITEM %d.") % number
+    return {"item_id": item_id, "meeting_id": int(clip), "clip": clip, "meeting_date": day,
+            "class": meeting_class(clip), "printed_number": str(number), "marker": marker, "is_consent": consent,
+            "section": None, "title": f"{marker}\n{text[:40]}", "description": text, "position": number}
+
+
+_M5_PAVING = "BE IT RESOLVED that the Mayor execute a paving agreement with Dunn Construction for Montclair Road."
+_M5_LIBRARY = "BE IT RESOLVED that Harriet Quimby be appointed to the Library Board for a term of four years."
+_M5_SIGNS = "BE IT RESOLVED that payment to Vulcan Signs in the amount of $7,250.40 for street signs be approved."
+_M5_FLOOR = "BE IT RESOLVED that condolences be expressed to the family of Ezekiel Thorne."
+_M5_UC = "made a motion that unanimous consent be granted to adopt said resolution"
+_M5_UC_DECLARED = "the motion to give unanimous consent for adoption of said resolution adopted"
+_M5_SAID = _m5_motion("that said resolution be adopted", "said resolution adopted")
+_M5_BLOCK = (
+    "The following resolutions and ordinances designated as Consent Agenda items were introduced by Councilmember "
+    "Abbott:\nRESOLUTION NO. 1-10\nBE IT RESOLVED that a special assessment be fixed.\n"
+    "The resolutions and ordinances were read by the City Clerk, and unanimous consent having been previously "
+    "granted, Councilmember Abbott made a motion to adopt the resolutions and ordinances" + _M5_ROLL + _M5_TALLY
+    + _ANNOUNCED + "said resolutions and ordinances adopted.\n")
+
+# Clip 448: the consent agenda's vote (0); the paving resolution by unanimous consent and then
+# adopted (1, 2); a floor motion the reader does not know, in the paving unit (3); the signs
+# resolution, a consent item pulled (4); a motion to recess (5); a resolution from the floor (6).
+M5_MINUTES = {
+    "448": ("REGULAR MEETING\n" + _M5_BLOCK + _m5_document("2-10", _M5_PAVING, moved=_M5_UC, declared=_M5_UC_DECLARED)
+            + _M5_SAID + _m5_motion("to cut off debate", "the motion adopted") + _m5_document("3-10", _M5_SIGNS)
+            + _m5_motion("to go into recess", "the motion to go into recess adopted") + _m5_document("4-10", _M5_FLOOR)),
+    "936": "REGULAR MEETING\n" + _m5_document("5-16", _M5_LIBRARY) + _m5_document("6-16", _M5_FLOOR),
+    "443": "REGULAR MEETING\n" + _m5_document("7-10", _M5_LIBRARY),
+    "441": "REGULAR MEETING\n" + _m5_document("8-10", _M5_PAVING) + _m5_document("9-10", _M5_FLOOR),
+}
+M5_DAYS = {"448": "2010-02-16", "936": "2016-01-12", "443": "2010-01-26", "441": "2010-01-19"}
+M5_ITEMS = [
+    _m5_item("448", "2010-02-16", 801, 1, "A Resolution fixing a special assessment against 12 Elm Street.", consent=True),
+    _m5_item("448", "2010-02-16", 802, 2, "A Resolution approving payment to Vulcan Signs in the amount of $7,250.40 "
+                                          "for street signs.", consent=True),
+    _m5_item("448", "2010-02-16", 803, 3, "A Resolution accepting the bid of Magic City Mowers.", consent=True),
+    _m5_item("448", "2010-02-16", 804, 4, "A Resolution authorizing the Mayor to execute a paving agreement with Dunn "
+                                          "Construction for Montclair Road."),
+    {**_m5_item("448", "2010-02-16", 805, 4, "ADDENDUM The agreement is for one year."), "position": 5},
+    _m5_item("936", "2016-01-12", 811, 1, "A Resolution appointing Harriet Quimby to the Library Board for a term of "
+                                          "four years."),
+    _m5_item("936", "2016-01-12", 812, 2, "A Resolution regarding drainage on Oporto Avenue."),
+    _m5_item("443", "2010-01-26", 821, 1, "A Resolution appointing Harriet Quimby to the Library Board for a term of "
+                                          "four years."),
+    _m5_item("441", "2010-01-19", 831, 1, "A Resolution authorizing the Mayor to execute a paving agreement with Dunn "
+                                          "Construction for Montclair Road."),
+]
+# The stored active links: the consent vote holds items 1 and 2 (2 was pulled) and a row that is no
+# item's; the paving pair is linked to the item's second row and to another item; the signs vote
+# to nothing; the recess to the paving item; the library vote of 2016 rightly.
+M5_STORED = {("448", 0): [801, 802, 899], ("448", 1): [805], ("448", 2): [803], ("448", 5): [804], ("936", 0): [811]}
+
+
+def _m5_lines(clips=("448", "936", "443", "441")) -> list[dict]:
+    from docket.analysis.minutes_parser import parse_minutes
+    from docket.services.pilot_snapshot import meeting_class
+
+    lines = []
+    for clip in clips:
+        text = M5_MINUTES[clip]
+        for index, vote in enumerate(parse_minutes(text).votes):
+            lines.append({"vote_id": int(clip) * 10 + index, "clip": clip, "meeting_date": M5_DAYS[clip],
+                          "class": meeting_class(clip), "index": index,
+                          "tally": text[vote.tally_start:vote.block_end].strip(),
+                          "item_ids": M5_STORED.get((clip, index), [])})
+    return lines
+
+
+@pytest.fixture
+def m5(tmp_path):
+    cache = tmp_path / "minutes"
+    cache.mkdir()
+    for clip, text in M5_MINUTES.items():
+        (cache / f"minutes-{clip}.txt").write_text(text, encoding="utf-8")
+    paths = {"cache": cache, "passages": tmp_path / "passages.jsonl", "items": tmp_path / "items.jsonl",
+             "out": tmp_path / "out" / "proposed.jsonl", "prefix": tmp_path / "out" / "sample"}
+    paths["passages"].write_text("".join(json.dumps(line) + "\n" for line in _m5_lines()), encoding="utf-8")
+    paths["items"].write_text("".join(json.dumps(item) + "\n" for item in M5_ITEMS), encoding="utf-8")
+    return paths
+
+
+def _m5_rematch(m5: dict, klass: str = "tuning", lines=None, items=None) -> dict:
+    from docket.services.vote_pilot import rematch
+
+    return rematch(_m5_lines() if lines is None else lines, M5_ITEMS if items is None else items, klass, m5["cache"])
+
+
+def test_the_classes_of_the_clips_of_the_rematch():
+    from docket.services.pilot_snapshot import meeting_class
+
+    assert {clip: meeting_class(clip) for clip in M5_MINUTES} == {
+        "448": "tuning", "936": "tuning", "443": "held_out", "441": "reserve"}
+
+
+M5_PROPOSED_448 = [
+    # index, unit, the unit's stored vote, role, number, proposal, items, other rows, method, reason
+    (0, 0, 4480, "consent_block", None, "link", [801, 803], [], "consent_section", None),
+    (1, 1, 4481, "unanimous_consent", "2-10", "link", [804], [805], "text", None),
+    (2, 1, 4481, "adoption", None, "link", [804], [805], "text", None),
+    (3, 1, 4481, "unknown", None, "unlinked", [], [], None, "role_unknown"),
+    (4, 4, 4484, "adoption", "3-10", "link", [802], [], "amount", None),
+    (5, -1, None, "procedural", None, "no_item", [], [], None, "procedural"),
+    (6, 6, 4486, "adoption", "4-10", "unlinked", [], [], None, "no_candidate"),
+]
+
+
+def test_the_rematch_gives_a_proposal_for_each_vote_of_the_class(m5):
+    from docket.services.vote_pilot import PROPOSED_FIELDS
+
+    found = _m5_rematch(m5)
+    lines = found["lines"]
+    assert [line["vote_id"] for line in lines] == [4480, 4481, 4482, 4483, 4484, 4485, 4486, 9360, 9361]
+    assert all(tuple(line) == PROPOSED_FIELDS for line in lines)
+    assert all(line["class"] == "tuning" for line in lines)
+    assert [(line["index"], line["unit"], line["unit_vote_id"], line["role"], line["number"], line["proposal"],
+             line["item_ids"], line["other_rows"], line["method"], line["reason"]) for line in lines[:7]] == M5_PROPOSED_448
+    assert lines[0]["evidence"] == "2 consent items" and lines[4]["evidence"] == "7250.40"
+    assert lines[5]["evidence"] is None
+    assert [(line["clip"], line["meeting_date"]) for line in lines[6:8]] == [("448", "2010-02-16"), ("936", "2016-01-12")]
+    assert [line["stored_item_ids"] for line in lines] == [[801, 802, 899], [805], [803], [], [], [804], [], [811], []]
+    assert (lines[7]["proposal"], lines[7]["item_ids"], lines[7]["method"]) == ("link", [811], "text")
+    assert (lines[8]["proposal"], lines[8]["reason"]) == ("unlinked", "no_candidate")
+    json.dumps(lines)       # every value is one a JSON line can hold
+
+
+def test_the_rematch_counts_the_proposals_of_each_year_and_of_all(m5):
+    from docket.analysis.vote_item_match import METHODS, REASONS
+
+    found = _m5_rematch(m5)
+    assert list(found["years"]) == ["2010", "2016"]
+    y2010, y2016, total = found["years"]["2010"], found["years"]["2016"], found["all"]
+    assert (y2010["votes"], y2010["link"], y2010["no_item"], y2010["unlinked"]) == (7, 4, 1, 2)
+    assert (y2016["votes"], y2016["link"], y2016["no_item"], y2016["unlinked"]) == (2, 1, 0, 1)
+    assert (total["votes"], total["link"], total["no_item"], total["unlinked"]) == (9, 5, 1, 3)
+    assert tuple(y2010["votes_by_method"]) == tuple(y2010["links_by_method"]) == METHODS
+    assert {m: n for m, n in y2010["votes_by_method"].items() if n} == {"consent_section": 1, "amount": 1, "text": 2}
+    # The consent agenda's vote is one vote and two links.
+    assert {m: n for m, n in y2010["links_by_method"].items() if n} == {"consent_section": 2, "amount": 1, "text": 2}
+    assert {m: n for m, n in total["links_by_method"].items() if n} == {"consent_section": 2, "amount": 1, "text": 3}
+    assert tuple(y2010["reasons"]) == REASONS
+    assert {r: n for r, n in y2010["reasons"].items() if n} == {"procedural": 1, "role_unknown": 1, "no_candidate": 1}
+    assert {r: n for r, n in total["reasons"].items() if n} == {"procedural": 1, "role_unknown": 1, "no_candidate": 2}
+
+
+def test_the_rematch_sets_its_links_against_the_stored_active_links(m5):
+    found = _m5_rematch(m5)
+    y2010, y2016, total = found["years"]["2010"], found["years"]["2016"], found["all"]
+    # The consent vote's two links: item 1 is stored (agree); item 3 is not, and the vote has links (differ).
+    assert y2010["against_stored"]["consent_section"] == {"agree": 1, "differ": 1, "new": 0}
+    # The paving pair: the first vote is linked to the item's second row, a row of the merge group
+    # (agree); the second to another item (differ).
+    assert y2010["against_stored"]["text"] == {"agree": 1, "differ": 1, "new": 0}
+    # The signs vote has no stored link.
+    assert y2010["against_stored"]["amount"] == {"agree": 0, "differ": 0, "new": 1}
+    assert y2016["against_stored"]["text"] == {"agree": 1, "differ": 0, "new": 0}
+    assert total["against_stored"]["text"] == {"agree": 2, "differ": 1, "new": 0}
+    assert total["against_stored"]["cited_number"] == {"agree": 0, "differ": 0, "new": 0}
+    # Stored links no proposal names: the consent vote's to the pulled item 2 and to row 899, the
+    # second paving vote's to item 3, and the recess vote's.
+    assert (y2010["stored_links"], y2010["stored_without"]) == (6, 4)
+    assert (y2016["stored_links"], y2016["stored_without"]) == (1, 0)
+    assert (total["stored_links"], total["stored_without"]) == (7, 4)
+
+
+def test_the_rematch_of_a_held_class_takes_that_classes_lines_and_no_other(m5):
+    held = _m5_rematch(m5, "held_out")
+    assert [(line["vote_id"], line["class"], line["proposal"], line["item_ids"]) for line in held["lines"]] == [
+        (4430, "held_out", "link", [821])]
+    assert held["all"]["votes"] == 1
+    reserve = _m5_rematch(m5, "reserve")
+    assert [(line["vote_id"], line["class"], line["proposal"], line["item_ids"]) for line in reserve["lines"]] == [
+        (4410, "reserve", "link", [831]), (4411, "reserve", "unlinked", [])]
+
+
+def test_the_rematch_names_no_stored_vote_for_a_unit_whose_opening_vote_no_line_holds(m5):
+    lines = [line for line in _m5_lines() if line["vote_id"] != 4481]
+    found = _m5_rematch(m5, lines=lines)
+    second = next(line for line in found["lines"] if line["vote_id"] == 4482)
+    assert (second["unit"], second["unit_vote_id"], second["item_ids"]) == (1, None, [804])
+
+
+def test_the_rematch_of_a_meeting_with_no_item_line(m5):
+    found = _m5_rematch(m5, items=[item for item in M5_ITEMS if item["clip"] != "936"])
+    assert [(line["proposal"], line["reason"]) for line in found["lines"][7:]] == [("unlinked", "no_items")] * 2
+    assert found["years"]["2016"]["reasons"]["no_items"] == 2
+
+
+def test_the_rematch_refuses_what_it_cannot_read(m5):
+    with pytest.raises(ValueError, match="class held: a class is one of tuning, held_out, reserve"):
+        _m5_rematch(m5, "held")
+    with pytest.raises(ValueError, match="no line of class reserve in the passages file"):
+        _m5_rematch(m5, "reserve", lines=_m5_lines(("448", "443")))
+    for clip in ("453", "454"):
+        twin = [{**_m5_lines(("448",))[0], "clip": clip}]
+        with pytest.raises(ValueError, match=f"a line of clip {clip}, which shares its minutes"):
+            _m5_rematch(m5, lines=twin)
+    # A twin clip of another class is passed over with its class.
+    assert _m5_rematch(m5, lines=[*_m5_lines(), {**_m5_lines(("443",))[0], "clip": "952"}])["all"]["votes"] == 9
+    (m5["cache"] / "minutes-936.txt").unlink()
+    with pytest.raises(ValueError, match="no minutes text of clip 936"):
+        _m5_rematch(m5)
+
+
+def test_the_rematch_refuses_minutes_that_are_not_the_text_its_lines_were_read_from(m5):
+    lines = _m5_lines()
+    lines[1] = {**lines[1], "tally": "Ayes: Abbott\nNays: Austin"}
+    with pytest.raises(ValueError, match="the minutes text of clip 448 is not the one its lines were read from"):
+        _m5_rematch(m5, lines=lines)
+    beyond = [*_m5_lines(), {**_m5_lines(("936",))[0], "vote_id": 1, "index": 2}]
+    with pytest.raises(ValueError, match="the minutes text of clip 936 is not the one"):
+        _m5_rematch(m5, lines=beyond)
+
+
+def test_the_rematch_opens_no_database(m5, monkeypatch):
+    from docket.services import vote_pilot
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("the rematch opened a database")
+
+    monkeypatch.setattr(vote_pilot, "db", refuse)
+    monkeypatch.setattr("psycopg2.connect", refuse)
+    assert vote_pilot.rematch(_m5_lines(), M5_ITEMS, "tuning", m5["cache"])["all"]["votes"] == 9
+    proposed = vote_pilot.rematch(_m5_lines(), M5_ITEMS, "tuning", m5["cache"])["lines"]
+    sample = vote_pilot.sample_links(proposed, M5_ITEMS, "tuning", m5["cache"], "k")
+    assert len(sample["rows"]) == 10         # nine votes, and the consent agenda's vote is two links
+    assert _script("rematch", "--passages", m5["passages"], "--items", m5["items"], "--cache", m5["cache"],
+                   "--class", "tuning", "--out", m5["out"]) == 0
+
+
+M5_PRINTED_ALL = [
+    "all: votes=9 link=5 no_item=1 unlinked=3",
+    ("all: votes linked by method: consent_section=1 amount=1 case_number=0 cited_number=0 text=3 amount+order=0 "
+     "case_number+order=0 cited_number+order=0 text+order=0"),
+    ("all: links by method: consent_section=2 amount=1 case_number=0 cited_number=0 text=3 amount+order=0 "
+     "case_number+order=0 cited_number+order=0 text+order=0"),
+    ("all: no link by reason: procedural=1 role_unknown=1 no_unit=0 no_items=0 no_candidate=2 two_or_more=0 "
+     "no_consent_items=0 consent_unit=0"),
+    "all: against the stored active links: proposed links=6 agree=3 differ=2 new=1 | stored links=7 with no proposal=4",
+    "all: against the stored, consent_section: links=2 agree=1 differ=1 new=0",
+    "all: against the stored, amount: links=1 agree=0 differ=0 new=1",
+    "all: against the stored, text: links=3 agree=2 differ=1 new=0",
+]
+
+
+def test_script_rematch_prints_the_counts_and_writes_one_line_a_vote(m5, capsys):
+    assert _script("rematch", "--passages", m5["passages"], "--items", m5["items"], "--cache", m5["cache"],
+                   "--class", "tuning", "--out", m5["out"]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0] == "2010: votes=7 link=4 no_item=1 unlinked=2"
+    assert printed[4] == ("2010: against the stored active links: proposed links=5 agree=2 differ=2 new=1 "
+                          "| stored links=6 with no proposal=4")
+    assert printed[8] == "2016: votes=2 link=1 no_item=0 unlinked=1"
+    assert printed[13] == "2016: against the stored, text: links=1 agree=1 differ=0 new=0"
+    assert printed[14:-1] == M5_PRINTED_ALL
+    assert printed[-1] == f"wrote: {m5['out']} votes=9"
+    written = m5["out"].read_bytes()
+    lines = [json.loads(line) for line in written.decode("utf-8").splitlines()]
+    assert lines == _m5_rematch(m5)["lines"]
+    # A second run writes the same bytes; another class writes that class.
+    assert _script("rematch", "--passages", m5["passages"], "--items", m5["items"], "--cache", m5["cache"],
+                   "--class", "tuning", "--out", m5["out"]) == 0
+    assert m5["out"].read_bytes() == written
+    assert _script("rematch", "--passages", m5["passages"], "--items", m5["items"], "--cache", m5["cache"],
+                   "--class", "held_out", "--out", m5["out"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == f"wrote: {m5['out']} votes=1"
+
+
+def test_script_rematch_exits_2_and_writes_nothing_for_what_it_refuses(m5, capsys):
+    assert _script("rematch", "--passages", m5["passages"], "--items", m5["items"], "--cache", m5["cache"],
+                   "--class", "all", "--out", m5["out"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "class all: a class is one of" in captured.err
+    (m5["cache"] / "minutes-448.txt").unlink()
+    assert _script("rematch", "--passages", m5["passages"], "--items", m5["items"], "--cache", m5["cache"],
+                   "--class", "tuning", "--out", m5["out"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "no minutes text of clip 448" in captured.err
+    assert not m5["out"].exists()
+
+
+# The sample. Lines as `rematch` writes them, built by hand: forty links of `text`, a consent vote
+# of five links, three links of `amount`, and votes with no link in two years.
+
+def _m5_link_key(key: str, vote_id: int, item_id) -> str:
+    import hashlib
+
+    return hashlib.md5(f"{key}:{vote_id}:{item_id}".encode()).hexdigest()
+
+
+def _m5_proposed() -> list[dict]:
+    """The proposals of clip 448 as the rematch gives them, and beside them lines that stand at its votes."""
+    def line(vote_id, index, proposal, item_ids=(), method=None, reason=None, day="2010-02-16", clip="448"):
+        return {"vote_id": vote_id, "clip": clip, "meeting_date": day, "class": "tuning", "index": index, "unit": index,
+                "unit_vote_id": vote_id, "role": "adoption", "number": None, "proposal": proposal,
+                "item_ids": list(item_ids), "other_rows": [], "method": method,
+                "evidence": "MARKER-EVIDENCE" if method else None, "reason": reason, "stored_item_ids": []}
+
+    lines = [line(1000 + n, 1, "link", [804], "text") for n in range(40)]
+    lines.append(line(2000, 0, "link", [801, 802, 803], "consent_section"))
+    lines += [line(3000 + n, 4, "link", [802], "amount") for n in range(3)]
+    lines += [line(4000 + n, 6, "unlinked", reason="MARKER-REASON") for n in range(25)]
+    lines += [line(5000 + n, 5, "no_item", reason="procedural") for n in range(2)]
+    lines += [line(6000 + n, 1, "unlinked", reason="MARKER-REASON", day="2016-01-12", clip="936") for n in range(4)]
+    lines.append(line(7000, 3, "unlinked", reason="role_unknown"))
+    return lines
+
+
+def _m5_sample(m5: dict, lines=None, klass: str = "tuning", key: str = "tuning-links-1", **more) -> dict:
+    from docket.services.vote_pilot import sample_links
+
+    return sample_links(_m5_proposed() if lines is None else lines, M5_ITEMS, klass, m5["cache"], key, **more)
+
+
+def test_the_sample_of_links_takes_thirty_of_each_method_and_twenty_votes_with_none_of_each_year(m5):
+    sample = _m5_sample(m5)
+    rows = sample["rows"]
+    by_stratum = {}
+    for row in rows:
+        by_stratum.setdefault(row["stratum"], []).append(row)
+    assert {stratum: len(of) for stratum, of in by_stratum.items()} == {
+        "text": 30, "consent_section": 3, "amount": 3, "2010": 20, "2016": 4}
+    # The thirty of `text` are the thirty of the forty with the lowest md5 of `<key>:<vote id>:<item id>`.
+    lowest = sorted(range(1000, 1040), key=lambda vote: _m5_link_key("tuning-links-1", vote, 804))[:30]
+    assert sorted(row["vote_id"] for row in by_stratum["text"]) == sorted(lowest)
+    # A vote with no link is drawn by the md5 of `<key>:<vote id>:`, the procedural and the unknown among them.
+    no_link = [*range(4000, 4025), 5000, 5001, 7000]
+    lowest = sorted(no_link, key=lambda vote: _m5_link_key("tuning-links-1", vote, ""))[:20]
+    assert sorted(row["vote_id"] for row in by_stratum["2010"]) == sorted(lowest)
+    # The consent vote's links are one row for each item.
+    assert sorted(row["item_id"] for row in by_stratum["consent_section"]) == [801, 802, 803]
+    assert {row["vote_id"] for row in by_stratum["consent_section"]} == {2000}
+    assert sample["counts"] == {
+        "lines": 76, "left_out": 0,
+        "links": {"consent_section": 3, "amount": 3, "case_number": 0, "cited_number": 0, "text": 40,
+                  "amount+order": 0, "case_number+order": 0, "cited_number+order": 0, "text+order": 0},
+        "drawn": {"consent_section": 3, "amount": 3, "case_number": 0, "cited_number": 0, "text": 30,
+                  "amount+order": 0, "case_number+order": 0, "cited_number+order": 0, "text+order": 0},
+        "unlinked": {"2010": 28, "2016": 4}, "unlinked_drawn": {"2010": 20, "2016": 4},
+    }
+
+
+def test_the_rows_of_the_sample_stand_in_the_order_of_the_md5_links_and_votes_with_none_together(m5):
+    sample = _m5_sample(m5)
+    rows = sample["rows"]
+    keys = [_m5_link_key("tuning-links-1", row["vote_id"], row["item_id"] if row["item_id"] is not None else "")
+            for row in rows]
+    assert keys == sorted(keys)
+    assert [row["n"] for row in rows] == list(range(1, 61))
+    assert [(b["n"], b["vote_id"]) for b in sample["blind"]] == [(row["n"], row["vote_id"]) for row in rows]
+    kinds = [row["item_id"] is None for row in rows]
+    assert kinds != sorted(kinds) and kinds != sorted(kinds, reverse=True)
+    # Another key is another draw; the same key the same.
+    assert [row["vote_id"] for row in _m5_sample(m5, key="tuning-links-2")["rows"]] != [row["vote_id"] for row in rows]
+    assert _m5_sample(m5, lines=list(reversed(_m5_proposed())))["rows"] == rows
+
+
+def test_the_limits_of_the_sample_are_its_arguments(m5):
+    sample = _m5_sample(m5, per_method=2, unlinked_per_year=3)
+    strata = [row["stratum"] for row in sample["rows"]]
+    assert {s: strata.count(s) for s in set(strata)} == {"text": 2, "consent_section": 2, "amount": 2, "2010": 3,
+                                                         "2016": 3}
+    from docket.services import vote_pilot
+
+    assert (vote_pilot.LINKS_PER_METHOD, vote_pilot.UNLINKED_PER_YEAR) == (30, 20)
+
+
+def test_a_keyed_row_holds_the_proposal_and_a_blind_row_does_not(m5):
+    from docket.services.vote_pilot import BLIND_LINK_COLUMNS, LINK_COLUMNS
+
+    assert LINK_COLUMNS == ("n", "stratum", "vote_id", "clip", "meeting_date", "proposal", "method", "reason",
+                            "item_id", "printed_number", "evidence", "proposed", "quote", "operator", "operator_note")
+    assert BLIND_LINK_COLUMNS == ("n", "vote_id", "clip", "meeting_date", "index", "asks", "item", "quote", "note")
+    sample = _m5_sample(m5)
+    rows = {row["vote_id"]: row for row in sample["rows"]}
+    blind = {(row["vote_id"], row["asks"]): row for row in sample["blind"]}
+    assert all(tuple(row) == LINK_COLUMNS for row in sample["rows"])
+    assert all(tuple(row) == (*BLIND_LINK_COLUMNS, "words", "asked") for row in sample["blind"])
+    text_row = next(row for row in sample["rows"] if row["stratum"] == "text")
+    assert {k: text_row[k] for k in LINK_COLUMNS[3:]} == {
+        "clip": "448", "meeting_date": "2010-02-16", "proposal": "link", "method": "text", "reason": None,
+        "item_id": 804, "printed_number": "4", "evidence": "MARKER-EVIDENCE", "proposed": "", "quote": "",
+        "operator": "", "operator_note": ""}
+    none_row = rows[7000]
+    assert (none_row["stratum"], none_row["proposal"], none_row["method"], none_row["reason"], none_row["item_id"],
+            none_row["printed_number"]) == ("2010", "unlinked", None, "role_unknown", None, None)
+    # A row that asks which item: the unit's text in full, and nothing of the proposal.
+    asked = blind[(text_row["vote_id"], "")]
+    assert (asked["index"], asked["item"], asked["quote"], asked["note"], asked["asked"]) == (1, "", "", "", None)
+    assert asked["words"].startswith("The following resolution was introduced") and "RESOLUTION NO. 2-10" in asked["words"]
+    assert asked["words"].count("Ayes:") == 2 and "cut off debate" not in asked["words"]
+    assert asked["words"].endswith("said resolution adopted.")
+    # The vote of role unknown: its unit's text, and after it its own words, which the unit's text leaves out.
+    unknown = blind[(7000, "")]
+    assert unknown["words"].startswith("The following resolution was introduced")
+    assert unknown["words"].endswith("to cut off debate" + _M5_ROLL + _M5_TALLY + _ANNOUNCED + "the motion adopted.")
+    # A procedural vote has no unit: its own words.
+    (recess,) = _m5_sample(m5, lines=[line for line in _m5_proposed() if line["vote_id"] == 5000])["blind"]
+    assert recess["words"] == ("\n" + _m5_motion("to go into recess", "the motion to go into recess adopted")).rstrip("\n")
+    # A link of the consent agenda's vote asks about one item, and shows the words around the tally.
+    consent = blind[(2000, "2")]
+    assert consent["asked"] == "A Resolution approving payment to Vulcan Signs in the amount of $7,250.40 for street signs."
+    assert consent["words"].endswith("said resolutions and ordinances adopted.") and "Ayes:" in consent["words"]
+    assert {asks for (vote, asks) in blind if vote == 2000} == {"1", "2", "3"}
+
+
+def test_the_words_of_a_consent_row_are_the_six_hundred_characters_before_the_tally_and_the_declaration(tmp_path):
+    from docket.analysis.minutes_parser import parse_minutes
+    from docket.services import vote_pilot
+
+    assert vote_pilot.CONSENT_BEFORE == 600
+    long_block = "REGULAR MEETING\n" + _M5_BLOCK.replace("be fixed.\n", "be fixed.\n" + "Section 1. It is so ordered.\n" * 40)
+    (tmp_path / "minutes-448.txt").write_text(long_block, encoding="utf-8")
+    line = {**_m5_proposed()[40], "item_ids": [801]}
+    sample = vote_pilot.sample_links([line], M5_ITEMS, "tuning", tmp_path, "k")
+    (row,) = sample["blind"]
+    start = parse_minutes(long_block).votes[0].tally_start - 600
+    assert row["words"] == long_block[start:].rstrip("\n")
+    assert not row["words"].startswith("The following resolutions")
+
+
+def test_the_agenda_of_a_sampled_meeting_is_its_items_by_printed_number(m5):
+    sample = _m5_sample(m5)
+    assert sorted(sample["agendas"]) == ["448", "936"]
+    assert [(entry["printed_number"], entry["marker"]) for entry in sample["agendas"]["448"]] == [
+        ("1", "CONSENT\t\tITEM 1."), ("2", "CONSENT\t\tITEM 2."), ("3", "CONSENT\t\tITEM 3."), ("4", "ITEM 4.")]
+    # The two rows that print 4 are one item, their texts joined.
+    assert sample["agendas"]["448"][3]["text"] == (
+        "A Resolution authorizing the Mayor to execute a paving agreement with Dunn Construction for Montclair Road."
+        "\nADDENDUM The agreement is for one year.")
+    # A heading is no item of the agenda shown, and a meeting with no row is not shown.
+    heading = {**M5_ITEMS[0], "item_id": 899, "printed_number": "9", "marker": None, "title": "ROLL CALL",
+               "description": None, "position": 9}
+    from docket.services.vote_pilot import sample_links
+
+    shown = sample_links(_m5_proposed()[:1], [*M5_ITEMS, heading], "tuning", m5["cache"], "k")["agendas"]
+    assert list(shown) == ["448"] and [entry["printed_number"] for entry in shown["448"]] == ["1", "2", "3", "4"]
+
+
+def test_the_sample_of_links_leaves_out_the_clips_named(m5):
+    sample = _m5_sample(m5, leave_out=("936",))
+    assert {row["clip"] for row in sample["rows"]} == {"448"}
+    assert (sample["counts"]["left_out"], sample["counts"]["unlinked"]) == (4, {"2010": 28})
+
+
+def test_the_sample_of_links_refuses_a_line_of_another_class_and_a_twin(m5):
+    lines = _m5_proposed()
+    with pytest.raises(ValueError, match="a line of a held_out meeting in a sample of class tuning"):
+        _m5_sample(m5, lines=[*lines, {**lines[0], "class": "held_out", "clip": "443"}])
+    with pytest.raises(ValueError, match="a line of a tuning meeting in a sample of class held_out"):
+        _m5_sample(m5, klass="held_out")
+    with pytest.raises(ValueError, match="class held: a class is one of"):
+        _m5_sample(m5, klass="held")
+    with pytest.raises(ValueError, match="a line of clip 453, which shares its minutes"):
+        _m5_sample(m5, lines=[*lines, {**lines[0], "clip": "453"}])
+    with pytest.raises(ValueError, match="no minutes text of clip 936"):
+        (m5["cache"] / "minutes-936.txt").unlink()
+        _m5_sample(m5)
+
+
+def test_a_sample_of_a_held_class_is_drawn_from_that_classes_file(m5):
+    from docket.services.vote_pilot import sample_links
+
+    proposed = _m5_rematch(m5, "held_out")["lines"]
+    sample = sample_links(proposed, M5_ITEMS, "held_out", m5["cache"], "final-links")
+    assert [(row["vote_id"], row["stratum"], row["item_id"]) for row in sample["rows"]] == [(4430, "text", 821)]
+
+
+def _m5_draw(m5: dict, capsys) -> tuple[Path, Path, Path]:
+    proposed = m5["out"].parent / "proposed-by-hand.jsonl"
+    proposed.parent.mkdir(parents=True, exist_ok=True)
+    proposed.write_text("".join(json.dumps(line) + "\n" for line in _m5_proposed()), encoding="utf-8")
+    assert _script("sample-links", "--proposed", proposed, "--items", m5["items"], "--cache", m5["cache"],
+                   "--class", "tuning", "--key", "tuning-links-1", "--out", m5["prefix"]) == 0
+    return Path(f"{m5['prefix']}-blind.md"), Path(f"{m5['prefix']}-blind.tsv"), Path(f"{m5['prefix']}.tsv")
+
+
+def test_script_sample_links_writes_the_blind_pair_and_the_keyed_file(m5, capsys):
+    sheet, blind, keyed = _m5_draw(m5, capsys)
+    assert capsys.readouterr().out.splitlines() == [
+        "lines=76 of clips left out=0",
+        "consent_section: links=3 drawn=3 short of 30=27",
+        "amount: links=3 drawn=3 short of 30=27",
+        "case_number: links=0 drawn=0 short of 30=30",
+        "cited_number: links=0 drawn=0 short of 30=30",
+        "text: links=40 drawn=30 short of 30=0",
+        "amount+order: links=0 drawn=0 short of 30=30",
+        "case_number+order: links=0 drawn=0 short of 30=30",
+        "cited_number+order: links=0 drawn=0 short of 30=30",
+        "text+order: links=0 drawn=0 short of 30=30",
+        "2010: votes with no link=28 drawn=20 short of 20=0",
+        "2016: votes with no link=4 drawn=4 short of 20=16",
+        "rows=60 links=36 votes with no link=24",
+        f"wrote: {sheet} rows=60", f"wrote: {blind} rows=60", f"wrote: {keyed} rows=60",
+    ]
+    from docket.services.vote_pilot import BLIND_LINK_COLUMNS, LINK_COLUMNS
+
+    blind_table, keyed_table = _table(blind), _table(keyed)
+    assert tuple(blind_table[0]) == BLIND_LINK_COLUMNS and tuple(keyed_table[0]) == LINK_COLUMNS
+    assert len(blind_table) == len(keyed_table) == 61
+    assert [cells[:2] for cells in blind_table[1:]] == [[cells[0], cells[2]] for cells in keyed_table[1:]]
+    # The blind pair holds no proposal, method, reason, evidence or stratum; the keyed file holds them.
+    for body in (sheet.read_text(encoding="utf-8"), blind.read_text(encoding="utf-8")):
+        for word in ("MARKER-EVIDENCE", "MARKER-REASON", "role_unknown", "consent_section", "unlinked", "no_item",
+                     "stratum", "proposal"):
+            assert word not in body, word
+    assert all(cells[6:] == ["", "", ""] for cells in blind_table[1:])
+    keyed_text = keyed.read_text(encoding="utf-8")
+    assert "MARKER-EVIDENCE" in keyed_text and "MARKER-REASON" in keyed_text and "consent_section" in keyed_text
+    assert all(cells[11:] == ["", "", "", ""] for cells in keyed_table[1:])
+    # A second run writes the same bytes.
+    before = [path.read_bytes() for path in (sheet, blind, keyed)]
+    _m5_draw(m5, capsys)
+    assert [path.read_bytes() for path in (sheet, blind, keyed)] == before
+
+
+def test_the_sheet_of_the_sample_shows_each_rows_words_and_each_meetings_items_once(m5, capsys):
+    sheet, blind, _keyed = _m5_draw(m5, capsys)
+    body = sheet.read_text(encoding="utf-8")
+    table = _table(blind)
+    assert body.startswith("# The sample of proposed links, read blind: 60 rows\n")
+    first = table[1]
+    assert f"## 1. vote {first[1]}, {first[3]}, clip {first[2]}\n" in body
+    assert body.count("\n## Items of clip 448\n") == 1 and body.count("\n## Items of clip 936\n") == 1
+    assert body.index("## Items of clip 448") > body.index("## 60. vote")
+    assert "- 4 (ITEM 4.): A Resolution authorizing the Mayor to execute a paving agreement" in body
+    assert "- 2 (CONSENT ITEM 2.): A Resolution approving payment to Vulcan Signs" in body
+    # A consent row names the item asked about and prints it; another row asks which item.
+    assert "Asks: did this vote, the consent agenda's, adopt item 2 of the meeting?" in body
+    assert "Item 2:\n\n    A Resolution approving payment to Vulcan Signs in the amount of $7,250.40" in body
+    assert "Asks: which item of the meeting (see `Items of clip 448` below), if any, did this vote act on?" in body
+    assert "    RESOLUTION NO. 2-10\n" in body
+
+
+def test_the_sheet_shows_the_first_three_hundred_characters_of_an_items_text(m5, capsys):
+    from docket.services import vote_pilot
+
+    assert vote_pilot.ITEM_SHOWN == 300
+    long_item = {**M5_ITEMS[4], "description": "ADDENDUM " + "x" * 400 + "STOP"}
+    m5["items"].write_text("".join(json.dumps(item) + "\n" for item in [*M5_ITEMS[:4], long_item, *M5_ITEMS[5:]]),
+                           encoding="utf-8")
+    sheet, _blind, _keyed = _m5_draw(m5, capsys)
+    line = next(line for line in sheet.read_text(encoding="utf-8").splitlines() if line.startswith("- 4 (ITEM 4.)"))
+    assert len(line) == len("- 4 (ITEM 4.): ") + 300 and line.endswith("x") and "STOP" not in line
+
+
+def test_script_sample_links_exits_2_and_writes_nothing_for_what_it_refuses(m5, capsys):
+    proposed = m5["out"].parent / "proposed-by-hand.jsonl"
+    proposed.parent.mkdir(parents=True, exist_ok=True)
+    proposed.write_text("".join(json.dumps(line) + "\n" for line in _m5_proposed()), encoding="utf-8")
+    assert _script("sample-links", "--proposed", proposed, "--items", m5["items"], "--cache", m5["cache"],
+                   "--class", "held_out", "--key", "final-links", "--out", m5["prefix"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "a line of a tuning meeting in a sample of class held_out" in captured.err
+    assert list(m5["out"].parent.iterdir()) == [proposed]
+
+
+def test_script_sample_links_takes_its_limits_and_the_clips_to_leave_out(m5, capsys):
+    proposed = m5["out"].parent / "proposed-by-hand.jsonl"
+    proposed.parent.mkdir(parents=True, exist_ok=True)
+    proposed.write_text("".join(json.dumps(line) + "\n" for line in _m5_proposed()), encoding="utf-8")
+    assert _script("sample-links", "--proposed", proposed, "--items", m5["items"], "--cache", m5["cache"],
+                   "--class", "tuning", "--key", "k", "--per-method", "2", "--unlinked-per-year", "3",
+                   "--leave-out", "936", "--out", m5["prefix"]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0] == "lines=76 of clips left out=4"
+    assert printed[5] == "text: links=40 drawn=2 short of 2=0"
+    assert printed[10:12] == ["2010: votes with no link=28 drawn=3 short of 3=0", "rows=9 links=6 votes with no link=3"]
+
+
+# The comparison.
+
+def _m5_filled(blind: list[dict], answers: dict) -> list[dict]:
+    """The blind rows as cells, each with an `item`: the answer given for its (vote, asks), else `none`."""
+    return [{**{k: "" if v is None else str(v) for k, v in row.items()},
+             "item": answers.get((row["vote_id"], row["asks"]), "none")} for row in blind]
+
+
+def _m5_cells(rows: list[dict]) -> list[dict]:
+    return [{k: "" if v is None else str(v) for k, v in row.items()} for row in rows]
+
+
+def test_a_reading_of_the_sample_is_set_against_the_proposals(m5):
+    from docket.services.vote_pilot import compare_links
+
+    sample = _m5_sample(m5)
+    keyed = _m5_cells(sample["rows"])
+    text_votes = [row["vote_id"] for row in sample["rows"] if row["stratum"] == "text"]
+    amount_votes = [row["vote_id"] for row in sample["rows"] if row["stratum"] == "amount"]
+    none_votes = [row["vote_id"] for row in sample["rows"] if row["item_id"] is None]
+    answers = {(vote, ""): "4" for vote in text_votes}
+    answers[(text_votes[0], "")] = "3"            # another item
+    answers[(text_votes[1], "")] = "none"         # no item at all
+    answers[(text_votes[2], "")] = " 4 "          # the space around a cell is no difference
+    answers.update({(amount_votes[0], ""): "2", (amount_votes[1], ""): "02", (amount_votes[2], ""): "2"})
+    answers.update({(2000, "1"): "yes", (2000, "2"): "no", (2000, "3"): "YES"})
+    answers.update({(none_votes[0], ""): "4", (none_votes[1], ""): "-", (none_votes[2], ""): ""})
+    filled = _m5_filled(sample["blind"], answers)
+    filled = [{**row, "item": "None"} if row["vote_id"] == str(none_votes[2]) else row for row in filled]
+    out = compare_links(filled, keyed)
+    verdict = {(row["vote_id"], row["item_id"]): row["proposed"] for row in out}
+    assert verdict[(str(text_votes[0]), "804")] == "differs" and verdict[(str(text_votes[1]), "804")] == "differs"
+    assert all(verdict[(str(vote), "804")] == "right" for vote in text_votes[2:])
+    assert [verdict[(str(vote), "802")] for vote in amount_votes] == ["right", "differs", "right"]
+    assert [verdict[("2000", item)] for item in ("801", "802", "803")] == ["right", "differs", "right"]
+    assert verdict[(str(none_votes[0]), "")] == "should link"
+    assert all(verdict[(str(vote), "")] == "right" for vote in none_votes[1:])
+    # Nothing else of a keyed row is changed, and the rows given are not written into.
+    assert [{**row, "proposed": ""} for row in out] == keyed
+    assert all(row["proposed"] == "" for row in keyed)
+
+
+def test_the_comparison_of_links_refuses_a_row_not_read_and_files_of_other_rows(m5):
+    from docket.services.vote_pilot import compare_links
+
+    sample = _m5_sample(m5)
+    keyed = _m5_cells(sample["rows"])
+    filled = _m5_filled(sample["blind"], {})
+    unread = [{**row, "item": " "} if row["n"] in ("2", "5") else row for row in filled]
+    with pytest.raises(ValueError, match="no item on rows 2, 5 of the blind file"):
+        compare_links(unread, keyed)
+    with pytest.raises(ValueError, match="the two files do not hold the same rows"):
+        compare_links(filled[:-1], keyed)
+    with pytest.raises(ValueError, match="the two files do not hold the same rows"):
+        compare_links([{**filled[0], "vote_id": "1"}, *filled[1:]], keyed)
+
+
+def test_script_compare_links_writes_the_verdicts_into_the_keyed_file(m5, capsys):
+    _sheet, blind, keyed = _m5_draw(m5, capsys)
+    capsys.readouterr()
+    before = keyed.read_bytes()
+    assert _script("compare-links", "--blind", blind, "--keyed", keyed) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "no item on rows 1, 2, 3, " in captured.err and keyed.read_bytes() == before
+
+    from docket.services.vote_pilot import BLIND_LINK_COLUMNS
+
+    table = _table(blind)
+    keyed_table = _table(keyed)
+    rows = []
+    for cells, key in zip(table[1:], keyed_table[1:]):
+        row = dict(zip(BLIND_LINK_COLUMNS, cells))
+        if key[5] != "link":
+            row["item"] = "4" if key[2] == "7000" else "none"
+        elif key[6] == "consent_section":
+            row["item"] = "no" if row["asks"] == "2" else "yes"
+        else:
+            row["item"] = key[9]
+        row["quote"] = "the words of the minutes"
+        rows.append(row)
+    blind.write_text("".join("\t".join(line) + "\n" for line in [table[0], *[[row[c] for c in BLIND_LINK_COLUMNS]
+                                                                             for row in rows]]), encoding="utf-8")
+    assert _script("compare-links", "--blind", blind, "--keyed", keyed) == 0
+    sampled_7000 = any(cells[2] == "7000" for cells in keyed_table[1:])
+    should = 1 if sampled_7000 else 0
+    assert capsys.readouterr().out.splitlines() == [
+        f"rows=60 right={59 - should} differs=1 should link={should}",
+        f"stratum 2010: rows=20 right={20 - should} differs=0 should link={should}",
+        "stratum 2016: rows=4 right=4 differs=0 should link=0",
+        "stratum amount: rows=3 right=3 differs=0 should link=0",
+        "stratum consent_section: rows=3 right=2 differs=1 should link=0",
+        "stratum text: rows=30 right=30 differs=0 should link=0",
+        f"wrote: {keyed} rows=60",
+    ]
+    after = _table(keyed)
+    assert [cells[:11] + cells[12:] for cells in after] == [cells[:11] + cells[12:] for cells in keyed_table]
+    assert {cells[11] for cells in after[1:]} == ({"right", "differs", "should link"} if should else {"right", "differs"})
+    # The files given the wrong way round are refused, and the keyed file is left as it was.
+    written = keyed.read_bytes()
+    assert _script("compare-links", "--blind", keyed, "--keyed", keyed) == 2
+    assert "is not a blind file" in capsys.readouterr().err
+    assert _script("compare-links", "--blind", blind, "--keyed", blind) == 2
+    assert "is not a keyed file" in capsys.readouterr().err and keyed.read_bytes() == written
