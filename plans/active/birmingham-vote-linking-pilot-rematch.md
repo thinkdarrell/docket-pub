@@ -69,6 +69,9 @@ As authored on 2026-12-28 (UTC), nothing has been executed. The entries below ar
   Rationale: `src/docket/services/vote_rematch.py` exists and is the near-cue rematch of video votes, a part of production's tooling; a second `rematch` module would be read as that one.
 - Decision (author): decision numbers and debt row ids are not fixed in this plan. M9 takes, for each, the lowest number above every one spent on `origin/main` and on every open pull request at the time (row `D70` in `docs/DEBT.md` is why), and says which it took.
 - Decision (author): no milestone moves this plan to `plans/completed/` or writes the closing retrospective; that is the directing session's, after the operator's last word.
+- Decision (M1 session): the starting run of `./tools/verify` was not made; the baseline is read from this plan.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit of a passing run and nothing but the plan differs from that tree. Work in flight names `bee53ea` (`5604 passed, 5 skipped, 4 xfailed` and `1233 passed`, all 7 checks). At `139b624`, before any edit, `git status --short` printed nothing and `git diff --stat bee53ea HEAD -- . ':(exclude)plans'` printed nothing. The closing run of the milestone is made.
+  Date/Author: 2026-12-28, the M1 session.
 
 ## Outcomes & Retrospective
 
@@ -372,6 +375,8 @@ Tests: every case of `tests/unit/test_vote_passage.py` and `tests/services/test_
 `git diff --stat <start> HEAD -- src scripts` shows `src/docket/analysis/vote_passage.py` and nothing else under `src/`; `vote_resolution_extractor.py`, `minutes_parser.py` and `vote_matcher.py` are not changed.
 
 The count of changed tuning readings by field is recorded. `./tools/verify` passes; the first total is the baseline's 5,604 plus the cases added, which the session counts.
+
+Observed by the M1 session on 2026-12-28, the tests before the mend. The eleven minutes texts were copied from `$RUN/minutes/` to `tests/fixtures/minutes/pilot/` after `meeting_class` printed `tuning` for each of 447, 451, 467, 468, 470, 944, 984, 992, 1005, 1010 and 1579, and the byte count and sha256 of each is the one Artifacts and Notes gives. With the new cases added to `tests/unit/test_vote_passage.py` and `src/` as it stood at `139b624`, the line of Concrete Steps (`DATABASE_URL=$(tools/test-db --suffix m1) venv/bin/python -m pytest tests/unit/test_vote_passage.py tests/services/test_vote_pilot.py -q -p no:cacheprovider -rfE`) ended `107 failed, 138 passed, 1 warning in 4.39s` with exit 1, no `ERROR` line and no error of collection: the 138 are every case the two files held before, and the 107 are every case added (25 test functions, counted from the `FAILED` lines). The commit that holds this paragraph is that state.
 
 ### M2
 

@@ -627,3 +627,552 @@ def test_a_motion_whose_sentence_is_longer_than_the_cut_begins_at_its_own_line()
     (p,) = _read(HEAD + body + _tally() + _declared("the resolution adopted"))
     assert p.motion_text == ("Councilmember Abbott moved its adoption which motion was seconded by "
                              "Councilmember Hoyt, and upon the roll being called, the vote was as follows:")
+
+
+# --- The mend, part one: the motion's kind, the role and the unit ---------------------
+#
+# Plan `birmingham-vote-linking-pilot-rematch`, M1. Eight more whole minutes texts of tuning
+# meetings, the ones that hold the votes the operator ruled wrong for a vote tied to the
+# nearest earlier, different document or for a role taken from the declaration when the
+# motion was something else. Only the readings this milestone mends are asserted of them;
+# the rest of each text waits on M2 of that plan (a role the declaration leaves `unknown`,
+# an introduction the reader does not see yet). Clips 984, 992 and 1005 are copied for M2
+# and only their hashes are checked here.
+
+MEND_MINUTES = {
+    "447": "134751e367cd0caaa1d866446a0205a896a3dc8051be20a78f677751263bf80c",
+    "451": "042ab0bea6f40d82dfed1ce9efe60472463008df4e3cb53cd6c289678950c372",
+    "467": "a803a46df32ce3f44c56a849c71b07fcf2d3352dd93d022efbb512566ed5b69b",
+    "468": "bb2a71cbe217c20745f118d76d7063d4777a01bdb399ee45dec69f565265ff89",
+    "470": "5314255c78186d63f5b39210e534fda6d89d2ad7d2bc5e2103067c7f682f1639",
+    "944": "63c616ad677b7d689e27aa00dfe2491c68dbfd1c807a0b019543354c2a0e1cf4",
+    "984": "cca82c165653694173baae65723dbee522a476adfb983241017f16780931f05a",
+    "992": "90caf2d319f23d6d2e9c6ed3ed21c41f92f7b488bfd3dcf412d106730c7a24fe",
+    "1005": "45176d8b5ced6175bd7d64f1f7271e10ff56a0f4739a762b8764cb2badacd0d6",
+    "1010": "d8323c4f8844873bfc73f6b23f9d6ec8f09fbc5c7a5b29637523c9657385e5c2",
+    "1579": "dcc52e30bbff10af6b7633b7e57d72f70134f4719dedf2c835e69ddc9a869e65",
+}
+
+# clip: {index: (opens a document, number, role, declared result, unit, the motion's kind)}.
+MEND_READINGS = {
+    # A motion to go into Executive Session after Resolution 859-10 and its two votes; the
+    # clerk's declaration is the form `said resolution adopted`.
+    "467": {3: (True, "859-10", "unanimous_consent", "passed", 3, "unanimous_consent"),
+            4: (False, None, "adoption", "passed", 3, "adoption"),
+            5: (False, None, "procedural", "passed", -1, "procedural")},
+    # Under THE FOLLOWING MATTERS WERE REFERRED TO COMMITTEE, two motions that each name the
+    # matter they refer, after Resolution 904-10 (16, 17).
+    "468": {12: (True, "10-87", "defer", "failed", 12, "defer"),
+            17: (False, None, "adoption", "passed", 16, "adoption"),
+            18: (True, None, "defer", "passed", 18, "defer"),
+            19: (True, None, "defer", "passed", 19, "defer")},
+    # One ordinance, moved four times: to defer (lost), to amend (carried), to amend (lost),
+    # to adopt. Each is declared `the ordinance adopted` or `the ordinance NOT adopted`.
+    "1010": {4: (True, None, "defer", "failed", 4, "defer"),
+             5: (False, None, "amend", "passed", 4, "amend"),
+             6: (False, None, "amend", "failed", 4, "amend"),
+             7: (False, None, "adoption", "passed", 4, "adoption"),
+             8: (True, "2955-16", "adoption", "passed", 8, "adoption")},
+    # Item No. 39 is adopted on a motion that names it (15), after Resolution 307-16 (14);
+    # after Resolution 308-16 and its two votes (16, 17) it is amended (18), adopted as
+    # amended (19) and refused unanimous consent (21).
+    "944": {14: (True, "307-16", "adoption", "passed", 14, "adoption"),
+            15: (True, None, "adoption", "passed", 15, "adoption"),
+            17: (False, None, "adoption", "passed", 16, "adoption"),
+            18: (False, None, "amend", "passed", 15, "amend"),
+            19: (False, None, "adoption", "passed", 15, "adoption"),
+            21: (False, None, "unanimous_consent", "failed", 15, "unanimous_consent")},
+    # Under THE FOLLOWING MATTERS WERE DEFERRED, a motion that names the resolution deferred.
+    "447": {5: (False, None, "adoption", "passed", 4, "adoption"),
+            6: (True, None, "defer", "passed", 6, "defer")},
+    # After an executive session, a motion for unanimous consent to consider a resolution it names.
+    "451": {22: (True, "296-10", "adoption", "passed", 22, "adoption"),
+            23: (True, None, "unanimous_consent", "failed", 23, "unanimous_consent")},
+}
+
+
+def _mend_fixture(clip: str) -> str:
+    raw = (PILOT / f"minutes-{clip}.txt").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == MEND_MINUTES[clip]
+    return raw.decode("utf-8")
+
+
+def _six(p):
+    return (p.opens_document, p.number, p.role, p.declared_result, p.unit, p.motion_kind)
+
+
+@pytest.mark.parametrize("clip", sorted(MEND_READINGS))
+def test_the_mended_readings_of_a_whole_minutes_text(clip):
+    passages = _read(_mend_fixture(clip))
+    assert {index: _six(passages[index]) for index in MEND_READINGS[clip]} == MEND_READINGS[clip]
+
+
+def test_every_minutes_text_of_the_mend_is_the_one_copied():
+    assert sorted(MEND_MINUTES) == sorted(
+        path.name[len("minutes-"):-len(".txt")] for path in PILOT.glob("minutes-*.txt")
+        if path.name[len("minutes-"):-len(".txt")] not in PILOT_MINUTES)
+    for clip in MEND_MINUTES:
+        _mend_fixture(clip)
+    # The unit and the motion of what M2 of the plan will give a role: the kind is read now.
+    passages = _read(_mend_fixture("470"))
+    assert [(passages[i].unit, passages[i].motion_kind) for i in (11, 13)] == [(10, "adoption"), (12, "adoption")]
+    passages = _read(_mend_fixture("468"))
+    assert (passages[13].unit, passages[13].motion_kind) == (12, "adoption")
+    assert passages[13].motion_text == ("The Presiding Officer called for the vote on the original motion to adopt "
+                                        "the ordinance and upon the roll being called, the vote was as follows:")
+    passages = _read(_mend_fixture("944"))
+    assert [(passages[i].unit, passages[i].motion_kind) for i in (6, 7, 8)] == [
+        (6, "defer"), (6, "defer"), (6, "adoption")]
+
+
+def test_a_vote_that_opens_its_own_matter_has_no_introduction_number_or_caption():
+    text = _mend_fixture("468")
+    refer = _read(text)[19]
+    assert (refer.opens_document, refer.unit, refer.introductions) == (True, 19, 0)
+    assert (refer.number, refer.caption, refer.heading_numbers) == (None, None, ())
+    assert refer.start == refer.span_start
+    assert _single(refer.text).startswith(
+        "Councilmember Rafferty made a motion which was seconded by Councilmember Abbott, and adopted “An "
+        "Ordinance “TO FURTHER AMEND THE CAPITAL FUND BUDGET”")
+    assert "by appropriating $234,000.00 to Municipal Court" in _single(refer.text)
+
+
+def test_the_three_first_minutes_texts_give_each_motion_its_kind():
+    kinds = {clip: [p.motion_kind for p in _read(_fixture(clip))] for clip in PILOT_MINUTES}
+    assert kinds["478"] == ["unanimous_consent", "adoption", "adoption", "adoption", "adoption",
+                            "unanimous_consent", "adoption"]
+    # The ordinance referred and then, on a motion `to adopt the following Ordinance:`, lost.
+    assert kinds["985"] == ["adoption", "adoption", "adoption", "defer", "adoption", "adoption",
+                            "unanimous_consent", "adoption"]
+    # The last vote of clip 1602 has no motion printed.
+    assert kinds["1602"][-1] is None and set(kinds["1602"][:-1]) == {"unanimous_consent", "adoption"}
+
+
+def _motioned(motion: str, declared: str = "the resolution adopted"):
+    """The reading of one vote on one document, moved in the words given."""
+    (p,) = _read(HEAD + _document() + motion + ROLL + _tally() + _declared(declared) + AFTER)
+    return p
+
+
+SECONDED = " which motion was seconded by Councilmember Hoyt, "
+READ = "The resolution was read by the City Clerk, whereupon Councilmember Abbott "
+
+
+@pytest.mark.parametrize("words, kind", [
+    ("moved its adoption", "adoption"),
+    ("moved their adoption", "adoption"),
+    ("moved the adoption of the resolution", "adoption"),
+    ("made a motion that said resolution be adopted,", "adoption"),
+    ("made a motion to adopt the resolution", "adoption"),
+    ("MADE A MOTION TO ADOPT THE RESOLUTION", "adoption"),
+    ("made a motion that unanimous consent be granted to adopt said resolution,", "unanimous_consent"),
+    ("made a motion to amend the resolution", "amend"),
+    ("made a motion to amended the resolution", "amend"),
+    ("made a motion that the resolution be amended to read as first presented", "amend"),
+    ("made a motion to defer the resolution for two weeks", "defer"),
+    ("made a motion to delay the resolution", "defer"),
+    ("made a substitute motion to refer the resolution to the Budget and Finance Committee", "defer"),
+    ("made a motion to table the resolution", "defer"),
+    ("made a motion to continue the public hearing", "defer"),
+    ("made a motion to hold the resolution over", "defer"),
+    ("made a motion to carry the resolution over", "defer"),
+    ("made a motion that the resolution be deferred for two weeks", "defer"),
+    ("made a motion that the resolution be delayed", "defer"),
+    ("made a motion that the resolution be referred to the Public Safety Committee", "defer"),
+    ("made a motion that the resolution be tabled", "defer"),
+    ("made a motion that the hearing be continued", "defer"),
+    ("made a motion that the resolution be held over", "defer"),
+    ("made a motion that the resolution be carried over", "defer"),
+    ("made a motion to reconsider the resolution", "reconsider"),
+    ("made a motion that the resolution be reconsidered", "reconsider"),
+    ("made a motion to override the Mayor’s Veto of the resolution", "reconsider"),
+    ("made a motion to substitute the resolution", "substitute"),
+    ("made a motion to go into Executive Session with the City Attorney", "procedural"),
+    ("made a motion that the Council enter executive session", "procedural"),
+    ("made a motion to go into a work session", "procedural"),
+    ("made a motion to recess", "procedural"),
+    ("made a motion to adjourn", "procedural"),
+    ("made a motion to suspend the rules", "procedural"),
+    ("made a motion to approve the application", None),
+    ("made a motion to readopt the resolution", None),
+    ("made a motion that the resolution not be unadopted", None),
+    # The kind whose words stand first is the motion's.
+    ("made a motion to defer the motion to amend the resolution", "defer"),
+    ("made a motion to amend the resolution and to defer it", "amend"),
+    ("made a motion to adopt the resolution and to go into executive session", "adoption"),
+    ("made a motion to reconsider the vote to adopt the resolution", "reconsider"),
+    ("made a motion to substitute the resolution and adopt it, and that it be adopted", "substitute"),
+    ("made a motion to recess and then to reconsider the resolution", "procedural"),
+    # A title's own words, in quotation marks, are not the motion's.
+    ("made a motion that “An Ordinance to amend Title 2, “General Government,” of the General Code” be "
+     "deferred for two weeks", "defer"),
+    ("made a motion that \"An Ordinance to amend Title 2 of the General Code\" be deferred", "defer"),
+    ("made a motion to adopt “A Resolution to refer the fee schedule to the Mayor”", "adoption"),
+])
+def test_the_kind_of_a_motion(words, kind):
+    p = _motioned(READ + words + SECONDED)
+    assert p.motion_kind == kind
+    # Declared `the resolution adopted`, the role is the motion's when it has another kind.
+    assert (p.role, p.declared_result) == (kind or "adoption", "passed")
+    # A procedural vote has no unit, though its passage opens the document.
+    assert (p.opens_document, p.number, p.unit) == (True, "100-16", -1 if kind == "procedural" else 0)
+
+
+def test_a_vote_with_no_motion_printed_has_no_kind():
+    (p,) = _read(HEAD + _document() + "and upon the roll being called " + _tally() + _declared("the resolution adopted"))
+    assert (p.motion_kind, p.role) == (None, "adoption")
+
+
+def test_the_kind_is_the_last_motions():
+    p = _motioned("The ordinance was read by the City Clerk, whereupon Councilmember Abbott moved its adoption which "
+                  "motion was seconded by Councilmember Parker. Whereupon Councilmember Scales made a substitute "
+                  "motion to refer the ordinance to the Budget and Finance Committee" + SECONDED,
+                  declared="the ordinance NOT adopted")
+    assert (p.motion_kind, p.role, p.declared_result) == ("defer", "defer", "failed")
+    p = _motioned("Councilmember Tyson made a motion to defer the resolution, which was seconded and lost. "
+                  + READ + "moved its adoption" + SECONDED)
+    assert (p.motion_kind, p.role) == ("adoption", "adoption")
+
+
+def test_the_presiding_officers_call_for_the_vote_is_a_motion():
+    called = ("Councilmember Tyson moved to amend the resolution, and the motion was withdrawn.\n"
+              "The Presiding Officer called for the vote on the original motion to adopt the resolution ")
+    p = _motioned(called)
+    assert (p.motion_kind, p.role) == ("adoption", "adoption")
+    assert p.motion_text == ("The Presiding Officer called for the vote on the original motion to adopt the "
+                             "resolution and upon the roll being called, the vote was as follows:")
+    p = _motioned("The Presiding Officer called\nfor the vote\non the motion to refer the resolution ")
+    assert (p.motion_kind, p.role) == ("defer", "defer")
+
+
+@pytest.mark.parametrize("opening", [
+    "to adopt the resolution as amended as follows:",
+    "to adopt the resolution AS AMENDED  as\nfollows :",
+    "to adopt the following Resolution:",
+    "to adopt the following ordinance:",
+])
+def test_a_document_printed_after_the_motion_is_no_part_of_it(opening):
+    printed = ("RESOLUTION NO. 101-16\n"
+               "WHEREAS, Councilmember Tyson moved to amend the schedule and the fee was to be deferred; and\n"
+               "BE IT RESOLVED that the hearing be continued and the rules be suspended.\n")
+    p = _motioned("Whereupon Councilmember Abbott made a motion which was seconded by Councilmember Hoyt\n"
+                  + opening + "\n" + printed)
+    assert (p.motion_kind, p.role, p.declared_result) == ("adoption", "adoption", "passed")
+    # Without those words the document's own `moved to amend` would be the last motion.
+    p = _motioned("Whereupon Councilmember Abbott made a motion which was seconded by Councilmember Hoyt\n"
+                  "to adopt the resolution as amended, to wit:\n" + printed)
+    assert (p.motion_kind, p.role) == ("amend", "amend")
+
+
+def test_the_words_before_a_printed_document_hold_the_motion_or_there_is_none():
+    # The first such words of the passage are the limit, and the last motion before them is the motion.
+    body = ("Councilmember Tyson moved to defer the resolution, which was lost. Whereupon Councilmember\n"
+            "Abbott made a motion to adopt the following resolution:\nRESOLUTION NO. 101-16\n"
+            "BE IT RESOLVED that the Council adopt the following ordinance: none. Councilmember Hoyt moved to adjourn.\n")
+    p = _motioned(body)
+    assert p.motion_kind == "adoption"
+    # With no motion before them there is no clause, though the document after them says `moved`.
+    p = _motioned("The Clerk read the following resolution:\nRESOLUTION NO. 101-16\nIt was moved to adjourn.\n")
+    assert (p.motion_kind, p.role) == (None, "adoption")
+
+
+@pytest.mark.parametrize("motion, declared, kind, role, result", [
+    # The declaration reads as an adoption and the motion was another: the motion's role, the declaration's result.
+    ("made a motion to amend the resolution", "the resolution NOT adopted", "amend", "amend", "failed"),
+    ("made a motion to amend the resolution", "said resolution adopted", "amend", "amend", "passed"),
+    ("made a motion to defer the resolution", "the resolution lost", "defer", "defer", "failed"),
+    ("made a motion to go into Executive Session", "said resolution adopted", "procedural", "procedural", "passed"),
+    ("made a motion that unanimous consent be granted to adopt said resolution,", "the resolution adopted",
+     "unanimous_consent", "unanimous_consent", "passed"),
+    # A declaration that names its own motion stands.
+    ("made a motion to defer the resolution", "the motion to amend the resolution adopted", "defer", "amend", "passed"),
+    ("made a motion to amend the resolution", "the motion to give unanimous consent NOT granted",
+     "amend", "unanimous_consent", "failed"),
+    ("made a motion to adopt the resolution", "the motion to refer the resolution to committee adopted",
+     "adoption", "defer", "passed"),
+    # The denial form: the declaration speaks of the application, and the vote decided the document.
+    ("made a motion to approve the application", "the motion to approve the application NOT adopted and the "
+     "above resolution adopted", None, "adoption", "passed"),
+    ("made a substitute motion to refer the application to the Public Safety Committee",
+     "the substitute motion to refer the application NOT adopted and the above resolution adopted",
+     "defer", "adoption", "passed"),
+    ("made a motion to table the application", "the motion to table the Application adopted and said resolution "
+     "NOT adopted", "defer", "adoption", "failed"),
+    # Without that word the document's clause is an adoption like any other, and the motion's kind is the role.
+    ("made a motion to table the request", "the motion to table the request NOT adopted and the above "
+     "resolution adopted", "defer", "defer", "passed"),
+])
+def test_the_role_is_the_motions_where_the_declaration_says_only_adopted(motion, declared, kind, role, result):
+    p = _motioned(READ + motion + SECONDED, declared=declared)
+    assert (p.motion_kind, p.role, p.declared_result, p.declared_text) == (kind, role, result, declared)
+
+
+def test_the_consent_agendas_vote_keeps_its_role_whatever_its_motion():
+    block = ("The following resolutions and ordinances designated as Consent Agenda items were\n"
+             "introduced by the Presiding Officer:\n"
+             "RESOLUTION NO. 1-16\nBE IT RESOLVED that the first be done.\n"
+             "The resolutions and ordinances introduced as consent agenda matters were read by the City\n"
+             "Clerk, and unanimous consent having been previously granted, Councilmember Abbott moved\n"
+             "their adoption which motion was seconded by Councilmember Hoyt, " + ROLL)
+    (p,) = _read(HEAD + block + _tally() + _declared("said resolutions and ordinances adopted"))
+    assert (p.role, p.motion_kind, p.declared_result, p.unit) == ("consent_block", "adoption", "passed", 0)
+
+
+def test_a_failed_motion_to_amend_and_then_the_adoption_are_one_unit():
+    amend = (READ + "made a motion to amend the resolution to strike the second paragraph" + SECONDED + ROLL)
+    adopt = ("Whereupon Councilmember Hoyt made a motion to adopt the resolution which was seconded by\n"
+             "Councilmember Abbott, " + ROLL)
+    text = (HEAD + _document() + amend + _tally("Abbott", "Austin, Hoyt, Parker") + _declared("the resolution NOT adopted")
+            + adopt + _tally() + _declared("the resolution adopted") + AFTER)
+    first, second = _read(text)
+    assert _six(first) == (True, "100-16", "amend", "failed", 0, "amend")
+    assert _six(second) == (False, None, "adoption", "passed", 0, "adoption")
+
+
+EXECUTIVE = ("Councilmember Tyson made a motion to go into Executive Session with the City Attorney to discuss a\n"
+             "matter with legal implications which motion was seconded by Councilmember Hoyt ")
+
+
+def test_a_motion_to_go_into_executive_session_after_a_resolution_is_tied_to_nothing():
+    amend = "Whereupon Councilmember Abbott made a motion to amend the resolution" + SECONDED + ROLL
+    text = (HEAD + _document() + CONSENT_MOTION + _tally() + _declared(UC_RESOLUTION)
+            + SAID_MOTION + _tally() + _declared("said resolution adopted")
+            + EXECUTIVE + ROLL + _tally() + _declared("said resolution adopted")
+            + amend + _tally() + _declared("the motion to amend the resolution adopted") + AFTER)
+    consent, adoption, session, after = _read(text)
+    assert _six(consent) == (True, "100-16", "unanimous_consent", "passed", 0, "unanimous_consent")
+    assert _six(adoption) == (False, None, "adoption", "passed", 0, "adoption")
+    # Declared in the clerk's form for the resolution before it; the motion says what it was.
+    assert _six(session) == (False, None, "procedural", "passed", -1, "procedural")
+    assert (session.caption, session.heading_numbers, session.declared_text) == (None, (), "said resolution adopted")
+    # And the next motion that names nothing still reaches the resolution, not the session.
+    assert _six(after) == (False, None, "amend", "passed", 0, "amend")
+
+
+BUDGET = ("“An Ordinance “TO FURTHER AMEND THE GENERAL FUND BUDGET” for the fiscal year ending June 30, 2016,\n"
+          "by appropriating $234,000.00 to Municipal Court, Professional Services”")
+REFERRED = "the motion to refer the ordinance to the Budget and Finance Committee adopted"
+
+
+def test_a_floor_motion_that_names_a_matter_no_earlier_vote_holds_opens_its_own():
+    refer = ("THE FOLLOWING MATTERS WERE REFERRED TO COMMITTEE:\n"
+             "Councilmember Abbott made a motion which was seconded by Councilmember Hoyt, that\n"
+             + BUDGET + " be referred to the Budget and Finance Committee " + ROLL)
+    said = "Whereupon Councilmember Abbott made a motion that said ordinance be adopted," + SECONDED + ROLL
+    text = (HEAD + _adoption("100-16") + refer + _tally() + _declared(REFERRED)
+            + said + _tally() + _declared("said ordinance adopted") + AFTER)
+    first, floor, after = _read(text)
+    assert _six(first) == (True, "100-16", "adoption", "passed", 0, "adoption")
+    assert _six(floor) == (True, None, "defer", "passed", 1, "defer")
+    assert (floor.introductions, floor.caption, floor.heading_numbers) == (0, None, ())
+    assert floor.start == floor.span_start == first.declared_end
+    assert floor.text.lstrip().startswith("THE FOLLOWING MATTERS WERE REFERRED TO COMMITTEE:")
+    # The matter it opened is the current one: a motion that names nothing reaches it.
+    assert _six(after) == (False, None, "adoption", "passed", 1, "adoption")
+
+
+MASTERS = ("“A Resolution authorizing the Council President to sign the contract of Masters Solutions LLC and\n"
+           "the “Lobbyist Registration” document.”")
+
+
+def _item_39() -> str:
+    adopt = ("Councilmember Lundy made a motion which motion was seconded by Councilmember Scales, to adopt\n"
+             + MASTERS + " " + ROLL)
+    return adopt + _tally() + _declared("the resolution adopted")
+
+
+def test_a_motion_that_names_a_matter_an_earlier_vote_holds_is_of_that_votes_unit():
+    amend = ("Councilmember Austin made a motion which was seconded by Councilmember Hoyt to amend\n"
+             "“A Resolution authorizing the Council President to sign the contract of Masters Solutions LLC and\n"
+             "the “Lobbyist Registration” document” by striking its second paragraph " + ROLL)
+    again = "Councilmember Lundy made a motion to adopt the resolution as amended" + SECONDED + ROLL
+    text = (HEAD + _item_39() + _adoption("100-16") + _adoption("101-16")
+            + amend + _tally() + _declared("the resolution adopted")
+            + again + _tally() + _declared("the resolution adopted as amended") + AFTER)
+    named, one, two, amended, adopted = _read(text)
+    assert _six(named) == (True, None, "adoption", "passed", 0, "adoption")
+    assert [p.unit for p in (one, two)] == [1, 2]
+    # Across the two resolutions between, to the vote whose passage holds the title.
+    assert _six(amended) == (False, None, "amend", "passed", 0, "amend")
+    # And the matter named is the current one from then on.
+    assert _six(adopted) == (False, None, "adoption", "passed", 0, "adoption")
+
+
+def test_a_title_named_before_the_motion_serves_when_the_motion_names_none():
+    reconsidered = ("Councilmember Austin made a motion which was seconded by Councilmember Lundy and adopted to\n"
+                    "reconsider Item No. 39 " + MASTERS + "\n"
+                    "Councilmember Austin made a motion which was seconded by Councilmember Hoyt to amend the item\n"
+                    "changing it from a resolution to an ordinance. " + ROLL)
+    text = (HEAD + _item_39() + _adoption("100-16")
+            + reconsidered + _tally() + _declared("the resolution adopted") + AFTER)
+    named, _between, amended = _read(text)
+    assert named.unit == 0
+    # `a resolution to an ordinance` is too short to be a title; the item is named in the sentence before.
+    assert _six(amended) == (False, None, "amend", "passed", 0, "amend")
+    # Of two titles before the motion the last is the one meant.
+    two = ("Councilmember Tyson presented a resolution honoring the Birmingham Barons baseball club of 2016.\n"
+           + reconsidered)
+    text = (HEAD + _item_39() + _adoption("100-16") + two + _tally() + _declared("the resolution adopted") + AFTER)
+    assert _read(text)[2].unit == 0
+    # And a title the motion itself names comes before any the sentences before it name.
+    own = ("Councilmember Austin made a motion which was seconded and adopted to reconsider Item No. 39\n"
+           + MASTERS + "\nCouncilmember Tyson made a motion to adopt a resolution honoring the Birmingham "
+           "Barons baseball club of 2016" + SECONDED + ROLL)
+    text = (HEAD + _item_39() + _adoption("100-16") + own + _tally() + _declared("the resolution adopted") + AFTER)
+    assert _six(_read(text)[2]) == (True, None, "adoption", "passed", 2, "adoption")
+
+
+HIGHWAY = "relative to the Highway 280 Overpass Project"
+
+
+@pytest.mark.parametrize("motion", [
+    "made a motion that “A Resolution " + HIGHWAY + "” be sent to the Mayor",
+    "made a motion that “A Resolution " + HIGHWAY + "”, be sent to the Mayor",
+    "made a motion that unanimous consent be granted to consider a resolution " + HIGHWAY + ", which motion was "
+    "seconded by Councilmember Austin",
+    "made a motion to defer a resolution " + HIGHWAY + " which motion was seconded by Councilmember Austin",
+    "made a motion to defer a resolution " + HIGHWAY + ", and upon the roll being called",
+    "made a motion to defer a resolution " + HIGHWAY + " and upon the roll being called",
+    "made a motion to defer a resolution " + HIGHWAY + " upon the roll being called",
+    "made a motion that a resolution " + HIGHWAY + " be referred to the Transportation Committee",
+    "made a motion that a resolution " + HIGHWAY + " be deferred for two weeks",
+    "made a motion that a resolution " + HIGHWAY + " be amended to name the contractor",
+    "made a motion that a resolution " + HIGHWAY + " be adopted",
+    "made a motion that a resolution " + HIGHWAY + " be reconsidered",
+    "made a motion to defer AN ORDINANCE RELATIVE TO THE HIGHWAY 280 OVERPASS PROJECT, which motion was seconded",
+])
+def test_where_a_title_ends(motion):
+    first = ("Councilmember Lundy made a motion to adopt “A Resolution " + HIGHWAY + ".” " + ROLL
+             + _tally() + _declared("the resolution adopted"))
+    text = (HEAD + first + _adoption("100-16") + "Councilmember Abbott " + motion + " the vote was as follows:\n"
+            "Ayes: Abbott, Austin, Hoyt, Parker\nNays: None\n" + _declared("the motion adopted") + AFTER)
+    opened, _between, named = _read(text)
+    assert (opened.opens_document, opened.unit) == (True, 0)
+    assert (named.opens_document, named.unit) == (False, 0)
+
+
+@pytest.mark.parametrize("words", [
+    # Fewer than 20 letters and digits are no title.
+    "made a motion to defer a resolution on the fee schedule",
+    "made a motion that “A Resolution of thanks to them” be deferred",
+    # `a resolution be`, `as`, `was`, `is`: the words after are the sentence's, not a title's.
+    "made a motion that a resolution be prepared honoring the Birmingham Barons baseball club and that it be deferred",
+    "made a motion to defer the item, a resolution as presented by the Budget and Finance Committee today",
+    "made a motion to defer the item since a resolution was presented by the Budget and Finance Committee",
+    "made a motion to defer the item since a resolution is needed from the Budget and Finance Committee",
+    # `said resolution` and `the resolution` name nothing.
+    "made a motion to defer said resolution for the Budget and Finance Committee to consider it again",
+])
+def test_a_motion_that_names_no_title_is_of_the_current_matter(words):
+    motion = "Councilmember Abbott " + words + SECONDED + ROLL
+    text = HEAD + _adoption("100-16") + motion + _tally() + _declared("the motion to defer the resolution adopted")
+    _first, deferred = _read(text)
+    assert _six(deferred) == (False, None, "defer", "passed", 0, "defer")
+
+
+def test_a_title_is_known_by_its_first_60_letters_and_digits():
+    title = "authorizing the Mayor to execute an agreement with Acme Paving Company of Birmingham for the paving of "
+
+    def letters(words: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", words.lower())
+
+    cut = next(at for at in range(len(title)) if len(letters(title[:at])) == 60)
+    assert title[:cut].endswith("Paving Company") and title[cut:].startswith(" of Birmingham")
+    first = ("Councilmember Lundy made a motion to adopt “A Resolution " + title + "First Avenue North.” " + ROLL
+             + _tally() + _declared("the resolution adopted"))
+
+    def then(named: str) -> str:
+        motion = "Councilmember Abbott made a motion to reconsider “A Resolution " + named + "” " + ROLL
+        return HEAD + first + _adoption("100-16") + motion + _tally() + _declared("the motion to reconsider adopted")
+
+    # The same 60 and other words from the 61st on: the same matter.
+    assert _read(then(title + "Second Avenue South"))[2].unit == 0
+    assert _read(then(title[:cut] + " in Hoover for the sewers"))[2].unit == 0
+    # A difference at the 60th: another matter, which the vote opens.
+    other = _read(then(title[:cut - 1] + "r" + title[cut:] + "First Avenue North"))[2]
+    assert (other.opens_document, other.unit) == (True, 2)
+    # Capitals, spaces, line ends and punctuation are not letters or digits.
+    assert _read(then(title.upper().replace(" ", "\n") + "FIRST AVENUE"))[2].unit == 0
+    assert _read(then(title.replace(" to ", ", to: ")))[2].unit == 0
+
+
+def test_a_named_number_is_of_the_vote_whose_headings_hold_it():
+    amend = ("Councilmember Abbott made a motion to amend Resolution No. 100-16 by striking its last line"
+             + SECONDED + ROLL)
+    text = (HEAD + _adoption("100-16") + _adoption("101-16")
+            + amend + _tally() + _declared("the motion to amend the resolution adopted") + AFTER)
+    first, second, amended = _read(text)
+    assert [first.unit, second.unit] == [0, 1]
+    assert _six(amended) == (False, None, "amend", "passed", 0, "amend")
+    # `ORDINANCE NO.` in capitals, a line end inside, and a number with a letter.
+    amend = "Councilmember Abbott made a motion to amend ORDINANCE\nNO. 2065-G" + SECONDED + ROLL
+    text = (HEAD + _adoption("2065-G") + _adoption("101-16")
+            + amend + _tally() + _declared("the motion to amend the ordinance adopted") + AFTER)
+    assert _read(text)[2].unit == 0
+    # A number no earlier vote's headings hold: the vote opens its own matter, and has no number yet
+    # (M2 of the plan gives it the number named).
+    amend = ("Councilmember Abbott made a motion to amend Resolution No. 55-15 by striking its last line"
+             + SECONDED + ROLL)
+    text = (HEAD + _adoption("100-16") + _adoption("101-16")
+            + amend + _tally() + _declared("the motion to amend the resolution adopted") + AFTER)
+    alone = _read(text)[2]
+    assert _six(alone) == (True, None, "amend", "passed", 2, "amend")
+    assert alone.heading_numbers == ()
+    # A number in the words before the motion, or cited in a document, names nothing.
+    cited = ("Resolution No. 100-16 was discussed. Councilmember Abbott made a motion to amend the resolution"
+             + SECONDED + ROLL)
+    text = (HEAD + _adoption("100-16") + _adoption("101-16")
+            + cited + _tally() + _declared("the motion to amend the resolution adopted") + AFTER)
+    assert _read(text)[2].unit == 1
+
+
+def test_the_consent_agendas_vote_holds_no_named_matter():
+    block = ("The following resolutions and ordinances designated as Consent Agenda items were\n"
+             "introduced by the Presiding Officer:\n"
+             "RESOLUTION NO. 1-16\nBE IT RESOLVED that a resolution " + HIGHWAY + " be prepared.\n"
+             "The resolutions and ordinances introduced as consent agenda matters were read by the City\n"
+             "Clerk, and unanimous consent having been previously granted, Councilmember Abbott moved\n"
+             "their adoption which motion was seconded by Councilmember Hoyt, " + ROLL)
+    named = "Councilmember Abbott made a motion to defer a resolution " + HIGHWAY + SECONDED + ROLL
+    numbered = "Councilmember Abbott made a motion to amend Resolution No. 1-16" + SECONDED + ROLL
+    text = (HEAD + block + _tally() + _declared("said resolutions and ordinances adopted")
+            + named + _tally() + _declared("the motion to defer the resolution adopted")
+            + numbered + _tally() + _declared("the motion to amend the resolution adopted"))
+    consent, deferred, amended = _read(text)
+    assert (consent.role, consent.heading_numbers) == ("consent_block", ("1-16",))
+    assert (deferred.opens_document, deferred.unit) == (True, 1)
+    assert (amended.opens_document, amended.unit) == (True, 2)
+
+
+def test_nothing_is_tied_through_a_procedural_vote():
+    first = ("Councilmember Lundy made a motion to adopt “A Resolution " + HIGHWAY + ".” " + ROLL
+             + _tally() + _declared("the resolution adopted"))
+    session = ("Councilmember Tyson made a motion to go into executive session to discuss a resolution "
+               + HIGHWAY + SECONDED + ROLL)
+    named = "Councilmember Abbott made a motion to defer a resolution " + HIGHWAY + SECONDED + ROLL
+    text = (HEAD + first + _adoption("100-16")
+            + session + _tally() + _declared("the motion to go into executive session adopted")
+            + named + _tally() + _declared("the motion to defer the resolution adopted"))
+    opened, _between, procedural, deferred = _read(text)
+    assert (procedural.role, procedural.unit, procedural.opens_document) == ("procedural", -1, False)
+    assert (deferred.opens_document, deferred.unit) == (False, 0)
+
+
+def test_a_document_opened_in_a_procedural_votes_passage_is_reached_by_its_number():
+    recess = ("Councilmember Tyson made a motion to go into recess which motion was seconded by\n"
+              "Councilmember Hoyt, " + ROLL)
+    amend = "Councilmember Abbott made a motion to amend Resolution No. 100-16" + SECONDED + ROLL
+    text = (HEAD + _adoption("90-16") + _document("100-16") + recess + _tally()
+            + _declared("the motion to go into recess adopted") + _adoption("101-16")
+            + amend + _tally() + _declared("the motion to amend the resolution adopted") + AFTER)
+    _first, procedural, _between, amended = _read(text)
+    assert (procedural.role, procedural.unit, procedural.number) == ("procedural", -1, "100-16")
+    assert (amended.opens_document, amended.unit) == (False, 1)
+
+
+def test_a_vote_with_no_motion_printed_is_of_the_current_matter():
+    quoting = "The Clerk read a resolution honoring the Birmingham Barons baseball club of 2016 and its manager.\n"
+    text = (HEAD + _adoption("100-16") + quoting + "and upon the roll being called " + _tally()
+            + _declared("the resolution adopted"))
+    _first, second = _read(text)
+    assert _six(second) == (False, None, "adoption", "passed", 0, None)
