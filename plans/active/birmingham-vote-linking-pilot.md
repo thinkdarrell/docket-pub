@@ -44,6 +44,9 @@ As authored on 2026-12-28 (UTC), nothing has been executed. The observations bel
 - Observation (author, 2026-12-28): this worktree has no `venv/`. `ls venv/bin/python` printed `No such file or directory`. The author ran the repository's code with the main checkout's interpreter and this worktree's `src` on the path.
   Evidence: the `ls` line; `python -c "import docket; print(docket.__file__)"` with `PYTHONPATH=<worktree>/src` printed the worktree's path.
 
+- Observation (the directing session, before M1): counts P1 to P5 were run on production on 2026-12-28, read-only (`PGOPTIONS='-c default_transaction_read_only=on'`), and saved as `docs/research/2026-12-28-vote-linking-pilot/counts-p1-p5.txt` with the statements beside it; each assumption the plan states holds, with three things it did not state.
+  Evidence: P1: council meetings 52 (2010), 53 (2016), 53 (2022), all archived, with agenda links 52, 53, 51 and minutes links 50, 52, 49; council meetings with no stored item 1, 3, 3; no full minutes stored. Not stated: 2022 also holds 107 committee meetings and 2016 two, none archived, none with a link or an item, and 2010 one archived meeting of type `other` with an agenda link and no item. P2: 405, 706 and 440 votes, all `minutes_text` and first-writer, linked 177, 454 and 285 (the figures of step 1's `check --by-year`), 2.8 million characters of stored text. Not stated: the 405 votes of 2010 lie in 33 meetings, though 50 council meetings of that year have a minutes link (49 of 52 in 2016, 44 of 49 in 2022). P3: 2,770, 3,973 and 3,011 items, none with a description, about 667, 663 and 593 headings (24%, 17%, 20%), 10.9 MB. P4: 6,914 links (6,829 active) and 12,322 member rows. P5: the two pairs, 454 with 453 (18 votes) and 953 with 952 (21 votes).
+
 ## Decision Log
 
 Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
