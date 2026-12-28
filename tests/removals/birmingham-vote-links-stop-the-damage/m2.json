@@ -1,0 +1,104 @@
+{
+  "tests": [
+    "tests/unit/test_agenda_match.py",
+    "tests/unit/test_vote_matcher.py"
+  ],
+  "removals": [
+    {
+      "label": "a heading has no leading marker",
+      "file": "src/docket/analysis/agenda_match.py",
+      "find": "    return leading_marker(row.get(\"title\")) is None and not _has_description(row)\n",
+      "replace": "    return not _has_description(row)\n"
+    },
+    {
+      "label": "a heading has no description",
+      "file": "src/docket/analysis/agenda_match.py",
+      "find": "    return leading_marker(row.get(\"title\")) is None and not _has_description(row)\n",
+      "replace": "    return leading_marker(row.get(\"title\")) is None\n"
+    },
+    {
+      "label": "a description of white space only is no description",
+      "file": "src/docket/analysis/agenda_match.py",
+      "find": "    return bool((row.get(\"description\") or \"\").strip())\n",
+      "replace": "    return bool(row.get(\"description\") or \"\")\n"
+    },
+    {
+      "label": "match_rows asks is_heading",
+      "file": "src/docket/analysis/agenda_match.py",
+      "find": "            if is_heading(row):\n",
+      "replace": "            if not _has_description(row):\n"
+    },
+    {
+      "label": "candidate_items leaves out a heading",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    return [item for item in items if not is_heading(item)]\n",
+      "replace": "    return list(items)\n"
+    },
+    {
+      "label": "candidate_items keeps the order given",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    return [item for item in items if not is_heading(item)]\n",
+      "replace": "    return [item for item in reversed(items) if not is_heading(item)]\n"
+    },
+    {
+      "label": "the text tiers see only candidate items",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "            items = candidate_items(cur.fetchall())\n            if not items:\n",
+      "replace": "            items = cur.fetchall()\n            if not items:\n"
+    },
+    {
+      "label": "the consent paths see only candidate items",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "            consent_items = candidate_items(cur.fetchall())\n",
+      "replace": "            consent_items = cur.fetchall()\n"
+    },
+    {
+      "label": "the consent paths read each row's description",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                \"SELECT id, item_number, title, COALESCE(description, '') AS description \"\n                \"FROM agenda_items WHERE meeting_id = %s AND is_consent = TRUE\",\n",
+      "replace": "                \"SELECT id, item_number, title \"\n                \"FROM agenda_items WHERE meeting_id = %s AND is_consent = TRUE\",\n"
+    },
+    {
+      "label": "the enumerated resolver sees only candidate items",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    items = candidate_items(cur.fetchall())\n    resolved: set[int] = set()\n",
+      "replace": "    items = cur.fetchall()\n    resolved: set[int] = set()\n"
+    },
+    {
+      "label": "a video vote whose cue is a heading gets no link",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                if is_heading(items[idx]):\n",
+      "replace": "                if False:\n"
+    },
+    {
+      "label": "a heading stays a cue point of the timestamp rule",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "            items = cur.fetchall()\n            if not items:\n                return 0\n            item_timestamps",
+      "replace": "            items = candidate_items(cur.fetchall())\n            if not items:\n                return 0\n            item_timestamps"
+    },
+    {
+      "label": "the timestamp rule reads each cued row's description",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                          COALESCE(description, '') AS description\n                   FROM agenda_items\n",
+      "replace": "                          '' AS description\n                   FROM agenda_items\n"
+    },
+    {
+      "label": "the timestamp rule reads each cued row's title",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "SELECT id, video_timestamp_seconds, title,\n",
+      "replace": "SELECT id, video_timestamp_seconds, NULL AS title,\n"
+    },
+    {
+      "label": "the skipped video vote is logged at INFO",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                    logger.info(\n                        \"vote %s: the cue at or before it is a heading",
+      "replace": "                    logger.debug(\n                        \"vote %s: the cue at or before it is a heading"
+    },
+    {
+      "label": "the log line names the heading's item",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                        vote[\"id\"], item_ids[idx],\n",
+      "replace": "                        vote[\"id\"], vote[\"id\"],\n"
+    }
+  ]
+}

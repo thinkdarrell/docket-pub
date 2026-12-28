@@ -435,6 +435,12 @@ Expected: the last line names the new migration as `applied`.
 
 Run by the M1 session on 2026-12-28 (UTC): it printed `[applied] 52: docket.migrations.052_agenda_item_redirects` and `[applied] 53: docket.migrations.053_vote_link_reasons`. The number taken is 053, the file `src/docket/migrations/053_vote_link_reasons.py` and the test `tests/integration/test_053_migration.py`.
 
+M2, the removal check on the rules the milestone adds (the file is committed by the M2 session; what the run printed is under Surprises & Discoveries):
+
+    tools/removal-check tests/removals/birmingham-vote-links-stop-the-damage/m2.json
+
+Expected: the last line ends `As the file expects.` and the exit status is 0.
+
 M5 to M7, each command once against a throwaway database after seeding nothing (expected lines as given in the Plan of Work with every count 0, `nothing written` or `nothing to do` or `check: ok`, exit 0) and once with `--city nowhere` (expected: the error on stderr, exit 1):
 
     DATABASE_URL=$(tools/test-db --suffix m5) venv/bin/python scripts/hide_heading_links.py list --city birmingham; echo "exit=$?"; tools/test-db --drop --suffix m5
