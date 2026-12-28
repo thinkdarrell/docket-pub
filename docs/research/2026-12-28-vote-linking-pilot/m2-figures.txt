@@ -1,0 +1,227 @@
+guard passed: docket_pilot_votes
+2026-12-28T11:27:49Z
+== check after the agenda apply
+city=birmingham votes=1551
+linked=639 (41.2%)
+no item=2 (procedural=2, off_agenda=0)
+source missing=38
+waiting=872
+2010: votes=405 linked=74 no item=0 source missing=0 waiting=331
+2016: votes=706 linked=340 no item=2 source missing=23 waiting=341
+2022: votes=440 linked=225 no item=0 source missing=15 waiting=200
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+== plan files, aggregates over all meetings (the state the dry run read, before any apply)
+2022 stop= False
+  changed, outcome matched_number_only=133
+  changed, outcome matched_text=2227
+  description bytes added=2241656
+  description gained=2360
+  inserts=0
+  is_consent False -> True=1
+  is_consent True -> False=11
+  is_consent changed=12
+  meetings=53
+  meetings planned=48
+  meetings skipped=5
+  rows changed=2360
+  title bytes added=293528
+  title changed, not longer=548
+  title lengthened=1566
+  title the same=246
+  unmatched in held meetings=39
+  unmatched in tuning meetings=19
+  unmatched not_in_pdf=51
+  unmatched tail_differs=4
+  unmatched text_differs=3
+  class/status/reason ('held_out', 'planned', None)=14
+  class/status/reason ('held_out', 'skipped', 'no agenda')=1
+  class/status/reason ('held_out', 'skipped', 'no stored items')=1
+  class/status/reason ('reserve', 'planned', None)=14
+  class/status/reason ('reserve', 'skipped', 'no agenda')=1
+  class/status/reason ('tuning', 'planned', None)=20
+  class/status/reason ('tuning', 'skipped', 'no marker found in the text')=2
+2016 stop= True
+  changed, outcome matched_number_only=42
+  changed, outcome matched_text=3085
+  description bytes added=1882811
+  description gained=3127
+  inserts=0
+  is_consent False -> True=1
+  is_consent True -> False=4
+  is_consent changed=5
+  meetings=53
+  meetings planned=49
+  meetings skipped=4
+  rows changed=3127
+  title bytes added=193883
+  title changed, not longer=1500
+  title lengthened=1355
+  title the same=272
+  unmatched in held meetings=82
+  unmatched in tuning meetings=101
+  unmatched not_in_pdf=125
+  unmatched tail_differs=28
+  unmatched text_differs=30
+  class/status/reason ('held_out', 'planned', None)=11
+  class/status/reason ('held_out', 'skipped', 'no stored items')=1
+  class/status/reason ('reserve', 'planned', None)=13
+  class/status/reason ('tuning', 'planned', None)=25
+  class/status/reason ('tuning', 'skipped', 'no marker found in the text')=1
+  class/status/reason ('tuning', 'skipped', 'no stored items')=2
+2010 stop= False
+  changed, outcome matched_number_only=1819
+  changed, outcome matched_text=199
+  description bytes added=2369894
+  description gained=2018
+  inserts=0
+  is_consent False -> True=4
+  is_consent True -> False=2
+  is_consent changed=6
+  meetings=52
+  meetings planned=50
+  meetings skipped=2
+  rows changed=2018
+  title bytes added=560054
+  title changed, not longer=67
+  title lengthened=1929
+  title the same=22
+  unmatched in held meetings=35
+  unmatched in tuning meetings=50
+  unmatched not_in_pdf=26
+  unmatched tail_differs=7
+  unmatched text_differs=52
+  class/status/reason ('held_out', 'planned', None)=13
+  class/status/reason ('reserve', 'planned', None)=8
+  class/status/reason ('reserve', 'skipped', 'no stored items')=1
+  class/status/reason ('tuning', 'planned', None)=29
+  class/status/reason ('tuning', 'skipped', 'no marker found in the text')=1
+== the copy now, by year (counts only)
+2010 items=2770 headings by is_heading=667 headings in tuning meetings=387 is_consent=1555 not headings=2103 not headings, with full text=2018 with a description=2018 with a leading marker=2103 not headings, no description=85 | share of all items with full text=72.9% | share of non-heading items with full text=96.0%
+2016 items=3973 headings by is_heading=663 headings in tuning meetings=348 is_consent=2518 not headings=3310 not headings, no description=3310 with a leading marker=3310 | share of all items with full text=0.0% | share of non-heading items with full text=0.0%
+2022 items=3011 headings by is_heading=593 is_consent=2233 not headings=2418 not headings, with full text=2360 with a description=2360 with a leading marker=2418 not headings, no description=58 headings in tuning meetings=244 | share of all items with full text=78.4% | share of non-heading items with full text=97.6%
+all items=9754 headings by is_heading=1923 is_consent=6306 not headings=7831 not headings, with full text=4378 with a description=4378 with a leading marker=7831 not headings, no description=3453 headings in tuning meetings=979 | share of all items with full text=44.9% | share of non-heading items with full text=55.9%
+{'db': 55310015, 'items_total': 36601856, 'items_heap': 16809984, 'desc_bytes': 4611550, 'title_bytes': 2310116}
+wrote heading-titles-tuning.txt, unmatched-tuning-<year>.jsonl
+guard passed: docket_pilot_votes
+2026-12-28T11:29:32Z
+== mis-decoded titles, counts over all meetings
+2022 unmatched=58 | unmatched without them=58 of 2418 (2.40%)
+2016 unmatched=183 unmatched, holds the signs=77 unmatched, agrees once decoded=42   of them tail_differs=27   of them text_differs=15 | unmatched without them=141 of 3310 (4.26%)
+2010 unmatched=85 | unmatched without them=85 of 2103 (4.04%)
+copy now, 2010: items=2770 titles that hold the signs=0 in meetings=0
+copy now, 2016: items=3973 titles that hold the signs=123 in meetings=47
+copy now, 2022: items=3011 titles that hold the signs=0 in meetings=0
+== the unmatched rows of tuning meetings by cause (all of them), three examples each
+2022 rows in tuning meetings by outcome: {'not_in_pdf': 17, 'tail_differs': 1, 'text_differs': 1}
+2016 rows in tuning meetings by outcome: {'tail_differs': 23, 'text_differs': 21, 'not_in_pdf': 57}
+2010 rows in tuning meetings by outcome: {'not_in_pdf': 12, 'text_differs': 32, 'tail_differs': 6}
+### 2022 not_in_pdf | addendum item, not in the agenda PDF = 17
+### 2022 tail_differs | one or two characters differ (a typing or spelling difference), the rest agrees = 1
+### 2022 text_differs | the clerk's correction or amendment of the item's words = 1
+### 2016 not_in_pdf | addendum item, not in the agenda PDF = 54
+### 2016 not_in_pdf | number above the PDF's last, no ADDENDUM word = 3
+### 2016 tail_differs | stored text mis-decoded (UTF-8 bytes read as Windows-1252); agrees with the PDF once decoded = 22
+### 2016 tail_differs | the clerk's correction or amendment of the item's words = 1
+### 2016 text_differs | stored text mis-decoded (UTF-8 bytes read as Windows-1252); agrees with the PDF once decoded = 15
+### 2016 text_differs | another body's agenda on the same clip (Item N - ...) = 5
+### 2016 text_differs | the item's text is in the PDF under another number = 1
+### 2010 not_in_pdf | number above the PDF's last, no ADDENDUM word = 6
+### 2010 not_in_pdf | addendum item, not in the agenda PDF = 5
+### 2010 not_in_pdf | the item's text is in the PDF under another number = 1
+### 2010 tail_differs | the clerk's correction or amendment of the item's words = 3
+### 2010 tail_differs | same opening, then different words = 2
+### 2010 tail_differs | one or two characters differ (a typing or spelling difference), the rest agrees = 1
+### 2010 text_differs | marker and a clerk's note only, no item text = 25
+### 2010 text_differs | the clerk's correction or amendment of the item's words = 4
+### 2010 text_differs | different words under the same number = 2
+### 2010 text_differs | the item's text is in the PDF under another number = 1
+== the same over the first twenty rows of each outcome and year
+### 2022 not_in_pdf | addendum item, not in the agenda PDF = 17
+### 2022 tail_differs | one or two characters differ (a typing or spelling difference), the rest agrees = 1
+### 2022 text_differs | the clerk's correction or amendment of the item's words = 1
+### 2016 not_in_pdf | addendum item, not in the agenda PDF = 18
+### 2016 not_in_pdf | number above the PDF's last, no ADDENDUM word = 2
+### 2016 tail_differs | stored text mis-decoded (UTF-8 bytes read as Windows-1252); agrees with the PDF once decoded = 20
+### 2016 text_differs | stored text mis-decoded (UTF-8 bytes read as Windows-1252); agrees with the PDF once decoded = 14
+### 2016 text_differs | another body's agenda on the same clip (Item N - ...) = 5
+### 2016 text_differs | the item's text is in the PDF under another number = 1
+### 2010 not_in_pdf | number above the PDF's last, no ADDENDUM word = 6
+### 2010 not_in_pdf | addendum item, not in the agenda PDF = 5
+### 2010 not_in_pdf | the item's text is in the PDF under another number = 1
+### 2010 tail_differs | the clerk's correction or amendment of the item's words = 3
+### 2010 tail_differs | same opening, then different words = 2
+### 2010 tail_differs | one or two characters differ (a typing or spelling difference), the rest agrees = 1
+### 2010 text_differs | marker and a clerk's note only, no item text = 17
+### 2010 text_differs | the clerk's correction or amendment of the item's words = 3
+guard passed: docket_pilot_votes
+== clip 465 class=tuning pdf bytes=9850 text chars=1119 lines=18 'ITEM <n>' markers=0 parsed items=0
+SPECIAL MEETING OF THE COUNCIL|CITY OF BIRMINGHAM, ALABAMA|June 2, 2010|INVOCATION|PLEDGE OF ALLEGIANCE|ROLL CALL|PUBLIC HEARING ON THE PROPOSED 2010-11 FISCAL YEAR CITY BUDGET -|Councilmember Steven Hoyt - Chairman, Budget and Finance Committee:|"At a Regular Meeting of the Council of the City of Birmingham, held on to-wit the|18th day of May, 2010, the Council adopted a Resolution stating that the Council of the Ci
+2010-06-02|council|Special Meeting of the Council (Budget Hearing)- "ONLY IN AUDIO"|6|0|"MEETING IN AUDIO ONLY" ;; INVOCATION ;; PLEDGE OF ALLEGIANCE ;; ROLL CALL ;; PUBLIC HEARING ANNOUNCEMENT ON THE PROPOSED 2010-11 FISCAL Y ;; SPEAKERS
+== clip 972 class=tuning pdf bytes=90607 text chars=307 lines=8 'ITEM <n>' markers=0 parsed items=0
+SPECIAL ADJOURNED MEETING OF THE COUNCIL|CITY OF BIRMINGHAM, ALABAMA|May 25, 2016 @ 6:00 o’clock p.m.|INVOCATION|ROLL CALL|MESSAGE FROM THE ECONOMIC DEVELOPMENT, BUDGET AND FINANCE|COMMITTEE CHAIRMAN – Councilmember Marcus Lundy|PUBLIC HEARING ON THE PROPOSED 2016-2017 FISCAL YEAR CITY BUDGET -|ADJOURNMENT
+2016-05-25|council|Budget Hearing May 25, 2016|5|0|INVOCATION ;; ROLL CALL ;; MESSAGE FROM THE BUDGET AND FINANCE COMMITTEE CHAIRMAN - Cou ;; PUBLIC HEARING ON THE PROPOSED 2016-2017 FISCAL YEAR CITY BU ;; ADJOURNMENT
+== clip 1551 class=tuning pdf bytes=60690 text chars=191 lines=6 'ITEM <n>' markers=0 parsed items=0
+SPECIAL ADJOURNED MEETING OF THE COUNCIL|CITY OF BIRMINGHAM, ALABAMA|June 6, 2022 – 5:30 P.M.|INVOCATION|ROLL CALL|PUBLIC HEARING ON THE PROPOSED 2022-2023 FISCAL YEAR CITY BUDGET|ADJOURNMENT
+2022-06-06|council|Special Adjourned Budget Hearing June 6, 2022|4|0|INVOCATION ;; ROLL CALL ;; PUBLIC HEARING ON THE PROPOSED 2022-2023 FISCAL YEAR CITY BU ;; ADJOURNMENT
+== clip 1557 class=tuning pdf bytes=61062 text chars=192 lines=6 'ITEM <n>' markers=0 parsed items=0
+SPECIAL ADJOURNED MEETING OF THE COUNCIL|CITY OF BIRMINGHAM, ALABAMA|June 16, 2022 – 5:30 P.M.|INVOCATION|ROLL CALL|PUBLIC HEARING ON THE PROPOSED 2022-2023 FISCAL YEAR CITY BUDGET|ADJOURNMENT
+2022-06-16|council|Special Adjourned Budget Hearing|3|0|ROLL CALL ;; PUBLIC HEARING ON THE PROPOSED 2022-2023 FISCAL YEAR CITY BU ;; ADJOURNMENT
+== clip 985 class=tuning pdf bytes=322660 text chars=44709 lines=832 'ITEM <n>' markers=69 parsed items=69
+AGENDA|REGULAR MEETING OF THE COUNCIL|CITY OF BIRMINGHAM, ALABAMA|LOVEMAN VILLAGE|300 FIRST AVENUE S.W., BIRMINGHAM, ALABAMA 35211|June 28, 2016 – 6:00 P.M.|WEB SITE ADDRESS: www.birminghamal.gov|INVOCATION: Reverend Reginald Brown, Pastor, South Elyton Baptist Church|PLEDGE OF ALLEGIANCE: Council President Johnathan F. Austin|ROLL CALL|MINUTES NOT READY: March 29 – June 21, 2016|COMMUNICATIONS FROM THE MAYOR|CON
+2016-06-28|council|Regular City Council Meeting (5:30 p.m. Pre-Council) - Loveman Village, 300 1st Avenue S.W.|0|9|
+== clip 988 class=tuning pdf bytes=404587 text chars=67935 lines=1405 'ITEM <n>' markers=83 parsed items=83
+AGENDA|REGULAR MEETING OF THE COUNCIL|CITY OF BIRMINGHAM, ALABAMA|CITY COUNCIL CHAMBERS – THIRD FLOOR CITY HALL|July 26, 2016 – 9:30 A.M.|WEB SITE ADDRESS: www.birminghamal.gov|INVOCATION: Elder Christopher Wren, Pastor, East Birmingham Church of God in|Christ|PLEDGE OF ALLEGIANCE: Councilor Kimberly Rafferty|ROLL CALL|MINUTES NOT READY: April 12 – July 19, 2016|COMMUNICATIONS FROM THE MAYOR|CONSIDERATION OF CO
+2016-07-26|council|Regular City Council Meeting- Cancelled (All Items will appear on the next scheduled meeting 8/2/16)|0|0|
+== meetings with votes and no stored item, by year and class (counts)
+ERROR:  subquery uses ungrouped column "m.meeting_date" from outer query
+LINE 1: ...ract(year from m2.meeting_date)=extract(year from m.meeting_...
+                                                             ^
+guard passed: docket_pilot_votes
+== archived meetings with no stored item, and their votes, by year and type (counts)
+2010|council|1|1|0|0
+2010|other|1|1|0|0
+2016|council|3|3|2|23
+2022|council|3|1|1|15
+== council meetings by year: all, with an agenda link
+2010|52|52
+2016|53|53
+2022|53|51
+== sizes now
+55310015|36601856|4611550|2310116
+('2010', 'order of business') 376
+('2010', 'other') 11
+('2016', 'order of business') 343
+('2016', 'other') 5
+('2022', 'order of business') 239
+('2022', 'other') 5
+== 2010
+  1 Liquor License
+  1 Mayor
+  1 Citizens Advisory Item UC
+  1 Resolution Rescinding Resolution #-# Adopted by the Council Sept. #, #
+  1 EXECUTIVE SESSION VOTE
+  1 EXECUTIVE SESSION
+  1 #. AFTER PICKING UP FROM THE TABLE
+  1 MOTION TO GO INTO EXECUTIVE SESSION- PENDING LITIGATION
+  1 BOARD OF COMMISSIONERS FOR BHAM ALA EMERGENCY MGMT COMM DISTRICT MEETI
+  1 SUSPENSION OF THE RULES
+  1 UC Request Councillor Austin
+== 2016
+  1 E# COMMISSION MEETING
+  1 E# MEETING ROLL CALL
+  1 APPROVAL OF E# MINUTES - June #, #
+  1 APPROVAL OF COUNCIL MINUTES FROM PREVIOUS MEETINGS:  December # and #,
+  1 OLD  AND NEW BUSINESS
+== 2022
+  2 NOMINATIONS OF BOARD AND AGENCIES
+  1 MINUTES APPROVAL PREVIOUS MEETINGS. February # and #, #
+  1 Quick Index Item
+  1 NOMINATIONS TO BOARD AND AGENCIES
+guard passed: docket_pilot_votes
+2022 meetings planned=48 PDF items=2272 PDF items some stored row names=2233 PDF items no stored row names=39 meetings with such an item=11 stored marker rows=2418 distinct stored numbers=2278 stored rows beyond the first of their number=140 PDF body chars=2161520 | mean PDF body chars=951
+2016 meetings planned=49 PDF items=3130 PDF items some stored row names=3127 PDF items no stored row names=3 meetings with such an item=3 stored marker rows=3310 distinct stored numbers=3236 stored rows beyond the first of their number=74 PDF body chars=1844987 | mean PDF body chars=589
+2010 meetings planned=50 PDF items=2039 PDF items some stored row names=2016 PDF items no stored row names=23 meetings with such an item=9 stored marker rows=2103 distinct stored numbers=2040 stored rows beyond the first of their number=63 PDF body chars=2366393 | mean PDF body chars=1160

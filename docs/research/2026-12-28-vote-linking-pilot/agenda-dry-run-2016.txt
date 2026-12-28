@@ -1,0 +1,22 @@
+city=birmingham window=2016-01-01..2016-12-31 meetings=53
+planned=49 skipped=4
+skipped, no marker found in the text=1
+skipped, no stored items=3
+rows by outcome: pdf_row=0 not_an_item=658 not_in_pdf=125 addendum_bare=0 matched_number_only=42 matched_text=3085 text_differs=30 tail_differs=28
+rows that would change=3127 (2016=3127)
+items to insert=0
+unmatched=183 of 3310 rows with a marker (5.53%)
+values that would change: is_consent=5 sponsor=1825 dollars_amount=215 topic=532
+values that would become empty=0
+hearings, old title against new: newly read=25 date newly found=0 no longer read=0 date differs=0 same=3102
+merge groups=38 rows a merge would retire=44
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=3127 (completed=3035, data_quality_skipped=42, failed_permanent=1, withdrawn=49)
+description bytes to add=1882811
+skipped: 2016-07-26 clip 988 no stored items
+skipped: 2016-06-28 clip 985 no stored items
+skipped: 2016-05-25 clip 972 no marker found in the text
+skipped: 2016-04-26 clip 954 no stored items
+nothing written
+STOP: unmatched share 5.53% is above 5%
+exit=4
