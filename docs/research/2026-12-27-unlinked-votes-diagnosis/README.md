@@ -75,3 +75,4 @@ AI summaries and headlines are not read by any matching rule.
 - Among one-to-one links by `resolution_number` or `structured_fact` to rows that are not headings, consecutive votes point at the same or a later item in 1,422 of 1,535 cases (92.6%). The 84% in `checks.txt` was depressed by the links to headings.
 - `agenda_items.section` is empty on every Birmingham row. The one trigger on `agenda_items` maintains `search_vector`.
 - `votes.caption`, `votes.motion_text` and `votes.declared_text` exist (migration 050) and are empty for Birmingham; `meeting_detail.html` already prints `motion_text` when a vote has one.
+- `plan-outline.md`: the outline the operator agreed on 2026-12-27 after two reviews (revision 5): six steps and a three-year pilot, what was taken from each review and what was dropped. It is input to the ExecPlans under `plans/`, which govern once written.
