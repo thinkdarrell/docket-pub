@@ -32,6 +32,14 @@ As authored on 2026-12-28 (UTC), nothing has been executed. What the author foun
 - Observation: the four counts the operator runs before the merge (Q1 to Q4 under "Counts the operator runs before the merge") were run on production on 2026-12-28 05:46 UTC by the operator's session, read-only, and every assumption held. The full output is `docs/research/2026-12-27-unlinked-votes-diagnosis/plan-counts-q1-q4.txt`.
   Evidence: Q1, 3,577 active non-manual links to a row under the rule: 1,848 one-to-one from minutes votes (1,535 `text_similarity`, 222 `structured_fact`, 87 `item_number`, 4 `resolution_number`), under the 2,200 the design set as its alarm; 1,710 consent (1,628 `consent_block_named` on 809 votes, 77 `consent_block_default`, 5 `consent_enumerated`), a little over the 1,580 assumed; 19 video. Q2, every group of 50 links or more is a heading a reader would call one (`CONSIDERATION OF CONSENT AGENDA` 856, `ROLL CALL` 658, `APPROVAL OF CONSENT AGENDA` 617, `APPROVAL OF THE CONSENT AGENDA` 278, `REQUEST FROM THE PUBLIC` 225, `OLD AND NEW BUSINESS` 216, `COMMUNICATIONS FROM THE CITY CLERK` 160, `PLEDGE OF ALLEGIANCE` 129, `INVOCATION` 93, `STATEMENT OF CONDUCT OF BUSINESS` 78); the groups that read as business (`UC REQUEST`, `NOMINATIONS TO BOARDS AND AGENCIES`, a mistyped marker such as `IITEM 5.` or `CONSENT TEM 7.`, a resolution stored with no marker) hold 8 links or fewer each. Q3, all 201 `item_number` links are in archived meetings. Q4, two rows, both Birmingham: 10,241 `minutes_text` votes and 279 `video_ocr`.
 
+The observations below are the M1 session's (Claude, a milestone session started by the operator's session, 2026-12-28 UTC), each from a command the session ran in this worktree.
+
+- Observation (M1, 2026-12-28): the starting state. `./tools/verify`, run at commit `56ed33d` with `git status --short` printing nothing and before any edit, exited 0 and ended `verify: 115s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 115s.` Its two pytest tiers printed `5161 passed, 5 skipped, 4 xfailed, 10 warnings in 49.46s` (unit, web and services) and `1227 passed, 17 warnings in 29.11s` (integration). The session had been told that five tests of `tests/integration/test_035_migration.py`, `test_036_migration.py` and `test_transcriber_role.py` fail on this machine for want of a role privilege; none failed in this run.
+  Evidence: the run's output, kept in the session's scratch directory and not in the repository; the lines quoted are its last two and the two pytest summaries.
+
+- Observation (M1, 2026-12-28): the before state, with `tests/integration/test_053_migration.py` written and no migration 053 in the tree. `DATABASE_URL=$(tools/test-db --suffix m1) venv/bin/python -m pytest tests/integration/test_053_migration.py tests/integration/test_050_migration.py -q -p no:cacheprovider -rfE` printed `exit=1` and `5 failed, 6 passed, 1 warning in 1.45s`. The five are the five functions of the new file, and each fails on the line that reads the module, `ModuleNotFoundError: No module named 'docket.migrations.053_vote_link_reasons'` (the text occurs five times in the output); the six that pass are `test_050_migration.py`. This is the state of the commit that holds the tests failing.
+  Evidence: the command above; `grep -c "ModuleNotFoundError: No module named 'docket.migrations.053_vote_link_reasons'"` over its saved output printed `5`.
+
 ## Decision Log
 
 Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
@@ -91,6 +99,20 @@ Every entry below is the author's, made on 2026-12-28 (UTC) while writing the pl
 - Decision: Decision numbers, debt ids and the migration number are not fixed here. The session that needs one takes the lowest number above every one spent on `origin/main` and on any open pull request at that moment (`D70`). As read from the local refs on 2026-12-28 without a fetch, the highest migration is `052_agenda_item_redirects`, the highest decision `0160` and the highest debt row `D265`, and no branch holds a migration 053.
   Rationale: `skills/plan-author/SKILL.md`, step 6: a figure written at authoring goes stale while other plans merge.
   Date/Author: 2026-12-28, plan author.
+
+The entries below are the M1 session's (Claude, 2026-12-28 UTC).
+
+- Decision (M1): the migration is `053_vote_link_reasons`. The session ran `git fetch origin` (exit 0; `origin/main` at `bcfdeae`, an ancestor of this branch) and read the highest migration on every local and remote ref, thirteen refs in all: `052_agenda_item_redirects` on each. `gh pr list --state open --json number,title,headRefName` printed one pull request, #235 from `docs/reread-runbook-record`, whose branch is among the refs read and holds no migration above 052.
+  Rationale: the rule of the entry above (`D70`): the lowest number above every one spent on `origin/main` and on any open pull request at that moment. The session was told not to push, open a pull request or reach production; a fetch and a list of open pull requests are reads, and both halves of the rule could be applied, so both were.
+  Date/Author: 2026-12-28, M1 session.
+
+- Decision (M1): the test file holds five functions, the three Validation names and two more: `test_no_constraint_ties_the_reason_to_is_active` (a hidden link that carries a reason can be set active by one statement, and an active link can be given a reason) and `test_the_up_run_twice_keeps_the_values_and_one_constraint_each`. Its fixture takes migration 053 down and puts it up again before every test.
+  Rationale: Validation says "at least". The first of the two pins the Decision Log's "No constraint ties `deactivated_reason` to `is_active`", which a later session could otherwise break by adding a cross-column CHECK with every other test still passing, and the runbook's undo by hand would then fail. The second pins "every statement harmless to repeat" of the Plan of Work. The fixture's down and up are there because a test database is built from the migrations once: without them a test reads whatever an earlier build left, and `tools/removal-check`, which alters the migration in a copy of the tree, would have every removal survive.
+  Date/Author: 2026-12-28, M1 session.
+
+- Decision (M1): the before state of the new tests is five functions that fail, not errors of a fixture. Each test function reads the module in its first statement, and the fixture reads only the runner (whose rollback of a version that is not applied prints one line and returns).
+  Rationale: Validation: "Before the migration file exists each fails on the import of the module." An import in the fixture would have reported five errors beside no failure, and `skills/plan-execute/SKILL.md` asks that the before state read as the tests failing.
+  Date/Author: 2026-12-28, M1 session.
 
 ## Outcomes & Retrospective
 
