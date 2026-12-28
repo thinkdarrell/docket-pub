@@ -520,3 +520,181 @@ def test_match_rows_calls_a_heading_not_an_item(monkeypatch):
 
     monkeypatch.setattr(agenda_match, "is_heading", lambda row: False)
     assert agenda_match.match_rows([row], [_parsed("13")]).rows[0].outcome == "pdf_row"
+
+
+# --- Stored titles that were decoded wrongly (plan birmingham-vote-linking-pilot, M3) ---
+#
+# 449 stored Birmingham titles of 2014 to 2018 hold `â€œ` where the agenda prints `“`: the bytes of
+# UTF-8 read as Windows-1252. The comparison mends such text before it compares; it writes nothing.
+
+# A character a Windows-1252 reading gives for one byte from 0x80 up (the five bytes that code page
+# leaves undefined come through as the control character of the same number).
+_CP1252 = {}
+for _byte in range(0x80, 0x100):
+    try:
+        _CP1252[_byte] = bytes([_byte]).decode("cp1252")
+    except UnicodeDecodeError:
+        _CP1252[_byte] = chr(_byte)
+
+
+def _misdecoded(text: str) -> str:
+    """`text` as it reads once its UTF-8 bytes are taken for Windows-1252."""
+    return "".join(chr(b) if b < 0x80 else _CP1252[b] for b in text.encode("utf-8"))
+
+
+QUOTED = (
+    "“TO FURTHER AMEND THE GENERAL FUND BUDGET” for the fiscal year ending June 30, 2016, by appropriating "
+    "$40,000.00 to the Department of Public Works – Horticulture, pursuant to § 11-44C-21 of the Code of "
+    "Alabama, said funds being the city’s own"
+)
+# The same with nothing but letters and digits in its first forty of them, so a sign stands only in the tail.
+LATE = "An Ordinance " + QUOTED[1:].replace("BUDGET”", "BUDGET")
+
+
+@pytest.mark.parametrize("stored, meant", [
+    ("\u00e2\u20ac\u0153", "\u201c"),   # â€œ  an opening quotation mark
+    ("\u00e2\u20ac\u009d", "\u201d"),   # â€ and U+009D, a closing one: byte 0x9D is undefined in Windows-1252
+    ("\u00e2\u20ac\u2122", "\u2019"),   # â€™  an apostrophe
+    ("\u00e2\u20ac\u201c", "\u2013"),   # â€“  a dash
+    ("\u00e2\u20ac\u201d", "\u2014"),   # â€”  a long dash
+    ("\u00c2\u00a7", "\u00a7"),         # Â§   a section sign
+    ("\u00c2\u00bc", "\u00bc"),         # Â¼
+    ("\u00c2\u00ae", "\u00ae"),         # Â®
+    ("\u00c2\u00a0", "\u00a0"),         # Â and a no-break space
+    ("\u00c3\u00a9", "\u00e9"),         # Ã©   a letter: é
+])
+def test_mend_gives_the_character_the_bytes_were(stored, meant):
+    from docket.analysis.agenda_match import mend_misdecoded
+
+    assert mend_misdecoded(f"Section 4{stored}12 of the Code{stored}") == f"Section 4{meant}12 of the Code{meant}"
+
+
+def test_mend_reads_every_mark_windows_1252_or_the_punctuation_block_holds():
+    from docket.analysis.agenda_match import mend_misdecoded
+
+    marks = [c for c in _CP1252.values() if ord(c) > 0x9F] + [chr(n) for n in range(0x2000, 0x2070)]
+    assert len(marks) > 200
+    for mark in marks:
+        assert mend_misdecoded(f"a{_misdecoded(mark)}b") == f"a{mark}b", hex(ord(mark))
+        # And the mark as it is correctly stored is left as it is.
+        assert mend_misdecoded(f"a{mark}b") == f"a{mark}b", hex(ord(mark))
+
+
+@pytest.mark.parametrize("text", [
+    TITLE,
+    QUOTED,
+    "",
+    "5\u00a0acres at ¼ mile – José’s “Café” ™ ®, § 11-40",
+    "Châteaux of Mountain Brook",          # a real â, a letter after it
+    "PÂTÉ and Â la carte",                  # a real Â
+    "SÃO PAULO SISTER CITY",                # a real Ã
+    "a title that ends in Â",               # a real Â at the end
+    "a title that ends in â",
+    "Zoë’s Café”, the “CAFÉ”",              # an accented letter with a typographic mark after it
+    "Café”…",                               # é ” … are the bytes E9 94 85, which UTF-8 reads as a Chinese character
+    "terminé\u00a0» et À\u00a0»",           # French spacing: é, no-break space, »
+    "crème brûlée, naïve, façade, Ærø",
+])
+def test_mend_leaves_correctly_stored_text_as_it_is(text):
+    from docket.analysis.agenda_match import mend_misdecoded
+
+    assert mend_misdecoded(text) == text
+
+
+def test_mend_reads_text_that_was_misdecoded_twice():
+    from docket.analysis.agenda_match import mend_misdecoded
+
+    twice = _misdecoded(_misdecoded(QUOTED))
+    assert "Ã¢â‚¬Å“" in twice and twice != _misdecoded(QUOTED)
+    assert mend_misdecoded(twice) == QUOTED
+    for mark in "“”’–—§¼é\u00a0":
+        assert mend_misdecoded(_misdecoded(_misdecoded(mark))) == mark, hex(ord(mark))
+    # Once and twice in one text, beside a mark stored correctly.
+    mixed = f"“a” {_misdecoded('“b”')} {_misdecoded(_misdecoded('“c”'))} § {_misdecoded('§')}"
+    assert mend_misdecoded(mixed) == "“a” “b” “c” § §"
+
+
+def test_a_second_reading_takes_only_what_the_first_reading_gave():
+    from docket.analysis.agenda_match import mend_misdecoded
+
+    # A real Ã, then a no-break space that was mis-decoded once. Mended once it reads Ã and the
+    # space; read a second time those two would be taken for the bytes of à.
+    assert mend_misdecoded("SÃ" + _misdecoded("\u00a0") + "O") == "SÃ\u00a0O"
+    assert mend_misdecoded("â" + _misdecoded("€") + _misdecoded("œ")) == "â€œ"
+
+
+def test_mend_drops_a_sign_the_cut_left_unfinished_at_the_end_and_nowhere_else():
+    from docket.analysis.agenda_match import mend_misdecoded
+
+    cut = _misdecoded("the fiscal year – the city’s own")
+    assert mend_misdecoded(cut[:-1]) == "the fiscal year – the city"       # â€ and the third character cut away
+    assert mend_misdecoded(cut[:-1] + " own") == "the fiscal year – the cityâ€ own"
+    # One letter at the end may be the letter; it is kept.
+    assert mend_misdecoded(cut[:-2]) == "the fiscal year – the cityâ"
+
+
+def test_a_misdecoded_player_row_is_matched_on_text():
+    assert _one(_player("CONSENT ITEM 13.\n" + QUOTED), _parsed("13", QUOTED)).outcome == "matched_text"
+    # A sign among the first forty letters and digits, and a sign only after them.
+    for title in (QUOTED, LATE):
+        stored = _misdecoded(title)
+        assert stored != title and len(stored) < 255 - len("CONSENT ITEM 13.\n")
+        match = _one(_player("CONSENT ITEM 13.\n" + stored), _parsed("13", title))
+        assert match.outcome == "matched_text", title
+        twice = _one(_player("ITEM 13.\n" + _misdecoded(stored)[:230]), _parsed("13", title))
+        assert twice.outcome == "matched_text", title
+
+
+def test_a_misdecoded_row_cut_inside_a_sign_is_matched_on_text():
+    stored = "CONSENT ITEM 13.\n" + _misdecoded(QUOTED)
+    cut = stored.index("â€“") + 2
+    assert _one(_player(stored[:cut]), _parsed("13", QUOTED)).outcome == "matched_text"
+
+
+def test_misdecoded_text_that_differs_still_differs():
+    amended = _misdecoded(LATE.replace("$40,000.00", "$50,000.00"))
+    assert _one(_player("CONSENT ITEM 13.\n" + amended), _parsed("13", LATE)).outcome == "tail_differs"
+    other = _misdecoded("“TO FURTHER AMEND THE CAPITAL FUND BUDGET” for the fiscal year ending June 30, 2016")
+    assert _one(_player("CONSENT ITEM 13.\n" + other), _parsed("13", QUOTED)).outcome == "text_differs"
+
+
+def test_a_real_letter_the_pdf_does_not_print_is_a_difference():
+    stored = "A Resolution honoring the Châteaux Garden Club of Birmingham for fifty years of service to the city"
+    printed = stored.replace("â", "a")
+    assert _one(_player("ITEM 13.\n" + stored), _parsed("13", printed)).outcome == "text_differs"
+    assert _one(_player("ITEM 13.\n" + stored), _parsed("13", stored)).outcome == "matched_text"
+
+
+def test_a_marker_followed_only_by_a_misdecoded_mark_is_bare():
+    assert _one(_player("ITEM 13. " + _misdecoded("–"))).outcome == "matched_number_only"
+    assert _one(_player("ITEM 13. –")).outcome == "matched_number_only"
+
+
+def test_a_misdecoded_matched_title_keeps_its_stored_bytes_up_to_the_agreement():
+    # The clerk's note holds a sign of its own: it is kept as it is stored, and the PDF's text follows.
+    head = "CONSENT ITEM 13. WITHDRAWN " + _misdecoded("– SEE ITEM 14 §") + "\n"
+    values = _values(_player(head + _misdecoded(LATE)), _parsed("13", LATE))
+    assert values["title"] == head + LATE
+    assert values["description"] == LATE + ATTRIBUTION
+
+
+def test_a_misdecoded_opening_quotation_mark_is_not_kept_before_the_pdfs():
+    values = _values(_player("CONSENT ITEM 13.\n" + _misdecoded(QUOTED)), _parsed("13", QUOTED))
+    assert values["title"] == "CONSENT ITEM 13.\n" + QUOTED
+    twice = _values(_player("CONSENT ITEM 13.\n" + _misdecoded(_misdecoded(QUOTED))[:200]), _parsed("13", QUOTED))
+    assert twice["title"] == "CONSENT ITEM 13.\n" + QUOTED
+    # A mis-decoded mark that belongs to the clerk's note stays the note's.
+    note = "CONSENT ITEM 13. " + _misdecoded("“WITHDRAWN” ")
+    assert _values(_player(note + _misdecoded(LATE)), _parsed("13", LATE))["title"] == note + LATE
+
+
+def test_first_difference_passes_over_misdecoded_signs_to_the_place_the_texts_differ():
+    from docket.analysis.agenda_match import first_difference
+
+    stored = "CONSENT ITEM 13.\n" + _misdecoded(QUOTED.replace("$40,000.00", "$50,000.00"))
+    found = first_difference(stored, QUOTED)
+    assert stored[found["offset"]:found["offset"] + 10] == "50,000.00 "
+    assert found["stored_near"] == stored[found["offset"] - 20: found["offset"] + 20]
+    at = QUOTED.index("40,000.00")
+    assert found["pdf_near"] == QUOTED[at - 20: at + 20]
+    assert first_difference("CONSENT ITEM 13.\n" + _misdecoded(QUOTED)[:150], QUOTED) is None

@@ -483,6 +483,40 @@ def test_stop_is_above_five_percent_unmatched(clean, tmp_path, rows, stop):
     assert plan["meetings"][0]["status"] == "planned"
 
 
+def test_rows_whose_stored_text_was_misdecoded_are_matched_and_the_plan_keeps_the_stored_title(clean, tmp_path):
+    """Stored titles of 2014 to 2018 hold `â€œ` for `“` (UTF-8 read as Windows-1252): plan
+    `birmingham-vote-linking-pilot`, M3. They are compared mended, and the old value the guard
+    reads is the title as it is stored."""
+    from docket.services.agenda_text import plan_window
+
+    def printed(n):
+        return (f"“TO FURTHER AMEND THE GENERAL FUND BUDGET” number {n} for the fiscal year ending June 30, 2016, "
+                "by appropriating $40,000.00 to the Department of Public Works – Horticulture, pursuant to "
+                "§ 11-44C-21 of the Code of Alabama, said funds being the city’s own")
+
+    def stored(n):
+        return printed(n).encode("utf-8").decode("cp1252")
+
+    assert "â€œ" in stored(1) and "Â§" in stored(1) and "â€“" in stored(1)
+    with db_cursor() as cur:
+        meeting = _meeting(cur, _city(cur, EDGE_SLUG), "1800", date(2025, 3, 4))
+        ids = [_player(cur, meeting, f"CONSENT ITEM {n}.", stored(n)) for n in range(1, 5)]
+        other = _player(cur, meeting, "CONSENT ITEM 5.", stored(1).replace("GENERAL", "CAPITAL"))
+    (tmp_path / "1800.txt").write_text(_agenda([(str(n), "CONSENT ", printed(n), MAYOR) for n in range(1, 6)]))
+
+    plan = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)
+    (found,) = plan["meetings"]
+    assert found["rows_by_outcome"] == {"matched_text": 4, "text_differs": 1}
+    assert [u["id"] for u in found["unmatched"]] == [other]
+    assert (plan["totals"]["unmatched_rows"], plan["totals"]["marker_rows"]) == (1, 5)
+    assert plan["stop"] is True  # one in five: the stop rule counts as it did
+    changes = {c["id"]: c for c in found["changes"]}
+    assert sorted(changes) == ids
+    assert changes[ids[0]]["old"]["title"] == f"CONSENT ITEM 1.\n{stored(1)}"[:255]
+    assert changes[ids[0]]["new"]["title"] == f"CONSENT ITEM 1.\n{printed(1)}"
+    assert changes[ids[0]]["new"]["description"] == printed(1) + MAYOR
+
+
 @pytest.mark.parametrize("day, counted", [(date(2025, 1, 1), "ai_rerun_rows"), (date(2024, 12, 31), "before_ai_rerun_rows")])
 def test_rows_of_2025_and_later_are_the_ai_reruns_count(clean, tmp_path, day, counted):
     from docket.services.agenda_text import plan_window
