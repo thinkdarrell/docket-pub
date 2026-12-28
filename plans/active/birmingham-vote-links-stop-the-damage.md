@@ -40,6 +40,12 @@ The observations below are the M1 session's (Claude, a milestone session started
 - Observation (M1, 2026-12-28): the before state, with `tests/integration/test_053_migration.py` written and no migration 053 in the tree. `DATABASE_URL=$(tools/test-db --suffix m1) venv/bin/python -m pytest tests/integration/test_053_migration.py tests/integration/test_050_migration.py -q -p no:cacheprovider -rfE` printed `exit=1` and `5 failed, 6 passed, 1 warning in 1.45s`. The five are the five functions of the new file, and each fails on the line that reads the module, `ModuleNotFoundError: No module named 'docket.migrations.053_vote_link_reasons'` (the text occurs five times in the output); the six that pass are `test_050_migration.py`. This is the state of the commit that holds the tests failing.
   Evidence: the command above; `grep -c "ModuleNotFoundError: No module named 'docket.migrations.053_vote_link_reasons'"` over its saved output printed `5`.
 
+- Observation (M1, 2026-12-28): the after state, with `src/docket/migrations/053_vote_link_reasons.py` written and appended to `MIGRATIONS` in `src/docket/migrations/runner.py`. The same command printed `exit=0` and `11 passed, 1 warning in 2.25s`: the five new functions and the six of `test_050_migration.py`, which takes migration 050 down and up on a database that holds 053 and whose comparison of the columns of `votes` before and after is unchanged by three more columns, as the Plan of Work read it. The grep the Plan of Work asks for before writing the test (`vote_agenda_items`, `no_item`, `deactivated` over `tests/integration/test_0*_migration.py`) printed nothing, so no other migration test names the link table or the new columns.
+  Evidence: the command of the entry above, run again; and `DATABASE_URL=$(tools/test-db --suffix m1) venv/bin/python -m docket.migrations.runner --status | tail -2`, the M1 line of Concrete Steps, which printed
+
+        [applied] 52: docket.migrations.052_agenda_item_redirects
+        [applied] 53: docket.migrations.053_vote_link_reasons
+
 ## Decision Log
 
 Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
