@@ -161,6 +161,9 @@ As authored on 2026-12-28 (UTC), nothing has been executed. The observations bel
 - Observation (M4 session): the copy stores nine minutes votes for clip 985 and the reader, like `parse_minutes`, gives eight. `$RUN/out/meetings.txt` line 82 reads `2016-06-28 clip 985 council tuning items=0 minutes votes=9`. The ninth tally of those minutes is the motion to reconsider, printed `Nays Roberson` (the entry above on clip 985). How the ninth stored row was read and what M5's pairing makes of it was not looked at; M4 reads no database.
   Evidence: the line quoted; `read --cache tests/fixtures/minutes/pilot` prints `texts=3 votes=29`, of which clip 985 gives 8.
 
+- Observation (M5 session): the tests of the passages of the stored votes and of the sample fail before the code, each as a failing test and none as an error of collection. `tests/services/test_vote_pilot.py` gains 27 cases, each of which imports the service's new names inside the test: 19 for `plan_passages` and the script's `passages`, 8 for `sample_passages` and the script's `sample-passages`. The plan names "the built text of `tests/services/test_minutes_reread.py` for clip 688" as the merged tally to seed; that file builds no text for a clip 688 (`grep -n 688 tests/services/test_minutes_reread.py` prints nothing), so the test builds its own minutes for a clip 688, in the form that file calls form A (the `Nays:` label at the end of the `Ayes:` line, which the first reading ran past).
+  Evidence: at the commit that adds the tests alone, on the throwaway `docket_test_bc7c121d_m5` (`tools/test-db --suffix m5`, from `$RUN/m5-scripts/00-tests.sh`, which exits unless the database's name begins `docket_test_`), `venv/bin/python -m pytest tests/services/test_vote_pilot.py -q -p no:cacheprovider -rfE` ended `26 failed, 20 passed, 1 warning in 2.08s` (2026-12-28 12:44Z): 13 `ImportError: cannot import name 'plan_passages'`, 6 `ImportError: cannot import name 'sample_passages'`, 7 `SystemExit: 2` from the script's unknown commands; the 20 that pass are M3's and M4's 19 and the one new case that asserts the classes of the seeded clips with M1's `meeting_class`.
+
 ## Decision Log
 
 Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
@@ -380,6 +383,10 @@ Every entry below is the author's, made on 2026-12-28 (UTC) while writing the pl
 - Decision (M4 session): the research directory gains `m4-figures.txt` and `m4-scripts/01-read.sh`, and its README a short section "The passage reader (M4)". The script is kept in the repository only and writes nothing under `$RUN`; it reads `$RUN/out/meetings.txt` for each meeting's class and `$RUN/minutes` for the texts, and needs no database and no guard lines.
   Rationale: M2 and M3 kept the script that printed each figure beside the figure. This session works inside the worktree and only reads the run directory. `read` prints totals alone, so running it over the held meetings' texts reads no row of them; the script passes each class's clips to it apart so that the tuning figures stand alone.
   Date/Author: 2026-12-28, M4 session.
+
+- Decision (M5 session): the starting `./tools/verify` was not run; it is read from this plan.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit of a passing run and nothing but the plan differs. The plan holds M4's closing run at `759544d` (all 7 checks, 5,573 and 1,233). At HEAD `0addab6`, `git status --short` printed nothing and `git diff --stat 759544d HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
+  Date/Author: 2026-12-28, M5 session.
 
 ## Outcomes & Retrospective
 
