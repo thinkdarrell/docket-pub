@@ -1,0 +1,101 @@
+n	group	link_id	vote_id	agenda_item_id	meeting_date	verdict	note	item_title_start
+1	consent	5329	1952	5754	2024-07-30	wrong	a licence vote that failed 0-7, read as the consent block	CONSENT ITEM 57. A Resolution approving the itemized expense
+2	consent	36492	10616	55614	2008-11-18	right		CONSIDERATION OF CONSENT AGENDA
+3	consent	1970	1375	1679	2025-11-04	right		CONSENT ITEM 18. A Resolution accepting and approving the bi
+4	consent	20074	4846	26621	2017-07-25	right		CONSENT(ph) ITEM 12. A Resolution fixing a special assessmen
+5	consent	18829	4568	24694	2018-02-20	right		CONSENT ITEM 64. A Resolution approving the advanced expense
+6	consent	25593	6290	34687	2015-07-07	wrong	the vote adopts Resolution 1042-15, a Water Works Board appointment	CONSENT ITEM 25. A Resolution appointing Vatrice Chestnut as
+7	consent	35837	10243	54001	2009-06-09	right		CONSENT ITEM 34.
+8	consent	9700	2800	11773	2021-10-26	right		CONSENT ITEM 39. A Resolution accepting the cooperative bid 
+9	consent	4612	1845	4985	2024-10-22	wrong	a motion for unanimous consent on one resolution, read as the consent block	CONSENT ITEM 5. An Ordinance “TO FURTHER AMEND THE GRANTS FU
+10	consent	30390	7956	42974	2013-03-12	right		CONSENT(ph) ITEM 6. A Resolution relative to the application
+11	item_number	42257	11136	57231	2008-04-08	wrong		PLEDGE OF ALLEGIANCE
+12	item_number	42031	10597	55538	2008-11-25	wrong		PLEDGE OF ALLEGIANCE: Jamie Mixon, Eighth Grade Student at C
+13	item_number	39669	5624	31959	2016-05-10	cannot tell	second vote of a pair; the text holds only the first tally	CONSENT(ph) ITEM 7. A Resolution authorizing the abatement a
+14	item_number	38062	3605	17389	2020-01-14	wrong		CONSENT ITEM 22. A Resolution determining that the building 
+15	item_number	39771	5804	32652	2016-02-23	cannot tell	second motion after a reconsideration; the item may be right	ITEM 22 APPROVED PRIOR TO ITEM 17- LIBRARY BOARD APPOINTMENT
+16	item_number	41323	8918	47845	2011-09-06	wrong		PLEDGE OF ALLEGIANCE: Councilmember Carole Smitherman
+17	item_number	144	7407	40085	2014-01-21	wrong		CONSENT ITEM 9. A Resolution approving an agreement with the
+18	item_number	41065	8400	45338	2012-07-10	wrong		2A. Motion to rescind Resolution No. 427-08 approved on Apri
+19	item_number	37926	3089	13838	2021-03-16	wrong		CONSENT ITEM 33. A Resolution authorizing the Mayor to issue
+20	item_number	39086	4433	23557	2018-05-29	wrong		CONSENT ITEM 17. A Resolution fixing a Sales Tax Assessment 
+21	item_number	41044	8346	45187	2012-07-24	wrong		CONSENT ITEM 25. A Resolution determining that the building 
+22	item_number	37901	3082	13742	2021-03-23	wrong		CONSIDERATION OF CONSENT AGENDA
+23	item_number	37572	4241	22516	2018-08-28	wrong		CONSENT(ph) ITEM 10. A Resolution relative to the applicatio
+24	resolution_number	168	8764	47244	2011-11-22	right		P ADDENDUM ITEM 70. An Ordinance amending Ordinance No. 00-5
+25	resolution_number	134	5457	31166	2016-08-09	right		ADDENDUM ITEM 80. A Resolution rescinding Resolution No. 131
+26	resolution_number	25301	6144	34158	2015-09-15	cannot tell	second vote of a pair	PERMANENT ITEM 26. ADDENDUM An Ordinance to repeal Ordinance
+27	resolution_number	158	8384	45339	2012-07-10	right		2B. Motion to rescind Resolution No. 428-08, both approved o
+28	resolution_number	163	8719	47111	2011-12-06	right	the consent block vote, linked one-to-one to the last item read before it	CONSENT ITEM 10. A Resolution to adopt the Birmingham-Jeffer
+29	resolution_number	26970	6824	36763	2014-10-21	right		CONSENT ITEM 63. A Resolution amending Resolution No. 1857-1
+30	resolution_number	30743	8092	43923	2012-12-11	cannot tell	only the ordinance's closing words are in view	ITEM 32 P ITEM 32. An Ordinance to amend certain sections of
+31	resolution_number	7174	2376	8787	2022-09-27	cannot tell	second vote of a pair	P ITEM 26. An Ordinance authorizing the Mayor to execute an 
+32	resolution_number	48743	12099	649	2026-02-24	right		P ITEM 22. An Ordinance amending Ordinance No. 22-85, adopte
+33	resolution_number	5856	2085	6476	2024-04-16	cannot tell	only the ordinance's closing words are in view	P ITEM 7. An Ordinance amending Ordinance No. 24-20, adopted
+34	resolution_number	1952	1378	1673	2025-11-04	right		ITEM 8. A Resolution amending Resolution No. 970-25, adopted
+35	resolution_number	3970	1729	4387	2025-01-14	cannot tell	second vote of a pair	P ITEM 5. An Ordinance repealing Ordinance No. 22-40, which 
+36	resolution_number	17308	4270	22834	2018-07-31	right		CONSENT ITEM 5. A Resolution rescinding Resolution No. 1632-
+37	structured_fact	38411	3730	18447	2019-09-24	right		CONSENT ITEM 46. A Resolution authorizing the Mayor to execu
+38	structured_fact	40372	7069	38631	2014-06-24	wrong		PLEDGE OF ALLEGIANCE: Council President Pro Tempore James "J
+39	structured_fact	39178	4593	24849	2018-01-30	cannot tell		P ITEM 9. An Ordinance approving, and authorizing the Mayor 
+40	structured_fact	38243	3275	14952	2020-09-22	cannot tell	the vote sets a hearing date; the item is a hearing held that day	P(ph) ITEM 1. An Ordinance "TO FURTHER AMEND THE ZONING DIST
+41	structured_fact	82609	12411	61284	2026-08-25	wrong		A Resolution authorizing the Mayor to enter into a Right-of-
+42	structured_fact	78635	12475	61787	2026-09-15	wrong		A Resolution relative to the application of Webber Hospitali
+43	structured_fact	38684	2402	8940	2022-09-13	cannot tell		P ITEM 34. An Ordinance, pursuant to Alabama Act 1969-916, a
+44	structured_fact	40044	6400	35102	2015-05-19	cannot tell	the vote sets the budget hearing; the item is the budget presentation	Presentation of the Mayor's Proposed General Fund; Capital B
+45	structured_fact	40929	8111	43934	2012-12-04	wrong		ITEM 2 after reconsideration A Resolution relative to the ap
+46	structured_fact	39400	5084	28532	2017-02-28	right		ITEM 82. ADDENDUM A Resolution appointing The 1987 Supply Co
+47	structured_fact	39729	5746	32483	2016-03-15	cannot tell		P ITEM 20. An Ordinance authorizing the Mayor, upon receipt 
+48	structured_fact	40522	7338	39803	2014-03-04	cannot tell	the vote sets a hearing date; the item is a hearing held that day	P(ph) ITEM 1. An Ordinance "TO FURTHER AMEND THE ZONING DIST
+49	structured_fact	39078	4392	23375	2018-06-19	right		ITEM 13. An Ordinance "TO ADOPT THE TAX INCREMENT FINANCING 
+50	structured_fact	38878	3829	18973	2019-07-30	right		P (ph) ITEM 1. A public hearing of an appeal from Thomas Lee
+51	structured_fact	38283	2234	7157	2023-04-18	cannot tell		CONSENT ITEM 40. A Resolution amending Resolution No. 775-20
+52	structured_fact	42578	4535	24375	2018-03-27	cannot tell		(ph) ITEM 6. A Resolution relative to the application of B&B
+53	structured_fact	82619	12103	651	2026-02-24	cannot tell		P ITEM 24. An Ordinance approving, and authorizing the Mayor
+54	structured_fact	40973	8191	44505	2012-10-09	wrong		CONSENT ITEM 37. A Resolution approving payment to Southland
+55	structured_fact	38012	3571	17220	2020-01-28	wrong		PLEDGE OF ALLEGIANCE: Council President William Parker
+56	structured_fact	42599	6987	37371	2014-08-12	right		(ph) ITEM 1. A Resolution relative to the application of The
+57	structured_fact	40418	7168	39078	2014-05-13	wrong		(ph) ITEM 3. AFTER TABLE A Resolution relative to the applic
+58	structured_fact	39707	5709	32287	2016-04-05	right		ITEM 59. A Resolution approving the following Expense Accoun
+59	structured_fact	39570	5444	31059	2016-08-16	cannot tell		ITEM 6. A Resolution directing Mayor William A. Bell, Sr. to
+60	structured_fact	41629	9805	52773	2009-11-17	cannot tell		(ph) ITEM 30. ADDENDUM A Resolution relative to the applicat
+61	structured_fact	40965	8178	44462	2012-10-16	cannot tell		ITEM 36. Receiving the Emergency Purchase Notice from the Pu
+62	structured_fact	37590	1887	5367	2024-09-17	wrong		CONSENT ITEM 44. A Resolution authorizing the Mayor to execu
+63	structured_fact	38438	3358	15546	2020-07-14	right		CONSENT ITEM 26. A Resolution approving and authorizing the 
+64	structured_fact	41414	9159	48803	2011-05-10	wrong		CONSENT(ph) ITEM 9. A Resolution relative to the application
+65	structured_fact	38603	1743	4424	2025-01-07	right		CONSENT ITEM 11. A Resolution accepting the lump sum bid of 
+66	structured_fact	38167	2145	6802	2024-02-13	cannot tell		P ITEM 16. An Ordinance authorizing the Mayor, upon receipt 
+67	structured_fact	38661	2387	8839	2022-09-20	cannot tell		P ITEM 3. An Ordinance, pursuant to Section 11-102-1 et seq.
+68	structured_fact	38547	1719	4310	2025-01-21	right		CONSENT ITEM 13. A Resolution authorizing the Mayor to execu
+69	text_similarity	41852	10217	53897	2009-06-16	wrong		ROLL CALL
+70	text_similarity	39833	5923	33130	2015-12-22	wrong		ROLL CALL
+71	text_similarity	41906	10323	54516	2009-04-07	wrong		ROLL CALL
+72	text_similarity	41060	8383	45363	2012-07-10	wrong		REQUEST FROM THE PUBLIC
+73	text_similarity	40614	7527	40655	2013-11-19	wrong		ROLL CALL
+74	text_similarity	41876	10262	54028	2009-06-02	wrong		ROLL CALL
+75	text_similarity	38192	3259	14863	2020-09-29	cannot tell		CONSENT ITEM 46.
+76	text_similarity	42192	10977	56789	2008-06-10	wrong		ROLL CALL
+77	text_similarity	40363	7056	38636	2014-06-24	wrong		CONSIDERATION OF CONSENT AGENDA
+78	text_similarity	39745	5765	32587	2016-03-01	wrong		APPROVAL OF THE CONSENT AGENDA
+79	text_similarity	138	5782	32600	2016-03-01	right		P ITEM 18. An Ordinance authorizing the Council President to
+80	text_similarity	40918	8113	43930	2012-12-04	wrong		ROLL CALL
+81	text_similarity	38486	3755	18596	2019-09-10	wrong		COMMUNICATIONS FROM THE CITY CLERK
+82	text_similarity	38194	3263	14822	2020-09-29	wrong		ROLL CALL
+83	text_similarity	41284	8836	47489	2011-10-18	wrong		ROLL CALL
+84	text_similarity	41098	8471	45661	2012-05-29	wrong		REQUEST FROM THE PUBLIC
+85	text_similarity	40685	7677	41538	2013-08-27	wrong		REQUEST FROM THE PUBLIC
+86	text_similarity	39006	4239	22488	2018-09-04	wrong		COMMUNICATIONS FROM THE CITY CLERK
+87	text_similarity	41488	9366	49932	2010-11-30	cannot tell		CONSENT(ph) ITEM 3.
+88	text_similarity	73292	12264	59192	2026-06-16	right		A Resolution authorizing the Mayor execute an Amendment to t
+89	text_similarity	39077	4391	23304	2018-06-19	wrong		ROLL CALL
+90	text_similarity	39164	4575	24736	2018-02-13	wrong		COMMUNICATIONS FROM THE CITY CLERK
+91	text_similarity	73212	12270	59025	2026-06-02	right		An Ordinance to amend Title 8, “Municipal Court” Chapter 3, 
+92	text_similarity	77628	12365	60719	2026-07-14	right		A Resolution authorizing the Mayor to apply, submit, accept,
+93	text_similarity	39249	4752	25686	2017-10-31	wrong		OLD AND NEW BUSINESS
+94	text_similarity	40619	7534	40745	2013-11-05	wrong		ROLL CALL
+95	text_similarity	39336	4935	27271	2017-06-06	wrong		PRESENTATIONS
+96	text_similarity	41989	10508	55206	2009-01-13	wrong		ROLL CALL
+97	text_similarity	41933	10392	54784	2009-03-03	wrong		ROLL CALL
+98	text_similarity	40208	6760	36465	2014-11-25	wrong		REQUEST FROM THE PUBLIC
+99	text_similarity	40791	7864	42539	2013-04-30	wrong		REQUEST FROM THE PUBLIC
+100	text_similarity	38322	3705	18228	2019-10-15	wrong		OLD AND NEW BUSINESS

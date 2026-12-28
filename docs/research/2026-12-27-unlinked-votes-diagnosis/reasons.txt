@@ -1,0 +1,31 @@
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+         run_at_utc         
+----------------------------
+ 2026-12-28 05:06:35.444666
+(1 row)
+
+                        bucket                        | votes | y08_15 | y16_23 | y24_26 | has_num | prev_vote_linked | next_vote_linked | honorary 
+------------------------------------------------------+-------+--------+--------+--------+---------+------------------+------------------+----------
+ a meeting has no agenda items                        |   305 |    165 |    119 |     21 |      97 |                0 |                0 |       14
+ b 2nd of pair: adopt after unanimous consent granted |  1146 |    668 |    389 |     89 |       0 |              228 |              482 |      105
+ c 1st of pair: motion to grant unanimous consent     |  1010 |    613 |    319 |     78 |     345 |              407 |               75 |      101
+ d adopt, unanimous consent noted inline              |    95 |     92 |      2 |      1 |      49 |               44 |               28 |        0
+ e defer / amend / substitute / refer motion          |   177 |    128 |     31 |     18 |      49 |               81 |               72 |        0
+ f minutes / adjourn / agenda / rules                 |    45 |     24 |     15 |      6 |       5 |               22 |               18 |        4
+ g plain adoption motion                              |  1053 |    562 |    427 |     64 |     463 |              536 |              482 |        9
+ h other                                              |   152 |     87 |     59 |      6 |      74 |               82 |               70 |        2
+                                                      |  3983 |   2339 |   1361 |    283 |    1082 |             1400 |             1227 |      235
+(9 rows)
+
+      shape      | votes | linked | pct  
+-----------------+-------+--------+------
+ b 2nd of pair   |  1872 |    726 | 38.8
+ c 1st of pair   |  1908 |    898 | 47.1
+ d inline uc     |   188 |     93 | 49.5
+ everything else |  5968 |   4541 | 76.1
+(4 rows)
+
