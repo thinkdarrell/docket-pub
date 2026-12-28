@@ -62,3 +62,16 @@ The documents. `minutes_texts` holds the full text of 44 Birmingham meetings, al
 Other links to headings. 1,661 heading rows are flagged as consent items, and 1,579 consent links point at headings; 17 video links do. The item-number rule compares an "Item N" found anywhere in the 1,500 characters with `item_number`, which for archived meetings is the row's position in the video player's list and not the printed number; none of the 13 sampled links by that rule was right.
 
 AI summaries and headlines are not read by any matching rule.
+
+## Checks against a second review
+
+`checks2.sql`, `checks2.txt`, read on production the same day:
+
+- The database is 440 MB of a 1 GB volume. `agenda_items` is 178 MB, `votes` 24 MB, `minutes_texts` 3 MB; the two backup tables of 2026-05-04 are 24 MB together.
+- In the 44 stored minutes texts, cut at each `Nays:` label, 227 passages open one document ("introduced by Councilmember"), averaging 2,636 characters; 89 open none (a motion only), averaging 999; 43 are the consent block, averaging 83,012; one opens two documents. Between one tally and the next the minutes of 2024-2026 almost never hold a second document.
+- `vote_agenda_items` has no column saying why a link is inactive. The 827 inactive links are 748 consent links and 77 `timestamp` links, which the consent re-parse and the video re-match deactivated on purpose, and 2 `text_similarity` links.
+- 1,101 items have two or more active one-to-one votes.
+- 23 motions "that unanimous consent be granted" have a nay; 22 are stored as `passed`. `result` is counted from ayes and nays, and a motion for unanimous consent fails on one nay.
+- Among one-to-one links by `resolution_number` or `structured_fact` to rows that are not headings, consecutive votes point at the same or a later item in 1,422 of 1,535 cases (92.6%). The 84% in `checks.txt` was depressed by the links to headings.
+- `agenda_items.section` is empty on every Birmingham row. The one trigger on `agenda_items` maintains `search_vector`.
+- `votes.caption`, `votes.motion_text` and `votes.declared_text` exist (migration 050) and are empty for Birmingham; `meeting_detail.html` already prints `motion_text` when a vote has one.
