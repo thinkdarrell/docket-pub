@@ -1,4 +1,5 @@
-"""List the votes a city has linked to an agenda heading, and hide those links.
+"""List the votes a city has linked to an agenda heading, hide those links, mark the votes
+ruled to have no agenda item, and check that every vote is in one counted state.
 
 A heading is a stored agenda row with no leading marker and no description:
 `ROLL CALL`, `OLD AND NEW BUSINESS`, a line of the video player's list that is
@@ -9,7 +10,10 @@ prints every active link that is not manual and points at a heading
 links are hidden. It writes nothing to the database: its one transaction is
 declared read-only, every statement in it is a SELECT, and it makes no
 temporary table, so it also runs in a session that is read-only by default.
-``apply`` hides them, and writes only when given ``--yes``.
+``apply`` hides them, and writes only when given ``--yes``. ``no-item`` marks
+the votes a written ruling says have no agenda item, and writes only when
+given ``--yes``. ``check`` counts every vote of the city in one of four states
+and three kinds of fault, and writes nothing.
 
     python scripts/hide_heading_links.py list --city birmingham --out links.jsonl --propose proposed.md
 
@@ -110,16 +114,95 @@ figures and writes no file, with or without ``--yes``: that is what a second
 run prints. It needs the ``deactivated_reason`` column of migration 053 and
 refuses a database without it.
 
-Exit status: 0 done (a dry run and ``nothing to do`` included); 1 an unknown
-city; 2 a rulings file that is missing or does not parse (before the database
-is read), or a save file that exists; 3 a refused write, nothing written.
+    python scripts/hide_heading_links.py no-item --city birmingham --rulings no-item.md
+    python scripts/hide_heading_links.py no-item --city birmingham --rulings no-item.md --expect N --save marked.json
+    python scripts/hide_heading_links.py no-item --city birmingham --rulings no-item.md --expect N --save marked.json --yes
+
+``no-item`` reads a Markdown file in which each list line that begins
+``- vote `` is
+
+    - vote <id> | procedural | <reason>
+    - vote <id> | off_agenda | <reason>
+
+(any other line is prose; a vote is ruled on once; the file ``list --propose``
+writes is of this form). ``procedural`` is a motion with no agenda item, such
+as the minutes or an adjournment; ``off_agenda`` a matter that was never on
+the agenda. A marked vote is passed over by the matcher. It prints
+
+    rulings=<n> procedural=<a> off_agenda=<b>
+    vote <id>: <state>
+    would mark=<n> expected=<N>
+
+(one ``vote`` line for each ruling, in the file's order; `` expected=<N>``
+only when ``--expect`` is given) and then one of:
+
+    nothing written; --yes writes
+    marked=<n> saved=<path>
+    refused: the count is not the one expected; nothing written
+
+A state is one of ``no such vote``; ``not a vote of <slug> without a minutes
+reader, left alone``; ``already marked <reason>``; ``already marked <reason>,
+ruled <other>; left alone`` (a mark is never written over); ``has an active
+link, left alone`` (a vote cannot be both linked and marked); and ``would mark
+<reason>``. Without ``--yes`` it is a dry run in a transaction declared
+read-only, and the first run, without ``--expect``, is how the figure N is
+read. ``--yes`` needs ``--expect N`` and ``--save FILE``. It first saves to
+the file, as JSON, every ``votes`` row it is about to mark, whole and as it
+stands (``{"slug", "marked": [...]}``), and refuses a file that exists. Then
+one statement sets ``no_item_reason``, and no other column, on the votes that
+are still the city's, without a minutes reader, unmarked and without an
+active link. When its row count is not N (a vote changed while the command
+ran) it prints ``refused: <n> rows would change where <m> were to be marked;
+rolled back``, nothing is written and the save file is removed. When no vote
+would be marked it prints ``nothing to do`` in place of the ``would mark``
+line and writes no file, with or without ``--yes``: that is what a second run
+prints, under one ``already marked`` line for each vote the first run marked.
+It needs the ``no_item_reason`` column of migration 053 and refuses a database
+without it.
+
+    python scripts/hide_heading_links.py check --city birmingham [--by-year]
+
+``check`` prints
+
+    city=<slug> votes=<n>
+    linked=<n> (<pct>%)
+    no item=<n> (procedural=<a>, off_agenda=<b>)
+    source missing=<n>
+    waiting=<n>
+    an active link to a heading=<n>
+    an active link and a no-item reason=<n>
+    an active link that carries a reason=<n>
+    check: ok
+
+Every vote of the city, of any source, is in exactly one of the four states,
+by the first that fits: ``linked``, it has at least one active link; ``no
+item``, it is marked; ``source missing``, its meeting holds no agenda row;
+``waiting``, anything else. They add up to ``votes``. The next three lines are
+faults: active links that are not manual and point at a heading (the links
+``list`` prints), votes with an active link and a mark, and active links that
+still carry the reason they were once hidden for. With any fault above 0 the
+last line is ``check: FAILED`` and the exit status is 4. ``--by-year`` adds,
+after ``waiting``, one line for each year of a meeting's date,
+``<year>: votes=<n> linked=<n> no item=<n> source missing=<n> waiting=<n>``.
+It reads in one transaction declared read-only, at one snapshot, and every
+statement is a SELECT. On a database that has not had migration 053 it still
+runs: ``no item`` and the last two faults read ``not available``, a line
+before the last says ``migration 053_vote_link_reasons is not applied: no vote
+can be marked and no link can carry a reason``, and the last line and the exit
+status go by the links to a heading alone.
+
+Exit status: 0 done (a dry run, ``nothing to do`` and ``check: ok`` included);
+1 an unknown city; 2 a rulings file that is missing or does not parse (before
+the database is read), a save file that exists, or ``no-item --yes`` without
+``--expect`` and ``--save``; 3 a refused write, nothing written; 4 a check
+that found a fault.
 
 Against production the operator sets DATABASE_URL to DATABASE_PUBLIC_URL
 (``docs/specs/operations.md``); a session that may not write is asked for with
-``PGOPTIONS='-c default_transaction_read_only=on'``, under which ``list`` and
-``apply`` without ``--yes`` run and ``apply --yes`` cannot. An unknown city
-prints the error and exits 1. Plan `birmingham-vote-links-stop-the-damage`,
-M5 and M6.
+``PGOPTIONS='-c default_transaction_read_only=on'``, under which ``list``,
+``check``, and ``apply`` and ``no-item`` without ``--yes`` run, and
+``apply --yes`` and ``no-item --yes`` cannot. An unknown city prints the error
+and exits 1. Plan `birmingham-vote-links-stop-the-damage`, M5, M6 and M7.
 """
 
 import argparse
@@ -280,6 +363,77 @@ def _apply(args, keep: list[tuple[int, int]]) -> int:
     return 0
 
 
+def _no_item(args, rulings: list[dict]) -> int:
+    try:
+        result = heading_links.mark_no_item(
+            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)
+    except FileExistsError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    except heading_links.Refused as exc:
+        print(str(exc), file=sys.stderr)
+        return 3
+    counts = result["by_reason"]
+    lines = [f"rulings={result['rulings']} procedural={counts['procedural']} off_agenda={counts['off_agenda']}",
+             *(f"vote {state['vote_id']}: {state['state']}" for state in result["states"])]
+    outcome = result["outcome"]
+    if outcome == heading_links.NOTHING_TO_DO:
+        print("\n".join([*lines, "nothing to do"]))
+        return 0
+    lines.append(f"would mark={result['would_mark']}"
+                 + ("" if args.expect is None else f" expected={args.expect}"))
+    if outcome == heading_links.NOT_AS_EXPECTED:
+        print("\n".join(lines), flush=True)
+        print("refused: the count is not the one expected; nothing written", file=sys.stderr)
+        return 3
+    if outcome == heading_links.DRY_RUN:
+        lines.append("nothing written; --yes writes")
+    else:
+        lines.append(f"marked={result['marked']} saved={result['save_path']}")
+    print("\n".join(lines))
+    return 0
+
+
+NOT_AVAILABLE = "not available"
+CHECK_FAILED = 4
+
+
+def check_lines(result: dict) -> list[str]:
+    def figure(value) -> str:
+        return NOT_AVAILABLE if value is None else str(value)
+
+    votes, reasons = result["votes"], result["no_item_by_reason"]
+    lines = [
+        f"city={result['slug']} votes={votes}",
+        f"linked={result['linked']} ({100 * result['linked'] / votes if votes else 0:.1f}%)",
+        f"no item={NOT_AVAILABLE}" if reasons is None else
+        f"no item={result['no_item']} (procedural={reasons['procedural']}, off_agenda={reasons['off_agenda']})",
+        f"source missing={result['source_missing']}",
+        f"waiting={result['waiting']}",
+    ]
+    for year in result["by_year"] or []:
+        lines.append(
+            f"{'(no date)' if year['year'] is None else year['year']}: votes={year['votes']} "
+            f"linked={year['linked']} no item={figure(year['no_item'])} "
+            f"source missing={year['source_missing']} waiting={year['waiting']}")
+    lines += [
+        f"an active link to a heading={result['to_heading']}",
+        f"an active link and a no-item reason={figure(result['linked_and_no_item'])}",
+        f"an active link that carries a reason={figure(result['active_with_reason'])}",
+    ]
+    if not result["migrated"]:
+        lines.append(f"migration {heading_links.MIGRATION} is not applied: "
+                     "no vote can be marked and no link can carry a reason")
+    lines.append("check: ok" if result["ok"] else "check: FAILED")
+    return lines
+
+
+def _check(args) -> int:
+    result = heading_links.check_vote_links(args.city, by_year=args.by_year)
+    print("\n".join(check_lines(result)))
+    return 0 if result["ok"] else CHECK_FAILED
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -305,17 +459,45 @@ def main(argv: list[str] | None = None) -> int:
                        help="where the rows are saved before they are written; never written over")
     apply.add_argument("--yes", action="store_true",
                        help="write: two statements, no row deleted; without it nothing is written")
+    no_item = commands.add_parser(
+        "no-item", help="mark the votes ruled to have no agenda item; a dry run without --yes")
+    no_item.add_argument("--city", required=True, help="municipality slug")
+    no_item.add_argument("--rulings", required=True, type=Path, metavar="FILE",
+                         help="the Markdown file of written rulings, `- vote <id> | procedural | <reason>` "
+                              "or `- vote <id> | off_agenda | <reason>`")
+    no_item.add_argument("--expect", type=int, default=None, metavar="N",
+                         help="the number of votes to mark, as the dry run printed it; --yes needs it")
+    no_item.add_argument("--save", type=Path, default=None, metavar="FILE",
+                         help="where the rows are saved before they are written; never written over; "
+                              "--yes needs it")
+    no_item.add_argument("--yes", action="store_true",
+                         help="write: one statement, one column; without it nothing is written")
+    check = commands.add_parser(
+        "check", help="count every vote of the city in one of four states and the faults; writes no row")
+    check.add_argument("--city", required=True, help="municipality slug")
+    check.add_argument("--by-year", action="store_true", help="add one line per year with the four states")
     args = parser.parse_args(argv)
 
     # Read before the database is: a file that does not parse stops the run here.
+    keep = rulings = None
     try:
-        keep = None if args.keep is None else _kept_pairs(args.keep)
+        if args.command == "no-item":
+            if args.yes and (args.expect is None or args.save is None):
+                print("no-item --yes needs --expect N and --save FILE", file=sys.stderr)
+                return 2
+            rulings = heading_links.read_no_item_rulings(args.rulings)
+        elif args.command != "check" and args.keep is not None:
+            keep = _kept_pairs(args.keep)
     except (ValueError, OSError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
     try:
         if args.command == "apply":
             return _apply(args, keep)
+        if args.command == "no-item":
+            return _no_item(args, rulings)
+        if args.command == "check":
+            return _check(args)
         return _list(args, keep)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
