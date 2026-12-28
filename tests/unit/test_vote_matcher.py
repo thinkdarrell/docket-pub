@@ -1,5 +1,7 @@
 """Tests for the new vote matcher pipeline."""
 
+import datetime
+
 import pytest
 import psycopg2.extras
 
@@ -1432,13 +1434,19 @@ def _asked(text: str, number: str | None = None) -> dict:
     return {"id": 99, "resolution_number": number, "raw_text": text, "match_context": None}
 
 
+# A day on which every tier is asked: the shared-facts and title's-words tiers are off for a
+# meeting held before 2024-01-01 (M9, below).
+A_DAY_OF_EVERY_TIER = datetime.date(2025, 12, 9)
+
+
 def test_first_tier_match_asks_the_tiers_in_their_order():
     """The one owner of the tier order: the number, then the item number, then the shared
     facts, then the title's words; the first to answer names the item."""
     from docket.analysis.vote_matcher import first_tier_match
 
     def ask(vote, archived=False):
-        return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=archived)
+        return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=archived,
+                                meeting_date=A_DAY_OF_EVERY_TIER)
 
     # Its number is cited by row 2 and it reads `Item 9`, row 3's: the number comes first.
     assert ask(_asked("Item 9 was called and the matter was approved.", "1969-25")) == (
@@ -1457,14 +1465,15 @@ def test_first_tier_match_does_not_ask_the_item_number_tier_of_an_archived_meeti
     from docket.analysis.vote_matcher import first_tier_match
 
     vote = _asked("Item 10 was called. a motion honoring Carol Woods Hospital and its staff")
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False) == (
+    day = A_DAY_OF_EVERY_TIER
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False, meeting_date=day) == (
         4, 0.7, "item_number")
     # The other tiers are asked as before: the shared fact names row 3.
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=True) == (
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=True, meeting_date=day) == (
         3, 0.8, "structured_fact")
     # And the surnames given are the structured-fact tier's: a member named Woods is no fact.
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames={"Woods"}, archived=True) == (
-        3, 0.75, "text_similarity")
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames={"Woods"}, archived=True,
+                            meeting_date=day) == (3, 0.75, "text_similarity")
 
 
 def test_first_tier_match_leaves_out_headings():
@@ -1474,12 +1483,14 @@ def test_first_tier_match_leaves_out_headings():
 
     vote = _asked("Item 7 was called. councilmember smith moved that the matter be approved.")
     assert _try_item_number_match(vote, FIRST_TIER_ROWS) == (1, 0.7, "item_number")
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False) is None
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False,
+                            meeting_date=A_DAY_OF_EVERY_TIER) is None
 
 
 def test_match_substantive_asks_first_tier_match(monkeypatch):
     """The text tiers have one owner. `_match_substantive` hands it the vote, the meeting's rows,
-    the council's surnames and whether the meeting is archived, and writes what it answers."""
+    the council's surnames, whether the meeting is archived and the day it was held, and writes
+    what it answers."""
     from docket.analysis import vote_matcher
 
     mid, rows = _seed_meeting(
@@ -1489,8 +1500,8 @@ def test_match_substantive_asks_first_tier_match(monkeypatch):
     )
     asked: list[tuple] = []
 
-    def answer(vote, items, *, council_surnames, archived):
-        asked.append((vote["id"], sorted(item["id"] for item in items), archived))
+    def answer(vote, items, *, council_surnames, archived, meeting_date):
+        asked.append((vote["id"], sorted(item["id"] for item in items), archived, meeting_date))
         return (rows["J"], 0.5, "text_similarity")
 
     monkeypatch.setattr(vote_matcher, "first_tier_match", answer, raising=False)
@@ -1499,7 +1510,7 @@ def test_match_substantive_asks_first_tier_match(monkeypatch):
 
         result = vote_matcher.match_votes_for_meeting(mid)
 
-        assert asked == [(vid, sorted(rows.values()), True)]
+        assert asked == [(vid, sorted(rows.values()), True, datetime.date(2099, 1, 10))]
         assert _all_links(vid) == [(rows["J"], "explicit", "text_similarity", True)]
         assert result["substantive_matched"] == 1
     finally:
@@ -1798,3 +1809,160 @@ def test_strict_reparse_does_not_rewrite_a_hidden_link():
             False, True, "text_similarity")
     finally:
         _delete_meeting(mid)
+
+
+# --- The text tiers are off for a meeting before 2024 (plan birmingham-vote-links-stop-the-damage, M9) ---
+#
+# For a meeting held before 2024-01-01 `first_tier_match` asks the resolution-number tier
+# (and, where the meeting is not a clip, the item-number tier, as before) and then nothing:
+# not the shared-facts tier and not the title's-words tier. A meeting of 2024-01-01 or
+# later, and a meeting with no date, is matched as before.
+
+HOSPITAL_TEXT = "a motion honoring Carol Woods Hospital and its staff"
+CULVERTS_TEXT = "a motion to fund drainage culverts along the creek"
+OLD_ROWS = [
+    ("lien", "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", "7", False, None),
+    ("amending", "ITEM 6.\nA Resolution amending Resolution No. 1969-10", "8", False, None),
+    ("hospital", "ITEM 7.\nA Resolution honoring Zebulon Quartermaine Hospital", "9", False, None),
+]
+QUARTERMAINE_TEXT = (
+    "the chair recognized the staff of Zebulon Quartermaine Hospital and the matter carried. "
+    "Ayes: smith, jones Nays: None"
+)
+
+
+def _ask_on(day, vote, *, archived=True, surnames=frozenset()):
+    from docket.analysis.vote_matcher import first_tier_match
+
+    return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(surnames), archived=archived,
+                            meeting_date=day)
+
+
+def test_the_first_day_of_the_text_tiers_is_2024_01_01():
+    from datetime import date
+
+    from docket.analysis.vote_matcher import TEXT_TIERS_FROM
+
+    assert TEXT_TIERS_FROM == date(2024, 1, 1)
+
+
+def test_first_tier_match_asks_neither_text_tier_of_a_meeting_before_2024():
+    from datetime import date
+
+    facts, words = _asked(HOSPITAL_TEXT), _asked(CULVERTS_TEXT)
+    # The last day before the cut, and years before it: neither tier is asked.
+    for day in (date(2023, 12, 31), date(2015, 6, 2), date(2008, 1, 8)):
+        assert _ask_on(day, facts) is None, day
+        assert _ask_on(day, words) is None, day
+    # A vote the shared-facts tier would not file but the title's-words tier would (a member
+    # named Woods is no fact) is not handed to the title's words either.
+    assert _ask_on(date(2023, 12, 31), facts, surnames={"Woods"}) is None
+    # The first day of the cut and after: both are asked, in their order, as before.
+    for day in (date(2024, 1, 1), date(2024, 1, 2), date(2026, 12, 1)):
+        assert _ask_on(day, facts) == (3, 0.8, "structured_fact"), day
+        assert _ask_on(day, words) == (4, 0.75, "text_similarity"), day
+    assert _ask_on(date(2024, 1, 1), facts, surnames={"Woods"}) == (3, 0.75, "text_similarity")
+
+
+def test_first_tier_match_asks_the_number_tier_of_a_meeting_of_any_year():
+    from datetime import date
+
+    cited = _asked("Item 9 was called and the matter was approved.", "1969-25")
+    for day in (date(2010, 3, 2), date(2023, 12, 31), date(2024, 1, 1)):
+        assert _ask_on(day, cited) == (2, 0.9, "resolution_number"), day
+    # The number tier comes first and its answer is given, whatever the tiers after it would say.
+    both = _asked(HOSPITAL_TEXT, "1969-25")
+    assert _ask_on(date(2010, 3, 2), both) == (2, 0.9, "resolution_number")
+
+
+def test_first_tier_match_asks_the_item_number_tier_of_an_old_meeting_that_is_not_a_clip():
+    """The cut is on the two text tiers alone. The item-number tier is off for a clip, of any
+    year, and asked of a meeting that is not one, of any year."""
+    from datetime import date
+
+    vote = _asked("Item 10 was called. a motion honoring Carol Woods Hospital and its staff")
+    assert _ask_on(date(2015, 6, 2), vote, archived=False) == (4, 0.7, "item_number")
+    assert _ask_on(date(2015, 6, 2), vote, archived=True) is None
+    assert _ask_on(date(2024, 1, 1), vote, archived=True) == (3, 0.8, "structured_fact")
+
+
+def test_first_tier_match_asks_every_tier_of_a_meeting_with_no_date():
+    """A meeting whose date is not stored is not known to be before 2024, and is matched as
+    it was before the cut."""
+    assert _ask_on(None, _asked(HOSPITAL_TEXT)) == (3, 0.8, "structured_fact")
+    assert _ask_on(None, _asked(CULVERTS_TEXT)) == (4, 0.75, "text_similarity")
+
+
+def test_first_tier_match_must_be_given_the_meetings_date():
+    from docket.analysis.vote_matcher import first_tier_match
+
+    with pytest.raises(TypeError):
+        first_tier_match(_asked(CULVERTS_TEXT), FIRST_TIER_ROWS, council_surnames=set(), archived=True)
+
+
+def _matched_on(day: str, text: str, *, number: str | None = None, external_id: str | None = "1931"):
+    """A meeting of `OLD_ROWS` held on `day` with one minutes vote of `text`: what the matcher
+    counts and the vote's links, and the row ids by key."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, rows = _seed_meeting("TEST_TEXT_TIERS", day, OLD_ROWS, external_id=external_id)
+    try:
+        vid = _insert_minutes_vote(mid, text)
+        if number is not None:
+            with db() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("UPDATE votes SET resolution_number = %s WHERE id = %s", (number, vid))
+                conn.commit()
+        result = match_votes_for_meeting(mid)
+        return result["substantive_matched"], _all_links(vid), rows
+    finally:
+        _delete_meeting(mid)
+
+
+def test_a_vote_the_titles_words_would_file_is_not_filed_in_a_meeting_of_2023_12_31():
+    """The same vote and the same rows on the two sides of the cut. On 2023-12-31 no tier
+    answers: nothing is written and the vote is not counted as matched, so it stays a vote
+    with no active link. On 2024-01-01 the title's-words tier files it as before."""
+    counted, links, _rows = _matched_on("2023-12-31", LIEN_TEXT)
+    assert (counted, links) == (0, [])
+
+    counted, links, rows = _matched_on("2024-01-01", LIEN_TEXT)
+    assert (counted, links) == (1, [(rows["lien"], "explicit", "text_similarity", True)])
+
+
+def test_a_vote_the_shared_facts_would_file_is_not_filed_in_a_meeting_of_2015():
+    counted, links, rows = _matched_on("2024-06-04", QUARTERMAINE_TEXT)
+    assert (counted, links) == (1, [(rows["hospital"], "explicit", "structured_fact", True)])
+
+    counted, links, _rows = _matched_on("2015-06-02", QUARTERMAINE_TEXT)
+    assert (counted, links) == (0, [])
+
+
+def test_a_vote_whose_number_an_item_carries_is_filed_by_the_number_in_a_meeting_of_2010():
+    counted, links, rows = _matched_on("2010-03-02", LIEN_TEXT, number="1969-10")
+    assert (counted, links) == (1, [(rows["amending"], "explicit", "resolution_number", True)])
+
+
+def test_match_substantive_gives_first_tier_match_the_meetings_date(monkeypatch):
+    """`_match_substantive` hands the owner of the tier order the day the meeting was held, as
+    the database stores it, and None for a meeting with no date."""
+    from datetime import date
+
+    from docket.analysis import vote_matcher
+
+    told: list = []
+
+    def answer(vote, items, *, council_surnames, archived, meeting_date):
+        told.append(meeting_date)
+        return None
+
+    monkeypatch.setattr(vote_matcher, "first_tier_match", answer)
+    for day in ("2015-06-02", None):
+        mid, _rows = _seed_meeting("TEST_TEXT_TIERS", day, OLD_ROWS, external_id="1931")
+        try:
+            _insert_minutes_vote(mid, LIEN_TEXT)
+            vote_matcher.match_votes_for_meeting(mid)
+        finally:
+            _delete_meeting(mid)
+
+    assert told == [date(2015, 6, 2), None]

@@ -490,10 +490,12 @@ def test_a_vote_is_proposed_only_on_both_signs(city):
 @pytest.fixture
 def next_matches(city):
     """A clip whose votes are each linked one-to-one to the `ROLL CALL` row, and what the
-    matcher's tiers give each once that link is hidden."""
+    matcher's tiers give each once that link is hidden. The clip is of 2024, where every
+    tier is asked: the shared-facts and title's-words tiers are off for a meeting held
+    before 2024-01-01 (M9, at the end of this file)."""
     s = dict(city)
     with db_cursor() as cur:
-        m = s["meeting_id"] = _meeting(cur, s["city_id"], "9131", date(2012, 5, 1))
+        m = s["meeting_id"] = _meeting(cur, s["city_id"], "9131", date(2024, 5, 7))
         s["roll"] = _item(cur, m, "ROLL CALL", number="1")
         # A heading whose title holds a resolution number: the number tier, asked over every
         # row, would name it; the matcher links nothing to it.
@@ -573,11 +575,11 @@ def test_next_match_is_asked_with_the_council_seated_on_the_meetings_day(city):
         with db_cursor() as cur:
             _member(cur, city["city_id"], "Ann Abbott")
             _member(cur, city["city_id"], "Ben Brock", active=False)
-            _member(cur, city["city_id"], "Cal Crane", start=date(2012, 6, 1))
-            _member(cur, city["city_id"], "Dee Drake", end=date(2012, 4, 30))
-            _member(cur, city["city_id"], "Eve Ellis", start=date(2012, 5, 15), end=date(2012, 5, 15))
+            _member(cur, city["city_id"], "Cal Crane", start=date(2024, 6, 1))
+            _member(cur, city["city_id"], "Dee Drake", end=date(2024, 4, 30))
+            _member(cur, city["city_id"], "Eve Ellis", start=date(2024, 5, 15), end=date(2024, 5, 15))
             _member(cur, city["other_city_id"], "Finn Foster")
-            m = _meeting(cur, city["city_id"], "9133", date(2012, 5, 15))
+            m = _meeting(cur, city["city_id"], "9133", date(2024, 5, 15))
             roll = _item(cur, m, "ROLL CALL")
             for n, person in enumerate(people, 3):
                 items[person] = _item(cur, m, f"ITEM {n}.\nA Resolution commending {person} upon retirement",
@@ -771,12 +773,12 @@ def test_unknown_city_raises(city, capsys, tmp_path):
 def printed(city):
     """Three headings over two meetings: `ROLL CALL` (four one-to-one links, a consent link and
     a video link), `OLD AND NEW BUSINESS` (two one-to-one links) and `ADDENDUM #.` (one link
-    of another kind)."""
+    of another kind). The meetings are of 2024, where the title's-words tier is asked (M9)."""
     s = dict(city)
     minutes_text = "Councilmember Smith moved that the minutes of the previous meeting be approved." + TALLY
     with db_cursor() as cur:
-        m = s["meeting_id"] = _meeting(cur, s["city_id"], "9141", date(2012, 9, 4))
-        n = s["later_meeting_id"] = _meeting(cur, s["city_id"], "9142", date(2012, 9, 11))
+        m = s["meeting_id"] = _meeting(cur, s["city_id"], "9141", date(2024, 9, 3))
+        n = s["later_meeting_id"] = _meeting(cur, s["city_id"], "9142", date(2024, 9, 10))
         s["roll"] = _item(cur, m, "ROLL CALL", cue=100.0)
         s["later_roll"] = _item(cur, n, "ROLL CALL")
         s["old"] = _item(cur, m, "OLD AND NEW BUSINESS: none")
@@ -815,10 +817,10 @@ def _printed_lines(s: dict) -> list[str]:
     return [
         f"city={SLUG} links to a heading=9 (one-to-one=6, consent=1, video=1, other=1) votes=9 headings=3 meetings=2",
         "6 ROLL CALL | one-to-one=4 (text_similarity=3, structured_fact=1) consent=1 video=1 "
-        "| votes=6 meetings=2 | 2012-09-04..2012-09-11 | procedural?",
+        "| votes=6 meetings=2 | 2024-09-03..2024-09-10 | procedural?",
         "2 OLD AND NEW BUSINESS | one-to-one=2 (text_similarity=2) consent=0 video=0 "
-        "| votes=2 meetings=1 | 2012-09-04..2012-09-04",
-        "1 ADDENDUM #. | one-to-one=0 consent=0 video=0 other=1 | votes=1 meetings=1 | 2012-09-11..2012-09-11",
+        "| votes=2 meetings=1 | 2024-09-03..2024-09-03",
+        "1 ADDENDUM #. | one-to-one=0 consent=0 video=0 other=1 | votes=1 meetings=1 | 2024-09-10..2024-09-10",
         "likely procedural: heading sign=4 votes, both signs=2 (proposed), heading sign only=2",
         "after the hide, the daily matching would file: none=3, resolution_number=0, item_number=0, "
         "structured_fact=0, text_similarity=1, consent block=1, has another active link=1",
@@ -841,7 +843,7 @@ def test_the_script_prints_the_header_the_groups_and_the_totals(printed, tmp_pat
     assert _checksums() == before
     objects = [json.loads(line) for line in out_path.read_text().splitlines()]
     assert len(objects) == 9 and all(set(obj) == LINK_KEYS for obj in objects)
-    assert [obj["meeting_date"] for obj in objects] == ["2012-09-04"] * 7 + ["2012-09-11"] * 2
+    assert [obj["meeting_date"] for obj in objects] == ["2024-09-03"] * 7 + ["2024-09-10"] * 2
     # In the listing's order: by meeting date, then vote, then link.
     assert [obj["vote_id"] for obj in objects] == [
         s["proposed"], s["lien_vote"], s["consent_block"], s["consent"], s["video"], s["adjourn"], s["plain"],
@@ -1563,10 +1565,10 @@ def test_the_matcher_run_after_the_apply_links_no_vote_to_a_heading(hideable, tm
     assert {(row["vote_id"], row["agenda_item_id"]) for row in rows.values()
             if row["is_active"] and row["agenda_item_id"] in headings} == {
         (s["kept"], s["nominations"]), (s["manual"], s["pledge"])}
-    # The vote whose text names the lien item is filed under it by the daily matching.
-    new = [row for i, row in rows.items() if i not in after]
-    assert [(row["vote_id"], row["agenda_item_id"], row["match_method"], row["is_active"]) for row in new] == [
-        (s["text"], s["lien"], "text_similarity", True)]
+    # The meeting is of 2012, and the daily matching asks the title's-words tier of no meeting
+    # before 2024 (M9): the vote whose text names the lien item is not filed under it, and
+    # the matcher writes no link at all.
+    assert [i for i in rows if i not in after] == []
 
 
 def test_apply_refuses_a_database_without_the_reason_column(hideable, tmp_path, capsys):
@@ -1647,7 +1649,7 @@ def test_split_listing_says_what_the_hide_leaves_a_vote_with_a_kept_link(city):
     from docket.services.heading_links import split_listing
 
     with db_cursor() as cur:
-        m = _meeting(cur, city["city_id"], "9171", date(2012, 12, 4))
+        m = _meeting(cur, city["city_id"], "9171", date(2024, 12, 3))
         roll, old = _item(cur, m, "ROLL CALL"), _item(cur, m, "OLD AND NEW BUSINESS")
         lien = _item(cur, m, "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", number="7")
         two = _vote(cur, m, THE_LIEN)
@@ -1690,11 +1692,12 @@ def test_list_with_keep_prints_the_two_figures_the_apply_is_held_to(hideable, tm
               "headings=4 meetings=1")
     assert plain[0] == header and plain[-1] == "nothing written"
     assert with_keep[0] == header + " to hide=5 to keep=1"
-    # The kept vote is one the matcher will not take up.
-    assert plain[-2] == ("after the hide, the daily matching would file: none=2, resolution_number=0, "
-                         "item_number=0, structured_fact=0, text_similarity=1, consent block=0, "
+    # The kept vote is one the matcher will not take up. The meeting is of 2012, so the vote
+    # whose text names the lien item is under `none`: the title's-words tier is off (M9).
+    assert plain[-2] == ("after the hide, the daily matching would file: none=3, resolution_number=0, "
+                         "item_number=0, structured_fact=0, text_similarity=0, consent block=0, "
                          "has another active link=0")
-    assert with_keep[-3] == plain[-2].replace("none=2", "none=1").replace(
+    assert with_keep[-3] == plain[-2].replace("none=3", "none=2").replace(
         "has another active link=0", "has another active link=1")
     assert with_keep[1:-3] == plain[1:-2]
     assert with_keep[-2:] == ["ruling for a link not listed: vote 987654321 item 987654322", "nothing written"]
@@ -2953,3 +2956,83 @@ def test_the_runbooks_command_lines_run_as_written(hideable, tmp_path, capsys, m
     monkeypatch.delenv("PGOPTIONS")
     match_votes_for_meeting(s["meeting_id"])
     assert run(next_day) == (0, checked)
+
+
+# --- the text tiers are off for a meeting before 2024 (plan birmingham-vote-links-stop-the-damage, M9) ---
+
+THE_HOSPITAL = (
+    "the chair recognized the staff of Zebulon Quartermaine Hospital and the matter carried." + TALLY
+)
+WOULD_FILE = "after the hide, the daily matching would file: "
+
+
+def _text_tier_meeting(cur, city_id: int, clip: str, on: date) -> dict:
+    """A clip held on `on` with three votes, each linked one-to-one to `ROLL CALL`: one whose
+    words are the lien item's title, one that shares a name with the hospital item, and one
+    whose number the amending item cites."""
+    s = {"meeting_id": _meeting(cur, city_id, clip, on)}
+    m = s["meeting_id"]
+    s["roll"] = _item(cur, m, "ROLL CALL", number="1")
+    s["lien"] = _item(cur, m, "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", number="7")
+    s["hospital"] = _item(cur, m, "ITEM 6.\nA Resolution honoring Zebulon Quartermaine Hospital", number="8")
+    s["amended"] = _item(cur, m, "ITEM 9.\nA Resolution amending Resolution No. 1777-12", number="9")
+    s["words"] = _vote(cur, m, THE_LIEN)
+    s["facts"] = _vote(cur, m, THE_HOSPITAL)
+    s["number"] = _vote(cur, m, ONLY_THE_HEADING, number="1777-12")
+    for key in ("words", "facts", "number"):
+        _link(cur, s[key], s["roll"])
+    return s
+
+
+def _methods(s: dict) -> dict:
+    by_vote = _by_vote(_listing())
+    return {key: (by_vote[s[key]]["next_match"] or {}).get("method") for key in ("words", "facts", "number")}
+
+
+def _filed_after_the_hide(s: dict) -> dict:
+    """The links to the heading hidden by hand and the matcher run: each vote's active links."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    votes = [s[key] for key in ("words", "facts", "number")]
+    with db_cursor() as cur:
+        cur.execute(
+            "UPDATE vote_agenda_items SET is_active = FALSE, deactivated_reason = 'heading' "
+            "WHERE vote_id = ANY(%s)", (votes,))
+    match_votes_for_meeting(s["meeting_id"])
+    with db_cursor() as cur:
+        cur.execute("SELECT vote_id, match_method FROM vote_agenda_items WHERE vote_id = ANY(%s) AND is_active",
+                    (votes,))
+        filed = {row["vote_id"]: row["match_method"] for row in cur.fetchall()}
+    return {key: filed.get(s[key]) for key in ("words", "facts", "number")}
+
+
+def test_the_listing_says_the_text_tiers_file_no_vote_of_a_meeting_before_2024(city, capsys):
+    """For a meeting held before 2024-01-01 the daily matching asks the number tier and nothing
+    after it, and the listing's line says so: the votes the shared facts and the title's words
+    would have filed are counted under `none`. The matcher, the links hidden, does what the
+    listing said."""
+    with db_cursor() as cur:
+        s = _text_tier_meeting(cur, city["city_id"], "9195", date(2023, 12, 31))
+
+    assert _methods(s) == {"words": None, "facts": None, "number": "resolution_number"}
+    assert _script_main()(["list", "--city", SLUG]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert [line for line in out if line.startswith(WOULD_FILE)] == [
+        WOULD_FILE + "none=2, resolution_number=1, item_number=0, structured_fact=0, text_similarity=0, "
+        "consent block=0, has another active link=0"]
+    assert _filed_after_the_hide(s) == {"words": None, "facts": None, "number": "resolution_number"}
+
+
+def test_the_listing_says_the_text_tiers_file_a_vote_of_a_meeting_of_2024(city, capsys):
+    """The same votes and rows in a meeting of 2024-01-01 are foretold, and filed, as before."""
+    with db_cursor() as cur:
+        s = _text_tier_meeting(cur, city["city_id"], "9196", date(2024, 1, 1))
+
+    as_before = {"words": "text_similarity", "facts": "structured_fact", "number": "resolution_number"}
+    assert _methods(s) == as_before
+    assert _script_main()(["list", "--city", SLUG]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert [line for line in out if line.startswith(WOULD_FILE)] == [
+        WOULD_FILE + "none=0, resolution_number=1, item_number=0, structured_fact=1, text_similarity=1, "
+        "consent block=0, has another active link=0"]
+    assert _filed_after_the_hide(s) == as_before

@@ -39,6 +39,15 @@ A hidden link says why (the same plan, M4). The one statement here that
 hides a link, the re-parse's of a link pulled from the consent agenda, writes
 `deactivated_reason` `consent_pulled`; no statement here sets `is_active`
 true, and every UPDATE of the re-parse reaches active links only.
+
+The two text tiers are off for a meeting before 2024 (the same plan, M9;
+decision `0167`). For a meeting held before `TEXT_TIERS_FROM` the owner of
+the tier order asks neither the shared-facts tier nor the title's-words
+tier: the resolution-number tier, and the item-number tier where it was
+asked before, are all a substantive minutes vote of such a meeting is
+matched by. A meeting of that day or later, and a meeting with no stored
+date, is matched as before. The consent paths and the timestamp rule do not
+read the date.
 """
 
 from __future__ import annotations
@@ -49,6 +58,7 @@ import re
 import time
 from bisect import bisect_left, bisect_right
 from collections.abc import Mapping, Sequence
+from datetime import date
 
 import psycopg2.extras
 
@@ -121,22 +131,40 @@ def is_archived_meeting(external_id: str | None) -> bool:
     return bool(external_id) and _ARCHIVED_ID_RE.fullmatch(external_id) is not None
 
 
+TEXT_TIERS_FROM = date(2024, 1, 1)
+"""The first meeting day whose votes the shared-facts tier and the
+title's-words tier are asked about (decision `0167`). The operator's, of
+2026-12-28: before it the stored titles are cut short and the two tiers'
+links read wrong too often to show; the rematch of every vote, a later
+step of the vote-linking effort, is what lifts or replaces the cut. It is a
+date and not a test of the items' text, so that restoring the old text does
+not by itself turn the two tiers back on."""
+
+
 def first_tier_match(
-    vote, items, *, council_surnames: set[str], archived: bool
+    vote, items, *, council_surnames: set[str], archived: bool, meeting_date: date | None
 ) -> tuple[int, float, str] | None:
     """The first answering tier's (item id, confidence, method) over
     `candidate_items(items)`, or None: the resolution number, then the item
     number, then the shared facts, then the title's words. The item-number
-    tier is not asked when `archived`.
+    tier is not asked when `archived`. The shared-facts and title's-words
+    tiers are not asked when `meeting_date`, the day the vote's meeting was
+    held, is before `TEXT_TIERS_FROM`; a meeting with no date (None) is not
+    known to be before it and is asked every tier.
 
     The one owner of the tier order. `_match_substantive` writes what it
     answers, and the listings that say what the matcher would do
-    (`_next_match` in docket.services.vote_number_recovery) ask it too."""
+    (`_next_match` in docket.services.vote_number_recovery and in
+    docket.services.heading_links) ask it too."""
     items = candidate_items(items)
-    return (
+    answer = (
         _try_resolution_match(vote, items)
         or (None if archived else _try_item_number_match(vote, items))
-        or _try_structured_fact_match(vote, items, council_surnames=council_surnames)
+    )
+    if answer or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM):
+        return answer
+    return (
+        _try_structured_fact_match(vote, items, council_surnames=council_surnames)
         or _try_keyword_match(vote, items)
     )
 
@@ -313,7 +341,9 @@ def match_votes_by_timestamp(meeting_id: int) -> int:
 def _match_substantive(meeting_id: int) -> int:
     """Match substantive (1:1) minutes votes by the first tier of
     `first_tier_match` to answer, against the rows of the meeting that are
-    not headings and, for an archived meeting, without the item-number tier.
+    not headings and, for an archived meeting, without the item-number tier;
+    for a meeting held before `TEXT_TIERS_FROM`, without the shared-facts
+    and title's-words tiers.
     A vote with a `no_item_reason` is not read. Returns the number of links
     written: a pair whose link is manual or hidden is not written, not
     counted, and not handed to a lower tier."""
@@ -330,8 +360,9 @@ def _match_substantive(meeting_id: int) -> int:
                 return 0
 
             # The meeting has a row: its items, read above, reference it.
-            cur.execute("SELECT external_id FROM meetings WHERE id = %s", (meeting_id,))
-            archived = is_archived_meeting(cur.fetchone()["external_id"])
+            cur.execute("SELECT external_id, meeting_date FROM meetings WHERE id = %s", (meeting_id,))
+            meeting = cur.fetchone()
+            archived = is_archived_meeting(meeting["external_id"])
 
             cur.execute(
                 """SELECT v.id, v.resolution_number, v.match_context, v.raw_text
@@ -364,7 +395,8 @@ def _match_substantive(meeting_id: int) -> int:
                 if _classify_vote(vote) != "substantive":
                     continue
                 result = first_tier_match(
-                    vote, items, council_surnames=council_surnames, archived=archived
+                    vote, items, council_surnames=council_surnames, archived=archived,
+                    meeting_date=meeting["meeting_date"],
                 )
                 if result:
                     item_id, conf, method = result

@@ -59,6 +59,7 @@ another method and another city's link are left alone. Same plan, M2.
 from __future__ import annotations
 
 import re
+from datetime import date
 from pathlib import Path
 
 import psycopg2.extras
@@ -633,14 +634,16 @@ def _link_passage(cache_dir: Path, vote: dict, read: dict) -> tuple[str, str, st
 
 
 def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
-                other_items: list[int], *, archived: bool):
+                other_items: list[int], *, archived: bool, meeting_date: date | None):
     """What the worker's next daily matching would do with a vote were its link to `item_id` hidden.
 
     What `first_tier_match` in `docket.analysis.vote_matcher` answers, the
     one owner of the matcher's tiers and their order: over the rows of the
     meeting that are not headings and, when `archived` (the vote's meeting
     is a clip, `is_archived_meeting` of its `external_id`), without the
-    item-number tier. Asked on the vote as it is stored, with the number the vote will
+    item-number tier; and, when `meeting_date` (the day the vote's meeting
+    was held) is before `TEXT_TIERS_FROM` of that module, without the
+    shared-facts and title's-words tiers. Asked on the vote as it is stored, with the number the vote will
     hold once the recovery is applied (the caller sets `resolution_number`
     to it: the recovery is applied before a link is hidden, and the number
     tier is the matcher's first). That matcher takes up only a
@@ -656,7 +659,8 @@ def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
     asked = {key: vote[key] for key in ("id", "resolution_number", "match_context", "raw_text")}
     if _classify_vote(asked) != "substantive":
         return CONSENT_BLOCK
-    result = first_tier_match(asked, items, council_surnames=surnames, archived=archived)
+    result = first_tier_match(asked, items, council_surnames=surnames, archived=archived,
+                              meeting_date=meeting_date)
     if not result:
         return None
     chosen = next(item for item in items if item["id"] == result[0])
@@ -817,7 +821,7 @@ def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: di
         record["next_match"] = _next_match(
             {**vote, "resolution_number": record["recovered"] or vote["resolution_number"]},
             items, surnames.get(vote["meeting_id"], set()), item_id, record["other_items"],
-            archived=is_archived_meeting(vote["clip"]))
+            archived=is_archived_meeting(vote["clip"]), meeting_date=vote["meeting_date"])
         record["passage_head"], record["passage_tail"], record["passage_source"] = _link_passage(
             cache_dir, vote, read)
         for item in items:
