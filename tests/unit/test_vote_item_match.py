@@ -638,14 +638,23 @@ def test_a_unit_that_order_placed_is_no_neighbour_of_another():
 
 
 def test_order_chooses_among_the_items_a_token_names_too():
-    # Two amounts of two items; the one between the neighbours is taken.
-    items = [AGENDA[0], item(71, 2, "A Resolution approving payment of $12,345.67 to a vendor of fuel."),
-             AGENDA[1], item(72, 4, "A Resolution approving payment of $76,543.21 to a vendor of fuel."), AGENDA[2]]
+    # Two case numbers of two items; the one between the neighbours is taken. (Until M6 this case was of
+    # two amounts and `amount+order`; of two items that amounts name, the one named last is now taken.)
+    items = [AGENDA[0], item(71, 2, "A Resolution setting a hearing on a rezoning (Case No. ZAC2016-00012)."),
+             AGENDA[1], item(72, 4, "A Resolution setting a hearing on a rezoning (Case No. ZAC2016-00034)."), AGENDA[2]]
     items = [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(items, start=1)]
-    body = "BE IT RESOLVED that payment of $12,345.67 and of $76,543.21 to a vendor of fuel be approved"
+    body = "BE IT RESOLVED that hearings be set on Case No. ZAC2016-00012 and on Case No. ZAC2016-00034"
     proposals = _propose(_meeting(PAVING, body, LIBRARY), items)
-    assert _shape(proposals[1]) == ("link", "amount+order", (71,), None)
-    assert proposals[1].evidence == "12345.67 76543.21"
+    assert _shape(proposals[1]) == ("link", "case_number+order", (71,), None)
+    assert proposals[1].evidence == "ZAC201600012 ZAC201600034"
+    # The same of two amounts: the amount named last, with no help of order.
+    fuel = [AGENDA[0], item(71, 2, "A Resolution approving payment of $12,345.67 to a vendor of fuel."),
+            AGENDA[1], item(72, 4, "A Resolution approving payment of $76,543.21 to a vendor of fuel."), AGENDA[2]]
+    fuel = [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(fuel, start=1)]
+    body = "BE IT RESOLVED that payment of $12,345.67 and of $76,543.21 to a vendor of fuel be approved"
+    proposals = _propose(_meeting(PAVING, body, LIBRARY), fuel)
+    assert _shape(proposals[1]) == ("link", "amount", (72,), None)
+    assert proposals[1].evidence == "76543.21"
 
 
 # --- The item side ---------------------------------------------------------------------------
@@ -868,6 +877,10 @@ def test_the_consent_agendas_vote_does_not_take_an_item_the_agenda_prints_withdr
     # An item that is its marker and the word alone, with no description.
     (block,) = _propose(text, [first, second, _withdrawn(third, "bare"), fourth])
     assert block.item_ids == (21, 22)
+    # The word in the text alone, where the row's text repeats its marker.
+    in_text = {**second, "description": "CONSENT ITEM 2. WITHDRAWN " + second["description"]}
+    (block,) = _propose(text, [first, in_text, third, fourth])
+    assert block.item_ids == (21, 23)
     # Any row of a merge group that says so withdraws the item.
     again = {**_withdrawn(second), "item_id": 29, "position": 9}
     (block,) = _propose(text, [first, second, third, fourth, again])
@@ -913,7 +926,7 @@ def test_the_withdrawn_items_of_clip_451_are_no_vote_s():
     number = {row["item_id"]: row["printed_number"] for row in items}
     (block,) = [p for p in proposals if p.method == "consent_section"]
     took = {number[item_id] for item_id in block.item_ids}
-    assert not took & {"21", "27"} and {"20", "22", "26", "28"} <= took
+    assert not took & {"21", "27"} and {"22", "23", "26"} <= took
 
 
 NOTICE = "Receiving the notice of the Purchasing Agent of an emergency repair of the roadway of Tuscaloosa Avenue."

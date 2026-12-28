@@ -42,16 +42,22 @@ row's text is its description, or its title when it has none. A heading
 (`docket.analysis.agenda_match.is_heading`) is no item. An item is a consent item when one
 of its rows says so either way: its marker prints `CONSENT`, or its `is_consent` is true (a
 row the agenda marks `made part of the consent` in its title has the second and not the
-first).
+first). An item is withdrawn when the title or the text of one of its rows prints `WITHDRAWN`
+in capitals, the agenda's own mark beside the marker (`CONSENT ITEM 27. WITHDRAWN`); the
+minutes list such an item at their foot under `The following items were withdrawn:`.
 
 A unit whose opening vote is the consent agenda's (`consent_block`) is left to the end. Every
 other unit is tried against every item of the meeting by four methods in turn, and the first
 that names exactly one item gives the link:
 
 - `amount`: a dollar amount with cents (`$12,345.67`) of the unit's text that stands in
-  exactly one item names that item, when no other item has a higher `text` score: a round
-  amount (`$5,000.00`) can stand in one item of the agenda and in a document that is not
-  that item's;
+  exactly one item names that item, when the unit holds the item's words: its `text` score
+  is at least `TEXT_FLOOR`, or no other item's is higher. A round amount (`$5,000.00`) can
+  stand in one item of the agenda and in a document that is not that item's; and the notice
+  of an emergency can be held better than the contract the amount stands in. Where the
+  unit's amounts so name two or more items, the one whose amount stands last in the unit's
+  text is taken: matters referred with no roll call are printed before the one the roll was
+  called on;
 - `case_number`: a planning or zoning case number (`ZAC2016-00012`, `SUB2010-00031`)
   likewise;
 - `cited_number`: a resolution or ordinance number the unit's text cites (`Resolution No.
@@ -60,6 +66,9 @@ that names exactly one item gives the link:
 - `text`: each item is scored by the share of its words the unit's text holds, a word
   weighing one over the count of the meeting's items that hold it; the highest names its
   item when its score is at least `TEXT_FLOOR` and leads the second by at least `TEXT_LEAD`.
+  A withdrawn item has no score here: it is named by no words, is no second, and is not
+  among the items order chooses from. A token may still name it (an item withdrawn from the
+  consent agenda and adopted by itself later in the meeting).
 
 Where a method names two or more items (for `text`: the items with a score of at least the
 floor and within the lead of the highest), agenda order may choose among them, after every
@@ -70,7 +79,8 @@ minutes has no two neighbours and gets nothing from order. A unit no method name
 for is `unlinked`: `two_or_more` when some method named several, else `no_candidate`.
 
 The consent agenda's vote takes every consent item of the meeting, less each item another
-unit took: an item voted on by itself was pulled from the consent agenda. Method
+unit took (an item voted on by itself was pulled from the consent agenda) and less each
+withdrawn item. Method
 `consent_section`. With no consent item left it is `unlinked`, reason `no_consent_items`. A
 vote that is not the consent agenda's own and names it as its unit is `unlinked`, reason
 `consent_unit`.
@@ -132,6 +142,7 @@ class _Item:
     ids: tuple[int, ...]           # its rows, in agenda order
     consent: bool
     text: str
+    withdrawn: bool = False        # the agenda prints `WITHDRAWN` on one of its rows
 
 
 _AMOUNT_RE = re.compile(r"\$\s*(\d[\d,]*\.\d\d)(?!\d)")
@@ -139,6 +150,7 @@ _CASE_RE = re.compile(r"\b(ZAC|SUB)\s*(\d{4})\s*-\s*(\d{5})\b")
 _CITED_RE = re.compile(r"\b(?:Resolution|Ordinance)\s+No\.?\s*(\d+-[\dA-Z]+)\b", re.IGNORECASE)
 _WORD_RE = re.compile(r"[a-z0-9]+")
 _CONSENT_RE = re.compile(r"CONSENT")
+_WITHDRAWN_RE = re.compile(r"\bWITHDRAWN\b")
 
 
 def _amounts(text: str) -> set[str]:
@@ -175,7 +187,8 @@ def _items(rows: Sequence[Mapping]) -> list[_Item]:
     return [
         _Item(place=place, ids=tuple(row["item_id"] for row in group),
               consent=any(row.get("is_consent") or _CONSENT_RE.search(row.get("marker") or "") for row in group),
-              text="\n".join(_row_text(row) for row in group))
+              text="\n".join(_row_text(row) for row in group),
+              withdrawn=any(_WITHDRAWN_RE.search(f"{row.get('title') or ''}\n{_row_text(row)}") for row in group))
         for place, group in enumerate(groups.values())
     ]
 
@@ -257,7 +270,8 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
         if unit in consent_units:
             continue
         words = unit_text(passages, text, unit)
-        scores = _scores(_words(words), item_words, weight)
+        held_words = _scores(_words(words), item_words, weight)
+        scores = [0.0 if item.withdrawn else score for item, score in zip(agenda, held_words)]
         ranked = sorted(range(len(agenda)), key=lambda place: (-scores[place], place))
         top = ranked[0]
         own = {number.upper() for vote in _unit_votes(passages, unit) for number in vote.heading_numbers}
@@ -265,7 +279,12 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             tokens = _TOKENS[name](words)
             named = _named(tokens - own if name == CITED_NUMBER else tokens, held[name])
             if name == AMOUNT:
-                named = {place: found for place, found in named.items() if scores[place] == scores[top]}
+                named = {place: found for place, found in named.items()
+                         if held_words[place] >= TEXT_FLOOR or held_words[place] == max(held_words)}
+                if len(named) > 1:
+                    last = {found.group(1).replace(",", ""): found.start() for found in _AMOUNT_RE.finditer(words)}
+                    place = max(named, key=lambda place: max(last[token] for token in named[place]))
+                    named = {place: named[place]}
             if len(named) == 1:
                 (place, found), = named.items()
                 taken[unit] = (agenda[place], name, " ".join(found))
@@ -312,7 +331,7 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
                 settle(vote, UNLINKED, TWO_OR_MORE if unit in several else NO_CANDIDATE)
 
     pulled = {item.place for item, _method, _evidence in taken.values()}
-    block = [item for item in agenda if item.consent and item.place not in pulled]
+    block = [item for item in agenda if item.consent and not item.withdrawn and item.place not in pulled]
     for unit in consent_units:
         for vote in members[unit]:
             if vote.index != unit:
