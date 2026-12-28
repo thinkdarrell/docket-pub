@@ -137,7 +137,10 @@ def test_the_numbers_of_clip_478():
     passages = _read(_fixture("478"))
     # The consent agenda's vote holds every heading of the block and has no number of its own.
     assert passages[2].heading_numbers[:3] == ("1265-10", "1266-10", "1267-10")
-    assert len(passages[2].heading_numbers) == 22 and passages[2].number is None
+    # One of them is printed `RESOLUTION NO. 1273-10_` and is read since M2 of plan
+    # `birmingham-vote-linking-pilot-rematch`: 23 headings, where 22 were read before.
+    assert len(passages[2].heading_numbers) == 23 and passages[2].number is None
+    assert passages[2].heading_numbers[9:12] == ("1272-10", "1273-10", "1274-10")
     assert passages[2].caption is None
     # Ordinance 10-112 quotes Resolution 1197-10 in a recital: the first heading is its own,
     # and the last, which `own_number` takes, is the quoted one.
@@ -299,19 +302,28 @@ def test_no_vote_no_passage():
     ("the motion to hold the resolution over adopted", "defer", "passed"),
     ("the motion to carry the resolution over adopted", "defer", "passed"),
     ("the motion to reconsider the ordinance adopted", "reconsider", "passed"),
-    ("the motion to go into executive session adopted", "procedural", "passed"),
-    ("the substitute motion adopted", "procedural", "passed"),
     ("the motion to approve the application NOT adopted and the above resolution adopted", "adoption", "passed"),
     ("the motion to approve the application adopted and said resolution NOT adopted", "adoption", "failed"),
     ("the motion to approve adopted and the ordinances adopted", "adoption", "passed"),
+])
+def test_the_role_and_the_result_are_the_declarations(declared, role, result):
+    p = _one(declared)
+    assert (p.declared_text, p.role, p.declared_result) == (declared, role, result)
+
+
+@pytest.mark.parametrize("declared, role, result", [
+    ("the motion to go into executive session adopted", "procedural", "passed"),
+    ("the substitute motion adopted", "procedural", "passed"),
     ("the matter withdrawn", "unknown", None),
     ("the appeal denied", "unknown", "failed"),
     ("the item adopted", "unknown", "passed"),
     ("the readopted item", "unknown", None),
 ])
-def test_the_role_and_the_result_are_the_declarations(declared, role, result):
-    p = _one(declared)
-    assert (p.declared_text, p.role, p.declared_result) == (declared, role, result)
+def test_a_declaration_that_names_no_kind_of_motion_where_no_motion_is_printed(declared, role, result):
+    # With a motion printed the role would be the motion's (plan
+    # `birmingham-vote-linking-pilot-rematch`, M2); here none is.
+    (p,) = _read(HEAD + _document() + ROLL + _tally() + _declared(declared) + AFTER)
+    assert (p.motion_kind, p.declared_text, p.role, p.declared_result) == (None, declared, role, result)
 
 
 def test_every_role_is_a_value_of_the_votes_table():
@@ -372,7 +384,8 @@ def test_a_declaration_of_more_than_300_characters_is_not_read():
     assert 300 < len(words) < 320
     text = HEAD + _document() + MOVED + _tally() + "The Presiding Officer declared " + words + ".\n" + AFTER
     (p,) = _read(text)
-    assert (p.declared_text, p.role, p.declared_result) == (None, "unknown", None)
+    # Nothing was declared in words that were read; the role is the motion's (`moved its adoption`).
+    assert (p.declared_text, p.role, p.declared_result) == (None, "adoption", None)
     shorter = "the resolution " + "as amended and amended again " * 9 + "adopted"
     text = HEAD + _document() + MOVED + _tally() + "The Presiding Officer declared " + shorter + ".\n" + AFTER
     (p,) = _read(text)
@@ -385,7 +398,8 @@ def test_a_tally_with_no_declaration_before_the_next_tally():
     votes = parse_minutes(text).votes
     first, second = _read(text)
     # The first is not given the declaration that follows the second's tally.
-    assert (first.declared_text, first.declared_result, first.role) == (None, None, "unknown")
+    # Its role is its motion's, `that unanimous consent be granted`.
+    assert (first.declared_text, first.declared_result, first.role) == (None, None, "unanimous_consent")
     assert first.declared_end == votes[0].block_end
     assert (first.opens_document, first.number, first.unit) == (True, "100-16", 0)
     assert second.span_start == votes[0].block_end
@@ -401,7 +415,7 @@ def test_a_declaration_is_looked_for_in_the_400_characters_after_the_tally():
     far = HEAD + _document() + MOVED + _tally() + filler * 6 + _declared("the resolution adopted") + AFTER
     (vote,) = parse_minutes(far).votes
     (p,) = _read(far)
-    assert (p.declared_text, p.role, p.declared_result, p.declared_end) == (None, "unknown", None, vote.block_end)
+    assert (p.declared_text, p.role, p.declared_result, p.declared_end) == (None, "adoption", None, vote.block_end)
     # Still its own unit, with its number: only what was not read says so.
     assert (p.number, p.unit) == ("100-16", 0)
 
@@ -1148,15 +1162,14 @@ def test_a_named_number_is_of_the_vote_whose_headings_hold_it():
     text = (HEAD + _adoption("2065-G") + _adoption("101-16")
             + amend + _tally() + _declared("the motion to amend the ordinance adopted") + AFTER)
     assert _read(text)[2].unit == 0
-    # A number no earlier vote's headings hold: the vote opens its own matter, and has no number yet
-    # (M2 of the plan gives it the number named).
+    # A number no earlier vote's headings hold: the vote opens its own matter, under the number named.
     amend = ("Councilmember Abbott made a motion to amend Resolution No. 55-15 by striking its last line"
              + SECONDED + ROLL)
     text = (HEAD + _adoption("100-16") + _adoption("101-16")
             + amend + _tally() + _declared("the motion to amend the resolution adopted") + AFTER)
     alone = _read(text)[2]
-    assert _six(alone) == (True, None, "amend", "passed", 2, "amend")
-    assert alone.heading_numbers == ()
+    assert _six(alone) == (True, "55-15", "amend", "passed", 2, "amend")
+    assert alone.heading_numbers == ("55-15",)
     # A number in the words before the motion, or cited in a document, names nothing.
     cited = ("Resolution No. 100-16 was discussed. Councilmember Abbott made a motion to amend the resolution"
              + SECONDED + ROLL)
@@ -1215,3 +1228,358 @@ def test_a_vote_with_no_motion_printed_is_of_the_current_matter():
             + _declared("the resolution adopted"))
     _first, second = _read(text)
     assert _six(second) == (False, None, "adoption", "passed", 0, None)
+
+
+# --- The mend, the other kinds (plan `birmingham-vote-linking-pilot-rematch`, M2) --------
+#
+# A role the motion states where the declaration gives none; a motion to reconsider, and
+# one to override a veto; `The following Resolution was introduced` and `The following item
+# was picked up from the table:`; a heading number with an underscore after it; the number
+# printed after `as amended as follows:`.
+
+# clip: each vote in order: (opens a document, number, role, declared result, unit).
+WHOLE_READINGS = {
+    "944": [
+        (True, None, "consent_block", "passed", 0),
+        (True, "303-16", "adoption", "passed", 1),
+        (True, None, "unanimous_consent", "passed", 2),
+        (False, None, "adoption", "passed", 2),
+        (True, "16-29", "adoption", "failed", 4),
+        (True, "16-30", "adoption", "passed", 5),
+        # Ordinance 16-31: a motion to refer and a motion to defer, each declared `the motion not
+        # adopted`, and the motion to adopt, declared `the motion adopted`.
+        (True, "16-31", "defer", "failed", 6),
+        (False, None, "defer", "failed", 6),
+        (False, None, "adoption", "passed", 6),
+        # Two resolutions printed with no number, amended, and adopted `as amended as follows:`.
+        (True, None, "amend", "passed", 9),
+        (False, "304-16", "adoption", "passed", 9),
+        (True, None, "amend", "passed", 11),
+        (False, "305-16", "adoption", "passed", 11),
+        (True, "306-16", "adoption", "passed", 13),
+        (True, "307-16", "adoption", "passed", 14),
+        (True, None, "adoption", "passed", 15),
+        (True, "308-16", "unanimous_consent", "passed", 16),
+        (False, None, "adoption", "passed", 16),
+        (False, None, "amend", "passed", 15),
+        (False, None, "adoption", "passed", 15),
+        # `adopted to reconsider Item No. 39`, declared `the motion to be reconsider adopted`.
+        (False, None, "reconsider", "passed", 15),
+        (False, None, "unanimous_consent", "failed", 15),
+    ],
+    "468": [
+        (True, None, "consent_block", "passed", 0),
+        (True, "896-10", "adoption", "passed", 1),
+        (True, "897-10", "adoption", "passed", 2),
+        (True, "898-10", "adoption", "passed", 3),
+        (True, "10-86", "unanimous_consent", "passed", 4),
+        (False, None, "adoption", "passed", 4),
+        (True, "899-10", "adoption", "passed", 6),
+        (True, "900-10", "adoption", "passed", 7),
+        (True, "901-10", "unanimous_consent", "passed", 8),
+        (False, None, "adoption", "passed", 8),
+        (True, "902-10", "unanimous_consent", "passed", 10),
+        (False, None, "adoption", "passed", 10),
+        (True, "10-87", "defer", "failed", 12),
+        # `called for the vote on the original motion to adopt the ordinance`, declared `the
+        # original motion to approve the ordinance adopted`.
+        (False, None, "adoption", "passed", 12),
+        (True, "903-10", "unanimous_consent", "passed", 14),
+        (False, None, "adoption", "passed", 14),
+        (True, "904-10", "unanimous_consent", "passed", 16),
+        (False, None, "adoption", "passed", 16),
+        (True, None, "defer", "passed", 18),
+        (True, None, "defer", "passed", 19),
+    ],
+    "1010": [
+        (True, None, "consent_block", "passed", 0),
+        (True, "2954-16", "adoption", "passed", 1),
+        (True, "16-236", "unanimous_consent", "passed", 2),
+        (False, None, "adoption", "passed", 2),
+        (True, None, "defer", "failed", 4),
+        (False, None, "amend", "passed", 4),
+        (False, None, "amend", "failed", 4),
+        (False, None, "adoption", "passed", 4),
+        (True, "2955-16", "adoption", "passed", 8),
+        (True, "2956-16", "adoption", "passed", 9),
+        (True, "2957-16", "adoption", "passed", 10),
+    ],
+    "470": [
+        (True, "979-10", "unanimous_consent", "passed", 0),
+        (False, None, "adoption", "passed", 0),
+        (True, None, "consent_block", "passed", 2),
+        (True, "990-10", "unanimous_consent", "passed", 3),
+        (False, None, "adoption", "passed", 3),
+        (True, "10-92", "unanimous_consent", "passed", 5),
+        (False, None, "adoption", "passed", 5),
+        (True, "991-10", "adoption", "passed", 7),
+        (True, "992-10", "adoption", "passed", 8),
+        # The heading is printed `ORDINANCE NO. 10-93_`.
+        (True, "10-93", "adoption", "passed", 9),
+        (True, "10-94", "defer", "failed", 10),
+        (False, None, "adoption", "passed", 10),
+        (True, "10-95", "defer", "failed", 12),
+        (False, None, "adoption", "passed", 12),
+        (True, "10-96", "adoption", "passed", 14),
+        (True, "10-97", "adoption", "passed", 15),
+        (True, "10-98", "adoption", "passed", 16),
+        (True, "10-99", "adoption", "passed", 17),
+        (True, "993-10", "adoption", "passed", 18),
+    ],
+}
+
+# clip: {index: (opens a document, number, role, declared result, unit)}.
+SINGLE_READINGS = {
+    # `The following Resolution was introduced`, with a capital R, six times after Ordinance 16-129.
+    "984": {4: (True, "16-129", "adoption", "passed", 4),
+            5: (True, "1200-16", "adoption", "passed", 5),
+            6: (True, "1201-16", "adoption", "passed", 6),
+            7: (True, "1202-16", "adoption", "passed", 7),
+            8: (True, "1203-16", "adoption", "passed", 8),
+            9: (True, "1204-16", "adoption", "passed", 9),
+            10: (True, "1205-16", "adoption", "passed", 10)},
+    # `that said resolution be adopted`, and the minutes print `the Presiding Officer declared` and
+    # then no object; and a motion for unanimous consent with no declaration at all.
+    "1005": {1: (True, "2628-16", "unanimous_consent", "passed", 1),
+             2: (False, None, "adoption", None, 1),
+             4: (True, "16-218", "unanimous_consent", None, 4)},
+    "447": {6: (True, None, "defer", "passed", 6)},
+    "451": {23: (True, None, "unanimous_consent", "failed", 23)},
+    # `adopted to override the Mayor’s Veto of Resolution No. 1515-16`, a resolution of another meeting.
+    "992": {3: (True, "1515-16", "reconsider", "passed", 3),
+            4: (True, "1692-16", "adoption", "passed", 4)},
+    # After an executive session, `The following item was picked up from the table:`, twice.
+    "1579": {12: (False, None, "procedural", "passed", -1),
+             13: (True, "22-122", "adoption", "passed", 13),
+             14: (True, "1455-22", "adoption", "passed", 14)},
+}
+
+
+def _five(p):
+    return (p.opens_document, p.number, p.role, p.declared_result, p.unit)
+
+
+@pytest.mark.parametrize("clip", sorted(WHOLE_READINGS))
+def test_every_reading_of_a_whole_minutes_text_after_both_mends(clip):
+    passages = _read(_mend_fixture(clip))
+    assert [_five(p) for p in passages] == WHOLE_READINGS[clip]
+
+
+@pytest.mark.parametrize("clip", sorted(SINGLE_READINGS))
+def test_the_single_readings_after_both_mends(clip):
+    passages = _read(_mend_fixture(clip))
+    assert {index: _five(passages[index]) for index in SINGLE_READINGS[clip]} == SINGLE_READINGS[clip]
+
+
+def test_the_passages_of_the_introductions_the_first_mend_did_not_see():
+    passages = _read(_mend_fixture("984"))
+    assert passages[9].introductions == 1
+    assert passages[9].text.startswith("The following Resolution was introduced by Councilmember Abbott:\n")
+    assert passages[9].caption.startswith("RESOLUTION NO. 1204-16")
+    passages = _read(_mend_fixture("1579"))
+    for index in (13, 14):
+        assert passages[index].introductions == 1
+        assert passages[index].text.startswith("The following item was picked up from the table:\n")
+    assert passages[14].caption.startswith("RESOLUTION NO. 1455-22 WHEREAS, the City or Birmingham")
+    # The veto: no document is introduced, and the number is the one the motion names.
+    veto = _read(_mend_fixture("992"))[3]
+    assert (veto.introductions, veto.heading_numbers, veto.caption) == (0, ("1515-16",), None)
+    assert (veto.motion_kind, veto.declared_text) == (
+        "reconsider", "the motion to override the Veto or Resolution No. 1515-16 adopted")
+
+
+def test_a_vote_with_a_number_holds_it_among_its_heading_numbers():
+    for clip in sorted(MEND_MINUTES):
+        for p in _read(_mend_fixture(clip)):
+            assert p.number is None or p.number in p.heading_numbers, (clip, p.index)
+
+
+@pytest.mark.parametrize("motion, declared, kind, role, result", [
+    # The declaration names no kind of motion: the role is the motion's, the result the declaration's.
+    ("moved its adoption", "the motion adopted", "adoption", "adoption", "passed"),
+    ("made a motion to defer the ordinance for 1 week", "the motion not adopted", "defer", "defer", "failed"),
+    ("moved to amend the agreement to strike paragraph 4", "the motion NOT adopted due to a tie vote",
+     "amend", "amend", "failed"),
+    ("made a motion that said resolution be adopted,", "the original motion to approve the resolution adopted",
+     "adoption", "adoption", "passed"),
+    ("made a motion that unanimous consent be granted to adopt said resolution,", "the item adopted",
+     "unanimous_consent", "unanimous_consent", "passed"),
+    ("made a motion that said resolution be adopted,", "the matter withdrawn", "adoption", "adoption", None),
+    # The declaration is a motion's and names none of the kinds: procedural, and then the motion's.
+    ("made a motion to reconsider the resolution", "the motion to be reconsider adopted",
+     "reconsider", "reconsider", "passed"),
+    ("made a motion to override the Mayor’s Veto of the resolution", "the motion to override the Veto adopted",
+     "reconsider", "reconsider", "passed"),
+    ("made a motion to override the Mayor’s Veto of the resolution", "the motion to override the Veto NOT adopted",
+     "reconsider", "reconsider", "failed"),
+    ("made a substitute motion to refer the resolution to the Budget and Finance Committee",
+     "the substitute motion adopted", "defer", "defer", "passed"),
+    ("made a motion to go into Executive Session", "the motion to go into executive session adopted",
+     "procedural", "procedural", "passed"),
+    # A motion of no kind leaves the declaration's role.
+    ("made a motion to approve the application", "the appeal denied", None, "unknown", "failed"),
+    ("made a motion to approve the application", "the substitute motion adopted", None, "procedural", "passed"),
+])
+def test_the_role_is_the_motions_where_the_declaration_names_no_kind(motion, declared, kind, role, result):
+    p = _motioned(READ + motion + SECONDED, declared=declared)
+    assert (p.motion_kind, p.role, p.declared_result, p.declared_text) == (kind, role, result, declared)
+
+
+def test_an_unknown_declaration_with_a_motion_to_adopt_is_an_adoption_of_its_document():
+    # As clip 1005 prints it: the declaration breaks off after `declared`.
+    text = (HEAD + _document() + CONSENT_MOTION + _tally() + _declared(UC_RESOLUTION)
+            + SAID_MOTION + _tally() + ANNOUNCED + "declared\nCouncilmember Lundy absented himself.\n")
+    consent, adoption = _read(text)
+    assert _five(consent) == (True, "100-16", "unanimous_consent", "passed", 0)
+    assert adoption.declared_text == "Councilmember Lundy absented himself"
+    assert _five(adoption) == (False, None, "adoption", None, 0)
+
+
+def test_a_motion_to_reconsider_is_of_the_matter_it_names():
+    reconsider = ("Councilmember Austin made a motion which was seconded by Councilmember Scales and\n"
+                  "adopted to reconsider Resolution No. 100-16. " + ROLL)
+    text = (HEAD + _adoption("100-16") + _adoption("101-16")
+            + reconsider + _tally() + _declared("the motion to be reconsider adopted") + SAID_MOTION + _tally()
+            + _declared("said resolution adopted") + AFTER)
+    _first, _second, reconsidered, again = _read(text)
+    assert _six(reconsidered) == (False, None, "reconsider", "passed", 0, "reconsider")
+    # And the vote after it, which names nothing, is of the matter reconsidered.
+    assert _six(again) == (False, None, "adoption", "passed", 0, "adoption")
+
+
+def test_a_motion_to_override_a_veto_opens_the_matter_whose_number_it_names():
+    override = ("Councilmember Austin made a motion which was seconded by Councilmember Lundy and\n"
+                "adopted to override the Mayor’s Veto of Resolution No. 55-15.\nUpon the roll being called ")
+    again = "Councilmember Austin made a motion to reconsider Resolution No. 55-15" + SECONDED + ROLL
+    text = (HEAD + _adoption("100-16")
+            + override + _tally() + _declared("the motion to override the Veto of Resolution No. 55-15 adopted")
+            + _adoption("101-16")
+            + again + _tally() + _declared("the motion to reconsider the resolution adopted") + AFTER)
+    _first, veto, _between, reconsidered = _read(text)
+    assert _six(veto) == (True, "55-15", "reconsider", "passed", 1, "reconsider")
+    assert (veto.introductions, veto.heading_numbers, veto.caption) == (0, ("55-15",), None)
+    assert veto.start == veto.span_start
+    # A later motion that names the number reaches the vote on the veto.
+    assert _six(reconsidered) == (False, None, "reconsider", "passed", 1, "reconsider")
+
+
+@pytest.mark.parametrize("line", [
+    "The following Resolution was introduced by Councilmember Abbott:",
+    "The following ORDINANCE was introduced by Councilmember Abbott:",
+    "The following Ordinances were introduced by the Presiding Officer:",
+    "The following item was picked up from the table:",
+    "  The following items were picked up from the table:",
+    "The following item was picked up from the table by Councilmember Abbott:",
+])
+def test_a_line_that_introduces_a_document(line):
+    document = line + "\nRESOLUTION NO. 100-16\nBE IT RESOLVED that the Mayor be authorized to sign.\n"
+    text = (HEAD + _adoption("90-16") + document + MOVED + _tally() + _declared("the resolution adopted") + AFTER)
+    _first, second = _read(text)
+    assert _five(second) == (True, "100-16", "adoption", "passed", 1)
+    assert second.introductions == 1 and second.text.startswith(line + "\nRESOLUTION NO. 100-16\n")
+    assert second.caption == "RESOLUTION NO. 100-16 BE IT RESOLVED that the Mayor be authorized to sign."
+
+
+@pytest.mark.parametrize("line", [
+    "The following item was tabled:",
+    "The following items were read by the City Clerk:",
+    "The following item was picked up:",
+    "The Council heard that the following item was picked up from the table:",
+])
+def test_a_line_that_introduces_no_document(line):
+    document = line + "\nRESOLUTION NO. 100-16\nBE IT RESOLVED that the Mayor be authorized to sign.\n"
+    text = (HEAD + _adoption("90-16") + document + MOVED + _tally() + _declared("the resolution adopted") + AFTER)
+    _first, second = _read(text)
+    assert _five(second) == (False, None, "adoption", "passed", 0)
+    assert second.introductions == 0
+
+
+def test_an_item_picked_up_from_the_table_with_no_heading_has_its_caption_after_the_line():
+    document = ("The following item was picked up from the table:\n"
+                "An Ordinance to further amend the General Fund Budget.\n")
+    (p,) = _read(HEAD + document + MOVED + _tally() + _declared("the ordinance adopted") + AFTER)
+    assert (p.opens_document, p.number, p.caption) == (True, None, "An Ordinance to further amend the General Fund Budget.")
+
+
+@pytest.mark.parametrize("heading, number", [
+    ("RESOLUTION NO. 123-16_", "123-16"),
+    ("ORDINANCE NO. 16-93__  ", "16-93"),
+    ("  RESOLUTION NO. 123-16_", "123-16"),
+])
+def test_a_heading_number_with_an_underscore_after_it_is_read(heading, number):
+    document = ("The following resolution was introduced by Councilmember Abbott:\n" + heading + "\n"
+                "BE IT RESOLVED that the Mayor be authorized to sign.\n")
+    text = HEAD + document + MOVED + _tally() + _declared("the resolution adopted") + AFTER
+    (p,) = _read(text)
+    assert (p.heading_numbers, p.number) == ((number,), number)
+    # The passage is the minutes' own words, underscore and all.
+    assert heading + "\n" in p.text and text[p.start:p.end] == p.text
+
+
+@pytest.mark.parametrize("heading", [
+    "RESOLUTION NO. ________",
+    "RESOLUTION NO. 123-16_A",
+    "RESOLUTION NO. 123-16_ of the Council",
+])
+def test_a_heading_line_that_gives_no_number(heading):
+    document = ("The following resolution was introduced by Councilmember Abbott:\n" + heading + "\n"
+                "BE IT RESOLVED that the Mayor be authorized to sign.\n")
+    (p,) = _read(HEAD + document + MOVED + _tally() + _declared("the resolution adopted") + AFTER)
+    assert (p.opens_document, p.heading_numbers, p.number) == (True, (), None)
+
+
+BLANK_DOCUMENT = ("The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. ________\n"
+                  "BE IT RESOLVED that the Mayor be authorized to sign agreement with Walker Law Firm.\n")
+TO_AMEND = ("Councilmember Roberson made a motion to amend to change Walker Law Firm to Evonne Green Davis"
+            + SECONDED + ROLL)
+AS_AMENDED = ("Whereupon Councilmember Abbott made a motion which was seconded by Councilmember Hoyt\n"
+              "to adopt the resolution as amended as follows:\n")
+AMENDED = "BE IT RESOLVED that the Mayor be authorized to sign agreement with Evonne Green Davis.\n"
+
+
+def _amended_then(adoption: str, declared: str = "the resolution adopted as amended"):
+    text = (HEAD + _adoption("90-16") + BLANK_DOCUMENT + TO_AMEND + _tally()
+            + _declared("the motion to amend the resolution adopted")
+            + adoption + ROLL + _tally() + _declared(declared) + AFTER)
+    _first, amend, adopted = _read(text)
+    assert _five(amend) == (True, None, "amend", "passed", 1)
+    return adopted
+
+
+def test_the_number_printed_after_as_amended_as_follows_is_the_votes():
+    adopted = _amended_then(AS_AMENDED + "RESOLUTION NO. 304-16\n" + AMENDED)
+    # It opens nothing and keeps its unit.
+    assert _six(adopted) == (False, "304-16", "adoption", "passed", 1, "adoption")
+    assert (adopted.heading_numbers, adopted.introductions, adopted.caption) == (("304-16",), 0, None)
+    assert adopted.start == adopted.span_start
+
+
+def test_the_first_heading_after_those_words_and_none_before_them():
+    cited = "The Clerk read the resolution, which had been printed as\nRESOLUTION NO. 9-15\nin the agenda.\n"
+    quoting = "WHEREAS, the following was adopted in 2015:\nRESOLUTION NO. 7-15\n"
+    adopted = _amended_then(cited + AS_AMENDED + "RESOLUTION NO. 304-16\n" + quoting + AMENDED)
+    assert (adopted.heading_numbers, adopted.number, adopted.unit) == (("304-16", "7-15"), "304-16", 1)
+    # In capitals, across a line end, with a space before the colon, and an underscore after the number.
+    words = "Whereupon Councilmember Abbott moved to adopt the resolution AS AMENDED  as\nfollows :\n"
+    adopted = _amended_then(words + "RESOLUTION NO. 304-16_\n" + AMENDED)
+    assert (adopted.heading_numbers, adopted.number, adopted.unit) == (("304-16",), "304-16", 1)
+
+
+def test_without_those_words_or_a_heading_after_them_the_vote_has_no_number():
+    # No heading after the words.
+    adopted = _amended_then(AS_AMENDED + AMENDED)
+    assert (adopted.opens_document, adopted.heading_numbers, adopted.number, adopted.unit) == (False, (), None, 1)
+    # A heading, and other words before it.
+    adopted = _amended_then("Whereupon Councilmember Abbott made a motion which was seconded by Councilmember Hoyt\n"
+                            "to adopt the following resolution:\nRESOLUTION NO. 304-16\n" + AMENDED)
+    assert (adopted.opens_document, adopted.heading_numbers, adopted.number, adopted.unit) == (False, (), None, 1)
+
+
+def test_a_vote_that_opens_a_document_takes_its_first_heading_whatever_follows_those_words():
+    document = ("The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n"
+                "BE IT RESOLVED that the Mayor be authorized to sign agreement with Walker Law Firm.\n")
+    text = (HEAD + document + AS_AMENDED + "RESOLUTION NO. 101-16\n" + AMENDED + ROLL + _tally()
+            + _declared("the resolution adopted as amended") + AFTER)
+    (p,) = _read(text)
+    assert _six(p) == (True, "100-16", "adoption", "passed", 0, "adoption")
+    assert p.heading_numbers == ("100-16", "101-16")

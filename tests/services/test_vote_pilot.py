@@ -349,8 +349,10 @@ BUILT = {
     "opens_document": 1, "with_number": 1, "motion": 3, "caption": 1,
     "earlier_unit": 1, "no_unit": 1,
     "two_introductions": 1, "heading_differs": 0,
-    "roles": {"adoption": 0, "unanimous_consent": 1, "amend": 0, "substitute": 0, "defer": 0,
-              "reconsider": 0, "consent_block": 0, "procedural": 1, "unknown": 1},
+    # The vote with nothing declared is an adoption by its motion, `that said resolution be adopted`
+    # (plan `birmingham-vote-linking-pilot-rematch`, M2).
+    "roles": {"adoption": 1, "unanimous_consent": 1, "amend": 0, "substitute": 0, "defer": 0,
+              "reconsider": 0, "consent_block": 0, "procedural": 1, "unknown": 0},
     "units": 1, "units_with_more_votes": 1,
     "consent_failed_against_count": 1, "unread_tallies": 0,
     "passage_chars": {"under_600": 3, "600_to_1499": 0, "1500_to_4999": 0, "5000_and_over": 0, "median": 136},
@@ -387,6 +389,23 @@ def test_read_texts_reads_the_clips_named_and_no_other(minutes_cache):
     # Of an even number of passages the median is the lower of the two middle lengths.
     assert two["passage_chars"]["median"] == MEDIAN_OF_TWO
     assert one["votes"] + two["votes"] == THE_THREE["votes"]
+
+
+def test_read_texts_counts_a_number_no_introduced_document_gives(tmp_path):
+    """Plan `birmingham-vote-linking-pilot-rematch`, M2: clip 992 holds a vote on the veto of a
+    resolution of another meeting, whose number the motion names, and clip 944 two adoptions
+    whose number is printed after `as amended as follows:`. Each has a number and holds it
+    among its heading numbers, so the count of first and last headings reads it."""
+    from docket.services.vote_pilot import read_texts
+
+    for clip in ("992", "944"):
+        (tmp_path / f"minutes-{clip}.txt").write_bytes((PILOT_MINUTES / f"minutes-{clip}.txt").read_bytes())
+    totals = read_texts(tmp_path)
+    assert (totals["texts"], totals["votes"]) == (2, 32)
+    assert (totals["opens_document"], totals["with_number"], totals["heading_differs"]) == (21, 16, 0)
+    assert (totals["earlier_unit"], totals["no_unit"]) == (11, 0)
+    assert totals["roles"] == {"adoption": 19, "unanimous_consent": 4, "amend": 3, "substitute": 0, "defer": 2,
+                               "reconsider": 2, "consent_block": 2, "procedural": 0, "unknown": 0}
 
 
 def test_read_texts_counts_what_was_declared_against_the_count(tmp_path):
@@ -457,8 +476,8 @@ def test_script_read_prints_what_was_declared_against_the_count(tmp_path, capsys
         "opens a document=1 with a number=1 motion=3 caption=1",
         "takes an earlier vote's unit=1 no unit=1",
         "two or more introductions=1 first and last heading differ=0",
-        ("roles: adoption=0 amend=0 consent_block=0 defer=0 procedural=1 reconsider=0 substitute=0 "
-         "unanimous_consent=1 unknown=1"),
+        ("roles: adoption=1 amend=0 consent_block=0 defer=0 procedural=1 reconsider=0 substitute=0 "
+         "unanimous_consent=1 unknown=0"),
         "units=1 with more than one vote=1",
         "unanimous consent declared failed though its count passes=1",
         "a tally inside the passage that was not read=0",
@@ -856,9 +875,10 @@ def test_a_held_meetings_votes_are_in_the_held_list_and_named_in_no_listing(vote
     assert plan["held_counts"] == {"result differs": 1, "not found in the minutes": 1, "paired twice": 0, "shares": 2}
     by_id = {line["vote_id"]: line for line in plan["held"]}
     assert (by_id[s["h_second"]]["role"], by_id[s["h_second"]]["declared_result"]) == ("amend", "passed")
-    # Nothing was declared after the reserve meeting's one tally: no result is compared.
+    # Nothing was declared after the reserve meeting's one tally: no result is compared, and
+    # the role is its motion's.
     assert (by_id[s["r_vote"]]["role"], by_id[s["r_vote"]]["declared_text"], by_id[s["r_vote"]]["number"]) == (
-        "unknown", None, "5001-16")
+        "adoption", None, "5001-16")
 
 
 def test_a_declared_result_that_is_not_the_stored_one_is_listed_for_a_tuning_meeting(votes_seeded):
@@ -892,8 +912,8 @@ YEAR_2016 = {
 }
 ROLES_2010 = {"adoption": 4, "unanimous_consent": 2, "amend": 0, "substitute": 0, "defer": 0, "reconsider": 0,
               "consent_block": 1, "procedural": 0, "unknown": 0}
-ROLES_2016 = {"adoption": 5, "unanimous_consent": 1, "amend": 1, "substitute": 0, "defer": 0, "reconsider": 0,
-              "consent_block": 1, "procedural": 0, "unknown": 1}
+ROLES_2016 = {"adoption": 6, "unanimous_consent": 1, "amend": 1, "substitute": 0, "defer": 0, "reconsider": 0,
+              "consent_block": 1, "procedural": 0, "unknown": 0}
 PAIRED = 16        # 7 of clip 478, 3 of clip 688, 3 of clip 447, 2 of clip 952, 1 of clip 953
 
 
@@ -1027,13 +1047,13 @@ def test_script_passages_prints_each_years_lines_and_the_tuning_meetings_lists(v
         ("2016: with a number=7 stored number the same=4 differs=2 stored and not read=2 read and not "
          "stored=1 neither=0 | first and last heading differ=0"),
         "2016: motion=9 caption=7",
-        ("2016: roles: adoption=5 amend=1 consent_block=1 defer=0 procedural=0 reconsider=0 substitute=0 "
-         "unanimous_consent=1 unknown=1"),
+        ("2016: roles: adoption=6 amend=1 consent_block=1 defer=0 procedural=0 reconsider=0 substitute=0 "
+         "unanimous_consent=1 unknown=0"),
         "2016: passage chars under 600=1 600 to 1499=0 1500 to 4999=8 5000 and over=0 median=2565",
         (f"2016: bytes: stored raw_text={bytes_of['2016'][0]} passages={bytes_of['2016'][1]} "
         "(consent passages cut to 6000)"),
         ("2016: shares: paired 64.3% of the votes of minutes read, declared 88.9% of the paired, unknown "
-         "11.1% of the paired"),
+         "0.0% of the paired"),
         "all: meetings=14 minutes read=6 no minutes link=2 minutes not fetched=2 shares its minutes=4",
         ("all: minutes votes=31 paired=16 (by its text=15, by the first reading=1) not found=3 paired twice=2 "
          "not read=10 | printed and not stored=4 | video votes=1"),
@@ -1045,12 +1065,12 @@ def test_script_passages_prints_each_years_lines_and_the_tuning_meetings_lists(v
         ("all: with a number=11 stored number the same=7 differs=3 stored and not read=3 read and not "
          "stored=1 neither=2 | first and last heading differ=1"),
         "all: motion=16 caption=11",
-        ("all: roles: adoption=9 amend=1 consent_block=2 defer=0 procedural=0 reconsider=0 substitute=0 "
-         "unanimous_consent=3 unknown=1"),
+        ("all: roles: adoption=10 amend=1 consent_block=2 defer=0 procedural=0 reconsider=0 substitute=0 "
+         "unanimous_consent=3 unknown=0"),
         "all: passage chars under 600=3 600 to 1499=1 1500 to 4999=10 5000 and over=2 median=2565",
         (f"all: bytes: stored raw_text={bytes_of['all'][0]} passages={bytes_of['all'][1]} "
         "(consent passages cut to 6000)"),
-        ("all: shares: paired 76.2% of the votes of minutes read, declared 93.8% of the paired, unknown 6.2% "
+        ("all: shares: paired 76.2% of the votes of minutes read, declared 93.8% of the paired, unknown 0.0% "
          "of the paired"),
     ]
     assert lines[36:] == [
