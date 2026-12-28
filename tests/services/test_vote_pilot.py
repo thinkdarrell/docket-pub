@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -286,3 +287,165 @@ def test_script_items_exits_2_for_an_unknown_city(seeded, capsys):
                    "--cache", s["cache"], "--out-dir", s["out"]) == 2
     assert "no municipality with slug 'no_such_city'" in capsys.readouterr().err
     assert not s["out"].exists()
+
+
+# --- `read`: the totals of the passage reader over cached minutes texts (M4) ---------------
+#
+# No database: the texts are files, `minutes-<clip>.txt`. The three whole minutes are the
+# fixtures of tests/unit/test_vote_passage.py, which holds their readings vote by vote.
+
+PILOT_MINUTES = Path(__file__).resolve().parents[1] / "fixtures" / "minutes" / "pilot"
+
+THE_THREE = {
+    "texts": 3, "votes": 29,
+    "declared": 29, "declared_result": 29, "differs_from_count": 0,
+    "opens_document": 23, "with_number": 19, "motion": 28, "caption": 20,
+    "earlier_unit": 6, "no_unit": 0,
+    "two_introductions": 0, "heading_differs": 1,
+    "roles": {"adoption": 20, "unanimous_consent": 5, "amend": 0, "substitute": 0, "defer": 1,
+              "reconsider": 0, "consent_block": 3, "procedural": 0, "unknown": 0},
+    "units": 23, "units_with_more_votes": 6,
+    "consent_failed_against_count": 0, "unread_tallies": 1,
+    "passage_chars": {"under_600": 5, "600_to_1499": 8, "1500_to_4999": 11, "5000_and_over": 5, "median": 2054},
+}
+
+_ANNOUNCED = "The vote was then announced by the City Clerk, whereupon the Presiding Officer\ndeclared "
+_DOCUMENT = ("The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n"
+             "BE IT RESOLVED that the Mayor be authorized to sign.\n")
+_CONSENT = ("The resolution was read by the City Clerk, whereupon Councilmember Abbott made a motion that\n"
+            "unanimous consent be granted to adopt said resolution, and upon the roll being called, ")
+_SAID = "Whereupon Councilmember Abbott made a motion that said resolution be adopted, and upon the roll being called, "
+
+# One document and three tallies: unanimous consent refused on one nay of five votes, the
+# resolution then put all the same with nothing declared, and a motion to recess.
+BUILT_MINUTES = (
+    "REGULAR MEETING\n" + _DOCUMENT + _CONSENT
+    + "the vote was as follows:\nAyes: Abbott, Austin, Hoyt, Parker\nNays: Tyson\n"
+    + _ANNOUNCED + "the motion to give unanimous consent NOT granted.\n"
+    + _SAID + "the vote was as follows:\nAyes: Abbott, Austin, Hoyt\nNays: Parker, Tyson\n"
+    + "Councilmember Tyson made a motion to go into recess, and upon the roll being called, "
+    + "the vote was as follows:\nAyes: Abbott, Austin\nNays: Hoyt, Parker, Tyson\n"
+    + _ANNOUNCED + "the motion to go into recess NOT adopted.\n"
+)
+
+BUILT = {
+    "texts": 1, "votes": 3,
+    "declared": 2, "declared_result": 2, "differs_from_count": 1,
+    "opens_document": 1, "with_number": 1, "motion": 3, "caption": 1,
+    "earlier_unit": 1, "no_unit": 1,
+    "two_introductions": 0, "heading_differs": 0,
+    "roles": {"adoption": 0, "unanimous_consent": 1, "amend": 0, "substitute": 0, "defer": 0,
+              "reconsider": 0, "consent_block": 0, "procedural": 1, "unknown": 1},
+    "units": 1, "units_with_more_votes": 1,
+    "consent_failed_against_count": 1, "unread_tallies": 0,
+    "passage_chars": {"under_600": 3, "600_to_1499": 0, "1500_to_4999": 0, "5000_and_over": 0, "median": 136},
+}
+
+
+@pytest.fixture
+def minutes_cache(tmp_path):
+    cache = tmp_path / "minutes"
+    cache.mkdir()
+    for clip in ("478", "985", "1602"):
+        (cache / f"minutes-{clip}.txt").write_bytes((PILOT_MINUTES / f"minutes-{clip}.txt").read_bytes())
+    # What is no minutes text of a clip is not read.
+    (cache / "notes.txt").write_text(BUILT_MINUTES)
+    (cache / "minutes-985.pdf").write_text(BUILT_MINUTES)
+    (cache / "minutes-draft.txt").write_text(BUILT_MINUTES)
+    return cache
+
+
+def test_read_texts_counts_the_readings_of_every_cached_minutes_text(minutes_cache):
+    from docket.services.vote_pilot import read_texts
+
+    assert read_texts(minutes_cache) == THE_THREE
+
+
+def test_read_texts_reads_the_clips_named_and_no_other(minutes_cache):
+    from docket.services.vote_pilot import read_texts
+
+    one = read_texts(minutes_cache, ["478"])
+    assert (one["texts"], one["votes"], one["with_number"], one["heading_differs"]) == (1, 7, 4, 1)
+    assert one["roles"]["consent_block"] == 1 and one["unread_tallies"] == 0
+    two = read_texts(minutes_cache, ["1602", "985"])
+    assert (two["texts"], two["votes"], two["unread_tallies"]) == (2, 22, 1)
+    assert one["votes"] + two["votes"] == THE_THREE["votes"]
+
+
+def test_read_texts_counts_what_was_declared_against_the_count(tmp_path):
+    from docket.services.vote_pilot import read_texts
+
+    (tmp_path / "minutes-7.txt").write_text(BUILT_MINUTES)
+    assert read_texts(tmp_path) == BUILT
+
+
+def test_read_texts_of_an_empty_cache_counts_nothing(tmp_path):
+    from docket.services.vote_pilot import read_texts
+
+    found = read_texts(tmp_path)
+    assert (found["texts"], found["votes"], found["units"]) == (0, 0, 0)
+    assert found["passage_chars"]["median"] == 0 and set(found["roles"].values()) == {0}
+
+
+def test_read_texts_refuses_a_clip_whose_text_is_not_cached(minutes_cache):
+    from docket.services.vote_pilot import read_texts
+
+    with pytest.raises(ValueError, match="no minutes text of clip 479"):
+        read_texts(minutes_cache, ["478", "479"])
+
+
+def test_read_texts_opens_no_database(minutes_cache, monkeypatch):
+    from docket.services import vote_pilot
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("read_texts opened a database")
+
+    monkeypatch.setattr(vote_pilot, "db", refuse)
+    assert vote_pilot.read_texts(minutes_cache, ["478"])["votes"] == 7
+
+
+READ_LINES_OF_THE_THREE = [
+    "texts=3 votes=29",
+    "declared=29 declared result=29 differs from the count=0",
+    "opens a document=23 with a number=19 motion=28 caption=20",
+    "takes an earlier vote's unit=6 no unit=0",
+    "two or more introductions=0 first and last heading differ=1",
+    "roles: adoption=20 amend=0 consent_block=3 defer=1 procedural=0 reconsider=0 substitute=0 "
+    "unanimous_consent=5 unknown=0",
+    "units=23 with more than one vote=6",
+    "unanimous consent declared failed though its count passes=0",
+    "a tally inside the passage that was not read=1",
+    "passage chars under 600=5 600 to 1499=8 1500 to 4999=11 5000 and over=5 median=2054",
+]
+
+
+def test_script_read_prints_the_totals(minutes_cache, capsys):
+    assert _script("read", "--cache", minutes_cache) == 0
+    assert capsys.readouterr().out.splitlines() == READ_LINES_OF_THE_THREE
+    assert _script("read", "--cache", minutes_cache, "--clip", "478", "--clip", "985") == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "texts=2 votes=15" and len(lines) == 10
+
+
+def test_script_read_prints_what_was_declared_against_the_count(tmp_path, capsys):
+    (tmp_path / "minutes-7.txt").write_text(BUILT_MINUTES)
+    assert _script("read", "--cache", tmp_path) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "texts=1 votes=3",
+        "declared=2 declared result=2 differs from the count=1",
+        "opens a document=1 with a number=1 motion=3 caption=1",
+        "takes an earlier vote's unit=1 no unit=1",
+        "two or more introductions=0 first and last heading differ=0",
+        "roles: adoption=0 amend=0 consent_block=0 defer=0 procedural=1 reconsider=0 substitute=0 "
+        "unanimous_consent=1 unknown=1",
+        "units=1 with more than one vote=1",
+        "unanimous consent declared failed though its count passes=1",
+        "a tally inside the passage that was not read=0",
+        "passage chars under 600=3 600 to 1499=0 1500 to 4999=0 5000 and over=0 median=136",
+    ]
+
+
+def test_script_read_exits_2_for_a_clip_whose_text_is_not_cached(minutes_cache, capsys):
+    assert _script("read", "--cache", minutes_cache, "--clip", "479") == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "no minutes text of clip 479" in captured.err

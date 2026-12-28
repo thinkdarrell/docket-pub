@@ -131,6 +131,9 @@ As authored on 2026-12-28 (UTC), nothing has been executed. The observations bel
 - Observation (M3 session): a third error of this session's record. The first Surprises entry on the mend's tests says 31 cases of `tests/unit/test_agenda_match.py` were added; 35 were (33 that failed before the code and the two the entry names as passing), with the one of `tests/services/test_agenda_text.py`. The run's line there, `34 failed, 195 passed`, is as printed.
   Evidence: the closing run's first total, 5,476, is M2's 5,420 and 56: 35, 1, 10 and 10 (Validation and Acceptance, M3).
 
+- Observation (M4 session): the three minutes fixtures have the sha256 this plan gives, and the tests of the passage reader fail before the code, each as a failing test and none as an error of collection. `tests/unit/test_vote_passage.py` (85 cases) imports the reader inside each test; `tests/services/test_vote_pilot.py` gains 9 cases for `read_texts` and the script's `read`. The three texts are 71,332, 146,116 and 75,886 bytes, 293,334 together (296K on disk under `tests/fixtures/minutes/pilot/`), beside `tests/fixtures/agendas` at 300K, `tests/fixtures/committee_documents` at 2.2M and `tests/fixtures/vote_frames` at 4.0M; no rule of the repository sets a size for a fixture.
+  Evidence: `sha256sum $RUN/minutes/minutes-478.txt minutes-985.txt minutes-1602.txt` printed `6040746f...`, `3e20953c...` and `17c7f0d3...`. At the commit that adds the tests and the fixtures alone, on the throwaway `docket_test_bc7c121d_m4` (`tools/test-db --suffix m4`), `venv/bin/python -m pytest tests/unit/test_vote_passage.py tests/services/test_vote_pilot.py -q -p no:cacheprovider -rfE` ended `94 failed, 10 passed, 1 warning in 1.24s` (2026-12-28 12:16Z): 85 `ModuleNotFoundError: No module named 'docket.analysis.vote_passage'`, 6 for the missing `read_texts`, 3 `SystemExit: 2` from the script's unknown command `read`; the 10 that pass are M3's.
+
 ## Decision Log
 
 Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
@@ -314,6 +317,10 @@ Every entry below is the author's, made on 2026-12-28 (UTC) while writing the pl
 - Decision (the directing session, after M3, under the operator's standing instruction to continue; not typed by the operator): the mend stays where M3 put it, in the comparison the daily Granicus adapter shares, and is not confined to the backfill.
   Rationale: M3 found that `src/docket/adapters/granicus.py` calls the same `match_rows`, so a player row whose title holds a mis-decoding sign would now match its agenda where it did not. That is the wanted outcome on the daily path too, a title with no sign is compared exactly as before, and the adapter's tests pass unchanged. It is a change to what the daily path does once this branch merges, so it is named in the pull request for the operator to refuse.
   Date: 2026-12-28
+
+- Decision (M4 session): the starting `./tools/verify` was not run; it is read from this plan.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when the plan names the commit of a passing run and nothing but the plan differs. The plan holds M3's closing run at `1281325` (all 7 checks, 5,476 and 1,233). At HEAD `7ec11c5`, `git status --short` printed nothing and `git diff --stat 1281325 HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
+  Date/Author: 2026-12-28, M4 session.
 
 ## Outcomes & Retrospective
 
