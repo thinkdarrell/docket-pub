@@ -27,6 +27,11 @@ FIXTURES = {
             "cafd7cc7250ec2fe8af9bcd6685ff45babc2a716b0cfd6968047f6d12ffc4ffc"),
     "1602": ("17c7f0d33171f9fe237f9622f6205d1ee64657cdceea66776446e9dcaddf3a8d",
              "3a1ff631e501200f6b7de9dadfce4277eea6e358aed97c073a340a52a328a8b5"),
+    # M6: two more tuning meetings, for the kinds of miss the tuning reading found.
+    "468": ("bb2a71cbe217c20745f118d76d7063d4777a01bdb399ee45dec69f565265ff89",
+            "79b9cac193a7d37e87df7f6280cf53a4510aa8f7b494a98ebfd1748f8a027cf1"),
+    "451": ("042ab0bea6f40d82dfed1ce9efe60472463008df4e3cb53cd6c289678950c372",
+            "8a5f52f10c999e7f223b0034e1c280b69dea4dae48c7dea5fb788b3a23e8d09f"),
 }
 
 
@@ -843,3 +848,148 @@ def test_what_the_minutes_print_after_a_declaration_is_not_the_units():
     first, second = _propose(text, items)
     assert _shape(first) == ("unlinked", None, (), "no_candidate")
     assert _shape(second) == ("link", "text", (11,), None)
+
+
+# --- M6: what the reading of the tuning sample mended ----------------------------------------
+
+def _withdrawn(row: dict, where: str = "title") -> dict:
+    """The row as the agenda prints an item it withdrew: the word in capitals beside the marker."""
+    if where == "title":
+        return {**row, "title": row["marker"] + " WITHDRAWN\n" + row["description"][:60]}
+    return {**row, "title": row["marker"] + " WITHDRAWN", "description": ""}
+
+
+def test_the_consent_agendas_vote_does_not_take_an_item_the_agenda_prints_withdrawn():
+    text = "REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.")
+    first, second, third, fourth = CONSENT_AGENDA
+    (block,) = _propose(text, [first, _withdrawn(second), third, fourth])
+    assert _shape(block) == ("link", "consent_section", (21, 23), None)
+    assert block.evidence == "2 consent items"
+    # An item that is its marker and the word alone, with no description.
+    (block,) = _propose(text, [first, second, _withdrawn(third, "bare"), fourth])
+    assert block.item_ids == (21, 22)
+    # Any row of a merge group that says so withdraws the item.
+    again = {**_withdrawn(second), "item_id": 29, "position": 9}
+    (block,) = _propose(text, [first, second, third, fourth, again])
+    assert block.item_ids == (21, 23) and block.other_rows == ()
+
+
+def test_the_word_withdrawn_in_small_letters_withdraws_no_item():
+    text = "REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.")
+    first, second, third, fourth = CONSENT_AGENDA
+    said = {**second, "description": second["description"] + " The earlier bid was withdrawn by the bidder."}
+    (block,) = _propose(text, [first, said, third, fourth])
+    assert block.item_ids == (21, 22, 23)
+
+
+def test_an_item_the_agenda_prints_withdrawn_names_nothing_by_its_words():
+    library = AGENDA[1]
+    assert _shape(_one(LIBRARY, AGENDA)) == ("link", "text", (12,), None)
+    gone = [AGENDA[0], _withdrawn(library), AGENDA[2]]
+    assert _shape(_one(LIBRARY, gone)) == ("unlinked", None, (), "no_candidate")
+    # Nor is it among the items order may choose from, nor the second another item must lead.
+    twin = item(14, 4, library["description"])
+    assert _shape(_one(LIBRARY, [*AGENDA, twin])) == ("unlinked", None, (), "two_or_more")
+    assert _shape(_one(LIBRARY, [*AGENDA, _withdrawn(twin)])) == ("link", "text", (12,), None)
+
+
+def test_an_amount_still_names_an_item_the_agenda_prints_withdrawn():
+    # Withdrawn from the consent agenda and adopted by itself later in the meeting.
+    signs = "BE IT RESOLVED that payment to Vulcan Signs in the amount of $7,250.40 for street signs be approved."
+    first, second, third, fourth = CONSENT_AGENDA
+    text = "REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.") + document("300-16", signs)
+    block, own = _propose(text, [first, _withdrawn(second), third, fourth])
+    assert _shape(own) == ("link", "amount", (22,), None)
+    assert block.item_ids == (21, 23)
+
+
+def test_the_withdrawn_items_of_clip_451_are_no_vote_s():
+    # `CONSENT ITEM 21. WITHDRAWN` and `CONSENT ITEM 27. WITHDRAWN` are the whole of two rows. Four
+    # resolutions of recognition from the floor (Nos. 245-10 and 248-10, each a motion for unanimous
+    # consent and its adoption) are on no agenda, and the consent agenda's vote adopted neither row.
+    text, items = _fixture("451")
+    proposals = _propose(text, items)
+    assert [_shape(proposals[index]) for index in (0, 1, 6, 7)] == [("unlinked", None, (), "no_candidate")] * 4
+    number = {row["item_id"]: row["printed_number"] for row in items}
+    (block,) = [p for p in proposals if p.method == "consent_section"]
+    took = {number[item_id] for item_id in block.item_ids}
+    assert not took & {"21", "27"} and {"20", "22", "26", "28"} <= took
+
+
+NOTICE = "Receiving the notice of the Purchasing Agent of an emergency repair of the roadway of Tuscaloosa Avenue."
+REPAIR = ("A Resolution authorizing the Purchasing Agent to execute an emergency contract with Dunn Grading of "
+          "Bessemer, in the amount of $50,000.00, for the repair of the roadway of Tuscaloosa Avenue, under the "
+          "provisions of the competitive bid law. (Submitted by the Mayor) (Recommended by the Purchasing Agent)")
+
+
+def test_an_amount_names_an_item_over_the_floor_that_another_items_words_beat():
+    # The notice of an emergency and the contract it leads to: the notice is the shorter and the unit
+    # holds every word of it, so it is first by words; the amount stands in the contract alone.
+    items = [*OTHERS, item(44, 4, NOTICE), item(45, 5, REPAIR)]
+    body = ("WHEREAS, the Purchasing Agent gave notice of an emergency repair of the roadway of Tuscaloosa Avenue; "
+            "BE IT RESOLVED that the Purchasing Agent execute an emergency contract with Dunn Grading in the amount "
+            "of $50,000.00 for the repair.")
+    proposal = _one(body, items)
+    assert _shape(proposal) == ("link", "amount", (45,), None)
+    assert proposal.evidence == "50000.00"
+    from docket.analysis import vote_item_match
+
+    assert vote_item_match.TEXT_FLOOR == 0.5
+    # Under the floor and not the first by words, an amount names nothing: the round amount of another document.
+    lot = [*AGENDA, item(44, 4, "A Resolution approving the purchase of a lot on Lacey Road for $5,000.00.")]
+    assert _shape(_one(PAVING + " The cost shall not exceed $5,000.00.", lot)) == ("link", "text", (11,), None)
+    # Under the floor and the first by words, it still names its item.
+    assert _shape(_one("alfa $12,345.67", _few("$12,345.67"))) == ("link", "amount", (44,), None)
+
+
+REFERRED = [
+    item(61, 1, "An Ordinance to further amend the General Fund Budget by transferring $78,933.00 from Southwestern "
+                "Athletic Conference to the Committee for Economic Opportunity."),
+    item(62, 2, "An Ordinance to further amend the General Fund Budget by transferring $186,046.67 from Interest "
+                "Paid to Principal Paid by Warrant Issue."),
+    item(63, 3, "A Resolution approving the appointment of the Oral History Committee, in an amount not to exceed "
+                "$40,000.00, to present workshops and publish a newsletter."),
+]
+
+
+def _referrals(*matters: str) -> str:
+    """Matters referred with no roll call, and the last of them by a roll call: one vote's passage."""
+    quiet = "".join(f"Councilmember Abbott made a motion which was seconded by Councilmember Austin, and adopted "
+                    f"“{matter}” be referred to the Budget and Finance Committee.\n" for matter in matters[:-1])
+    return ("REGULAR MEETING\nTHE FOLLOWING MATTERS WERE REFERRED TO COMMITTEE:\n" + quiet
+            + f"Councilmember Abbott made a motion that “{matters[-1]}” be referred to the Budget and Finance "
+              f"Committee{ROLL}" + tally("the motion to refer adopted"))
+
+
+def test_of_the_items_a_units_amounts_name_the_one_named_last_is_taken():
+    first, second, third = (row["description"] for row in REFERRED)
+    (proposal,) = _propose(_referrals(first, second, third), REFERRED)
+    assert _shape(proposal) == ("link", "amount", (63,), None)
+    assert proposal.evidence == "40000.00"
+    # The roll call is on the last matter, whichever it is.
+    (proposal,) = _propose(_referrals(third, second, first), REFERRED)
+    assert (proposal.item_ids, proposal.evidence) == ((61,), "78933.00")
+    (proposal,) = _propose(_referrals(first, third, second), REFERRED)
+    assert (proposal.item_ids, proposal.evidence) == ((62,), "186046.67")
+
+
+def test_an_amount_named_last_under_the_floor_gives_way_to_the_one_before():
+    # The last amount stands in an item whose words the unit does not hold: it names nothing, and
+    # the amount before it, whose item the unit holds, does.
+    stray = item(64, 4, "A Resolution approving the purchase of a lot on Lacey Road from Quentin Xavier Zimmer, "
+                        "trustee, and his heirs and assigns for $5,000.00.")
+    first, second, _third = (row["description"] for row in REFERRED)
+    text = _referrals(first, second + " The cost of printing shall not exceed $5,000.00.")
+    (proposal,) = _propose(text, [*REFERRED, stray])
+    assert (proposal.method, proposal.item_ids, proposal.evidence) == ("amount", (62,), "186046.67")
+
+
+def test_the_matters_referred_in_clip_468_take_the_item_of_the_roll_call():
+    # `THE FOLLOWING MATTERS WERE REFERRED TO COMMITTEE:` Three were referred with no roll call
+    # (items 12, 13 and 53) and the fourth, the Civil Rights Activist Committee's appointment at
+    # $40,000.00, by the roll call of index 18: item 43. Index 19 likewise: item 54 with none, item 55 by it.
+    text, items = _fixture("468")
+    proposals = _propose(text, items)
+    number = {row["item_id"]: row["printed_number"] for row in items}
+    took = [(p.index, p.method, number[p.item_ids[0]], p.evidence) for p in proposals if p.index in (18, 19)]
+    assert took == [(18, "amount", "43", "40000.00"), (19, "amount", "55", "234000.00")]
