@@ -666,3 +666,67 @@ Every quotation is in the minutes of its row's clip: `settle.py` compares each, 
 ### What this does and does not show
 
 On easy votes the mended reader is right 89 times in 90 on meetings never read, and its one miss leaves a number out. On the 17 harder votes it is right on a deferral named in its own motion, two amendments, three denials and four floor motions, among others, and wrong on three: two floor-management motions in words it does not know, which it leaves `unknown` and ties to the resolution under debate, and one single roll call for unanimous consent. None of the three is in the 90. The session changed no rule; the reserve class is spent.
+
+## The rematch on the tuning meetings (part two, M6)
+
+Every figure here is printed by `part-two/m6-scripts/04-figures.sh` into `part-two/m6-figures.txt`. Tuning meetings only (2010, 2016, 2022; 741 stored votes). The verdicts are the session's proposals; the operator's column of every keyed file is empty.
+
+### How it was read
+
+M5's sample (`tuning-sample-blind.md`, 200 rows: 140 proposed links by method, 60 votes proposed no link, 20 a year) was read blind against the minutes, the readings committed (`c74efc3`), and only then compared (`63906a0`). The reading was made by six reading sessions, one per batch of rows, that were shown the sheet, the meeting's items and the minutes and nothing of the matcher, its proposals or the keyed file; the conventions they read by are `m6-scripts/conventions.txt` and their batch files are in `m6-scripts/readings/`. After the mend a second sample was drawn with the key `tuning-links-2` (88 rows: 58 links, ten of each method and the eight of `text+order`; 30 votes with no link, ten a year), read blind by three more reading sessions, committed (`d3539e5`) and then compared. 37 of its 88 rows ask what a row of the first sample asked (the methods with few links leave little else to draw); 51 are new. Where the two readings met on the same question they gave the same answer on all 37.
+
+On no differing row of either sample was the blind reading found to be the slip.
+
+### The counts
+
+The first sample, M5's proposals, and the mended matcher's proposals for the same 200 votes (`tuning-sample.tsv`, `tuning-sample-after.tsv`):
+
+| | before the mend | after the mend |
+|---|---|---|
+| all rows right | 188 of 200 | 191 of 200 |
+| proposed links right | 136 of 140 | 138 of 140 |
+| `amount` | 29 of 30 | 31 of 31 |
+| `case_number` | 30 of 30 | 30 of 30 |
+| `cited_number` | 11 of 12 | 11 of 12 |
+| `consent_section` | 30 of 30 | 30 of 30 |
+| `text` | 28 of 30 | 28 of 29 |
+| `text+order` | 8 of 8 | 8 of 8 |
+| votes proposed no link, right | 52 of 60 | 53 of 60 |
+| votes proposed no link that acted on an item | 8 of 60 | 7 of 60 |
+
+The second sample, the mended matcher's proposals (`tuning-sample-2.tsv`): 83 of 88 rows right; proposed links 56 of 58 (`amount` 10 of 10, `case_number` 10 of 10, `cited_number` 9 of 10, `consent_section` 9 of 10, `text` 10 of 10, `text+order` 8 of 8); votes proposed no link 27 of 30 right, 3 that acted on an item. On its 51 rows that were no row of the first sample: links 27 of 28, votes with no link 21 of 23 right.
+
+Against the bar (97% of all rows, 95% of each method of 20 rows or more, no more than 5% of the votes left without a link that acted on an item):
+
+- All rows: 191 of 200 where 194 are asked; 83 of 88 where 86 are asked. Under the bar.
+- Each method: every method of 20 rows or more meets it on the first sample (`text` 28 of 29, where 28 are asked). `cited_number` has 12 links in all of tuning and one of them is wrong in both samples (the same vote).
+- Votes left without a link: 7 of 60 acted on an item where 3 are allowed; 3 of 30 where 1 is allowed. Under the bar.
+- The links alone, which is what a reader of the site would see: 138 of 140 (98.6%) and 56 of 58 (96.6%).
+
+So a proposed link is nearly always the right item; the shortfall is in votes the matcher declines to link.
+
+### What was mended
+
+Three rules of `vote_item_match.py`, each with a test committed failing first (`ead647d`, then the mend `bb69dc9`):
+
+- An item the agenda prints `WITHDRAWN` (in capitals, in its title or text) is not taken by the consent agenda's vote and has no score by words; an amount, a case number or a cited number still names it. 29 of M5's 2,091 consent links went to such items, which the minutes list only under "The following items were withdrawn"; none was among the 30 sampled consent rows. Row 92's text link to an item whose whole text is `CONSENT ITEM 27. WITHDRAWN` is gone with it.
+- An amount names an item when the item's words are over the floor, not only when it leads by words (row 103).
+- Of the items a unit's amounts name, the one whose amount stands last in the unit is taken, since matters disposed of with no roll call are printed before the one the roll was called on (row 110). `amount+order` no longer arises.
+
+The rematch with the mended matcher: 490 votes linked, 5 no item, 246 unlinked (M5: 493, 5, 243). Votes linked by method: `consent_section` 58, `amount` 175, `case_number` 59, `cited_number` 12, `text` 178, `text+order` 8. By year: 2010 112 linked, 2 no item, 113 unlinked of 227; 2016 227, 1, 85 of 313; 2022 151, 2, 48 of 201. Unlinked by reason: `no_candidate` 219, `two_or_more` 18, `no_items` 8, `no_consent_items` 1.
+
+### Each kind of miss left
+
+Row numbers are of the first sample unless marked `2:`.
+
+- The true item's words are not the document's, so it stays under the floor of 0.5 (rows 64, 79, 173, 183; 2:50, 2:52 which is row 173 again, 2:62; six votes). A garbled agenda line, a table of figures, "nominating two members" against the members' names, "advanced expense accounts of city employees" against a list of names and sums. Scores 0.21 to 0.41. Not mended: on the 212 votes the two samples read, a floor of 0.45 gains no right link and adds a wrong one; 0.40 gains one and adds one; 0.30 gains none and adds two (`05-thresholds.py`).
+- Two or three items alike within the lead of 0.15 (rows 49, 101, 115; three votes). The same applicant's two licences, three budget ordinances, a claims appropriation whose amount differs from the agenda's. Not mended: a lead of 0.10 loses two right links and adds two wrong; 0.05 loses three and adds two. Row 115's amounts differ ($425,396.42 in the minutes, $375,000.00 on the agenda) and the operator may hold it `cannot tell`.
+- A text link to a short item of common words (row 74; one vote). A resolution of recognition from the floor linked at 0.520 to a one-line notice of a veto. One row, not mended.
+- A consent item the consent vote did not adopt (2:8; one row). Item 27 of clip 1532 is marked `CONSENT`, and the minutes print it only later under "The following was read by the City Clerk:" with no vote. One row, not mended; the reading session noted that if that later reading is only the reading of a judgment the consent vote did adopt, the answer is `yes` and the link right.
+- The reader's, not the matcher's (row 196, which is 2:75; one vote). The minutes print `RESOLUTION NO. 2813-16` straight after the declaration on the document before, with no introduction line; the reader does not see a document open, the vote stays in the earlier unit and takes its item. The reader was not changed. Rows 79 and 2:50 are partly of the same cause: a condolence resolution adopted with no roll call stands in the same unit.
+
+Mending stopped on the plan's second condition: two kinds with two or more rows remain, and each mend measured for them cost as many or more right links than it gained.
+
+### What this does and does not show
+
+It shows the matcher on meetings its rules were written against, by one session's proposals over readings made by sessions it started; the operator's ruling is not in it. It does not show the matcher on unread meetings: no held_out or reserve meeting was read, and nothing here was run with `--class held_out`. The second sample shares 37 questions with the first, so its figure is of 51 new rows more than of 88.

@@ -35,6 +35,10 @@ KINDS = {
               "print `RESOLUTION NO.` and the next document straight after a declaration, with no `The following "
               "resolution was introduced` line; the reader does not see it open, so the vote stays in the unit of "
               "the document before and takes that document's item.",
+    "read": "A consent item the consent agenda's vote did not adopt. The agenda marks the item `CONSENT`; the minutes "
+            "do not print it among the consent resolutions but later, under `The following was read by the City "
+            "Clerk:`, with no roll call. The consent vote takes every item the agenda marks, and nothing checks an "
+            "item's words against the consent agenda's passage.",
     "alike": "No link where two or three items are alike. The true item is first or second by words, and another "
              "item of like text (the same applicant's other licence, another budget ordinance) is within the lead "
              "of 0.15, so the text method names none.",
@@ -94,7 +98,28 @@ SETTLED_1 = {
           "(Triangle Foods, item 2), and the vote was read into that unit and given item 2 by a number the first "
           "document cites. Not mended: the reader is not changed in this milestone."),
 }
-SETTLED_2 = {}
+# n: (verdict of the mended matcher's proposal, the same, kind, what the minutes show)
+SETTLED_2 = {
+    8: ("wrong", "wrong", "read",
+        "Item 27, the judgment in Sharon Alexander v. City of Birmingham ($44,460.00), is marked `CONSENT` on the "
+        "agenda. The minutes print it, and item 28's judgment after it, only after tally 9, under `The following was "
+        "read by the City Clerk:`, with no vote; the consent resolutions before tally 0 do not hold it. Proposed as "
+        "one of the consent vote's 71 items. Not mended: one row of this kind."),
+    50: ("should link", "should link", "under",
+         "The same unit as row 79 of the first sample (its other vote): Resolution No. 1396-10, estimated expense "
+         "accounts: item 44 or 45, two withdrawn consent items of the same words; agenda order makes it 44. A "
+         "withdrawn item has no score by words since the mend, so the reason is now `no_candidate`."),
+    52: ("should link", "should link", "under",
+         "Row 173 of the first sample again: Ordinance No. 22-33, the budget amendment whose table is garbled in the "
+         "minutes' text: item 29. Score 0.298."),
+    62: ("should link", "should link", "under",
+         "Resolution No. 120-16, the employees' `ADVANCE` accounts, lists names, cities and amounts; item 54 says "
+         "only `A Resolution approving the advanced expense accounts of city employees`. Score 0.212."),
+    75: ("wrong", "wrong", "reader",
+         "Row 196 of the first sample again: the vote is on Resolution No. 2813-16 (the wellness agreement, item 15), "
+         "printed with no introduction line after the declaration on Resolution No. 2811-16, and takes that "
+         "document's item 2. The reader's; not mended."),
+}
 
 
 def flat(text):
