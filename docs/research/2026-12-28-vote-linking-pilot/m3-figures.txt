@@ -239,3 +239,123 @@ exit=0
 2022: items=3011 headings=593 not headings=2418 with full text=2360 (97.6%) | titles that hold a sign: headings=0 with full text=0 without full text=0 | descriptions that hold a sign=0
 database bytes: 63002303
 
+==== m3-06-items.txt
+guard passed: docket_pilot_votes
+2026-12-28T11:54:28Z
+2010: items=2103 headings left out=667 with full text=2018 (96.0%) with a section=2076 (98.7%) consent=1458
+2010: section COMMUNICATIONS FROM THE CITY CLERK=2
+2010: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=491
+2010: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=1583
+2010: no section=27
+2010: meetings with no agenda text=0
+2016: items=3310 headings left out=663 with full text=3169 (95.7%) with a section=3183 (96.2%) consent=2419
+2016: section COMMUNICATIONS FROM THE CITY CLERK=5
+2016: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=475
+2016: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=2703
+2016: no section=127
+2016: meetings with no agenda text=0
+2022: items=2418 headings left out=593 with full text=2360 (97.6%) with a section=2366 (97.8%) consent=2141
+2022: section COMMUNICATIONS FROM THE CITY CLERK=25
+2022: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=572
+2022: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=1769
+2022: no section=52
+2022: meetings with no agenda text=0
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out/items-tuning.jsonl items=3641
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out/items-held.jsonl items=4190
+exit=0
+== lines
+    3641 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/items-tuning.jsonl
+    4190 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/items-held.jsonl
+    7831 total
+== headings in the tuning file (the plan's jq line; expected 0)
+0
+== headings in the held file, the same line, a count alone
+0
+== classes, counted
+   3641 tuning
+   2025 held_out
+   2165 reserve
+== a second run writes the same bytes
+fa43f3c09921bcf910c594777ddaa40d25f116c87940a9f1c1eb78e9709b510d  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/items-tuning.jsonl
+e172e28744bcf9dac6b2be0a1478e7f06b01dad19a20ccdae52b9331cc0313a0  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/items-held.jsonl
+exit=0
+/home/thinkdarrell/docket-pub-runs/vote-pilot/out/items-tuning.jsonl: OK
+/home/thinkdarrell/docket-pub-runs/vote-pilot/out/items-held.jsonl: OK
+== counts by year and class, both files (numbers alone)
+    529 2010	held_out	full	section
+      4 2010	held_out	no text	no section
+     18 2010	held_out	no text	section
+      1 2010	reserve	full	no section
+    306 2010	reserve	full	section
+     10 2010	reserve	no text	no section
+      3 2010	reserve	no text	section
+   1182 2010	tuning	full	section
+     12 2010	tuning	no text	no section
+     38 2010	tuning	no text	section
+    712 2016	held_out	full	section
+     35 2016	held_out	no text	no section
+      2 2016	reserve	full	no section
+    910 2016	reserve	full	section
+     33 2016	reserve	no text	no section
+      9 2016	reserve	no text	section
+   1545 2016	tuning	full	section
+     57 2016	tuning	no text	no section
+      7 2016	tuning	no text	section
+    701 2022	held_out	full	section
+     23 2022	held_out	no text	no section
+      3 2022	held_out	no text	section
+      1 2022	reserve	full	no section
+    877 2022	reserve	full	section
+     11 2022	reserve	no text	no section
+      2 2022	reserve	no text	section
+    781 2022	tuning	full	section
+     17 2022	tuning	no text	no section
+      2 2022	tuning	no text	section
+2026-12-28T11:54:29Z
+
+==== tools/removal-check tests/removals/birmingham-vote-linking-pilot/m3.json (the verdict lines)
+removal-check: commit 856a5f70bd2a tree clean | removals tests/removals/birmingham-vote-linking-pilot/m3.json sha256 fb350dc78f3b | 37 removals | 4 test sets | timeout 300s
+removal-check: baseline 1 ok: 110 passed (tests/unit/test_agenda_match.py)
+removal-check: baseline 2 ok: 229 passed (tests/unit/test_agenda_match.py tests/services/test_agenda_text.py)
+removal-check: baseline 3 ok: 86 passed (tests/unit/test_agenda_parser.py)
+removal-check: baseline 4 ok: 10 passed (tests/services/test_vote_pilot.py)
+removal-check: 001 failed: mend: a sign is read only as a character Windows-1252 or the punctuation block holds [src/docket/analysis/agenda_match.py] 3 of 110 tests, first tests/unit/test_agenda_match.py::test_mend_leaves_correctly_stored_text_as_it_is[Zo\xeb\u2019s Caf\xe9\u201d, the \u201cCAF\xc9\u201d]
+removal-check: 002 failed: mend: the General Punctuation block is among what a sign may be read as [src/docket/analysis/agenda_match.py] 1 of 110 tests, first tests/unit/test_agenda_match.py::test_mend_reads_every_mark_windows_1252_or_the_punctuation_block_holds
+removal-check: 003 failed: mend: a byte Windows-1252 leaves undefined comes through as the control character of its number [src/docket/analysis/agenda_match.py] 7 of 110 tests, first tests/unit/test_agenda_match.py::test_mend_gives_the_character_the_bytes_were[\xe2\u20ac\x9d-\u201d]
+removal-check: 004 failed: mend: a later reading takes a sign only when the reading before gave every character of it [src/docket/analysis/agenda_match.py] 1 of 110 tests, first tests/unit/test_agenda_match.py::test_a_second_reading_takes_only_what_the_first_reading_gave
+removal-check: 005 failed: mend: the text is read until nothing changes [src/docket/analysis/agenda_match.py] 3 of 110 tests, first tests/unit/test_agenda_match.py::test_mend_reads_text_that_was_misdecoded_twice
+removal-check: 006 failed: mend: the offsets of a second reading are offsets in the text as stored [src/docket/analysis/agenda_match.py] 1 of 110 tests, first tests/unit/test_agenda_match.py::test_a_misdecoded_opening_quotation_mark_is_not_kept_before_the_pdfs
+removal-check: 007 failed: mend: a sign the cut left unfinished at the end is left out [src/docket/analysis/agenda_match.py] 2 of 110 tests, first tests/unit/test_agenda_match.py::test_mend_drops_a_sign_the_cut_left_unfinished_at_the_end_and_nowhere_else
+removal-check: 008 failed: mend: only two characters that open a sign are left out at the end [src/docket/analysis/agenda_match.py] 17 of 110 tests, first tests/unit/test_agenda_match.py::test_mend_gives_the_character_the_bytes_were[\xe2\u20ac\u0153-\u201c]
+removal-check: 009 failed: mend: at the end too, a later reading takes only what the reading before gave [src/docket/analysis/agenda_match.py] 1 of 110 tests, first tests/unit/test_agenda_match.py::test_a_second_reading_takes_only_what_the_first_reading_gave
+removal-check: 010 failed: compare: the stored text's signs are read before it is compared [src/docket/analysis/agenda_match.py] 5 of 229 tests, first tests/unit/test_agenda_match.py::test_a_misdecoded_player_row_is_matched_on_text
+removal-check: 011 failed: bare marker: a mis-decoded mark after the marker is not text [src/docket/analysis/agenda_match.py] 1 of 110 tests, first tests/unit/test_agenda_match.py::test_a_marker_followed_only_by_a_misdecoded_mark_is_bare
+removal-check: 012 failed: first_difference: the stored text's signs are read [src/docket/analysis/agenda_match.py] 1 of 110 tests, first tests/unit/test_agenda_match.py::test_first_difference_passes_over_misdecoded_signs_to_the_place_the_texts_differ
+removal-check: 013 failed: compare: every offset is an offset in the title as it is stored [src/docket/analysis/agenda_match.py] 4 of 229 tests, first tests/unit/test_agenda_match.py::test_a_misdecoded_matched_title_keeps_its_stored_bytes_up_to_the_agreement
+removal-check: 014 failed: new title: a mis-decoded opening mark is not kept before the PDF's [src/docket/analysis/agenda_match.py] 1 of 110 tests, first tests/unit/test_agenda_match.py::test_a_misdecoded_opening_quotation_mark_is_not_kept_before_the_pdfs
+removal-check: 015 failed: new title: the cut before the opening mark is an offset in the stored title [src/docket/analysis/agenda_match.py] 1 of 110 tests, first tests/unit/test_agenda_match.py::test_a_misdecoded_opening_quotation_mark_is_not_kept_before_the_pdfs
+removal-check: 016 failed: sections: a heading is a whole line, not words inside one [src/docket/analysis/agenda_parser.py] 2 of 86 tests, first tests/unit/test_agenda_parser.py::test_a_headings_words_inside_a_body_are_not_a_heading
+removal-check: 017 failed: sections: a heading line is stripped of spaces and tabs [src/docket/analysis/agenda_parser.py] 1 of 86 tests, first tests/unit/test_agenda_parser.py::test_a_heading_line_may_be_set_in_from_the_margin_with_spaces_and_tabs
+removal-check: 018 failed: sections: spaces and tabs only are stripped [src/docket/analysis/agenda_parser.py] 1 of 86 tests, first tests/unit/test_agenda_parser.py::test_a_heading_line_may_be_set_in_from_the_margin_with_spaces_and_tabs
+removal-check: 019 failed: sections: the last heading before the marker, not the first [src/docket/analysis/agenda_parser.py] 4 of 86 tests, first tests/unit/test_agenda_parser.py::test_item_sections_of_a_whole_agenda[1602]
+removal-check: 020 failed: sections: only a heading that stands before the marker [src/docket/analysis/agenda_parser.py] 6 of 86 tests, first tests/unit/test_agenda_parser.py::test_item_sections_of_a_whole_agenda[1602]
+removal-check: 021 failed: sections: a number met twice keeps its first section [src/docket/analysis/agenda_parser.py] 1 of 86 tests, first tests/unit/test_agenda_parser.py::test_an_item_number_met_twice_keeps_its_first_section
+removal-check: 022 failed: items: the transaction is declared read-only [src/docket/services/vote_pilot.py] 1 of 10 tests, first tests/services/test_vote_pilot.py::test_items_are_read_in_a_read_only_transaction
+removal-check: 023 failed: items: archived meetings only [src/docket/services/vote_pilot.py] 3 of 10 tests, first tests/services/test_vote_pilot.py::test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either
+removal-check: 024 failed: items: no meeting before the window [src/docket/services/vote_pilot.py] 3 of 10 tests, first tests/services/test_vote_pilot.py::test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either
+removal-check: 025 failed: items: no meeting after the window [src/docket/services/vote_pilot.py] 4 of 10 tests, first tests/services/test_vote_pilot.py::test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either
+removal-check: 026 failed: items: a heading is left out [src/docket/services/vote_pilot.py] 4 of 10 tests, first tests/services/test_vote_pilot.py::test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either
+removal-check: 027 failed: items: the printed number is the marker's, not the row's item_number [src/docket/services/vote_pilot.py] 4 of 10 tests, first tests/services/test_vote_pilot.py::test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either
+removal-check: 028 failed: items: the section is the cached agenda's for the printed number [src/docket/services/vote_pilot.py] 3 of 10 tests, first tests/services/test_vote_pilot.py::test_each_item_holds_its_text_its_printed_number_its_section_and_its_place
+removal-check: 029 failed: items: the place is by the printed number [src/docket/services/vote_pilot.py] 2 of 10 tests, first tests/services/test_vote_pilot.py::test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either
+removal-check: 030 failed: items: the printed number is ordered as an integer [src/docket/services/vote_pilot.py] 2 of 10 tests, first tests/services/test_vote_pilot.py::test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either
+removal-check: 031 failed: items: an item with no number comes after the numbered ones [src/docket/services/vote_pilot.py] 2 of 10 tests, first tests/services/test_vote_pilot.py::test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either
+removal-check: 032 failed: items: tuning and held items are listed apart [src/docket/services/vote_pilot.py] 2 of 10 tests, first tests/services/test_vote_pilot.py::test_tuning_items_and_held_items_are_listed_apart_and_no_heading_is_in_either
+removal-check: 033 failed: items: full text is a character that is not white space [src/docket/services/vote_pilot.py] 2 of 10 tests, first tests/services/test_vote_pilot.py::test_the_years_figures
+removal-check: 034 failed: items: a meeting with no agenda text is counted only when it holds an item [src/docket/services/vote_pilot.py] 2 of 10 tests, first tests/services/test_vote_pilot.py::test_the_years_figures
+removal-check: 035 failed: items: position counts from 1 [src/docket/services/vote_pilot.py] 1 of 10 tests, first tests/services/test_vote_pilot.py::test_each_item_holds_its_text_its_printed_number_its_section_and_its_place
+removal-check: 036 failed: script: the held items go to the held file [scripts/vote_pilot.py] 1 of 10 tests, first tests/services/test_vote_pilot.py::test_script_items_writes_the_two_files_and_prints_each_years_line
+removal-check: 037 failed: script: an unknown city exits 2 [scripts/vote_pilot.py] 1 of 10 tests, first tests/services/test_vote_pilot.py::test_script_items_exits_2_for_an_unknown_city
+removal-check: 37 tried: 37 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
+exit=0
+11:58Z

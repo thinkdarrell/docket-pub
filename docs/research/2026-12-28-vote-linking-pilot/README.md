@@ -12,6 +12,7 @@ docket.pub files each Birmingham City Council vote under the agenda item it was 
 - The run directory, `$RUN` below: `/home/thinkdarrell/docket-pub-runs/vote-pilot`, outside the repository. `snapshot/` holds the export, `agendas/` the agenda PDF and its text for 156 council meetings (`<clip>.pdf`, `<clip>.txt`), `minutes/` the minutes text of 126 meetings, `out/` every command's output and the larger files, `m2-scripts/` the script files M2 ran.
 - Each meeting's class (`held_out`, `reserve`, `tuning`): `scripts/pilot_snapshot.py meetings --run $RUN`, saved as `$RUN/out/meetings.txt`. No session reads the rows of a `held_out` or `reserve` meeting.
 - In this directory: `counts-p1-p5.sql` and `.txt` (production, read-only, before M1); for M2, `hide-on-the-copy.txt`, `agenda-dry-run-<year>.txt`, `agenda-apply-<year>.txt` and `agenda-apply-<year>-second.txt`, `m2-figures.txt`, `unmatched-reading.md`, and `m2-scripts/` (copies of the script files, each of which begins with the plan's guard lines through `guard.sh`).
+- For M3: `agenda-dry-run-2016-with-the-mend.txt`, `agenda-apply-2016.txt` and `agenda-apply-2016-second.txt`, `m3-figures.txt` (everything the M3 scripts printed, and the removal check's lines), and `m3-scripts/`. Under `$RUN/out/`: the dump `copy-before-m3.dump`, the plan file `agenda-plan-2016-with-the-mend.jsonl` and the applied file `agenda-applied-2016.jsonl`, the compared plan files `m3-compare/`, and the item files `items-tuning.jsonl` and `items-held.jsonl`. The held file and the plan files hold held meetings' rows and are not opened.
 
 ## The item side
 
@@ -179,3 +180,47 @@ After M2 the same shares were 97.6%, 0% and 96.0%. Of 2016's titles, 80 still ho
 `check --city birmingham --by-year` after the apply: unchanged, `linked=639 (41.2%)`, the three faults `=0`, `check: ok`, exit 0.
 
 The promotion rule of the plan for 2016, with the mend: 49 of 53 council meetings with an agenda link planned (92.5%) and no stop, so the year now meets it as 2022 and 2010 do. Without the mend it stops. Production holds 449 such titles in 2014 to 2018 (counted read-only by the directing session), so step 2 needs the mend for those five years.
+
+## The item file (M3)
+
+`scripts/vote_pilot.py items`, over `src/docket/services/vote_pilot.py`, writes the copy's agenda items that are not headings, one JSON object a line, to `$RUN/out/items-tuning.jsonl` (the meetings whose class is `tuning`) and `$RUN/out/items-held.jsonl` (`held_out` and `reserve`). Each object holds `item_id`, `meeting_id`, `clip`, `meeting_date`, `class`, `printed_number`, `marker`, `is_consent`, `section`, `title`, `description` and `position`. The section is what `item_sections` in `src/docket/analysis/agenda_parser.py` gives the item's printed number in the meeting's cached agenda text: the last of the clerk's section headings that stands, alone on its line, before the item's marker. Nothing is written to `agenda_items.section`. No session opens the held file; everything said of it below is a count.
+
+Run on the copy by the M3 session on 2026-12-28 at 11:54 UTC, read-only (`m3-scripts/06-items.sh`; its whole output is the last block of `m3-figures.txt`):
+
+    venv/bin/python scripts/vote_pilot.py items --city birmingham --since 2010-01-01 --until 2022-12-31 --cache "$RUN/agendas" --out-dir "$RUN/out"
+
+    2010: items=2103 headings left out=667 with full text=2018 (96.0%) with a section=2076 (98.7%) consent=1458
+    2010: section COMMUNICATIONS FROM THE CITY CLERK=2
+    2010: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=491
+    2010: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=1583
+    2010: no section=27
+    2010: meetings with no agenda text=0
+    2016: items=3310 headings left out=663 with full text=3169 (95.7%) with a section=3183 (96.2%) consent=2419
+    2016: section COMMUNICATIONS FROM THE CITY CLERK=5
+    2016: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=475
+    2016: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=2703
+    2016: no section=127
+    2016: meetings with no agenda text=0
+    2022: items=2418 headings left out=593 with full text=2360 (97.6%) with a section=2366 (97.8%) consent=2141
+    2022: section COMMUNICATIONS FROM THE CITY CLERK=25
+    2022: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=572
+    2022: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=1769
+    2022: no section=52
+    2022: meetings with no agenda text=0
+    wrote: $RUN/out/items-tuning.jsonl items=3641
+    wrote: $RUN/out/items-held.jsonl items=4190
+
+Exit 0. The tuning file holds 3,641 lines, every one `"class": "tuning"`; the held file 4,190 (2,025 `held_out`, 2,165 `reserve`); together the 7,831 items that are not headings. The plan's check, `jq -r 'select(.marker == null and (.description // "" | test("\\S") | not)) | .item_id' "$RUN/out/items-tuning.jsonl" | wc -l`, printed 0, and 0 for the held file. A second run wrote the same bytes (`sha256sum -c`; the tuning file's sha256 begins `fa43f3c0`, the held file's `e172e287`).
+
+Three section headings are seen in the three years and no other: final passage, introduction and first reading, and the clerk's communications. No item stands under `CONSIDERATION OF CONSENT AGENDA`, which the agendas print in the order of business before the first item, nor under `ADDENDUM`. A consent item is known by its marker and its `is_consent`, not by its section: two items in three are consent items (1,458 of 2,103, 2,419 of 3,310, 2,141 of 2,418), and in the tuning file 2,225 of the 2,723 consent items stand under the introduction heading and 470 under final passage.
+
+What the tuning file shows, by count (`jq` over `items-tuning.jsonl` alone):
+
+- It holds 74 meetings: 29 of 2010 (1,232 items), 25 of 2016 (1,609) and 20 of 2022 (800).
+- Every item with full text has a section. The 86 items with no section (12, 57 and 17 by year) have no full text either: 70 carry an addendum marker (5, 52, 13) and are items the council added on the floor, which the agenda does not print; the other 16 carry a number the agenda does not print.
+- 47 items of the tuning file have a section and no full text (38, 7, 2): rows whose number the agenda prints and whose stored words did not match it (`text_differs`, `tail_differs`). Their section is the section of the agenda's item of that number, by number alone, and may not be the row's own.
+- One item can stand on several rows: 39 printed numbers of 2010 stand on 82 rows, 24 of 2016 on 51, 25 of 2022 on 54. Each row is a line of the file with the same `printed_number` and its own `position`.
+- The median description is 381 characters (2010), 339 (2016) and 491 (2022); the longest are 58,811, 40,252 and 52,582 (lists of lots and vehicles inside one item).
+- `is_consent` and the marker's word agree but for 14 rows (4 consent rows of 2010, 4 of 2016 and 1 of 2022 whose marker does not say CONSENT; 1 row of 2016 and 4 of 2022 whose marker says CONSENT and whose flag is false).
+
+In 2010 nine in ten rows were given their text by number alone (M2), so an item's text and section there are what the served agenda prints under the number the clerk typed on the video, and no word of the row was compared.
