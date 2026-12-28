@@ -13,13 +13,20 @@ row by row; `scripts/vote_pilot.py items` writes the two to separate files.
 `read_texts` counts what the passage reader (`docket.analysis.vote_passage.read_passages`)
 gives over cached minutes texts, `minutes-<clip>.txt`. It opens no database and returns
 totals only, no vote's reading, so it may be run over the texts of held meetings.
+
+`plan_passages` pairs every stored minutes vote with the vote its meeting's cached minutes
+print and gives each paired vote's reading, the tuning meetings' apart from the held
+meetings', with each year's figures. Its lists of single votes name tuning meetings only; of
+the held meetings it gives counts. `sample_passages` draws the sample of readings a person
+rules on, from the tuning list alone.
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
 import statistics
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import date
 from pathlib import Path
 
@@ -27,10 +34,11 @@ import psycopg2.extras
 
 from docket.analysis.agenda_match import is_heading, leading_marker
 from docket.analysis.agenda_parser import item_sections
-from docket.analysis.minutes_parser import parse_minutes
+from docket.analysis.minutes_parser import parse_minutes, votes_as_first_read
 from docket.analysis.vote_passage import ROLES, read_passages
 from docket.db import db
 from docket.services.pilot_snapshot import meeting_class
+from docket.services.vote_number_recovery import _find_vote, _norm
 
 TUNING = "tuning"
 
@@ -244,3 +252,412 @@ def read_texts(cache_dir: Path, clips: Sequence[str] | None = None) -> dict:
         "median": statistics.median_low(lengths) if lengths else 0,
     }
     return totals
+
+
+# --- The passages of the stored votes -------------------------------------------------------
+
+# The clips whose passages the plan's author and M4 read row by row; the sample leaves them out.
+AUTHOR_READ_CLIPS = ("478", "482", "483", "955", "985", "991", "1602", "1611")
+
+BY_TEXT = "by its text"
+BY_FIRST_READING = "by the first reading"
+NOT_FOUND = "not found in the minutes"
+PAIRED_TWICE = "paired twice"
+RESULT_DIFFERS = "result differs"
+NO_MINUTES_LINK = "no minutes link"
+NOT_FETCHED = "minutes not fetched"
+SHARES = "shares its minutes"
+
+CONSENT_KEEP = 3000          # of a consent agenda's passage, the first and the last so many characters
+AFTER_TALLY = 400            # the minutes' own words after a tally, kept beside the reading
+CUT_MARK = "\n[...]\n"
+
+_PASSAGE_FIELDS = ("index", "span_start", "start", "end", "declared_end", "text", "opens_document",
+                   "introductions", "unread_tallies", "heading_numbers", "number", "caption", "motion_text",
+                   "declared_text", "declared_result", "role", "unit")
+_COUNTS = (
+    "meetings", "minutes_read", "no_minutes_link", "not_fetched", "shares",
+    "minutes_votes", "by_text", "by_first_reading", "not_found", "paired_twice",
+    "votes_no_minutes_link", "votes_not_fetched", "votes_shares", "printed_not_stored", "video_votes",
+    "declared", "declared_result", "same_as_stored", "differs",
+    "opens_document", "earlier_unit", "no_unit", "two_introductions", "unit_stored",
+    "with_number", "number_same", "number_differs", "stored_not_read", "read_not_stored", "number_neither",
+    "heading_differs", "motion", "caption", "consent_failed_against_count", "unread_tallies",
+    "raw_text_bytes", "passage_bytes")
+
+
+def _new_passage_counts() -> dict:
+    counts: dict = {key: 0 for key in _COUNTS}
+    counts["roles"] = {role: 0 for role in ROLES}
+    counts["lengths"] = []
+    return counts
+
+
+def _bands(lengths: list[int]) -> dict:
+    return {
+        "under_600": sum(1 for n in lengths if n < 600),
+        "600_to_1499": sum(1 for n in lengths if 600 <= n < 1500),
+        "1500_to_4999": sum(1 for n in lengths if 1500 <= n < 5000),
+        "5000_and_over": sum(1 for n in lengths if n >= 5000),
+        "median": statistics.median_low(lengths) if lengths else 0,
+    }
+
+
+def _pair(row: dict, parsed: list, first: list) -> tuple[str, int | None]:
+    """How a stored minutes vote is found in its minutes, and the place of the vote it is.
+
+    First as the recovery finds it (`_find_vote`: the parsed vote at the place its
+    `external_id` names when the texts agree, else the one parsed vote with its text). Failing
+    that, when its text is the text of exactly one vote of the reading before the tally rule,
+    it is the rule's vote at that vote's `Ayes:` label. Otherwise it is not found.
+    """
+    hit = _find_vote(parsed, row)
+    if hit is not None:
+        return BY_TEXT, next(place for place, vote in enumerate(parsed) if vote is hit)
+    stored = _norm(row["raw_text"])
+    same = [vote for vote in first if _norm(vote.raw_text) == stored]
+    if len(same) == 1:
+        for place, vote in enumerate(parsed):
+            if vote.tally_start == same[0].tally_start:
+                return BY_FIRST_READING, place
+    return NOT_FOUND, None
+
+
+def _passage_line(meeting: dict, row: dict, how: str, vote, passage, text: str,
+                  unit_vote_id: int | None, item_ids: list[int]) -> dict:
+    line = {
+        "vote_id": row["id"],
+        "meeting_id": meeting["id"],
+        "clip": meeting["clip"],
+        "meeting_date": meeting["meeting_date"].isoformat(),
+        "class": meeting["class"],
+        "paired": how,
+        "raw_text_md5": hashlib.md5((row["raw_text"] or "").encode("utf-8")).hexdigest(),
+        "result": row["result"],
+        "resolution_number": row["resolution_number"],
+        "yeas": row["yeas"],
+        "nays": row["nays"],
+        "abstentions": row["abstentions"],
+    }
+    for name in _PASSAGE_FIELDS:
+        line[name] = getattr(passage, name)
+    line["heading_numbers"] = list(passage.heading_numbers)
+    if passage.role == "consent_block" and len(passage.text) > 2 * CONSENT_KEEP:
+        line["text"] = passage.text[:CONSENT_KEEP] + CUT_MARK + passage.text[-CONSENT_KEEP:]
+    line["unit_vote_id"] = unit_vote_id
+    line["passage_chars"] = len(passage.text)
+    line["tally"] = text[vote.tally_start:vote.block_end].strip()
+    line["after_tally"] = text[vote.block_end:vote.block_end + AFTER_TALLY]
+    line["minutes_url"] = meeting["minutes_url"]
+    line["item_ids"] = item_ids
+    return line
+
+
+def _count_reading(counts: dict, row: dict, vote, line: dict) -> None:
+    counts["roles"][line["role"]] += 1
+    counts["lengths"].append(line["passage_chars"])
+    counts["declared"] += line["declared_text"] is not None
+    if line["declared_result"] is not None:
+        counts["declared_result"] += 1
+        counts["same_as_stored" if line["declared_result"] == row["result"] else "differs"] += 1
+        counts["consent_failed_against_count"] += (
+            line["role"] == "unanimous_consent" and line["declared_result"] == "failed"
+            and vote.result == "passed")
+    counts["opens_document"] += line["opens_document"]
+    counts["earlier_unit"] += not line["opens_document"] and line["unit"] >= 0
+    counts["no_unit"] += line["unit"] < 0
+    counts["unit_stored"] += line["unit_vote_id"] is not None
+    counts["two_introductions"] += line["introductions"] >= 2
+    read, stored = line["number"], row["resolution_number"]
+    counts["with_number"] += read is not None
+    if read is not None and stored is not None:
+        counts["number_same" if read == stored else "number_differs"] += 1
+    elif stored is not None:
+        counts["stored_not_read"] += 1
+    elif read is not None:
+        counts["read_not_stored"] += 1
+    else:
+        counts["number_neither"] += 1
+    counts["heading_differs"] += read is not None and line["heading_numbers"][-1] != read
+    counts["motion"] += line["motion_text"] is not None
+    counts["caption"] += line["caption"] is not None
+    counts["unread_tallies"] += line["unread_tallies"] > 0
+    counts["raw_text_bytes"] += len((row["raw_text"] or "").encode("utf-8"))
+    counts["passage_bytes"] += len(line["text"].encode("utf-8"))
+
+
+def plan_passages(slug: str, since: date, until: date, cache_dir: Path,
+                  clips: Sequence[str] | None = None) -> dict:
+    """Every stored minutes vote of a city's archived meetings dated `since` to `until`, paired
+    with the vote its minutes print, and that vote's reading. Writes nothing.
+
+    The minutes of clip N are `cache_dir/minutes-N.txt`. `clips`, when given, names the
+    meetings to read; the others of the window are left out of every figure.
+
+    A meeting that holds a minutes vote is in one of four states. With no `minutes_url` its
+    votes are `no minutes link`; with no cached text, `minutes not fetched`. When one of its
+    minutes votes holds, word for word, the stored text of a minutes vote of a meeting of the
+    city of another date, it `shares its minutes` with that meeting: nobody knows which of the
+    two the minutes belong to, and its votes are counted and not read. Otherwise its minutes
+    are read with `read_passages`, and each stored minutes vote is paired (`_pair`): `by its
+    text`, `by the first reading`, or `not found in the minutes`. Two or more stored votes
+    paired with one printed vote are `paired twice` and none of them is read. A printed vote
+    no stored vote is paired with is counted `printed_not_stored`.
+
+    Returns `{"tuning", "held", "years", "all", "listed", "held_counts", "shares"}`.
+
+    `tuning` and `held` hold one line for each vote paired once, the lines of meetings whose
+    class is `tuning` apart from those of `held_out` and `reserve` meetings, in the order of
+    the meeting's date, its id and the vote's place in the minutes. A line holds `vote_id`,
+    `meeting_id`, `clip`, `meeting_date`, `class`, `paired`, `raw_text_md5` (of the stored
+    text as stored), the stored `result`, `resolution_number`, `yeas`, `nays` and
+    `abstentions`; every field of the `VotePassage` (`text` whole, but for a consent agenda's
+    vote its first and last 3,000 characters with `[...]` on a line between); `unit_vote_id`
+    (the stored vote paired once with the vote that opened this vote's document, its own id
+    when it opened it, or None); `passage_chars` (the length of the whole passage); `tally`
+    (the tally as the minutes print it); `after_tally` (the minutes' next 400 characters, as
+    they stand, the declaration among them); `minutes_url`; and `item_ids`, the items its
+    active links name.
+
+    `years` holds the counts of each year with a minutes vote and `all` their sums: the
+    meetings by state, the minutes votes by how they were paired, and, over the votes paired
+    once, how many have each field read, how the declared result and the number read compare
+    with the stored `result` and `resolution_number`, the roles, and `passage_chars`.
+
+    `listed` names single votes of tuning meetings only: one `{"kind", "vote_id",
+    "meeting_date", "clip", ...}` for each declared result that is not the stored one (`result
+    differs`, with `result`, `yeas`, `nays` and `declared_text`), each vote `not found in the
+    minutes` and each `paired twice`. `held_counts` gives the same three kinds of the held
+    meetings as numbers. `shares` names the tuning meetings that share their minutes, each
+    with the other clip and its votes; `held_counts["shares"]` counts the held ones.
+
+    Reads in one transaction declared read-only. An unknown city raises ValueError.
+    """
+    cache_dir = Path(cache_dir)
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SET TRANSACTION READ ONLY")
+        cur.execute("SELECT id FROM municipalities WHERE slug = %s", (slug,))
+        city = cur.fetchone()
+        if city is None:
+            raise ValueError(f"no municipality with slug {slug!r}")
+        cur.execute(
+            """SELECT m.id, m.external_id AS clip, m.meeting_date, m.minutes_url
+                 FROM meetings m
+                WHERE m.municipality_id = %s
+                  AND m.external_id ~ '^[0-9]+$'
+                  AND m.meeting_date >= %s
+                  AND m.meeting_date <= %s
+                  AND (%s::text[] IS NULL OR m.external_id = ANY(%s::text[]))
+                ORDER BY m.meeting_date, m.id""",
+            (city["id"], since, until, list(clips) if clips is not None else None,
+             list(clips) if clips is not None else None),
+        )
+        meetings = [dict(row) for row in cur.fetchall()]
+        ids = [m["id"] for m in meetings]
+        rows_by_meeting: dict[int, list[dict]] = {}
+        video_by_meeting: dict[int, int] = {}
+        links: dict[int, list[int]] = {}
+        twins: dict[int, str] = {}
+        if ids:
+            cur.execute(
+                """SELECT v.id, v.meeting_id, v.external_id, v.source, v.result, v.yeas, v.nays, v.abstentions,
+                          v.resolution_number, v.raw_text
+                     FROM votes v
+                    WHERE v.meeting_id = ANY(%s)
+                    ORDER BY v.id""",
+                (ids,),
+            )
+            for row in cur.fetchall():
+                if row["source"] == "minutes_text":
+                    rows_by_meeting.setdefault(row["meeting_id"], []).append(dict(row))
+                elif row["source"] == "video_ocr":
+                    video_by_meeting[row["meeting_id"]] = video_by_meeting.get(row["meeting_id"], 0) + 1
+            cur.execute(
+                """SELECT l.vote_id, l.agenda_item_id
+                     FROM vote_agenda_items l
+                     JOIN votes v ON v.id = l.vote_id
+                    WHERE v.meeting_id = ANY(%s) AND l.is_active
+                    ORDER BY l.vote_id, l.agenda_item_id""",
+                (ids,),
+            )
+            for row in cur.fetchall():
+                links.setdefault(row["vote_id"], []).append(row["agenda_item_id"])
+            # The statement of the plan's count P5: a meeting of another date that holds one of
+            # this meeting's minutes votes word for word.
+            cur.execute(
+                """SELECT DISTINCT v.meeting_id, m2.external_id AS clip, m2.meeting_date, m2.id
+                     FROM votes v
+                     JOIN meetings m1 ON m1.id = v.meeting_id
+                     JOIN votes w ON w.raw_text = v.raw_text AND w.meeting_id <> v.meeting_id
+                                 AND w.source = 'minutes_text'
+                     JOIN meetings m2 ON m2.id = w.meeting_id AND m2.municipality_id = m1.municipality_id
+                                     AND m2.meeting_date <> m1.meeting_date
+                    WHERE v.meeting_id = ANY(%s) AND v.source = 'minutes_text'
+                    ORDER BY v.meeting_id, m2.meeting_date, m2.id""",
+                (ids,),
+            )
+            for row in cur.fetchall():
+                twins.setdefault(row["meeting_id"], str(row["clip"]))
+
+    plan: dict = {"tuning": [], "held": [], "years": {}, "listed": [],
+                  "held_counts": {RESULT_DIFFERS: 0, NOT_FOUND: 0, PAIRED_TWICE: 0, "shares": 0},
+                  "shares": []}
+
+    def name(kind: str, meeting: dict, row: dict, **more) -> None:
+        if meeting["class"] == TUNING:
+            plan["listed"].append({"kind": kind, "vote_id": row["id"],
+                                   "meeting_date": meeting["meeting_date"].isoformat(),
+                                   "clip": meeting["clip"], **more})
+        else:
+            plan["held_counts"][kind] += 1
+
+    for meeting in meetings:
+        meeting["clip"] = str(meeting["clip"])
+        meeting["class"] = meeting_class(meeting["clip"])
+        year = meeting["meeting_date"].year
+        video = video_by_meeting.get(meeting["id"], 0)
+        rows = rows_by_meeting.get(meeting["id"], [])
+        if not rows:
+            if video:
+                plan["years"].setdefault(year, _new_passage_counts())["video_votes"] += video
+            continue
+        counts = plan["years"].setdefault(year, _new_passage_counts())
+        counts["video_votes"] += video
+        counts["meetings"] += 1
+        counts["minutes_votes"] += len(rows)
+        text_path = cache_dir / f"minutes-{meeting['clip']}.txt"
+        if not meeting["minutes_url"]:
+            counts["no_minutes_link"] += 1
+            counts["votes_no_minutes_link"] += len(rows)
+            continue
+        if not text_path.is_file():
+            counts["not_fetched"] += 1
+            counts["votes_not_fetched"] += len(rows)
+            continue
+        if meeting["id"] in twins:
+            counts["shares"] += 1
+            counts["votes_shares"] += len(rows)
+            if meeting["class"] == TUNING:
+                plan["shares"].append({"clip": meeting["clip"], "meeting_date": meeting["meeting_date"].isoformat(),
+                                       "with": twins[meeting["id"]], "votes": len(rows)})
+            else:
+                plan["held_counts"]["shares"] += 1
+            continue
+
+        counts["minutes_read"] += 1
+        text = text_path.read_text(encoding="utf-8")
+        parsed = parse_minutes(text).votes
+        first = votes_as_first_read(text)
+        passages = read_passages(text)
+        found: dict[int, list[tuple[dict, str]]] = {}
+        for row in rows:
+            how, place = _pair(row, parsed, first)
+            if place is None:
+                counts["not_found"] += 1
+                name(NOT_FOUND, meeting, row)
+            else:
+                found.setdefault(place, []).append((row, how))
+        counts["printed_not_stored"] += len(parsed) - len(found)
+        once = {place: pairs[0] for place, pairs in found.items() if len(pairs) == 1}
+        for place in sorted(found):
+            if place not in once:
+                for row, _how in found[place]:
+                    counts["paired_twice"] += 1
+                    name(PAIRED_TWICE, meeting, row)
+                continue
+            row, how = once[place]
+            counts["by_text" if how == BY_TEXT else "by_first_reading"] += 1
+            passage = passages[place]
+            unit_row = once.get(passage.unit)
+            line = _passage_line(meeting, row, how, parsed[place], passage, text,
+                                 unit_row[0]["id"] if unit_row else None, links.get(row["id"], []))
+            _count_reading(counts, row, parsed[place], line)
+            if line["declared_result"] is not None and line["declared_result"] != row["result"]:
+                name(RESULT_DIFFERS, meeting, row, result=row["result"], yeas=row["yeas"], nays=row["nays"],
+                     declared_text=line["declared_text"])
+            plan[TUNING if meeting["class"] == TUNING else "held"].append(line)
+
+    total = _new_passage_counts()
+    for counts in plan["years"].values():
+        for key in _COUNTS:
+            total[key] += counts[key]
+        for role in ROLES:
+            total["roles"][role] += counts["roles"][role]
+        total["lengths"] += counts["lengths"]
+    for counts in [*plan["years"].values(), total]:
+        counts["passage_chars"] = _bands(counts.pop("lengths"))
+    plan["all"] = total
+    return plan
+
+
+# --- The sample of readings ------------------------------------------------------------------
+
+SAMPLE_PER_YEAR = 30
+SAMPLE_RARE = 30
+RARE = "rare"
+_COMMON_ROLES = ("adoption", "unanimous_consent", "consent_block")
+SAMPLE_COLUMNS = ("n", "stratum", "vote_id", "clip", "meeting_date", "role", "declared_result", "stored_result",
+                  "number", "unit_vote_id", "opens_document", "proposed", "wrong_fields", "quote", "operator",
+                  "operator_note")
+
+
+def _sample_key(line: dict) -> str:
+    return hashlib.md5(f"passage-sample:{line['vote_id']}".encode()).hexdigest()
+
+
+def _is_rare(line: dict) -> bool:
+    return (line["role"] not in _COMMON_ROLES
+            or (line["declared_result"] is not None and line["declared_result"] != line["result"])
+            or line["introductions"] >= 2)
+
+
+def _minutes_order(line: dict) -> tuple:
+    return (line["meeting_date"], line["meeting_id"], line["index"])
+
+
+def sample_passages(passages: Iterable[dict]) -> list[dict]:
+    """The sample of readings a person rules on, drawn from the lines of the tuning file.
+
+    Every line must be a tuning meeting's; a line of another class is a ValueError, so the
+    held file cannot be sampled. The population is the lines whose clip is not one of
+    `AUTHOR_READ_CLIPS`. The year stratum is, for each year, the 30 votes with the lowest
+    `md5('passage-sample:' + str(vote_id))`. The rare stratum is drawn from the rest: the
+    votes whose role is not `adoption`, `unanimous_consent` or `consent_block`, or whose
+    declared result is not the stored one, or whose span holds two or more introductions;
+    the 30 of them with the lowest such md5, all when there are fewer.
+
+    Returns one row for each vote drawn, the years' strata in the order of the years and
+    then the rare one, each in the order of the minutes: the sixteen `SAMPLE_COLUMNS` (`n`
+    from 1; `stratum` the year or `rare`; the last five empty), and beside them `passage`,
+    the line itself, and `unit_passage`, the line of the vote `unit_vote_id` names when that
+    is another vote of the file, else None. The same lines give the same rows.
+    """
+    lines = list(passages)
+    for line in lines:
+        if line["class"] != TUNING:
+            raise ValueError(f"a line of a {line['class']} meeting: the sample is drawn from tuning meetings only")
+    by_id = {line["vote_id"]: line for line in lines}
+    population = [line for line in lines if line["clip"] not in AUTHOR_READ_CLIPS]
+    drawn: list[tuple[str, dict]] = []
+    taken: set[int] = set()
+    for year in sorted({line["meeting_date"][:4] for line in population}):
+        of_year = sorted((line for line in population if line["meeting_date"][:4] == year), key=_sample_key)
+        stratum = sorted(of_year[:SAMPLE_PER_YEAR], key=_minutes_order)
+        drawn += [(year, line) for line in stratum]
+        taken |= {line["vote_id"] for line in stratum}
+    rest = sorted((line for line in population if line["vote_id"] not in taken and _is_rare(line)), key=_sample_key)
+    drawn += [(RARE, line) for line in sorted(rest[:SAMPLE_RARE], key=_minutes_order)]
+
+    rows = []
+    for n, (stratum, line) in enumerate(drawn, start=1):
+        unit = line["unit_vote_id"]
+        rows.append({
+            "n": n, "stratum": stratum, "vote_id": line["vote_id"], "clip": line["clip"],
+            "meeting_date": line["meeting_date"], "role": line["role"],
+            "declared_result": line["declared_result"], "stored_result": line["result"],
+            "number": line["number"], "unit_vote_id": unit, "opens_document": line["opens_document"],
+            "proposed": "", "wrong_fields": "", "quote": "", "operator": "", "operator_note": "",
+            "passage": line,
+            "unit_passage": by_id.get(unit) if unit is not None and unit != line["vote_id"] else None,
+        })
+    return rows

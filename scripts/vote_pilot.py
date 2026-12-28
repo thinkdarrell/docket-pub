@@ -58,6 +58,56 @@ gives (failed when the nays outnumber the ayes, else passed). `first and last he
 differ` counts the votes with a number whose passage's last heading line prints another.
 A unit is a document some vote names as its own; `with more than one vote` counts the
 units two or more votes name. Exit 0; 2 for a clip named whose text is not in the cache.
+
+    python scripts/vote_pilot.py passages --city SLUG --since DATE --until DATE --cache DIR --out-dir DIR [--clip N ...]
+
+Pairs every stored minutes vote of the city's archived meetings of the window (of the clips
+named, when any is) with the vote its minutes print, `--cache DIR/minutes-<clip>.txt`, and
+writes each paired vote's reading, one JSON object a line, to `passages-tuning.jsonl` for
+the tuning meetings and `passages-held.jsonl` for the `held_out` and `reserve` meetings. No
+session of the pilot opens the held file until part two's rules are frozen. A meeting with
+no minutes link, with no cached text, or whose stored votes are word for word those of a
+meeting of another date (`shares its minutes`) is counted and not read. A stored vote is
+paired `by its text` (the vote the tally rule reads with its stored text), else `by the
+first reading` (its text is a vote's of the reading before the tally rule: the rule's vote
+at the same `Ayes:` label), else it is `not found`; stored votes that pair with one printed
+vote are `paired twice` and not read. It prints, for each year and then for `all`,
+
+    <year>: meetings=<n> minutes read=<n> no minutes link=<n> minutes not fetched=<n> shares its minutes=<n>
+    <year>: minutes votes=<n> paired=<n> (by its text=<n>, by the first reading=<n>) not found=<n> paired twice=<n> not read=<n> | printed and not stored=<n> | video votes=<n>
+    <year>: not read: no minutes link=<n> minutes not fetched=<n> shares its minutes=<n>
+    <year>: declared=<n> declared result=<n> same as stored=<n> differs=<n>
+    <year>: opens a document=<n> takes an earlier vote's unit=<n> no unit=<n> two or more introductions=<n>
+    <year>: a unit that is a stored vote=<n> unanimous consent declared failed though its count passes=<n> a tally inside the passage that was not read=<n>
+    <year>: with a number=<n> stored number the same=<n> differs=<n> stored and not read=<n> read and not stored=<n> neither=<n> | first and last heading differ=<n>
+    <year>: motion=<n> caption=<n>
+    <year>: roles: adoption=<n> ... unknown=<n>
+    <year>: passage chars under 600=<n> 600 to 1499=<n> 1500 to 4999=<n> 5000 and over=<n> median=<n>
+    <year>: bytes: stored raw_text=<n> passages=<n> (consent passages cut to 6000)
+    <year>: shares: paired <x>% of the votes of minutes read, declared <x>% of the paired, unknown <x>% of the paired
+
+`paired + not found + paired twice + not read` is `minutes votes`. Every line from
+`declared` on counts the paired votes. Then, for tuning meetings only,
+
+    result differs: vote <id> <date> clip <clip> stored <result> <yeas>-<nays> declared "<declared_text>"
+    not found in the minutes: vote <id> <date> clip <clip>
+    paired twice: vote <id> <date> clip <clip>
+    shares its minutes: <date> clip <clip> with clip <N> votes=<n>
+
+and of the held meetings one line of counts, `held meetings, counted and not listed: ...`,
+then `wrote: <file> votes=<n>` for the two files. Exit 0; 2 for an unknown city.
+
+    python scripts/vote_pilot.py sample-passages --passages FILE --out-dir DIR
+
+Needs no database. Draws the sample of readings a person rules on from `FILE`, the tuning
+file of `passages`, and writes `passage-sample.tsv` (one row a vote, the last five columns
+empty: `proposed`, `wrong_fields`, `quote`, `operator`, `operator_note`) and
+`passage-sample.md`, the sheet read beside it. The clips the plan's author read are left
+out; each year gives the 30 votes with the lowest md5 of `passage-sample:<vote id>`, and
+the rest gives up to 30 rare ones (a role that is not an adoption, unanimous consent or the
+consent agenda's; a declared result that is not the stored one; two or more introductions).
+Run twice on one file it writes the same bytes. It prints counts only. Exit 0; 2 for a
+file that holds a line of a meeting that is not a tuning meeting, with nothing written.
 """
 
 import argparse
@@ -122,6 +172,162 @@ def _read(args) -> int:
     return 0
 
 
+def _counts_lines(label: str, c: dict) -> list[str]:
+    paired = c["by_text"] + c["by_first_reading"]
+    not_read = c["votes_no_minutes_link"] + c["votes_not_fetched"] + c["votes_shares"]
+    chars = c["passage_chars"]
+    return [
+        (f"{label}: meetings={c['meetings']} minutes read={c['minutes_read']} no minutes link={c['no_minutes_link']} "
+         f"minutes not fetched={c['not_fetched']} shares its minutes={c['shares']}"),
+        (f"{label}: minutes votes={c['minutes_votes']} paired={paired} (by its text={c['by_text']}, "
+         f"by the first reading={c['by_first_reading']}) not found={c['not_found']} "
+         f"paired twice={c['paired_twice']} not read={not_read} | printed and not stored={c['printed_not_stored']} "
+         f"| video votes={c['video_votes']}"),
+        (f"{label}: not read: no minutes link={c['votes_no_minutes_link']} "
+         f"minutes not fetched={c['votes_not_fetched']} shares its minutes={c['votes_shares']}"),
+        (f"{label}: declared={c['declared']} declared result={c['declared_result']} "
+         f"same as stored={c['same_as_stored']} differs={c['differs']}"),
+        (f"{label}: opens a document={c['opens_document']} takes an earlier vote's unit={c['earlier_unit']} "
+         f"no unit={c['no_unit']} two or more introductions={c['two_introductions']}"),
+        (f"{label}: a unit that is a stored vote={c['unit_stored']} "
+         f"unanimous consent declared failed though its count passes={c['consent_failed_against_count']} "
+         f"a tally inside the passage that was not read={c['unread_tallies']}"),
+        (f"{label}: with a number={c['with_number']} stored number the same={c['number_same']} "
+         f"differs={c['number_differs']} stored and not read={c['stored_not_read']} "
+         f"read and not stored={c['read_not_stored']} neither={c['number_neither']} "
+         f"| first and last heading differ={c['heading_differs']}"),
+        f"{label}: motion={c['motion']} caption={c['caption']}",
+        f"{label}: roles: " + " ".join(f"{role}={c['roles'][role]}" for role in sorted(c["roles"])),
+        (f"{label}: passage chars under 600={chars['under_600']} 600 to 1499={chars['600_to_1499']} "
+         f"1500 to 4999={chars['1500_to_4999']} 5000 and over={chars['5000_and_over']} median={chars['median']}"),
+        (f"{label}: bytes: stored raw_text={c['raw_text_bytes']} passages={c['passage_bytes']} "
+         f"(consent passages cut to 6000)"),
+        (f"{label}: shares: paired {_share(paired, c['minutes_votes'] - not_read)} of the votes of minutes read, "
+         f"declared {_share(c['declared'], paired)} of the paired, "
+         f"unknown {_share(c['roles']['unknown'], paired)} of the paired"),
+    ]
+
+
+def passages_listing(plan: dict) -> list[str]:
+    lines = []
+    for year in sorted(plan["years"]):
+        lines += _counts_lines(str(year), plan["years"][year])
+    lines += _counts_lines("all", plan["all"])
+    for kind in (vote_pilot.RESULT_DIFFERS, vote_pilot.NOT_FOUND, vote_pilot.PAIRED_TWICE):
+        for v in plan["listed"]:
+            if v["kind"] != kind:
+                continue
+            line = f"{kind}: vote {v['vote_id']} {v['meeting_date']} clip {v['clip']}"
+            if kind == vote_pilot.RESULT_DIFFERS:
+                line += f" stored {v['result']} {v['yeas']}-{v['nays']} declared \"{v['declared_text']}\""
+            lines.append(line)
+    lines += [f"{vote_pilot.SHARES}: {m['meeting_date']} clip {m['clip']} with clip {m['with']} votes={m['votes']}"
+              for m in plan["shares"]]
+    held = plan["held_counts"]
+    lines.append(
+        f"held meetings, counted and not listed: {vote_pilot.RESULT_DIFFERS}={held[vote_pilot.RESULT_DIFFERS]} "
+        f"{vote_pilot.NOT_FOUND}={held[vote_pilot.NOT_FOUND]} {vote_pilot.PAIRED_TWICE}={held[vote_pilot.PAIRED_TWICE]} "
+        f"meetings that share their minutes={held['shares']}")
+    return lines
+
+
+def _passages(args) -> int:
+    plan = vote_pilot.plan_passages(args.city, args.since, args.until, args.cache, args.clip)
+    print("\n".join(passages_listing(plan)))
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    for name, lines in (("passages-tuning.jsonl", plan["tuning"]), ("passages-held.jsonl", plan["held"])):
+        path = args.out_dir / name
+        path.write_text("".join(json.dumps(line, ensure_ascii=False) + "\n" for line in lines), encoding="utf-8")
+        print(f"wrote: {path} votes={len(lines)}")
+    return 0
+
+
+SHEET_WHOLE = 1600     # a passage shorter than this is shown whole on the sheet
+SHEET_END = 800        # of a longer one, its first and its last so many characters
+
+
+def _cell(value) -> str:
+    if value is None:
+        return ""
+    if value is True:
+        return "yes"
+    if value is False:
+        return "no"
+    return str(value)
+
+
+def sample_tsv(rows: list[dict]) -> str:
+    lines = ["\t".join(vote_pilot.SAMPLE_COLUMNS)]
+    lines += ["\t".join(_cell(row[column]) for column in vote_pilot.SAMPLE_COLUMNS) for row in rows]
+    return "".join(line + "\n" for line in lines)
+
+
+def _block(text: str) -> list[str]:
+    return [("    " + line).rstrip() for line in text.strip("\n").split("\n")] + [""]
+
+
+def _as_read(value) -> str:
+    return "none read" if value is None else f'"{value}"'
+
+
+def sample_sheet(rows: list[dict]) -> str:
+    out = [
+        f"# The passage sample: {len(rows)} votes of the tuning meetings",
+        "",
+        ("One section for each row of `passage-sample.tsv`, by its `n`. Each gives what the reader "
+        "(`docket.analysis.vote_passage.read_passages`) read for one stored vote, and the minutes' own words beside "
+        "it: the passage (from where the vote's document is introduced, or from the end of the vote before, to its "
+        "tally), the tally, and the 400 characters the minutes print after the tally, where the presiding officer's "
+        "declaration stands. A row is `right` when the role, the declared result, the number (or its absence), "
+        "whether the vote opens a document, and the unit are each what the minutes say."),
+        "",
+    ]
+    for row in rows:
+        p = row["passage"]
+        out += [f"## {row['n']}. vote {p['vote_id']}, {p['meeting_date']}, clip {p['clip']}, stratum {row['stratum']}",
+                "", f"Minutes: {p['minutes_url']}", ""]
+        if p["unit_vote_id"] is None:
+            unit = "none of the stored votes" if p["unit"] >= 0 else "none"
+        elif row["unit_passage"] is None:
+            unit = "its own"
+        else:
+            u = row["unit_passage"]
+            unit = f"vote {u['vote_id']} (number {_cell(u['number']) or 'none'}; caption {_as_read(u['caption'])})"
+        out += [
+            (f"As read: role `{p['role']}`; declared result `{_cell(p['declared_result']) or 'none'}`; stored result "
+            f"`{p['result']}` ({p['yeas']}-{p['nays']}); number `{_cell(p['number']) or 'none'}`; opens a document: "
+            f"{_cell(p['opens_document'])}; unit: {unit}."),
+            "",
+        ]
+        text = p["text"]
+        if len(text) < SHEET_WHOLE:
+            out += [f"Passage ({p['passage_chars']} characters, whole):", ""] + _block(text)
+        else:
+            out += [f"Passage ({p['passage_chars']} characters; its first and last {SHEET_END}):", ""]
+            out += _block(text[:SHEET_END])[:-1] + ["    [...]"] + _block(text[-SHEET_END:])
+        out += ["Tally:", ""] + _block(p["tally"])
+        out += [f"After the tally, the minutes' next {vote_pilot.AFTER_TALLY} characters:", ""] + _block(p["after_tally"])
+        out += [f"Declaration as read: {_as_read(p['declared_text'])}", "",
+                f"Motion as read: {_as_read(p['motion_text'])}", "",
+                f"Caption as read: {_as_read(p['caption'])}", ""]
+    return "\n".join(out)
+
+
+def _sample(args) -> int:
+    lines = [json.loads(line) for line in args.passages.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = vote_pilot.sample_passages(lines)
+    left_out = sum(1 for line in lines if line["clip"] in vote_pilot.AUTHOR_READ_CLIPS)
+    print(f"lines={len(lines)} of the clips read by eye, left out={left_out} population={len(lines) - left_out}")
+    for stratum in sorted({row["stratum"] for row in rows}):
+        print(f"stratum {stratum}={sum(1 for row in rows if row['stratum'] == stratum)}")
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    for name, body in (("passage-sample.tsv", sample_tsv(rows)), ("passage-sample.md", sample_sheet(rows))):
+        path = args.out_dir / name
+        path.write_text(body, encoding="utf-8")
+        print(f"wrote: {path} rows={len(rows)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -138,6 +344,20 @@ def main(argv: list[str] | None = None) -> int:
     read.add_argument("--cache", required=True, type=Path, help="the directory of cached minutes texts, minutes-<clip>.txt")
     read.add_argument("--clip", action="append", help="a clip to read; may be given more than once (default: every text)")
     read.set_defaults(run=_read)
+
+    passages = commands.add_parser("passages", help="pair the stored minutes votes with their minutes; write the readings")
+    passages.add_argument("--city", required=True)
+    passages.add_argument("--since", required=True, type=date.fromisoformat)
+    passages.add_argument("--until", required=True, type=date.fromisoformat)
+    passages.add_argument("--cache", required=True, type=Path, help="the directory of cached minutes texts, minutes-<clip>.txt")
+    passages.add_argument("--out-dir", required=True, type=Path)
+    passages.add_argument("--clip", action="append", help="a clip to read; may be given more than once (default: every meeting)")
+    passages.set_defaults(run=_passages)
+
+    sample = commands.add_parser("sample-passages", help="draw the sample of readings from the tuning file; no database")
+    sample.add_argument("--passages", required=True, type=Path, help="passages-tuning.jsonl")
+    sample.add_argument("--out-dir", required=True, type=Path)
+    sample.set_defaults(run=_sample)
 
     args = parser.parse_args(argv)
     try:
