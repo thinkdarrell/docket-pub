@@ -1,0 +1,696 @@
+# Birmingham vote linking, the pilot, part one: the agenda items and the votes of 2022, 2016 and 2010 read in full on a local copy, with figures
+
+This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
+
+This document must be maintained in accordance with `plans/PLANS.md`.
+
+## Purpose / Big Picture
+
+docket.pub files each Birmingham City Council vote under the agenda item it was on. A reading of production on 2026-12-27 (`docs/research/2026-12-27-unlinked-votes-diagnosis/README.md`) found 3,983 of 10,520 votes with no item and about half of a sample of the existing links wrong, and the operator agreed an outline of six steps to mend it (`plan-outline.md` in that directory, revision 5). Step 1, which stops the matcher filing votes under agenda headings, is built (`plans/active/birmingham-vote-links-stop-the-damage.md`). The next three steps are the expensive ones: give every agenda item of 2008 to 2023 its full text from the city's agenda PDF (step 2), read each vote's own passage from the city's minutes, with its motion, what the presiding officer declared, and the part the vote played (step 3), and match passage against item again (step 4). The outline puts a pilot before them: take three years, 2022, 2016 and 2010, through steps 2, 3 and 4 end to end before building any of them for sixteen years, so that each design meets real documents first and the accuracy bar the operator set is measured once on a small scale.
+
+The bar, set by the operator on 2026-12-27: on a held-out, hand-checked sample of 300 links at least 97% right overall and at least 95% for each automated method, and of 100 votes left unlinked or marked as having no item at most 5 that should have had a link. The operator accepted more hand rulings in step 5 as the price.
+
+The pilot is two plans, because it is more than one plan's worth and because the design of the rematch depends on what the first half finds in the documents. This plan is part one. It writes nothing to production. It copies the three years' rows from production, read-only, into a database on the operator's own machine, and does everything else there and in files. After it, four things exist that do not exist now. A command that makes that local copy and refuses to write anywhere else. The three years' agenda items on the copy holding the agenda PDF's text, with the figures that say whether the city's agenda PDFs for those years still serve and parse. A reader that gives, for each vote the minutes print, the vote's own passage, the number of its document, its motion, the presiding officer's declaration, the declared result and the vote's role, with the figures that say how often each is read and a sample of its readings that the operator has ruled on. And a research record, `docs/research/2026-12-28-vote-linking-pilot/`, that answers the first two of the pilot's four questions with those figures and hands part two what it needs.
+
+Part two, a successor plan named `birmingham-vote-linking-pilot-rematch` and not authored here, matches passage against item on the same copy, has the operator rule on a tuning sample and then on a held-out sample, measures the bar, and counts the votes left for rulings. This plan fixes now the things part two cannot fix later: which meetings are held out, that no session reads them row by row, how a sample file is kept and who rules on it.
+
+How to see it working. In the repository, the tests named under Validation and Acceptance fail before each milestone's change and pass after, and `./tools/verify` passes at the end of every milestone. On the operator's machine, `scripts/pilot_snapshot.py meetings --run /home/thinkdarrell/docket-pub-runs/vote-pilot` lists the three years' meetings with their class; `scripts/hide_heading_links.py check --city birmingham --by-year`, run against the copy, prints `check: ok`; `scripts/vote_pilot.py passages` prints, year by year, how many stored votes were found in their minutes and how many have a declaration, a role and a number; and the research record's README states each figure with the command that printed it.
+
+## Progress
+
+Seven milestones, each one session. A completed entry is written as `- [x] (YYYY-MM-DD HH:MMZ) <text>` with the time the work was observed, never an estimate, and an entry's text is never reworded once written (decision `0037`; the judge in `docs/capabilities/judge-milestone.md` identifies entries by their text). As authored on 2026-12-28 (UTC), nothing has been executed.
+
+- [ ] M1: `scripts/pilot_snapshot.py`, over `src/docket/services/pilot_snapshot.py`, creates a local database named `docket_pilot_votes`, exports a city's rows for named years from any database in one read-only transaction to files with a manifest, loads those files into the local database and into no database of another name, prints the copy's address only when it is the copy, and lists each meeting with its class (`held_out`, `reserve`, `tuning`); proved on seeded throwaway databases.
+- [ ] M2: on the copy, step 1's links to headings are hidden and the check passes; the agenda items of each of the three years are matched to the city's cached agenda PDFs by the existing dry run and, for each year the dry run does not stop, the text is written to the copy; each year's figures and a reading of the rows that did not match are recorded in `docs/research/2026-12-28-vote-linking-pilot/`.
+- [ ] M3: `item_sections` in `src/docket/analysis/agenda_parser.py` gives each agenda item the section heading it stands under, and `scripts/vote_pilot.py items` writes the copy's items that are not headings, each with its full text and its section, to one file for the tuning meetings and one for the held meetings, and prints each year's share with full text and with a section.
+- [ ] M4: `read_passages` in `src/docket/analysis/vote_passage.py` gives, for each vote a minutes text prints, its own passage, the number of its document, its caption, its motion, the declaration, the declared result, its role and the vote that opened its document; `scripts/vote_pilot.py read` prints the totals over cached texts; proved on three whole minutes texts saved as fixtures, with the expected readings this plan states.
+- [ ] M5: `scripts/vote_pilot.py passages` pairs every stored minutes vote of the copy with the vote its minutes print and writes each one's reading to a file, prints for each year how many were paired and how many have each field, and lists where the declared result differs from the stored one; `scripts/vote_pilot.py sample-passages` draws the reading sample; proved on seeded rows and run on the copy.
+- [ ] M6: the reading: the sample of passages drawn from the tuning meetings is read row by row against the minutes' words, and `docs/research/2026-12-28-vote-linking-pilot/passage-sample.tsv` holds a proposed verdict and the quoted words for every row, with the sheet the operator reads beside it.
+- [ ] M7: the close: the research record's README answers, with figures, whether the agenda PDFs of the three years serve and parse and whether the passage reader gives the motion, the declared result and the role, as the operator's rulings on the sample count them; the specs say what code now exists; the durable decisions are in `docs/decisions/`; `docs/DEBT.md` carries what part two and steps 2 and 3 inherit.
+
+## Surprises & Discoveries
+
+As authored on 2026-12-28 (UTC), nothing has been executed. The observations below are the author's, made while writing the plan, each from a command the author ran; none is a milestone's.
+
+- Observation (author, 2026-12-28): the city's Granicus host answered this machine. Seven requests were made from the Legion's WSL terminal between 09:50 and 09:53 UTC, at least three seconds apart: `https://bhamal.granicus.com/AgendaViewer.php?view_id=2&clip_id=<clip>` for clips 1572 (twice), 440, 482, 952, 985 and 1602. Each answered 200 with `application/pdf`, 48,859 to 322,660 bytes. The author had been told the host is not reachable from this machine, and `docs/DEBT.md` row `D117` says "Granicus refuses the development machine"; on this day it did not.
+  Evidence: `curl -sS -L -o agenda-<clip>.pdf -w '%{http_code} %{content_type} %{size_download}'`, which printed `200 application/pdf 134987` for clip 1572.
+
+- Observation (author, 2026-12-28): five of the five council agendas fetched hold native text and the repository's parser reads them. `extract_text_from_pdf` and `parse_agenda` gave 30 items for clip 482 (2010-09-21), 55 for 952 (2016-04-12), 69 for 985 (2016-09-13), 35 for 1572 (2022) and 33 for 1602 (2022), no number printed twice, bodies averaging 503 to 1,465 characters. Clip 440 (2010-01-19) is a meeting of type `other`, an election night, and its PDF holds 150 characters and no item; the existing commands read council meetings only.
+  Evidence: the author's uncommitted script over the six files; the counts are restated under Context, "What the author measured".
+
+- Observation (author, 2026-12-28): in the minutes of the three years a sentence of the presiding officer follows every tally. Over the 33 minutes texts of 2010, 2016 and 2022 already cached in the main checkout (`/home/thinkdarrell/docket-pub/data/minutes_cache/vote-numbers/`), `parse_minutes` read 496 votes, and after each of the 496 the words `Presiding Officer declared` begin between 50 and 99 characters after the end of the vote's tally. The words say what was voted on: `the resolution adopted` (236), `the ordinance adopted` (79), `the motion to give unanimous consent for adoption of said resolution adopted` (67), `said resolutions and ordinances adopted` (32, the consent agenda), `the motion to amend the resolution adopted` (10), `the ordinance NOT adopted` (4), and a tail of single forms.
+  Evidence: the author's uncommitted script; the table is restated under Context.
+
+- Observation (author, 2026-12-28): this worktree has no `venv/`. `ls venv/bin/python` printed `No such file or directory`. The author ran the repository's code with the main checkout's interpreter and this worktree's `src` on the path.
+  Evidence: the `ls` line; `python -c "import docket; print(docket.__file__)"` with `PYTHONPATH=<worktree>/src` printed the worktree's path.
+
+## Decision Log
+
+Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
+
+- Decision: The pilot writes nothing to production. The three years' rows are exported from production in one read-only transaction and loaded into a database on the operator's machine, `docket_pilot_votes` (the copy), and every write of the pilot (step 1's hide, the agenda text, later the rematch) is made there.
+  Rationale: The pilot's product is evidence and working code paths. Every figure it needs can be had from the rows as they stand plus the city's documents; none needs a row changed on production. A copy also removes the pilot's dependence on step 1's operator steps (`D266`), which have not been run: the hide is run on the copy. It lets a milestone session, which may not reach production, run the real commands on real rows. And it puts no byte on a 1 GB volume that stands at 440 MB. The cost is that the copy is a snapshot: a vote changed on production afterwards is not changed on it (see "Work in flight, and sequencing").
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: The pilot is two plans. This one makes the copy and reads both sides in full; `birmingham-vote-linking-pilot-rematch` matches them, samples, and measures the bar.
+  Rationale: Counted honestly the pilot is twelve or thirteen milestones with four operator steps between them, where step 1 was eight. `plans/PLANS.md` allows one composition for work too big for a file: two plans, the first naming its successor. The seam is real: the rematch's rules (which anchors, what weights) depend on what the items and the passages turn out to hold, and this plan measures that.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: Every meeting of the three years has a class, a pure function of its clip id: `int(md5(external_id).hexdigest()[:8], 16) % 4`, where 0 is `held_out`, 1 is `reserve` and 2 and 3 are `tuning`. No session of this plan or of part two's tuning reads a row of a `held_out` or `reserve` meeting: commands may count over them, and they write their rows to a separate file that no session opens until part two's rules are frozen at a named commit.
+  Rationale: The bar is a held-out figure, and a sample is held out only if nothing that shaped the rules ever read it. Holding out whole meetings, not single links, keeps a meeting's neighbouring votes and its agenda's wording out of the tuning as well. The class is fixed by arithmetic before any row is read, so nobody chooses it. `reserve` is a second held-out set for the case that the first is spoiled (a rule changed after the held-out run was read). By the author's count over the meetings table of the stale local database, which is not production: 2010 has 13 held-out, 9 reserve and 31 tuning meetings, 2016 has 12, 13 and 28, 2022 has 16, 15 and 22.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: On the copy, step 1's hide is run with the two rulings files as committed (`docs/runbooks/birmingham-heading-links-kept.md`, 17 proposed `keep` lines; `docs/runbooks/birmingham-votes-no-item.md`, 23 proposed `procedural` lines), which the operator has not approved.
+  Rationale: The pilot must stand on the state step 1 leaves, or its count of existing links holds thousands that point at headings. The rulings bind nothing on production, and a ruling the operator later changes moves at most a few dozen links of the three years. Put to the operator as open question 4.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: The agenda text is matched with the existing commands unchanged (`scripts/match_agenda_text.py fetch`, `dry-run`, `apply`). When a year's dry run stops (exit 4, more than 5% of marker rows unmatched) nothing is written for that year, the M2 session records the forms that did not match and changes no rule, and the year's items go on with the text they have.
+  Rationale: The first question of the pilot is whether the design of step 2, as built for 2024 to 2026, holds for older years; the answer is the existing code's own figures. A session that mends the parser until a year passes has answered a different question and left nothing to compare. A stop is a finding for the operator and for step 2's plan, and the directing session revises this plan if a year must be mended before part two.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: An item's section is computed (`item_sections`) and carried in the pilot's files. It is not written to `agenda_items.section`, on the copy or anywhere, and `apply_window` is not changed.
+  Rationale: The outline says to store the section in "the existing empty `section` column". The column is not unread: `item_detail.html` prints `item.section` in the item page's byline and six queries of `src/docket/services/query.py` select it, so a stored section appears on every Birmingham item page. Whether it should is step 2's decision, with the operator; the pilot needs only the value.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: A meeting with votes and no stored item is left as it is. Its votes are counted as `source missing`, the state step 1's check already gives them.
+  Rationale: The outline's step 2 says to include the 30 such meetings, and `plan_window` skips a meeting with the reason `no stored items`; inserting a whole meeting's items is new code with its own questions (ids, video times, what the daily ingest then does). The diagnosis counted one such council meeting of 12 votes in 2010 to 2014, seven in 2015 to 2019 and fourteen from 2020; count P1 says how many fall in the three years. Left to step 2's plan.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: A vote's role and result are read from the presiding officer's declaration, the sentence that follows the tally, and only failing that from the motion before it.
+  Rationale: The declaration followed all 496 tallies the author counted, it is the minutes' own statement of what the vote decided, and its wording is far more regular than the motions' (`moved its adoption`, `made a motion that said resolution be adopted`, `moved their adoption`, a motion to amend in free words). It also gives the result where the count misleads: `the motion to give unanimous consent NOT granted`, `the ordinance NOT adopted`, and a resolution of denial adopted nine to nothing against the application (`D258`).
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: The number of a vote's document is the first heading line after the introduction of that document, and a consent-agenda vote and a vote with no introduction have none. `own_number` in `src/docket/analysis/vote_resolution_extractor.py`, which takes the last heading of the passage, is not edited.
+  Rationale: A document quotes other documents. In the minutes of 2010-08-24 (clip 478) the passage of Ordinance No. 10-112 holds `RESOLUTION NO. 1197-10` forty lines further down, quoted in a recital; the last heading is the wrong one and the first is the document's own (`D255` names this fault). Editing `own_number` would change the daily reader and trip `D255`'s trigger; the pilot counts how often the two disagree and leaves the edit to step 3's plan.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: The passages go to files. No column of `votes` is written by this plan, on the copy or anywhere: not `raw_text`, not `caption`, `motion_text`, `declared_text` or `vote_role`.
+  Rationale: The outline's step 3 stores the passage "in place of the 1,500-character slice". `votes.raw_text` is the key by which three services find a stored vote in its minutes (`_find_vote` in `vote_number_recovery.py`, `_own_tally` in `minutes_reread.py`, and the pairing of `plan_reread`, each by the stored text's words), so replacing it is a change with readers to trace and is step 3's. The pilot's questions are answered by the readings themselves; a write path would be built before anyone knows whether the readings are right.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: `caption`, for a Birmingham vote, is read as the opening of the vote's document as the minutes print it: from its heading line (or, with none, from the end of the introduction line) to the first full stop that ends a line, at most 400 characters.
+  Rationale: The column was made for Mobile, whose minutes print a caption for each item; Birmingham's print the whole document. Its opening sentence says what the document is and is what a reader or a matcher would want first. Put to the operator as open question 5.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: A session proposes each verdict of a sample and the operator rules. A sample row counts as right only when the operator's column says `right`. The reader is promoted to part two as it stands when at least 86 of the 90 rows of the year stratum are right; below that, part two opens with a milestone that mends the reader and draws a fresh sample from tuning meetings.
+  Rationale: The diagnosis's sample was read by Claude and, as its README says, not by the operator; a figure the bar is held to needs the operator's eye. 86 of 90 is 95.6%, the per-method bar. Put to the operator as open question 2.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: A meeting whose stored votes are word for word another day's (`D263`) is listed as `shares its minutes`, both meetings of the pair, and is left out of every sample and counted apart.
+  Rationale: Two of the five pairs `D263` names lie in the pilot's years: clips 953 (2016-04-19) and 952 (2016-04-12), 21 votes, and clips 454 (2010-03-30) and 453 (2010-03-23), 18 votes. Nobody has read which meeting of either pair holds the wrong minutes, and a link from a vote of the wrong day to an item of this day's agenda cannot be judged. Put to the operator as open question 1.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: The city's documents, the snapshot and every output file are kept in `/home/thinkdarrell/docket-pub-runs/vote-pilot/`, outside the repository; the research record holds the listings and the sample files, not the documents.
+  Rationale: Step 1 kept its run files beside it in `/home/thinkdarrell/docket-pub-runs/heading-links/`. A worktree is removed when its plan closes, and part two and steps 2 and 3 need the same PDFs; the main checkout's `data/` caches belong to two runbooks in flight whose listings are compared by `diff`.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: Decision numbers, debt ids and a migration number, should one be needed, are not fixed here. The session that needs one takes the lowest number above every one spent on `origin/main` and on any open pull request at that moment (`D70`). No migration is planned.
+  Rationale: `skills/plan-author/SKILL.md`, step 6: a number written at authoring goes stale while other work merges.
+  Date/Author: 2026-12-28, plan author.
+
+- Decision: `D258` (Birmingham's `result` is read by count where the clerk declares otherwise), whose trigger is "the next plan that reads a declaration from Birmingham's minutes", is tripped by M4 and re-deferred to step 3's plan. M7 writes a dated sentence on the row with the count M5 finds.
+  Rationale: This plan reads the declaration and writes no vote, so it cannot pay the row; it can say how large it is.
+  Date/Author: 2026-12-28, plan author.
+
+## Outcomes & Retrospective
+
+As authored on 2026-12-28 (UTC), nothing has been executed and there is no outcome to report. The closing milestone writes here what was found against the Purpose. The plan stays under `plans/active/` after M7; the move to `plans/completed/` and the closing retrospective are the retro's.
+
+## Context and Orientation
+
+### The system in one paragraph
+
+docket.pub is a Python 3.10, Flask and PostgreSQL application (`AGENTS.md`). A worker ingests Birmingham's meetings from the city's Granicus site every day and files votes under items with `match_all_unmatched` in `src/docket/analysis/vote_matcher.py`. An operator runs one-off scripts under `scripts/` from a laptop against production; each script is a thin command line over a function in `src/docket/services/`, which owns the transaction. Production is a Railway database of 440 MB on a 1 GB volume. The operator's machine is the Legion, a Windows desktop whose WSL terminal holds the main checkout `/home/thinkdarrell/docket-pub` and a local PostgreSQL server. Production writes and deploys are the operator's.
+
+### The terms this plan uses
+
+A vote is a row of `votes`. A minutes vote has `source = 'minutes_text'`; every Birmingham minutes vote has `minutes_reader` NULL. A video vote has `source = 'video_ocr'`. An item is a row of `agenda_items`. A link is a row of `vote_agenda_items`; it is active when `is_active` is true, and pages read only active links.
+
+A clip is an archived meeting, one whose `external_id` is all digits; the digits are the city's Granicus clip id. The agenda of clip N is served at `https://bhamal.granicus.com/AgendaViewer.php?view_id=2&clip_id=N` and its minutes at `MinutesViewer.php` with the same query; `meetings.agenda_url` and `meetings.minutes_url` hold those addresses.
+
+A heading is an item with no leading marker and no description (`is_heading` in `src/docket/analysis/agenda_match.py`): `ROLL CALL`. A leading marker is the clerk's item label at the start of a stored title, such as `CONSENT ITEM 13.` (`leading_marker` in the same module). A player row is an item that came from the video player's list: a marker, text cut at about 255 characters, no description. A PDF row came from the agenda PDF: a description and the printed number.
+
+A tally is the `Ayes:` line and the `Nays:` line of one roll call as the minutes print it. The minutes reader is `parse_minutes` in `src/docket/analysis/minutes_parser.py`; it returns one `ParsedVote` per tally with four offsets into the text: `block_start` (the phrase "upon the roll being called" or "the vote was as follows" before the label, or the label), `tally_start` and `tally_end` (the `Ayes:` label), and `block_end` (the end of the last line read). `votes.raw_text` is the 1,500 characters before the block, the block, and 200 characters after it.
+
+A unanimous-consent pair is two roll calls on one document: a motion "that unanimous consent be granted to adopt said resolution", then, after the presiding officer declares that motion adopted, the motion "that said resolution be adopted". Birmingham's minutes record both.
+
+A passage, in this plan, is the stretch of the minutes that belongs to one vote: from where its document is introduced, or from the end of the declaration of the vote before when no document is introduced, to its own `Ayes:` label. A page stamp is a line the minutes print at each page break, the date and the page number in either order: `AUG 24 2010 233`, `234 AUG 24 2010`, `APR 12, 2016 39`.
+
+The copy is the local database `docket_pilot_votes`. The run directory, written `$RUN` below, is `/home/thinkdarrell/docket-pub-runs/vote-pilot`. A meeting's class is `held_out`, `reserve` or `tuning` (Decision Log). The held meetings are those of the first two classes.
+
+The directing session is the interactive session, working at the operator's word, that starts each milestone session and takes the steps a milestone session may not: a read of production, a request to the city. A milestone session reaches neither.
+
+### The effort, and what is already agreed
+
+Read `docs/research/2026-12-27-unlinked-votes-diagnosis/README.md` and `plan-outline.md` for the findings and the six steps; they are not restated here beyond what a milestone needs. Step 1 is plan `birmingham-vote-links-stop-the-damage`: eight milestones built on branch `feat/birmingham-unlinked-votes` (pull request #236, not merged when this was written), from which this plan's branch `plan/birmingham-vote-linking-pilot` is cut. It added migration `053_vote_link_reasons` (`vote_agenda_items.deactivated_reason`, `votes.no_item_reason`, `votes.vote_role`), the rule that no vote is linked to a heading, and `scripts/hide_heading_links.py` with four commands: `list`, `apply`, `no-item` and `check`. `check` puts every vote of a city in one of four states (linked, no item, source missing, waiting) and fails on an active link to a heading. Its operator steps, `docs/runbooks/birmingham-heading-links.md` and row `D266`, have not been run on production: the 3,577 links to headings are still active there and migration 053 is not deployed.
+
+### What the pilot reuses
+
+For the item side, `src/docket/services/agenda_text.py` and its command line `scripts/match_agenda_text.py`, built for 2024 to 2026 (`docs/specs/item-text.md`). `fetch --city --since --until --cache DIR --delay 2.0` downloads the agenda PDF of every archived council meeting of the window, one request at a time, and saves `<clip>.pdf` and `<clip>.txt` in the cache; it reads the meetings from the database `DATABASE_URL` names. `dry-run` with the same window reads the stored rows in a read-only transaction, matches each meeting to its cached text, and prints the totals; `--out FILE` saves every old and new value. It exits 4 after `STOP: unmatched share <x>% is above 5%`. `apply --applied FILE --yes` writes title, description, `is_consent`, sponsor, dollar amount and topic onto the matched rows, one transaction per meeting, and inserts the items the PDF holds and no row does. It reads only meetings with `meeting_type = 'council'`, and skips a meeting with no stored item.
+
+For the vote side, `parse_minutes`; `own_passage` and `heading_numbers` in `src/docket/analysis/vote_resolution_extractor.py` (a heading is a line that is `RESOLUTION NO. <number>` or `ORDINANCE NO. <number>` and nothing else); `fetch_meeting_texts` and `_find_vote` in `src/docket/services/vote_number_recovery.py` (the minutes of clip N are kept as `minutes-<N>.txt` in a cache directory; a stored vote is the parsed vote at the position its `external_id` `<clip>-vote-<n>` names when the texts agree, else the one parsed vote with its text); `votes_as_first_read` in `minutes_parser.py`, the reading before the tally rule, by which votes stored before 2026-12-26 with a merged tally can still be found; and `scripts/reread_minutes_votes.py fetch --city --cache DIR --clip N ...`, which keeps the minutes of the named clips in the cache, two seconds apart, and writes nothing to the database.
+
+For step 1 on the copy, `scripts/hide_heading_links.py` as the runbook gives its lines.
+
+### What the code and the documents say that the outline did not
+
+Read from the code and the city's documents on 2026-12-28; each is settled in the Decision Log or left, by name, to a later plan.
+
+The declaration is after the tally. The outline's step 3 takes "the result of a unanimous-consent motion from what the presiding officer declared", and has a passage run to the vote's tally. The sentence that declares the vote stands after the `Nays:` line, which `own_passage` gives to the next vote. A reading of a vote therefore takes text from both sides of its tally.
+
+`votes.raw_text` cannot simply be replaced. Three services find a stored vote in its minutes by it (Decision Log). The outline's rule that the two runbooks finish first covers the votes those runbooks will touch; it does not give the re-read a way to find a vote whose stored text has become its passage.
+
+The `section` column is read. It is printed in the item page's byline (Decision Log).
+
+The agenda does not print an item's own number. The outline's first anchor is "a resolution or ordinance number held by one item". A resolution's number is assigned when it is adopted, so the agenda cannot hold it: in the five council agendas the author read, each cites 1 to 11 resolution or ordinance numbers and every one is an earlier document the item refers to (`pursuant to Resolution No. 708-16`). They hold 6 to 74 dollar amounts with cents each. Part two's design starts from that; it is recorded here because part one's item file must carry the text those anchors are read from.
+
+`match_agenda_text.py` does not include the meetings with no stored items, and reads council meetings only (Decision Log).
+
+The reader the daily path and a backfill would share is `parse_minutes` in the analysis layer, not `src/docket/services/minutes_reread.py`, which plans and writes the re-read of stored votes. The pilot's reader is a second function of the analysis layer over `parse_minutes`' output.
+
+Two of the pilot's years hold a pair of meetings with one day's minutes (Decision Log, `D263`).
+
+The outline names two samples and the operator's brief a third wording. Its pilot section has "at least 200 of the pilot's proposed links" become a permanent test set that sets the thresholds; its last section has a held-out sample of 300 "not used for tuning". The first is a tuning sample and the second is the bar. Part two draws both at the pilot's scale (under "Part two").
+
+The repository's record of the votes re-read differs by branch. On this branch `docs/runbooks/birmingham-votes-reread.md` says of each of its steps "not yet run". Commit `b41e087` on branch `docs/reread-runbook-record` (pull request #235, not merged) records steps 1 to 9 as run on production on 2026-12-26 and 2026-12-27.
+
+### What the author measured, and how far it reaches
+
+Every figure in this section is the author's, from uncommitted scripts run on 2026-12-28 over files on the Legion. None is production's. The rules the scripts applied are the rules M3 and M4 state, and M3, M4 and M5 each print the same figures with committed code; a difference is a Surprises entry and a reading, not a silent fix.
+
+The meetings. The local database of the main checkout is stale and holds no vote and no Birmingham item, but it holds the meetings. It lists 53 archived Birmingham meetings dated 2010 (51 council, 2 other; clips 437 to 497), 53 dated 2016 (all council; clips 935 to 1011) and 53 dated 2022 (51 council, 2 other; clips 1518 to 1627); 51, 53 and 49 of the council meetings have an agenda link and 50, 52 and 49 a minutes link. Production's own figures for council meetings, from `checks.txt` of the diagnosis, are 52 of 52, 53 of 53 and 51 of 53 with an agenda link.
+
+The agendas. In the three council agendas of tuning meetings that the author fetched, every item stands after a section heading printed alone on its line. Clip 482: items 1 to 30 under `INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS`. Clip 985: items 1 to 6 under `CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE`, items 7 to 69 under the introduction heading. Clip 1602: items 1 to 6 under final passage, 7 to 31 under introduction, 32 and 33 under `COMMUNICATIONS FROM THE CITY CLERK`. The heading `CONSIDERATION OF CONSENT AGENDA` stands in the order of business before the first item and no item follows it directly; a consent item is known by its marker (`CONSENT ITEM 12.`), not by its section. The sha256 of the three texts as `extract_text_from_pdf` gave them: `ba13946e96a25429125297164a5c21dc3e72415841f88f064a094f909e4bc15c` (482), `2f711fbbdad54147fb9dd037bbaf8f1736403c19f64cdbf34e340d984e71af2f` (985), `109b299892db06ade359be1d8ec3060c3343fb6c284da642d97558da8784bc2a` (1602). The author also fetched the agendas of two held-out meetings, 952 and 1572, and read of them only the item count, the headings found, and the first item's title.
+
+The minutes. The 33 cached texts of the three years (7 of 2010, 20 of 2016, 6 of 2022) hold 496 votes; a declaration follows each (Surprises). Counted over all 33 with no row read, by a looser pattern than M4's rule and over the whole stretch since the tally before: 340 passages hold an introduction and 156 hold none; 325 hold one heading line, 36 two or more, 135 none; four hold two introductions. The meetings in that cache are not a fair sample of their years: they are the ones two runbooks named for a wrong tally or a doubted number.
+
+The reader's rules, as M4 states them, applied to the 18 of those texts that belong to tuning meetings (clips 447, 448, 451, 478, 482, 483, 936, 947, 955, 985, 991, 992, 997, 1008, 1010, 1559, 1602 and 1611) gave 264 votes: a declaration read for 264 and a declared result for 264, of which 3 differ from the result the count gives; 191 open a document and 159 have a number; a motion was read for 259; 72 open no document and take the unit of an earlier vote, and 1 has no unit; by role, 176 `adoption`, 60 `unanimous_consent`, 18 `consent_block`, 6 `amend`, 3 `defer`, 1 `procedural`, none `unknown`. Row by row the author read only the readings of clips 478, 985 and 1602, which M4 takes as its fixtures, and the endings of passages and the introduction lines of clips 478, 482, 483, 955, 985, 991, 1602 and 1611, with digits masked. Those eight meetings are left out of M5's sample for that reason.
+
+### Counts the directing session runs before M2
+
+The author could reach no production database. Each statement below is read-only; the directing session runs it with `PGOPTIONS='-c default_transaction_read_only=on' psql "$DATABASE_URL"` against production and pastes what it prints under Surprises & Discoveries, and saves the output as `docs/research/2026-12-28-vote-linking-pilot/counts-p1-p5.txt`. A result that breaks the stated assumption is a Surprises entry and a decision before M2 starts, not a silent fix. `meetings.meeting_date` is a date.
+
+P1, the meetings of the three years. The design assumes about 53 a year, nearly all archived council meetings with both links, at most three a year with no stored item, and no full minutes text stored.
+
+    SELECT extract(year FROM m.meeting_date)::int AS yr, m.meeting_type, (m.external_id ~ '^[0-9]+$') AS archived,
+           count(*) AS meetings,
+           count(*) FILTER (WHERE m.agenda_url IS NOT NULL) AS agenda_link,
+           count(*) FILTER (WHERE m.minutes_url IS NOT NULL) AS minutes_link,
+           count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM agenda_items ai WHERE ai.meeting_id = m.id)) AS no_items,
+           count(*) FILTER (WHERE EXISTS (SELECT 1 FROM minutes_texts t WHERE t.meeting_id = m.id)) AS full_minutes_stored
+      FROM meetings m
+      JOIN municipalities mu ON mu.id = m.municipality_id
+     WHERE mu.slug = 'birmingham' AND extract(year FROM m.meeting_date) IN (2010, 2016, 2022)
+     GROUP BY 1, 2, 3 ORDER BY 1, 2, 3;
+
+P2, the votes. The design assumes 405 votes in 2010 of which 177 are linked (what step 1's `check --by-year` printed on production on 2026-12-28), 400 to 800 in each of the other two years, nearly all first-writer minutes votes, and under 4 MB of stored text in all.
+
+    SELECT extract(year FROM m.meeting_date)::int AS yr, v.source, (v.minutes_reader IS NULL) AS first_writer,
+           count(*) AS votes, count(DISTINCT v.meeting_id) AS meetings,
+           count(*) FILTER (WHERE EXISTS (SELECT 1 FROM vote_agenda_items l WHERE l.vote_id = v.id AND l.is_active)) AS linked,
+           sum(length(v.raw_text)) AS raw_text_chars
+      FROM votes v
+      JOIN meetings m ON m.id = v.meeting_id
+      JOIN municipalities mu ON mu.id = m.municipality_id
+     WHERE mu.slug = 'birmingham' AND extract(year FROM m.meeting_date) IN (2010, 2016, 2022)
+     GROUP BY 1, 2, 3 ORDER BY 1, 2, 3;
+
+P3, the items. The design assumes about 3,000 a year (49,639 over the sixteen years 2008 to 2023), none with a description, 15 to 20% headings, and under 30 MB in all.
+
+    SELECT extract(year FROM m.meeting_date)::int AS yr, count(*) AS items,
+           count(*) FILTER (WHERE ai.description ~ '\S') AS has_description,
+           count(*) FILTER (WHERE (ai.description IS NULL OR ai.description !~ '\S')
+                              AND left(split_part(ai.title, E'\n', 1), 60) !~* '\mITEM[ \t]+#?[ \t]*[0-9]') AS headings_approx,
+           count(*) FILTER (WHERE ai.is_consent) AS consent,
+           sum(pg_column_size(ai.*)) AS bytes
+      FROM agenda_items ai
+      JOIN meetings m ON m.id = ai.meeting_id
+      JOIN municipalities mu ON mu.id = m.municipality_id
+     WHERE mu.slug = 'birmingham' AND extract(year FROM m.meeting_date) IN (2010, 2016, 2022)
+     GROUP BY 1 ORDER BY 1;
+
+P4, the rows that hang on the votes. The design assumes under 15,000 links and under 20,000 member rows.
+
+    SELECT extract(year FROM m.meeting_date)::int AS yr,
+           count(DISTINCT l.id) AS links,
+           count(DISTINCT l.id) FILTER (WHERE l.is_active) AS active_links,
+           count(DISTINCT mv.id) AS member_rows
+      FROM meetings m
+      JOIN municipalities mu ON mu.id = m.municipality_id
+      JOIN votes v ON v.meeting_id = m.id
+      LEFT JOIN vote_agenda_items l ON l.vote_id = v.id
+      LEFT JOIN member_votes mv ON mv.vote_id = v.id
+     WHERE mu.slug = 'birmingham' AND extract(year FROM m.meeting_date) IN (2010, 2016, 2022)
+     GROUP BY 1 ORDER BY 1;
+
+P5, meetings of different days that share a vote's text. The design assumes two pairs, clips 952 and 953 (21 votes) and 453 and 454 (18 votes), as `D263` measured on 2026-12-25.
+
+    SELECT m1.external_id AS clip, m1.meeting_date, m2.external_id AS other_clip, m2.meeting_date AS other_date, count(*) AS shared_votes
+      FROM votes v1
+      JOIN meetings m1 ON m1.id = v1.meeting_id
+      JOIN municipalities mu ON mu.id = m1.municipality_id
+      JOIN votes v2 ON v2.raw_text = v1.raw_text AND v2.meeting_id <> v1.meeting_id AND v2.source = 'minutes_text'
+      JOIN meetings m2 ON m2.id = v2.meeting_id AND m2.municipality_id = m1.municipality_id
+     WHERE mu.slug = 'birmingham' AND v1.source = 'minutes_text'
+       AND extract(year FROM m1.meeting_date) IN (2010, 2016, 2022)
+       AND m1.meeting_date <> m2.meeting_date AND m1.id < m2.id
+     GROUP BY 1, 2, 3, 4 ORDER BY 2;
+
+The author ran the five against the main checkout's local database, read-only, to see that each parses: P1 printed the meetings figures quoted under "What the author measured"; P3, P4 and P5 printed no row, because that database holds no Birmingham item and no vote; P2 was refused there (`column v.minutes_reader does not exist`: the local database predates migration 050, which production has applied) and parsed with that column taken out. None has been run on production.
+
+### Who reads and writes what this plan changes
+
+On production, nothing is written and no column takes a new value. On the copy: `scripts/hide_heading_links.py apply` and `no-item` write `vote_agenda_items.is_active`, `deactivated_reason`, `is_manual` and `votes.no_item_reason`, as step 1 built them; `scripts/match_agenda_text.py apply` writes six columns of `agenda_items` and inserts rows. No page is served from the copy.
+
+The code this plan adds is called by nothing in the daily path: `item_sections` is a new function beside `parse_agenda`, which is not changed; `read_passages` is a new module over `parse_minutes`, which is not changed. No route, worker task or existing script imports either.
+
+No statement written by hand in a runbook or a spec writes the tables this plan's code reads on production, because this plan's code does not run there.
+
+### Debt rows this work passes
+
+Found by grepping `docs/DEBT.md` for each file the Plan of Work edits or runs. `src/docket/analysis/agenda_parser.py` (edited by M3): no row names it. `src/docket/services/agenda_text.py` and `scripts/match_agenda_text.py` (run, not edited): `D239` (titles before 2024 stay cut), whose trigger asks for exactly M2's work, "fetch and dry-run one earlier year first ... and read its unmatched share and its skipped meetings before any write", stays open for step 2's plan and gains a dated sentence in M7 with the three years' figures; `D241` and `D247`, not tripped, no rule changed and no request added to a service; `D246`, whose trigger is "the next plan that touches `apply_window` or the script", not tripped, neither is edited. `src/docket/analysis/minutes_parser.py` (called, not edited): `D254`, `D261`, `D264` and `D265` name edits to `_parse_votes` or reports and are not tripped; `D258` is tripped and re-deferred (Decision Log). `src/docket/analysis/vote_resolution_extractor.py` (called, not edited): `D255`, not tripped; M7 adds the count of passages whose first and last headings differ. `src/docket/services/vote_number_recovery.py` and `src/docket/services/minutes_reread.py` (called, not edited): `D242`, `D256`, `D257`, `D260`, `D263` and `D268` are operator's steps and their residue; see Sequencing. `D266` (step 1's operator steps) and `D267` (real rows the heading rule takes for headings): the copy is where the pilot sees their size for three years, and M2 records it.
+
+### Work in flight, and sequencing
+
+`plans/active/` holds one other plan, `birmingham-vote-links-stop-the-damage`, whose milestones are done and which stays there until its retro. This plan's branch contains its commits, so this plan's pull request can merge only after pull request #236 has.
+
+Step 1's operator steps (`D266`). Nothing in this plan or in part two waits for them. The pilot runs the hide on the copy. Three things do depend on them and are named so that nobody takes the pilot's figures for more than they are. The copy's linked share after the hide is production's "true baseline" for the three years only once the operator has run the hide on production with the same rulings. Part two's count of existing links confirmed and contradicted is over the copy's links, for the same reason. And nothing the pilot proposes can be applied to production until migration 053 is deployed there, which is step 1's; the pilot applies nothing.
+
+The votes re-read (`docs/runbooks/birmingham-votes-reread.md`, row `D256`). Steps 1 to 9 are recorded as run (pull request #235): five votes of clip 1219 removed, 14 meetings written, 22 votes corrected. 61 meetings are held back until `D257` is settled (the re-read would take away member rows of five council members), and step 10 hands over to the second runbook. The vote-numbers recovery (`docs/runbooks/birmingham-vote-numbers.md`, row `D242`): none of its steps has been run.
+
+The outline's rule is that both runbooks finish before step 3 starts, "because they rewrite vote rows". That rule binds the step that writes passages to production, a later plan. It does not bind the pilot, which writes no vote. The pilot meets the two runbooks in three places.
+
+First, a vote of the 61 held-back meetings that lies in the three years still holds a merged tally and the old reading's text. `_find_vote` does not find such a vote in the minutes as the tally rule reads them; M5 finds it by the first reading (`votes_as_first_read`) and counts it apart (`by the first reading`), and counts what it cannot find at all. The pilot's reading of such a vote is the reading of the tally the minutes print at that place, which may be one of several the stored row merged.
+
+Second, a vote the number recovery would correct holds a later vote's number, or none. The pilot does not read `votes.resolution_number` to match anything: M4 reads each vote's number from its own passage, and M5 prints how many stored numbers agree with the number read. That count is also a check on the recovery.
+
+Third, the copy is a snapshot. If either runbook writes a vote of the three years after the export, the copy no longer agrees with production for that vote. The manifest records when the export was made; every line of M5's file carries the md5 of the stored `raw_text` it paired, so a later comparison can tell. The author's recommendation, which the operator may overrule: do not wait for either runbook to make the copy, and do not re-export during the pilot; finish both runbooks before the plan that writes passages to production, as the outline says.
+
+### Part two, named and not authored here
+
+`birmingham-vote-linking-pilot-rematch`. On the same copy and the same files: a matcher of passage against item (identifiers the two texts share and one item alone holds, such as a dollar amount with cents, a case number, a named party, an address; words weighted by how rare they are within the meeting; a veto where the passage names a number the item contradicts; agenda order as the tie-break); a vote and the votes that share its unit linked as one; the consent-agenda vote through the existing one-to-many path over rows that are not headings; a dry run over every vote of the tuning meetings that says new, confirmed or contradicted for each link; a tuning sample of 200 proposed links, verdicts proposed by a session and ruled by the operator, kept as a permanent test set that `./tools/verify` runs and that sets the thresholds; the rules frozen at a named commit; then one run over the `held_out` meetings, a sample of 180 links (30 for each method, or all when a method has fewer, spread over the three years) and 60 votes left unlinked or proposed as having no item (20 a year), proposed and ruled the same way; the bar computed from the operator's rulings, each method apart; and the count of votes left for rulings. Its sample sizes are the operator's to change (open question 2). The final sample of 300 and 100 belongs to the end of the whole effort, after step 5.
+
+Still later, each its own plan: step 2 for all of 2008 to 2023; step 3 with its write to production; step 4's apply and the item page's display of each vote's role; step 5's rulings; step 6.
+
+## Plan of Work
+
+### Before M1, the directing session
+
+Build this worktree's own interpreter, as `docs/specs/operations.md` Local environment gives it (`python3.10 -m venv venv`, then `venv/bin/pip install -e ".[dev]"`), because each worktree needs its own. Run counts P1 to P5, at the latest before M2, and record them.
+
+### M1. The copy
+
+Add `src/docket/services/pilot_snapshot.py` and its command line `scripts/pilot_snapshot.py`, with five commands. The script parses arguments and prints; the service owns every transaction.
+
+`create --run DIR` makes the database `docket_pilot_votes` on the server `DATABASE_URL` names and builds its schema with the migration runner (`python -m docket.migrations.runner`, with `DATABASE_URL` set to the new database), then writes the new database's address to `DIR/database-url`. It refuses, exit 3, when the server is not this machine (the host of `DATABASE_URL` is not `localhost`, `127.0.0.1`, `::1` or a socket path) and when the database exists, unless `--replace` is given, which drops it first. It never drops a database whose name does not begin `docket_pilot_`.
+
+`export --city SLUG --year Y [--year Y ...] --out DIR` reads, in one transaction declared `ISOLATION LEVEL REPEATABLE READ, READ ONLY` (so it runs under `PGOPTIONS='-c default_transaction_read_only=on'`), the city's row of `municipalities`, its `council_members`, its `meetings` whose `meeting_date` falls in a named year, and for those meetings their `agenda_items`, `votes`, `minutes_texts`, and the `member_votes` and `vote_agenda_items` of those votes. Each table is written whole, every column that is not generated, to `DIR/<table>.copy` in PostgreSQL's COPY text format, which keeps every type exactly. `DIR/manifest.json` holds the time, the source database's name and server version, the highest migration the source has applied, the slug, the years, and for each table its columns, its row count and the sha256 of its file. A link whose item is not in the export is left out and counted in the manifest. It refuses a directory that already holds a manifest. It writes nothing to the database.
+
+`load --run DIR --from DIR2` reads `DIR/database-url`, refuses (exit 3) a database whose name does not begin `docket_pilot_`, one whose `meetings` table is not empty, and files whose sha256 or row counts are not the manifest's, and then, in one transaction, loads the tables in the order the foreign keys need. A column of the files that the copy's table lacks is refused by name. A column of the copy that the files lack (the three of migration 053, when the source has not applied it) is left NULL. A foreign-key column that points at a table the export does not carry is set NULL on every row, and the listing prints the column and the count. It then sets each table's id sequence above its highest id, and records the manifest in a table it creates, `pilot_snapshot`, which production never has. It prints one line per table, `<table> rows=<n>`, then `loaded: <n> tables from <source database> as of <time>`.
+
+`url --run DIR` prints the copy's address and exits 0 only when the database it names begins `docket_pilot_` and holds one row in `pilot_snapshot`; otherwise it prints nothing on standard output, a reason on standard error, and exits 3. Every later command of this plan takes its `DATABASE_URL` from this command. `docket.config` falls back to the developer's `docket_db` when `DATABASE_URL` is empty, and a step 1 session once wrote a seeded meeting there by a shell line that failed before it set the variable, so a line that takes the address stops when `url` fails (Concrete Steps).
+
+`meetings --run DIR` prints, for the copy, one line per meeting in date order, `<date> clip <clip> <type> <class> items=<n> minutes votes=<n> video votes=<n> agenda link=<yes|no> minutes link=<yes|no>`, then for each year `<year>: meetings=<n> held_out=<n> reserve=<n> tuning=<n> votes=<n>`.
+
+The class is `meeting_class(external_id: str) -> str` in the service, as the Decision Log gives it. Applied by the author: `'478'`, `'482'`, `'985'`, `'1602'`, `'453'` and `'454'` are `tuning`; `'952'` and `'1572'` are `held_out`; `'953'` is `reserve`.
+
+Tests, `tests/services/test_pilot_snapshot.py`, on throwaway databases only. The source is the test's own database (`docket_test_*`), seeded with one city, meetings in two years and in a third that is not asked for, items, votes, member rows, links (one to an item of the year not asked for) and a second city. The target is a database the test creates and drops, named `docket_pilot_t_` followed by the test database's own name, so that parallel workers do not share one. Committed failing first, then passing: the export of the two years holds exactly the rows of those meetings and none of the second city or the third year, and the link to the outside item is left out and counted; the export under a session that may not write succeeds and writes nothing; a load into a database of another name is refused with nothing written; a load gives the same rows, value for value, for every exported column, with the migration 053 columns NULL; a second load is refused; `url` prints nothing and exits 3 for a database that holds no `pilot_snapshot` row and for a name that does not begin `docket_pilot_`; `meeting_class` gives the nine values above; a file changed after the export is refused by its sha256.
+
+### After M1, the directing session: the export, the load and the two fetches
+
+These are not a milestone's. The lines are under Concrete Steps. In order: make the run directory and the copy; export from production, read-only; load; fetch the agendas of the three years into `$RUN/agendas`; copy the minutes already cached in the main checkout into `$RUN/minutes` and fetch the rest. Everything a later milestone needs then lies on this machine, and no later milestone reaches production or the city.
+
+Where each fetch runs: on the Legion, in a WSL terminal, from this plan's worktree, by the directing session or the operator; never by a milestone session and never on the worker, whose memory a second heavy process exhausts. The agenda fetch makes one request for each council meeting with an agenda link, about 155; the minutes fetch one for each meeting with minutes votes whose text is not already cached, about 120 after the copy of the 33; each at least two seconds after the one before, some ten minutes in all. The host answered this machine on 2026-12-28 (Surprises) and has refused it before (`D117`; it reset connections on 2026-10-21 and answered again three days later). If it refuses: wait, and run the same line again with `--retry-skipped`; a meeting still skipped is counted by M2 or M5 as not fetched and the pilot goes on without it. Do not fetch from the worker.
+
+### M2. The item side on the copy
+
+Precondition: `venv/bin/python scripts/pilot_snapshot.py url --run /home/thinkdarrell/docket-pub-runs/vote-pilot` exits 0, and `$RUN/agendas` holds the fetch's files. If either fails, stop without ticking the entry.
+
+No code is written. The session runs existing commands against the copy, from a script file that begins with the guard lines of Concrete Steps, and records what they print.
+
+First the starting state: `hide_heading_links.py check --city birmingham --by-year`. Then step 1's hide, as `docs/runbooks/birmingham-heading-links.md` gives its lines, with the two committed rulings files: `list --keep`, `apply` as a dry run and then with `--yes`, `no-item` as a dry run and then with `--yes` when it would mark any vote, and `check` again, which is expected to print `an active link to a heading=0` and `check: ok`. A ruling that names a vote or a link outside the three years prints `no such vote` or `ruling for a link not listed`; that is expected. The save files go to `$RUN/out/`.
+
+Then, for each of the three years, the agenda dry run with `--out $RUN/out/agenda-plan-<year>.jsonl`, its printed lines saved to the research directory as `agenda-dry-run-<year>.txt` with the exit status as the last line. For a year that exits 0: `apply --applied $RUN/out/agenda-applied-<year>.jsonl --yes`, its lines saved as `agenda-apply-<year>.txt`, then the same `apply` line again with a new `--applied` name, which by `docs/specs/item-text.md` changes nothing. For a year that exits 4, nothing more is run (Decision Log).
+
+Then the reading. From each year's plan file, for meetings of class `tuning` only (the session computes the class with `meeting_class`, and opens no line of a held meeting), the session reads the first twenty rows of each unmatched outcome (`not_in_pdf`, `addendum_bare`, `text_differs`, `tail_differs`) and every skipped meeting, and writes `docs/research/2026-12-28-vote-linking-pilot/unmatched-reading.md`: for each outcome and year, what the rows are (an addendum item, a clerk's rewording, a marker form the parser does not know, a different agenda) with two quoted examples.
+
+The research directory, which holds only the directing session's `counts-p1-p5.txt` until now, gains in this milestone a `README.md` that says what the pilot is, where the copy and the documents are, and holds a section "The item side" with, for each year: council meetings in the window, fetched and skipped by reason, planned and skipped by reason, rows by outcome, the unmatched share, rows that would change, items to insert, `is_consent` values that would change, description bytes added, the copy's size before and after the apply, and the linked share from `check --by-year` before the hide and after it. Beneath them, the figure step 2 needs for production's volume: the bytes the three years added, times sixteen over three.
+
+What promotes the design of step 2, stated here so the figure has a meaning: in each year at least nine in ten council meetings that have an agenda link are planned, and the dry run does not stop. What sends it back: fewer than half of a year's meetings planned. Between the two, the reading says why. The session reports which holds; it decides nothing.
+
+### M3. Sections, and the item file
+
+In `src/docket/analysis/agenda_parser.py` add `item_sections(text: str) -> dict[str, str | None]`. It finds every item marker with the module's own `_ITEM_MARKER_RE`, in the order of the text, and every line that, stripped of spaces and tabs, is exactly one of `_SECTION_HEADINGS`. An item's section is the last such heading line before its marker, or None when no heading line stands before it; an item number met twice keeps the first. `parse_agenda` is not changed.
+
+Add `src/docket/services/vote_pilot.py` and `scripts/vote_pilot.py`, with the command `items --city SLUG --since DATE --until DATE --cache DIR --out-dir DIR`. In one read-only transaction it reads the archived meetings of the window and their items, leaves out every heading (`is_heading`), and for each remaining item finds its printed number (the number of its leading marker, or `item_number` for a row with no marker) and looks that number up in `item_sections` of the meeting's cached agenda text (`DIR/<clip>.txt`). It writes `items-tuning.jsonl` and `items-held.jsonl` to the output directory, one JSON object per item: `item_id`, `meeting_id`, `clip`, `meeting_date`, `class`, `printed_number`, `marker`, `is_consent`, `section`, `title`, `description`, and `position`, the item's place in its meeting in the order of its printed number and then its id. It prints, for each year, `<year>: items=<n> headings left out=<n> with full text=<n> (<x>%) with a section=<n> (<x>%) consent=<n>`, one line per section with its count, and `meetings with no agenda text=<n>`. An item has full text when its description holds a character that is not white space.
+
+Tests. `tests/unit/test_agenda_parser.py` gains the three agendas as fixtures, `tests/fixtures/agendas/pilot/agenda-482.txt`, `-985.txt` and `-1602.txt`, copied from `$RUN/agendas/482.txt`, `985.txt` and `1602.txt`, each checked against the sha256 under Context before it is copied (a different hash is a Surprises entry; the fixture is then the file as fetched and the session derives the expected sections by reading it), with the expected sections stated there; a constructed text with an item before any heading, which has none; and a heading's words in the middle of a body, which are not a heading. `tests/services/test_vote_pilot.py` seeds one tuning meeting and one held meeting, each with a heading, a player row matched to its text and a PDF row, and asserts which file each item is in, that no heading is in either, the section of each, and the printed line.
+
+Then the session runs `items` on the copy for the three years and adds a section "The item file" to the research README with the printed lines.
+
+### M4. The reader of a vote's own passage
+
+Add `src/docket/analysis/vote_passage.py`, with no database and no network.
+
+    @dataclass(frozen=True)
+    class VotePassage:
+        index: int                    # the vote's place among parse_minutes(text).votes
+        start: int                    # offset in the minutes text where the passage begins
+        end: int                      # the vote's tally_start
+        text: str                     # the passage, page-stamp lines removed
+        opens_document: bool
+        heading_numbers: tuple[str, ...]
+        number: str | None
+        caption: str | None
+        motion_text: str | None
+        declared_text: str | None
+        declared_result: str | None   # 'passed', 'failed' or None
+        role: str                     # a value of votes.vote_role
+        unit: int                     # index of the vote that opened this vote's document; -1 for none
+
+    def read_passages(text: str) -> list[VotePassage]
+
+The rules, in the order they are applied to each vote `v` of `parse_minutes(text).votes`, in the text's order. `parse_minutes` is not changed.
+
+A page-stamp line is a line that matches, alone,
+
+    ^[ \t]*(?:\d{1,4}[ \t]+)?[A-Z]{3,9}\.?[ \t]+\d{1,2},?[ \t]+\d{4}(?:[ \t]+\d{1,4})?[ \t]*$
+
+and is removed, with its line end, from any stretch of text before that stretch is read.
+
+The declaration. Take the text from `v.block_end` to 400 characters after it, or to the next vote's `tally_start` when that is nearer; remove page-stamp lines; find the first match of
+
+    Presiding\s+Officer\s+declared\s+(.{0,300}?)(?<![Nn][Oo])\.(?=\s|\Z)
+
+with a dot that matches line ends. `declared_text` is the group with every run of white space made one space; with no match it is None. The full stop after `No` does not end the sentence (`Resolution No. 12`). The declaration ends, in the minutes, at that full stop.
+
+The span of `v` runs from the end of the declaration of the vote before (from that vote's `block_end` when it has no declaration, from 0 for the first vote) to `v.tally_start`.
+
+The role and the declared result, from `declared_text`. With none, the role is `unknown` and the result None. Otherwise strip leading `the`, `said` and `above`, and call the rest `s`. A clause is passed when it holds the word `adopted`, `granted` or `carried` and failed when it holds `not adopted`, `not granted`, `lost`, `failed` or `denied`, case ignored, failed taking precedence; with neither it is None.
+
+- When `s` begins `motion to` or `substitute motion`: if `s` does not hold `unanimous consent` and holds ` and ` followed, after any of `the`, `said`, `above`, by `resolution` or `ordinance` (singular or plural), the role is `adoption` and the result is that last clause's (`the motion to approve the application NOT adopted and the above resolution adopted` is an adoption that passed). Otherwise the role is `unanimous_consent` when `s` holds `unanimous consent`; else `amend` when it holds `motion to amend`; else `substitute` when it holds `motion to substitute`; else `defer` when it holds `motion to` followed by `defer`, `delay`, `refer`, `table`, `continue`, `hold` or `carry`; else `reconsider` when it holds `motion to reconsider`; else `procedural`. The result is that of the whole of `s`.
+- When `s` begins `resolutions` or `ordinances`: `consent_block`, the result of `s`.
+- When `s` begins `resolution` or `ordinance`: `adoption`, the result of `s`.
+- Otherwise `unknown`, the result of `s`.
+
+The introduction. An introduction line is a line of the span that begins, after spaces and tabs, `The following resolution`, `The following resolutions`, `The following ordinance` or `The following ordinances`. `opens_document` is true when the span holds one. The passage begins at the last introduction line of the span, at the first one when the role is `consent_block`, and at the start of the span when there is none. `text` is the span from there with page-stamp lines removed.
+
+The numbers. `heading_numbers` is `heading_numbers(text)` of `src/docket/analysis/vote_resolution_extractor.py` when the vote opens a document, and empty otherwise. `number` is the first of them, and None for a `consent_block` vote.
+
+The caption. For a vote that opens a document and is not a `consent_block`: from the start of the first heading line (from the end of the introduction line when the passage holds no heading line) to the first full stop that is followed by a line end or the end of the passage, or 400 characters, whichever comes first, white space made single. Otherwise None.
+
+The motion. In the last 1,500 characters of `text`, find the last occurrence of `made a motion` or of the word `moved`, case ignored. `motion_text` runs from the end of the last full stop followed by white space before that occurrence (from the start of `text` when there is none) to the end of `text`, white space made single, cut at 600 characters. With no occurrence it is None.
+
+The unit. A `procedural` vote has unit -1. A vote that opens a document is its own unit. Any other vote takes the index of the nearest earlier vote of the text that opened a document, or -1 when there is none. So the second vote of a unanimous-consent pair, which opens nothing, takes the first's index.
+
+Add to `scripts/vote_pilot.py` the command `read --cache DIR [--clip N ...]`, which needs no database: it reads `DIR/minutes-<clip>.txt` for each clip named, or every such file, and prints
+
+    texts=<n> votes=<n>
+    declared=<n> declared result=<n> differs from the count=<n>
+    opens a document=<n> with a number=<n> motion=<n> caption=<n>
+    takes an earlier vote's unit=<n> no unit=<n>
+    two or more introductions=<n> first and last heading differ=<n>
+    roles: adoption=<n> amend=<n> consent_block=<n> defer=<n> procedural=<n> reconsider=<n> substitute=<n> unanimous_consent=<n> unknown=<n>
+
+"Differs from the count" counts votes whose declared result is not None and is not the result the reader gives by count (failed when the nays outnumber the ayes, else passed).
+
+Tests, `tests/unit/test_vote_passage.py`. Three whole minutes texts are saved as fixtures under `tests/fixtures/minutes/pilot/`, copied from `$RUN/minutes/` and checked by sha256 before the copy: `minutes-478.txt` (2010-08-24; `6040746f85abd3b6b1692eedbed7f1ea99d3e59241a927fe2e27abf62062350e`), `minutes-985.txt` (2016-09-13; `3e20953ca98aa6c38c9902b1ce75991e7a7f7c106bad820929ec01f6b96b5b37`) and `minutes-1602.txt` (2022; `17c7f0d33171f9fe237f9622f6205d1ee64657cdceea66776446e9dcaddf3a8d`). They are the city's public minutes, 293 kB together. The expected readings are under Validation and Acceptance, M4; they were obtained by applying the rules above to these three texts with the author's script. Where the committed reader gives another value, the session reads the passage in the fixture, records which is right and why under Surprises, and mends the rule's wording in this plan or the code, whichever is wrong; it does not bend one to the other unread. Beside the fixtures, constructed texts for what the three do not hold: a declaration `NOT granted` after a unanimous-consent motion with a nay (role `unanimous_consent`, result `failed`); a declaration cut by a page stamp (`declared the\nAPR 12, 2016 39\nresolution adopted.`); a `Resolution No.` inside a declaration; a tally with no declaration before the next tally (`unknown`, None); two introduction lines in one span (the passage begins at the second); a motion to go into executive session (`procedural`, unit -1) between a pair's two votes (the second still takes the first's index).
+
+The session develops the reader on these three texts and on constructed text only, and opens no other minutes text. It then runs `read` over the 18 clips named under Context and records the lines beside the author's figures.
+
+### M5. The passages of the stored votes
+
+Precondition: `url` exits 0 and `$RUN/minutes` holds the fetch's files.
+
+In `src/docket/services/vote_pilot.py` add `plan_passages(slug, since, until, cache_dir) -> dict`, and to the script the command `passages --city SLUG --since DATE --until DATE --cache DIR --out-dir DIR [--clip N ...]`. In one read-only transaction it reads the archived meetings of the window, their votes and their links. For each meeting with a minutes vote:
+
+- with no `minutes_url`, its votes are `no minutes link`; with no cached text, `minutes not fetched`;
+- when a stored minutes vote of it has the same `raw_text` as a minutes vote of a meeting of another date (the statement of count P5, over the copy), the meeting `shares its minutes with clip <N>` and its votes are counted under that and not read;
+- otherwise the text is read with `read_passages`, and each stored minutes vote is paired: first with `_find_vote` of `vote_number_recovery.py` (`by its text`); failing that, when its `raw_text`, white space made single, is the `raw_text` of exactly one vote of `votes_as_first_read(text)`, with the tally-rule vote whose `tally_start` is that vote's (`by the first reading`); failing both it is `not found in the minutes`. Two stored votes paired with one parsed vote are both listed `paired twice` and not read. A parsed vote no stored vote is paired with is counted `printed and not stored`.
+
+For each paired vote it writes one JSON object to `passages-tuning.jsonl` or `passages-held.jsonl` by the meeting's class: `vote_id`, `meeting_id`, `clip`, `meeting_date`, `class`, `paired` (how), `raw_text_md5`, the stored `result`, `resolution_number`, `yeas`, `nays`, and every field of the `VotePassage` but `text`, which is written whole except for a `consent_block` vote, where the first and the last 3,000 characters are kept; `unit_vote_id`, the stored vote paired with the vote that opened its document, or null; `passage_chars`; `minutes_url`; and the ids of the items its active links name.
+
+It prints, for each year and then for all three:
+
+    <year>: meetings=<n> minutes read=<n> no minutes link=<n> minutes not fetched=<n> shares its minutes=<n>
+    <year>: minutes votes=<n> paired=<n> (by its text=<n>, by the first reading=<n>) not found=<n> paired twice=<n> not read=<n> | printed and not stored=<n> | video votes=<n>
+    <year>: declared=<n> declared result=<n> same as stored=<n> differs=<n>
+    <year>: opens a document=<n> takes an earlier vote's unit=<n> no unit=<n> two or more introductions=<n>
+    <year>: with a number=<n> stored number the same=<n> differs=<n> stored and not read=<n> read and not stored=<n> first and last heading differ=<n>
+    <year>: motion=<n> caption=<n>
+    <year>: roles: adoption=<n> ... unknown=<n>
+    <year>: passage chars under 600=<n> 600 to 1499=<n> 1500 to 4999=<n> 5000 and over=<n> median=<n>
+    <year>: bytes: stored raw_text=<n> passages=<n> (consent passages cut to 6000)
+
+and then one line for each paired vote whose declared result differs from the stored one, `result differs: vote <id> <date> clip <clip> stored <result> <yeas>-<nays> declared "<declared_text>"`, for tuning meetings only; the held meetings' are counted. In each year `paired + not found + paired twice + not read` equals `minutes votes`, where `not read` is the votes of meetings with no minutes link, not fetched, or sharing their minutes.
+
+Add the command `sample-passages --passages FILE --out-dir DIR`. Its population is the lines of `passages-tuning.jsonl` whose clip is not one of 478, 482, 483, 955, 985, 991, 1602 and 1611. The year stratum is, for each year, the 30 votes with the lowest `md5('passage-sample:' + str(vote_id))`. The rare stratum is, of the rest, the votes whose role is not `adoption`, `unanimous_consent` or `consent_block`, or whose declared result differs from the stored one, or whose passage holds two or more introductions: the 30 with the lowest such md5, all of them when there are fewer. It writes `passage-sample.tsv`, one row per vote with the columns `n`, `stratum`, `vote_id`, `clip`, `meeting_date`, `role`, `declared_result`, `stored_result`, `number`, `unit_vote_id`, `opens_document`, `proposed`, `wrong_fields`, `quote`, `operator`, `operator_note`, the last five empty; and `passage-sample.md`, the sheet: for each `n`, the minutes' address, the passage (whole under 1,600 characters, else its first and last 800), the tally's line, the declaration, the motion and the caption as read. Run twice on one file it writes the same rows.
+
+Tests, `tests/services/test_vote_pilot.py`. The fixture text of clip 478 is the minutes of a seeded tuning meeting whose seven votes are stored as ingest stores them (the `raw_text` and `external_id` that `parse_minutes` and the adapter give): seven paired `by its text`, the printed lines, the unit of the second vote of each pair naming the first's vote id. A second seeded meeting stores one row as the first reading read it, with a merged tally (the built text of `tests/services/test_minutes_reread.py` for clip 688 is such a text): `by the first reading`. A stored vote whose text is nowhere in the minutes: `not found in the minutes`. Two meetings of different dates seeded from one text: both `shares its minutes`, neither read. A held meeting's votes are in the held file and in no `result differs` line. The identity above holds on the seeded rows. The sample: seeded from a built file of more than 30 votes a year, it leaves out the eight clips, takes 30 a year, and gives the same rows on a second run.
+
+Then the session runs `passages` on the copy for the three years and `sample-passages` on the tuning file, both into `$RUN/out/`, opens neither held file, and adds a section "The vote side" to the research README with the printed lines. It also runs `venv/bin/python scripts/reread_minutes_votes.py detect --city birmingham` against the copy and records its first four lines: the votes of the three years whose stored tally is not their own text's, which the re-read would rewrite on production.
+
+What promotes the design of step 3, stated here so the figures have a meaning: in each year at least 95% of the minutes votes of meetings whose minutes were read are paired, a declaration is read for at least 98% of the paired, and fewer than 3% of roles are `unknown`. The session reports which hold; it decides nothing.
+
+### M6. The reading
+
+Precondition: `$RUN/out/passage-sample.tsv` and `passage-sample.md` exist.
+
+No code is written. The session reads every row of the sheet against the minutes' words and fills three columns of the TSV. `proposed` is `right` when the role, the declared result, the number (or its absence), whether the vote opens a document, and the unit are each what the minutes say, `wrong` when any is not, and `cannot tell` when the sheet's text does not settle it. `wrong_fields` names the fields that are wrong. `quote` holds the words of the minutes that support the verdict, at most 200 characters. The operator's two columns are left empty. Where the first and last 800 characters do not settle a row, the session reads the whole passage from `$RUN/out/passages-tuning.jsonl` by vote id; it opens no held file.
+
+It copies the two files to `docs/research/2026-12-28-vote-linking-pilot/`, and adds to the README a section "The passage sample" with the command that drew it, the counts of proposed verdicts by stratum and by field, and each kind of wrong reading with an example. It changes no rule of the reader.
+
+### After M6, the operator: the ruling
+
+The operator reads `passage-sample.md` and fills the `operator` column of `passage-sample.tsv` with `right` or `wrong` for every row, and `operator_note` where the ruling differs from the proposal. A row the operator cannot settle from the sheet is opened in the minutes by the address the sheet gives; one that cannot be settled at all is `wrong`. The directing session commits the file. The operator may instead rule in words (for instance "the proposals stand except rows 14 and 61, which are wrong"); the directing session then fills the column and records the operator's words in the Decision Log.
+
+### M7. The close
+
+Precondition: every row of the committed `passage-sample.tsv` has `right` or `wrong` in its `operator` column. If not, stop without ticking the entry.
+
+The research README gains "What the pilot found, part one": the answer to each of the two questions with its figures. Whether the agenda PDFs of the three years serve and parse: fetched, planned, the unmatched share, by year, and which of the promotion rules of M2 held. Whether the reader gives the motion, the declared result and the role: M5's shares by year, and the operator's rulings counted, year stratum and rare stratum apart, by field, with the reader promoted or not by the rule in the Decision Log. Then "For part two": the files and their forms, the class rule, the meetings no session may read, the eight clips and the sampled votes already read, what the item file says about anchors. Then "For steps 2 and 3": the bytes each would add to production, the meetings skipped and why, the readers of `section` and of `raw_text` that those plans must trace, and the counts for `D255` and `D258`.
+
+`docs/specs/votes.md` gains a short section saying that `read_passages` exists, what it returns, that nothing in the daily path calls it, and which tests pin it. `docs/specs/item-text.md` gains `item_sections` the same way. `docs/specs/operations.md` names `scripts/pilot_snapshot.py` and `scripts/vote_pilot.py` where it lists operator scripts, with the rule that the copy is never production. The durable decisions go to `docs/decisions/` under the numbers the session takes: that the pilot runs on a local copy and writes nothing to production; that meetings are held out by class and no session reads a held meeting; that a vote's role and result are read from the declaration. `docs/DEBT.md`: a dated sentence on `D239`, `D255` and `D258` with the pilot's figures; a new row for what part two inherits (the copy and the run directory to be kept until part two closes, the reserve class unspent, and the reader's known wrong readings from the sample); and a new row for each thing found that no plan yet owns. The plan stays under `plans/active/`.
+
+## Concrete Steps
+
+Every command is run from the worktree root, `/home/thinkdarrell/docket-pub/.claude/worktrees/birmingham-vote-pilot`, with its own `venv/`. Lines marked "expected" were not run by the author, because the commands they name do not exist yet; the author ran the argument parsing of each existing command line below (`reread_minutes_votes.py fetch --help`, `hide_heading_links.py check`, `apply` and `list --help`, `match_agenda_text.py dry-run` as far as its required arguments) with the main checkout's interpreter and this worktree's `src`.
+
+The directing session, before M1:
+
+    python3.10 -m venv venv && venv/bin/pip install -e ".[dev]"
+
+The directing session, after M1. `RUN` is set once; the production address is taken as step 1's runbook takes it and is never printed.
+
+    export RUN=/home/thinkdarrell/docket-pub-runs/vote-pilot
+    mkdir -p "$RUN/snapshot" "$RUN/agendas" "$RUN/minutes" "$RUN/out"
+    DATABASE_URL=$(grep '^DATABASE_URL=' /home/thinkdarrell/docket-pub/.env | cut -d= -f2-) venv/bin/python scripts/pilot_snapshot.py create --run "$RUN"
+    DATABASE_URL=$(railway variables --service docket-web --kv | grep DATABASE_PUBLIC_URL | cut -d= -f2-) PGOPTIONS='-c default_transaction_read_only=on' venv/bin/python scripts/pilot_snapshot.py export --city birmingham --year 2010 --year 2016 --year 2022 --out "$RUN/snapshot"
+    venv/bin/python scripts/pilot_snapshot.py load --run "$RUN" --from "$RUN/snapshot"
+    venv/bin/python scripts/pilot_snapshot.py meetings --run "$RUN" > "$RUN/out/meetings.txt"
+
+Expected: `create` prints the database's name and writes `$RUN/database-url`; `export` prints one line per table and writes nine files; `load` ends `loaded: 8 tables from <the source database's name> as of <time>`; the last three lines of `meetings.txt` are the three years' totals, near `meetings=53` each.
+
+The guard lines. Every line below that reads or writes the copy, in this section and in every milestone, is run in a shell or from a script file that has first run these, so that no command falls back to another database:
+
+    export RUN=/home/thinkdarrell/docket-pub-runs/vote-pilot
+    DATABASE_URL=$(venv/bin/python scripts/pilot_snapshot.py url --run "$RUN") || exit 1
+    case "$DATABASE_URL" in */docket_pilot_*) export DATABASE_URL ;; *) echo "not the copy" >&2; exit 1 ;; esac
+    unset PGOPTIONS
+
+The two fetches, by the directing session, after the guard lines. The agenda fetch reads its meetings from the copy:
+
+    for y in 2022 2016 2010; do venv/bin/python scripts/match_agenda_text.py fetch --city birmingham --since $y-01-01 --until $y-12-31 --cache "$RUN/agendas" --delay 2.0 | tee "$RUN/out/agenda-fetch-$y.txt"; done
+
+Each ends `fetched=<n> seeded=0 cached=<n> skipped=<n>`. The minutes:
+
+    cp --update=none /home/thinkdarrell/docket-pub/data/minutes_cache/vote-numbers/minutes-*.txt "$RUN/minutes/"
+    venv/bin/python scripts/reread_minutes_votes.py fetch --city birmingham --cache "$RUN/minutes" --delay 2.0 $(psql "$DATABASE_URL" -At -c "SELECT '--clip ' || m.external_id FROM meetings m WHERE m.external_id ~ '^[0-9]+\$' AND m.minutes_url IS NOT NULL AND EXISTS (SELECT 1 FROM votes v WHERE v.meeting_id = m.id AND v.source = 'minutes_text') ORDER BY m.meeting_date") | tee "$RUN/out/minutes-fetch.txt"
+
+Its last line is `meetings=<n> fetched=<n> cached=<n> skipped=<n>`; expect `cached` near 33. The copy holds one city, so the statement names none. A meeting skipped is asked for again with `--retry-skipped` on the same line.
+
+M2, after the guard lines; `$R` is `docs/research/2026-12-28-vote-linking-pilot`:
+
+    venv/bin/python scripts/hide_heading_links.py check --city birmingham --by-year
+    venv/bin/python scripts/hide_heading_links.py list --city birmingham --keep docs/runbooks/birmingham-heading-links-kept.md --top 40 --out "$RUN/out/heading-links.jsonl" --propose "$RUN/out/proposed-no-item.md"
+    venv/bin/python scripts/hide_heading_links.py apply --city birmingham --keep docs/runbooks/birmingham-heading-links-kept.md --expect-hide <N> --expect-keep <K> --save "$RUN/out/heading-links-saved.json" --yes
+    venv/bin/python scripts/hide_heading_links.py no-item --city birmingham --rulings docs/runbooks/birmingham-votes-no-item.md
+    venv/bin/python scripts/hide_heading_links.py no-item --city birmingham --rulings docs/runbooks/birmingham-votes-no-item.md --expect <M> --save "$RUN/out/no-item-saved.json" --yes
+    venv/bin/python scripts/hide_heading_links.py check --city birmingham --by-year
+
+`<N>` and `<K>` are the two figures at the end of the listing's first line (` to hide=<N> to keep=<K>`); `<M>` is the dry run's `would mark=<M>`, and the writing line is left out when it is 0. The last `check` is expected to print `an active link to a heading=0` and `check: ok` and exit 0. Then, for each year:
+
+    venv/bin/python scripts/match_agenda_text.py dry-run --city birmingham --since 2022-01-01 --until 2022-12-31 --cache "$RUN/agendas" --out "$RUN/out/agenda-plan-2022.jsonl" > "$R/agenda-dry-run-2022.txt"; echo "exit=$?" >> "$R/agenda-dry-run-2022.txt"
+    venv/bin/python scripts/match_agenda_text.py apply --city birmingham --since 2022-01-01 --until 2022-12-31 --cache "$RUN/agendas" --applied "$RUN/out/agenda-applied-2022.jsonl" --yes > "$R/agenda-apply-2022.txt"; echo "exit=$?" >> "$R/agenda-apply-2022.txt"
+
+M3, M4 and M5, after the guard lines where the command reads the copy:
+
+    venv/bin/python scripts/vote_pilot.py items --city birmingham --since 2010-01-01 --until 2022-12-31 --cache "$RUN/agendas" --out-dir "$RUN/out"
+    venv/bin/python scripts/vote_pilot.py read --cache "$RUN/minutes" --clip 447 --clip 448 --clip 451 --clip 478 --clip 482 --clip 483 --clip 936 --clip 947 --clip 955 --clip 985 --clip 991 --clip 992 --clip 997 --clip 1008 --clip 1010 --clip 1559 --clip 1602 --clip 1611
+    venv/bin/python scripts/vote_pilot.py passages --city birmingham --since 2010-01-01 --until 2022-12-31 --cache "$RUN/minutes" --out-dir "$RUN/out"
+    venv/bin/python scripts/vote_pilot.py sample-passages --passages "$RUN/out/passages-tuning.jsonl" --out-dir "$RUN/out"
+
+The window 2010-01-01 to 2022-12-31 is safe because the copy holds only the three years.
+
+Every milestone's tests are run on a throwaway database from a script file that exits unless the database's name begins `docket_test_`, with the whole output kept:
+
+    DATABASE_URL=$(tools/test-db --suffix m1) venv/bin/python -m pytest tests/services/test_pilot_snapshot.py -q -p no:cacheprovider -rfE > /tmp/m1-tests.txt 2>&1; echo "exit=$?"; tail -3 /tmp/m1-tests.txt
+    tools/test-db --drop --suffix m1
+
+and every milestone ends with `./tools/verify` on a clean tree.
+
+## Validation and Acceptance
+
+Each code milestone (M1, M3, M4, M5): the new tests are committed failing before the code and pass after it; the removals file the session commits under `tests/removals/birmingham-vote-linking-pilot/` is run by `tools/removal-check` as `skills/plan-execute/SKILL.md` says; `./tools/verify` exits 0 with `all 7 checks passed`, its two pytest totals above the run before by the tests the new files collect, which the session counts and records (the baseline is 5,370 and 1,233, the closing run of step 1's M8 at `0588cf9`).
+
+### M1
+
+`tests/services/test_pilot_snapshot.py` passes, holding the cases the Plan of Work names. Against a throwaway database with no `pilot_snapshot` table, `scripts/pilot_snapshot.py url --run <a directory whose database-url names it>` prints nothing on standard output and exits 3. `scripts/pilot_snapshot.py load` given a `database-url` that names a `docket_test_*` database prints a line beginning `refused:` and exits 3, and a count of that database's meetings is what it was.
+
+### M2
+
+After the hide, `check --city birmingham --by-year` against the copy prints `an active link to a heading=0` and `check: ok` and exits 0. `docs/research/2026-12-28-vote-linking-pilot/` holds `README.md`, `counts-p1-p5.txt`, `unmatched-reading.md` and, for each of 2010, 2016 and 2022, `agenda-dry-run-<year>.txt` ending `exit=0` or `exit=4`. For each year that ended `exit=0`, `agenda-apply-<year>.txt` exists and ends `exit=0`, and the second apply's totals line reads `rows updated=0 items inserted=0` (expected from `docs/specs/item-text.md`, "A second apply changes nothing"; what it prints is recorded). The README's section "The item side" states every figure the Plan of Work lists, each beside the file and line it was read from. `git diff --stat` over the milestone shows no file under `src/` or `scripts/`.
+
+### M3
+
+`item_sections` of the three fixture agendas gives: clip 482, items 1 to 30 `INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS`; clip 985, items 1 to 6 `CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE` and 7 to 69 the introduction heading; clip 1602, items 1 to 6 final passage, 7 to 31 introduction, 32 and 33 `COMMUNICATIONS FROM THE CITY CLERK`. `items` on the copy prints one line per year, writes the two files, and no line of either file is a heading (a test asserts it on seeded rows; on the copy, `jq -r 'select(.marker == null and (.description // "" | test("\\S") | not)) | .item_id' "$RUN/out/items-tuning.jsonl" | wc -l` prints 0).
+
+### M4
+
+`read_passages` of the three fixtures gives these readings, by index. A dash is None.
+
+Clip 478, seven votes:
+
+    0  opens  number 1264-10  unanimous_consent  passed  unit 0
+    1  -      -               adoption           passed  unit 0
+    2  opens  -               consent_block      passed  unit 2   heading_numbers begin 1265-10, 1266-10, 1267-10
+    3  opens  number 10-111   adoption           passed  unit 3
+    4  opens  number 10-112   adoption           passed  unit 4   heading_numbers are 10-112, 1197-10
+    5  opens  number 1286-10  unanimous_consent  passed  unit 5
+    6  -      -               adoption           passed  unit 5
+
+Clip 985, eight votes:
+
+    0  opens  -               consent_block      passed  unit 0
+    1  opens  number 1168-16  adoption           passed  unit 1
+    2  opens  number 16-125   adoption           passed  unit 2
+    3  opens  -               defer              passed  unit 3   declared "the substitute motion to refer the ordinance to the Committee of Whole adopted"
+    4  -      -               adoption           failed  unit 3   declared "the ordinance NOT adopted"
+    5  opens  number 1169-16  adoption           passed  unit 5
+    6  opens  number 1170-16  unanimous_consent  passed  unit 6
+    7  -      -               adoption           passed  unit 6
+
+Clip 1602, fourteen votes: 0 opens, 1839-22, `unanimous_consent`, unit 0; 1 opens nothing, `adoption`, unit 0; 2 opens, no number, `consent_block`, unit 2; 3 to 7 each open and are `adoption` with numbers 2065-G, 2066-G, 22-146, 1861-22 and 1862-22, each its own unit; 8 opens, 22-147, `unanimous_consent`, unit 8; 9 opens nothing, `adoption`, unit 8; 10 to 13 each open and are `adoption` with numbers 1863-22 to 1866-22, each its own unit; every declared result `passed`. The declaration of index 4 reads `the ordinance adopted Councilmember Tate absented herself`: the minutes print no full stop a line end follows after `adopted` there, a known residue the test states as it is.
+
+For clip 478, the declaration of index 5 is `the motion to give unanimous consent for adoption of said resolution adopted`; its caption, derived by hand from the passage, begins `RESOLUTION NO. 1286-10 BE IT RESOLVED by the Council of the City of Birmingham that a resolution expressing condolences to the family of Cecil Whitmire` and ends `as if set out in full herein.`; the motion of index 6 begins `Whereupon Councilmember Austin made a motion that said resolution be adopted`.
+
+`scripts/vote_pilot.py read` over the 18 clips prints `texts=18 votes=264`, `declared=264 declared result=264 differs from the count=3`, `opens a document=191 with a number=159 motion=259` followed by a caption count the author did not take, `takes an earlier vote's unit=72 no unit=1`, and roles `adoption=176 amend=6 consent_block=18 defer=3 procedural=1 reconsider=0 substitute=0 unanimous_consent=60 unknown=0`. These are the author's figures, expected and not observed by a session; each line that differs is a Surprises entry that says, from the passages of the three fixtures or from constructed text, which reading is right.
+
+### M5
+
+`tests/services/test_vote_pilot.py` passes, holding the cases named. On the copy, `passages` prints the nine lines for each of 2010, 2016 and 2022 and for all three; in each year `paired + not found + paired twice + not read` equals `minutes votes`; `$RUN/out/passages-tuning.jsonl` and `passages-held.jsonl` exist and no line of the first has `"class": "held_out"` or `"class": "reserve"` (`grep -c '"class": "tuning"' "$RUN/out/passages-tuning.jsonl"` equals `wc -l`). `sample-passages` writes a TSV of at most 120 rows, 30 in each year's stratum unless a year has fewer, none from the eight clips, and a second run's file is byte for byte the first's (`cmp`). The README's section "The vote side" holds the printed lines and says which of the three promotion rules hold.
+
+### M6
+
+`docs/research/2026-12-28-vote-linking-pilot/passage-sample.tsv` has `right`, `wrong` or `cannot tell` in `proposed` and a quotation in `quote` on every row (`awk -F'\t' 'NR > 1 && ($12 == "" || $14 == "")' passage-sample.tsv | wc -l` prints 0), `wrong_fields` on every `wrong` row, and an empty `operator` column. Every quotation is in the minutes text of its row's clip, white space made single; the session checks each with a few lines of Python over `$RUN/minutes/` and records the count that matched. `passage-sample.md` is beside it. `git diff --stat` over the milestone shows no file under `src/` or `scripts/`.
+
+### M7
+
+`awk -F'\t' 'NR > 1 && $15 != "right" && $15 != "wrong"' docs/research/2026-12-28-vote-linking-pilot/passage-sample.tsv | wc -l` prints 0 before the session starts its work. The README holds the three closing sections, and its count of the operator's `right` rows in the year stratum is the count that `awk` gives. `grep -c "read_passages" docs/specs/votes.md` and `grep -c "item_sections" docs/specs/item-text.md` each print 1 or more. `docs/DEBT.md` holds the dated sentences and the new rows. `tools/check-plans` prints `ok` for this plan, and `./tools/verify` passes.
+
+### The operator and the directing session
+
+Before M1: the worktree's `venv/`, and counts P1 to P5. After M1: the export, the load and the two fetches, with what each printed pasted under Surprises & Discoveries. After M6: the ruling. No step follows the merge: this plan changes nothing on production and deploys nothing.
+
+## Idempotence and Recovery
+
+Nothing in this plan writes to production; the export runs in a transaction declared read-only, under a session that may not write.
+
+The copy is disposable. `create --replace` drops and rebuilds it, `load` fills it from the saved files, and the M2 commands bring it to the same state again, since the hide and the agenda apply read their inputs from committed rulings and cached documents. A milestone that fails half way on the copy is retried the same way. A second `load` into a filled copy is refused, not merged. The export refuses a directory that holds a manifest, so the snapshot the pilot stands on is not written over; a new export goes to a new directory, and every figure recorded before it is then dated to the old one.
+
+The fetches never ask twice for a file the cache holds, and record a meeting they could not fetch so that it is asked again only with `--retry-skipped`.
+
+The hide on the copy saves the rows it changes and prints `nothing to do` on a second run, as step 1 built it. The agenda apply is guarded on the old title and description and changes nothing on a second run.
+
+The sample is a function of the passages file: the same file gives the same rows. If the passages file changes after M6 has read the sample (a reader mended), the sample is drawn again and the old TSV is kept beside the new under another name, not written over.
+
+If a session opens a held file by mistake, it says so under Surprises & Discoveries with what it read. The directing session then decides, in the Decision Log, whether the `held_out` class is spoiled and `reserve` takes its place.
+
+When the pilot is over (after part two), the copy is dropped with `dropdb docket_pilot_votes` and the run directory is kept or removed at the operator's word; steps 2 and 3 can reuse its documents.
+
+## Artifacts and Notes
+
+The forms of the declaration over the 496 votes of the 33 cached texts, leading `the`, `said` and `above` removed and the target of a motion to refer or defer elided (the author's count):
+
+    236 resolution adopted
+     79 ordinance adopted
+     67 motion to give unanimous consent for adoption of resolution adopted
+     32 resolutions and ordinances adopted
+     25 motion to give unanimous consent for adoption of ordinance adopted
+     12 resolution adopted as amended
+     10 motion to amend resolution adopted
+      4 ordinance NOT adopted
+      4 resolution NOT adopted
+      3 motion to approve application NOT adopted and resolution adopted
+      2 motion to go into executive session adopted
+      2 ordinance not adopted and held over to regular meeting on Tuesday, April 19, 2016 at 9:30 ...
+      and one each of some fifteen more, among them: motion to give unanimous consent NOT granted;
+      substitute motion to refer ... adopted; motion to go into recess adopted; ordinance not adopted
+      due to item being an item of permanent operation ...; and five with a page stamp inside the sentence
+
+How passages end, over the 105 votes of eight tuning meetings (digits masked): `Whereupon <member> made a motion that said resolution be adopted, which motion was seconded by <member>, and upon the roll being called, the vote was as follows:` (18); `... that unanimous consent be granted to adopt said resolution, which motion was seconded ...` (17); `... was read by the City Clerk, whereupon <member> moved its adoption which motion was seconded ...` (16, and 9 more with `Deputy City Clerk`); `... consent having been previously granted, <member> moved their adoption ...` (8, the consent agenda). How documents are introduced: `The following resolution was introduced by <member>:` (42), `The following ordinance was introduced by <member>:` (18), `The following resolutions and ordinances designated as Consent Agenda items were introduced by <member>:` (8), `The following ordinance which was first introduced and read at the regular meeting on <date> ...` (several forms), `The following ordinance was picked up from the table.` (2).
+
+The passage of vote index 4 of clip 478, which shows why the first heading is the document's own: it opens `The following ordinance which was first introduced and read at the regular meeting on Tuesday, August 3, 2010 ... was called up by the Presiding Officer`, then `ORDINANCE NO. 10-112`, `AN ORDINANCE TO ADOPT THE TECHNICAL CODES`, and some lines on, inside a recital, `RESOLUTION NO. 1197-10`.
+
+## Interfaces and Dependencies
+
+No new library. `psycopg2`'s `copy_expert` for the export and the load; `hashlib` for the class and the checksums; the repository's `parse_minutes`, `votes_as_first_read`, `heading_numbers`, `_find_vote`, `parse_agenda`, `_ITEM_MARKER_RE`, `_SECTION_HEADINGS`, `leading_marker` and `is_heading`.
+
+In `src/docket/services/pilot_snapshot.py`:
+
+    COPY_PREFIX = "docket_pilot_"
+    COPY_NAME = "docket_pilot_votes"
+    TABLES = ("municipalities", "council_members", "meetings", "agenda_items", "votes", "member_votes", "vote_agenda_items", "minutes_texts")
+
+    def meeting_class(external_id: str) -> str: ...            # 'held_out' | 'reserve' | 'tuning'
+    def create_copy(run_dir: Path, *, replace: bool = False) -> str: ...
+    def export_snapshot(slug: str, years: Sequence[int], out_dir: Path) -> dict: ...   # the manifest
+    def load_snapshot(run_dir: Path, from_dir: Path) -> dict: ...
+    def copy_url(run_dir: Path) -> str: ...                      # raises NotTheCopy
+    def list_meetings(run_dir: Path) -> dict: ...
+
+    class Refused(Exception): ...
+    class NotTheCopy(Refused): ...
+
+`scripts/pilot_snapshot.py` exits 0, 2 for an unknown city or a usage error, 3 for a refusal.
+
+In `src/docket/analysis/agenda_parser.py`: `def item_sections(text: str) -> dict[str, str | None]`.
+
+In `src/docket/analysis/vote_passage.py`: `VotePassage` and `read_passages(text: str) -> list[VotePassage]`, as M4 gives them, and `ROLES`, the nine values of the CHECK on `votes.vote_role` in migration `053_vote_link_reasons`: `adoption`, `unanimous_consent`, `amend`, `substitute`, `defer`, `reconsider`, `consent_block`, `procedural`, `unknown`. A test asserts the tuple against the migration's text.
+
+In `src/docket/services/vote_pilot.py`:
+
+    AUTHOR_READ_CLIPS = ("478", "482", "483", "955", "985", "991", "1602", "1611")
+
+    def list_items(slug: str, since: date, until: date, cache_dir: Path) -> dict: ...
+    def read_texts(cache_dir: Path, clips: Sequence[str] | None = None) -> dict: ...
+    def plan_passages(slug: str, since: date, until: date, cache_dir: Path, clips: Sequence[str] | None = None) -> dict: ...
+    def sample_passages(passages: Iterable[dict]) -> list[dict]: ...
+
+`scripts/vote_pilot.py` has the commands `items`, `read`, `passages` and `sample-passages`; part two adds its own beside them. It writes to no database: every transaction of the service is declared read-only.
+
+The files part two reads, all under `$RUN/out/`: `items-tuning.jsonl`, `items-held.jsonl`, `passages-tuning.jsonl`, `passages-held.jsonl`, with the fields M3 and M5 give. The sample files, under `docs/research/2026-12-28-vote-linking-pilot/`: `passage-sample.tsv` and `passage-sample.md`.
+
+## Open questions for the operator
+
+Each has the default the plan takes if it is not answered.
+
+1. Which meeting of each pair holds the wrong minutes: clip 953 (2016-04-19) or 952 (2016-04-12), and clip 454 (2010-03-30) or 453 (2010-03-23)? Default: nobody knows, all four meetings are left out of every sample and counted apart.
+2. The sample sizes and the reader's threshold: 90 passages by year and up to 30 rare ones now, at least 86 of the 90 right for the reader to go to part two unmended; in part two a tuning sample of 200 links, then a held-out sample of 180 links and 60 unlinked votes. Default: as written. Some 120 rows to rule on in this plan and some 440 in part two.
+3. May the directing session run the read-only export against production and the two fetches (about 275 requests to the city, two seconds apart) at the operator's standing word, as it ran step 1's read-only listing? Default: yes, and it records what each printed.
+4. The copy carries step 1's proposed rulings (17 `keep`, 23 `procedural`) though the operator has not approved them. Default: yes; they bind nothing on production.
+5. What `caption` should hold for a Birmingham vote. Default: the opening of the vote's document, as the Decision Log gives it; the sample shows the operator what that reads like before anything is stored.
+
+## Revision notes
+
+2026-12-28 (UTC), authored. Nothing revised.
