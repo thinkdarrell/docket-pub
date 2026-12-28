@@ -143,6 +143,14 @@ def _update(sql: str, params: tuple) -> None:
         cur.execute(sql, params)
 
 
+def _as_pdf_rows(meeting_id: int) -> None:
+    """Give each row of the meeting its title as its description, the shape of a row from the
+    agenda PDF. `_item` seeds no description, and a row with no leading marker and no description
+    is a heading, which the matcher itself links nothing to; a test that runs the matcher on the
+    rows calls this first."""
+    _update("UPDATE agenda_items SET description = title WHERE meeting_id = %s", (meeting_id,))
+
+
 def _number(vote_id: int):
     with db_cursor() as cur:
         cur.execute("SELECT resolution_number FROM votes WHERE id = %s", (vote_id,))
@@ -1642,6 +1650,7 @@ def test_the_next_match_follows_the_matchers_tiers_in_their_order(linked, tmp_pa
     from docket.services.vote_number_recovery import deactivate_links, list_links
 
     s = linked
+    _as_pdf_rows(s["links_meeting"])
     hospital = _linked_vote(s, HOSPITAL_TEXT, "A", n=5)
     creek = _linked_vote(s, CREEK_TEXT, "A", n=6)
     rules = _linked_vote(s, RULES_TEXT, "A", n=7)
@@ -2072,6 +2081,7 @@ def test_the_matchers_next_run_after_a_deactivation(linked, tmp_path, capsys):
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     s = linked
+    _as_pdf_rows(s["links_meeting"])
     old = read_old_numbers(_links_file(tmp_path, s))
     x, y = list_links(SLUG, old["links"], s["cache"], old)
     rulings = _rulings_file(tmp_path, [
@@ -2170,6 +2180,7 @@ def test_the_matchers_run_after_the_apply_and_the_deactivation_is_what_the_listi
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     ids = _vote_that_will_hold_a_number(seeded, tmp_path)
+    _as_pdf_rows(ids["meeting"])
     old = read_old_numbers(ids["old"])
     said = list_links(SLUG, old["links"], seeded["cache"], old)[0]["next_match"]
     main = _script_main()

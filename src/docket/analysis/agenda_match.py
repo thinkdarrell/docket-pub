@@ -181,6 +181,18 @@ def _has_description(row: Mapping) -> bool:
     return bool((row.get("description") or "").strip())
 
 
+def is_heading(row: Mapping) -> bool:
+    """True for a stored row with no leading marker and no description.
+
+    `ROLL CALL` is the type case: a line of the video player's list that is
+    not an item of business. This is the one statement of the rule; `match_rows`
+    reads it for `not_an_item`, and the vote matcher reads it to keep such a
+    row out of the rows a vote may be linked to (plan
+    `birmingham-vote-links-stop-the-damage`, M2).
+    """
+    return leading_marker(row.get("title")) is None and not _has_description(row)
+
+
 def match_rows(stored_rows: Sequence[Mapping], parsed_items: Sequence) -> MeetingMatch:
     """Give each stored row of one meeting its outcome against the parsed PDF.
 
@@ -199,7 +211,7 @@ def match_rows(stored_rows: Sequence[Mapping], parsed_items: Sequence) -> Meetin
         title = row.get("title") or ""
         marker = leading_marker(title)
         if marker is None:
-            if not _has_description(row):
+            if is_heading(row):
                 result.rows.append(RowMatch(row, NOT_AN_ITEM))
                 continue
             number = None if row.get("item_number") is None else str(row["item_number"])

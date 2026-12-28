@@ -14,6 +14,15 @@ Timestamp matching (video OCR votes):
 Text matching (minutes text votes):
     Three-tier heuristic matching using resolution numbers, item number
     patterns in context, and keyword overlap.
+
+A heading is never a candidate (plan `birmingham-vote-links-stop-the-damage`,
+M2). A heading is a row with no leading marker and no description
+(`is_heading` in docket.analysis.agenda_match owns the rule; `ROLL CALL` is
+the type case). The text tiers, the consent paths and the resolver of the
+enumerated consent list see only `candidate_items` of the meeting's rows.
+The timestamp rule is computed over every cued row, headings included, and
+writes nothing when the row it names is a heading: taking headings out of
+the cue points would hand a vote read under a heading to the item before it.
 """
 
 from __future__ import annotations
@@ -23,10 +32,11 @@ import math
 import re
 import time
 from bisect import bisect_left, bisect_right
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import psycopg2.extras
 
+from docket.analysis.agenda_match import is_heading
 from docket.analysis.minutes_parser import CONSENT_BLOCK_PHRASES
 from docket.analysis.vote_resolution_extractor import cited_numbers
 from docket.db import db, db_cursor
@@ -77,6 +87,12 @@ def _classify_vote(vote_row) -> str:
     if any(phrase in haystack for phrase in CONSENT_BLOCK_PHRASES):
         return "consent_block"
     return "substantive"
+
+
+def candidate_items(items: Sequence[Mapping]) -> list:
+    """The rows a vote may be linked to: every row that is not a heading, in
+    the order given. Each row carries `title` and `description`."""
+    return [item for item in items if not is_heading(item)]
 
 
 NEAR_CUE_S: float = 15.0
@@ -177,6 +193,9 @@ def match_votes_by_timestamp(meeting_id: int) -> int:
     vote before the first cue is skipped. Confidence comes from the gap to
     the attached item.
 
+    Every cued row is a cue point, headings included. When the row picked is
+    a heading nothing is written for the vote and one INFO line says so.
+
     Inserts to vote_agenda_items via _upsert_link.
     Returns number of votes matched.
     """
@@ -184,7 +203,9 @@ def match_votes_by_timestamp(meeting_id: int) -> int:
     with db() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                """SELECT id, video_timestamp_seconds FROM agenda_items
+                """SELECT id, video_timestamp_seconds, title,
+                          COALESCE(description, '') AS description
+                   FROM agenda_items
                    WHERE meeting_id = %s AND video_timestamp_seconds IS NOT NULL
                    ORDER BY video_timestamp_seconds, id""",
                 (meeting_id,),
@@ -210,6 +231,12 @@ def match_votes_by_timestamp(meeting_id: int) -> int:
                 idx = item_index_for_vote(item_timestamps, vt)
                 if idx is None:
                     continue
+                if is_heading(items[idx]):
+                    logger.info(
+                        "vote %s: the cue at or before it is a heading (item %s); no link written",
+                        vote["id"], item_ids[idx],
+                    )
+                    continue
                 gap = vt - item_timestamps[idx]
                 conf = compute_confidence(gap, needs_review=vote["needs_review"])
                 if conf <= 0:
@@ -230,7 +257,8 @@ def match_votes_by_timestamp(meeting_id: int) -> int:
 
 
 def _match_substantive(meeting_id: int) -> int:
-    """Match substantive (1:1) minutes votes via 3-tier heuristics."""
+    """Match substantive (1:1) minutes votes via 3-tier heuristics, against
+    the rows of the meeting that are not headings."""
     matched = 0
     with db() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
@@ -239,7 +267,7 @@ def _match_substantive(meeting_id: int) -> int:
                 "FROM agenda_items WHERE meeting_id = %s",
                 (meeting_id,),
             )
-            items = cur.fetchall()
+            items = candidate_items(cur.fetchall())
             if not items:
                 return 0
 
@@ -301,16 +329,18 @@ def _match_consent_block(meeting_id: int) -> int:
     For each consent-block vote in the meeting, link to all is_consent=TRUE
     agenda items: items named in the vote's raw_text get consent_named/1.0;
     remaining is_consent items get consent_implicit/0.8. All start provisional.
+    A heading flagged is_consent is not such an item; a meeting whose only
+    consent rows are headings gets no link.
     """
     matched = 0
     with db() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                "SELECT id, item_number, title FROM agenda_items "
-                "WHERE meeting_id = %s AND is_consent = TRUE",
+                "SELECT id, item_number, title, COALESCE(description, '') AS description "
+                "FROM agenda_items WHERE meeting_id = %s AND is_consent = TRUE",
                 (meeting_id,),
             )
-            consent_items = cur.fetchall()
+            consent_items = candidate_items(cur.fetchall())
             if not consent_items:
                 return 0
 
@@ -598,13 +628,14 @@ def _resolve_enumerated_to_agenda_items(
 
     Match by resolution number occurrence in the title/description first;
     otherwise by significant-word overlap with the description (>=3 words).
+    A heading flagged is_consent is resolved to by neither.
     """
     cur.execute(
         "SELECT id, item_number, title, COALESCE(description, '') AS description "
         "FROM agenda_items WHERE meeting_id = %s AND is_consent = TRUE",
         (meeting_id,),
     )
-    items = cur.fetchall()
+    items = candidate_items(cur.fetchall())
     resolved: set[int] = set()
     for res_num, desc in enumerated:
         # Resolution-number match

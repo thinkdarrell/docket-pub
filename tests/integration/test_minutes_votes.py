@@ -104,9 +104,9 @@ def _yt_row(tag: str, day: date) -> int:
 def _item(meeting_id: int, tag: str, title: str, *, is_consent: bool = False) -> int:
     with db_cursor() as cur:
         cur.execute(
-            "INSERT INTO agenda_items (meeting_id, external_id, item_number, title, is_consent) "
-            "VALUES (%s, %s, %s, %s, %s) RETURNING id",
-            (meeting_id, tag, tag, title, is_consent),
+            "INSERT INTO agenda_items (meeting_id, external_id, item_number, title, description, is_consent) "
+            "VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+            (meeting_id, tag, tag, title, title, is_consent),
         )
         return cur.fetchone()["id"]
 

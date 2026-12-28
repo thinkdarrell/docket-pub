@@ -11,6 +11,9 @@ from docket.analysis.vote_matcher import _classify_vote, _upsert_link
 def sample_vote_and_item():
     """Create a vote and agenda item, yield their IDs, clean up after.
 
+    The item has a description: a row with no leading marker and no description
+    is a heading, which the matcher links nothing to.
+
     Performs an idempotent sweep of TEST_FIXTURE rows on entry so a previously
     failed run cannot leave stale data in the dev DB. ON DELETE CASCADE on the
     meetings → votes/agenda_items chain handles transitive cleanup.
@@ -32,8 +35,8 @@ def sample_vote_and_item():
             )
             mid = cur.fetchone()["id"]
             cur.execute(
-                """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent)
-                   VALUES (%s, 'Test Resolution', '1', FALSE) RETURNING id""",
+                """INSERT INTO agenda_items (meeting_id, title, description, item_number, is_consent)
+                   VALUES (%s, 'Test Resolution', 'A test resolution.', '1', FALSE) RETURNING id""",
                 (mid,),
             )
             aid = cur.fetchone()["id"]
@@ -397,7 +400,8 @@ def test_match_votes_for_meeting_ignores_inactive_ghost_links(sample_vote_and_it
 
 @pytest.fixture
 def consent_block_meeting():
-    """Create a meeting with one consent-block vote and three is_consent agenda items.
+    """Create a meeting with one consent-block vote and three is_consent agenda items,
+    each a PDF row (no marker in the title, the title again as its description).
 
     Idempotent setup with TEST_CONSENT title; ON DELETE CASCADE handles teardown.
     """
@@ -424,9 +428,9 @@ def consent_block_meeting():
                 ("14", "A Resolution authorizing East Side Lounge license"),
             ]:
                 cur.execute(
-                    """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent)
-                       VALUES (%s, %s, %s, TRUE) RETURNING id""",
-                    (mid, title, item_num),
+                    """INSERT INTO agenda_items (meeting_id, title, description, item_number, is_consent)
+                       VALUES (%s, %s, %s, %s, TRUE) RETURNING id""",
+                    (mid, title, title, item_num),
                 )
                 ai_ids.append(cur.fetchone()["id"])
             cur.execute(
@@ -796,7 +800,8 @@ def test_strict_reparse_inserts_missing_enumerated_link(consent_block_meeting):
 @pytest.fixture
 def cued_meeting():
     """Insert a meeting with four cued items (63 at 2085, 3 at 2145, 64 and 65
-    both at 2256) under the municipality with slug 'birmingham'; yield the
+    both at 2256), each a PDF row (no marker in the title, the title again as
+    its description), under the municipality with slug 'birmingham'; yield the
     ids; delete the meeting on teardown (the cascade removes items, votes,
     and links). Sweeps any earlier TEST_CUED meeting on entry."""
     with db() as conn:
@@ -823,10 +828,10 @@ def cued_meeting():
                 ("65", 2256.0, "A Resolution setting a public hearing December 1, 2026"),
             ):
                 cur.execute(
-                    """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent,
-                                                 video_timestamp_seconds)
-                       VALUES (%s, %s, %s, FALSE, %s) RETURNING id""",
-                    (mid, title, number, cue),
+                    """INSERT INTO agenda_items (meeting_id, title, description, item_number,
+                                                 is_consent, video_timestamp_seconds)
+                       VALUES (%s, %s, %s, %s, FALSE, %s) RETURNING id""",
+                    (mid, title, title, number, cue),
                 )
                 items[number] = cur.fetchone()["id"]
         conn.commit()
