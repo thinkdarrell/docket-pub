@@ -800,12 +800,14 @@ READ = "The resolution was read by the City Clerk, whereupon Councilmember Abbot
     ("made a motion to defer the motion to amend the resolution", "defer"),
     ("made a motion to amend the resolution and to defer it", "amend"),
     ("made a motion to adopt the resolution and to go into executive session", "adoption"),
+    # `unanimous consent having been granted` is not a motion for it.
+    ("made a motion, unanimous consent having been previously granted, to adopt the resolution", "adoption"),
     ("made a motion to reconsider the vote to adopt the resolution", "reconsider"),
     ("made a motion to substitute the resolution and adopt it, and that it be adopted", "substitute"),
     ("made a motion to recess and then to reconsider the resolution", "procedural"),
     # A title's own words, in quotation marks, are not the motion's.
-    ("made a motion that “An Ordinance to amend Title 2, “General Government,” of the General Code” be "
-     "deferred for two weeks", "defer"),
+    ("made a motion that “An Ordinance “TO FURTHER AMEND THE GENERAL FUND BUDGET” and to amend\nTitle 2 of the "
+     "General Code” be deferred for two weeks", "defer"),
     ("made a motion that \"An Ordinance to amend Title 2 of the General Code\" be deferred", "defer"),
     ("made a motion to adopt “A Resolution to refer the fee schedule to the Mayor”", "adoption"),
 ])
@@ -868,7 +870,8 @@ def test_the_words_before_a_printed_document_hold_the_motion_or_there_is_none():
     # The first such words of the passage are the limit, and the last motion before them is the motion.
     body = ("Councilmember Tyson moved to defer the resolution, which was lost. Whereupon Councilmember\n"
             "Abbott made a motion to adopt the following resolution:\nRESOLUTION NO. 101-16\n"
-            "BE IT RESOLVED that the Council adopt the following ordinance: none. Councilmember Hoyt moved to adjourn.\n")
+            "BE IT RESOLVED that Councilmember Hoyt moved to adjourn and that the Council adopt the following\n"
+            "ordinance: none. Councilmember Hoyt moved to recess.\n")
     p = _motioned(body)
     assert p.motion_kind == "adoption"
     # With no motion before them there is no clause, though the document after them says `moved`.
@@ -984,7 +987,8 @@ def _item_39() -> str:
 def test_a_motion_that_names_a_matter_an_earlier_vote_holds_is_of_that_votes_unit():
     amend = ("Councilmember Austin made a motion which was seconded by Councilmember Hoyt to amend\n"
              "“A Resolution authorizing the Council President to sign the contract of Masters Solutions LLC and\n"
-             "the “Lobbyist Registration” document” by striking its second paragraph " + ROLL)
+             "the “Lobbyist Registration” document” by striking its mention of a resolution honoring the\n"
+             "Birmingham Barons baseball club of 2016 " + ROLL)
     again = "Councilmember Lundy made a motion to adopt the resolution as amended" + SECONDED + ROLL
     text = (HEAD + _item_39() + _adoption("100-16") + _adoption("101-16")
             + amend + _tally() + _declared("the resolution adopted")
@@ -992,7 +996,8 @@ def test_a_motion_that_names_a_matter_an_earlier_vote_holds_is_of_that_votes_uni
     named, one, two, amended, adopted = _read(text)
     assert _six(named) == (True, None, "adoption", "passed", 0, "adoption")
     assert [p.unit for p in (one, two)] == [1, 2]
-    # Across the two resolutions between, to the vote whose passage holds the title.
+    # Across the two resolutions between, to the vote whose passage holds the title; of the two titles
+    # the motion names, the first is the matter moved.
     assert _six(amended) == (False, None, "amend", "passed", 0, "amend")
     # And the matter named is the current one from then on.
     assert _six(adopted) == (False, None, "adoption", "passed", 0, "adoption")
@@ -1042,7 +1047,7 @@ HIGHWAY = "relative to the Highway 280 Overpass Project"
     "made a motion to defer AN ORDINANCE RELATIVE TO THE HIGHWAY 280 OVERPASS PROJECT, which motion was seconded",
 ])
 def test_where_a_title_ends(motion):
-    first = ("Councilmember Lundy made a motion to adopt “A Resolution " + HIGHWAY + ".” " + ROLL
+    first = ("Councilmember Lundy made a motion to adopt “A Resolution " + HIGHWAY + ".”" + SECONDED + ROLL
              + _tally() + _declared("the resolution adopted"))
     text = (HEAD + first + _adoption("100-16") + "Councilmember Abbott " + motion + " the vote was as follows:\n"
             "Ayes: Abbott, Austin, Hoyt, Parker\nNays: None\n" + _declared("the motion adopted") + AFTER)
@@ -1068,6 +1073,40 @@ def test_a_motion_that_names_no_title_is_of_the_current_matter(words):
     text = HEAD + _adoption("100-16") + motion + _tally() + _declared("the motion to defer the resolution adopted")
     _first, deferred = _read(text)
     assert _six(deferred) == (False, None, "defer", "passed", 0, "defer")
+
+
+def test_a_title_of_fewer_than_20_letters_and_digits_is_none():
+    def motioned(title: str):
+        motion = "Councilmember Abbott made a motion to defer a resolution " + title + SECONDED + ROLL
+        text = HEAD + _adoption("100-16") + motion + _tally() + _declared("the motion to defer the resolution adopted")
+        return _read(text)[1]
+
+    assert len(re.sub(r"[^a-z0-9]", "", "on fees for parking lots")) == 20
+    assert (motioned("on fees for parking lots").opens_document, motioned("on fees for parking lots").unit) == (True, 1)
+    assert (motioned("on fees for parking lot").opens_document, motioned("on fees for parking lot").unit) == (False, 0)
+
+
+def test_of_two_earlier_votes_that_hold_a_title_the_nearer_is_taken():
+    first = ("Councilmember Lundy made a motion to adopt “A Resolution " + HIGHWAY + ".” " + ROLL
+             + _tally() + _declared("the resolution adopted"))
+    rescind = ("Councilmember Tyson made a motion to adopt a resolution rescinding the earlier resolution "
+               + HIGHWAY + SECONDED + ROLL + _tally() + _declared("the resolution adopted"))
+    named = "Councilmember Abbott made a motion to defer a resolution " + HIGHWAY + SECONDED + ROLL
+    text = HEAD + first + rescind + _adoption("100-16") + named + _tally() + _declared(
+        "the motion to defer the resolution adopted")
+    opened, rescinded, _between, deferred = _read(text)
+    assert [(p.opens_document, p.unit) for p in (opened, rescinded)] == [(True, 0), (True, 1)]
+    assert (deferred.opens_document, deferred.unit) == (False, 1)
+
+
+def test_the_digits_of_a_title_are_part_of_its_key():
+    first = ("Councilmember Lundy made a motion to adopt “A Resolution " + HIGHWAY + ".”" + SECONDED + ROLL
+             + _tally() + _declared("the resolution adopted"))
+    named = ("Councilmember Abbott made a motion to defer a resolution relative to the Highway 31 Overpass Project"
+             + SECONDED + ROLL)
+    text = HEAD + first + named + _tally() + _declared("the motion to defer the resolution adopted")
+    _opened, other = _read(text)
+    assert (other.opens_document, other.unit) == (True, 1)
 
 
 def test_a_title_is_known_by_its_first_60_letters_and_digits():

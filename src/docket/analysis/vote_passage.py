@@ -39,6 +39,8 @@ that vote's tally when no declaration was read for it, from the start of the tex
 first vote) to the vote's own `Ayes:` label.
 
 The role and the declared result are read from the declaration (`_role_and_result`).
+The result is always the declaration's. The role is the motion's where the declaration
+says only that a document was adopted or not and the motion was something else (below).
 
 An introduction line begins `The following resolution(s)` or `The following ordinance(s)`.
 A vote whose span holds one opens a document, and its passage begins at the last such line
@@ -56,14 +58,49 @@ The caption is the opening of the document: from its first heading line (with no
 the end of the introduction line) to the first full stop that ends a line.
 
 The motion is the sentence of the passage's last 1,500 characters that holds the last `made
-a motion`, `made a substitute motion` or `moved`, to the end of the passage, cut at 600
-characters; when the sentence is so long that the cut would take those words, it begins at
-their line.
+a motion`, `made a substitute motion`, `moved` or `called for the vote on`, to the end of
+the passage, cut at 600 characters; when the sentence is so long that the cut would take
+those words, it begins at their line.
 
-The unit is the index of the vote that opened this vote's document: its own when it opens
-one, else the nearest earlier vote that opened one. So the second vote of a
-unanimous-consent pair, which only moves `said resolution`, reaches the document through
-the first. A procedural vote has none.
+The motion clause and its kind (plan `birmingham-vote-linking-pilot-rematch`, M1). The
+clause runs from the last motion words of the passage that stand before the limit, to the
+limit; the limit is the end of the first `as amended as follows:`, `the following
+resolution:` or `the following ordinance:` of the passage, after which the clerk prints a
+document, or the passage's end. The kind is read from the clause with its quoted words
+(from the first opening to the last closing double quotation mark) left out, since a title
+says `to amend` of the code and not of the motion: the earliest of unanimous consent
+(`unanimous consent be`), adoption (`to adopt`, `be adopted`, `its adoption`), amend (`to
+amend`, `to amended`, `be amended`), defer (to defer, delay, refer, table, continue, hold
+or carry, or be so), reconsider (`to reconsider`, `be reconsidered`, `to override`),
+substitute (`to substitute`) and procedural (`executive session`, `to go into`, `to
+recess`, `to adjourn`, `to suspend`). With no motion words, or none of these, it is None.
+
+The role, again. Where the declaration reads as an adoption (`the ordinance NOT adopted`)
+and the motion's kind is another, the role is the motion's: the clerk declares a failed
+motion to amend an ordinance in the words of a failed ordinance. The declaration's role
+stands for the consent agenda's block and for the denial form, whose declaration speaks
+of the `application` (decision `0166`).
+
+The unit is the index of the vote that opened this vote's matter. A vote whose span holds
+an introduction line opens its document and is its own unit. A procedural vote has none.
+Any other vote is a motion with no document introduced before it, and its unit is read
+from what the motion names. A title is the words after `a resolution` or `an ordinance`
+(not `a resolution be`, `as`, `was` or `is`), cut at the closing quotation mark before
+`be`, at `which motion`, at `upon the roll` or at `be referred`, `deferred`, `amended`,
+`adopted` or `reconsidered`; its key is the first 60 of its letters and digits, in small
+letters, and fewer than 20 are no key. The key is the first the motion clause gives, or
+failing that the last the span gives before the clause. A named number is `Resolution
+No.` or `Ordinance No.` and a number in the motion clause. With a key or a named number,
+the unit is that of the nearest earlier vote, the consent agenda's block apart, whose
+passage holds the key in its letters and digits or whose heading numbers hold the number;
+with no such vote, the vote opens its own matter (`opens_document` is true, the unit is
+its own index, and it has no introduction, number or caption). With neither, the unit is
+the current matter: the unit of the most recent vote that has one, where a vote that opens
+a document is the current matter from then on, a procedural one included. So the second
+vote of a unanimous-consent pair, which only moves `said resolution`, reaches the document
+through the first; a motion to go into executive session after a resolution is tied to
+nothing; and a floor motion to refer a named ordinance is not tied to the resolution
+before it.
 """
 
 from __future__ import annotations
@@ -106,7 +143,8 @@ class VotePassage:
     declared_text: str | None
     declared_result: str | None   # 'passed', 'failed' or None
     role: str                     # a value of ROLES
-    unit: int                     # index of the vote that opened this vote's document; -1 for none
+    unit: int                     # index of the vote that opened this vote's matter; -1 for none
+    motion_kind: str | None       # the kind of the motion clause, a value of ROLES, or None
 
 
 _PAGE_STAMP_RE = re.compile(
@@ -130,7 +168,33 @@ _PASSED_RE = re.compile(r"\badopted\b|\bgranted\b|\bcarried\b", re.IGNORECASE)
 _DOCUMENT_CLAUSE_RE = re.compile(
     r"\sand\s+(?:(?:the|said|above)\s+)*(?:resolution|ordinance)s?\b", re.IGNORECASE)
 _DEFER_RE = re.compile(r"\bmotion\s+to\s+(?:defer|delay|refer|table|continue|hold|carry)\b", re.IGNORECASE)
-_MOTION_RE = re.compile(r"made\s+a\s+(?:substitute\s+)?motion|\bmoved\b", re.IGNORECASE)
+_MOTION_RE = re.compile(
+    r"made\s+a\s+(?:substitute\s+)?motion|\bmoved\b|called\s+for\s+the\s+vote\s+on", re.IGNORECASE)
+# After these words the clerk prints a document, which is no part of the motion.
+_CLAUSE_LIMIT_RE = re.compile(
+    r"(?:as\s+amended\s+as\s+follows|the\s+following\s+(?:resolution|ordinance))\s*:", re.IGNORECASE)
+_QUOTED_RE = re.compile(r"[“\"].*[”\"]", re.DOTALL)
+_MOTION_KINDS = (
+    ("unanimous_consent", re.compile(r"\bunanimous\s+consent\s+be\b", re.IGNORECASE)),
+    ("adoption", re.compile(r"\bto\s+adopt\b|\bbe\s+adopted\b|\b(?:its|their|the)\s+adoption\b", re.IGNORECASE)),
+    ("amend", re.compile(r"\bto\s+amend(?:ed)?\b|\bbe\s+amended\b", re.IGNORECASE)),
+    ("defer", re.compile(
+        r"\bto\s+(?:defer|delay|refer|table|continue|hold|carry)\b"
+        r"|\bbe\s+(?:deferred|delayed|referred|tabled|continued|held|carried)\b", re.IGNORECASE)),
+    ("reconsider", re.compile(r"\bto\s+reconsider\b|\bbe\s+reconsidered\b|\bto\s+override\b", re.IGNORECASE)),
+    ("substitute", re.compile(r"\bto\s+substitute\b", re.IGNORECASE)),
+    ("procedural", re.compile(
+        r"\bexecutive\s+session\b|\bto\s+go\s+into\b|\bto\s+recess\b|\bto\s+adjourn\b|\bto\s+suspend\b",
+        re.IGNORECASE)),
+)
+_TITLE_RE = re.compile(r"\ban?\s+(?:resolution|ordinance)\b(?!\s+(?:be|as|was|is)\b)", re.IGNORECASE)
+_TITLE_END_RE = re.compile(
+    r"”\s*,?\s*be\b|\s+which\s+motion|\s+and\s+upon\s+the\s+roll|\bupon\s+the\s+roll\b"
+    r"|\bbe\s+(?:referred|deferred|amended|adopted|reconsidered)\b", re.IGNORECASE)
+_NAMED_NUMBER_RE = re.compile(r"\b(?:Resolution|Ordinance)\s+No\.\s*(\d+-[\dA-Z]+)\b", re.IGNORECASE)
+_NOT_KEY_RE = re.compile(r"[^a-z0-9]")
+KEY_MAX = 60
+KEY_MIN = 20
 _SENTENCE_END_RE = re.compile(r"\.\s")
 # A full stop that ends a line; the full stop of an initial (`Jeffrey V.`) does not.
 _CAPTION_END_RE = re.compile(r"(?<!\s[A-Z])\.[ \t]*\n")
@@ -256,13 +320,67 @@ def _motion(passage: str) -> str | None:
     return _single_spaced(passage[start:])[:MOTION_MAX].rstrip()
 
 
+def _motion_clause(passage: str) -> tuple[int, int] | None:
+    """Where the motion clause begins and ends in the passage, or None with no motion words."""
+    limit = _CLAUSE_LIMIT_RE.search(passage)
+    end = limit.end() if limit else len(passage)
+    found = None
+    for found in _MOTION_RE.finditer(passage, 0, end):
+        pass
+    if found is None:
+        return None
+    return found.start(), end
+
+
+def _motion_kind(clause: str) -> str | None:
+    """The kind whose words stand earliest in the clause, its quoted words left out."""
+    bare = _QUOTED_RE.sub(" ", clause)
+    first = None
+    for kind, pattern in _MOTION_KINDS:
+        found = pattern.search(bare)
+        if found and (first is None or found.start() < first[0]):
+            first = (found.start(), kind)
+    return first[1] if first else None
+
+
+def _letters(text: str) -> str:
+    return _NOT_KEY_RE.sub("", text.lower())
+
+
+def _title_keys(text: str) -> list[str]:
+    """The key of each title the text names, in the text's order."""
+    keys = []
+    for title in _TITLE_RE.finditer(text):
+        rest = text[title.end():]
+        stop = _TITLE_END_RE.search(rest)
+        key = _letters(rest[:stop.start()] if stop else rest)[:KEY_MAX]
+        if len(key) >= KEY_MIN:
+            keys.append(key)
+    return keys
+
+
+def _named(span: str, clause: tuple[int, int] | None) -> tuple[str | None, str | None]:
+    """The key and the number of the matter a motion names, each None when it names none."""
+    if clause is None:
+        return None, None
+    words = span[clause[0]:clause[1]]
+    keys = _title_keys(words)
+    key = keys[0] if keys else None
+    if key is None:
+        before = _title_keys(span[:clause[0]])
+        key = before[-1] if before else None
+    number = _NAMED_NUMBER_RE.search(words)
+    return key, number.group(1) if number else None
+
+
 def read_passages(text: str) -> list[VotePassage]:
     """One `VotePassage` for each vote of `parse_minutes(text).votes`, in the text's order."""
     votes = parse_minutes(text).votes
     minutes = _Minutes(text)
     passages: list[VotePassage] = []
+    letters: dict[int, str] = {}   # the letters and digits of a passage, kept once asked for
     own_end = 0          # where the vote before stopped: the end of its declaration, or of its tally
-    opener = -1          # the nearest vote so far that opened a document
+    current = -1         # the current matter: the unit of the most recent vote that has one
     for index, vote in enumerate(votes):
         # The declaration, after the tally.
         reach = vote.block_end + DECLARATION_REACH
@@ -276,7 +394,7 @@ def read_passages(text: str) -> list[VotePassage]:
             # The end of the sentence, not of the line end a sentence with no full stop was cut at.
             ends = declaration.start() + len(declaration.group(0).rstrip())
             declared_end = _offset(ends - 1, at, origins) + 1
-        role, declared_result = _role_and_result(declared_text)
+        declared_role, declared_result = _role_and_result(declared_text)
 
         # The span, and the passage inside it.
         span_start = own_end
@@ -285,23 +403,51 @@ def read_passages(text: str) -> list[VotePassage]:
         opens = bool(introductions)
         begins = 0
         if opens:
-            begins = (introductions[0] if role == "consent_block" else introductions[-1]).start()
+            begins = (introductions[0] if declared_role == "consent_block" else introductions[-1]).start()
         passage = span[begins:]
         start = _offset(begins, at, origins) if opens else span_start
+
+        # The motion's kind, and the role: the motion's where the declaration says only `adopted`.
+        clause = _motion_clause(passage)
+        motion_kind = _motion_kind(passage[clause[0]:clause[1]]) if clause else None
+        role = declared_role
+        if (declared_role == "adoption" and motion_kind is not None
+                and "application" not in declared_text.lower()):
+            role = motion_kind
 
         numbers = tuple(heading_numbers(passage)) if opens else ()
         is_block = role == "consent_block"
         number = numbers[0] if numbers and not is_block else None
         caption = _caption(passage) if opens and not is_block else None
 
-        if role == "procedural":
-            unit = -1
-        elif opens:
-            unit = index
-        else:
-            unit = opener
         if opens:
-            opener = index
+            unit = -1 if role == "procedural" else index
+            current = index
+        elif role == "procedural":
+            unit = -1
+        else:
+            key, named_number = _named(passage, clause)
+            if key is None and named_number is None:
+                unit = current
+            else:
+                unit = -1
+                for earlier in reversed(passages):
+                    if earlier.role == "consent_block":
+                        continue
+                    matter = earlier.unit if earlier.unit >= 0 else (earlier.index if earlier.opens_document else -1)
+                    if matter < 0:
+                        continue
+                    if key is not None and earlier.index not in letters:
+                        letters[earlier.index] = _letters(earlier.text)
+                    if ((key is not None and key in letters[earlier.index])
+                            or (named_number is not None and named_number in earlier.heading_numbers)):
+                        unit = matter
+                        break
+                if unit < 0:
+                    # The motion names a matter no earlier vote holds: it opens its own.
+                    opens, unit = True, index
+            if unit >= 0:
+                current = unit
 
         passages.append(VotePassage(
             index=index, span_start=span_start, start=start, end=vote.tally_start,
@@ -309,7 +455,7 @@ def read_passages(text: str) -> list[VotePassage]:
             introductions=len(introductions), unread_tallies=len(_AYES_LABEL_RE.findall(span)),
             heading_numbers=numbers, number=number,
             caption=caption, motion_text=_motion(passage), declared_text=declared_text,
-            declared_result=declared_result, role=role, unit=unit,
+            declared_result=declared_result, role=role, unit=unit, motion_kind=motion_kind,
         ))
         own_end = declared_end
     return passages
