@@ -162,10 +162,10 @@ def _one_to_one_votes(links: list[dict]) -> list[dict]:
             continue
         vote = votes.setdefault(link["vote_id"], {
             "vote_id": link["vote_id"], "heading_sign": False, "proposed": None,
-            "next_match": link["next_match"], "another": False,
+            "next_match": link["next_match"],
+            # A link the hide leaves: one that is not listed, or one a ruling keeps.
+            "another": bool(link["other_active_links"]) or link.get("kept", False),
         })
-        # A link the hide leaves: one that is not listed, or one a ruling keeps.
-        vote["another"] = vote["another"] or bool(link["other_active_links"]) or link.get("kept", False)
         vote["heading_sign"] = vote["heading_sign"] or link["heading_sign"]
         if link["proposed"] and vote["proposed"] is None:
             vote["proposed"] = link
@@ -269,7 +269,7 @@ def _apply(args, keep: list[tuple[int, int]]) -> int:
     lines += [f"to hide={result['to_hide']} expected={args.expect_hide}",
               f"to keep={result['to_keep']} expected={args.expect_keep}"]
     if outcome == heading_links.NOT_AS_EXPECTED:
-        print("\n".join(lines))
+        print("\n".join(lines), flush=True)
         print("refused: the listing is not the one expected; nothing written", file=sys.stderr)
         return 3
     if outcome == heading_links.DRY_RUN:

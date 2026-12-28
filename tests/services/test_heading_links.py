@@ -1035,26 +1035,36 @@ def _apply_hide(s: dict, save_path, **kwargs):
     return apply_hide(SLUG, **args)
 
 
-def _elsewhere(statement: str, params=None) -> None:
-    """Run and commit one statement on a connection of its own, as another writer would."""
+def _elsewhere(statement, params=None) -> None:
+    """Run one statement, or several, on a connection of its own and commit, as another writer
+    would."""
     from docket.config import DATABASE_URL
 
     conn = psycopg2.connect(DATABASE_URL)
     try:
         with conn.cursor() as cur:
             cur.execute("SET lock_timeout = '300ms'")
-            cur.execute(statement, params)
+            for one in ([statement] if isinstance(statement, str) else statement):
+                cur.execute(one, params)
         conn.commit()
     finally:
         conn.close()
 
 
-def _recording_apply(monkeypatch, before=None) -> list[str]:
+class _Made(list):
+    """The statements recorded, and the server process of each connection that ran one."""
+
+    def __init__(self):
+        super().__init__()
+        self.backends: set[int] = set()
+
+
+def _recording_apply(monkeypatch, before=None) -> _Made:
     """Record every statement the apply's cursor runs; `before(statement)` is called ahead of
     each, and may write through `_elsewhere`, which this cursor class does not see."""
     from docket.services import heading_links
 
-    made: list[str] = []
+    made = _Made()
 
     class Recording(psycopg2.extras.RealDictCursor):
         def execute(self, query, vars=None):
@@ -1062,6 +1072,7 @@ def _recording_apply(monkeypatch, before=None) -> list[str]:
             if before is not None:
                 before(statement)
             made.append(statement)
+            made.backends.add(self.connection.info.backend_pid)
             return super().execute(query, vars)
 
     monkeypatch.setattr(heading_links.psycopg2.extras, "RealDictCursor", Recording)
@@ -1121,8 +1132,10 @@ def test_apply_is_one_statement_for_the_hide_and_one_for_the_kept(hideable, tmp_
     made = _recording_apply(monkeypatch)
 
     _apply_hide(s, tmp_path / "saved.json", write=True)
-    made = list(made)
+    backends, made = set(made.backends), list(made)
 
+    # One connection, so one transaction: what is written is what that transaction listed.
+    assert len(backends) == 1
     assert made[0].startswith("SELECT 1 FROM information_schema.columns ")
     assert made[-3:] == [SAVE_SQL, HIDE_SQL, KEEP_SQL]
     assert all(statement.startswith("SELECT ") for statement in made[:-2])
@@ -1203,6 +1216,13 @@ CHANGES = {
     "moved to another item": "UPDATE vote_agenda_items SET agenda_item_id = %(item)s WHERE id = %(link)s",
     "moved to another vote": "UPDATE vote_agenda_items SET vote_id = %(vote)s WHERE id = %(link)s",
     "deleted": "DELETE FROM vote_agenda_items WHERE id = %(link)s",
+    # Another link of the same vote and item, under another id: not the link that was listed.
+    "replaced by a new link of its pair": (
+        "DELETE FROM vote_agenda_items WHERE id = %(link)s",
+        """INSERT INTO vote_agenda_items (vote_id, agenda_item_id, association_type, match_method,
+                                          match_confidence, provisional)
+           VALUES (%(old_vote)s, %(old_item)s, 'explicit', 'text_similarity', 0.75, FALSE)""",
+    ),
 }
 
 
@@ -1216,10 +1236,12 @@ def test_apply_rolls_back_when_a_row_changed_under_it(hideable, tmp_path, monkey
     s = hideable
     save_path = tmp_path / "saved.json"
     changed: list[dict] = []
+    listed = _rows()[s[target]]
 
     def before(statement):
         if statement == SAVE_SQL:
-            _elsewhere(CHANGES[change], {"link": s[target], "item": s["pharmacy"], "vote": s["hidden"]})
+            _elsewhere(CHANGES[change], {"link": s[target], "item": s["pharmacy"], "vote": s["hidden"],
+                                         "old_vote": listed["vote_id"], "old_item": listed["agenda_item_id"]})
             changed.append(_rows())
 
     made = _recording_apply(monkeypatch, before)
@@ -1237,6 +1259,30 @@ def test_apply_rolls_back_when_a_row_changed_under_it(hideable, tmp_path, monkey
     # Nothing of the apply is left: every row is as the other writer left it.
     assert len(changed) == 1 and _rows() == changed[0]
     assert not save_path.exists() and list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("error", [RuntimeError, KeyboardInterrupt])
+@pytest.mark.parametrize("at", ["hide", "keep"])
+def test_an_error_after_the_save_file_was_made_takes_it_away(hideable, tmp_path, monkeypatch, error, at):
+    """A statement that fails, or the operator's Ctrl-C, once the file is on disk: nothing is
+    written and no file is left to describe a write that was not made."""
+    s = hideable
+    before_rows = _rows()
+    save_path = tmp_path / "saved.json"
+    seen: list[bool] = []
+
+    def before(statement):
+        if statement == (HIDE_SQL if at == "hide" else KEEP_SQL):
+            seen.append(save_path.exists())
+            raise error("stopped")
+
+    _recording_apply(monkeypatch, before)
+
+    with pytest.raises(error):
+        _apply_hide(s, save_path, write=True)
+
+    assert seen == [True]
+    assert _rows() == before_rows and list(tmp_path.iterdir()) == []
 
 
 def test_the_script_says_rolled_back_and_exits_3(hideable, tmp_path, monkeypatch, capsys):
