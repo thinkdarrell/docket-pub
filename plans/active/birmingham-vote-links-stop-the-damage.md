@@ -16,7 +16,7 @@ How to see it working. In the repository, the tests named under Validation and A
 
 Eight milestones, each one session. A completed entry is written as `- [x] (YYYY-MM-DD HH:MMZ) <text>` with the time the work was observed, never an estimate, and an entry's text is never reworded once written (decision `0037`; the judge in `docs/capabilities/judge-milestone.md` identifies entries by their text). As authored on 2026-12-28 (UTC; 2026-12-27 Central), nothing has been executed.
 
-- [ ] M1: a migration adds `vote_agenda_items.deactivated_reason`, `votes.no_item_reason` and `votes.vote_role`, each nullable with a CHECK on its values, with a down path; `tests/integration/test_053_migration.py` (or the number the session takes) fails before the migration exists and passes after.
+- [x] (2026-12-28 05:57Z) M1: a migration adds `vote_agenda_items.deactivated_reason`, `votes.no_item_reason` and `votes.vote_role`, each nullable with a CHECK on its values, with a down path; `tests/integration/test_053_migration.py` (or the number the session takes) fails before the migration exists and passes after.
 - [ ] M2: a heading row is never a candidate of the matcher: `is_heading` in `src/docket/analysis/agenda_match.py` states the rule once, and the one-to-one text tiers, the consent paths and the video timestamp rule of `src/docket/analysis/vote_matcher.py` pass over such a row; the new tests fail before the change and pass after, and the existing fixtures that seeded an item with no marker and no description are restated.
 - [ ] M3: the item-number tier is off for an archived meeting, a pair whose link exists and is inactive is skipped and not counted, and a vote with a `no_item_reason` is passed over by every path of the matcher; the tier order has one owner that the recovery's `next match` also calls; the new tests fail before and pass after.
 - [ ] M4: every existing path that hides a link writes its reason (`consent_pulled`, `near_cue_rematch`, `number_ruling`, `reread`), every path that brings a link back clears the reason and leaves alone a link hidden as `heading`, and a link carried across a replacement of Mobile's reader votes keeps its reason; one test per path fails before and passes after.
@@ -48,6 +48,12 @@ The observations below are the M1 session's (Claude, a milestone session started
 
 - Observation (M1, 2026-12-28): one clause of the migration cannot be told from its absence. The down's three `DROP CONSTRAINT IF EXISTS` statements can be taken out with every test passing, because PostgreSQL drops a CHECK constraint that names one column together with that column, and the down drops the columns next. `tests/removals/birmingham-vote-links-stop-the-damage/m1.json` holds that removal (the last of its 29) with a `survives` reason. The statements stay: the Plan of Work asks for them ("The down drops the three constraints and the three columns"), and they say what the down undoes, as the down of `044_hidden_reason` does.
   Evidence: the removal check's line for it, in the run recorded below: `029 survived: the down drops the three constraints by name [src/docket/migrations/053_vote_link_reasons.py] 5 tests passed; accepted: ...`.
+
+- Observation (M1, 2026-12-28): the removal check. `tools/removal-check tests/removals/birmingham-vote-links-stop-the-damage/m1.json`, run at commit `2e18673` on a clean tree, exited 0. Its first line: `removal-check: commit 2e18673d9981 tree clean | removals tests/removals/birmingham-vote-links-stop-the-damage/m1.json sha256 ca388405c10d | 29 removals | 1 test sets | timeout 300s`. Its last: `removal-check: 29 tried: 28 failed a test, 1 survived (1 accepted), 0 timed out, 0 refused. As the file expects.` The 28 are: the module's line in the runner's list; each of the three CHECK constraints taken out whole; a value taken out of each list and a value of another column's list let into each; the values matched after trimming and lower-casing; each column made not nullable or given a default; a statement that writes a reason on links already hidden; a constraint that ties the reason to `is_active`; each `IF NOT EXISTS` and each `DROP CONSTRAINT IF EXISTS` of the up; each column drop of the down and each of its `IF EXISTS`. No assertion was added after the commit that holds the tests failing (`3a4f1a9`): the test file is as that commit has it.
+  Evidence: the command above; `git diff --stat 3a4f1a9 HEAD -- tests/integration/test_053_migration.py` prints nothing.
+
+- Observation (M1, 2026-12-28): the closing run. `./tools/verify` at commit `2e18673` on a clean tree exited 0 and ended `verify: 105s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 105s.` Its integration tier printed `1232 passed, 17 warnings in 26.78s`, five more than the starting run's 1227, which is the five functions of the new file; the unit, web and services tier printed `5161 passed, 5 skipped, 4 xfailed, 10 warnings in 43.27s`, the starting run's counts. `git status --short` printed nothing after it.
+  Evidence: the run's seven summary lines, each `... ok`: `test-db`, `unit+web+services` (44s), `integration` (28s), `judge-fixtures`, `workflows`, `transcriber` (11s), `plans`, `removal-check-fixtures` (20s).
 
 ## Decision Log
 
@@ -372,7 +378,7 @@ At the start and the end of every milestone:
 
     ./tools/verify
 
-Expected last line, the count being whatever the start-of-milestone run printed (seven by `AGENTS.md` at authoring): `verify: all <n> checks passed in <s>s.` Not run at authoring.
+Expected last line, the count being whatever the start-of-milestone run printed (seven by `AGENTS.md` at authoring): `verify: all <n> checks passed in <s>s.` Not run at authoring. Run by the M1 session at its start (commit `56ed33d`) and its end (commit `2e18673`): `verify: all 7 checks passed in 115s.` and `verify: all 7 checks passed in 105s.` The next session may read the starting run from the plan in place of making it, by the rule of `skills/plan-execute/SKILL.md`, if the two commands that rule names print nothing against `2e18673`.
 
 To run named tests by hand on a throwaway database that a `./tools/verify` in the same checkout will not rebuild, keeping the whole output (the form is from `docs/specs/operations.md`, Tests; `<m>` is the milestone, `<paths>` the test files or ids):
 
@@ -388,6 +394,8 @@ M1, after the migration, against a throwaway database:
     DATABASE_URL=$(tools/test-db --suffix m1) venv/bin/python -m docket.migrations.runner --status | tail -2; tools/test-db --drop --suffix m1
 
 Expected: the last line names the new migration as `applied`.
+
+Run by the M1 session on 2026-12-28 (UTC): it printed `[applied] 52: docket.migrations.052_agenda_item_redirects` and `[applied] 53: docket.migrations.053_vote_link_reasons`. The number taken is 053, the file `src/docket/migrations/053_vote_link_reasons.py` and the test `tests/integration/test_053_migration.py`.
 
 M5 to M7, each command once against a throwaway database after seeding nothing (expected lines as given in the Plan of Work with every count 0, `nothing written` or `nothing to do` or `check: ok`, exit 0) and once with `--city nowhere` (expected: the error on stderr, exit 1):
 
