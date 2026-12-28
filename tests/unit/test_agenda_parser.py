@@ -610,3 +610,95 @@ class TestWholeAgendas:
         items = parse_agenda((AGENDAS / "agenda-1994-layout.txt").read_text())
         assert len(items) == 65
         assert sum(1 for i in items if i.is_consent) == 60
+
+
+# --- item_sections: the section heading each item stands under ------------------------
+#
+# Plan `birmingham-vote-linking-pilot`, M3. The three fixtures are whole agendas of tuning
+# meetings of the pilot, as `extract_text_from_pdf` gave them: clip 482 (2010-09-21), clip 985
+# (2016-06-28) and clip 1602 (2022). `item_sections` is imported inside each test, so the
+# file collects before the function exists.
+
+PILOT = Path(__file__).parent.parent / "fixtures" / "agendas" / "pilot"
+FINAL_PASSAGE = "CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE"
+INTRODUCTION = "INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS"
+CLERK = "COMMUNICATIONS FROM THE CITY CLERK"
+CONSENT_AGENDA = "CONSIDERATION OF CONSENT AGENDA"
+
+PILOT_AGENDAS = {
+    "482": ("ba13946e96a25429125297164a5c21dc3e72415841f88f064a094f909e4bc15c",
+            [(1, 30, INTRODUCTION)]),
+    "985": ("2f711fbbdad54147fb9dd037bbaf8f1736403c19f64cdbf34e340d984e71af2f",
+            [(1, 6, FINAL_PASSAGE), (7, 69, INTRODUCTION)]),
+    "1602": ("109b299892db06ade359be1d8ec3060c3343fb6c284da642d97558da8784bc2a",
+             [(1, 6, FINAL_PASSAGE), (7, 31, INTRODUCTION), (32, 33, CLERK)]),
+}
+
+
+@pytest.mark.parametrize("clip", sorted(PILOT_AGENDAS))
+def test_item_sections_of_a_whole_agenda(clip):
+    import hashlib
+
+    from docket.analysis.agenda_parser import item_sections
+
+    sha256, runs = PILOT_AGENDAS[clip]
+    raw = (PILOT / f"agenda-{clip}.txt").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == sha256
+    text = raw.decode("utf-8")
+    expected = {str(n): heading for first, last, heading in runs for n in range(first, last + 1)}
+    sections = item_sections(text)
+    assert sections == expected
+    # In the order of the text, and the items are parse_agenda's.
+    assert list(sections) == [item.item_number for item in parse_agenda(text)]
+    # The consent agenda's heading stands in the order of business, before the first item, and
+    # another heading follows it: no item is under it.
+    assert f"\n{CONSENT_AGENDA}\n" in text and CONSENT_AGENDA not in sections.values()
+
+
+def _sections(text: str):
+    from docket.analysis.agenda_parser import item_sections
+
+    return item_sections(text)
+
+
+def test_an_item_before_any_heading_has_no_section():
+    text = f"REGULAR MEETING OF THE COUNCIL\nITEM 1.\nA Resolution.\n{INTRODUCTION}\nCONSENT ITEM 2.\nAn Ordinance.\n"
+    assert _sections(text) == {"1": None, "2": INTRODUCTION}
+
+
+def test_an_items_section_is_the_last_heading_line_before_its_marker():
+    text = (f"{CONSENT_AGENDA}\n{FINAL_PASSAGE}\nITEM 1.\nA Resolution.\nITEM 2.\nAnother.\n"
+            f"{INTRODUCTION}\nP ITEM 3.\nAn Ordinance.\n{CLERK}\nADDENDUM\nADDENDUM ITEM 4.\nAdded.\n")
+    assert _sections(text) == {"1": FINAL_PASSAGE, "2": FINAL_PASSAGE, "3": INTRODUCTION, "4": "ADDENDUM"}
+
+
+def test_a_headings_words_inside_a_body_are_not_a_heading():
+    text = (f"{FINAL_PASSAGE}\nITEM 1.\nA Resolution received under {CLERK} on May 5, 2016, and listed\n"
+            f"under the {INTRODUCTION}: of the agenda.\n{INTRODUCTION} (continued)\nITEM 2.\nAnother.\n")
+    assert _sections(text) == {"1": FINAL_PASSAGE, "2": FINAL_PASSAGE}
+
+
+def test_a_heading_line_may_be_set_in_from_the_margin_with_spaces_and_tabs():
+    text = f"ITEM 1.\nA Resolution.\n \t{INTRODUCTION}\t \nITEM 2.\nAnother.\n"
+    assert _sections(text) == {"1": None, "2": INTRODUCTION}
+    # Spaces and tabs only: any other character on the line and it is not the heading.
+    assert _sections(f"ITEM 1.\nA Resolution.\n*{INTRODUCTION}\nITEM 2.\nAnother.\n") == {"1": None, "2": None}
+    assert _sections(f"ITEM 1.\nA Resolution.\n{INTRODUCTION.title()}\nITEM 2.\nAnother.\n") == {"1": None, "2": None}
+
+
+def test_an_item_number_met_twice_keeps_its_first_section():
+    text = (f"{FINAL_PASSAGE}\nITEM 1.\nA Resolution.\n{INTRODUCTION}\nITEM 2.\nAnother.\n"
+            f"{CLERK}\nITEM 1.\nPrinted again.\n")
+    assert _sections(text) == {"1": FINAL_PASSAGE, "2": INTRODUCTION}
+
+
+def test_item_sections_finds_every_form_of_marker_parse_agenda_finds():
+    text = (f"{INTRODUCTION}\nP(ph) ITEM 1.\nOne.\nCONSENT ITEM 2\nTwo.\nADDENUM CONSENT ITEM 3 .\nThree.\n"
+            "pursuant to Item 4. of the agenda\n")
+    assert _sections(text) == {"1": INTRODUCTION, "2": INTRODUCTION, "3": INTRODUCTION}
+    assert list(_sections(text)) == [item.item_number for item in parse_agenda(text)]
+
+
+def test_item_sections_of_text_with_no_marker_is_empty():
+    assert _sections("") == {}
+    assert _sections(f"REGULAR MEETING OF THE COUNCIL\n{INTRODUCTION}\nMINUTES NOT READY\n") == {}
