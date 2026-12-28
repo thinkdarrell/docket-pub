@@ -2087,7 +2087,7 @@ def test_deactivate_is_one_statement_and_touches_only_the_ruled_links(linked, mo
     writes = [" ".join(q.split()) for q in _Recording.statements if not q.lstrip().upper().startswith("SELECT")]
     assert len(writes) == 1
     assert writes[0].startswith(
-        "UPDATE vote_agenda_items vai SET is_active = FALSE, updated_at = NOW() FROM (VALUES ")
+        "UPDATE vote_agenda_items vai SET is_active = FALSE, deactivated_reason = 'number_ruling', updated_at = NOW() FROM (VALUES ")
     assert _links_checksum(but=ruled) == others_before
     assert _link_row(s["X"], s["E"])["is_active"] is True
     assert _link_row(bystander, s["A"])["is_active"] is True

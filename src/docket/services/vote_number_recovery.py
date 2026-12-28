@@ -868,11 +868,12 @@ def deactivate_links(slug: str, pairs: list[tuple[int, int]], *, apply: bool = F
     given, the state as it was before any write: `no such link`; `not a
     first-writer minutes vote of <slug>, left alone`; `already inactive`;
     `manual, left alone`; `not a resolution_number link, left alone`; or
-    `would deactivate`. With `apply` one statement sets `is_active` false on
-    the links still active, not manual, made by the number method and
-    belonging to a first-writer minutes vote of the city, and `deactivated`
-    is its row count; the statement carries those conditions itself. No row
-    is deleted and no other column but `updated_at` is written. With no pair
+    `would deactivate`. With `apply` one statement sets `is_active` false and
+    `deactivated_reason` `number_ruling` on the links still active, not
+    manual, made by the number method and belonging to a first-writer minutes
+    vote of the city, and `deactivated` is its row count; the statement
+    carries those conditions itself. No row is deleted and no other column
+    but `updated_at` is written. With no pair
     no statement is run.
     """
     not_the_citys = f"not a first-writer minutes vote of {slug}, left alone"
@@ -912,7 +913,7 @@ def deactivate_links(slug: str, pairs: list[tuple[int, int]], *, apply: bool = F
             return {"states": states, "deactivated": 0}
         cur.execute(
             f"""UPDATE vote_agenda_items vai
-                   SET is_active = FALSE, updated_at = NOW()
+                   SET is_active = FALSE, deactivated_reason = 'number_ruling', updated_at = NOW()
                   FROM (VALUES {values}) AS x(vote_id, item_id)
                  WHERE vai.vote_id = x.vote_id
                    AND vai.agenda_item_id = x.item_id

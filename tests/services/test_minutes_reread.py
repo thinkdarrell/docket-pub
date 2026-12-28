@@ -1968,7 +1968,7 @@ def test_apply_writes_at_most_five_statements_a_meeting(seeded, tmp_path, monkey
         "DELETE FROM member_votes WHERE vote_id = ANY(",
         "INSERT INTO votes (",
         "INSERT INTO member_votes (",
-        "UPDATE vote_agenda_items vai SET is_active = FALSE, updated_at = NOW() FROM (VALUES (",
+        "UPDATE vote_agenda_items vai SET is_active = FALSE, deactivated_reason = 'reread', updated_at = NOW() FROM (VALUES (",
     ]
     assert len(writes) == 5 and [write.startswith(head) for write, head in zip(writes, heads)] == [True] * 5
     # The rows to change are read once for the save file, in three statements, before the first write.

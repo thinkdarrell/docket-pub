@@ -1096,7 +1096,7 @@ def _write_meeting(meeting: dict, votes: list[dict]) -> dict:
             values = _values(cur, "(%s::int, %s::int)", hide)
             cur.execute(
                 f"""UPDATE vote_agenda_items vai
-                       SET is_active = FALSE, updated_at = NOW()
+                       SET is_active = FALSE, deactivated_reason = 'reread', updated_at = NOW()
                       FROM (VALUES {values}) AS x(vote_id, item_id)
                      WHERE vai.vote_id = x.vote_id
                        AND vai.agenda_item_id = x.item_id
@@ -1130,7 +1130,8 @@ def apply_reread(slug: str, plan: dict, save_path: Path, *,
     4. One INSERT of member rows, for the rows of statement 2 and the votes
        of statement 3, each with its `council_member_id`.
     5. One UPDATE hiding the links to deactivate of the tally-corrected rows
-       the first statement changed, only while active and not manual.
+       the first statement changed, only while active and not manual, each
+       given `deactivated_reason` `reread`.
 
     A statement with nothing to write is not issued. A row the first
     statement did not change (another hand changed its text since the plan

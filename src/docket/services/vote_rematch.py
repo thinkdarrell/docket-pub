@@ -18,8 +18,10 @@ listed link, the item ``match_votes_by_timestamp`` would attach the vote to
 today (``item_index_for_vote``: the latest cue at or before the vote, or,
 within ``NEAR_CUE_S`` seconds of it, the latest item with a strictly
 earlier cue second) and moves only the links whose stored item differs:
-the old row is deactivated, never deleted, and the new one is upserted on
-the table's unique key ``(vote_id, agenda_item_id)``.
+the old row is deactivated, never deleted, with ``deactivated_reason``
+``near_cue_rematch``, and the new one is upserted on the table's unique key
+``(vote_id, agenda_item_id)``. A hidden row the upsert brings back has its
+reason cleared, and a row hidden as ``heading`` is never brought back.
 """
 
 from __future__ import annotations
@@ -180,7 +182,7 @@ class Move:
 
 _DEACTIVATE_SQL = """
     UPDATE vote_agenda_items
-       SET is_active = FALSE, updated_at = NOW()
+       SET is_active = FALSE, deactivated_reason = 'near_cue_rematch', updated_at = NOW()
      WHERE id = ANY(%s) AND is_active AND is_manual = FALSE AND match_method = 'timestamp'
 """
 
@@ -190,12 +192,14 @@ _UPSERT_SQL = """
     SELECT * FROM unnest(%s::int[], %s::int[], %s::text[], %s::text[], %s::real[], %s::boolean[])
     ON CONFLICT (vote_id, agenda_item_id) DO UPDATE
       SET is_active = TRUE,
+          deactivated_reason = NULL,
           association_type = EXCLUDED.association_type,
           match_method = EXCLUDED.match_method,
           match_confidence = EXCLUDED.match_confidence,
           provisional = EXCLUDED.provisional,
           updated_at = NOW()
     WHERE vote_agenda_items.is_manual = FALSE
+      AND vote_agenda_items.deactivated_reason IS DISTINCT FROM 'heading'
 """
 
 
@@ -216,10 +220,13 @@ def rematch_near_cue_links(slug: str, *, dry_run: bool = False) -> list[Move]:
 
     Unless ``dry_run``, the ``near_cue`` moves are written in one
     transaction with two statements: an UPDATE that deactivates the old
-    rows (only while still active, non-manual, and ``timestamp``) and an
+    rows (only while still active, non-manual, and ``timestamp``) and
+    writes ``near_cue_rematch`` as their ``deactivated_reason``, and an
     INSERT ... ON CONFLICT that writes the new rows as ``explicit``,
     ``timestamp``, ``provisional`` FALSE, reviving an inactive row for the
-    same vote and target when one exists and leaving a manual one alone.
+    same vote and target when one exists, with its reason cleared, and
+    leaving alone a manual one and one hidden as ``heading`` (the vote then
+    ends with no active link).
     Nothing is deleted. Returns the ``near_cue`` moves in listing order,
     then the ``cue_changed`` ones. Raises ValueError for an unknown slug.
     """

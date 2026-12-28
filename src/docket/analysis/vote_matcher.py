@@ -34,6 +34,11 @@ exists and is hidden (`is_active` false) is skipped: `_upsert_link` writes
 nothing and returns False, no caller counts it, and the vote is not handed
 to a lower tier or a second-best item. A vote ruled to have no agenda item
 (`votes.no_item_reason` set) is passed over by every path.
+
+A hidden link says why (the same plan, M4). The one statement here that
+hides a link, the re-parse's of a link pulled from the consent agenda, writes
+`deactivated_reason` `consent_pulled`; no statement here sets `is_active`
+true, and every UPDATE of the re-parse reaches active links only.
 """
 
 from __future__ import annotations
@@ -731,8 +736,11 @@ def strict_reparse_meeting(meeting_id: int, *, minutes_text: str | None = None) 
     enumerated list AND the minutes record its own explicit vote in the meeting.
 
     minutes_text: pass-through for tests. In production, callers fetch the PDF and pass the text.
-    Respects is_manual=TRUE on every UPDATE. The link it adds for an enumerated
-    item is added only to a vote with no `no_item_reason`.
+    Respects is_manual=TRUE on every UPDATE, and every UPDATE reaches active
+    links only: a hidden link is not promoted, not made official and not
+    counted. The link it hides is given `deactivated_reason` `consent_pulled`.
+    The link it adds for an enumerated item is added only to a vote with no
+    `no_item_reason`.
     """
     if minutes_text is None:
         from docket.analysis.minutes_parser import (
@@ -780,6 +788,7 @@ def strict_reparse_meeting(meeting_id: int, *, minutes_text: str | None = None) 
                    WHERE v.id = vote_agenda_items.vote_id
                      AND v.meeting_id = %s
                      AND vote_agenda_items.is_manual = FALSE
+                     AND vote_agenda_items.is_active = TRUE
                      AND vote_agenda_items.agenda_item_id = ANY(%s)
                      AND vote_agenda_items.association_type IN ('consent_named', 'consent_implicit')""",
                 (meeting_id, list(target_item_ids)),
@@ -794,7 +803,7 @@ def strict_reparse_meeting(meeting_id: int, *, minutes_text: str | None = None) 
             # to whichever consent item precedes it on screen.
             cur.execute(
                 """UPDATE vote_agenda_items
-                   SET is_active = FALSE, updated_at = NOW()
+                   SET is_active = FALSE, deactivated_reason = 'consent_pulled', updated_at = NOW()
                    FROM votes v
                    WHERE v.id = vote_agenda_items.vote_id
                      AND v.meeting_id = %s
@@ -867,6 +876,7 @@ def strict_reparse_meeting(meeting_id: int, *, minutes_text: str | None = None) 
                    WHERE v.id = vote_agenda_items.vote_id
                      AND v.meeting_id = %s
                      AND vote_agenda_items.is_manual = FALSE
+                     AND vote_agenda_items.is_active = TRUE
                      AND vote_agenda_items.association_type = 'explicit'
                      AND vote_agenda_items.provisional = TRUE""",
                 (meeting_id,),
