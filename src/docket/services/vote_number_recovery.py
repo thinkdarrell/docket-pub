@@ -67,10 +67,9 @@ from docket.adapters import get_adapter
 from docket.analysis.minutes_parser import parse_minutes
 from docket.analysis.vote_matcher import (
     _classify_vote,
-    _try_item_number_match,
-    _try_keyword_match,
     _try_resolution_match,
-    _try_structured_fact_match,
+    first_tier_match,
+    is_archived_meeting,
 )
 from docket.analysis.vote_resolution_extractor import (
     _HEADING_RE,
@@ -634,11 +633,14 @@ def _link_passage(cache_dir: Path, vote: dict, read: dict) -> tuple[str, str, st
 
 
 def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
-                other_items: list[int]):
+                other_items: list[int], *, archived: bool):
     """What the worker's next daily matching would do with a vote were its link to `item_id` hidden.
 
-    The tiers of `_match_substantive` in `docket.analysis.vote_matcher`, in
-    its order, on the vote as it is stored, with the number the vote will
+    What `first_tier_match` in `docket.analysis.vote_matcher` answers, the
+    one owner of the matcher's tiers and their order: over the rows of the
+    meeting that are not headings and, when `archived` (the vote's meeting
+    is a clip, `is_archived_meeting` of its `external_id`), without the
+    item-number tier. Asked on the vote as it is stored, with the number the vote will
     hold once the recovery is applied (the caller sets `resolution_number`
     to it: the recovery is applied before a link is hidden, and the number
     tier is the matcher's first). That matcher takes up only a
@@ -646,19 +648,15 @@ def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
     a vote the consent matcher would take up gets `CONSENT_BLOCK`, which is
     not predicted further. Otherwise None, or the item the first tier to
     answer names, with its method and whether it is the link's own item (a
-    link chosen again stays hidden: the matcher never sets `is_active`).
+    link chosen again stays hidden: the matcher never sets `is_active`, and
+    writes nothing to a pair whose link is hidden).
     """
     if other_items:
         return None
     asked = {key: vote[key] for key in ("id", "resolution_number", "match_context", "raw_text")}
     if _classify_vote(asked) != "substantive":
         return CONSENT_BLOCK
-    result = (
-        _try_resolution_match(asked, items)
-        or _try_item_number_match(asked, items)
-        or _try_structured_fact_match(asked, items, council_surnames=surnames)
-        or _try_keyword_match(asked, items)
-    )
+    result = first_tier_match(asked, items, council_surnames=surnames, archived=archived)
     if not result:
         return None
     chosen = next(item for item in items if item["id"] == result[0])
@@ -818,7 +816,8 @@ def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: di
         # recovered number and keeps what it holds.
         record["next_match"] = _next_match(
             {**vote, "resolution_number": record["recovered"] or vote["resolution_number"]},
-            items, surnames.get(vote["meeting_id"], set()), item_id, record["other_items"])
+            items, surnames.get(vote["meeting_id"], set()), item_id, record["other_items"],
+            archived=is_archived_meeting(vote["clip"]))
         record["passage_head"], record["passage_tail"], record["passage_source"] = _link_passage(
             cache_dir, vote, read)
         for item in items:

@@ -345,14 +345,15 @@ def test_match_substantive_skips_consent_block_votes(sample_vote_and_item):
 
 
 def test_match_votes_for_meeting_ignores_inactive_ghost_links(sample_vote_and_item):
-    """An is_active=FALSE 'ghost' link should NOT prevent the matcher from
-    inserting a new active link via _upsert_link (the LEFT JOIN ... AND vai.is_active
-    skip predicate excludes ghost rows by design).
+    """A pair whose link exists and is hidden (an is_active=FALSE 'ghost') is skipped and not
+    counted (plan `birmingham-vote-links-stop-the-damage`, M3).
 
-    Note: _upsert_link does an ON CONFLICT DO UPDATE, so the existing inactive
-    row gets refreshed in place — but its association_type and match values
-    are now those of the new substantive match, and provisional/is_active
-    should be set per the new write."""
+    The vote has no active link, so the matcher takes it up (the LEFT JOIN ... AND
+    vai.is_active skip predicate excludes ghost rows by design), and the number tier names
+    the item of the hidden link. `_upsert_link` writes nothing to that pair: the row keeps
+    the association type, method and confidence it was seeded with, stays hidden, and the
+    run reports no match. Before M3 the row was rewritten in place by the ON CONFLICT DO
+    UPDATE (still hidden) and the run counted it."""
     # First, create an inactive ghost link
     with db() as conn:
         with conn.cursor() as cur:
@@ -377,24 +378,23 @@ def test_match_votes_for_meeting_ignores_inactive_ghost_links(sample_vote_and_it
     from docket.analysis.vote_matcher import match_votes_for_meeting
     result = match_votes_for_meeting(sample_vote_and_item["meeting_id"])
 
-    # Ghost link did not block re-matching (counted in substantive_matched)
-    assert result["substantive_matched"] == 1
+    # The hidden pair is skipped and not counted
+    assert result["substantive_matched"] == 0
 
     from docket.db import db_cursor
     with db_cursor() as cur:
         cur.execute(
-            "SELECT association_type, match_method, is_active FROM vote_agenda_items WHERE vote_id = %s",
+            "SELECT association_type, match_method, match_confidence, is_active "
+            "FROM vote_agenda_items WHERE vote_id = %s",
             (sample_vote_and_item["vote_id"],),
         )
-        row = cur.fetchone()
-    # The ON CONFLICT DO UPDATE refreshed the row with the new substantive match values
-    assert row["association_type"] == "explicit"
-    assert row["match_method"] == "resolution_number"
-    # Note: is_active stays False because _upsert_link's ON CONFLICT DO UPDATE
-    # does not modify is_active (only association_type, match_method, etc.)
-    # This is acceptable — the substantive-matched row is preserved as a tombstone
-    # but won't render in UI; if we wanted to revive it, that would need a
-    # follow-up patch to _upsert_link.
+        rows = cur.fetchall()
+    # One row, the hidden one, with the columns it was seeded with
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["association_type"] == "consent_implicit"
+    assert row["match_method"] == "consent_block_default"
+    assert row["match_confidence"] == pytest.approx(0.8)
     assert row["is_active"] is False
 
 

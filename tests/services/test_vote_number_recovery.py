@@ -143,12 +143,15 @@ def _update(sql: str, params: tuple) -> None:
         cur.execute(sql, params)
 
 
-def _as_pdf_rows(meeting_id: int) -> None:
+def _as_pdf_rows(meeting_id: int, *, but: tuple[int, ...] = ()) -> None:
     """Give each row of the meeting its title as its description, the shape of a row from the
     agenda PDF. `_item` seeds no description, and a row with no leading marker and no description
-    is a heading, which the matcher itself links nothing to; a test that runs the matcher on the
-    rows calls this first."""
-    _update("UPDATE agenda_items SET description = title WHERE meeting_id = %s", (meeting_id,))
+    is a heading, which the matcher links nothing to and the listing's `next match` (the matcher's
+    own tiers) never names; a test that runs the matcher on the rows, or reads a `next match`,
+    calls this first. `but` names rows left as they are, for a test that pins a row's stored
+    description as empty."""
+    _update("UPDATE agenda_items SET description = title WHERE meeting_id = %s AND NOT (id = ANY(%s))",
+            (meeting_id, list(but)))
 
 
 def _number(vote_id: int):
@@ -1573,18 +1576,21 @@ def test_the_listing_says_what_the_next_match_would_be(linked, tmp_path, capsys)
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     s = linked
+    # Every row but item A, whose stored description this test pins as empty, is a row of the agenda PDF.
+    _as_pdf_rows(s["links_meeting"], but=(s["A"],))
     path = _links_file(tmp_path, s)
     old = read_old_numbers(path)
     records = list_links(SLUG, old["links"], s["cache"], old)
     assert [(r["vote_id"], r["item_id"]) for r in records] == [(s["X"], s["A"]), (s["Y"], s["C"])]
     x, y = records
     assert set(x) == RECORD_KEYS
+    # The meeting is a clip, where the item-number tier is not asked: the words of the title answer.
     assert x["next_match"] == {"item_id": s["B"], "item_number": "7",
                                "title": "A Resolution about paving Elm Street",
-                               "method": "item_number", "same_item": False}
+                               "method": "text_similarity", "same_item": False}
     assert y["next_match"] == {"item_id": s["C"], "item_number": "9",
                                "title": "A Resolution about a sewer easement",
-                               "method": "item_number", "same_item": True}
+                               "method": "text_similarity", "same_item": True}
     assert (x["vote_found"], x["meeting_date"], x["clip"]) == (True, date(2025, 12, 9), LINK_CLIP)
     assert x["link"] == {"is_active": True, "match_method": "resolution_number",
                          "is_manual": False, "association_type": "explicit"}
@@ -1605,9 +1611,9 @@ def test_the_listing_says_what_the_next_match_would_be(linked, tmp_path, capsys)
         "next match: same item=1 another item=1 none=0 consent block=0\n"
         "passage from the minutes=0 from the stored window=2\n"
         f"1. vote {s['X']} item {s['A']} 2025-12-09 clip {LINK_CLIP}: old 1969-25 now NULL; active; "
-        f"found again no; next match item {s['B']} by item_number\n"
+        f"found again no; next match item {s['B']} by text_similarity\n"
         f"2. vote {s['Y']} item {s['C']} 2025-12-09 clip {LINK_CLIP}: old 44-25 now NULL; active; "
-        f"found again no; next match item {s['C']} by item_number (same item)\n"
+        f"found again no; next match item {s['C']} by text_similarity (same item)\n"
     )
     objects = [json.loads(row) for row in out_file.read_text().splitlines()]
     assert [o["k"] for o in objects] == [1, 2]
@@ -1655,7 +1661,7 @@ def test_the_next_match_follows_the_matchers_tiers_in_their_order(linked, tmp_pa
     creek = _linked_vote(s, CREEK_TEXT, "A", n=6)
     rules = _linked_vote(s, RULES_TEXT, "A", n=7)
     consent = _linked_vote(s, CONSENT_TEXT, "A", n=8)
-    # It holds a number item A cites and reads ITEM 7: the number tier comes before the item number.
+    # It holds a number item A cites and its words are item B's title: the number tier comes first.
     numbered = _linked_vote(s, X_TEXT, "B", number="1969-25", n=9)
     pairs = [(s["X"], s["A"]), (s["Y"], s["C"]), (hospital, s["A"]), (creek, s["A"]), (rules, s["A"]),
              (consent, s["A"]), (numbered, s["B"])]
@@ -1668,9 +1674,11 @@ def test_the_next_match_follows_the_matchers_tiers_in_their_order(linked, tmp_pa
             for r in list_links(SLUG, pairs, s["cache"], old)
         ]
 
+    # X and Y read `ITEM 7` and `ITEM 9`; the meeting is a clip, where the item-number tier is not
+    # asked, and the words of each title answer.
     expected = [
-        (s["B"], "item_number", False),
-        (s["C"], "item_number", True),
+        (s["B"], "text_similarity", False),
+        (s["C"], "text_similarity", True),
         (s["D"], "structured_fact", False),
         (s["E"], "text_similarity", False),
         None,
@@ -1708,7 +1716,7 @@ def test_the_next_match_follows_the_matchers_tiers_in_their_order(linked, tmp_pa
     # The matcher itself, once every one of the links is hidden, does what the listing said.
     assert deactivate_links(SLUG, pairs, apply=True)["deactivated"] == 7
     match_votes_for_meeting(s["links_meeting"])
-    assert _active_links(s["X"]) == [(s["B"], "item_number")]
+    assert _active_links(s["X"]) == [(s["B"], "text_similarity")]
     assert _active_links(s["Y"]) == []
     assert _active_links(hospital) == [(s["D"], "text_similarity")]
     assert _active_links(creek) == [(s["E"], "text_similarity")]
@@ -1822,6 +1830,7 @@ def test_a_link_found_again_with_the_recovered_number_is_marked(linked, tmp_path
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     s = linked
+    _as_pdf_rows(s["links_meeting"])
     with db_cursor() as cur:
         amended = _item(cur, s["meeting_id"], "4", "A Resolution amending Resolution No. 1970-25")
         _number_link(cur, s["second"], amended)
@@ -1860,6 +1869,7 @@ def test_a_link_found_again_with_the_recovered_number_is_marked(linked, tmp_path
 
 def test_the_listing_says_how_each_link_stands(linked, tmp_path, capsys):
     s = linked
+    _as_pdf_rows(s["links_meeting"])
     _update("UPDATE vote_agenda_items SET is_active = FALSE WHERE vote_id = %s", (s["Y"],))
     with db_cursor() as cur:
         other_meeting = _meeting(cur, s["other_city_id"], "9030")
@@ -2154,10 +2164,11 @@ def test_the_matchers_next_run_after_a_deactivation(linked, tmp_path, capsys):
 
     match_votes_for_meeting(s["links_meeting"])
 
-    # X is filed under item B by its item number, and its link to A stays hidden: what the listing said.
+    # X is filed under item B by the words of its title (the meeting is a clip, where the item-number
+    # tier is not asked), and its link to A stays hidden: what the listing said.
     assert (x["next_match"]["item_id"], x["next_match"]["method"], x["next_match"]["same_item"]) == (
-        s["B"], "item_number", False)
-    assert _active_links(s["X"]) == [(s["B"], "item_number")]
+        s["B"], "text_similarity", False)
+    assert _active_links(s["X"]) == [(s["B"], "text_similarity")]
     assert _link_row(s["X"], s["A"])["is_active"] is False
     # The matcher chose item C again for Y, and a link it chooses again stays hidden: Y is unfiled.
     assert (y["next_match"]["item_id"], y["next_match"]["same_item"]) == (s["C"], True)
@@ -2204,10 +2215,13 @@ def test_the_next_match_is_asked_with_the_number_the_vote_will_hold(seeded, tmp_
 
     Before M7 the tiers were asked with the number stored now, NULL, and the
     listing said `item <B> by item_number` with or without a withhold file.
+    Since plan `birmingham-vote-links-stop-the-damage`, M3, the item-number
+    tier is not asked in a clip, and with no number the listing says `none`.
     """
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     ids = _vote_that_will_hold_a_number(seeded, tmp_path)
+    _as_pdf_rows(ids["meeting"])
     old = read_old_numbers(ids["old"])
     record = list_links(SLUG, old["links"], seeded["cache"], old)[0]
     assert (record["now"], record["recovered"], record["found_again"]) == (None, "77-25", False)
@@ -2227,7 +2241,7 @@ def test_the_next_match_is_asked_with_the_number_the_vote_will_hold(seeded, tmp_
     assert _script_main()(command + ["--withhold", str(withhold)]) == 0
     assert capsys.readouterr().out.endswith(
         f"1. vote {ids['vote']} item {ids['C']} 2025-12-02 clip {WILL_HOLD_CLIP}: old 9-25 now NULL; "
-        f"active; found again no; next match item {ids['B']} by item_number\n")
+        "active; found again no; next match none\n")
 
     # A number the vote already holds is kept where nothing is recovered, and a recovered one goes before it.
     _update("UPDATE votes SET resolution_number = '77-25' WHERE id = %s", (ids["vote"],))

@@ -104,6 +104,7 @@ from docket.analysis.minutes_parser import (
     parse_minutes,
     votes_as_first_read,
 )
+from docket.analysis.vote_matcher import is_archived_meeting
 from docket.analysis.vote_resolution_extractor import heading_numbers, own_passage
 from docket.db import db
 from docket.services.member_votes import load_roster_index
@@ -721,13 +722,16 @@ def _plan_links(planned: list[dict]) -> None:
     """The links of each tally-corrected vote, and the next match of a vote left with no active link.
 
     Asked of the matcher's own tiers (`_next_match` of the recovery) with
-    the vote as it will be stored: its new text, context and number. Three
+    the vote as it will be stored: its new text, context and number, and
+    whether its meeting is a clip (`is_archived_meeting` of the meeting's
+    `clip`), where the matcher does not ask the item-number tier. Three
     SELECTs, and none when no vote is tally-corrected or new.
     """
     looked = [vote for meeting in planned for vote in meeting["votes"] if vote["kind"] in (TALLY_CORRECTED, NEW)]
     if not looked:
         return
     meeting_ids = sorted({vote["meeting_id"] for vote in looked})
+    archived = {meeting["meeting_id"]: is_archived_meeting(meeting["clip"]) for meeting in planned}
     items: dict[int, list[dict]] = {}
     links: dict[int, list[dict]] = {}
     surnames: dict[int, set[str]] = {}
@@ -772,7 +776,8 @@ def _plan_links(planned: list[dict]) -> None:
                  "match_context": vote["match_context"], "raw_text": vote["raw_text"]}
         # What the matcher would do with the vote had it no link at all.
         match = _next_match(asked, items.get(vote["meeting_id"], []),
-                            surnames.get(vote["meeting_id"], set()), None, [])
+                            surnames.get(vote["meeting_id"], set()), None, [],
+                            archived=archived[vote["meeting_id"]])
         own = links.get(vote["id"], []) if vote["kind"] == TALLY_CORRECTED else []
         for link in own:
             if link["is_manual"]:

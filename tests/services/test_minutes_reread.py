@@ -1452,6 +1452,16 @@ def _item(s: dict, clip: str, number: str, title: str, *, amends: str | None = N
         return cur.fetchone()["id"]
 
 
+def _as_pdf_rows(s: dict, clip: str) -> None:
+    """Give each row of the meeting that has no description its title as one, the shape of a row
+    from the agenda PDF. A row with no leading marker and no description is a heading, which the
+    matcher's tiers, and so a `next match`, never name; a test that reads what the tiers answer
+    over rows seeded with no description calls this first."""
+    with db_cursor() as cur:
+        cur.execute("UPDATE agenda_items SET description = title WHERE meeting_id = %s AND description IS NULL",
+                    (_meeting_id(s, clip),))
+
+
 def _link(vote_id: int, item_id: int, *, kind: str = "explicit", method: str = "text_similarity",
           active: bool = True, manual: bool = False) -> None:
     with db_cursor() as cur:
@@ -1575,6 +1585,7 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     ran_on, consent_vote = _seed(seeded, "7404", CONSENT_LATER, on=date(2013, 10, 4))
     named = _item(seeded, "7404", "1", ENGINES, consent=True)
     implicit = _item(seeded, "7404", "2", WAREHOUSE, consent=True)
+    _as_pdf_rows(seeded, "7404")
     for vote_id in (ran_on, consent_vote):
         _link(vote_id, named, kind="consent_named", method="consent_block_named")
         _link(vote_id, implicit, kind="consent_implicit", method="consent_block_default")
@@ -1630,6 +1641,7 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     # words answer; the name of somebody not on the council that day is one.
     remarks, _ = _seed(seeded, "7405", _own(LONG_A, "7405"), on=date(2013, 10, 5))
     item = _item(seeded, "7405", "1", "Remarks of Councilmember Tyson")
+    _as_pdf_rows(seeded, "7405")
     (cache / "minutes-7405.txt").write_bytes(_own(LONG_A, "7405").encode("utf-8"))
 
     def method() -> str:
