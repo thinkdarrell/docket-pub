@@ -19,6 +19,12 @@ print and gives each paired vote's reading, the tuning meetings' apart from the 
 meetings', with each year's figures. Its lists of single votes name tuning meetings only; of
 the held meetings it gives counts. `sample_passages` draws the sample of readings a person
 rules on, from the tuning list alone.
+
+`sample_held` draws the reader's second sample from the reserve lines of the held list (plan
+`birmingham-vote-linking-pilot-rematch`): rows to read blind, which hold the minutes' words
+around each tally and nothing the reader read, and the keyed rows, which hold the reader's
+values. `compare_sample` sets a blind reading against the keyed rows. Neither opens a
+database.
 """
 
 from __future__ import annotations
@@ -659,3 +665,163 @@ def sample_passages(passages: Iterable[dict]) -> list[dict]:
             "unit_passage": by_id.get(unit) if unit is not None and unit != line["vote_id"] else None,
         })
     return rows
+
+
+# --- The second sample: the reserve lines of the held file, read blind ----------------------
+
+RESERVE = "reserve"
+TWIN_CLIPS = ("453", "454", "952", "953")     # the four meetings that share their minutes (debt row D263)
+SHEET_BEFORE = 1500          # the minutes' own words before a tally, on the blind sheet
+HELD_COLUMNS = (*SAMPLE_COLUMNS, "unit")
+BLIND_COLUMNS = ("n", "vote_id", "clip", "meeting_date", "stored_tally", "index", "tally_offset", "earlier_tallies",
+                 "role", "result", "number", "opens", "unit", "quote", "note")
+# The five judged fields: the keyed file's column, and the blind file's.
+JUDGED = (("role", "role"), ("declared_result", "result"), ("number", "number"), ("opens_document", "opens"),
+          ("unit", "unit"))
+OWN = "own"
+RIGHT = "right"
+DIFFERS = "differs"
+
+
+def _held_key(line: dict) -> str:
+    return hashlib.md5(f"passage-sample-2:{line['vote_id']}".encode()).hexdigest()
+
+
+def sample_held(passages: Iterable[dict], klass: str, cache_dir: Path) -> dict:
+    """The reader's second sample, drawn from the reserve lines of the held file. Opens no database.
+
+    `klass` must be `reserve`: any other is a ValueError, as is a line of a tuning meeting (the
+    file is not the held file) and a line of one of `TWIN_CLIPS`, of whatever class. The
+    population is the lines whose class is `klass`; the lines of the other held class are passed
+    over and counted. The year stratum is, for each year, the 30 lines with the lowest
+    `md5('passage-sample-2:' + str(vote_id))`, all when there are fewer. The rare stratum is every
+    line of the rest that `_is_rare` (part one's rule), with no limit. The rows stand in the
+    order of that md5, every stratum together, numbered from 1.
+
+    Returns `{"rows", "blind", "counts"}`, the first two of one length and one order.
+
+    `rows` is the keyed file: the sixteen `SAMPLE_COLUMNS` as `sample_passages` gives them
+    (`stratum` the year or `rare`, the reader's values, the last five empty) and `unit`, the
+    reader's unit as a blind reading names it: `own`, `none` (a vote that acts on no document),
+    or the index of the earlier tally whose document the vote acts on.
+
+    `blind` is what a reading is made from, and holds no value of `read_passages`, no stratum
+    and nothing of the passages file but what the store and the tally parser gave it: the
+    fifteen `BLIND_COLUMNS` (`stored_tally` the stored yeas, nays and abstentions; `index` the
+    place of the vote's tally among the tallies `parse_minutes` finds in the meeting's minutes,
+    from 0; `tally_offset` where that tally starts in `cache_dir/minutes-<clip>.txt`;
+    `earlier_tallies` each earlier tally of the meeting as `<index>@<offset>`; the last seven
+    empty, for the reading), and `minutes_url`, `before` (the minutes' 1,500 characters before
+    the tally, or as many as there are), `tally` (the tally as the minutes print it) and
+    `after` (the next 400 characters). The minutes of a meeting a row is drawn from are read;
+    a text that is not there, or whose tally at the line's index is not the line's `tally`, is
+    a ValueError.
+
+    `counts` holds `lines`, `of_class`, `passed_over`, and for each year of the population
+    `votes`, `meetings`, `of_the_year` and `rare` (rows of each stratum), `meetings_with_a_row`,
+    `meetings_with_none` and `votes_of_those` (the votes of the meetings with no row).
+    """
+    if klass != RESERVE:
+        raise ValueError(f"class {klass}: the second sample is drawn from the reserve class only")
+    lines = list(passages)
+    for line in lines:
+        if line["class"] == TUNING:
+            raise ValueError("a line of a tuning meeting: the second sample is drawn from the held file")
+        if line["clip"] in TWIN_CLIPS:
+            raise ValueError(f"a line of clip {line['clip']}, which shares its minutes with another meeting")
+    population = [line for line in lines if line["class"] == klass]
+    strata: dict[int, str] = {}
+    years = sorted({line["meeting_date"][:4] for line in population})
+    for year in years:
+        of_year = sorted((line for line in population if line["meeting_date"][:4] == year), key=_held_key)
+        strata.update({line["vote_id"]: year for line in of_year[:SAMPLE_PER_YEAR]})
+    strata.update({line["vote_id"]: RARE for line in population if line["vote_id"] not in strata and _is_rare(line)})
+    drawn = sorted((line for line in population if line["vote_id"] in strata), key=_held_key)
+
+    cache_dir = Path(cache_dir)
+    read: dict[str, tuple[str, list]] = {}
+    rows, blind = [], []
+    for n, line in enumerate(drawn, start=1):
+        clip, index = line["clip"], line["index"]
+        if clip not in read:
+            path = cache_dir / f"minutes-{clip}.txt"
+            if not path.is_file():
+                raise ValueError(f"no minutes text of clip {clip} in {cache_dir}")
+            text = path.read_text(encoding="utf-8")
+            read[clip] = (text, parse_minutes(text).votes)
+        text, votes = read[clip]
+        if index >= len(votes) or text[votes[index].tally_start:votes[index].block_end].strip() != line["tally"]:
+            raise ValueError(f"the minutes text of clip {clip} is not the one its lines were read from")
+        vote = votes[index]
+        unit = line["unit"]
+        rows.append({
+            "n": n, "stratum": strata[line["vote_id"]], "vote_id": line["vote_id"], "clip": clip,
+            "meeting_date": line["meeting_date"], "role": line["role"],
+            "declared_result": line["declared_result"], "stored_result": line["result"],
+            "number": line["number"], "unit_vote_id": line["unit_vote_id"], "opens_document": line["opens_document"],
+            "proposed": "", "wrong_fields": "", "quote": "", "operator": "", "operator_note": "",
+            "unit": OWN if unit == index else "none" if unit < 0 else unit,
+        })
+        blind.append({
+            "n": n, "vote_id": line["vote_id"], "clip": clip, "meeting_date": line["meeting_date"],
+            "stored_tally": "-".join("" if line[k] is None else str(line[k]) for k in ("yeas", "nays", "abstentions")),
+            "index": index, "tally_offset": vote.tally_start,
+            "earlier_tallies": " ".join(f"{place}@{votes[place].tally_start}" for place in range(index)),
+            "role": "", "result": "", "number": "", "opens": "", "unit": "", "quote": "", "note": "",
+            "minutes_url": line["minutes_url"],
+            "before": text[max(0, vote.tally_start - SHEET_BEFORE):vote.tally_start],
+            "tally": text[vote.tally_start:vote.block_end],
+            "after": text[vote.block_end:vote.block_end + AFTER_TALLY],
+        })
+
+    counts: dict = {"lines": len(lines), "of_class": len(population), "passed_over": len(lines) - len(population),
+                    "years": {}}
+    for year in years:
+        of_year = [line for line in population if line["meeting_date"][:4] == year]
+        meetings = {line["clip"] for line in of_year}
+        with_a_row = {line["clip"] for line in of_year if line["vote_id"] in strata}
+        counts["years"][year] = {
+            "votes": len(of_year), "meetings": len(meetings),
+            "of_the_year": sum(1 for line in of_year if strata.get(line["vote_id"]) == year),
+            "rare": sum(1 for line in of_year if strata.get(line["vote_id"]) == RARE),
+            "meetings_with_a_row": len(with_a_row), "meetings_with_none": len(meetings - with_a_row),
+            "votes_of_those": sum(1 for line in of_year if line["clip"] not in with_a_row),
+        }
+    return {"rows": rows, "blind": blind, "counts": counts}
+
+
+def _said(value: str) -> str:
+    """A cell as it is compared: without the space around it or its capitals, and empty when it
+    says `none` or is a dash."""
+    said = value.strip().lower()
+    return "" if said in ("none", "-") else said
+
+
+def compare_sample(blind: Sequence[dict], keyed: Sequence[dict]) -> list[dict]:
+    """A blind reading set against the keyed file. Both are rows of cells as their TSV holds them.
+
+    The two must hold the same rows, by `n` and `vote_id`, in one order, and every blind row
+    must have a `role`: else a ValueError, and for the second it names the rows. Returns the
+    keyed rows, each a new dict, with `proposed` `right` where the five judged fields of the
+    blind reading (`JUDGED`) are the reader's and `differs` where not, and `wrong_fields` the
+    keyed names of the fields that differ, in the order of `JUDGED`, with commas between.
+
+    Cells are compared as `_said` gives them, so an empty cell, `none` and a dash are one, and
+    a blind `unit` that is the row's own `index` is `own`.
+    """
+    if [(row["n"], row["vote_id"]) for row in blind] != [(row["n"], row["vote_id"]) for row in keyed]:
+        raise ValueError("the two files do not hold the same rows")
+    unread = [row["n"] for row in blind if not row["role"].strip()]
+    if unread:
+        raise ValueError(f"no role on rows {', '.join(unread)} of the blind file: every row is read before the comparison")
+    out = []
+    for own, read in zip(blind, keyed):
+        wrong = []
+        for name, column in JUDGED:
+            said = _said(own[column])
+            if name == "unit" and said == _said(own["index"]):
+                said = OWN
+            if said != _said(read[name]):
+                wrong.append(name)
+        out.append({**read, "proposed": DIFFERS if wrong else RIGHT, "wrong_fields": ",".join(wrong)})
+    return out

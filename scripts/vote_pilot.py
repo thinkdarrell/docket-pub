@@ -108,6 +108,56 @@ the rest gives up to 30 rare ones (a role that is not an adoption, unanimous con
 consent agenda's; a declared result that is not the stored one; two or more introductions).
 Run twice on one file it writes the same bytes. It prints counts only. Exit 0; 2 for a
 file that holds a line of a meeting that is not a tuning meeting, with nothing written.
+
+    python scripts/vote_pilot.py sample-held --passages FILE --class reserve --cache DIR --out PREFIX
+
+Needs no database. Draws the reader's second sample (plan `birmingham-vote-linking-pilot-rematch`)
+from the lines of class `reserve` in `FILE`, the held file of `passages`; the lines of the
+other held class are passed over. Each year gives the 30 votes with the lowest md5 of
+`passage-sample-2:<vote id>`, and the rest gives every rare one. It writes three files, the
+rows of each in the order of that md5, every stratum together, numbered from 1:
+
+- `PREFIX-blind.tsv` and `PREFIX-blind.md`, what a reading is made from. They hold no value
+  the reader read and no stratum. A row has the vote's id, clip, date and stored tally (yeas,
+  nays, abstentions), the index of its tally among the tallies of the meeting's minutes
+  (from 0) and the tally's offset in `--cache DIR/minutes-<clip>.txt`, each earlier tally of
+  the meeting as `<index>@<offset>`, and seven empty columns for the reading: `role`,
+  `result`, `number`, `opens` (`yes` or `no`), `unit` (`own`, `none`, or the index of an
+  earlier tally), `quote`, `note`. The sheet shows beside each the minutes' own words: the
+  1,500 characters before the tally, the tally, and the 400 after.
+- `PREFIX.tsv`, the keyed file: the sixteen columns of `passage-sample.tsv` with the reader's
+  values and the stratum, and a seventeenth, `unit`, the reader's unit as the blind file
+  names one. It is not opened before the blind reading is committed.
+
+Run twice on one file it writes the same bytes. It prints counts only:
+
+    lines=<n> of class reserve=<n> of another held class, passed over=<n>
+    <year>: votes=<n> meetings=<n> | rows=<n> (of the year=<n> rare=<n>) | meetings with a row=<n> | meetings with no row=<n> holding votes=<n>
+    all: ...                                          (the same, summed)
+    votes with no row=<n>
+    wrote: <file> rows=<n>                            (the three files)
+
+Exit 0; 2, with nothing written, for a class that is not `reserve`, for a file that holds a
+line of a tuning meeting or of a meeting that shares its minutes with another (clips 453,
+454, 952, 953), and for minutes that are not in the cache or are not the text the lines were
+read from.
+
+    python scripts/vote_pilot.py compare-sample --blind FILE --keyed FILE
+
+Needs no database. Sets the blind file, read and filled, against the keyed file, and writes
+into the keyed file's `proposed` `right` where the five fields of the blind reading (`role`,
+`result`, `number`, `opens`, `unit`) are the reader's and `differs` where not, and into
+`wrong_fields` the fields that differ. An empty cell, `none` and a dash are one; capitals
+and the space around a value are no difference; a `unit` that is the row's own index is
+`own`. It prints
+
+    rows=<n> right=<n> differs=<n>
+    differs by field: role=<n> declared_result=<n> number=<n> opens_document=<n> unit=<n>
+    stratum <stratum>: rows=<n> right=<n> differs=<n>   (one line per stratum)
+    wrote: <file> rows=<n>
+
+Exit 0; 2, with the keyed file left as it was, for a blind file with no `role` on some row,
+for two files that do not hold the same rows, and for a file whose columns are not its own.
 """
 
 import argparse
@@ -328,6 +378,92 @@ def _sample(args) -> int:
     return 0
 
 
+def _tsv(columns: tuple, rows: list[dict]) -> str:
+    lines = ["\t".join(columns)] + ["\t".join(_cell(row[column]) for column in columns) for row in rows]
+    return "".join(line + "\n" for line in lines)
+
+
+def blind_sheet(rows: list[dict], table: str) -> str:
+    out = [
+        f"# The second sample of readings, read blind: {len(rows)} votes",
+        "",
+        (f"One section for each row of `{table}`, by its `n`. Each gives the minutes' own words about one stored "
+         f"vote and nothing any program read from them: the {vote_pilot.SHEET_BEFORE} characters before the vote's "
+         f"tally, the tally, and the {vote_pilot.AFTER_TALLY} characters after it, where the presiding officer's "
+         "declaration stands. Where these words do not settle a row, the meeting's minutes do: the offset is the "
+         "tally's place in the cached text. The reading fills, in the table: `role` (one of "
+         + ", ".join(vote_pilot.ROLES) + "); `result` (`passed` or `failed`, as the presiding officer declared it; "
+         "empty when nothing was declared); `number` (the resolution or ordinance number of the vote's document; "
+         "empty when it has none); `opens` (`yes` when the vote's passage introduces a document, else `no`); `unit` "
+         "(`own` when the vote opens its document, the index of the earlier tally whose document it acts on, or "
+         "`none` when it acts on no document); `quote` (at most 200 characters of the minutes that bear the "
+         "reading out); `note`."),
+        "",
+    ]
+    for row in rows:
+        out += [
+            f"## {row['n']}. vote {row['vote_id']}, {row['meeting_date']}, clip {row['clip']}", "",
+            f"Minutes: {row['minutes_url']}", "",
+            (f"Stored tally: {row['stored_tally']}. Its tally is index {row['index']} of the meeting's, at offset "
+             f"{row['tally_offset']} of `minutes-{row['clip']}.txt`."), "",
+            f"Earlier tallies of the meeting, index@offset: {row['earlier_tallies'] or 'none'}", "",
+            f"The minutes' {len(row['before'])} characters before the tally:", "", *_block(row["before"]),
+            "The tally:", "", *_block(row["tally"]),
+            f"The minutes' {len(row['after'])} characters after the tally:", "", *_block(row["after"]),
+        ]
+    return "\n".join(out)
+
+
+def _sample_held(args) -> int:
+    lines = [json.loads(line) for line in args.passages.read_text(encoding="utf-8").splitlines() if line.strip()]
+    sample = vote_pilot.sample_held(lines, args.klass, args.cache)
+    counts, rows = sample["counts"], len(sample["rows"])
+    print(f"lines={counts['lines']} of class {args.klass}={counts['of_class']} "
+          f"of another held class, passed over={counts['passed_over']}")
+    keys = ("votes", "meetings", "of_the_year", "rare", "meetings_with_a_row", "meetings_with_none", "votes_of_those")
+    total = {key: sum(year[key] for year in counts["years"].values()) for key in keys}
+    for label, c in [*sorted(counts["years"].items()), ("all", total)]:
+        print(f"{label}: votes={c['votes']} meetings={c['meetings']} | rows={c['of_the_year'] + c['rare']} "
+              f"(of the year={c['of_the_year']} rare={c['rare']}) | meetings with a row={c['meetings_with_a_row']} "
+              f"| meetings with no row={c['meetings_with_none']} holding votes={c['votes_of_those']}")
+    print(f"votes with no row={counts['of_class'] - rows}")
+    blind_table = Path(f"{args.out}-blind.tsv")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    for path, body in ((Path(f"{args.out}-blind.md"), blind_sheet(sample["blind"], blind_table.name)),
+                       (blind_table, _tsv(vote_pilot.BLIND_COLUMNS, sample["blind"])),
+                       (Path(f"{args.out}.tsv"), _tsv(vote_pilot.HELD_COLUMNS, sample["rows"]))):
+        path.write_text(body, encoding="utf-8")
+        print(f"wrote: {path} rows={rows}")
+    return 0
+
+
+def _read_tsv(path: Path, columns: tuple, kind: str) -> list[dict]:
+    table = [line.split("\t") for line in path.read_text(encoding="utf-8").split("\n") if line]
+    if not table or tuple(table[0]) != columns:
+        raise ValueError(f"{path} is not a {kind} file: its first line is not the {len(columns)} columns of one")
+    for n, cells in enumerate(table[1:], start=1):
+        if len(cells) != len(columns):
+            raise ValueError(f"row {n} of {path} has {len(cells)} cells where a {kind} file has {len(columns)}")
+    return [dict(zip(columns, cells)) for cells in table[1:]]
+
+
+def _compare_sample(args) -> int:
+    blind = _read_tsv(args.blind, vote_pilot.BLIND_COLUMNS, "blind")
+    keyed = _read_tsv(args.keyed, vote_pilot.HELD_COLUMNS, "keyed")
+    rows = vote_pilot.compare_sample(blind, keyed)
+    right = sum(1 for row in rows if row["proposed"] == vote_pilot.RIGHT)
+    print(f"rows={len(rows)} right={right} differs={len(rows) - right}")
+    print("differs by field: " + " ".join(
+        f"{name}={sum(1 for row in rows if name in row['wrong_fields'].split(','))}" for name, _ in vote_pilot.JUDGED))
+    for stratum in sorted({row["stratum"] for row in rows}):
+        of = [row["proposed"] for row in rows if row["stratum"] == stratum]
+        print(f"stratum {stratum}: rows={len(of)} right={of.count(vote_pilot.RIGHT)} "
+              f"differs={len(of) - of.count(vote_pilot.RIGHT)}")
+    args.keyed.write_text(_tsv(vote_pilot.HELD_COLUMNS, rows), encoding="utf-8")
+    print(f"wrote: {args.keyed} rows={len(rows)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -358,6 +494,18 @@ def main(argv: list[str] | None = None) -> int:
     sample.add_argument("--passages", required=True, type=Path, help="passages-tuning.jsonl")
     sample.add_argument("--out-dir", required=True, type=Path)
     sample.set_defaults(run=_sample)
+
+    held = commands.add_parser("sample-held", help="draw the second sample from the reserve lines; no database")
+    held.add_argument("--passages", required=True, type=Path, help="passages-held.jsonl")
+    held.add_argument("--class", required=True, dest="klass", help="reserve, and no other")
+    held.add_argument("--cache", required=True, type=Path, help="the directory of cached minutes texts, minutes-<clip>.txt")
+    held.add_argument("--out", required=True, type=Path, help="the prefix of the three files written")
+    held.set_defaults(run=_sample_held)
+
+    compare = commands.add_parser("compare-sample", help="set a blind reading against the keyed file; no database")
+    compare.add_argument("--blind", required=True, type=Path, help="the blind file, read and filled")
+    compare.add_argument("--keyed", required=True, type=Path, help="the keyed file, whose `proposed` is written")
+    compare.set_defaults(run=_compare_sample)
 
     args = parser.parse_args(argv)
     try:

@@ -1,0 +1,574 @@
+{
+ "tests": [
+  "tests/services/test_vote_pilot.py"
+ ],
+ "removals": [
+  {
+   "label": "sample-held: class held_out is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if klass != RESERVE:",
+   "replace": "if klass not in (RESERVE, \"held_out\"):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: class tuning is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if klass != RESERVE:",
+   "replace": "if klass not in (RESERVE, TUNING):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: a class that is no class is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if klass != RESERVE:",
+   "replace": "if klass in (TUNING, \"held_out\"):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: a tuning line is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if line[\"class\"] == TUNING:",
+   "replace": "if False:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: a twin clip's line is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if line[\"clip\"] in TWIN_CLIPS:",
+   "replace": "if False:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: clip 453 is a twin",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "TWIN_CLIPS = (\"453\", \"454\", \"952\", \"953\")",
+   "replace": "TWIN_CLIPS = (\"454\", \"952\", \"953\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: clip 454 is a twin",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "TWIN_CLIPS = (\"453\", \"454\", \"952\", \"953\")",
+   "replace": "TWIN_CLIPS = (\"453\", \"952\", \"953\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: clip 952 is a twin",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "TWIN_CLIPS = (\"453\", \"454\", \"952\", \"953\")",
+   "replace": "TWIN_CLIPS = (\"453\", \"454\", \"953\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: clip 953 is a twin",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "TWIN_CLIPS = (\"453\", \"454\", \"952\", \"953\")",
+   "replace": "TWIN_CLIPS = (\"453\", \"454\", \"952\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: the population is the lines of the class asked for",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "population = [line for line in lines if line[\"class\"] == klass]",
+   "replace": "population = list(lines)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: the key is the second sample's own",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "f\"passage-sample-2:{line['vote_id']}\"",
+   "replace": "f\"passage-sample:{line['vote_id']}\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: thirty of a year",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "for line in of_year[:SAMPLE_PER_YEAR]})",
+   "replace": "for line in of_year})",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: the thirty with the lowest key",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "of_year = sorted((line for line in population if line[\"meeting_date\"][:4] == year), key=_held_key)",
+   "replace": "of_year = [line for line in population if line[\"meeting_date\"][:4] == year]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: the rest gives its rare lines only",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if line[\"vote_id\"] not in strata and _is_rare(line)})",
+   "replace": "if line[\"vote_id\"] not in strata})",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: the rest gives its rare lines",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if line[\"vote_id\"] not in strata and _is_rare(line)})",
+   "replace": "if line[\"vote_id\"] not in strata and False})",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: a rare line among a year's thirty is of the year",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "for line in population if line[\"vote_id\"] not in strata and _is_rare(line)})",
+   "replace": "for line in population if _is_rare(line)})",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: the rows stand in the order of the key",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "drawn = sorted((line for line in population if line[\"vote_id\"] in strata), key=_held_key)",
+   "replace": "drawn = [line for line in population if line[\"vote_id\"] in strata]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: minutes not in the cache are refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if not path.is_file():",
+   "replace": "if False:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: an index the minutes do not reach is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if index >= len(votes) or text[votes[index]",
+   "replace": "if text[votes[index]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "sample-held: a tally that is not the line's is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if index >= len(votes) or text[votes[index].tally_start:votes[index].block_end].strip() != line[\"tally\"]:",
+   "replace": "if index >= len(votes):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "keyed: a vote that is its own unit is own",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"unit\": OWN if unit == index else \"none\" if unit < 0 else unit,",
+   "replace": "\"unit\": \"none\" if unit < 0 else unit,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "keyed: a vote with no unit is none",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"unit\": OWN if unit == index else \"none\" if unit < 0 else unit,",
+   "replace": "\"unit\": OWN if unit == index else unit,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "keyed: the stratum is written",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"n\": n, \"stratum\": strata[line[\"vote_id\"]], \"vote_id\": line[\"vote_id\"], \"clip\": clip,",
+   "replace": "\"n\": n, \"stratum\": \"\", \"vote_id\": line[\"vote_id\"], \"clip\": clip,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: no stratum",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"n\": n, \"vote_id\": line[\"vote_id\"], \"clip\": clip, \"meeting_date\": line[\"meeting_date\"],\n            \"stored_tally\"",
+   "replace": "\"n\": n, \"stratum\": strata[line[\"vote_id\"]], \"vote_id\": line[\"vote_id\"], \"clip\": clip, \"meeting_date\": line[\"meeting_date\"],\n            \"stored_tally\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: no role of the reader",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "replace": "\"role\": line[\"role\"], \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: no result of the reader",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "replace": "\"role\": \"\", \"result\": line[\"declared_result\"], \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: no number of the reader",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "replace": "\"role\": \"\", \"result\": \"\", \"number\": line[\"number\"], \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: no opens of the reader",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "replace": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": line[\"opens_document\"], \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: no unit of the reader",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "replace": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": line[\"unit\"], \"quote\": \"\", \"note\": \"\",",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: nothing of the reader's declaration in the note",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "replace": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": line[\"declared_text\"],",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: nothing of the reader's motion in the quote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": \"\", \"note\": \"\",",
+   "replace": "\"role\": \"\", \"result\": \"\", \"number\": \"\", \"opens\": \"\", \"unit\": \"\", \"quote\": line[\"motion_text\"], \"note\": \"\",",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: a stored count that is not there is empty",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"-\".join(\"\" if line[k] is None else str(line[k]) for k in",
+   "replace": "\"-\".join(str(line[k]) for k in",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: the earlier tallies, not the vote's own",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "for place in range(index)),",
+   "replace": "for place in range(index + 1)),",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: the earlier tallies from the first",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "for place in range(index)),",
+   "replace": "for place in range(1, index)),",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: the offset is the tally's",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"index\": index, \"tally_offset\": vote.tally_start,",
+   "replace": "\"index\": index, \"tally_offset\": vote.block_end,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: the words before start no earlier than the text",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "text[max(0, vote.tally_start - SHEET_BEFORE):vote.tally_start],",
+   "replace": "text[vote.tally_start - SHEET_BEFORE:vote.tally_start],",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: 1,500 characters before",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "SHEET_BEFORE = 1500 ",
+   "replace": "SHEET_BEFORE = 1499 ",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: 400 characters after",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"after\": text[vote.block_end:vote.block_end + AFTER_TALLY],",
+   "replace": "\"after\": text[vote.block_end:vote.block_end + AFTER_TALLY + 1],",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "blind: the tally as printed",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"tally\": text[vote.tally_start:vote.block_end],",
+   "replace": "\"tally\": text[vote.tally_start:vote.block_end].strip(),",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "counts: the lines passed over",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"passed_over\": len(lines) - len(population),",
+   "replace": "\"passed_over\": 0,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "counts: a meeting with a row",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "with_a_row = {line[\"clip\"] for line in of_year if line[\"vote_id\"] in strata}",
+   "replace": "with_a_row = {line[\"clip\"] for line in of_year}",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "counts: the votes of the meetings with no row",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"votes_of_those\": sum(1 for line in of_year if line[\"clip\"] not in with_a_row),",
+   "replace": "\"votes_of_those\": 0,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "counts: the rows of the rare stratum",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"rare\": sum(1 for line in of_year if strata.get(line[\"vote_id\"]) == RARE),",
+   "replace": "\"rare\": 0,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: the same rows by n",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if [(row[\"n\"], row[\"vote_id\"]) for row in blind] != [(row[\"n\"], row[\"vote_id\"]) for row in keyed]:",
+   "replace": "if [row[\"vote_id\"] for row in blind] != [row[\"vote_id\"] for row in keyed]:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: the same rows by vote id",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if [(row[\"n\"], row[\"vote_id\"]) for row in blind] != [(row[\"n\"], row[\"vote_id\"]) for row in keyed]:",
+   "replace": "if [row[\"n\"] for row in blind] != [row[\"n\"] for row in keyed]:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: a row not read is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    if unread:\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: a role of white space is no role",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "unread = [row[\"n\"] for row in blind if not row[\"role\"].strip()]",
+   "replace": "unread = [row[\"n\"] for row in blind if not row[\"role\"]]",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: the space around a value",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "said = value.strip().lower()",
+   "replace": "said = value.lower()",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: capitals",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "said = value.strip().lower()",
+   "replace": "said = value.strip()",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: none is nothing",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "return \"\" if said in (\"none\", \"-\") else said",
+   "replace": "return \"\" if said in (\"-\",) else said",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: a dash is nothing",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "return \"\" if said in (\"none\", \"-\") else said",
+   "replace": "return \"\" if said in (\"none\",) else said",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: a unit that is the row's index is own",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if name == \"unit\" and said == _said(own[\"index\"]):",
+   "replace": "if False:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: only a unit is an index",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if name == \"unit\" and said == _said(own[\"index\"]):",
+   "replace": "if said == _said(own[\"index\"]):",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: a reading that differs is differs",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"proposed\": DIFFERS if wrong else RIGHT,",
+   "replace": "\"proposed\": RIGHT,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: the fields that differ are named",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"wrong_fields\": \",\".join(wrong)})",
+   "replace": "\"wrong_fields\": \"\"})",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "compare: the rows given are not changed",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        out.append({**read, \"proposed\": DIFFERS if wrong else RIGHT, \"wrong_fields\": \",\".join(wrong)})",
+   "replace": "        read.update({\"proposed\": DIFFERS if wrong else RIGHT, \"wrong_fields\": \",\".join(wrong)})\n        out.append(read)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script compare: the columns of the file are its own",
+   "file": "scripts/vote_pilot.py",
+   "find": "if not table or tuple(table[0]) != columns:",
+   "replace": "if not table:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script compare: an empty file is refused",
+   "file": "scripts/vote_pilot.py",
+   "find": "if not table or tuple(table[0]) != columns:",
+   "replace": "if tuple(table[0]) != columns:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script compare: a row with a cell too many is refused",
+   "file": "scripts/vote_pilot.py",
+   "find": "        if len(cells) != len(columns):",
+   "replace": "        if False:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-held: the blind table has the blind columns",
+   "file": "scripts/vote_pilot.py",
+   "find": "(blind_table, _tsv(vote_pilot.BLIND_COLUMNS, sample[\"blind\"])),",
+   "replace": "(blind_table, _tsv(vote_pilot.BLIND_COLUMNS + (\"minutes_url\",), sample[\"blind\"])),",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-held: a vote with no earlier tally says none",
+   "file": "scripts/vote_pilot.py",
+   "find": "{row['earlier_tallies'] or 'none'}",
+   "replace": "{row['earlier_tallies']}",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script sample-held: the sheet shows the words before the tally",
+   "file": "scripts/vote_pilot.py",
+   "find": "*_block(row[\"before\"]),\n",
+   "replace": "*_block(row[\"before\"][-100:]),\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script compare: the keyed file is written",
+   "file": "scripts/vote_pilot.py",
+   "find": "    args.keyed.write_text(_tsv(vote_pilot.HELD_COLUMNS, rows), encoding=\"utf-8\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  }
+ ]
+}

@@ -1526,17 +1526,23 @@ def test_a_blind_row_of_a_tally_near_the_head_or_the_foot_of_the_minutes(tmp_pat
     from docket.analysis.minutes_parser import parse_minutes
     from docket.services.vote_pilot import sample_held
 
-    text = ("REGULAR MEETING\n" + _DOCUMENT + _SAID + "the vote was as follows:\nAyes: Abbott, Austin\nNays: None\n"
-            + _ANNOUNCED + "the resolution adopted.\n")
-    (vote,) = parse_minutes(text).votes
-    assert 0 < vote.tally_start < 1500 and len(text) - vote.block_end < 400
-    line = _sample_line(7, 2016, clip="451", index=0, unit=0, yeas=2, nays=0, abstentions=None,
-                        tally=text[vote.tally_start:vote.block_end].strip())
-    line["class"] = "reserve"
+    # Two votes with more than 1,500 characters between them: the first tally stands fewer than
+    # 1,500 from the head of the text, the second fewer than 400 from its foot.
+    short = (_SAID + "the vote was as follows:\nAyes: Abbott, Austin\nNays: None\n"
+             + _ANNOUNCED + "the resolution adopted.\n")
+    text = "REGULAR MEETING\n" + _DOCUMENT + short + _sections("9-16") + short
+    head, foot = parse_minutes(text).votes
+    assert 0 < head.tally_start < 1500 < len(text) - head.tally_start and len(text) - foot.block_end < 400
+    lines = []
+    for index, vote in enumerate((head, foot)):
+        lines.append(_sample_line(7 + index, 2016, clip="451", index=index, unit=0, yeas=2, nays=0, abstentions=None,
+                                  tally=text[vote.tally_start:vote.block_end].strip()))
+        lines[-1]["class"] = "reserve"
     (tmp_path / "minutes-451.txt").write_text(text, encoding="utf-8")
-    (row,) = sample_held([line], "reserve", tmp_path)["blind"]
-    assert row["before"] == text[:vote.tally_start] and row["after"] == text[vote.block_end:]
-    assert row["stored_tally"] == "2-0-" and row["tally_offset"] == vote.tally_start
+    rows = {row["vote_id"]: row for row in sample_held(lines, "reserve", tmp_path)["blind"]}
+    assert rows[7]["before"] == text[:head.tally_start] and rows[7]["tally_offset"] == head.tally_start
+    assert rows[8]["after"] == text[foot.block_end:] and rows[8]["after"]
+    assert rows[7]["stored_tally"] == "2-0-" and rows[8]["earlier_tallies"] == f"0@{head.tally_start}"
 
 
 def test_the_counts_of_the_second_sample(held_file):
@@ -1614,10 +1620,10 @@ def test_script_sample_held_prints_counts_and_writes_the_blind_files_and_the_key
         "lines=60 of class reserve=58 of another held class, passed over=2",
         (f"2010: votes=41 meetings=3 | rows={30 + rare} (of the year=30 rare={rare}) | meetings with a row=2 "
          "| meetings with no row=1 holding votes=1"),
-        "2016: votes=12 meetings=1 | rows=12 (of the year=12 rare=0) | meetings with a row=1 "
-        "| meetings with no row=0 holding votes=0",
-        "2022: votes=5 meetings=1 | rows=5 (of the year=5 rare=0) | meetings with a row=1 "
-        "| meetings with no row=0 holding votes=0",
+        ("2016: votes=12 meetings=1 | rows=12 (of the year=12 rare=0) | meetings with a row=1 "
+         "| meetings with no row=0 holding votes=0"),
+        ("2022: votes=5 meetings=1 | rows=5 (of the year=5 rare=0) | meetings with a row=1 "
+         "| meetings with no row=0 holding votes=0"),
         (f"all: votes=58 meetings=5 | rows={rows} (of the year=47 rare={rare}) | meetings with a row=4 "
          "| meetings with no row=1 holding votes=1"),
         f"votes with no row={58 - rows}",
@@ -1788,6 +1794,8 @@ def test_a_reading_that_differs_names_the_fields(blind, keyed, wrong):
     ({"unit": "4"}, {}),
     ({"unit": "3"}, {"unit": "3"}),
     ({"unit": " 3 "}, {"unit": "3"}),
+    # Only a unit is an index: a number that reads as the row's index is a number.
+    ({"number": "4"}, {"number": "4"}),
 ])
 def test_what_is_no_difference_between_two_readings(blind, keyed):
     (row,) = _compare([_blind_row(1, 11, **blind)], [_keyed_row(1, 11, **keyed)])
@@ -1847,9 +1855,9 @@ def test_script_compare_sample_fills_the_keyed_file_and_prints_counts(held_file,
     assert capsys.readouterr().out.splitlines() == [
         f"rows={rows} right={rows - 3} differs=3",
         "differs by field: role=2 declared_result=0 number=1 opens_document=0 unit=1",
-        f"stratum 2010: rows=30 right=30 differs=0",
-        f"stratum 2016: rows=12 right=11 differs=1",
-        f"stratum 2022: rows=5 right=4 differs=1",
+        "stratum 2010: rows=30 right=30 differs=0",
+        "stratum 2016: rows=12 right=11 differs=1",
+        "stratum 2022: rows=5 right=4 differs=1",
         f"stratum rare: rows={len(RARE_OF_2010)} right={len(RARE_OF_2010) - 1} differs=1",
         f"wrote: {keyed_path} rows={rows}",
     ]
@@ -1885,3 +1893,7 @@ def test_script_compare_sample_refuses_a_file_that_is_not_the_one_it_names(held_
     blind_path.write_text(filled.replace("the words of the minutes", "the words\tof the minutes", 1), encoding="utf-8")
     assert _script("compare-sample", "--blind", blind_path, "--keyed", keyed_path) == 2
     assert "row 1 of" in capsys.readouterr().err and keyed_path.read_bytes() == before
+    # A file with nothing in it.
+    blind_path.write_text("", encoding="utf-8")
+    assert _script("compare-sample", "--blind", blind_path, "--keyed", keyed_path) == 2
+    assert "is not a blind file" in capsys.readouterr().err and keyed_path.read_bytes() == before
