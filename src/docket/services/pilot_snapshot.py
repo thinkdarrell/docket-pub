@@ -67,15 +67,14 @@ _URL_RE = re.compile(r"(?P<server>[a-z]+://[^/?#]*)/(?P<name>[^/?#]+)(?P<query>\
 _LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
 _LOCAL_ADDRESSES = ("127.0.0.1", "::1")
 # The same on the way out and on the way in, so that the text of a value does not depend
-# on a setting of the source's role or database. Each is a SET LOCAL, which a read-only
-# transaction allows.
+# on a setting of the source's role or database or of the shell (PGCLIENTENCODING,
+# PGOPTIONS). Each is a SET LOCAL, which a read-only transaction allows. The eight tables
+# hold no interval and no bytea column, whose text other settings shape, and psycopg2
+# itself sets the date style to ISO on every connection it opens.
 _FORMATS = (
     "SET LOCAL client_encoding = 'UTF8'",
-    "SET LOCAL datestyle = 'ISO, YMD'",
-    "SET LOCAL intervalstyle = 'postgres'",
     "SET LOCAL timezone = 'UTC'",
     "SET LOCAL extra_float_digits = 1",
-    "SET LOCAL bytea_output = 'hex'",
 )
 
 
@@ -102,6 +101,15 @@ def meeting_class(external_id: str) -> str:
 
 def _connect(dsn: str):
     return psycopg2.connect(dsn)
+
+
+def _source_address() -> str:
+    """The address `DATABASE_URL` gives, refused when it is empty: libpq would then choose a
+    database of its own."""
+    address = (config.DATABASE_URL or "").strip()
+    if not address:
+        raise Refused("DATABASE_URL is empty; the command reads the address of its database from it")
+    return address
 
 
 def _split(url: str) -> tuple[str, str, str]:
@@ -200,7 +208,7 @@ def create_copy(run_dir: Path, *, replace: bool = False, name: str = COPY_NAME) 
     alone: it holds this machine's database password.
     """
     _require_copy_name(name)
-    source = config.DATABASE_URL
+    source = _source_address()
     if not _is_local(source):
         raise Refused("the server DATABASE_URL names is not this machine; the copy is made on this machine only")
     server, _, query = _split(source)
@@ -281,8 +289,8 @@ def export_snapshot(slug: str, years: Sequence[int], out_dir: Path) -> dict:
     One transaction, declared `ISOLATION LEVEL REPEATABLE READ, READ ONLY` before its
     first statement, and rolled back at the end: nothing is written to the database, and
     the eight files are of one snapshot. Raises `Refused` for a directory that already
-    holds a manifest (nothing is read) and `ValueError` for an unknown slug or no year
-    (no file is written). The manifest is written last, so a directory with no manifest
+    holds a manifest and for an empty `DATABASE_URL` (nothing is read), and `ValueError`
+    for an unknown slug or no year (no file is written). The manifest is written last, so a directory with no manifest
     is not an export.
     """
     years = sorted({int(year) for year in years})
@@ -292,7 +300,7 @@ def export_snapshot(slug: str, years: Sequence[int], out_dir: Path) -> dict:
     if (out_dir / "manifest.json").exists():
         raise Refused(f"{out_dir} already holds a manifest; a new export goes to a new directory")
 
-    conn = _connect(config.DATABASE_URL)
+    conn = _connect(_source_address())
     try:
         with conn.cursor() as cur:
             cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
@@ -542,7 +550,7 @@ def copy_url(run_dir: Path) -> str:
     Raises `NotTheCopy` unless the database's name begins `docket_pilot_`, its server is
     this machine, it can be reached, and it holds exactly one row of `pilot_snapshot`.
     Every later command of the pilot takes its `DATABASE_URL` from here, so that none
-    falls back to another database. Reads in a transaction declared read-only.
+    falls back to another database. Its two statements are SELECTs.
     """
     url, name = _copy_address(run_dir)
     try:
@@ -551,7 +559,6 @@ def copy_url(run_dir: Path) -> str:
         raise NotTheCopy(f"the database {name} cannot be reached; `create` makes it") from None
     try:
         with conn.cursor() as cur:
-            cur.execute("SET TRANSACTION READ ONLY")
             rows = _snapshot_rows(cur)
     finally:
         conn.rollback()
@@ -583,13 +590,12 @@ def list_meetings(run_dir: Path) -> dict:
     for a meeting that has none. A year is `{"year", "meetings", "held_out", "reserve",
     "tuning", "no_clip", "votes"}`, where `votes` counts votes of every source and
     `no_clip` the meetings with no class; the year is the year of the meeting's date.
-    Raises `NotTheCopy` as `copy_url` does. One transaction, read-only, at one snapshot.
+    Raises `NotTheCopy` as `copy_url` does. One SELECT.
     """
     url = copy_url(run_dir)
     conn = _connect(url)
     try:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-            cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             cur.execute(_MEETINGS_SQL)
             rows = cur.fetchall()
     finally:
