@@ -86,6 +86,9 @@ As authored on 2026-12-28 (UTC), nothing has been executed. The observations bel
 - Observation (M2 session): one item stands on several rows, and after the apply each of them holds the same full text. The dry runs print `merge groups=113 rows a merge would retire=134` (2022), `38` and `44` (2016), `48` and `51` (2010). M3's item file will therefore hold some items two or three times, with one printed number.
   Evidence: the three `agenda-dry-run-<year>.txt`.
 
+- Observation (the directing session, after M2): the mis-decoded titles M2 found on the copy are on production too, in five years, counted read-only on 2026-12-28 with `SELECT extract(year FROM m.meeting_date)::int, count(*) FILTER (WHERE ai.title ~ 'â€|Â'), count(*) FILTER (WHERE ai.description ~ 'â€|Â'), count(DISTINCT m.id) FILTER (WHERE ai.title ~ 'â€|Â'), count(*) FROM agenda_items ai JOIN meetings m ... WHERE mu.slug = 'birmingham' GROUP BY 1`.
+  Evidence: year, titles, descriptions, meetings, items: `2014|2|0|1|3263`, `2015|75|0|19|3010`, `2016|120|0|47|3973`, `2017|132|0|40|3980`, `2018|120|0|28|3730`; no other year has one. 449 titles in 135 meetings, no description. So step 2 meets them in five of its sixteen years, and the dry run's stop would likely fire in more years than 2016.
+
 ## Decision Log
 
 Every entry below is the author's, made on 2026-12-28 (UTC) while writing the plan, unless it names a session. A session appends its own beneath them.
@@ -233,6 +236,10 @@ Every entry below is the author's, made on 2026-12-28 (UTC) while writing the pl
 - Decision (M2 session): no removals file is committed for M2.
   Rationale: the milestone adds no code and changes no behaviour; `git diff --stat` over it shows no file under `src/`, `scripts/` or `tests/`. There is no rule to take out.
   Date/Author: 2026-12-28, M2 session.
+
+- Decision (the directing session, after M2, under the operator's standing instruction of 2026-12-27 to continue unless there is a major issue; not typed by the operator): M3's scope gains two things, done before its own work, so that the pilot's third year has full item text. First, `src/docket/services/agenda_text.py` compares a stored title with the agenda's text after mending text that was decoded as Windows-1252 where it was UTF-8 (the signs `â€œ`, `â€`, `â€™`, `Â§` and their kind): a pure function with its own tests, committed failing first; a title that holds no such sign is compared exactly as before, and the function changes no stored value by itself (what the apply writes is the agenda's text, as now). Second, the M3 session runs 2016's dry run again on the copy and, if it no longer stops, its apply, with the lines M2 ran for the other two years, taking a dump of the copy first, and records the figures beside M2's.
+  Rationale: M2 found that 42 of 2016's 183 unmatched rows agree with the PDF once decoded and that without them the share is 4.26%, under the 5% stop; production holds 449 such titles in 2014 to 2018 (Surprises), so step 2 needs the same mend and the pilot is where to test it. Leaving 2016 without text would make the item file's and part two's figures for a third of the pilot's votes worthless. If the dry run of 2016 still stops after the mend, the session records the figures, writes nothing for 2016, and goes on with M3's own work; it does not raise the stop.
+  Date: 2026-12-28
 
 ## Outcomes & Retrospective
 
@@ -951,3 +958,5 @@ Each has the default the plan takes if it is not answered.
 2026-12-28 (UTC), the M1 session. M1 executed. Added, and nothing of the author's reworded: the session's entries under Surprises & Discoveries and the Decision Log; an "As built" paragraph at the end of Plan of Work M1; under Concrete Steps, what the directing session's lines printed on throwaway databases, three things for the directing session and what M2 finds on the copy; the observed acceptance under Validation and Acceptance M1; the transcript under Artifacts and Notes. Changed in Interfaces and Dependencies, because the code is the fact: `create_copy` takes `name` and returns the database's name, and the script has a fourth exit status, 1.
 
 2026-12-28 (UTC), the M2 session. M2 executed. Added, and nothing of the author's reworded: the session's entries under Surprises & Discoveries and the Decision Log; an "As run" paragraph at the end of Plan of Work M2; under Concrete Steps, what M2's lines printed and what the copy is after M2; the observed acceptance under Validation and Acceptance M2. The author's date for clip 985 (2016-09-13) is wrong and is left as written, with the correction under Surprises: the meeting is of 2016-06-28.
+
+2026-12-28 (UTC), the directing session, after M2. M3's scope extended by a Decision Log entry: the agenda-text comparison mends mis-decoded stored titles, and 2016's dry run and apply are run again on the copy. Added: one Surprises entry (the count on production) and that Decision Log entry. Nothing reworded.
