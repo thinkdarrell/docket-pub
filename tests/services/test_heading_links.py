@@ -1748,3 +1748,1022 @@ def test_the_runbooks_lines_first_run_second_run(hideable, tmp_path, capsys):
     document = json.loads(saved)
     assert [row["id"] for row in document["hidden"]] == s["hide"]
     assert [row["id"] for row in document["kept_as_manual"]] == [s["kept_link"]]
+
+
+# --- the no-item rulings ----------------------------------------------------------
+#
+# `mark_no_item` writes one column, `votes.no_item_reason`, and each test below holds it to
+# one property of the apply's: only that column, only on the votes the rulings name; never a
+# vote that has an active link or already carries a mark; guarded on the old values; held to
+# the count it is given; the rows saved first, to a file never written over; a dry run and a
+# second run write nothing; and a database without migration 053 is refused. Plan
+# `birmingham-vote-links-stop-the-damage`, M7.
+
+MINUTES_TEXT = "Councilmember Smith moved that the minutes of the previous meeting be approved." + TALLY
+
+RULED_SQL = (
+    "SELECT ruled.vote_id, v.id AS found, v.no_item_reason, "
+    "(m.municipality_id = %s AND v.minutes_reader IS NULL) AS the_citys, "
+    "EXISTS (SELECT 1 FROM vote_agenda_items vai WHERE vai.vote_id = v.id AND vai.is_active) AS linked "
+    "FROM unnest(%s::int[]) AS ruled(vote_id) LEFT JOIN votes v ON v.id = ruled.vote_id "
+    "LEFT JOIN meetings m ON m.id = v.meeting_id"
+)
+SAVE_VOTES_SQL = "SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id FOR UPDATE"
+MARK_SQL = (
+    "UPDATE votes v SET no_item_reason = ruled.reason "
+    "FROM unnest(%s::int[], %s::text[]) AS ruled(vote_id, reason) "
+    "WHERE v.id = ruled.vote_id AND v.no_item_reason IS NULL AND v.minutes_reader IS NULL "
+    "AND EXISTS (SELECT 1 FROM meetings m WHERE m.id = v.meeting_id AND m.municipality_id = %s) "
+    "AND NOT EXISTS (SELECT 1 FROM vote_agenda_items vai WHERE vai.vote_id = v.id AND vai.is_active)"
+)
+NO_ITEM_COLUMN = ("refused: this database has no column votes.no_item_reason "
+                  "(migration 053_vote_link_reasons is not applied); nothing written")
+NO_SUCH_VOTE = 987654321
+
+
+@pytest.fixture
+def markable(city):
+    """Ten ruled votes, one in each way a ruled vote can stand (four of them to mark), and
+    beside them votes no ruling names."""
+    s = dict(city)
+    with db_cursor() as cur:
+        m = s["meeting_id"] = _meeting(cur, s["city_id"], "9181", date(2013, 2, 5))
+        s["roll"] = _item(cur, m, "ROLL CALL", number="1")
+        s["lien"] = _item(cur, m, "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", number="7")
+        # To mark: three votes with no link at all, and one whose only link is hidden.
+        s["minutes"] = _vote(cur, m, MINUTES_TEXT)
+        s["adjourn"] = _vote(cur, m, "Councilmember Smith moved that the Council adjourn." + TALLY)
+        s["walk_on"] = _vote(cur, m, "Councilmember Smith moved to send a letter of condolence." + TALLY)
+        s["hidden_only"] = _vote(cur, m, MINUTES_TEXT)
+        s["hidden_link"] = _link(cur, s["hidden_only"], s["roll"], active=False)
+        cur.execute("UPDATE vote_agenda_items SET deactivated_reason = 'heading' WHERE id = %s",
+                    (s["hidden_link"],))
+        # Left alone, each for its own reason.
+        s["linked"] = _vote(cur, m, THE_LIEN)
+        s["linked_link"] = _link(cur, s["linked"], s["lien"])
+        s["marked"] = _vote(cur, m, MINUTES_TEXT)
+        s["marked_other"] = _vote(cur, m, MINUTES_TEXT)
+        cur.execute("UPDATE votes SET no_item_reason = 'procedural' WHERE id = %s", (s["marked"],))
+        cur.execute("UPDATE votes SET no_item_reason = 'off_agenda' WHERE id = %s", (s["marked_other"],))
+        s["reader"] = _vote(cur, m, MINUTES_TEXT, reader="some_reader")
+        s["other_meeting_id"] = _meeting(cur, s["other_city_id"], "9182", date(2013, 2, 5))
+        s["other_city"] = _vote(cur, s["other_meeting_id"], MINUTES_TEXT)
+        # Named by no ruling.
+        s["unruled"] = _vote(cur, m, MINUTES_TEXT)
+        s["unruled_video"] = _vote(cur, m, None, source="video_ocr", at=250.0)
+    s["to_mark"] = {s["minutes"]: "procedural", s["adjourn"]: "procedural", s["walk_on"]: "off_agenda",
+                    s["hidden_only"]: "procedural"}
+    s["rulings"] = [
+        {"vote_id": s["minutes"], "ruling": "procedural", "reason": "the minutes"},
+        {"vote_id": s["linked"], "ruling": "procedural", "reason": "has a link"},
+        {"vote_id": s["walk_on"], "ruling": "off_agenda", "reason": "a letter; never on the agenda"},
+        {"vote_id": s["marked"], "ruling": "procedural", "reason": "marked before"},
+        {"vote_id": s["marked_other"], "ruling": "procedural", "reason": "marked otherwise before"},
+        {"vote_id": s["reader"], "ruling": "off_agenda", "reason": "a reader's vote"},
+        {"vote_id": s["other_city"], "ruling": "procedural", "reason": "another city's"},
+        {"vote_id": NO_SUCH_VOTE, "ruling": "procedural", "reason": "no such vote"},
+        {"vote_id": s["adjourn"], "ruling": "procedural", "reason": "the adjournment"},
+        {"vote_id": s["hidden_only"], "ruling": "procedural", "reason": "the minutes; its link is hidden"},
+    ]
+    s["states"] = [
+        f"vote {s['minutes']}: would mark procedural",
+        f"vote {s['linked']}: has an active link, left alone",
+        f"vote {s['walk_on']}: would mark off_agenda",
+        f"vote {s['marked']}: already marked procedural",
+        f"vote {s['marked_other']}: already marked off_agenda, ruled procedural; left alone",
+        f"vote {s['reader']}: not a vote of {SLUG} without a minutes reader, left alone",
+        f"vote {s['other_city']}: not a vote of {SLUG} without a minutes reader, left alone",
+        f"vote {NO_SUCH_VOTE}: no such vote",
+        f"vote {s['adjourn']}: would mark procedural",
+        f"vote {s['hidden_only']}: would mark procedural",
+    ]
+    return s
+
+
+def _vote_rows() -> dict:
+    """Every row of `votes`, whole, by id."""
+    with db_cursor() as cur:
+        cur.execute("SELECT * FROM votes ORDER BY id")
+        return {row["id"]: dict(row) for row in cur.fetchall()}
+
+
+def _everything() -> tuple:
+    return _vote_rows(), _rows(), _checksums()[2]
+
+
+def _mark(s: dict, **kwargs):
+    from docket.services.heading_links import mark_no_item
+
+    return mark_no_item(SLUG, s["rulings"], **kwargs)
+
+
+def _rulings_file(tmp_path, s: dict, *more: str):
+    path = tmp_path / "no-item.md"
+    path.write_text("\n".join([
+        "# Votes ruled to have no agenda item", "", "- a list line that is not a ruling", "",
+        *(f"- vote {r['vote_id']} | {r['ruling']} | {r['reason']}" for r in s["rulings"]), *more, ""]))
+    return path
+
+
+def _no_item_args(rulings_path, *more: str, city=SLUG) -> list[str]:
+    return ["no-item", "--city", city, "--rulings", str(rulings_path), *more]
+
+
+def test_read_no_item_rulings_reads_the_list_lines_that_begin_with_a_vote(markable, tmp_path):
+    from docket.services.heading_links import read_no_item_rulings
+
+    s = markable
+    assert read_no_item_rulings(_rulings_file(tmp_path, s)) == s["rulings"]
+    spaced = tmp_path / "spaced.md"
+    spaced.write_text("prose\n- vote 7 | off_agenda | a reason, with | a bar   \n  - vote 8 | procedural | indented: prose\n")
+    assert read_no_item_rulings(spaced) == [{"vote_id": 7, "ruling": "off_agenda", "reason": "a reason, with | a bar"}]
+
+
+def test_the_proposed_rulings_the_listing_writes_read_as_no_item_rulings(printed, tmp_path, capsys):
+    from docket.services.heading_links import read_no_item_rulings
+
+    s = printed
+    propose_path = tmp_path / "proposed.md"
+    assert _script_main()(["list", "--city", SLUG, "--propose", str(propose_path)]) == 0
+
+    rulings = read_no_item_rulings(propose_path)
+    assert [(r["vote_id"], r["ruling"]) for r in rulings] == [(s["proposed"], "procedural"), (s["later"], "procedural")]
+    assert rulings[0]["reason"].startswith("heading ROLL CALL; text: ")
+
+
+def test_no_item_states(markable, tmp_path, capsys):
+    """Each way a ruled vote can stand, as the function returns it and as the dry run prints it."""
+    s = markable
+    before = _everything()
+
+    result = _mark(s)
+
+    assert result == {
+        "slug": SLUG, "outcome": "dry run", "rulings": 10, "by_reason": {"procedural": 8, "off_agenda": 2},
+        "states": [{"vote_id": r["vote_id"], "ruling": r["ruling"], "state": line.split(": ", 1)[1]}
+                   for r, line in zip(s["rulings"], s["states"])],
+        "would_mark": 4, "marked": 0, "save_path": None}
+    assert _script_main()(_no_item_args(_rulings_file(tmp_path, s))) == 0
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == [
+        "rulings=10 procedural=8 off_agenda=2", *s["states"], "would mark=4", "nothing written; --yes writes"]
+    assert captured.err == "" and _everything() == before
+
+
+def test_no_item_marks_only_a_vote_with_no_active_link(markable, tmp_path):
+    """It writes `no_item_reason` and no other column, on the four votes to mark and no other
+    row of any table: not the linked vote, not a vote that carries a mark, not a reader's or
+    another city's, and not a vote no ruling names."""
+    s = markable
+    votes, links, items = _everything()
+    save_path = tmp_path / "marked.json"
+
+    result = _mark(s, write=True, expect=4, save_path=save_path)
+
+    assert (result["outcome"], result["would_mark"], result["marked"], result["save_path"]) == (
+        "written", 4, 4, save_path)
+    # The states are as they were before the write.
+    assert [x["state"] for x in result["states"]] == [line.split(": ", 1)[1] for line in s["states"]]
+    after, links_after, items_after = _everything()
+    assert sorted(after) == sorted(votes)
+    for vote_id, reason in s["to_mark"].items():
+        assert votes[vote_id]["no_item_reason"] is None
+        assert after[vote_id] == {**votes[vote_id], "no_item_reason": reason}
+    assert {i: row for i, row in after.items() if i not in s["to_mark"]} == {
+        i: row for i, row in votes.items() if i not in s["to_mark"]}
+    assert after[s["linked"]]["no_item_reason"] is None
+    assert (after[s["marked"]]["no_item_reason"], after[s["marked_other"]]["no_item_reason"]) == (
+        "procedural", "off_agenda")
+    for key in ("reader", "other_city", "unruled", "unruled_video"):
+        assert after[s[key]]["no_item_reason"] is None
+    # No link and no agenda row was written: the hidden link of a marked vote stays hidden.
+    assert (links_after, items_after) == (links, items)
+
+
+def test_no_item_is_one_statement(markable, tmp_path, monkeypatch):
+    """Decision `0026`: one targeted statement, whatever the number of votes, in the
+    transaction that read how each vote stands."""
+    s = markable
+    made = _recording_apply(monkeypatch)
+
+    _mark(s, write=True, expect=4, save_path=tmp_path / "marked.json")
+    backends, made = set(made.backends), list(made)
+
+    assert len(backends) == 1
+    assert made[0].startswith("SELECT 1 FROM information_schema.columns ")
+    assert made[-3:] == [RULED_SQL, SAVE_VOTES_SQL, MARK_SQL]
+    assert all(statement.startswith("SELECT ") for statement in made[:-1])
+    assert not any(word in statement.upper() for statement in made
+                   for word in ("DELETE", "INSERT", "TRUNCATE", "DROP ", "ALTER "))
+    assert "FOR UPDATE" not in " ".join(made[:-2])
+
+
+@pytest.mark.parametrize("write", [True, False])
+@pytest.mark.parametrize("expect", [3, 5, 0, 10])
+def test_no_item_refuses_on_a_count_it_did_not_expect(markable, tmp_path, write, expect):
+    s = markable
+    before = _everything()
+    save_path = tmp_path / "marked.json"
+
+    result = _mark(s, write=write, expect=expect, save_path=save_path)
+
+    assert (result["outcome"], result["would_mark"], result["marked"], result["save_path"]) == (
+        "not as expected", 4, 0, None)
+    assert _everything() == before and list(tmp_path.iterdir()) == []
+
+
+def test_the_script_refuses_a_number_of_votes_it_was_not_told_to_expect(markable, tmp_path, capsys):
+    s = markable
+    before = _everything()
+    rulings_path, save_path = _rulings_file(tmp_path, s), tmp_path / "marked.json"
+
+    for more in (["--yes"], []):
+        assert _script_main()(_no_item_args(rulings_path, "--expect", "5", "--save", str(save_path), *more)) == 3
+        captured = capsys.readouterr()
+        assert captured.out.splitlines() == [
+            "rulings=10 procedural=8 off_agenda=2", *s["states"], "would mark=4 expected=5"]
+        assert captured.err.splitlines() == ["refused: the count is not the one expected; nothing written"]
+    assert _everything() == before and not save_path.exists()
+
+
+VOTE_CHANGES = {
+    "given an active link": (
+        "minutes", """INSERT INTO vote_agenda_items (vote_id, agenda_item_id, association_type, match_method,
+                                                     match_confidence, provisional)
+                      VALUES (%(vote)s, %(item)s, 'explicit', 'text_similarity', 0.75, FALSE)"""),
+    "its hidden link brought back": (
+        "hidden_only", "UPDATE vote_agenda_items SET is_active = TRUE WHERE vote_id = %(vote)s"),
+    "marked with the same reason": ("adjourn", "UPDATE votes SET no_item_reason = 'procedural' WHERE id = %(vote)s"),
+    "marked with another reason": ("adjourn", "UPDATE votes SET no_item_reason = 'off_agenda' WHERE id = %(vote)s"),
+    "given a minutes reader": ("walk_on", "UPDATE votes SET minutes_reader = 'some_reader' WHERE id = %(vote)s"),
+    "moved to another city": ("walk_on", "UPDATE votes SET meeting_id = %(elsewhere)s WHERE id = %(vote)s"),
+    "deleted": ("minutes", "DELETE FROM votes WHERE id = %(vote)s"),
+}
+
+
+@pytest.mark.parametrize("change", sorted(VOTE_CHANGES))
+def test_no_item_rolls_back_when_a_vote_changed_under_it(markable, tmp_path, monkeypatch, change):
+    """A vote changed by a second connection between the read of how it stands and the
+    statement: the statement does not reach it, its row count is short, and nothing is kept."""
+    from docket.services.heading_links import Refused
+
+    s = markable
+    save_path = tmp_path / "marked.json"
+    target, statement = VOTE_CHANGES[change]
+    changed: list = []
+
+    def before(made):
+        if made == SAVE_VOTES_SQL:
+            _elsewhere(statement, {"vote": s[target], "item": s["lien"], "elsewhere": s["other_meeting_id"]})
+            changed.append(_everything())
+
+    _recording_apply(monkeypatch, before)
+
+    with pytest.raises(Refused) as refused:
+        _mark(s, write=True, expect=4, save_path=save_path)
+
+    assert str(refused.value) == "refused: 3 rows would change where 4 were to be marked; rolled back"
+    # Nothing of the run is left: every row is as the other writer left it.
+    assert len(changed) == 1 and _everything() == changed[0]
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_the_script_says_the_marks_were_rolled_back_and_exits_3(markable, tmp_path, monkeypatch, capsys):
+    s = markable
+    rulings_path, save_path = _rulings_file(tmp_path, s), tmp_path / "marked.json"
+    changed: list = []
+
+    def before(made):
+        if made == SAVE_VOTES_SQL:
+            _elsewhere(VOTE_CHANGES["given an active link"][1], {"vote": s["minutes"], "item": s["lien"]})
+            changed.append(_everything())
+
+    _recording_apply(monkeypatch, before)
+
+    assert _script_main()(_no_item_args(rulings_path, "--expect", "4", "--save", str(save_path), "--yes")) == 3
+
+    captured = capsys.readouterr()
+    assert captured.err.splitlines() == ["refused: 3 rows would change where 4 were to be marked; rolled back"]
+    assert captured.out == ""
+    assert _everything() == changed[0] and not save_path.exists()
+
+
+def test_the_votes_are_locked_from_the_save_to_the_end(markable, tmp_path, monkeypatch):
+    """Between the read that is saved and the statement no other writer can change a vote to
+    mark, and none can link it: a new link's reference to its vote waits on the lock."""
+    s = markable
+    before_rows = _vote_rows()
+    save_path = tmp_path / "marked.json"
+    tried: list[str] = []
+    link = """INSERT INTO vote_agenda_items (vote_id, agenda_item_id, association_type, match_method,
+                                             match_confidence, provisional)
+              VALUES (%s, %s, 'explicit', 'text_similarity', 0.75, FALSE)"""
+
+    def before(made):
+        if made == MARK_SQL:
+            for statement, params in (("UPDATE votes SET yeas = yeas WHERE id = %s", (s["minutes"],)),
+                                      (link, (s["adjourn"], s["lien"]))):
+                try:
+                    _elsewhere(statement, params)
+                    tried.append("written")
+                except psycopg2.errors.LockNotAvailable:
+                    tried.append("locked")
+            # A vote that is not to be marked is not locked.
+            _elsewhere("UPDATE votes SET yeas = yeas WHERE id = %s", (s["unruled"],))
+            _elsewhere("UPDATE votes SET yeas = yeas WHERE id = %s", (s["linked"],))
+
+    _recording_apply(monkeypatch, before)
+
+    assert _mark(s, write=True, expect=4, save_path=save_path)["outcome"] == "written"
+
+    assert tried == ["locked", "locked"]
+    assert json.loads(save_path.read_text())["marked"] == [_as_json(before_rows[i]) for i in sorted(s["to_mark"])]
+
+
+def test_no_item_saves_the_rows_first_and_refuses_a_save_file_that_exists(markable, tmp_path, monkeypatch, capsys):
+    s = markable
+    before_rows = _vote_rows()
+    save_path = tmp_path / "marked.json"
+    expected = {"slug": SLUG, "marked": [_as_json(before_rows[i]) for i in sorted(s["to_mark"])]}
+    seen: list = []
+
+    def before(statement):
+        if statement.startswith("UPDATE"):
+            # The file is whole on disk before a row is written, and the rows are then
+            # still as they were.
+            seen.append((json.loads(save_path.read_text()), _vote_rows() == before_rows))
+
+    _recording_apply(monkeypatch, before)
+
+    assert _mark(s, write=True, expect=4, save_path=save_path)["save_path"] == save_path
+
+    assert seen == [(expected, True)]
+    assert json.loads(save_path.read_text()) == expected
+    # Whole rows, every column of the table, each still unmarked.
+    assert set(expected["marked"][0]) == set(before_rows[s["minutes"]])
+    assert all(row["no_item_reason"] is None for row in expected["marked"])
+    monkeypatch.undo()
+
+    # A file that exists is never written over, whatever it holds, and nothing is written.
+    with db_cursor() as cur:
+        cur.execute("UPDATE votes SET no_item_reason = NULL WHERE id = ANY(%s)", (sorted(s["to_mark"]),))
+    again = _everything()
+    assert again[0] == before_rows
+    mine = tmp_path / "mine.json"
+    mine.write_text("mine")
+    with pytest.raises(FileExistsError, match="exists and is not written over"):
+        _mark(s, write=True, expect=4, save_path=mine)
+    assert mine.read_text() == "mine" and _everything() == again
+    with pytest.raises(FileExistsError):
+        _mark(s, write=True, expect=4, save_path=save_path)
+    assert json.loads(save_path.read_text()) == expected and _everything() == again
+
+    capsys.readouterr()
+    rulings_path = _rulings_file(tmp_path, s)
+    assert _script_main()(_no_item_args(rulings_path, "--expect", "4", "--save", str(mine), "--yes")) == 2
+    captured = capsys.readouterr()
+    assert captured.err.splitlines() == [f"{mine} exists and is not written over; name a save file that does not exist"]
+    assert captured.out == "" and mine.read_text() == "mine" and _everything() == again
+
+
+def test_the_no_item_save_file_undoes_the_marks(markable, tmp_path):
+    """The undo statement of the plan's Idempotence and Recovery, with the ids the save file
+    holds: every vote is again what it was."""
+    s = markable
+    before = _everything()
+    save_path = tmp_path / "marked.json"
+    _mark(s, write=True, expect=4, save_path=save_path)
+    document = json.loads(save_path.read_text())
+    assert [row["id"] for row in document["marked"]] == sorted(s["to_mark"])
+
+    with db_cursor() as cur:
+        cur.execute("UPDATE votes SET no_item_reason = NULL WHERE id = ANY(%s)",
+                    ([row["id"] for row in document["marked"]],))
+        assert cur.rowcount == 4
+
+    assert _everything() == before
+
+
+def test_a_no_item_dry_run_writes_nothing(markable, tmp_path, monkeypatch, capsys):
+    s = markable
+    before = _everything()
+    save_path = tmp_path / "marked.json"
+    made = _recording_apply(monkeypatch)
+
+    # Without `write`, which is the default, whatever else is given.
+    result = _mark(s, expect=4, save_path=save_path)
+    made = list(made)
+
+    assert (result["outcome"], result["would_mark"], result["marked"], result["save_path"]) == ("dry run", 4, 0, None)
+    assert made[0] == "SET TRANSACTION READ ONLY"
+    assert made[1].startswith("SELECT 1 FROM information_schema.columns ")
+    assert made[-1] == RULED_SQL and all(statement.startswith("SELECT ") for statement in made[1:])
+    assert not any("FOR UPDATE" in statement for statement in made)
+    assert _everything() == before and list(tmp_path.iterdir()) == []
+    monkeypatch.undo()
+
+    # The script without --yes, with the figure and the save file, and in a session that may
+    # not write.
+    rulings_path = _rulings_file(tmp_path, s)
+    line = _no_item_args(rulings_path, "--expect", "4", "--save", str(save_path))
+    capsys.readouterr()
+    assert _script_main()(line) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "rulings=10 procedural=8 off_agenda=2", *s["states"], "would mark=4 expected=4",
+        "nothing written; --yes writes"]
+    assert _everything() == before and not save_path.exists()
+    monkeypatch.setenv("PGOPTIONS", "-c default_transaction_read_only=on")
+    assert _script_main()(line) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "nothing written; --yes writes"
+    # There the writing form is refused by the database, before the save file is made.
+    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):
+        _script_main()([*line, "--yes"])
+    monkeypatch.delenv("PGOPTIONS")
+    assert _everything() == before and not save_path.exists()
+
+
+@pytest.mark.parametrize("error", [RuntimeError, KeyboardInterrupt])
+def test_an_error_after_the_no_item_save_file_was_made_takes_it_away(markable, tmp_path, monkeypatch, error):
+    s = markable
+    before_rows = _everything()
+    save_path = tmp_path / "marked.json"
+    seen: list[bool] = []
+
+    def before(statement):
+        if statement == MARK_SQL:
+            seen.append(save_path.exists())
+            raise error("stopped")
+
+    _recording_apply(monkeypatch, before)
+
+    with pytest.raises(error):
+        _mark(s, write=True, expect=4, save_path=save_path)
+
+    assert seen == [True]
+    assert _everything() == before_rows and list(tmp_path.iterdir()) == []
+
+
+def test_a_second_no_item_run_has_nothing_to_do(markable, tmp_path, monkeypatch, capsys):
+    s = markable
+    rulings_path, save_path = _rulings_file(tmp_path, s), tmp_path / "marked.json"
+    line = _no_item_args(rulings_path, "--expect", "4", "--save", str(save_path), "--yes")
+    assert _script_main()(line) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "rulings=10 procedural=8 off_agenda=2", *s["states"], "would mark=4 expected=4",
+        f"marked=4 saved={save_path}"]
+    after, saved = _everything(), save_path.read_text()
+    made = _recording_apply(monkeypatch)
+
+    # The same line again: the save file it names now exists, and is not looked at.
+    assert _script_main()(line) == 0
+    made = list(made)
+
+    second = [state.replace("would mark", "already marked") for state in s["states"]]
+    assert sum(1 for a, b in zip(second, s["states"]) if a != b) == 4
+    assert capsys.readouterr().out.splitlines() == ["rulings=10 procedural=8 off_agenda=2", *second, "nothing to do"]
+    assert all(statement.startswith("SELECT ") for statement in made)
+    assert not any("FOR UPDATE" in statement for statement in made)
+    assert _everything() == after and save_path.read_text() == saved
+    monkeypatch.undo()
+
+    # With another save file, with another figure, and without --yes: the same, and no file.
+    other = tmp_path / "second.json"
+    for more in (["--yes"], []):
+        assert _script_main()(_no_item_args(rulings_path, "--expect", "77", "--save", str(other), *more)) == 0
+        assert capsys.readouterr().out.splitlines()[-1] == "nothing to do"
+    result = _mark(s, write=True, expect=4, save_path=other)
+    assert (result["outcome"], result["would_mark"], result["marked"], result["save_path"]) == (
+        "nothing to do", 0, 0, None)
+    assert _everything() == after
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["marked.json", "no-item.md"]
+
+
+def test_no_item_refuses_a_database_without_the_reason_column(markable, tmp_path, capsys):
+    """Migration 053 adds `votes.no_item_reason`; without it the command says so, in a dry run
+    too, and writes nothing, the save file included."""
+    from docket.migrations import runner
+    from docket.services.heading_links import Refused
+
+    s = markable
+    rulings_path, save_path = _rulings_file(tmp_path, s), tmp_path / "marked.json"
+    with db() as conn:
+        runner.rollback_migration(conn, 53)
+    try:
+        before = _everything()
+        assert "no_item_reason" not in before[0][s["minutes"]]
+        for write in (True, False):
+            with pytest.raises(Refused) as refused:
+                _mark(s, write=write, expect=4, save_path=save_path)
+            assert str(refused.value) == NO_ITEM_COLUMN
+        capsys.readouterr()
+        for more in (["--yes"], []):
+            assert _script_main()(_no_item_args(rulings_path, "--expect", "4", "--save", str(save_path), *more)) == 3
+            captured = capsys.readouterr()
+            assert captured.err.splitlines() == [NO_ITEM_COLUMN] and captured.out == ""
+        assert _everything() == before and not save_path.exists()
+    finally:
+        with db() as conn:
+            runner.apply_migrations(conn)
+    # The migration back, no vote is marked, and six of the ten would be.
+    assert _mark(s)["would_mark"] == 6
+
+
+def test_rulings_that_do_not_parse_are_refused(markable, tmp_path, monkeypatch, capsys):
+    from docket.services import heading_links
+
+    s = markable
+    before = _everything()
+    rulings_path, save_path = _rulings_file(tmp_path, s), tmp_path / "marked.json"
+
+    with pytest.raises(ValueError, match="no_such_city"):
+        heading_links.mark_no_item("no_such_city", s["rulings"])
+    assert _script_main()(_no_item_args(rulings_path, city="no_such_city")) == 1
+    captured = capsys.readouterr()
+    assert captured.err.splitlines() == ["no municipality with slug 'no_such_city'"] and captured.out == ""
+    # A writing run is given its count and its save file.
+    for missing in ({"expect": 4}, {"save_path": save_path}, {}):
+        with pytest.raises(ValueError, match="a writing run needs"):
+            _mark(s, write=True, **missing)
+
+    # A rulings file that does not parse, or is not there, and a writing run without its
+    # count or its save file, stop the script before the database is read.
+    def unread(*args, **kwargs):
+        raise AssertionError("the database was read")
+
+    monkeypatch.setattr(heading_links, "mark_no_item", unread)
+    files = {
+        "word.md": ("- vote 5 | procedura | not one of the two reasons\n", "line 1 is not a ruling"),
+        "keep.md": ("prose\n- vote 5 item 6 | keep | a ruling of the other file\n", "line 2 is not a ruling"),
+        "bare.md": ("- vote 5 | procedural | \n", "line 1 is not a ruling"),
+        "letters.md": ("- vote five | procedural | not a number\n", "line 1 is not a ruling"),
+        "twice.md": ("- vote 5 | procedural | once\n\n- vote 5 | off_agenda | twice\n",
+                     "line 3 rules again on vote 5, ruled on at line 1"),
+    }
+    for name, (text, says) in files.items():
+        path = tmp_path / name
+        path.write_text(text)
+        with pytest.raises(ValueError, match=says):
+            heading_links.read_no_item_rulings(path)
+        for more in ([], ["--expect", "1", "--save", str(save_path), "--yes"]):
+            assert _script_main()(_no_item_args(path, *more)) == 2
+            captured = capsys.readouterr()
+            assert says in captured.err and str(path) in captured.err and captured.out == ""
+    assert _script_main()(_no_item_args(tmp_path / "absent.md")) == 2
+    captured = capsys.readouterr()
+    assert "absent.md" in captured.err and captured.out == ""
+    for more in (["--yes"], ["--yes", "--expect", "4"], ["--yes", "--save", str(save_path)]):
+        assert _script_main()(_no_item_args(rulings_path, *more)) == 2
+        captured = capsys.readouterr()
+        assert captured.err.splitlines() == ["no-item --yes needs --expect N and --save FILE"]
+        assert captured.out == ""
+    assert _everything() == before and not save_path.exists()
+
+
+# --- the check ----------------------------------------------------------------------
+#
+# `check_vote_links` writes nothing and puts every vote of the city in exactly one state.
+
+CHECK_KEYS = {"slug", "migrated", "votes", "linked", "no_item", "no_item_by_reason", "source_missing",
+              "waiting", "to_heading", "linked_and_no_item", "active_with_reason", "ok", "by_year"}
+SNAPSHOT_SQL = "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+NOT_MIGRATED_LINE = ("migration 053_vote_link_reasons is not applied: "
+                     "no vote can be marked and no link can carry a reason")
+
+
+def _check(**kwargs) -> dict:
+    from docket.services.heading_links import check_vote_links
+
+    return check_vote_links(SLUG, **kwargs)
+
+
+def _reason(cur, vote_id: int, reason: str) -> None:
+    cur.execute("UPDATE votes SET no_item_reason = %s WHERE id = %s", (reason, vote_id))
+
+
+@pytest.fixture
+def stated(city):
+    """Votes in each of the four states over three meetings (2012, 2013 and one with no
+    date), with no fault among them, beside another city's votes."""
+    s = dict(city)
+    with db_cursor() as cur:
+        a = s["a"] = _meeting(cur, s["city_id"], "9191", date(2012, 4, 3))
+        b = s["b"] = _meeting(cur, s["city_id"], "9192", date(2013, 4, 2))
+        c = s["c"] = _meeting(cur, s["city_id"], None, None)
+        s["roll"] = _item(cur, a, "ROLL CALL")
+        s["lien"] = _item(cur, a, "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", number="7")
+        s["later_lien"] = _item(cur, c, "ITEM 6.\nAn Ordinance rezoning certain property", number="8")
+        # Meeting a, which has agenda rows. Linked: by one link; by two; by a manual link to a
+        # heading (no fault); a video vote; a reader's vote.
+        s["one"] = _vote(cur, a)
+        s["one_link"] = _link(cur, s["one"], s["lien"])
+        two = _vote(cur, a)
+        _link(cur, two, s["lien"], kind="consent_named", method="consent_block_named")
+        _link(cur, two, s["roll"], manual=True)
+        _link(cur, _vote(cur, a, None, source="video_ocr", at=10.0), s["lien"], method="timestamp")
+        _link(cur, _vote(cur, a, reader="some_reader"), s["lien"])
+        # No item: one of each reason, the second with a link hidden as a heading (no fault).
+        _reason(cur, _vote(cur, a), "procedural")
+        s["off"] = _vote(cur, a)
+        _reason(cur, s["off"], "off_agenda")
+        s["hidden_link"] = _link(cur, s["off"], s["roll"], active=False)
+        cur.execute("UPDATE vote_agenda_items SET deactivated_reason = 'heading' WHERE id = %s",
+                    (s["hidden_link"],))
+        # Waiting: no link; only a hidden link; a video vote.
+        s["waiting"] = _vote(cur, a)
+        _link(cur, _vote(cur, a), s["lien"], active=False)
+        _vote(cur, a, None, source="video_ocr", at=20.0)
+        # Meeting b, which has no agenda row. Source missing: two votes. No item: a marked
+        # vote, since the mark is asked first. Linked: a vote linked to a row of meeting a.
+        _vote(cur, b)
+        _vote(cur, b, None, source="video_ocr", at=30.0)
+        _reason(cur, _vote(cur, b), "procedural")
+        _link(cur, _vote(cur, b), s["lien"])
+        # Meeting c, with no date and one agenda row: two waiting votes.
+        _vote(cur, c)
+        _vote(cur, c, None, source="video_ocr", at=40.0)
+        # Another city: a vote of each state and a link to a heading, none of them counted.
+        other = _meeting(cur, s["other_city_id"], "9193", date(2012, 4, 3))
+        _link(cur, _vote(cur, other), _item(cur, other, "ROLL CALL"))
+        _reason(cur, _vote(cur, other), "procedural")
+        _vote(cur, other)
+        _vote(cur, _meeting(cur, s["other_city_id"], "9194", date(2014, 1, 7)))
+    s["result"] = {
+        "slug": SLUG, "migrated": True, "votes": 15, "linked": 5, "no_item": 3,
+        "no_item_by_reason": {"procedural": 2, "off_agenda": 1}, "source_missing": 2, "waiting": 5,
+        "to_heading": 0, "linked_and_no_item": 0, "active_with_reason": 0, "ok": True, "by_year": None}
+    s["lines"] = [
+        f"city={SLUG} votes=15", "linked=5 (33.3%)", "no item=3 (procedural=2, off_agenda=1)", "source missing=2",
+        "waiting=5", "an active link to a heading=0", "an active link and a no-item reason=0",
+        "an active link that carries a reason=0", "check: ok"]
+    s["years"] = [
+        {"year": 2012, "votes": 9, "linked": 4, "no_item": 2, "source_missing": 0, "waiting": 3},
+        {"year": 2013, "votes": 4, "linked": 1, "no_item": 1, "source_missing": 2, "waiting": 0},
+        {"year": None, "votes": 2, "linked": 0, "no_item": 0, "source_missing": 0, "waiting": 2},
+    ]
+    return s
+
+
+def test_every_vote_is_in_one_state(stated, capsys):
+    """A linked vote, a marked vote, a vote in a meeting with no agenda row, a waiting vote, and
+    a marked vote in a meeting with no agenda row, which is `no item`: each vote of the city
+    is in the first state that fits and the four add up to the votes."""
+    s = stated
+    with db_cursor() as cur:
+        _vote(cur, s["c"])
+    s["result"]["votes"] += 1
+    s["result"]["waiting"] += 1
+    before = _checksums()
+
+    result = _check()
+
+    assert set(result) == CHECK_KEYS and result == s["result"]
+    assert result["linked"] + result["no_item"] + result["source_missing"] + result["waiting"] == result["votes"] == 16
+    assert _script_main()(["check", "--city", SLUG]) == 0
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == [
+        f"city={SLUG} votes=16", "linked=5 (31.2%)", *s["lines"][2:4], "waiting=6", *s["lines"][5:]]
+    assert captured.err == "" and _checksums() == before
+
+
+def test_check_by_year_adds_a_line_for_each_year_of_a_meeting(stated, capsys):
+    s = stated
+
+    result = _check(by_year=True)
+
+    assert result == {**s["result"], "by_year": s["years"]}
+    for key in ("votes", "linked", "no_item", "source_missing", "waiting"):
+        assert sum(year[key] for year in result["by_year"]) == result[key]
+    assert _script_main()(["check", "--city", SLUG, "--by-year"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        *s["lines"][:5],
+        "2012: votes=9 linked=4 no item=2 source missing=0 waiting=3",
+        "2013: votes=4 linked=1 no item=1 source missing=2 waiting=0",
+        "(no date): votes=2 linked=0 no item=0 source missing=0 waiting=2",
+        *s["lines"][5:]]
+
+
+def test_check_of_a_city_with_no_vote_and_of_an_unknown_city(city, capsys):
+    assert _script_main()(["check", "--city", SLUG, "--by-year"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        f"city={SLUG} votes=0", "linked=0 (0.0%)", "no item=0 (procedural=0, off_agenda=0)", "source missing=0",
+        "waiting=0", "an active link to a heading=0", "an active link and a no-item reason=0",
+        "an active link that carries a reason=0", "check: ok"]
+
+    from docket.services.heading_links import check_vote_links
+
+    with pytest.raises(ValueError, match="no_such_city"):
+        check_vote_links("no_such_city")
+    assert _script_main()(["check", "--city", "no_such_city"]) == 1
+    captured = capsys.readouterr()
+    assert captured.err.splitlines() == ["no municipality with slug 'no_such_city'"] and captured.out == ""
+
+
+def _a_link_to_a_heading(cur, s: dict) -> None:
+    _link(cur, s["waiting"], s["roll"])
+
+
+def _a_marked_vote_with_an_active_link(cur, s: dict) -> None:
+    _reason(cur, s["one"], "off_agenda")
+
+
+def _an_active_link_that_carries_a_reason(cur, s: dict) -> None:
+    # As the undo sentence of docs/runbooks/birmingham-vote-numbers.md, step 6, leaves a link
+    # that was hidden after this plan: active again by one statement, its reason still on it.
+    cur.execute("UPDATE vote_agenda_items SET is_active = FALSE, deactivated_reason = 'number_ruling' WHERE id = %s",
+                (s["one_link"],))
+    cur.execute("UPDATE vote_agenda_items SET is_active = TRUE WHERE id = %s", (s["one_link"],))
+
+
+FAULTS = {
+    "to_heading": (_a_link_to_a_heading, 5, {"linked": 6, "waiting": 4}),
+    "linked_and_no_item": (_a_marked_vote_with_an_active_link, 6, {}),
+    "active_with_reason": (_an_active_link_that_carries_a_reason, 7, {}),
+}
+
+
+@pytest.mark.parametrize("fault", sorted(FAULTS))
+def test_check_fails_on_each_fault(stated, capsys, fault):
+    """Each fault alone makes the last line `check: FAILED` and the exit status 4. A manual
+    link to a heading, a hidden link that carries its reason and a hidden link of a marked
+    vote, all of which the fixture holds, are no fault."""
+    s = stated
+    assert _script_main()(["check", "--city", SLUG]) == 0
+    assert capsys.readouterr().out.splitlines() == s["lines"]
+    seed, line, moved = FAULTS[fault]
+    with db_cursor() as cur:
+        seed(cur, s)
+
+    result = _check()
+
+    assert result == {**s["result"], **moved, fault: 1, "ok": False}
+    assert _script_main()(["check", "--city", SLUG]) == 4
+    captured = capsys.readouterr()
+    expected = list(s["lines"])
+    if moved:
+        expected[1], expected[4] = "linked=6 (40.0%)", "waiting=4"
+    expected[line] = expected[line][:-1] + "1"
+    expected[-1] = "check: FAILED"
+    assert captured.out.splitlines() == expected and captured.err == ""
+
+
+def test_check_counts_the_links_the_listing_names(hideable, tmp_path):
+    """The first fault is the listing's links, neither more nor fewer: not the manual link to
+    a heading, the hidden one, another city's, or a link to a row with a marker."""
+    s = hideable
+    assert len(_listing()["links"]) == 6
+
+    result = _check()
+
+    assert (result["to_heading"], result["ok"]) == (6, False)
+    _apply_hide(s, tmp_path / "saved.json", write=True)
+    assert _listing()["links"] == []
+    after = _check()
+    assert (after["to_heading"], after["linked_and_no_item"], after["active_with_reason"], after["ok"]) == (
+        0, 0, 0, True)
+
+
+def test_check_reads_in_one_transaction_declared_read_only(stated, monkeypatch, capsys):
+    s = stated
+    before = _checksums()
+    made = _recording_apply(monkeypatch)
+
+    assert _check(by_year=True)["by_year"] == s["years"]
+    backends, made = set(made.backends), list(made)
+
+    assert len(backends) == 1
+    assert made[0] == SNAPSHOT_SQL
+    assert len(made) > 5 and all(statement.startswith("SELECT ") for statement in made[1:])
+    assert not any("TEMP" in statement.upper() or " INTO " in statement.upper() or "FOR UPDATE" in statement
+                   for statement in made)
+    assert _checksums() == before
+    monkeypatch.undo()
+
+    # A statement that writes is refused inside its transaction.
+    for write_at in (1, 3, 5):
+        made = _recording(monkeypatch, write_at=write_at)
+        with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):
+            _check()
+        assert len(made) == write_at
+        monkeypatch.undo()
+    assert _checksums() == before
+
+    # And the script runs in a session that is read-only by default, where a write is refused.
+    monkeypatch.setenv("PGOPTIONS", "-c default_transaction_read_only=on")
+    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):
+        with db_cursor() as cur:
+            cur.execute("UPDATE votes SET yeas = yeas")
+    capsys.readouterr()
+    assert _script_main()(["check", "--city", SLUG]) == 0
+    assert capsys.readouterr().out.splitlines() == s["lines"]
+
+
+def test_check_reads_one_snapshot(stated, monkeypatch):
+    """A vote another session commits while the check runs is in every figure or in none: the
+    states still add up to the votes, where two statements at two moments would not."""
+    s = stated
+    added: list[str] = []
+
+    def before(statement):
+        if statement.startswith("SELECT s.year"):
+            _elsewhere(
+                """INSERT INTO votes (meeting_id, source, result, yeas, nays, abstentions, confidence, needs_review)
+                   VALUES (%s, 'minutes_text', 'passed', 2, 0, 0, 'high', FALSE)""", (s["a"],))
+            added.append(statement)
+
+    _recording_apply(monkeypatch, before)
+
+    assert _check() == s["result"]
+
+    assert len(added) == 1
+    monkeypatch.undo()
+    assert _check() == {**s["result"], "votes": 16, "waiting": 6}
+
+
+def test_check_on_a_database_without_migration_053(stated, monkeypatch, capsys):
+    """Before the deploy: no vote can be marked and no link can carry a reason, so the check
+    says those figures are not available, reads neither column, and goes by the links to a
+    heading alone."""
+    from docket.migrations import runner
+
+    s = stated
+    with db_cursor() as cur:
+        _a_link_to_a_heading(cur, s)
+    with db() as conn:
+        runner.rollback_migration(conn, 53)
+    try:
+        made = _recording_apply(monkeypatch)
+        result = _check(by_year=True)
+        made = list(made)
+        monkeypatch.undo()
+
+        # The three marked votes are, without the column, a waiting vote, a waiting vote with
+        # a hidden link, and a vote of a meeting with no agenda row.
+        assert result == {
+            "slug": SLUG, "migrated": False, "votes": 15, "linked": 6, "no_item": None, "no_item_by_reason": None,
+            "source_missing": 3, "waiting": 6, "to_heading": 1, "linked_and_no_item": None,
+            "active_with_reason": None, "ok": False,
+            "by_year": [
+                {"year": 2012, "votes": 9, "linked": 5, "no_item": None, "source_missing": 0, "waiting": 4},
+                {"year": 2013, "votes": 4, "linked": 1, "no_item": None, "source_missing": 3, "waiting": 0},
+                {"year": None, "votes": 2, "linked": 0, "no_item": None, "source_missing": 0, "waiting": 2},
+            ]}
+        assert made[0] == SNAPSHOT_SQL
+        assert not any(column in statement for statement in made[3:]
+                       for column in ("deactivated_reason", "no_item_reason", "vote_role"))
+        capsys.readouterr()
+        assert _script_main()(["check", "--city", SLUG, "--by-year"]) == 4
+        captured = capsys.readouterr()
+        assert captured.out.splitlines() == [
+            f"city={SLUG} votes=15", "linked=6 (40.0%)", "no item=not available", "source missing=3", "waiting=6",
+            "2012: votes=9 linked=5 no item=not available source missing=0 waiting=4",
+            "2013: votes=4 linked=1 no item=not available source missing=3 waiting=0",
+            "(no date): votes=2 linked=0 no item=not available source missing=0 waiting=2",
+            "an active link to a heading=1", "an active link and a no-item reason=not available",
+            "an active link that carries a reason=not available", NOT_MIGRATED_LINE, "check: FAILED"]
+        assert captured.err == ""
+
+        # With no link to a heading the check is ok, and still says what it could not read.
+        with db_cursor() as cur:
+            cur.execute("UPDATE vote_agenda_items SET is_active = FALSE WHERE vote_id = %s", (s["waiting"],))
+        assert _script_main()(["check", "--city", SLUG]) == 0
+        assert capsys.readouterr().out.splitlines() == [
+            f"city={SLUG} votes=15", "linked=5 (33.3%)", "no item=not available", "source missing=3", "waiting=7",
+            "an active link to a heading=0", "an active link and a no-item reason=not available",
+            "an active link that carries a reason=not available", NOT_MIGRATED_LINE, "check: ok"]
+    finally:
+        with db() as conn:
+            runner.apply_migrations(conn)
+    assert _check()["migrated"] is True
+
+
+# --- the runbook's order ------------------------------------------------------------
+
+
+def _hideable_rulings(tmp_path, s: dict):
+    """The no-item rulings on the fixture `hideable`: the vote whose text names only the roll
+    call, and the vote the daily matching would otherwise file under the lien item."""
+    path = tmp_path / "no-item.md"
+    path.write_text(f"- vote {s['none']} | procedural | the roll call\n"
+                    f"- vote {s['text']} | off_agenda | ruled so for the test\n")
+    return path
+
+
+def _check_lines(*, linked: int, pct: str, no_item: str, waiting: int, to_heading: int, last: str) -> list[str]:
+    return [f"city={SLUG} votes=9", f"linked={linked} ({pct}%)", f"no item={no_item}", "source missing=0",
+            f"waiting={waiting}", f"an active link to a heading={to_heading}",
+            "an active link and a no-item reason=0", "an active link that carries a reason=0", f"check: {last}"]
+
+
+def test_check_is_ok_after_the_apply_and_the_matcher(hideable, tmp_path, capsys):
+    """The runbook's order on what a production meeting holds: check, list, apply, no-item, the
+    matcher, check."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    s = hideable
+    main = _script_main()
+    keep_path, save_path = _keep_file(tmp_path, s), tmp_path / "saved.json"
+    rulings_path, marked_path = _hideable_rulings(tmp_path, s), tmp_path / "marked.json"
+
+    # The state before: nine votes, every one with an active link but the one whose link is
+    # hidden, and the six listed links a fault.
+    assert main(["check", "--city", SLUG]) == 4
+    assert capsys.readouterr().out.splitlines() == _check_lines(
+        linked=8, pct="88.9", no_item="0 (procedural=0, off_agenda=0)", waiting=1, to_heading=6, last="FAILED")
+
+    assert main(["list", "--city", SLUG, "--keep", str(keep_path)]) == 0
+    assert capsys.readouterr().out.splitlines()[0].endswith(" to hide=5 to keep=1")
+    assert main(_apply_args(s, keep_path, save_path, "--yes")) == 0
+    capsys.readouterr()
+    # A vote that still has an active link cannot be marked; after the hide these two have none.
+    assert main(_no_item_args(rulings_path)) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "rulings=2 procedural=1 off_agenda=1", f"vote {s['none']}: would mark procedural",
+        f"vote {s['text']}: would mark off_agenda", "would mark=2", "nothing written; --yes writes"]
+    assert main(_no_item_args(rulings_path, "--expect", "2", "--save", str(marked_path), "--yes")) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == f"marked=2 saved={marked_path}"
+    after = _rows()
+
+    match_votes_for_meeting(s["meeting_id"])
+
+    # The matcher links neither marked vote: not the one it would file under the lien item.
+    assert _rows() == after
+    assert main(["check", "--city", SLUG]) == 0
+    assert capsys.readouterr().out.splitlines() == _check_lines(
+        linked=4, pct="44.4", no_item="2 (procedural=1, off_agenda=1)", waiting=3, to_heading=0, last="ok")
+
+
+def test_a_vote_with_a_link_to_a_heading_is_not_marked_before_the_hide(hideable, tmp_path, capsys):
+    """The order matters: before the apply the two votes still hold their links to the heading,
+    and a vote cannot be both linked and marked."""
+    s = hideable
+    before = _everything()
+
+    assert _script_main()(_no_item_args(_hideable_rulings(tmp_path, s), "--expect", "2",
+                                        "--save", str(tmp_path / "marked.json"), "--yes")) == 0
+
+    assert capsys.readouterr().out.splitlines() == [
+        "rulings=2 procedural=1 off_agenda=1", f"vote {s['none']}: has an active link, left alone",
+        f"vote {s['text']}: has an active link, left alone", "nothing to do"]
+    assert _everything() == before and not (tmp_path / "marked.json").exists()
+
+
+def test_the_runbooks_lines_resumed(hideable, tmp_path, capsys):
+    """The same order, stopped after the apply and taken up again from the listing: `list
+    --keep` names no link, `apply` has nothing to do, and the remaining steps print their
+    lines; then each write command typed once more has nothing to do."""
+    import re
+
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    s = hideable
+    main = _script_main()
+    keep_path, save_path = _keep_file(tmp_path, s), tmp_path / "saved.json"
+    rulings_path, marked_path = _hideable_rulings(tmp_path, s), tmp_path / "marked.json"
+    apply_line = _apply_args(s, keep_path, save_path, "--yes")
+    assert main(["list", "--city", SLUG, "--keep", str(keep_path), "--top", "40"]) == 0
+    assert main(apply_line) == 0
+    capsys.readouterr()
+    hidden, saved = _everything(), save_path.read_text()
+    not_listed = f"ruling for a link not listed: vote {s['kept']} item {s['nominations']}"
+
+    # Taken up again.
+    assert main(["list", "--city", SLUG, "--keep", str(keep_path), "--top", "40"]) == 0
+    listed = capsys.readouterr().out.splitlines()
+    assert listed[0].endswith(" links to a heading=0 (one-to-one=0, consent=0, video=0, other=0) votes=0 "
+                              "headings=0 meetings=0 to hide=0 to keep=0")
+    assert listed[-2:] == [not_listed, "nothing written"]
+    assert main(apply_line) == 0
+    assert capsys.readouterr().out.splitlines() == [not_listed, "nothing to do"]
+    assert _everything() == hidden and save_path.read_text() == saved
+
+    assert main(_no_item_args(rulings_path)) == 0
+    dry = capsys.readouterr().out.splitlines()
+    figure = re.fullmatch(r"would mark=(\d+)", dry[-2])
+    assert figure is not None and figure.group(1) == "2" and dry[-1] == "nothing written; --yes writes"
+    no_item_line = _no_item_args(rulings_path, "--expect", figure.group(1), "--save", str(marked_path))
+    assert main(no_item_line) == 0
+    assert capsys.readouterr().out.splitlines()[-2:] == ["would mark=2 expected=2", "nothing written; --yes writes"]
+    assert _everything() == hidden and not marked_path.exists()
+    assert main([*no_item_line, "--yes"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "rulings=2 procedural=1 off_agenda=1", f"vote {s['none']}: would mark procedural",
+        f"vote {s['text']}: would mark off_agenda", "would mark=2 expected=2", f"marked=2 saved={marked_path}"]
+    marked = _everything()
+    # The id list the runbook's undo takes from the save file.
+    assert [row["id"] for row in json.loads(marked_path.read_text())["marked"]] == sorted([s["none"], s["text"]])
+
+    assert main([*no_item_line, "--yes"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "rulings=2 procedural=1 off_agenda=1", f"vote {s['none']}: already marked procedural",
+        f"vote {s['text']}: already marked off_agenda", "nothing to do"]
+    assert main(apply_line) == 0
+    assert capsys.readouterr().out.splitlines() == [not_listed, "nothing to do"]
+    assert _everything() == marked
+
+    assert main(["check", "--city", SLUG]) == 0
+    checked = capsys.readouterr().out.splitlines()
+    match_votes_for_meeting(s["meeting_id"])
+    assert _everything() == marked
+    assert main(["check", "--city", SLUG]) == 0
+    assert capsys.readouterr().out.splitlines() == checked == _check_lines(
+        linked=4, pct="44.4", no_item="2 (procedural=1, off_agenda=1)", waiting=3, to_heading=0, last="ok")
