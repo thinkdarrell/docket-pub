@@ -108,7 +108,10 @@ As authored on 2026-12-28 (UTC), nothing has been executed. The observations bel
   Evidence: `m3-figures.txt`, the block of `m3-scripts/02-compare-readonly.sh`; the plan files are under `$RUN/out/m3-compare/` and were compared, not opened.
 
 - Observation (M3 session): the tests of `item_sections` and of the item file fail before the code, each as a failing test. The three agenda fixtures have the sha256 this plan gives (`sha256sum $RUN/agendas/482.txt 985.txt 1602.txt` printed `ba13946e...`, `2f711fbb...`, `109b2998...`), and each test of a fixture checks the hash again.
-  Evidence: at the commit that adds the tests and the fixtures alone, on the throwaway `docket_test_bc7c121d_m3`: `tests/unit/test_agenda_parser.py` ended `10 failed, 76 passed, 1 warning in 2.38s` and `tests/services/test_vote_pilot.py` `9 failed, 1 passed, 1 warning in 0.42s` (the one that passes asserts the classes of the seeded clips with M1's `meeting_class`); 2026-12-28 11:56Z.
+  Evidence: at the commit that adds the tests and the fixtures alone, on the throwaway `docket_test_bc7c121d_m3`: `tests/unit/test_agenda_parser.py` ended `10 failed, 76 passed, 1 warning in 2.38s` and `tests/services/test_vote_pilot.py` `9 failed, 1 passed, 1 warning in 0.42s` (the one that passes asserts the classes of the seeded clips with M1's `meeting_class`); 2026-12-28 11:56Z. Correction, same session: the time was written wrong; the runs were made at 11:51Z and 11:52Z, and the clock read 11:53Z after the commit.
+
+- Observation (M3 session): `item_sections` gives the three fixture agendas the sections this plan states, and the new tests pass on the first run of the code, which is why the removal check below is the evidence that they test it.
+  Evidence: with `item_sections`, `src/docket/services/vote_pilot.py` and `scripts/vote_pilot.py` added, `tests/services/test_vote_pilot.py tests/unit/test_agenda_parser.py` ended `96 passed, 1 warning in 2.81s` (2026-12-28 11:55Z). Clip 482: items 1 to 30 under the introduction heading; clip 985: 1 to 6 final passage, 7 to 69 introduction; clip 1602: 1 to 6 final passage, 7 to 31 introduction, 32 and 33 `COMMUNICATIONS FROM THE CITY CLERK`.
 
 ## Decision Log
 
