@@ -1654,6 +1654,37 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     assert method() == "text_similarity"
 
 
+def test_plan_links_asks_the_tiers_as_the_matcher_does_of_a_clip_and_of_another_meeting(seeded, tmp_path, monkeypatch):
+    """The dry run's `next match` is the matcher's own (`first_tier_match`, through `_next_match` of the
+    recovery), so it is told whether the vote's meeting is a clip, a meeting whose id is all digits,
+    where the item-number tier is not asked (plan `birmingham-vote-links-stop-the-damage`, M3). And a
+    row with no marker and no description, a heading, is named by no tier."""
+    from docket.services import minutes_reread as reread
+
+    in_a_clip, _ = _seed(seeded, "7431", LONG_A, on=date(2013, 10, 1))
+    elsewhere, _ = _seed(seeded, "event-7432", _own(LONG_A, "event-7432"), on=date(2013, 10, 2))
+    for clip in ("7431", "event-7432"):
+        _item(seeded, clip, "1", AVONDALE, amends="1953-13")
+    cache = _cache(tmp_path, "cache", {"7431": LONG_A, "event-7432": _own(LONG_A, "event-7432")})
+    told: dict[int, bool] = {}
+    next_match = reread._next_match
+
+    def recording(vote, items, surnames, item_id, other_items, **kwargs):
+        told[vote["id"]] = kwargs["archived"]
+        return next_match(vote, items, surnames, item_id, other_items, **kwargs)
+
+    monkeypatch.setattr(reread, "_next_match", recording)
+    plan = reread.plan_reread(SLUG, cache)
+
+    assert (told[in_a_clip], told[elsewhere]) == (True, False)
+    assert _entry(plan, in_a_clip)["next_match"]["method"] == "resolution_number"
+
+    # The one row of the clip made a heading: the number its description held names nothing.
+    with db_cursor() as cur:
+        cur.execute("UPDATE agenda_items SET description = NULL WHERE meeting_id = %s", (_meeting_id(seeded, "7431"),))
+    assert _entry(reread.plan_reread(SLUG, cache, ["7431"]), in_a_clip)["next_match"] == "none"
+
+
 def test_plan_links_of_a_corrected_consent_vote_keep_consent_links(seeded, tmp_path):
     from docket.analysis.vote_matcher import _classify_vote
     from docket.services.minutes_reread import plan_reread

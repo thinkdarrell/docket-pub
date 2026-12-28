@@ -1717,6 +1717,66 @@ def test_the_next_match_follows_the_matchers_tiers_in_their_order(linked, tmp_pa
     assert _active_links(numbered) == [(s["A"], "resolution_number")]
 
 
+NINE_ELM_TEXT = "ITEM 9\na motion about paving Elm Street" + TALLY
+
+
+def test_the_next_match_leaves_out_headings_and_the_item_number_tier_of_a_clip(linked, tmp_path):
+    """The listing asks the matcher's one owner of the tier order (`first_tier_match`), so it leaves
+    out what the matcher leaves out (plan `birmingham-vote-links-stop-the-damage`, M3).
+
+    The vote reads `ITEM 9`, item C's number, and its words are item B's title. A row with no marker
+    and no description is a heading and is named by no tier; in a clip (a meeting whose id is all
+    digits) the item-number tier is not asked. The matcher's own run, at the end, does what each
+    listing said.
+    """
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+    from docket.services.vote_number_recovery import deactivate_links, list_links
+
+    s = linked
+    vote = _linked_vote(s, NINE_ELM_TEXT, "A", n=5)
+    pairs = [(vote, s["A"])]
+    old = {"numbers": {}, "all_numbers": {}, "links": pairs}
+
+    def said():
+        match = list_links(SLUG, pairs, s["cache"], old)[0]["next_match"]
+        return match if match is None else (match["item_id"], match["method"])
+
+    def set_clip(clip: str) -> None:
+        _update("UPDATE meetings SET external_id = %s WHERE id = %s", (clip, s["links_meeting"]))
+
+    def matched() -> list:
+        """What the matcher does with the vote left with no link at all; the link it writes is taken away."""
+        _update("DELETE FROM vote_agenda_items WHERE vote_id = %s AND is_active", (vote,))
+        match_votes_for_meeting(s["links_meeting"])
+        return _active_links(vote)
+
+    # As the fixture seeds them the rows are headings, and nothing can be named.
+    as_headings = said()
+    assert as_headings is None
+    # The rows of an agenda PDF, in a clip: `ITEM 9` is not asked about, and the words name item B.
+    _as_pdf_rows(s["links_meeting"])
+    in_a_clip = said()
+    assert in_a_clip == (s["B"], "text_similarity")
+    # The same rows in a meeting that is not a clip: the item-number tier answers first, with item C.
+    set_clip("event-77")
+    not_a_clip = said()
+    assert not_a_clip == (s["C"], "item_number")
+    # There too a heading is left out: with item C a heading the number names nothing and the words answer.
+    _update("UPDATE agenda_items SET description = NULL WHERE id = %s", (s["C"],))
+    number_names_a_heading = said()
+    assert number_names_a_heading == (s["B"], "text_similarity")
+
+    # The matcher itself, in each of the four states, once the link is hidden.
+    assert deactivate_links(SLUG, pairs, apply=True)["deactivated"] == 1
+    assert matched() == [number_names_a_heading]
+    _as_pdf_rows(s["links_meeting"])
+    assert matched() == [not_a_clip]
+    set_clip(LINK_CLIP)
+    assert matched() == [in_a_clip]
+    _update("UPDATE agenda_items SET description = NULL WHERE meeting_id = %s", (s["links_meeting"],))
+    assert matched() == []
+
+
 def test_the_listing_reads_the_passage_from_the_minutes_when_cached_and_the_window_otherwise(linked, tmp_path):
     from docket.services.vote_number_recovery import list_links
 
