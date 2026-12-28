@@ -246,6 +246,12 @@ def _seed() -> dict:
         i3 = _item(cur, m952, "CONSENT ITEM 3. An Ordinance")
         i_2015 = _item(cur, m_2015, "ITEM 9. Of another year")
         i_other = _item(cur, m_other, "ITEM 1. Of another city")
+        # A search vector the item's own trigger would not give it: on production it holds
+        # the words of the item's search card, a row of a table the export does not carry.
+        cur.execute("ALTER TABLE agenda_items DISABLE TRIGGER USER")
+        cur.execute("UPDATE agenda_items SET search_vector = to_tsvector('simple', 'words of its card') "
+                    "WHERE id = %s", (i1,))
+        cur.execute("ALTER TABLE agenda_items ENABLE TRIGGER USER")
 
         v1 = _vote(cur, m478, role="adoption")
         v2 = _vote(cur, m478, source="video_ocr", raw_text=None, at=120.5)
@@ -500,13 +506,18 @@ def test_export_never_gives_the_address_of_the_database_it_reads(tmp_path, monke
     assert _script_main()(["export", "--city", SLUG, "--year", "2010", "--year", "2016", "--out", str(out)]) == 0
 
     captured = capsys.readouterr()
+    manifest = (out / "manifest.json").read_text()
     written = "".join(path.read_text() for path in out.iterdir())
-    secrets = [url, host, "://", f":{parts.port}"]
+    secrets = [url, host, parts.netloc, f":{parts.port}"]
     if parts.password:
         secrets.append(parts.password)
-    for text in (captured.out, captured.err, caplog.text, written):
+    for text in (captured.out, captured.err, caplog.text, manifest, written):
         for secret in secrets:
             assert secret not in text, secret
+    # No address of any kind where no row is: the rows hold the city's own links.
+    for text in (captured.out, captured.err, caplog.text, manifest):
+        assert "://" not in text
+    assert "https://example.org/" in written
     assert captured.out.splitlines()[0] == "municipalities rows=1"
     assert captured.out.splitlines()[7] == "minutes_texts rows=1"
     assert captured.out.splitlines()[8] == "links left out, their item not in the export=1"
@@ -557,6 +568,7 @@ def test_export_script_exits_2_for_an_unknown_city_and_3_for_a_refusal(tmp_path,
 def test_create_refuses_a_server_that_is_not_this_machine_before_it_connects(address, tmp_path, monkeypatch,
                                                                              capsys):
     ps = _ps()
+    name = _copy_name()
     monkeypatch.setattr("docket.config.DATABASE_URL", address)
 
     def no_connection(*args, **kwargs):
@@ -564,12 +576,12 @@ def test_create_refuses_a_server_that_is_not_this_machine_before_it_connects(add
 
     monkeypatch.setattr(ps, "_connect", no_connection)
     with pytest.raises(ps.Refused, match="not this machine"):
-        ps.create_copy(tmp_path, name=_copy_name())
+        ps.create_copy(tmp_path, name=name)
     with pytest.raises(ps.Refused, match="not this machine"):
-        ps.create_copy(tmp_path, replace=True, name=_copy_name())
+        ps.create_copy(tmp_path, replace=True, name=name)
     assert list(tmp_path.iterdir()) == []
 
-    assert _script_main()(["create", "--run", str(tmp_path), "--name", _copy_name()]) == 3
+    assert _script_main()(["create", "--run", str(tmp_path), "--name", name]) == 3
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err.startswith("refused: ")
@@ -713,6 +725,13 @@ def test_load_gives_the_same_rows_value_for_value(tmp_path, tmp_path_factory):
     # The columns of migration 053 came with the rows, since this source has them.
     assert [row["vote_role"] for row in _copy_sql(run, "SELECT vote_role FROM votes ORDER BY id")] == [
         "adoption", None, None, None]
+    # What the copy's own triggers would have written over is as it was exported.
+    assert _copy_sql(run, "SELECT search_vector::text AS v FROM agenda_items ORDER BY id LIMIT 1")[0]["v"] == (
+        "'card':4 'its':3 'of':2 'words':1")
+    assert _copy_sql(run, "SELECT count(*) AS n FROM meetings WHERE updated_at >= now() - interval '1 second' "
+                          "AND updated_at > created_at")[0]["n"] == 0
+    assert _copy_sql(run, "SELECT count(*) AS n FROM pg_trigger WHERE NOT tgisinternal AND tgenabled <> 'O'"
+                     )[0]["n"] == 0
     assert _copy_sql(run, "SELECT count(*) AS n FROM districts")[0]["n"] == 0
 
     # Each id sequence stands above the highest id loaded.
