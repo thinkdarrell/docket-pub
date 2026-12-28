@@ -231,6 +231,30 @@ def test_lists_each_kind_of_link_to_a_heading(kinds):
     assert by_vote[s["consent"]]["association_type"] == "consent_named"
 
 
+def test_no_description_is_what_is_heading_calls_none(city):
+    """A description of characters that `str.strip` takes off and PostgreSQL's `\\S` does not
+    call white space (a no-break space, a file separator, a next-line) is no description to
+    `is_heading`, and the listing's SQL reads it the same way; a description of one letter
+    among them is a description."""
+    from docket.analysis.agenda_match import is_heading
+    from docket.services.heading_links import WHITE_SPACE
+
+    odd = "\xa0\x1c\x85 \u2003\n"
+    assert all(ch in WHITE_SPACE for ch in odd) and WHITE_SPACE.strip() == "" and len(WHITE_SPACE) > 20
+    assert is_heading({"title": "ROLL CALL", "description": odd})
+    assert not is_heading({"title": "ROLL CALL", "description": odd + "x" + odd})
+    with db_cursor() as cur:
+        cur.execute("SELECT %s !~ '\\S' AS sql_calls_it_blank", (odd,))
+        assert cur.fetchone()["sql_calls_it_blank"] is False
+        m = _meeting(cur, city["city_id"], "9104", date(2012, 3, 20))
+        blank = _item(cur, m, "ROLL CALL", description=odd)
+        described = _item(cur, m, "ROLL CALL", description=odd + "x" + odd)
+        _link(cur, _vote(cur, m), blank)
+        _link(cur, _vote(cur, m), described)
+
+    assert [x["item_id"] for x in _listing()["links"]] == [blank]
+
+
 def test_the_kind_of_a_link():
     from docket.services.heading_links import KINDS, kind_of
 

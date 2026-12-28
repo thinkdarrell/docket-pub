@@ -21,7 +21,11 @@ earlier cue second) and moves only the links whose stored item differs:
 the old row is deactivated, never deleted, with ``deactivated_reason``
 ``near_cue_rematch``, and the new one is upserted on the table's unique key
 ``(vote_id, agenda_item_id)``. A hidden row the upsert brings back has its
-reason cleared, and a row hidden as ``heading`` is never brought back.
+reason cleared, and a row hidden as ``heading`` is never brought back. When
+the item the rule names is a heading (a cued row with no leading marker and
+no description, ``is_heading`` in ``docket.analysis.agenda_match``) nothing
+is written for the vote, as the matcher writes no link to a heading: its
+stored link stays and it is listed as left alone.
 """
 
 from __future__ import annotations
@@ -30,6 +34,7 @@ import logging
 from dataclasses import dataclass
 from datetime import date
 
+from docket.analysis.agenda_match import is_heading
 from docket.analysis.vote_matcher import compute_confidence, item_index_for_vote
 from docket.db import db, db_cursor
 
@@ -172,12 +177,12 @@ def transcript_window(meeting_id: int, start_s: float, end_s: float) -> list[tup
 @dataclass(frozen=True)
 class Move:
     link: TimestampLink
-    reason: str                    # 'near_cue' or 'cue_changed'
-    new_item_id: int | None        # None for cue_changed
+    reason: str                    # 'near_cue', 'cue_changed' or 'heading'
+    new_item_id: int | None        # None for cue_changed; the heading's id for heading
     new_item_number: str | None
     new_cue: float | None
-    new_gap: float | None
-    new_confidence: float | None
+    new_gap: float | None          # None unless near_cue
+    new_confidence: float | None   # None unless near_cue
 
 
 _DEACTIVATE_SQL = """
@@ -215,8 +220,13 @@ def rematch_near_cue_links(slug: str, *, dry_run: bool = False) -> list[Move]:
     is unchanged and not returned. A link whose stored item is no longer
     the latest cue at or before the vote (``is_latest_cue`` False: cue
     points changed after the vote was matched) is returned with reason
-    ``cue_changed`` and never written. Every other differing link is
-    returned with reason ``near_cue``, its new item, gap, and confidence.
+    ``cue_changed`` and never written. A link whose new item would be a
+    heading (``is_heading``: every cued row is a cue point, headings
+    included, as in the matcher) is returned with reason ``heading``, the
+    heading's id, number and cue and no gap or confidence, and never
+    written: no link is made to a heading and the stored link stays. Every
+    other differing link is returned with reason ``near_cue``, its new
+    item, gap, and confidence.
 
     Unless ``dry_run``, the ``near_cue`` moves are written in one
     transaction with two statements: an UPDATE that deactivates the old
@@ -228,7 +238,8 @@ def rematch_near_cue_links(slug: str, *, dry_run: bool = False) -> list[Move]:
     leaving alone a manual one and one hidden as ``heading`` (the vote then
     ends with no active link).
     Nothing is deleted. Returns the ``near_cue`` moves in listing order,
-    then the ``cue_changed`` ones. Raises ValueError for an unknown slug.
+    then the ``cue_changed`` ones, then the ``heading`` ones; a dry run
+    returns what a writing run does. Raises ValueError for an unknown slug.
     """
     links = list_timestamp_links(slug)
     by_meeting: dict[int, list[TimestampLink]] = {}
@@ -237,10 +248,12 @@ def rematch_near_cue_links(slug: str, *, dry_run: bool = False) -> list[Move]:
 
     near_cue: list[Move] = []
     cue_changed: list[Move] = []
+    heading: list[Move] = []
     with db_cursor() as cur:
         for meeting_id, meeting_links in by_meeting.items():
             cur.execute(
-                """SELECT id, item_number, video_timestamp_seconds AS cue
+                """SELECT id, item_number, video_timestamp_seconds AS cue, title,
+                          COALESCE(description, '') AS description
                      FROM agenda_items
                     WHERE meeting_id = %s AND video_timestamp_seconds IS NOT NULL
                     ORDER BY video_timestamp_seconds, id""",
@@ -256,6 +269,11 @@ def rematch_near_cue_links(slug: str, *, dry_run: bool = False) -> list[Move]:
                     cue_changed.append(Move(link, "cue_changed", None, None, None, None, None))
                     continue
                 target = items[idx]
+                if is_heading(target):
+                    heading.append(Move(
+                        link, "heading", target["id"], target["item_number"], target["cue"], None, None,
+                    ))
+                    continue
                 new_gap = link.vote_timestamp - target["cue"]
                 near_cue.append(Move(
                     link, "near_cue", target["id"], target["item_number"], target["cue"],
@@ -277,8 +295,8 @@ def rematch_near_cue_links(slug: str, *, dry_run: bool = False) -> list[Move]:
                 ))
 
     logger.info(
-        "vote_rematch: %d moves on %d meetings, %d left alone (cue changed)%s",
-        len(near_cue), len({m.link.meeting_id for m in near_cue}), len(cue_changed),
+        "vote_rematch: %d moves on %d meetings, %d left alone (cue changed), %d left alone (heading)%s",
+        len(near_cue), len({m.link.meeting_id for m in near_cue}), len(cue_changed), len(heading),
         ", dry run" if dry_run else "",
     )
-    return near_cue + cue_changed
+    return near_cue + cue_changed + heading
