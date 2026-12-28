@@ -48,3 +48,17 @@ So the baseline's 62.1% overstates what is correctly linked. If the votes whose 
 - `reasons.txt`, `pairs.txt`, `checks.txt`, `headings.txt`: their output on production as run above; the first lines are the session's read-only setting, `on`, and the time.
 - `sample.sql`: the 100-link sample, ordered by the md5 of the link id so the same rows come back while they stay active.
 - `sample-verdicts.tsv`: one row per sampled link with its ids, the verdict and a note.
+
+## What text the match compares
+
+Asked by the operator on 2026-12-27: is the match comparing headings and cut labels where it should read a whole item or document? It is, on both sides (`context.sql`, `context.txt`; the rules are `_try_item_number_match`, `_try_structured_fact_match` and `_try_keyword_match` in `src/docket/analysis/vote_matcher.py`).
+
+The item side. Of the 49,639 items of 2008-2023, 8,867 are headings, 6,185 hold an item marker and no text ("CONSENT ITEM 34."), and 23,886 hold a title cut at about 255 characters; none has a description. The 9,152 items of 2024-2026 have a description on 7,542, averaging 951 characters. The text-similarity rule reads the title only, never the description, and scores the share of the title's words found near the vote, so the shorter the title the easier the match. Every row of the meeting is a candidate: headings, consent items, items already voted on.
+
+The vote side. Each rule reads `votes.raw_text`, a fixed 1,500 characters before the tally. In a sample of 360 minutes votes located in the full text of their minutes, measured from the previous tally to the vote's own: 86 passages are under 600 characters and 140 are 600 to 1,500, so in 63% the 1,500 characters reach back into the previous vote's text; 58 are 1,500 to 5,000 and 76 over 5,000, so in 37% they miss the opening of the vote's own passage, where the minutes print the resolution number and what it is. Across all 10,241 minutes votes, 5,026 windows hold an earlier tally and 3,741 show neither an earlier tally nor an opening. `votes.caption` and `votes.motion_text` are empty for every Birmingham vote.
+
+The documents. `minutes_texts` holds the full text of 44 Birmingham meetings, all of 2024-2026, averaging 182,117 characters; none earlier. At that size the 824 meetings with minutes votes would be about 150 MB, against a production volume of 1 GB. The agenda PDFs are fetched to an operator's cache and not stored.
+
+Other links to headings. 1,661 heading rows are flagged as consent items, and 1,579 consent links point at headings; 17 video links do. The item-number rule compares an "Item N" found anywhere in the 1,500 characters with `item_number`, which for archived meetings is the row's position in the video player's list and not the printed number; none of the 13 sampled links by that rule was right.
+
+AI summaries and headlines are not read by any matching rule.
