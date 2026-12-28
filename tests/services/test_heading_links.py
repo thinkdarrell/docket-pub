@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from pathlib import Path
 
 import psycopg2.errors
 import psycopg2.extras
@@ -2797,3 +2798,158 @@ def test_the_runbooks_lines_resumed(hideable, tmp_path, capsys):
     assert main(["check", "--city", SLUG]) == 0
     assert capsys.readouterr().out.splitlines() == checked == _check_lines(
         linked=4, pct="44.4", no_item="2 (procedural=1, off_agenda=1)", waiting=3, to_heading=0, last="ok")
+
+
+# --- the runbook's own lines, and the committed rulings files ---------------------------
+#
+# `docs/runbooks/birmingham-heading-links.md` is what the operator types from. The test below
+# takes every line of it that runs the script, from the file, and runs each in the runbook's
+# order with the runbook's flags, so a line the runbook gains or changes is a line a test
+# runs or a test that fails. Plan `birmingham-vote-links-stop-the-damage`, M8.
+
+REPO = Path(__file__).resolve().parents[2]
+RUNBOOK = REPO / "docs/runbooks/birmingham-heading-links.md"
+KEPT_FILE = "docs/runbooks/birmingham-heading-links-kept.md"
+NO_ITEM_FILE = "docs/runbooks/birmingham-votes-no-item.md"
+RUNBOOK_COMMAND = "    venv/bin/python scripts/hide_heading_links.py "
+READ_ONLY = "-c default_transaction_read_only=on"
+
+CHECK_LINE = ["check", "--city", "birmingham", "--by-year"]
+APPLY_LINE = ["apply", "--city", "birmingham", "--keep", KEPT_FILE, "--expect-hide", "<N>", "--expect-keep", "<K>",
+              "--save", "$RUN/heading-links-saved.json"]
+NO_ITEM_LINE = ["no-item", "--city", "birmingham", "--rulings", NO_ITEM_FILE]
+NO_ITEM_HELD = [*NO_ITEM_LINE, "--expect", "<M>", "--save", "$RUN/votes-no-item-saved.json"]
+RUNBOOK_LINES = [
+    CHECK_LINE,                                    # step 1, before the deploy
+    CHECK_LINE,                                    # step 2, after it
+    ["list", "--city", "birmingham", "--keep", KEPT_FILE, "--top", "40", "--out", "$RUN/heading-links.jsonl",
+     "--propose", "$RUN/heading-links-proposed.md"],          # step 3
+    APPLY_LINE, [*APPLY_LINE, "--yes"],            # step 4
+    NO_ITEM_LINE, NO_ITEM_HELD, [*NO_ITEM_HELD, "--yes"],     # step 5
+    CHECK_LINE,                                    # step 6
+    CHECK_LINE,                                    # step 7
+]
+
+
+def _runbook_lines() -> list[list[str]]:
+    """Every line of the runbook that runs the script, in the file's order, split as a shell splits it."""
+    import shlex
+
+    return [shlex.split(line[len(RUNBOOK_COMMAND):]) for line in RUNBOOK.read_text().splitlines()
+            if line.startswith(RUNBOOK_COMMAND)]
+
+
+def test_the_committed_rulings_files_read_as_rulings():
+    """The two files the runbook's lines name are read by the script's own readers, and every
+    list line of theirs that begins with a vote is a ruling."""
+    from docket.services.heading_links import read_no_item_rulings
+    from docket.services.vote_number_recovery import read_rulings
+
+    for name, read, words in ((KEPT_FILE, read_rulings, {"keep", "deactivate"}),
+                              (NO_ITEM_FILE, read_no_item_rulings, {"procedural", "off_agenda"})):
+        text = (REPO / name).read_text()
+        rulings = read(REPO / name)
+        assert len(rulings) == sum(1 for line in text.splitlines() if line.startswith("- vote ")), name
+        assert {ruling["ruling"] for ruling in rulings} <= words, name
+        assert all(ruling["reason"] for ruling in rulings), name
+
+
+def test_the_runbooks_command_lines_run_as_written(hideable, tmp_path, capsys, monkeypatch):
+    """The runbook's lines, read from the runbook: in a session that may not write for every
+    line but the two that end `--yes`, each prints what the runbook tells the operator to
+    expect, and each writing line typed a second time has nothing to do."""
+    import re
+
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    s = hideable
+    main = _script_main()
+    lines = _runbook_lines()
+    assert lines == RUNBOOK_LINES
+    keep_path, rulings_path = _keep_file(tmp_path, s), _hideable_rulings(tmp_path, s)
+    figures: dict[str, str] = {}
+
+    def argv(tokens: list[str]) -> list[str]:
+        """A line of the runbook with the test's city, files, directory and figures in place of its own."""
+        swaps = {"birmingham": SLUG, KEPT_FILE: str(keep_path), NO_ITEM_FILE: str(rulings_path), **figures}
+        swapped = [swaps.get(token, token.replace("$RUN", str(tmp_path))) for token in tokens]
+        assert not any("<" in token or "$" in token for token in swapped), swapped
+        return swapped
+
+    def run(tokens: list[str]) -> tuple[int, list[str]]:
+        """One line in the session the runbook gives it: `PGOPTIONS` unset for a line that ends `--yes`."""
+        if tokens[-1] == "--yes":
+            monkeypatch.delenv("PGOPTIONS")
+        status = main(argv(tokens))
+        monkeypatch.setenv("PGOPTIONS", READ_ONLY)
+        return status, capsys.readouterr().out.splitlines()
+
+    monkeypatch.setenv("PGOPTIONS", READ_ONLY)
+    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):
+        with db_cursor() as cur:
+            cur.execute("UPDATE votes SET yeas = yeas")
+    before = _everything()
+    start, after_deploy, listing, apply_dry, apply_yes, no_item_dry, no_item_held, no_item_yes, check, next_day = lines
+
+    # Steps 1 and 2: the check fails on the six listed links, by year as well.
+    for line in (start, after_deploy):
+        status, out = run(line)
+        assert status == 4 and out[0] == f"city={SLUG} votes=9" and out[-1] == "check: FAILED"
+        assert out[5] == "2012: votes=9 linked=8 no item=0 source missing=0 waiting=1"
+        assert out[6] == "an active link to a heading=6"
+
+    # Step 3: the two figures, the file of every link and the file of proposals.
+    status, out = run(listing)
+    found = re.search(r" to hide=(\d+) to keep=(\d+)$", out[0])
+    assert status == 0 and found is not None and found.groups() == ("5", "1") and out[-1] == "nothing written"
+    assert any(line.startswith("after the hide, the daily matching would file: ") for line in out)
+    saved_links = [json.loads(line) for line in (tmp_path / "heading-links.jsonl").read_text().splitlines()]
+    assert len(saved_links) == 6 and sum(1 for link in saved_links if link["kept"]) == 1
+    assert (tmp_path / "heading-links-proposed.md").exists()
+    figures.update({"<N>": found.group(1), "<K>": found.group(2)})
+
+    # Step 4: the dry run, the writing run, and the writing run again.
+    save_path = tmp_path / "heading-links-saved.json"
+    assert run(apply_dry) == (0, ["to hide=5 expected=5", "to keep=1 expected=1", "nothing written; --yes writes"])
+    assert _everything() == before and not save_path.exists()
+    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):      # the writing line with PGOPTIONS still set
+        main(argv(apply_yes))
+    capsys.readouterr()
+    assert _everything() == before and not save_path.exists()
+    assert run(apply_yes) == (0, ["to hide=5 expected=5", "to keep=1 expected=1",
+                                  f"hidden=5 kept as manual=1 saved={save_path}"])
+    hidden, saved = _everything(), save_path.read_text()
+    not_listed = f"ruling for a link not listed: vote {s['kept']} item {s['nominations']}"
+    assert run(apply_yes) == (0, [not_listed, "nothing to do"])
+    assert _everything() == hidden and save_path.read_text() == saved
+
+    # Step 5: the dry run that gives the figure, the dry run held to it, the writing run, and again.
+    marked_path = tmp_path / "votes-no-item-saved.json"
+    status, out = run(no_item_dry)
+    figure = re.fullmatch(r"would mark=(\d+)", out[-2])
+    assert status == 0 and figure is not None and figure.group(1) == "2" and out[-1] == "nothing written; --yes writes"
+    figures["<M>"] = figure.group(1)
+    status, out = run(no_item_held)
+    assert status == 0 and out[-2:] == ["would mark=2 expected=2", "nothing written; --yes writes"]
+    assert _everything() == hidden and not marked_path.exists()
+    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):
+        main(argv(no_item_yes))
+    capsys.readouterr()
+    assert _everything() == hidden and not marked_path.exists()
+    status, out = run(no_item_yes)
+    assert status == 0 and out[-2:] == ["would mark=2 expected=2", f"marked=2 saved={marked_path}"]
+    marked = _everything()
+    status, out = run(no_item_yes)
+    assert status == 0 and out[1:] == [f"vote {s['none']}: already marked procedural",
+                                       f"vote {s['text']}: already marked off_agenda", "nothing to do"]
+    assert _everything() == marked
+
+    # Steps 6 and 7: the check is ok, and still ok after the matcher's next run.
+    status, checked = run(check)
+    assert status == 0 and checked[-4:] == [
+        "an active link to a heading=0", "an active link and a no-item reason=0",
+        "an active link that carries a reason=0", "check: ok"]
+    assert checked[1:3] == ["linked=4 (44.4%)", "no item=2 (procedural=1, off_agenda=1)"]
+    monkeypatch.delenv("PGOPTIONS")
+    match_votes_for_meeting(s["meeting_id"])
+    assert run(next_day) == (0, checked)
