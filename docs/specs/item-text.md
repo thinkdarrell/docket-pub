@@ -38,7 +38,7 @@ A player row has a title that begins with a marker as the clerk typed it on the 
 
 A PDF row has a title with no marker, a description, and the printed number as `item_number`.
 
-`item_number` therefore means two things, and nothing renumbers a player row: a position can equal a printed number of the same meeting. `_backfill_video_timestamps` groups a meeting's rows by `item_number` and leaves a chapter id unwritten, with the warning `item number <n> is on 2 rows`, when two rows share one; the item-number tier of the vote matcher reads the same column (`D91`).
+`item_number` therefore means two things, and nothing renumbers a player row: a position can equal a printed number of the same meeting. `_backfill_video_timestamps` groups a meeting's rows by `item_number` and leaves a chapter id unwritten, with the warning `item number <n> is on 2 rows`, when two rows share one; the item-number tier of the vote matcher reads the same column (`D91`), and for that reason is not asked for an archived meeting, where the column of a player row is a position (`docs/specs/votes.md`, "Headings, hidden links and votes with no item").
 
 ## The match
 
@@ -46,7 +46,7 @@ A PDF row has a title with no marker, a description, and the printed number as `
 
 `match_rows(stored_rows, parsed_items)` gives each stored row of one meeting one outcome:
 
-- `not_an_item`: no leading marker and no description (`ROLL CALL`). Left alone and not counted.
+- `not_an_item`: no leading marker and no description (`ROLL CALL`). Left alone and not counted. The test is `is_heading`, which the vote matcher also asks, so that no vote is linked to such a row (`docs/specs/votes.md`, "Headings, hidden links and votes with no item").
 - `pdf_row`: a description and no leading marker. Matched to the parsed item whose number equals the row's `item_number`; when the PDF has no such number the row keeps the outcome with no item and is not changed.
 - A row whose title begins with a marker takes the marker's path whether or not it has a description, so a row whose text was already written is matched to the same item again and nothing changes:
   - `not_in_pdf`: no parsed item has the marker's number.

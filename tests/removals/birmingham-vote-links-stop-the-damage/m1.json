@@ -1,0 +1,182 @@
+{
+  "tests": [
+    "tests/integration/test_053_migration.py"
+  ],
+  "removals": [
+    {
+      "label": "the migration is in the runner's list",
+      "file": "src/docket/migrations/runner.py",
+      "find": "    \"docket.migrations.053_vote_link_reasons\",\n",
+      "replace": ""
+    },
+    {
+      "label": "deactivated_reason has a CHECK on its values",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ALTER TABLE vote_agenda_items ADD CONSTRAINT vote_agenda_items_deactivated_reason_check\n    CHECK (deactivated_reason IN ('heading', 'consent_pulled', 'near_cue_rematch', 'number_ruling', 'reread'));\n",
+      "replace": ""
+    },
+    {
+      "label": "no_item_reason has a CHECK on its values",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ALTER TABLE votes ADD CONSTRAINT votes_no_item_reason_check\n    CHECK (no_item_reason IN ('procedural', 'off_agenda'));\n",
+      "replace": ""
+    },
+    {
+      "label": "vote_role has a CHECK on its values",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ALTER TABLE votes ADD CONSTRAINT votes_vote_role_check\n    CHECK (vote_role IN ('adoption', 'unanimous_consent', 'amend', 'substitute', 'defer', 'reconsider',\n                         'consent_block', 'procedural', 'unknown'));\n",
+      "replace": ""
+    },
+    {
+      "label": "deactivated_reason: heading is a value",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "IN ('heading', 'consent_pulled',",
+      "replace": "IN ('consent_pulled',"
+    },
+    {
+      "label": "deactivated_reason: reread is a value",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "'number_ruling', 'reread'))",
+      "replace": "'number_ruling'))"
+    },
+    {
+      "label": "deactivated_reason: a value of another column's list is refused",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "'number_ruling', 'reread'))",
+      "replace": "'number_ruling', 'reread', 'off_agenda'))"
+    },
+    {
+      "label": "no_item_reason: off_agenda is a value",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "IN ('procedural', 'off_agenda')",
+      "replace": "IN ('procedural')"
+    },
+    {
+      "label": "no_item_reason: a value of another column's list is refused",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "IN ('procedural', 'off_agenda')",
+      "replace": "IN ('procedural', 'off_agenda', 'heading')"
+    },
+    {
+      "label": "vote_role: adoption is a value",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "IN ('adoption', 'unanimous_consent',",
+      "replace": "IN ('unanimous_consent',"
+    },
+    {
+      "label": "vote_role: unknown is a value",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "'consent_block', 'procedural', 'unknown'))",
+      "replace": "'consent_block', 'procedural'))"
+    },
+    {
+      "label": "vote_role: a value of another column's list is refused",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "'consent_block', 'procedural', 'unknown'))",
+      "replace": "'consent_block', 'procedural', 'unknown', 'off_agenda'))"
+    },
+    {
+      "label": "the values are matched whole and in their own case",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "CHECK (no_item_reason IN ('procedural', 'off_agenda'))",
+      "replace": "CHECK (lower(btrim(no_item_reason)) IN ('procedural', 'off_agenda'))"
+    },
+    {
+      "label": "deactivated_reason is nullable",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ADD COLUMN IF NOT EXISTS deactivated_reason TEXT NULL",
+      "replace": "ADD COLUMN IF NOT EXISTS deactivated_reason TEXT NOT NULL DEFAULT 'reread'"
+    },
+    {
+      "label": "no_item_reason is nullable and unset",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ADD COLUMN IF NOT EXISTS no_item_reason TEXT NULL",
+      "replace": "ADD COLUMN IF NOT EXISTS no_item_reason TEXT NULL DEFAULT 'procedural'"
+    },
+    {
+      "label": "vote_role is nullable and unset",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ADD COLUMN IF NOT EXISTS vote_role TEXT NULL",
+      "replace": "ADD COLUMN IF NOT EXISTS vote_role TEXT NULL DEFAULT 'unknown'"
+    },
+    {
+      "label": "no row is written: a link hidden before the migration keeps a NULL reason",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "\nALTER TABLE votes\n    ADD COLUMN IF NOT EXISTS no_item_reason TEXT NULL,",
+      "replace": "\nUPDATE vote_agenda_items SET deactivated_reason = 'consent_pulled' WHERE NOT is_active AND deactivated_reason IS NULL;\n\nALTER TABLE votes\n    ADD COLUMN IF NOT EXISTS no_item_reason TEXT NULL,"
+    },
+    {
+      "label": "no constraint ties the reason to is_active",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "'number_ruling', 'reread'));\n",
+      "replace": "'number_ruling', 'reread'));\nALTER TABLE vote_agenda_items DROP CONSTRAINT IF EXISTS vote_agenda_items_reason_only_when_hidden;\nALTER TABLE vote_agenda_items ADD CONSTRAINT vote_agenda_items_reason_only_when_hidden\n    CHECK (deactivated_reason IS NULL OR NOT is_active);\n"
+    },
+    {
+      "label": "the up is harmless to repeat: the link column",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ADD COLUMN IF NOT EXISTS deactivated_reason",
+      "replace": "ADD COLUMN deactivated_reason"
+    },
+    {
+      "label": "the up is harmless to repeat: the two vote columns",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ADD COLUMN IF NOT EXISTS no_item_reason TEXT NULL,\n    ADD COLUMN IF NOT EXISTS vote_role",
+      "replace": "ADD COLUMN no_item_reason TEXT NULL,\n    ADD COLUMN vote_role"
+    },
+    {
+      "label": "the up is harmless to repeat: the deactivated_reason constraint",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ALTER TABLE vote_agenda_items DROP CONSTRAINT IF EXISTS vote_agenda_items_deactivated_reason_check;\nALTER TABLE vote_agenda_items ADD",
+      "replace": "ALTER TABLE vote_agenda_items ADD"
+    },
+    {
+      "label": "the up is harmless to repeat: the no_item_reason constraint",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ALTER TABLE votes DROP CONSTRAINT IF EXISTS votes_no_item_reason_check;\nALTER TABLE votes ADD",
+      "replace": "ALTER TABLE votes ADD"
+    },
+    {
+      "label": "the up is harmless to repeat: the vote_role constraint",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ALTER TABLE votes DROP CONSTRAINT IF EXISTS votes_vote_role_check;\nALTER TABLE votes ADD",
+      "replace": "ALTER TABLE votes ADD"
+    },
+    {
+      "label": "the down drops deactivated_reason",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "\nALTER TABLE vote_agenda_items\n    DROP COLUMN IF EXISTS deactivated_reason;\n",
+      "replace": "\n"
+    },
+    {
+      "label": "the down drops no_item_reason",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "    DROP COLUMN IF EXISTS vote_role,\n    DROP COLUMN IF EXISTS no_item_reason;",
+      "replace": "    DROP COLUMN IF EXISTS vote_role;"
+    },
+    {
+      "label": "the down drops vote_role",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "    DROP COLUMN IF EXISTS vote_role,\n    DROP COLUMN IF EXISTS no_item_reason;",
+      "replace": "    DROP COLUMN IF EXISTS no_item_reason;"
+    },
+    {
+      "label": "the down is harmless to repeat: the link column",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "DROP COLUMN IF EXISTS deactivated_reason",
+      "replace": "DROP COLUMN deactivated_reason"
+    },
+    {
+      "label": "the down is harmless to repeat: the two vote columns",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "    DROP COLUMN IF EXISTS vote_role,\n    DROP COLUMN IF EXISTS no_item_reason;",
+      "replace": "    DROP COLUMN vote_role,\n    DROP COLUMN no_item_reason;"
+    },
+    {
+      "label": "the down drops the three constraints by name",
+      "file": "src/docket/migrations/053_vote_link_reasons.py",
+      "find": "ALTER TABLE votes DROP CONSTRAINT IF EXISTS votes_vote_role_check;\nALTER TABLE votes DROP CONSTRAINT IF EXISTS votes_no_item_reason_check;\nALTER TABLE vote_agenda_items DROP CONSTRAINT IF EXISTS vote_agenda_items_deactivated_reason_check;\n\nALTER TABLE votes\n    DROP COLUMN",
+      "replace": "ALTER TABLE votes\n    DROP COLUMN",
+      "survives": "PostgreSQL drops a CHECK constraint on one column with the column, so the three statements change nothing the database can show; they say what the down undoes, as migration 044's down does."
+    }
+  ]
+}

@@ -12,8 +12,42 @@ Timestamp matching (video OCR votes):
     Confidence is scored from the gap to the item the vote is attached to.
 
 Text matching (minutes text votes):
-    Three-tier heuristic matching using resolution numbers, item number
-    patterns in context, and keyword overlap.
+    Heuristic matching in tiers: resolution numbers, item number patterns
+    in context, shared facts, and keyword overlap. `first_tier_match` owns
+    the order of the tiers, and every caller that predicts the matcher
+    asks it.
+
+A heading is never a candidate (plan `birmingham-vote-links-stop-the-damage`,
+M2). A heading is a row with no leading marker and no description
+(`is_heading` in docket.analysis.agenda_match owns the rule; `ROLL CALL` is
+the type case). The text tiers, the consent paths and the resolver of the
+enumerated consent list see only `candidate_items` of the meeting's rows.
+The timestamp rule is computed over every cued row, headings included, and
+writes nothing when the row it names is a heading: taking headings out of
+the cue points would hand a vote read under a heading to the item before it.
+
+Three more rules (the same plan, M3). The item-number tier is not asked for
+an archived meeting (`is_archived_meeting`: an `external_id` of digits only,
+a Granicus clip), where a player row's `item_number` is its place in the
+video player's list and not the number the agenda prints. A pair whose link
+exists and is hidden (`is_active` false) is skipped: `_upsert_link` writes
+nothing and returns False, no caller counts it, and the vote is not handed
+to a lower tier or a second-best item. A vote ruled to have no agenda item
+(`votes.no_item_reason` set) is passed over by every path.
+
+A hidden link says why (the same plan, M4). The one statement here that
+hides a link, the re-parse's of a link pulled from the consent agenda, writes
+`deactivated_reason` `consent_pulled`; no statement here sets `is_active`
+true, and every UPDATE of the re-parse reaches active links only.
+
+The two text tiers are off for a meeting before 2024 (the same plan, M9;
+decision `0167`). For a meeting held before `TEXT_TIERS_FROM` the owner of
+the tier order asks neither the shared-facts tier nor the title's-words
+tier: the resolution-number tier, and the item-number tier where it was
+asked before, are all a substantive minutes vote of such a meeting is
+matched by. A meeting of that day or later, and a meeting with no stored
+date, is matched as before. The consent paths and the timestamp rule do not
+read the date.
 """
 
 from __future__ import annotations
@@ -23,10 +57,12 @@ import math
 import re
 import time
 from bisect import bisect_left, bisect_right
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from datetime import date
 
 import psycopg2.extras
 
+from docket.analysis.agenda_match import is_heading
 from docket.analysis.minutes_parser import CONSENT_BLOCK_PHRASES
 from docket.analysis.vote_resolution_extractor import cited_numbers
 from docket.db import db, db_cursor
@@ -77,6 +113,60 @@ def _classify_vote(vote_row) -> str:
     if any(phrase in haystack for phrase in CONSENT_BLOCK_PHRASES):
         return "consent_block"
     return "substantive"
+
+
+def candidate_items(items: Sequence[Mapping]) -> list:
+    """The rows a vote may be linked to: every row that is not a heading, in
+    the order given. Each row carries `title` and `description`."""
+    return [item for item in items if not is_heading(item)]
+
+
+_ARCHIVED_ID_RE = re.compile(r"[0-9]+")
+
+
+def is_archived_meeting(external_id: str | None) -> bool:
+    """True for a meeting whose `external_id` is a non-empty string of the
+    digits 0 to 9 and nothing else: a Granicus clip. The SQL form of the same
+    rule is `external_id ~ '^[0-9]+$'`."""
+    return bool(external_id) and _ARCHIVED_ID_RE.fullmatch(external_id) is not None
+
+
+TEXT_TIERS_FROM = date(2024, 1, 1)
+"""The first meeting day whose votes the shared-facts tier and the
+title's-words tier are asked about (decision `0167`). The operator's, of
+2026-12-28: before it the stored titles are cut short and the two tiers'
+links read wrong too often to show; the rematch of every vote, a later
+step of the vote-linking effort, is what lifts or replaces the cut. It is a
+date and not a test of the items' text, so that restoring the old text does
+not by itself turn the two tiers back on."""
+
+
+def first_tier_match(
+    vote, items, *, council_surnames: set[str], archived: bool, meeting_date: date | None
+) -> tuple[int, float, str] | None:
+    """The first answering tier's (item id, confidence, method) over
+    `candidate_items(items)`, or None: the resolution number, then the item
+    number, then the shared facts, then the title's words. The item-number
+    tier is not asked when `archived`. The shared-facts and title's-words
+    tiers are not asked when `meeting_date`, the day the vote's meeting was
+    held, is before `TEXT_TIERS_FROM`; a meeting with no date (None) is not
+    known to be before it and is asked every tier.
+
+    The one owner of the tier order. `_match_substantive` writes what it
+    answers, and the listings that say what the matcher would do
+    (`_next_match` in docket.services.vote_number_recovery and in
+    docket.services.heading_links) ask it too."""
+    items = candidate_items(items)
+    answer = (
+        _try_resolution_match(vote, items)
+        or (None if archived else _try_item_number_match(vote, items))
+    )
+    if answer or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM):
+        return answer
+    return (
+        _try_structured_fact_match(vote, items, council_surnames=council_surnames)
+        or _try_keyword_match(vote, items)
+    )
 
 
 NEAR_CUE_S: float = 15.0
@@ -134,19 +224,23 @@ def _upsert_link(
     match_confidence: float,
     excerpt_context: str | None,
     provisional: bool,
-) -> None:
-    """Insert or update a vote_agenda_items row.
+) -> bool:
+    """Insert or update a vote_agenda_items row. True when a row was written;
+    False, with nothing written, for a manual or a hidden pair.
 
     Respects the is_manual shield: app-level pre-check + DB-level WHERE
-    on the UPDATE branch. Manual edits never get overwritten.
+    on the UPDATE branch. Manual edits never get overwritten. A pair whose
+    link exists and is not active was hidden by another writer, and is left
+    as that writer left it: not a column is rewritten, and the caller, told
+    False, does not count it.
     """
     cur.execute(
-        "SELECT is_manual FROM vote_agenda_items WHERE vote_id = %s AND agenda_item_id = %s",
+        "SELECT is_manual, is_active FROM vote_agenda_items WHERE vote_id = %s AND agenda_item_id = %s",
         (vote_id, agenda_item_id),
     )
     existing = cur.fetchone()
-    if existing and existing["is_manual"]:
-        return  # human-locked, leave alone
+    if existing and (existing["is_manual"] or not existing["is_active"]):
+        return False  # human-locked or hidden, leave alone
 
     cur.execute(
         """INSERT INTO vote_agenda_items
@@ -165,6 +259,7 @@ def _upsert_link(
             match_confidence, excerpt_context, provisional,
         ),
     )
+    return True
 
 
 def match_votes_by_timestamp(meeting_id: int) -> int:
@@ -177,14 +272,21 @@ def match_votes_by_timestamp(meeting_id: int) -> int:
     vote before the first cue is skipped. Confidence comes from the gap to
     the attached item.
 
+    Every cued row is a cue point, headings included. When the row picked is
+    a heading nothing is written for the vote and one INFO line says so.
+    A vote with a `no_item_reason` is not read.
+
     Inserts to vote_agenda_items via _upsert_link.
-    Returns number of votes matched.
+    Returns the number of links written: a pair whose link is manual or
+    hidden is not written and not counted.
     """
     matched = 0
     with db() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                """SELECT id, video_timestamp_seconds FROM agenda_items
+                """SELECT id, video_timestamp_seconds, title,
+                          COALESCE(description, '') AS description
+                   FROM agenda_items
                    WHERE meeting_id = %s AND video_timestamp_seconds IS NOT NULL
                    ORDER BY video_timestamp_seconds, id""",
                 (meeting_id,),
@@ -201,6 +303,7 @@ def match_votes_by_timestamp(meeting_id: int) -> int:
                    LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id AND vai.is_active
                    WHERE v.meeting_id = %s AND v.source = 'video_ocr'
                      AND v.video_timestamp IS NOT NULL
+                     AND v.no_item_reason IS NULL
                      AND vai.id IS NULL""",
                 (meeting_id,),
             )
@@ -210,11 +313,17 @@ def match_votes_by_timestamp(meeting_id: int) -> int:
                 idx = item_index_for_vote(item_timestamps, vt)
                 if idx is None:
                     continue
+                if is_heading(items[idx]):
+                    logger.info(
+                        "vote %s: the cue at or before it is a heading (item %s); no link written",
+                        vote["id"], item_ids[idx],
+                    )
+                    continue
                 gap = vt - item_timestamps[idx]
                 conf = compute_confidence(gap, needs_review=vote["needs_review"])
                 if conf <= 0:
                     continue
-                _upsert_link(
+                if _upsert_link(
                     cur,
                     vote_id=vote["id"],
                     agenda_item_id=item_ids[idx],
@@ -223,14 +332,21 @@ def match_votes_by_timestamp(meeting_id: int) -> int:
                     match_confidence=conf,
                     excerpt_context=None,
                     provisional=False,
-                )
-                matched += 1
+                ):
+                    matched += 1
         conn.commit()
     return matched
 
 
 def _match_substantive(meeting_id: int) -> int:
-    """Match substantive (1:1) minutes votes via 3-tier heuristics."""
+    """Match substantive (1:1) minutes votes by the first tier of
+    `first_tier_match` to answer, against the rows of the meeting that are
+    not headings and, for an archived meeting, without the item-number tier;
+    for a meeting held before `TEXT_TIERS_FROM`, without the shared-facts
+    and title's-words tiers.
+    A vote with a `no_item_reason` is not read. Returns the number of links
+    written: a pair whose link is manual or hidden is not written, not
+    counted, and not handed to a lower tier."""
     matched = 0
     with db() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
@@ -243,12 +359,18 @@ def _match_substantive(meeting_id: int) -> int:
             if not items:
                 return 0
 
+            # The meeting has a row: its items, read above, reference it.
+            cur.execute("SELECT external_id, meeting_date FROM meetings WHERE id = %s", (meeting_id,))
+            meeting = cur.fetchone()
+            archived = is_archived_meeting(meeting["external_id"])
+
             cur.execute(
                 """SELECT v.id, v.resolution_number, v.match_context, v.raw_text
                    FROM votes v
                    LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id AND vai.is_active
                    WHERE v.meeting_id = %s AND v.source = 'minutes_text'
                      AND v.minutes_reader IS NULL
+                     AND v.no_item_reason IS NULL
                      AND vai.id IS NULL""",
                 (meeting_id,),
             )
@@ -272,15 +394,13 @@ def _match_substantive(meeting_id: int) -> int:
             for vote in votes:
                 if _classify_vote(vote) != "substantive":
                     continue
-                result = (
-                    _try_resolution_match(vote, items)
-                    or _try_item_number_match(vote, items)
-                    or _try_structured_fact_match(vote, items, council_surnames=council_surnames)
-                    or _try_keyword_match(vote, items)
+                result = first_tier_match(
+                    vote, items, council_surnames=council_surnames, archived=archived,
+                    meeting_date=meeting["meeting_date"],
                 )
                 if result:
                     item_id, conf, method = result
-                    _upsert_link(
+                    if _upsert_link(
                         cur,
                         vote_id=vote["id"],
                         agenda_item_id=item_id,
@@ -289,8 +409,8 @@ def _match_substantive(meeting_id: int) -> int:
                         match_confidence=conf,
                         excerpt_context=(vote.get("match_context") or "")[:300] or None,
                         provisional=False,
-                    )
-                    matched += 1
+                    ):
+                        matched += 1
         conn.commit()
     return matched
 
@@ -301,16 +421,20 @@ def _match_consent_block(meeting_id: int) -> int:
     For each consent-block vote in the meeting, link to all is_consent=TRUE
     agenda items: items named in the vote's raw_text get consent_named/1.0;
     remaining is_consent items get consent_implicit/0.8. All start provisional.
+    A heading flagged is_consent is not such an item; a meeting whose only
+    consent rows are headings gets no link. A vote with a `no_item_reason`
+    is not read. Returns the number of links written: a pair whose link is
+    manual or hidden is not written and not counted.
     """
     matched = 0
     with db() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                "SELECT id, item_number, title FROM agenda_items "
-                "WHERE meeting_id = %s AND is_consent = TRUE",
+                "SELECT id, item_number, title, COALESCE(description, '') AS description "
+                "FROM agenda_items WHERE meeting_id = %s AND is_consent = TRUE",
                 (meeting_id,),
             )
-            consent_items = cur.fetchall()
+            consent_items = candidate_items(cur.fetchall())
             if not consent_items:
                 return 0
 
@@ -320,6 +444,7 @@ def _match_consent_block(meeting_id: int) -> int:
                    LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id AND vai.is_active
                    WHERE v.meeting_id = %s AND v.source = 'minutes_text'
                      AND v.minutes_reader IS NULL
+                     AND v.no_item_reason IS NULL
                      AND vai.id IS NULL""",
                 (meeting_id,),
             )
@@ -346,15 +471,15 @@ def _match_consent_block(meeting_id: int) -> int:
                         item_num_pattern = rf"\b(?:item|ITEM)\s+(?:no\.?\s*)?{re.escape(item_num)}\b"
                         if re.search(item_num_pattern, vote_text, re.IGNORECASE):
                             named_ids.add(item["id"])
-                            _upsert_link(
+                            if _upsert_link(
                                 cur, vote_id=vote["id"], agenda_item_id=item["id"],
                                 association_type="consent_named",
                                 match_method="consent_block_named",
                                 match_confidence=1.0,
                                 excerpt_context=_extract_snippet(vote.get("raw_text") or "", item_num),
                                 provisional=True,
-                            )
-                            matched += 1
+                            ):
+                                matched += 1
                             continue
 
                     title_words = _significant_words(title)
@@ -367,29 +492,29 @@ def _match_consent_block(meeting_id: int) -> int:
                         # Deterministic snippet anchor: alphabetically first overlapping word
                         # so excerpt_context is stable across runs (sets are unordered).
                         snippet_word = min(overlap_words) if overlap_words else None
-                        _upsert_link(
+                        if _upsert_link(
                             cur, vote_id=vote["id"], agenda_item_id=item["id"],
                             association_type="consent_named",
                             match_method="consent_block_named",
                             match_confidence=1.0,
                             excerpt_context=_extract_snippet(vote.get("raw_text") or "", snippet_word or ""),
                             provisional=True,
-                        )
-                        matched += 1
+                        ):
+                            matched += 1
 
                 # Default fill pass
                 for item in consent_items:
                     if item["id"] in named_ids:
                         continue
-                    _upsert_link(
+                    if _upsert_link(
                         cur, vote_id=vote["id"], agenda_item_id=item["id"],
                         association_type="consent_implicit",
                         match_method="consent_block_default",
                         match_confidence=0.8,
                         excerpt_context=None,
                         provisional=True,
-                    )
-                    matched += 1
+                    ):
+                        matched += 1
         conn.commit()
     return matched
 
@@ -598,13 +723,14 @@ def _resolve_enumerated_to_agenda_items(
 
     Match by resolution number occurrence in the title/description first;
     otherwise by significant-word overlap with the description (>=3 words).
+    A heading flagged is_consent is resolved to by neither.
     """
     cur.execute(
         "SELECT id, item_number, title, COALESCE(description, '') AS description "
         "FROM agenda_items WHERE meeting_id = %s AND is_consent = TRUE",
         (meeting_id,),
     )
-    items = cur.fetchall()
+    items = candidate_items(cur.fetchall())
     resolved: set[int] = set()
     for res_num, desc in enumerated:
         # Resolution-number match
@@ -642,7 +768,11 @@ def strict_reparse_meeting(meeting_id: int, *, minutes_text: str | None = None) 
     enumerated list AND the minutes record its own explicit vote in the meeting.
 
     minutes_text: pass-through for tests. In production, callers fetch the PDF and pass the text.
-    Respects is_manual=TRUE on every UPDATE.
+    Respects is_manual=TRUE on every UPDATE, and every UPDATE reaches active
+    links only: a hidden link is not promoted, not made official and not
+    counted. The link it hides is given `deactivated_reason` `consent_pulled`.
+    The link it adds for an enumerated item is added only to a vote with no
+    `no_item_reason`.
     """
     if minutes_text is None:
         from docket.analysis.minutes_parser import (
@@ -690,6 +820,7 @@ def strict_reparse_meeting(meeting_id: int, *, minutes_text: str | None = None) 
                    WHERE v.id = vote_agenda_items.vote_id
                      AND v.meeting_id = %s
                      AND vote_agenda_items.is_manual = FALSE
+                     AND vote_agenda_items.is_active = TRUE
                      AND vote_agenda_items.agenda_item_id = ANY(%s)
                      AND vote_agenda_items.association_type IN ('consent_named', 'consent_implicit')""",
                 (meeting_id, list(target_item_ids)),
@@ -704,7 +835,7 @@ def strict_reparse_meeting(meeting_id: int, *, minutes_text: str | None = None) 
             # to whichever consent item precedes it on screen.
             cur.execute(
                 """UPDATE vote_agenda_items
-                   SET is_active = FALSE, updated_at = NOW()
+                   SET is_active = FALSE, deactivated_reason = 'consent_pulled', updated_at = NOW()
                    FROM votes v
                    WHERE v.id = vote_agenda_items.vote_id
                      AND v.meeting_id = %s
@@ -750,6 +881,7 @@ def strict_reparse_meeting(meeting_id: int, *, minutes_text: str | None = None) 
                        LEFT JOIN vote_agenda_items vai
                          ON vai.vote_id = v.id AND vai.agenda_item_id = %s
                        WHERE v.meeting_id = %s AND v.source = 'minutes_text'
+                         AND v.no_item_reason IS NULL
                          AND vai.id IS NULL""",
                     (item_id, meeting_id),
                 )
@@ -776,6 +908,7 @@ def strict_reparse_meeting(meeting_id: int, *, minutes_text: str | None = None) 
                    WHERE v.id = vote_agenda_items.vote_id
                      AND v.meeting_id = %s
                      AND vote_agenda_items.is_manual = FALSE
+                     AND vote_agenda_items.is_active = TRUE
                      AND vote_agenda_items.association_type = 'explicit'
                      AND vote_agenda_items.provisional = TRUE""",
                 (meeting_id,),
@@ -839,7 +972,8 @@ def match_votes_for_meeting(meeting_id: int) -> dict:
 
 
 def match_all_unmatched() -> dict:
-    """Run matching on all meetings that have unmatched votes."""
+    """Run matching on all meetings that have unmatched votes: a vote with no
+    active link, no minutes reader and no `no_item_reason`."""
     with db_cursor() as cur:
         cur.execute(
             """SELECT DISTINCT v.meeting_id
@@ -847,6 +981,7 @@ def match_all_unmatched() -> dict:
                LEFT JOIN vote_agenda_items vai ON vai.vote_id = v.id AND vai.is_active
                WHERE vai.id IS NULL
                  AND v.minutes_reader IS NULL
+                 AND v.no_item_reason IS NULL
                ORDER BY v.meeting_id"""
         )
         meeting_ids = [r["meeting_id"] for r in cur.fetchall()]

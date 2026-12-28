@@ -1,0 +1,74 @@
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+         run_at_utc         
+----------------------------
+ 2026-12-28 05:06:44.975181
+(1 row)
+
+== order: do consecutive linked minutes votes point at items in agenda order?
+ consecutive_linked_pairs | same_item | later_item | earlier_item 
+--------------------------+-----------+------------+--------------
+                     3639 |      1364 |       1700 |          575
+(1 row)
+
+== unlinked votes fenced by linked neighbours: how many unvoted items sit between the items of its neighbours?
+ unvoted_items_between | votes 
+-----------------------+-------
+ 0                     |    62
+ 1 (single candidate)  |    54
+ 2-3                   |    44
+ 4+                    |    90
+(4 rows)
+
+== result of the first vote in unanimous-consent pairs
+ followed_by_adoption_vote | result | any_nays | count 
+---------------------------+--------+----------+-------
+ f                         | failed | t        |     1
+ f                         | passed | f        |   163
+ f                         | passed | t        |     9
+ t                         | passed | f        |  1697
+ t                         | passed | t        |    11
+                           | passed | f        |    79
+                           | passed | t        |     2
+(7 rows)
+
+== the meetings with votes but no agenda items
+ meeting_type | from_year | meetings | with_agenda_url | votes 
+--------------+-----------+----------+-----------------+-------
+ council      |      2005 |        6 |               6 |   111
+ council      |      2010 |        1 |               1 |    12
+ council      |      2015 |        7 |               7 |    71
+ council      |      2020 |       14 |              13 |   102
+ other        |      2010 |        1 |               1 |     4
+ other        |      2015 |        1 |               1 |     5
+(6 rows)
+
+== hidden links, and council meetings with an agenda url by era
+ hidden_links | manual_links | all_links 
+--------------+--------------+-----------
+          827 |            0 |     44385
+(1 row)
+
+  yr  | council_meetings | with_agenda_url 
+------+------------------+-----------------
+ 2008 |               47 |              46
+ 2009 |               54 |              53
+ 2010 |               52 |              52
+ 2011 |               56 |              52
+ 2012 |               56 |              52
+ 2013 |               54 |              53
+ 2014 |               55 |              54
+ 2015 |               55 |              53
+ 2016 |               53 |              53
+ 2017 |               56 |              54
+ 2018 |               52 |              50
+ 2019 |               54 |              51
+ 2020 |               59 |              58
+ 2021 |               52 |              52
+ 2022 |               53 |              51
+ 2023 |               27 |              24
+(16 rows)
+

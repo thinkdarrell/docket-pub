@@ -577,7 +577,7 @@ def _replace_votes(cur, meeting: dict, reader_name: str, roster: RosterIndex, vo
 
 _LINK_COLUMNS = (
     "agenda_item_id", "association_type", "match_method", "match_confidence", "excerpt_context",
-    "provisional", "is_manual", "is_active", "created_at", "updated_at",
+    "provisional", "is_manual", "is_active", "deactivated_reason", "created_at", "updated_at",
 )
 
 

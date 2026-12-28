@@ -1,0 +1,196 @@
+{
+  "tests": [
+    "tests/unit/test_vote_matcher.py"
+  ],
+  "removals": [
+    {
+      "label": "the re-parse writes consent_pulled on the link it hides",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "SET is_active = FALSE, deactivated_reason = 'consent_pulled', updated_at = NOW()",
+      "replace": "SET is_active = FALSE, updated_at = NOW()",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the re-parse's reason is consent_pulled and not another writer's",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "SET is_active = FALSE, deactivated_reason = 'consent_pulled', updated_at = NOW()",
+      "replace": "SET is_active = FALSE, deactivated_reason = 'reread', updated_at = NOW()",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the re-parse's promotion reaches active links only",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                     AND vote_agenda_items.is_manual = FALSE\n                     AND vote_agenda_items.is_active = TRUE\n                     AND vote_agenda_items.agenda_item_id = ANY(%s)\n",
+      "replace": "                     AND vote_agenda_items.is_manual = FALSE\n                     AND vote_agenda_items.agenda_item_id = ANY(%s)\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the re-parse's safety pass reaches active links only",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                     AND vote_agenda_items.is_manual = FALSE\n                     AND vote_agenda_items.is_active = TRUE\n                     AND vote_agenda_items.association_type = 'explicit'\n",
+      "replace": "                     AND vote_agenda_items.is_manual = FALSE\n                     AND vote_agenda_items.association_type = 'explicit'\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the re-parse's safety pass still makes an active explicit link official",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                     AND vote_agenda_items.is_manual = FALSE\n                     AND vote_agenda_items.is_active = TRUE\n                     AND vote_agenda_items.association_type = 'explicit'\n",
+      "replace": "                     AND vote_agenda_items.is_manual = FALSE\n                     AND vote_agenda_items.is_active = FALSE\n                     AND vote_agenda_items.association_type = 'explicit'\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the re-match writes near_cue_rematch on the link it hides",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "       SET is_active = FALSE, deactivated_reason = 'near_cue_rematch', updated_at = NOW()\n",
+      "replace": "       SET is_active = FALSE, updated_at = NOW()\n",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "the re-match clears the reason of a link it revives",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "      SET is_active = TRUE,\n          deactivated_reason = NULL,\n",
+      "replace": "      SET is_active = TRUE,\n",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "the re-match does not revive a link hidden as a heading",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "    WHERE vote_agenda_items.is_manual = FALSE\n      AND vote_agenda_items.deactivated_reason IS DISTINCT FROM 'heading'\n",
+      "replace": "    WHERE vote_agenda_items.is_manual = FALSE\n",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "the re-match still revives a link hidden with no reason",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "      AND vote_agenda_items.deactivated_reason IS DISTINCT FROM 'heading'\n",
+      "replace": "      AND vote_agenda_items.deactivated_reason <> 'heading'\n",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "the re-match revives a link hidden for a reason other than heading",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "      AND vote_agenda_items.deactivated_reason IS DISTINCT FROM 'heading'\n",
+      "replace": "      AND vote_agenda_items.deactivated_reason IS NULL\n",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "a ruling's deactivation writes number_ruling",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "SET is_active = FALSE, deactivated_reason = 'number_ruling', updated_at = NOW()",
+      "replace": "SET is_active = FALSE, updated_at = NOW()",
+      "tests": [
+        "tests/services/test_vote_number_recovery.py"
+      ]
+    },
+    {
+      "label": "the re-read writes reread on the link it hides",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "SET is_active = FALSE, deactivated_reason = 'reread', updated_at = NOW()",
+      "replace": "SET is_active = FALSE, updated_at = NOW()",
+      "tests": [
+        "tests/services/test_minutes_reread.py"
+      ]
+    },
+    {
+      "label": "a carried link keeps its reason",
+      "file": "src/docket/services/minutes_votes.py",
+      "find": "\"provisional\", \"is_manual\", \"is_active\", \"deactivated_reason\", \"created_at\", \"updated_at\",",
+      "replace": "\"provisional\", \"is_manual\", \"is_active\", \"created_at\", \"updated_at\",",
+      "tests": [
+        "tests/integration/test_minutes_votes.py"
+      ]
+    },
+    {
+      "label": "the consent repair brings back only a link the re-parse hid",
+      "file": "src/docket/services/maintenance.py",
+      "find": "           AND (vai.deactivated_reason IS NULL OR vai.deactivated_reason = 'consent_pulled')\n",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_reactivate_consent_links.py"
+      ]
+    },
+    {
+      "label": "the consent repair brings back a link hidden before the column existed",
+      "file": "src/docket/services/maintenance.py",
+      "find": "           AND (vai.deactivated_reason IS NULL OR vai.deactivated_reason = 'consent_pulled')\n",
+      "replace": "           AND vai.deactivated_reason = 'consent_pulled'\n",
+      "tests": [
+        "tests/unit/test_reactivate_consent_links.py"
+      ]
+    },
+    {
+      "label": "the consent repair brings back a link hidden as consent_pulled",
+      "file": "src/docket/services/maintenance.py",
+      "find": "           AND (vai.deactivated_reason IS NULL OR vai.deactivated_reason = 'consent_pulled')\n",
+      "replace": "           AND vai.deactivated_reason IS NULL\n",
+      "tests": [
+        "tests/unit/test_reactivate_consent_links.py"
+      ]
+    },
+    {
+      "label": "the consent repair leaves a link of a vote ruled to have no item",
+      "file": "src/docket/services/maintenance.py",
+      "find": "           AND v.no_item_reason IS NULL\n",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_reactivate_consent_links.py"
+      ]
+    },
+    {
+      "label": "the consent repair leaves a link to a heading",
+      "file": "src/docket/services/maintenance.py",
+      "find": "            and not is_heading({\"title\": title, \"description\": description})\n",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_reactivate_consent_links.py"
+      ]
+    },
+    {
+      "label": "the consent repair reads the row's description for the heading rule",
+      "file": "src/docket/services/maintenance.py",
+      "find": "SELECT vai.id, v.meeting_id, ai.title, ai.description, ai.processing_status::text",
+      "replace": "SELECT vai.id, v.meeting_id, ai.title, NULL::text AS description, ai.processing_status::text",
+      "tests": [
+        "tests/unit/test_reactivate_consent_links.py"
+      ]
+    },
+    {
+      "label": "a row with a marker and no description is not a heading to the repair",
+      "file": "src/docket/services/maintenance.py",
+      "find": "            and not is_heading({\"title\": title, \"description\": description})\n",
+      "replace": "            and (description or \"\").strip()\n",
+      "tests": [
+        "tests/unit/test_reactivate_consent_links.py"
+      ]
+    },
+    {
+      "label": "the consent repair clears the reason of a link it brings back",
+      "file": "src/docket/services/maintenance.py",
+      "find": "SET is_active = TRUE, deactivated_reason = NULL, provisional = FALSE, updated_at = NOW()",
+      "replace": "SET is_active = TRUE, provisional = FALSE, updated_at = NOW()",
+      "tests": [
+        "tests/unit/test_reactivate_consent_links.py"
+      ]
+    }
+  ]
+}

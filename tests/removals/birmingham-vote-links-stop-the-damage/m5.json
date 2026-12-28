@@ -1,0 +1,992 @@
+{
+  "tests": [
+    "tests/services/test_heading_links.py",
+    "tests/unit/test_vote_rematch.py"
+  ],
+  "removals": [
+    {
+      "label": "the listing declares its transaction read-only",
+      "file": "src/docket/services/heading_links.py",
+      "find": "        if read_only:\n            cur.execute(\"SET TRANSACTION READ ONLY\")\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "read_only=False does not declare it",
+      "file": "src/docket/services/heading_links.py",
+      "find": "        if read_only:\n",
+      "replace": "        if True:\n",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "only the named city's rows",
+      "file": "src/docket/services/heading_links.py",
+      "find": "WHERE m.municipality_id = %s\n",
+      "replace": "WHERE %s IS NOT NULL\n",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "is_heading decides which rows are headings",
+      "file": "src/docket/services/heading_links.py",
+      "find": "for row in cur.fetchall() if is_heading(row)}",
+      "replace": "for row in cur.fetchall()}",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "no description in SQL is what str.strip calls none, not what \\S calls none",
+      "file": "src/docket/services/heading_links.py",
+      "find": "btrim(ai.description, %s) = ''",
+      "replace": "(%s IS NOT NULL AND ai.description !~ '\\S')",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the SQL test of the description, a prefilter",
+      "file": "src/docket/services/heading_links.py",
+      "find": "AND (ai.description IS NULL OR btrim(ai.description, %s) = '')",
+      "replace": "AND %s IS NOT NULL",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ],
+      "survives": "A prefilter for volume: is_heading, applied to every row read, tests the description again, so with the clause gone the same rows are kept and more are read. The Plan of Work asks for it; the removal before this one shows it must not be narrower than is_heading."
+    },
+    {
+      "label": "the rows read hold an active link that is not manual, a prefilter",
+      "file": "src/docket/services/heading_links.py",
+      "find": "               AND EXISTS (SELECT 1 FROM vote_agenda_items vai\n                            WHERE vai.agenda_item_id = ai.id AND vai.is_active AND vai.is_manual = FALSE)\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ],
+      "survives": "A prefilter for volume: the statement that reads the links holds the same two conditions, so a heading with no such link contributes no link. The Plan of Work asks for it."
+    },
+    {
+      "label": "a hidden link is not listed",
+      "file": "src/docket/services/heading_links.py",
+      "find": "WHERE vai.agenda_item_id = ANY(%(headings)s) AND vai.is_active AND vai.is_manual = FALSE",
+      "replace": "WHERE vai.agenda_item_id = ANY(%(headings)s) AND vai.is_manual = FALSE",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a manual link is not listed",
+      "file": "src/docket/services/heading_links.py",
+      "find": "WHERE vai.agenda_item_id = ANY(%(headings)s) AND vai.is_active AND vai.is_manual = FALSE",
+      "replace": "WHERE vai.agenda_item_id = ANY(%(headings)s) AND vai.is_active",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the links are in the order of date, meeting, vote, link",
+      "file": "src/docket/services/heading_links.py",
+      "find": "ORDER BY m.meeting_date, m.id, vai.vote_id, vai.id",
+      "replace": "ORDER BY vai.id DESC",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a listed link is not another active link",
+      "file": "src/docket/services/heading_links.py",
+      "find": "\n                      AND NOT (o.is_manual = FALSE AND o.agenda_item_id = ANY(%(headings)s))",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a manual link to a heading is another active link",
+      "file": "src/docket/services/heading_links.py",
+      "find": "AND NOT (o.is_manual = FALSE AND o.agenda_item_id = ANY(%(headings)s))",
+      "replace": "AND NOT (o.agenda_item_id = ANY(%(headings)s))",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a hidden link is not another active link",
+      "file": "src/docket/services/heading_links.py",
+      "find": "WHERE o.vote_id = vai.vote_id AND o.is_active\n",
+      "replace": "WHERE o.vote_id = vai.vote_id\n",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "consent_implicit is a consent link",
+      "file": "src/docket/services/heading_links.py",
+      "find": "if association_type in (\"consent_named\", \"consent_implicit\"):",
+      "replace": "if association_type in (\"consent_named\",):",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "consent_named is a consent link",
+      "file": "src/docket/services/heading_links.py",
+      "find": "if association_type in (\"consent_named\", \"consent_implicit\"):",
+      "replace": "if association_type in (\"consent_implicit\",):",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "one-to-one is an explicit link",
+      "file": "src/docket/services/heading_links.py",
+      "find": "if association_type == \"explicit\" and source == \"minutes_text\":",
+      "replace": "if source == \"minutes_text\":",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "one-to-one is a minutes vote's",
+      "file": "src/docket/services/heading_links.py",
+      "find": "if association_type == \"explicit\" and source == \"minutes_text\":",
+      "replace": "if association_type == \"explicit\" and source != \"video_ocr\":",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "video is an explicit link",
+      "file": "src/docket/services/heading_links.py",
+      "find": "if association_type == \"explicit\" and source == \"video_ocr\":",
+      "replace": "if source == \"video_ocr\":",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "video is a video vote's",
+      "file": "src/docket/services/heading_links.py",
+      "find": "if association_type == \"explicit\" and source == \"video_ocr\":",
+      "replace": "if association_type == \"explicit\":",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the key is of the first line",
+      "file": "src/docket/services/heading_links.py",
+      "find": "(title or \"\").split(\"\\n\", 1)[0].split(\":\", 1)[0]",
+      "replace": "(title or \"\").split(\":\", 1)[0]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the key is cut at the first colon",
+      "file": "src/docket/services/heading_links.py",
+      "find": "(title or \"\").split(\"\\n\", 1)[0].split(\":\", 1)[0]",
+      "replace": "(title or \"\").split(\"\\n\", 1)[0]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "digits are written as #",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_DIGITS_RE.sub(\"#\", line).split()",
+      "replace": "line.split()",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a run of digits is one #",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_DIGITS_RE = re.compile(r\"[0-9]+\")",
+      "replace": "_DIGITS_RE = re.compile(r\"[0-9]\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "white space is collapsed in the key",
+      "file": "src/docket/services/heading_links.py",
+      "find": "\" \".join(_DIGITS_RE.sub(\"#\", line).split()).upper()",
+      "replace": "_DIGITS_RE.sub(\"#\", line).strip().upper()",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the key is in capitals",
+      "file": "src/docket/services/heading_links.py",
+      "find": ".split()).upper()[:KEY_LENGTH]",
+      "replace": ".split())[:KEY_LENGTH]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the key is cut",
+      "file": "src/docket/services/heading_links.py",
+      "find": ".upper()[:KEY_LENGTH].rstrip()",
+      "replace": ".upper()",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the key is cut at 60",
+      "file": "src/docket/services/heading_links.py",
+      "find": "KEY_LENGTH = 60",
+      "replace": "KEY_LENGTH = 61",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the cut key does not end in a space",
+      "file": "src/docket/services/heading_links.py",
+      "find": ".upper()[:KEY_LENGTH].rstrip()",
+      "replace": ".upper()[:KEY_LENGTH]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the heading sign: at the start of the key",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "replace": "_HEADING_SIGN_RE = re.compile(r\"(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the heading sign: ROLL CALL",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "replace": "_HEADING_SIGN_RE = re.compile(r\"^(ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the heading sign: ADJOURN",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "replace": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the heading sign: MINUTES",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "replace": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the heading sign: APPROVAL OF",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "replace": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the heading sign: ADOPTION OF",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "replace": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the heading sign: THE",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "replace": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (PREVIOUS )?MINUTES)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the heading sign: PREVIOUS",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?(PREVIOUS )?MINUTES)\")",
+      "replace": "_HEADING_SIGN_RE = re.compile(r\"^(ROLL CALL|ADJOURN|MINUTES|(APPROVAL|ADOPTION) OF (THE )?MINUTES)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the text sign: minutes",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|executive session|agenda be)\")",
+      "replace": "_TEXT_SIGN_RE = re.compile(r\"(adjourn|recess|suspend|executive session|agenda be)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the text sign: adjourn",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|executive session|agenda be)\")",
+      "replace": "_TEXT_SIGN_RE = re.compile(r\"(minutes|recess|suspend|executive session|agenda be)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the text sign: recess",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|executive session|agenda be)\")",
+      "replace": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|suspend|executive session|agenda be)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the text sign: suspend",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|executive session|agenda be)\")",
+      "replace": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|executive session|agenda be)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the text sign: executive session",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|executive session|agenda be)\")",
+      "replace": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|agenda be)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the text sign: agenda be",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|executive session|agenda be)\")",
+      "replace": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|executive session)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the text sign: agenda be and not agenda alone",
+      "file": "src/docket/services/heading_links.py",
+      "find": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|executive session|agenda be)\")",
+      "replace": "_TEXT_SIGN_RE = re.compile(r\"(minutes|adjourn|recess|suspend|executive session|agenda)\")",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the tail is of the vote's own text",
+      "file": "src/docket/services/heading_links.py",
+      "find": "    text = own_text(raw_text, match_context)\n",
+      "replace": "    text = raw_text or \"\"\n",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the tail ends before the own tally",
+      "file": "src/docket/services/heading_links.py",
+      "find": "    if labels:\n        text = text[:labels[-1].start()]\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the own tally is the last label",
+      "file": "src/docket/services/heading_links.py",
+      "find": "text[:labels[-1].start()]",
+      "replace": "text[:labels[0].start()]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the tail is cut",
+      "file": "src/docket/services/heading_links.py",
+      "find": "text[-TAIL_LENGTH:].lower().split()",
+      "replace": "text.lower().split()",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the tail is 600 characters",
+      "file": "src/docket/services/heading_links.py",
+      "find": "TAIL_LENGTH = 600",
+      "replace": "TAIL_LENGTH = 601",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the tail is lower-cased",
+      "file": "src/docket/services/heading_links.py",
+      "find": "text[-TAIL_LENGTH:].lower().split()",
+      "replace": "text[-TAIL_LENGTH:].split()",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the tail's white space is collapsed",
+      "file": "src/docket/services/heading_links.py",
+      "find": "\" \".join(text[-TAIL_LENGTH:].lower().split())",
+      "replace": "text[-TAIL_LENGTH:].lower()",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "proposed wants the text sign",
+      "file": "src/docket/services/heading_links.py",
+      "find": "link[\"proposed\"] = link[\"heading_sign\"] and link[\"text_sign\"]",
+      "replace": "link[\"proposed\"] = link[\"heading_sign\"]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "proposed wants the heading sign",
+      "file": "src/docket/services/heading_links.py",
+      "find": "link[\"proposed\"] = link[\"heading_sign\"] and link[\"text_sign\"]",
+      "replace": "link[\"proposed\"] = link[\"text_sign\"]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a link's heading sign is its key's",
+      "file": "src/docket/services/heading_links.py",
+      "find": "link[\"heading_sign\"] = has_heading_sign(key)",
+      "replace": "link[\"heading_sign\"] = True",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a link's text sign is its tail's",
+      "file": "src/docket/services/heading_links.py",
+      "find": "link[\"text_sign\"] = has_text_sign(link[\"tail\"])",
+      "replace": "link[\"text_sign\"] = True",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a link of another kind carries no sign and no tail",
+      "file": "src/docket/services/heading_links.py",
+      "find": "        if kind == ONE_TO_ONE:\n            vote = votes[row[\"vote_id\"]]",
+      "replace": "        if row[\"vote_id\"] in votes:\n            vote = votes[row[\"vote_id\"]]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "no next match for a vote with another active link",
+      "file": "src/docket/services/heading_links.py",
+      "find": "            if not row[\"other_active_links\"]:\n                link[\"next_match\"]",
+      "replace": "            if True:\n                link[\"next_match\"]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "no next match for a reader's vote",
+      "file": "src/docket/services/heading_links.py",
+      "find": "    if vote[\"minutes_reader\"] is not None:\n        return None\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a consent-block vote is not asked of the tiers",
+      "file": "src/docket/services/heading_links.py",
+      "find": "    if _classify_vote(vote) != \"substantive\":\n        return CONSENT_BLOCK\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the item-number tier is off for a clip",
+      "file": "src/docket/services/heading_links.py",
+      "find": "archived=is_archived_meeting(vote[\"clip\"]))",
+      "replace": "archived=False)",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the item-number tier is on for a meeting that is not a clip",
+      "file": "src/docket/services/heading_links.py",
+      "find": "archived=is_archived_meeting(vote[\"clip\"]))",
+      "replace": "archived=True)",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the tiers are given the council's surnames",
+      "file": "src/docket/services/heading_links.py",
+      "find": "first_tier_match(vote, items, council_surnames=surnames,",
+      "replace": "first_tier_match(vote, items, council_surnames=set(),",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the tiers are asked over the vote's own meeting's rows",
+      "file": "src/docket/services/heading_links.py",
+      "find": "items_by_meeting.setdefault(item[\"meeting_id\"], []).append(item)",
+      "replace": "items_by_meeting.setdefault(min(meeting_ids), []).append(item)",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the council is the active members",
+      "file": "src/docket/services/heading_links.py",
+      "find": "              AND cm.active = TRUE\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the council's terms have begun",
+      "file": "src/docket/services/heading_links.py",
+      "find": "              AND (cm.term_start IS NULL OR cm.term_start <= m.meeting_date)\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the council's terms have not ended",
+      "file": "src/docket/services/heading_links.py",
+      "find": "              AND (cm.term_end IS NULL OR cm.term_end >= m.meeting_date)\"\"\"",
+      "replace": "\"\"\"",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a term that begins on the day holds it",
+      "file": "src/docket/services/heading_links.py",
+      "find": "cm.term_start <= m.meeting_date",
+      "replace": "cm.term_start < m.meeting_date",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "a term that ends on the day holds it",
+      "file": "src/docket/services/heading_links.py",
+      "find": "cm.term_end >= m.meeting_date",
+      "replace": "cm.term_end > m.meeting_date",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the council is the meeting's own city's",
+      "file": "src/docket/services/heading_links.py",
+      "find": "JOIN meetings m ON m.municipality_id = cm.municipality_id\n            WHERE m.id = ANY(%s)",
+      "replace": "JOIN meetings m ON TRUE\n            WHERE m.id = ANY(%s)",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "groups: most links first",
+      "file": "src/docket/services/heading_links.py",
+      "find": "key=lambda group: (-group[\"links\"], group[\"heading\"])",
+      "replace": "key=lambda group: group[\"heading\"]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "groups: ties by the heading",
+      "file": "src/docket/services/heading_links.py",
+      "find": "key=lambda group: (-group[\"links\"], group[\"heading\"])",
+      "replace": "key=lambda group: -group[\"links\"]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "groups: by_method counts one-to-one links only",
+      "file": "src/docket/services/heading_links.py",
+      "find": "            if link[\"kind\"] == ONE_TO_ONE:\n                method = link[\"match_method\"] or \"none\"",
+      "replace": "            if True:\n                method = link[\"match_method\"] or \"none\"",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "groups: by_method most first",
+      "file": "src/docket/services/heading_links.py",
+      "find": "key=lambda pair: (-pair[1], pair[0])",
+      "replace": "key=lambda pair: pair[0]",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "groups: votes are counted once",
+      "file": "src/docket/services/heading_links.py",
+      "find": "\"votes\": len({link[\"vote_id\"] for link in members}),",
+      "replace": "\"votes\": len([link[\"vote_id\"] for link in members]),",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "groups: meetings are counted once",
+      "file": "src/docket/services/heading_links.py",
+      "find": "\"meetings\": len({link[\"meeting_id\"] for link in members}),",
+      "replace": "\"meetings\": len([link[\"meeting_id\"] for link in members]),",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "groups: first is the earliest date",
+      "file": "src/docket/services/heading_links.py",
+      "find": "\"first\": min(dates, default=None),",
+      "replace": "\"first\": max(dates, default=None),",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "groups: last is the latest date",
+      "file": "src/docket/services/heading_links.py",
+      "find": "\"last\": max(dates, default=None),",
+      "replace": "\"last\": min(dates, default=None),",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "groups: the heading sign is the key's",
+      "file": "src/docket/services/heading_links.py",
+      "find": "\"heading_sign\": has_heading_sign(key),",
+      "replace": "\"heading_sign\": False,",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: the header counts votes once",
+      "file": "scripts/hide_heading_links.py",
+      "find": "votes={len({link['vote_id'] for link in links})}",
+      "replace": "votes={len([link['vote_id'] for link in links])}",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: the header counts meetings once",
+      "file": "scripts/hide_heading_links.py",
+      "find": "meetings={len({link['meeting_id'] for link in links})}",
+      "replace": "meetings={len([link['meeting_id'] for link in links])}",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: --top cuts the heading lines",
+      "file": "scripts/hide_heading_links.py",
+      "find": "shown = groups if top is None else groups[:top]",
+      "replace": "shown = groups",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: the line for the rest",
+      "file": "scripts/hide_heading_links.py",
+      "find": "    if len(shown) < len(groups):\n",
+      "replace": "    if False:\n",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: procedural? ends a signed heading's line",
+      "file": "scripts/hide_heading_links.py",
+      "find": "return line + (\" | procedural?\" if group[\"heading_sign\"] else \"\")",
+      "replace": "return line",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: other= only on a line that holds one",
+      "file": "scripts/hide_heading_links.py",
+      "find": "(f\" other={kinds['other']}\" if kinds[\"other\"] else \"\")",
+      "replace": "f\" other={kinds['other']}\"",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: no brackets without a method",
+      "file": "scripts/hide_heading_links.py",
+      "find": "(f\" ({methods})\" if methods else \"\")",
+      "replace": "f\" ({methods})\"",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: a heading with no title",
+      "file": "scripts/hide_heading_links.py",
+      "find": "{group['heading'] or '(no title)'}",
+      "replace": "{group['heading']}",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: the totals count one-to-one votes",
+      "file": "scripts/hide_heading_links.py",
+      "find": "        if link[\"kind\"] != heading_links.ONE_TO_ONE:\n            continue\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: heading sign only is the signed votes not proposed",
+      "file": "scripts/hide_heading_links.py",
+      "find": "heading sign only={len(signed) - proposed}",
+      "replace": "heading sign only={len(signed)}",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: both signs is counted among the signed votes",
+      "file": "scripts/hide_heading_links.py",
+      "find": "proposed = sum(1 for vote in signed if vote[\"proposed\"] is not None)",
+      "replace": "proposed = sum(1 for vote in votes if vote[\"proposed\"] is not None)",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ],
+      "survives": "A vote is proposed only when its link has the heading sign, so every proposed vote is among the signed ones and the two sums are equal; the line says `both signs` either way."
+    },
+    {
+      "label": "script: a vote with another active link is counted as that",
+      "file": "scripts/hide_heading_links.py",
+      "find": "        if vote[\"another\"]:\n            would[ANOTHER_LINK] += 1\n        elif match is None:",
+      "replace": "        if match is None:",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: a consent block is counted as that",
+      "file": "scripts/hide_heading_links.py",
+      "find": "        elif match == heading_links.CONSENT_BLOCK:\n            would[heading_links.CONSENT_BLOCK] += 1\n",
+      "replace": "        elif match == heading_links.CONSENT_BLOCK:\n            would[\"none\"] += 1\n",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: the proposal quotes the last 160 characters",
+      "file": "scripts/hide_heading_links.py",
+      "find": "link['tail'][-QUOTED_TAIL:]",
+      "replace": "link['tail']",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: the proposal quotes 160 characters",
+      "file": "scripts/hide_heading_links.py",
+      "find": "QUOTED_TAIL = 160",
+      "replace": "QUOTED_TAIL = 161",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: the proposals are in vote order",
+      "file": "scripts/hide_heading_links.py",
+      "find": "key=lambda vote: vote[\"vote_id\"])",
+      "replace": "key=lambda vote: -vote[\"vote_id\"])",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: only a proposed vote gets a line",
+      "file": "scripts/hide_heading_links.py",
+      "find": "        if link is not None:\n            lines.append(f\"- vote",
+      "replace": "        link = link or next(x for x in listing[\"links\"] if x[\"vote_id\"] == vote[\"vote_id\"])\n        if link is not None:\n            lines.append(f\"- vote",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: --out is written only when asked",
+      "file": "scripts/hide_heading_links.py",
+      "find": "    if args.out is not None:\n        args.out.write_text",
+      "replace": "    if True:\n        (args.out or Path(\"links.jsonl\")).write_text",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: an unknown city exits 1",
+      "file": "scripts/hide_heading_links.py",
+      "find": "        print(str(exc), file=sys.stderr)\n        return 1",
+      "replace": "        print(str(exc), file=sys.stderr)\n        return 2",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: an unknown city's error goes to stderr",
+      "file": "scripts/hide_heading_links.py",
+      "find": "        print(str(exc), file=sys.stderr)\n",
+      "replace": "        print(str(exc))\n",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "script: nothing written is the last line",
+      "file": "scripts/hide_heading_links.py",
+      "find": "    print(\"nothing written\")\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "re-match: a heading is not moved to",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "                if is_heading(target):\n                    heading.append(Move(\n                        link, \"heading\", target[\"id\"], target[\"item_number\"], target[\"cue\"], None, None,\n                    ))\n                    continue\n",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match: the rule is is_heading, not no description",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "                if is_heading(target):\n",
+      "replace": "                if not target[\"description\"].strip():\n",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match: the description is read",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "SELECT id, item_number, video_timestamp_seconds AS cue, title,\n                          COALESCE(description, '') AS description",
+      "replace": "SELECT id, item_number, video_timestamp_seconds AS cue, title,\n                          'x' AS description",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match: the title is read",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "video_timestamp_seconds AS cue, title,\n",
+      "replace": "video_timestamp_seconds AS cue, 'ROLL CALL' AS title,\n",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match: the heading's vote is returned",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "    return near_cue + cue_changed + heading",
+      "replace": "    return near_cue + cue_changed",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match: the headings come last",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "    return near_cue + cue_changed + heading",
+      "replace": "    return near_cue + heading + cue_changed",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match: the Move names the heading",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "link, \"heading\", target[\"id\"], target[\"item_number\"], target[\"cue\"], None, None,",
+      "replace": "link, \"heading\", None, None, None, None, None,",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match: headings stay cue points",
+      "file": "src/docket/services/vote_rematch.py",
+      "find": "            cues = [row[\"cue\"] for row in items]\n",
+      "replace": "            items = [row for row in items if not is_heading(row)]\n            cues = [row[\"cue\"] for row in items]\n",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match script: a heading's vote is printed as left alone",
+      "file": "scripts/rematch_near_cue_votes.py",
+      "find": "        elif m.reason == \"heading\":\n",
+      "replace": "        elif m.reason == \"heading \" :\n",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match script: the last line counts the headings",
+      "file": "scripts/rematch_near_cue_votes.py",
+      "find": "          + (f\"; {headings} left alone (heading)\" if headings else \"\"))",
+      "replace": "          )",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    },
+    {
+      "label": "re-match script: the last line is as it was when there is none",
+      "file": "scripts/rematch_near_cue_votes.py",
+      "find": "(f\"; {headings} left alone (heading)\" if headings else \"\")",
+      "replace": "f\"; {headings} left alone (heading)\"",
+      "tests": [
+        "tests/unit/test_vote_rematch.py"
+      ]
+    }
+  ]
+}

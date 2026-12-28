@@ -8,6 +8,7 @@ import time
 from datetime import date
 from typing import Callable
 
+from docket.analysis.agenda_match import is_heading
 from docket.db import db
 from docket.services.query import CANCELLED_PREDICATE_SQL
 
@@ -197,13 +198,21 @@ def reactivate_consent_links_without_pull_evidence(
     included, and restoring those would show "passed on consent" on item
     pages. Restored links are official (minutes adopted). Idempotent.
 
+    Only a link the re-parse hid is brought back: one whose
+    `deactivated_reason` is NULL (hidden before the column existed) or
+    `consent_pulled`. A link hidden for any other reason (`heading` first
+    among them) stays hidden, as does a link to a row that is a heading
+    (`is_heading`: no leading marker and no description) and a link of a
+    vote ruled to have no agenda item (`votes.no_item_reason` set). A link
+    brought back has its reason cleared.
+
     Returns:
         (meeting_id, links restored) per meeting, ordered by meeting id.
     """
     from docket.ai.wave0 import is_withdrawn_or_deferred
 
     sql = """
-        SELECT vai.id, v.meeting_id, ai.title, ai.processing_status::text
+        SELECT vai.id, v.meeting_id, ai.title, ai.description, ai.processing_status::text
           FROM vote_agenda_items vai
           JOIN votes v ON v.id = vai.vote_id
           JOIN meetings m ON m.id = v.meeting_id
@@ -213,6 +222,8 @@ def reactivate_consent_links_without_pull_evidence(
            AND vai.is_active = FALSE
            AND vai.is_manual = FALSE
            AND vai.association_type IN ('consent_named', 'consent_implicit')
+           AND (vai.deactivated_reason IS NULL OR vai.deactivated_reason = 'consent_pulled')
+           AND v.no_item_reason IS NULL
            AND NOT EXISTS (
                SELECT 1 FROM vote_agenda_items sep
                JOIN votes sv ON sv.id = sep.vote_id
@@ -229,8 +240,9 @@ def reactivate_consent_links_without_pull_evidence(
         cur.execute(sql, (municipality_id,))
         rows = [
             (link_id, meeting_id)
-            for link_id, meeting_id, title, status in cur.fetchall()
+            for link_id, meeting_id, title, description, status in cur.fetchall()
             if status != "withdrawn"
+            and not is_heading({"title": title, "description": description})
             and not is_withdrawn_or_deferred(title)
             and not _WITHDRAWN_HEADER_RE.search(" ".join((title or "").split()))
         ]
@@ -242,7 +254,7 @@ def reactivate_consent_links_without_pull_evidence(
             # tick could have landed between the SELECT and this UPDATE.
             cur.execute(
                 """UPDATE vote_agenda_items
-                      SET is_active = TRUE, provisional = FALSE, updated_at = NOW()
+                      SET is_active = TRUE, deactivated_reason = NULL, provisional = FALSE, updated_at = NOW()
                     WHERE id = ANY(%s)
                       AND is_active = FALSE
                       AND is_manual = FALSE""",

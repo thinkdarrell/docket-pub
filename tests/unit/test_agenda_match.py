@@ -478,3 +478,45 @@ def test_no_first_difference_when_one_text_runs_out():
 
     assert first_difference("CONSENT ITEM 13.\nA Resolution", "A Resolution about paving") is None
     assert first_difference("ADDENDUM ITEM 76.", None) is None
+
+
+# --- The heading rule has one owner (plan birmingham-vote-links-stop-the-damage, M2) ---
+
+
+def test_is_heading_is_no_marker_and_no_description():
+    """A heading is a stored row with no leading marker and no description (absent, empty or
+    only white space). The rule catches rows that are real business too (a `UC REQUEST`, an
+    `ADDENDUM 54.` with no word ITEM, the minutes-approval line); the plan says what is done
+    about those. A marker, or a description, makes a row an item."""
+    from docket.analysis.agenda_match import is_heading
+
+    table = (
+        ("ROLL CALL", None, True),
+        ("OLD AND NEW BUSINESS", "", True),
+        ("PLEDGE OF ALLEGIANCE: COUNCIL PRESIDENT", "   ", True),
+        ("UC REQUEST COUNCILLOR AUSTIN RESOLUTION", None, True),
+        ("ADDENDUM 54.\nA Resolution", None, True),
+        ("Approval of Minutes from November 4, 2025", None, True),
+        ("CONSENT ITEM 34.", None, False),
+        ("AFTER TABLE P  ITEM 29.", None, False),
+        ("Addendum Item #41", None, False),
+        ("A Resolution authorizing the Mayor to execute", "A Resolution authorizing the Mayor to execute", False),
+    )
+    for title, description, heading in table:
+        assert is_heading({"title": title, "description": description}) is heading, (title, description)
+    # A row that carries no description key at all, and one with no title.
+    assert is_heading({"title": "ROLL CALL"}) is True
+    assert is_heading({"title": None, "description": None}) is True
+    assert is_heading({"title": None, "description": "The body of an item"}) is False
+
+
+def test_match_rows_calls_a_heading_not_an_item(monkeypatch):
+    """`match_rows` gives a heading `not_an_item`, and it asks `is_heading` for the answer: with
+    that one function made to say no, the same row is read as a PDF row."""
+    from docket.analysis import agenda_match
+
+    row = {"id": 1, "title": "ROLL CALL", "description": None, "item_number": "1"}
+    assert agenda_match.match_rows([row], [_parsed("13")]).rows[0].outcome == "not_an_item"
+
+    monkeypatch.setattr(agenda_match, "is_heading", lambda row: False)
+    assert agenda_match.match_rows([row], [_parsed("13")]).rows[0].outcome == "pdf_row"

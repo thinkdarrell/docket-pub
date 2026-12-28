@@ -14,6 +14,9 @@ from docket.db import db
 from docket.services.maintenance import reactivate_consent_links_without_pull_evidence
 
 
+_TITLE = object()  # the seeded item's description is its title unless a test says otherwise
+
+
 @pytest.fixture
 def seed():
     created = {"meetings": [], "items": [], "votes": []}
@@ -38,11 +41,12 @@ def seed():
         created["meetings"].append(mid)
         return muni, mid
 
-    def item(mid, title="consent item", status="completed"):
+    def item(mid, title="consent item", status="completed", description=_TITLE):
+        # A PDF row by default: no marker in the title, the title again as its description.
         with db() as conn, conn.cursor() as cur:
-            cur.execute("INSERT INTO agenda_items (meeting_id, title, is_consent, processing_status) "
-                        "VALUES (%s, %s, TRUE, %s::processing_status_enum) RETURNING id",
-                        (mid, title, status))
+            cur.execute("INSERT INTO agenda_items (meeting_id, title, description, is_consent, processing_status) "
+                        "VALUES (%s, %s, %s, TRUE, %s::processing_status_enum) RETURNING id",
+                        (mid, title, title if description is _TITLE else description, status))
             iid = cur.fetchone()[0]
             conn.commit()
         created["items"].append(iid)
@@ -72,6 +76,20 @@ def seed():
             conn.commit()
         return lid
 
+    def reason(lid, value=_TITLE):
+        """The link's `deactivated_reason`; with a value, set it first."""
+        with db() as conn, conn.cursor() as cur:
+            if value is not _TITLE:
+                cur.execute("UPDATE vote_agenda_items SET deactivated_reason = %s WHERE id = %s", (value, lid))
+                conn.commit()
+            cur.execute("SELECT deactivated_reason FROM vote_agenda_items WHERE id = %s", (lid,))
+            return cur.fetchone()[0]
+
+    def no_item(vid, value):
+        with db() as conn, conn.cursor() as cur:
+            cur.execute("UPDATE votes SET no_item_reason = %s WHERE id = %s", (value, vid))
+            conn.commit()
+
     def state(lid):
         with db() as conn, conn.cursor() as cur:
             cur.execute("SELECT is_active, provisional FROM vote_agenda_items WHERE id = %s", (lid,))
@@ -85,7 +103,7 @@ def seed():
 
     yield type("Seed", (), {k: staticmethod(v) for k, v in
                             dict(meeting=meeting, item=item, vote=vote, link=link, state=state,
-                                 method=method).items()})
+                                 method=method, reason=reason, no_item=no_item).items()})
     with db() as conn, conn.cursor() as cur:
         if created["votes"]:
             cur.execute("DELETE FROM vote_agenda_items WHERE vote_id = ANY(%s)", (created["votes"],))
@@ -224,3 +242,61 @@ def test_withdraw_elsewhere_in_title_is_restored(seed, title):
 
     assert reactivate_consent_links_without_pull_evidence(muni) == [(mid, 1)]
     assert seed.state(lid)[0] is True
+
+
+# Plan `birmingham-vote-links-stop-the-damage`, M4: what the repair brings back
+# and what it leaves hidden once a hidden link says why.
+
+@pytest.mark.parametrize("reason", ["heading", "near_cue_rematch", "number_ruling", "reread"])
+def test_a_link_hidden_as_a_heading_is_not_brought_back(seed, reason):
+    """The repair is for links the re-parse hid: one with no reason (hidden before the column
+    existed) or `consent_pulled`. A link hidden as a heading, or by any other writer, stays
+    hidden with its reason."""
+    muni, mid = seed.meeting()
+    lid = seed.link(seed.vote(mid), seed.item(mid))
+    seed.reason(lid, reason)
+
+    assert reactivate_consent_links_without_pull_evidence(muni, dry_run=True) == []
+    assert reactivate_consent_links_without_pull_evidence(muni) == []
+    assert seed.state(lid) == (False, True)
+    assert seed.reason(lid) == reason
+
+
+@pytest.mark.parametrize("description", [None, "", "  \n "])
+def test_a_hidden_link_to_a_heading_with_no_reason_is_not_brought_back(seed, description):
+    """A consent link to a heading hidden before the column existed carries no reason; the row
+    itself says it is a heading (no marker, no description) and the link stays hidden."""
+    muni, mid = seed.meeting()
+    lid = seed.link(seed.vote(mid), seed.item(mid, title="COMMUNICATIONS FROM THE CITY CLERK",
+                                              description=description))
+    with_marker = seed.link(seed.vote(mid), seed.item(mid, title="CONSENT ITEM 4. A Resolution", description=description))
+
+    assert reactivate_consent_links_without_pull_evidence(muni) == [(mid, 1)]
+    assert seed.state(lid) == (False, True)
+    # A row with a marker is an item with or without a description.
+    assert seed.state(with_marker) == (True, False)
+
+
+def test_a_link_of_a_vote_ruled_to_have_no_item_is_not_brought_back(seed):
+    muni, mid = seed.meeting()
+    vid = seed.vote(mid)
+    lid = seed.link(vid, seed.item(mid))
+    seed.no_item(vid, "procedural")
+
+    assert reactivate_consent_links_without_pull_evidence(muni) == []
+    assert seed.state(lid) == (False, True)
+
+    seed.no_item(vid, None)
+    assert reactivate_consent_links_without_pull_evidence(muni) == [(mid, 1)]
+    assert seed.state(lid) == (True, False)
+
+
+@pytest.mark.parametrize("reason", [None, "consent_pulled"])
+def test_a_link_brought_back_has_no_reason(seed, reason):
+    muni, mid = seed.meeting()
+    lid = seed.link(seed.vote(mid), seed.item(mid))
+    seed.reason(lid, reason)
+
+    assert reactivate_consent_links_without_pull_evidence(muni) == [(mid, 1)]
+    assert seed.state(lid) == (True, False)
+    assert seed.reason(lid) is None

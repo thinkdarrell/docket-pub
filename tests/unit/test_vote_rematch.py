@@ -42,11 +42,14 @@ def near_cue_meeting():
                 ("65", 2256.0, "A Resolution setting a public hearing December 1, 2026"),
                 ("7", None, "An item ingested before the recording existed"),
             ):
+                # The title again as the description: a row with no leading marker
+                # and no description is a heading, which the re-match writes no
+                # link to (plan `birmingham-vote-links-stop-the-damage`, M5).
                 cur.execute(
-                    """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent,
-                                                 video_timestamp_seconds)
-                       VALUES (%s, %s, %s, FALSE, %s) RETURNING id""",
-                    (mid, title, number, cue),
+                    """INSERT INTO agenda_items (meeting_id, title, description, item_number,
+                                                 is_consent, video_timestamp_seconds)
+                       VALUES (%s, %s, %s, %s, FALSE, %s) RETURNING id""",
+                    (mid, title, title, number, cue),
                 )
                 items[number] = cur.fetchone()["id"]
         conn.commit()
@@ -148,9 +151,10 @@ def test_earlier_item_is_the_latest_with_a_strictly_earlier_cue_second(near_cue_
     with db() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent,
+                """INSERT INTO agenda_items (meeting_id, title, description, item_number, is_consent,
                                              video_timestamp_seconds)
-                   VALUES (%s, 'A Resolution after the pair', '66', FALSE, 2400.0) RETURNING id""",
+                   VALUES (%s, 'A Resolution after the pair', 'A Resolution after the pair', '66', FALSE,
+                           2400.0) RETURNING id""",
                 (near_cue_meeting["meeting_id"],),
             )
             item_66 = cur.fetchone()["id"]
@@ -321,9 +325,10 @@ def test_rematch_dry_run_lists_the_near_cue_move_and_writes_nothing(near_cue_mee
     with db() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent,
+                """INSERT INTO agenda_items (meeting_id, title, description, item_number, is_consent,
                                              video_timestamp_seconds)
-                   VALUES (%s, 'A Resolution read between the two', '2', FALSE, 2100.0)""",
+                   VALUES (%s, 'A Resolution read between the two', 'A Resolution read between the two',
+                           '2', FALSE, 2100.0)""",
                 (mid,),
             )
         conn.commit()
@@ -461,3 +466,191 @@ def test_rematch_leaves_a_near_cue_vote_on_the_first_cued_item(near_cue_meeting)
     assert moves == []
     (row,) = _rows(vid)
     assert row["agenda_item_id"] == items["63"] and row["is_active"] is True
+
+
+# Plan `birmingham-vote-links-stop-the-damage`, M4: the re-match says why it
+# hides a link, clears the reason of a link it brings back, and never brings
+# back a link hidden as a heading.
+
+def _reasons(vote_id):
+    """item id -> (is_active, deactivated_reason) for every link row of the vote."""
+    with db() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                "SELECT agenda_item_id, is_active, deactivated_reason FROM vote_agenda_items WHERE vote_id = %s",
+                (vote_id,),
+            )
+            return {r["agenda_item_id"]: (r["is_active"], r["deactivated_reason"]) for r in cur.fetchall()}
+
+
+def _set_reason(link_id, reason):
+    with db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE vote_agenda_items SET deactivated_reason = %s WHERE id = %s", (reason, link_id))
+        conn.commit()
+
+
+def test_rematch_writes_its_reason_on_the_link_it_hides(near_cue_meeting):
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    near = _vote(mid, 2256.0, link_to=items["64"])
+    far = _vote(mid, 2300.0, link_to=items["64"])
+
+    moves = _moves("birmingham", mid)
+
+    assert [(m.reason, m.link.vote_id) for m in moves] == [("near_cue", near)]
+    assert _reasons(near) == {items["64"]: (False, "near_cue_rematch"), items["3"]: (True, None)}
+    assert _reasons(far) == {items["64"]: (True, None)}
+
+
+@pytest.mark.parametrize("reason", ["near_cue_rematch", "consent_pulled", "number_ruling", "reread"])
+def test_rematch_clears_the_reason_on_a_link_it_revives(near_cue_meeting, reason):
+    """A hidden link for the same vote and the re-match's own target comes back with no
+    reason, whatever writer hid it, a heading's hide excepted (the next test)."""
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    vid = _vote(mid, 2256.0, link_to=items["64"])
+    ghost = _link(vid, items["3"], confidence=0.5, provisional=True, is_active=False)
+    _set_reason(ghost, reason)
+
+    moves = _moves("birmingham", mid)
+
+    assert [m.reason for m in moves] == ["near_cue"]
+    assert _reasons(vid) == {items["64"]: (False, "near_cue_rematch"), items["3"]: (True, None)}
+    assert {r["agenda_item_id"]: r["id"] for r in _rows(vid)}[items["3"]] == ghost
+
+
+def test_rematch_does_not_revive_a_link_hidden_as_a_heading(near_cue_meeting):
+    """The target row holds a link hidden as `heading`: the upsert leaves that row as it is,
+    not a column written, and the vote ends with no active link, as it does when the target
+    holds a manual tombstone."""
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    vid = _vote(mid, 2256.0, link_to=items["64"])
+    ghost = _link(vid, items["3"], confidence=0.5, provisional=True, is_active=False)
+    _set_reason(ghost, "heading")
+    before = {r["id"]: r for r in _rows(vid)}[ghost]
+
+    moves = _moves("birmingham", mid)
+
+    assert [m.reason for m in moves] == ["near_cue"]
+    assert {r["id"]: r for r in _rows(vid)}[ghost] == before
+    assert _reasons(vid) == {items["64"]: (False, "near_cue_rematch"), items["3"]: (False, "heading")}
+
+
+# Plan `birmingham-vote-links-stop-the-damage`, M5 (added on 2026-12-28): when the row the
+# near-cue rule names is a heading, the re-match writes nothing for the vote. The matcher's
+# timestamp rule writes no link to a heading (M2), and a re-match that has no item to move a
+# vote to does not take away the link it has.
+
+def _cued_row(meeting_id, title, cue, *, description=None, number=None):
+    """Insert one more cued row into the meeting. Returns its id."""
+    with db() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                """INSERT INTO agenda_items (meeting_id, title, description, item_number, is_consent,
+                                             video_timestamp_seconds)
+                   VALUES (%s, %s, %s, %s, FALSE, %s) RETURNING id""",
+                (meeting_id, title, description, number, cue),
+            )
+            row_id = cur.fetchone()["id"]
+        conn.commit()
+    return row_id
+
+
+@pytest.mark.parametrize("dry_run", [True, False])
+@pytest.mark.parametrize("description", [None, "", "  \n "])
+def test_rematch_writes_nothing_when_the_row_it_names_is_a_heading(near_cue_meeting, dry_run, description):
+    """Rows cued at 2145 (item 3), 2200 (a heading) and 2256 (items 64 and 65). A vote at
+    2256 stored on item 64 is within the near-cue window, and the row cued before it is the
+    heading: no link to the heading is written, the stored link is left as it is, column
+    for column, and the vote is reported as left alone, the heading named, in a dry run
+    and in a writing run alike."""
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    heading = _cued_row(mid, "OLD AND NEW BUSINESS", 2200.0, description=description)
+    vid = _vote(mid, 2256.0, link_to=items["64"])
+    before = _rows(vid)
+
+    moves = _moves("birmingham", mid, dry_run=dry_run)
+
+    assert [(m.reason, m.link.vote_id) for m in moves] == [("heading", vid)]
+    move = moves[0]
+    assert move.link.item_id == items["64"]
+    assert (move.new_item_id, move.new_item_number, move.new_cue) == (heading, None, pytest.approx(2200.0))
+    assert (move.new_gap, move.new_confidence) == (None, None)
+    assert _rows(vid) == before
+    assert _reasons(vid) == {items["64"]: (True, None)}
+
+
+def test_rematch_still_moves_a_vote_to_a_row_with_a_marker_and_no_description(near_cue_meeting):
+    """The rule is `is_heading`, not "no description": a player row (a leading marker, no
+    description) cued before the vote is an item, and the vote is moved to it."""
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    player = _cued_row(mid, "ITEM 4.\nA Resolution fixing a lien", 2200.0, number="9")
+    vid = _vote(mid, 2256.0, link_to=items["64"])
+
+    moves = _moves("birmingham", mid)
+
+    assert [(m.reason, m.new_item_id) for m in moves] == [("near_cue", player)]
+    assert _reasons(vid) == {items["64"]: (False, "near_cue_rematch"), player: (True, None)}
+
+
+def test_rematch_returns_the_moves_then_the_cue_changed_then_the_headings(near_cue_meeting):
+    """One vote of each kind in one run: the move is written, the other two are not, and a
+    second run moves nothing and reports the same two as left alone."""
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    heading = _cued_row(mid, "ROLL CALL", 2000.0)
+    # Within 15 s of item 63's cue (2085); the row cued before it is the heading.
+    under_heading = _vote(mid, 2090.0, link_to=items["63"])
+    moved = _vote(mid, 2256.0, link_to=items["64"])
+    stale = _vote(mid, 2300.0, link_to=items["3"])
+
+    first = _moves("birmingham", mid)
+    second = _moves("birmingham", mid)
+
+    assert [(m.reason, m.link.vote_id) for m in first] == [
+        ("near_cue", moved), ("cue_changed", stale), ("heading", under_heading),
+    ]
+    assert first[2].new_item_id == heading
+    assert [(m.reason, m.link.vote_id) for m in second] == [
+        ("cue_changed", stale), ("heading", under_heading),
+    ]
+    assert _reasons(under_heading) == {items["63"]: (True, None)}
+    assert _reasons(moved) == {items["64"]: (False, "near_cue_rematch"), items["3"]: (True, None)}
+
+
+@pytest.mark.parametrize("dry_run", [True, False])
+def test_the_rematch_script_prints_a_heading_as_left_alone_and_not_as_a_move(near_cue_meeting, dry_run, capsys):
+    from scripts.rematch_near_cue_votes import main
+
+    mid = near_cue_meeting["meeting_id"]
+    items = near_cue_meeting["items"]
+    heading = _cued_row(mid, "OLD AND NEW BUSINESS", 2200.0)
+    vid = _vote(mid, 2256.0, link_to=items["64"])
+
+    assert main(["--city", "birmingham"] + (["--dry-run"] if dry_run else [])) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert [line for line in lines if f"vote {vid} " in line] == [
+        f"left alone (the row the rule names is a heading): vote {vid}  meeting {mid}"
+        f"  item 64 (id {items['64']}, cue 2256.0s) stays; the row cued before 2256.0s"
+        f" is item id {heading} (cue 2200.0s), a heading",
+    ]
+    verb = "would be written" if dry_run else "written"
+    assert lines[-1] == f"0 moves on 0 meetings {verb}; 0 left alone (cue changed); 1 left alone (heading)"
+    assert _reasons(vid) == {items["64"]: (True, None)}
+
+
+def test_the_rematch_scripts_last_line_is_as_it_was_when_no_row_named_is_a_heading(near_cue_meeting, capsys):
+    from scripts.rematch_near_cue_votes import main
+
+    mid = near_cue_meeting["meeting_id"]
+    _vote(mid, 2256.0, link_to=near_cue_meeting["items"]["64"])
+
+    assert main(["--city", "birmingham", "--dry-run"]) == 0
+
+    assert capsys.readouterr().out.splitlines()[-1] == (
+        "1 moves on 1 meetings would be written; 0 left alone (cue changed)")

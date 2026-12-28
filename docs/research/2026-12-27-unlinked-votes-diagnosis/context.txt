@@ -1,0 +1,55 @@
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+         run_at_utc         
+----------------------------
+ 2026-12-28 05:15:35.925727
+(1 row)
+
+== item text by era
+   era   | items | headings | marker_no_text | title_cut_no_description | has_description | avg_title_chars | avg_description_chars | max_description_chars 
+---------+-------+----------+----------------+--------------------------+-----------------+-----------------+-----------------------+-----------------------
+ 2008-15 | 23594 |     4607 |           5662 |                     9142 |               0 |             164 |                       |                     0
+ 2016-23 | 26045 |     4260 |            523 |                    14744 |               0 |             230 |                       |                     0
+ 2024-26 |  9152 |     1315 |             31 |                      151 |            7542 |             365 |                   951 |                 58699
+(3 rows)
+
+== vote text window by era (minutes votes)
+   era   | votes | no_raw_text | window_holds_an_earlier_tally | window_shows_a_start | window_is_mid_document_only | has_caption | has_motion_text | avg_raw_chars 
+---------+-------+-------------+-------------------------------+----------------------+-----------------------------+-------------+-----------------+---------------
+ 2008-15 |  5361 |           0 |                          2761 |                 2677 |                        1786 |           0 |               0 |          1838
+ 2016-23 |  3718 |           0 |                          1676 |                 1549 |                        1525 |           0 |               0 |          1818
+ 2024-26 |  1162 |           0 |                           589 |                  530 |                         430 |           0 |               0 |          1813
+(3 rows)
+
+== other link kinds that point at headings
+ association_type |    source    | active_links | to_heading | to_item_flagged_consent 
+------------------+--------------+--------------+------------+-------------------------
+ consent_named    | minutes_text |        26011 |       1514 |                   26009
+ consent_implicit | minutes_text |        11891 |         65 |                   11891
+ explicit         | minutes_text |         5377 |       1748 |                    1218
+ explicit         | video_ocr    |          279 |         17 |                     104
+(4 rows)
+
+== headings flagged as consent items, and consent items per meeting
+ headings_flagged_consent | consent_items | titled_consent_not_flagged | flagged_without_consent_in_title 
+--------------------------+---------------+----------------------------+----------------------------------
+                     1661 |         38704 |                          3 |                             1901
+(1 row)
+
+== full minutes text held, Birmingham
+   era   | meetings_with_minutes_votes | meetings_with_full_text | avg_chars 
+---------+-----------------------------+-------------------------+-----------
+ 2008-15 |                         364 |                       0 |          
+ 2016-23 |                         332 |                       0 |          
+ 2024-26 |                         128 |                      44 |    182117
+(3 rows)
+
+== how long is the own passage of a vote (previous tally to its own tally), against the 1,500 characters the matcher sees
+ sampled | located_in_full_text | own_under_600 | own_600_to_1500 | own_1500_to_5000 | own_over_5000 | median_own_chars 
+---------+----------------------+---------------+-----------------+------------------+---------------+------------------
+     360 |                  360 |            86 |             140 |               58 |            76 |             1090
+(1 row)
+

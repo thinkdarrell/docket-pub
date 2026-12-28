@@ -1,0 +1,48 @@
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+         run_at_utc         
+----------------------------
+ 2026-12-28 05:09:08.384936
+(1 row)
+
+   match_method    | links | to_header_item | pct_header | to_item_with_no_title_text | header_2024_26 
+-------------------+-------+----------------+------------+----------------------------+----------------
+                   |  5377 |           1708 |       31.8 |                         34 |             80
+ structured_fact   |  2974 |            171 |        5.7 |                          0 |              8
+ text_similarity   |  2027 |           1457 |       71.9 |                         31 |             69
+ item_number       |   201 |             80 |       39.8 |                          3 |              3
+ resolution_number |   175 |              0 |        0.0 |                          0 |              0
+(5 rows)
+
+ title_start_of_items_without_an_item_marker_pre2024 | count 
+-----------------------------------------------------+-------
+ ROLL CALL                                           |   613
+ REQUEST FROM THE PUBLIC                             |   222
+ OLD AND NEW BUSINESS                                |   203
+ COMMUNICATIONS FROM THE CITY CLERK                  |   159
+ CONSIDERATION OF CONSENT AGENDA                     |    73
+ APPROVAL OF CONSENT AGENDA                          |    52
+ COMMUNICATIONS FROM THE MAYOR                       |    30
+ APPROVAL OF THE CONSENT AGENDA                      |    29
+ PLEDGE OF ALLEGIANCE: COUNCIL PRE                   |    26
+ PLEDGE OF ALLEGIANCE: COUNCIL PRES                  |    23
+ PRESENTATIONS                                       |    21
+ REQUESTS FROM THE PUBLIC                            |    19
+ PLEDGE OF ALLEGIANCE: COUNCILOR JA                  |    14
+ PLEDGE OF ALLEGIANCE: COUNCILMEMBE                  |    14
+ COMMUNICATION FROM THE CITY CLERK                   |    11
+ PRESENTATION OF THE MAYOR'S PROPOS                  |    11
+ UC REQUEST COUNCILLOR AUSTIN RESOL                  |     8
+ MAYOR BELL RECOGNIZED COUNCILMEMBE                  |     8
+ NOMINATIONS TO BOARDS AND AGENCIES                  |     7
+ INVOCATION: ASSOCIATED MINISTER AN                  |     6
+ APPROVAL OF MINUTES FROM PREVIOUS                   |     6
+ PLEDGE OF ALLEGIANCE: COUNCILOR KI                  |     5
+ INVOCATION: FATHER ALEX STEINMILLE                  |     4
+ INVOCATION: REVEREND KELVIN J. ANT                  |     4
+ INVOCATION: THE REVEREND DR. JAYNE                  |     4
+(25 rows)
+

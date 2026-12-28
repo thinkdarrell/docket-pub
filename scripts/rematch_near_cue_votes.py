@@ -15,10 +15,14 @@ attachments and, for each one the rule now places elsewhere, deactivates
 the old ``vote_agenda_items`` row and inserts (or revives) the new one, in
 one transaction. Nothing is deleted; a manual link is never touched; a link
 whose stored item is no longer even the latest cue before its vote (cue
-points changed after matching) is listed as left alone and not moved.
+points changed after matching) is listed as left alone and not moved, and so
+is a link whose new item would be a heading (a cued row with no leading
+marker and no description, such as ``OLD AND NEW BUSINESS``): no vote is
+linked to a heading, and its stored link stays.
 
-It prints one line per move, one per link left alone, and the totals. A
-second run after the write prints zero moves. Dry run first; the order the
+It prints one line per move, one per link left alone, and the totals; the
+last line ends ``; <n> left alone (heading)`` when a row named is a heading.
+A second run after the write prints zero moves. Dry run first; the order the
 operator runs it in, with the count query before and after, is in
 docs/specs/operations.md ("Railway specifics"):
     python scripts/rematch_near_cue_votes.py --city birmingham --dry-run
@@ -49,6 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     meetings: set[int] = set()
     moved = 0
     left = 0
+    headings = 0
     for m in moves:
         link = m.link
         if m.reason == "near_cue":
@@ -60,6 +65,13 @@ def main(argv: list[str] | None = None) -> int:
                   f" gap {link.gap:.1f}s)"
                   f" -> item {m.new_item_number} (id {m.new_item_id}, cue {m.new_cue:.1f}s,"
                   f" gap {m.new_gap:.1f}s), confidence {m.new_confidence}")
+        elif m.reason == "heading":
+            headings += 1
+            print(f"left alone (the row the rule names is a heading): vote {link.vote_id}"
+                  f"  meeting {link.meeting_id}"
+                  f"  item {link.item_number} (id {link.item_id}, cue {link.item_cue:.1f}s) stays;"
+                  f" the row cued before {link.vote_timestamp:.1f}s"
+                  f" is item id {m.new_item_id} (cue {m.new_cue:.1f}s), a heading")
         else:
             left += 1
             print(f"left alone (cue changed): vote {link.vote_id}  meeting {link.meeting_id}"
@@ -67,7 +79,8 @@ def main(argv: list[str] | None = None) -> int:
                   f" is no longer the latest cue before {link.vote_timestamp:.1f}s")
 
     verb = "would be written" if args.dry_run else "written"
-    print(f"{moved} moves on {len(meetings)} meetings {verb}; {left} left alone (cue changed)")
+    print(f"{moved} moves on {len(meetings)} meetings {verb}; {left} left alone (cue changed)"
+          + (f"; {headings} left alone (heading)" if headings else ""))
     return 0
 
 

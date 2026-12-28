@@ -1,0 +1,1009 @@
+{
+ "tests": [
+  "tests/services/test_heading_links.py"
+ ],
+ "removals": [
+  {
+   "label": "a ruling's word is one of the two reasons",
+   "file": "src/docket/services/heading_links.py",
+   "find": "r\"^- vote (\\d+) \\| (procedural|off_agenda) \\| (\\S.*)$\"",
+   "replace": "r\"^- vote (\\d+) \\| (\\w+) \\| (\\S.*)$\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a ruling gives a reason",
+   "file": "src/docket/services/heading_links.py",
+   "find": "r\"^- vote (\\d+) \\| (procedural|off_agenda) \\| (\\S.*)$\"",
+   "replace": "r\"^- vote (\\d+) \\| (procedural|off_agenda) \\| (.*)$\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "every line that begins `- vote ` must be a ruling",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        match = _NO_ITEM_RULING_RE.match(line)\n        if match is None:\n",
+   "replace": "        match = _NO_ITEM_RULING_RE.match(line)\n        if match is None:\n            continue\n        if match is None:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "only a line that begins `- vote ` is read as a ruling",
+   "file": "src/docket/services/heading_links.py",
+   "find": "if not line.startswith(\"- vote \"):",
+   "replace": "if not line.lstrip().startswith(\"- vote \"):",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a vote is ruled on once",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if vote_id in seen:\n",
+   "replace": "        if False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the second ruling names the line of the first",
+   "file": "src/docket/services/heading_links.py",
+   "find": ", ruled on at line {seen[vote_id]}\")",
+   "replace": "\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the reason is read without trailing space",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\"reason\": match.group(3).rstrip()})",
+   "replace": "\"reason\": match.group(3)})",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a vote that does not exist is said to be so",
+   "file": "src/docket/services/heading_links.py",
+   "find": "    if row[\"found\"] is None:\n        return \"no such vote\"\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a vote of another city is left alone",
+   "file": "src/docket/services/heading_links.py",
+   "find": "(m.municipality_id = %s AND v.minutes_reader IS NULL) AS the_citys",
+   "replace": "(%s IS NOT NULL AND v.minutes_reader IS NULL) AS the_citys",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a vote written by a minutes reader is left alone",
+   "file": "src/docket/services/heading_links.py",
+   "find": "(m.municipality_id = %s AND v.minutes_reader IS NULL) AS the_citys",
+   "replace": "(m.municipality_id = %s) AS the_citys",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a vote that carries the reason ruled is `already marked`",
+   "file": "src/docket/services/heading_links.py",
+   "find": "    if row[\"no_item_reason\"] == ruling:\n        return f\"already marked {ruling}\"\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a vote that carries another reason is left alone",
+   "file": "src/docket/services/heading_links.py",
+   "find": "    if row[\"no_item_reason\"] is not None:\n        return f\"already marked",
+   "replace": "    if False:\n        return f\"already marked",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a vote with an active link is left alone",
+   "file": "src/docket/services/heading_links.py",
+   "find": "    if row[\"linked\"]:\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a hidden link is not an active link (the states)",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE vai.vote_id = v.id AND vai.is_active) AS linked",
+   "replace": "WHERE vai.vote_id = v.id) AS linked",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a vote not of the city is asked before its mark",
+   "file": "src/docket/services/heading_links.py",
+   "find": "    if not row[\"the_citys\"]:\n        return f\"not a vote of {slug} without a minutes reader, left alone\"\n    if row[\"no_item_reason\"] == ruling:\n        return f\"already marked {ruling}\"\n",
+   "replace": "    if row[\"no_item_reason\"] == ruling:\n        return f\"already marked {ruling}\"\n    if not row[\"the_citys\"]:\n        return f\"not a vote of {slug} without a minutes reader, left alone\"\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ],
+   "survives": "No fixture holds a marked vote of another city or of a minutes reader, and the command never makes one: it marks only a vote of the city without a reader. The order is the Plan of Work's, and either order leaves such a vote alone."
+  },
+  {
+   "label": "the statement's guard: still unmarked",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\n   AND v.no_item_reason IS NULL\n   AND v.minutes_reader IS NULL",
+   "replace": "\n   AND v.minutes_reader IS NULL",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the statement's guard: no minutes reader",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\n   AND v.no_item_reason IS NULL\n   AND v.minutes_reader IS NULL",
+   "replace": "\n   AND v.no_item_reason IS NULL",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the statement's guard: a vote of the city",
+   "file": "src/docket/services/heading_links.py",
+   "find": "   AND EXISTS (SELECT 1 FROM meetings m WHERE m.id = v.meeting_id AND m.municipality_id = %s)",
+   "replace": "   AND %s IS NOT NULL",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the statement's guard: no active link",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\n   AND NOT EXISTS (SELECT 1 FROM vote_agenda_items vai WHERE vai.vote_id = v.id AND vai.is_active)\"\"\"",
+   "replace": "\"\"\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the statement's guard reads active links only",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE vai.vote_id = v.id AND vai.is_active)\"\"\"",
+   "replace": "WHERE vai.vote_id = v.id)\"\"\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the statement writes no other column",
+   "file": "src/docket/services/heading_links.py",
+   "find": "   SET no_item_reason = ruled.reason\n",
+   "replace": "   SET no_item_reason = ruled.reason, needs_review = TRUE\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the statement writes the reason ruled",
+   "file": "src/docket/services/heading_links.py",
+   "find": "   SET no_item_reason = ruled.reason\n",
+   "replace": "   SET no_item_reason = 'procedural'\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a dry run declares its transaction read-only",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not write:\n            cur.execute(\"SET TRANSACTION READ ONLY\")\n        if not _has_column(cur, \"votes\", \"no_item_reason\"):",
+   "replace": "        if not _has_column(cur, \"votes\", \"no_item_reason\"):",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a writing run does not declare its transaction read-only",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not write:\n            cur.execute(\"SET TRANSACTION READ ONLY\")\n        if not _has_column(cur, \"votes\", \"no_item_reason\"):",
+   "replace": "        if True:\n            cur.execute(\"SET TRANSACTION READ ONLY\")\n        if not _has_column(cur, \"votes\", \"no_item_reason\"):",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a database without the column is refused",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not _has_column(cur, \"votes\", \"no_item_reason\"):\n            raise Refused(",
+   "replace": "        if False:\n            raise Refused(",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the column looked for is the mark's",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not _has_column(cur, \"votes\", \"no_item_reason\"):\n            raise Refused(",
+   "replace": "        if not _has_column(cur, \"votes\", \"id\"):\n            raise Refused(",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the column is looked for in the table named",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE table_schema = current_schema() AND table_name = %s AND column_name = %s",
+   "replace": "WHERE table_schema = current_schema() AND %s IS NOT NULL AND column_name = %s",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the column is looked for in the schema in use",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE table_schema = current_schema() AND table_name = %s",
+   "replace": "WHERE table_name = %s",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ],
+   "survives": "The test database has one schema that holds the tables, so the clause filters nothing there (the M6 removals file holds the same survivor). It stays: on a server where another schema held the table with the column, the read without it would answer for the wrong table."
+  },
+  {
+   "label": "a writing run needs its count and its save file",
+   "file": "src/docket/services/heading_links.py",
+   "find": "    if write and (expect is None or save_path is None):\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a writing run needs both, not one of the two",
+   "file": "src/docket/services/heading_links.py",
+   "find": "(expect is None or save_path is None)",
+   "replace": "(expect is None and save_path is None)",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "nothing is written without `write`: the default",
+   "file": "src/docket/services/heading_links.py",
+   "find": "rulings: list[dict], *, write: bool = False, expect",
+   "replace": "rulings: list[dict], *, write: bool = True, expect",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no vote to mark is `nothing to do`, before the count is looked at",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not to_mark:\n            return result\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a count that is not the one expected is refused",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if expect is not None and len(to_mark) != expect:\n",
+   "replace": "        if False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a count under the one expected is refused as one over it is",
+   "file": "src/docket/services/heading_links.py",
+   "find": "len(to_mark) != expect:",
+   "replace": "len(to_mark) > expect:",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a count over the one expected is refused as one under it is",
+   "file": "src/docket/services/heading_links.py",
+   "find": "len(to_mark) != expect:",
+   "replace": "len(to_mark) < expect:",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a dry run stops before the lock and the file",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not write:\n            result[\"outcome\"] = DRY_RUN\n            return result\n\n        # The rows as they stand, locked: no other writer changes one, or links one,",
+   "replace": "        # The rows as they stand, locked: no other writer changes one, or links one,",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the rows are read under a lock",
+   "file": "src/docket/services/heading_links.py",
+   "find": "cur.execute(\"SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id FOR UPDATE\",",
+   "replace": "cur.execute(\"SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id\",",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the lock is one a new link's reference waits on",
+   "file": "src/docket/services/heading_links.py",
+   "find": "cur.execute(\"SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id FOR UPDATE\",",
+   "replace": "cur.execute(\"SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id FOR NO KEY UPDATE\",",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the rows are saved in id order",
+   "file": "src/docket/services/heading_links.py",
+   "find": "cur.execute(\"SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id FOR UPDATE\",",
+   "replace": "cur.execute(\"SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id DESC FOR UPDATE\",",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the save file holds the rows",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\"marked\": [dict(row) for row in cur.fetchall()]}",
+   "replace": "\"marked\": []}",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the save file names the city",
+   "file": "src/docket/services/heading_links.py",
+   "find": "document = {\"slug\": slug, \"marked\":",
+   "replace": "document = {\"slug\": \"\", \"marked\":",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a save file that exists is never written over",
+   "file": "src/docket/services/heading_links.py",
+   "find": "document = {\"slug\": slug, \"marked\": [dict(row) for row in cur.fetchall()]}\n        try:\n            handle = open(save_path, \"x\")",
+   "replace": "document = {\"slug\": slug, \"marked\": [dict(row) for row in cur.fetchall()]}\n        try:\n            handle = open(save_path, \"w\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the rows are saved before the statement",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            with handle:\n                json.dump(document, handle, default=str, indent=1)\n                handle.write(\"\\n\")\n            cur.execute(_MARK_SQL, ([ruling[\"vote_id\"] for ruling in to_mark],\n                                    [ruling[\"ruling\"] for ruling in to_mark], city_id))\n",
+   "replace": "            cur.execute(_MARK_SQL, ([ruling[\"vote_id\"] for ruling in to_mark],\n                                    [ruling[\"ruling\"] for ruling in to_mark], city_id))\n            with handle:\n                json.dump(document, handle, default=str, indent=1)\n                handle.write(\"\\n\")\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a row count that is short is refused",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            if cur.rowcount != len(to_mark):\n",
+   "replace": "            if False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a refusal is raised, so the transaction is rolled back",
+   "file": "src/docket/services/heading_links.py",
+   "find": "                raise Refused(\n                    f\"refused: {cur.rowcount} rows would change where {len(to_mark)} were to be marked; rolled back\")\n",
+   "replace": "                save_path.unlink()\n                return {**result, \"outcome\": NOT_AS_EXPECTED}\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the save file is taken away when nothing was written",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            result[\"marked\"] = cur.rowcount\n        except BaseException:\n            # Nothing of this transaction is kept, so the file would describe a write\n            # that was not made.\n            save_path.unlink()\n            raise\n",
+   "replace": "            result[\"marked\"] = cur.rowcount\n        except BaseException:\n            # Nothing of this transaction is kept, so the file would describe a write\n            # that was not made.\n            raise\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the save file is taken away after an interrupt too",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            result[\"marked\"] = cur.rowcount\n        except BaseException:\n            # Nothing of this transaction is kept, so the file would describe a write\n            # that was not made.\n            save_path.unlink()\n            raise\n",
+   "replace": "            result[\"marked\"] = cur.rowcount\n        except Exception:\n            # Nothing of this transaction is kept, so the file would describe a write\n            # that was not made.\n            save_path.unlink()\n            raise\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the result says how many were marked",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            result[\"marked\"] = cur.rowcount\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the states are in the order of the rulings",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        for ruling in rulings:\n            state = _ruled_state(",
+   "replace": "        for ruling in reversed(rulings):\n            state = _ruled_state(",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the check declares its transaction read-only",
+   "file": "src/docket/services/heading_links.py",
+   "find": "cur.execute(\"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY\")",
+   "replace": "cur.execute(\"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the check reads one snapshot",
+   "file": "src/docket/services/heading_links.py",
+   "find": "cur.execute(\"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY\")",
+   "replace": "cur.execute(\"SET TRANSACTION READ ONLY\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "migrated is both columns: the mark's",
+   "file": "src/docket/services/heading_links.py",
+   "find": "migrated = (_has_column(cur, \"votes\", \"no_item_reason\")\n                    and _has_column(cur, \"vote_agenda_items\", \"deactivated_reason\"))",
+   "replace": "migrated = _has_column(cur, \"vote_agenda_items\", \"deactivated_reason\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "migrated is both columns: the link's reason",
+   "file": "src/docket/services/heading_links.py",
+   "find": "migrated = (_has_column(cur, \"votes\", \"no_item_reason\")\n                    and _has_column(cur, \"vote_agenda_items\", \"deactivated_reason\"))",
+   "replace": "migrated = _has_column(cur, \"votes\", \"no_item_reason\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the mark's column is not read on a database without it",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\"v.no_item_reason\" if migrated else \"NULL::text\"",
+   "replace": "\"v.no_item_reason\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the votes counted are the city's",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\"SELECT count(*) AS n FROM votes v JOIN meetings m ON m.id = v.meeting_id WHERE m.municipality_id = %s\"",
+   "replace": "\"SELECT count(*) AS n FROM votes v JOIN meetings m ON m.id = v.meeting_id WHERE %s IS NOT NULL\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the votes put in a state are the city's",
+   "file": "src/docket/services/heading_links.py",
+   "find": "         WHERE m.municipality_id = %s) s",
+   "replace": "         WHERE %s IS NOT NULL) s",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the four states must add up to the votes",
+   "file": "src/docket/services/heading_links.py",
+   "find": "    if sum(totals.values()) != votes:\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ],
+   "survives": "Within one snapshot no rows can make the two statements disagree, so no test can raise it; the removal `the check reads one snapshot` shows it raise when the figures are read at two moments. It stays: the Plan of Work asks that the function assert the sum, and it is what would say so if a later edit of the states statement dropped or doubled a vote."
+  },
+  {
+   "label": "linked is an active link",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE vai.vote_id = v.id AND vai.is_active) THEN 'linked'",
+   "replace": "WHERE vai.vote_id = v.id) THEN 'linked'",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a marked vote with an active link is linked (and a fault)",
+   "file": "src/docket/services/heading_links.py",
+   "find": "CASE WHEN EXISTS (SELECT 1 FROM vote_agenda_items vai\n                                  WHERE vai.vote_id = v.id AND vai.is_active) THEN 'linked'\n                    WHEN {reason} IS NOT NULL THEN 'no_item'\n",
+   "replace": "CASE WHEN {reason} IS NOT NULL THEN 'no_item'\n                    WHEN EXISTS (SELECT 1 FROM vote_agenda_items vai\n                                  WHERE vai.vote_id = v.id AND vai.is_active) THEN 'linked'\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a marked vote in a meeting with no agenda row is `no item`",
+   "file": "src/docket/services/heading_links.py",
+   "find": "                    WHEN {reason} IS NOT NULL THEN 'no_item'\n                    WHEN NOT EXISTS (SELECT 1 FROM agenda_items ai\n                                      WHERE ai.meeting_id = v.meeting_id) THEN 'source_missing'\n",
+   "replace": "                    WHEN NOT EXISTS (SELECT 1 FROM agenda_items ai\n                                      WHERE ai.meeting_id = v.meeting_id) THEN 'source_missing'\n                    WHEN {reason} IS NOT NULL THEN 'no_item'\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a vote in a meeting with no agenda row is `source missing`",
+   "file": "src/docket/services/heading_links.py",
+   "find": "                    WHEN NOT EXISTS (SELECT 1 FROM agenda_items ai\n                                      WHERE ai.meeting_id = v.meeting_id) THEN 'source_missing'\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "source missing is the vote's own meeting",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE ai.meeting_id = v.meeting_id) THEN 'source_missing'",
+   "replace": "WHERE ai.meeting_id <> v.meeting_id) THEN 'source_missing'",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the first fault counts active links",
+   "file": "src/docket/services/heading_links.py",
+   "find": "                WHERE vai.agenda_item_id = ANY(%s) AND vai.is_active AND vai.is_manual = FALSE\"\"\",\n            (sorted(_headings(cur, city_id)),),",
+   "replace": "                WHERE vai.agenda_item_id = ANY(%s) AND vai.is_manual = FALSE\"\"\",\n            (sorted(_headings(cur, city_id)),),",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the first fault does not count a manual link",
+   "file": "src/docket/services/heading_links.py",
+   "find": "                WHERE vai.agenda_item_id = ANY(%s) AND vai.is_active AND vai.is_manual = FALSE\"\"\",\n            (sorted(_headings(cur, city_id)),),",
+   "replace": "                WHERE vai.agenda_item_id = ANY(%s) AND vai.is_active\"\"\",\n            (sorted(_headings(cur, city_id)),),",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the third fault counts the city's links",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE m.municipality_id = %s AND vai.is_active AND vai.deactivated_reason IS NOT NULL",
+   "replace": "WHERE %s IS NOT NULL AND vai.is_active AND vai.deactivated_reason IS NOT NULL",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the third fault counts active links",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE m.municipality_id = %s AND vai.is_active AND vai.deactivated_reason IS NOT NULL",
+   "replace": "WHERE m.municipality_id = %s AND vai.deactivated_reason IS NOT NULL",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the third fault counts links that carry a reason",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE m.municipality_id = %s AND vai.is_active AND vai.deactivated_reason IS NOT NULL",
+   "replace": "WHERE m.municipality_id = %s AND vai.is_active",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the link's reason is not read on a database without it",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        active_with_reason = None\n        if migrated:\n",
+   "replace": "        active_with_reason = None\n        if True:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the second fault is counted",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        elif row[\"state\"] == \"linked\" and row[\"reason\"] is not None:\n",
+   "replace": "        elif False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the marks are counted by reason",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            by_reason[row[\"reason\"]] += row[\"n\"]\n",
+   "replace": "            by_reason[\"procedural\"] += row[\"n\"]\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a link to a heading fails the check",
+   "file": "src/docket/services/heading_links.py",
+   "find": "result[\"ok\"] = not (to_heading or result[\"linked_and_no_item\"] or active_with_reason)",
+   "replace": "result[\"ok\"] = not (result[\"linked_and_no_item\"] or active_with_reason)",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a marked vote with an active link fails the check",
+   "file": "src/docket/services/heading_links.py",
+   "find": "result[\"ok\"] = not (to_heading or result[\"linked_and_no_item\"] or active_with_reason)",
+   "replace": "result[\"ok\"] = not (to_heading or active_with_reason)",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "an active link that carries a reason fails the check",
+   "file": "src/docket/services/heading_links.py",
+   "find": "result[\"ok\"] = not (to_heading or result[\"linked_and_no_item\"] or active_with_reason)",
+   "replace": "result[\"ok\"] = not (to_heading or result[\"linked_and_no_item\"])",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the years are given only when asked for",
+   "file": "src/docket/services/heading_links.py",
+   "find": "if by_year else None,",
+   "replace": "if True else None,",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the years are in order, a meeting with no date last",
+   "file": "src/docket/services/heading_links.py",
+   "find": "(year[\"year\"] is None, year[\"year\"])",
+   "replace": "(year[\"year\"] is not None, year[\"year\"])",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "without the migration the marks are not available",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        result.update(no_item=None, no_item_by_reason=None, linked_and_no_item=None)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "without the migration a year's marks are not available",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            year[\"no_item\"] = None\n",
+   "replace": "            pass\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the script writes only with --yes",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n",
+   "replace": "            args.city, rulings, write=True, expect=args.expect, save_path=args.save)\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the script writes with --yes",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n",
+   "replace": "            args.city, rulings, write=False, expect=args.expect, save_path=args.save)\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the script hands on the count",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n",
+   "replace": "            args.city, rulings, write=args.yes, expect=None, save_path=args.save)\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the script hands on the save file",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n",
+   "replace": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=Path(str(args.save) + '.other') if args.save else None)\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: a save file that exists exits 2",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n    except FileExistsError as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n",
+   "replace": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n    except FileExistsError as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: a refusal exits 3",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n    except FileExistsError as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n",
+   "replace": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n    except FileExistsError as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: a save file that exists is said on stderr",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n    except FileExistsError as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n",
+   "replace": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n    except FileExistsError as exc:\n        print(str(exc))\n        return 2\n    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: a refusal is said on stderr",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n    except FileExistsError as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n",
+   "replace": "            args.city, rulings, write=args.yes, expect=args.expect, save_path=args.save)\n    except FileExistsError as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n    except heading_links.Refused as exc:\n        print(str(exc))\n        return 3\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: one line per ruling in the file's order",
+   "file": "scripts/hide_heading_links.py",
+   "find": "for state in result[\"states\"])]",
+   "replace": "for state in reversed(result[\"states\"]))]",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: `nothing to do`",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        print(\"\\n\".join([*lines, \"nothing to do\"]))\n        return 0\n    lines.append(f\"would mark=",
+   "replace": "        print(\"\\n\".join([*lines, \"nothing written\"]))\n        return 0\n    lines.append(f\"would mark=",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: `nothing to do` is under the vote lines",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        print(\"\\n\".join([*lines, \"nothing to do\"]))\n        return 0\n    lines.append(f\"would mark=",
+   "replace": "        print(\"\\n\".join([\"nothing to do\"]))\n        return 0\n    lines.append(f\"would mark=",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: the expected figure is printed when given",
+   "file": "scripts/hide_heading_links.py",
+   "find": "(\"\" if args.expect is None else f\" expected={args.expect}\")",
+   "replace": "\"\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: a count not expected exits 3",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        print(\"refused: the count is not the one expected; nothing written\", file=sys.stderr)\n        return 3\n",
+   "replace": "        print(\"refused: the count is not the one expected; nothing written\", file=sys.stderr)\n        return 0\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: a count not expected is said on stderr",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        print(\"refused: the count is not the one expected; nothing written\", file=sys.stderr)\n        return 3\n",
+   "replace": "        print(\"refused: the count is not the one expected; nothing written\")\n        return 3\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: the figures are printed before the refusal",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        print(\"\\n\".join(lines), flush=True)\n        print(\"refused: the count is not",
+   "replace": "        print(\"refused: the count is not",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: the dry run's last line",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        lines.append(\"nothing written; --yes writes\")\n    else:\n        lines.append(f\"marked=",
+   "replace": "        lines.append(\"nothing written\")\n    else:\n        lines.append(f\"marked=",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item: the writing run's last line names the file",
+   "file": "scripts/hide_heading_links.py",
+   "find": "saved={result['save_path']}\")\n    print(\"\\n\".join(lines))\n    return 0\n\n\nNOT_AVAILABLE",
+   "replace": "saved\")\n    print(\"\\n\".join(lines))\n    return 0\n\n\nNOT_AVAILABLE",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item --yes needs its two flags",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            if args.yes and (args.expect is None or args.save is None):\n",
+   "replace": "            if False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item --yes needs both flags, not one",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            if args.yes and (args.expect is None or args.save is None):\n",
+   "replace": "            if args.yes and (args.expect is None and args.save is None):\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no-item --yes without its flags exits 2",
+   "file": "scripts/hide_heading_links.py",
+   "find": "                print(\"no-item --yes needs --expect N and --save FILE\", file=sys.stderr)\n                return 2\n",
+   "replace": "                print(\"no-item --yes needs --expect N and --save FILE\", file=sys.stderr)\n                return 1\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the rulings file is read before the database",
+   "file": "scripts/hide_heading_links.py",
+   "find": "            rulings = heading_links.read_no_item_rulings(args.rulings)\n",
+   "replace": "            rulings = []\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: a fault exits with a status of its own",
+   "file": "scripts/hide_heading_links.py",
+   "find": "CHECK_FAILED = 4",
+   "replace": "CHECK_FAILED = 1",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: a fault exits non-zero",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    return 0 if result[\"ok\"] else CHECK_FAILED",
+   "replace": "    return 0",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: no fault exits 0",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    return 0 if result[\"ok\"] else CHECK_FAILED",
+   "replace": "    return CHECK_FAILED",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: the last line says FAILED",
+   "file": "scripts/hide_heading_links.py",
+   "find": "lines.append(\"check: ok\" if result[\"ok\"] else \"check: FAILED\")",
+   "replace": "lines.append(\"check: ok\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: the last line says ok",
+   "file": "scripts/hide_heading_links.py",
+   "find": "lines.append(\"check: ok\" if result[\"ok\"] else \"check: FAILED\")",
+   "replace": "lines.append(\"check: FAILED\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: a database without the migration is said to be so",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    if not result[\"migrated\"]:\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: a migrated database is not said to lack the migration",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    if not result[\"migrated\"]:\n",
+   "replace": "    if True:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: a figure that was not read is `not available`",
+   "file": "scripts/hide_heading_links.py",
+   "find": "return NOT_AVAILABLE if value is None else str(value)",
+   "replace": "return str(value)",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: a city with no vote",
+   "file": "scripts/hide_heading_links.py",
+   "find": "100 * result['linked'] / votes if votes else 0:.1f",
+   "replace": "100 * result['linked'] / votes:.1f",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: the percentage is of the votes",
+   "file": "scripts/hide_heading_links.py",
+   "find": "100 * result['linked'] / votes if votes else 0:.1f",
+   "replace": "100 * result['linked'] / (votes - result['waiting']) if votes else 0:.1f",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: --by-year is handed on",
+   "file": "scripts/hide_heading_links.py",
+   "find": "by_year=args.by_year)",
+   "replace": "by_year=False)",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: a meeting with no date is printed as such",
+   "file": "scripts/hide_heading_links.py",
+   "find": "{'(no date)' if year['year'] is None else year['year']}",
+   "replace": "{year['year']}",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "check: the year lines are printed",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    for year in result[\"by_year\"] or []:\n        lines.append(",
+   "replace": "    faults = []\n    for year in result[\"by_year\"] or []:\n        faults.append(",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  }
+ ]
+}

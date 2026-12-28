@@ -1,0 +1,27 @@
+# Birmingham: links to a row the heading rule calls a heading that are kept
+
+The written rulings `scripts/hide_heading_links.py list --keep` and `apply --keep` read (`docs/runbooks/birmingham-heading-links.md`, steps 3 and 4). A heading is a stored agenda row with no leading item marker and no description (`docs/specs/votes.md`, "Headings, hidden links and votes with no item"). The rule also catches a few rows that are real business: an item whose marker the clerk mistyped (`IITEM 7`, `P 17.`, `ITEMS 38A`), or one stored with no marker at all (`UC. A Resolution ...`). A link to such a row that reads right is kept by a line here: the apply does not hide it and sets `is_manual` true on it, so that no automatic writer changes it afterwards and the check does not count it as a fault.
+
+The line form, one Markdown list line per link; any line that does not begin `- vote ` is prose, a link is ruled on once, and a line ruled `deactivate` in place of `keep` is allowed and changes nothing:
+
+    - vote <vote id> item <item id> | keep | <reason>
+
+The 17 lines below were proposed by Claude on 2026-12-28, from the read-only listing made on production that day (3,577 active links to a heading, `docs/runbooks/birmingham-heading-links.md`, Record). The operator read them and on 2026-12-28 approved the file as it stands ("ready to approve as-is"). The operator's approval of this file, by merging it as it stands or by editing it first (striking a line, adding one, rewording a reason), is what makes its lines rulings; until then no command that writes has read it. Each proposed line is a link to a row that reads as a real item with a mistyped or missing marker, where the vote's own text matches the item; the bracket after each reason gives the link's id, the meeting's date and the first 60 characters of the row's title, as the listing saved them. A file with no `- vote ` line is a valid file: the apply then keeps nothing and is given `--expect-keep 0`.
+
+- vote 8384 item 45339 | keep | the vote rescinds Resolutions 427-08 and 428-08, which is item 2B (link 158, 2012-07-10, "2B. Motion to rescind Resolution No. 428-08, both approved o")
+- vote 10281 item 54216 | keep | the vote approves the purchase on the State of Alabama bid contract the item names (Long Lewis Ford) (link 41886, 2009-05-19, "A Resolution approving payment to Long Lewis Ford of the Sho")
+- vote 10286 item 54221 | keep | the vote's text is the conditions of the itinerant junk dealer's permit the item names (link 41884, 2009-05-19, "A Resolution relative to the application of Jesse Carl Samue")
+- vote 10119 item 53666 | keep | the vote introduces the ordinance the item prints, $50,000.00 from 30th Way North to Coalburg Road (link 41804, 2009-07-28, "IITEM 7 An Ordinance "TO FURTHER AMEND THE CAPTIAL FUND BUDG")
+- vote 10319 item 54543 | keep | the vote's text is the ordinance designating the Council President to execute contracts (link 41905, 2009-04-07, "NEW ITEM. An Ordinance designating the Council President to ")
+- vote 8618 item 46720 | keep | the vote's text is the resolution on storm recovery in Council District 1 (link 41191, 2012-01-31, "ITEMS 38A Resolution urging the Mayor to declare Council Dis")
+- vote 4707 item 25522 | keep | the motion for unanimous consent on the RD Squared redevelopment ordinance (link 39232, 2017-11-14, "P 17. An Ordinance authorizing the Mayor to execute a Redeve")
+- vote 4708 item 25522 | keep | the adoption that follows vote 4707's motion for unanimous consent on the same ordinance (link 39233, 2017-11-14, "P 17. An Ordinance authorizing the Mayor to execute a Redeve")
+- vote 6310 item 34778 | keep | the vote's text is the hearing notice on stormwater fees the item sets (link 25600, 2015-06-30, "P ADDENDUM ITEM. 58 A Resolution setting a public hearing to")
+- vote 9422 item 50435 | keep | the vote rescinds the limousine certificate, the resolution the item names (link 34123, 2010-09-28, "Resolution Rescinding Resolution 1069-08 Adopted by the Coun")
+- vote 9423 item 50435 | keep | the adoption that follows vote 9422's motion for unanimous consent on the same resolution (link 34124, 2010-09-28, "Resolution Rescinding Resolution 1069-08 Adopted by the Coun")
+- vote 9679 item 52058 | keep | the vote approves the developmental disabilities authority's change of name, the resolution the item prints (link 41583, 2010-03-09, "UC Request Councillor Austin RESOLUTION NO. ________ WHEREAS")
+- vote 3191 item 14703 | keep | the vote approves William Parker's advance account for Montgomery, the travel the item names (link 38086, 2020-10-20, "UC Travel Parker Montgomery 1st M- JH/ WA 2nd-HW/ WA")
+- vote 3192 item 14703 | keep | the adoption that follows vote 3191's motion for unanimous consent on the same resolution (link 38087, 2020-10-20, "UC Travel Parker Montgomery 1st M- JH/ WA 2nd-HW/ WA")
+- vote 4578 item 24738 | keep | the vote allocates $2,500.00 for Birmingham AIDS Outreach, the agreement the item names (link 39166, 2018-02-13, "UC. A Resolution authorizing the Mayor to execute and delive")
+- vote 3313 item 15199 | keep | the vote's text is the ordinance accepting the Mayor's donation of salary (link 38320, 2020-08-18, "UC. CS/HW; CS/WA - An ordinance accepting the donation from ")
+- vote 3314 item 15199 | keep | the adoption that follows vote 3313's motion for unanimous consent on the same ordinance (link 38321, 2020-08-18, "UC. CS/HW; CS/WA - An ordinance accepting the donation from ")

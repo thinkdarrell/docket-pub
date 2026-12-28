@@ -143,6 +143,17 @@ def _update(sql: str, params: tuple) -> None:
         cur.execute(sql, params)
 
 
+def _as_pdf_rows(meeting_id: int, *, but: tuple[int, ...] = ()) -> None:
+    """Give each row of the meeting its title as its description, the shape of a row from the
+    agenda PDF. `_item` seeds no description, and a row with no leading marker and no description
+    is a heading, which the matcher links nothing to and the listing's `next match` (the matcher's
+    own tiers) never names; a test that runs the matcher on the rows, or reads a `next match`,
+    calls this first. `but` names rows left as they are, for a test that pins a row's stored
+    description as empty."""
+    _update("UPDATE agenda_items SET description = title WHERE meeting_id = %s AND NOT (id = ANY(%s))",
+            (meeting_id, list(but)))
+
+
 def _number(vote_id: int):
     with db_cursor() as cur:
         cur.execute("SELECT resolution_number FROM votes WHERE id = %s", (vote_id,))
@@ -1565,18 +1576,21 @@ def test_the_listing_says_what_the_next_match_would_be(linked, tmp_path, capsys)
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     s = linked
+    # Every row but item A, whose stored description this test pins as empty, is a row of the agenda PDF.
+    _as_pdf_rows(s["links_meeting"], but=(s["A"],))
     path = _links_file(tmp_path, s)
     old = read_old_numbers(path)
     records = list_links(SLUG, old["links"], s["cache"], old)
     assert [(r["vote_id"], r["item_id"]) for r in records] == [(s["X"], s["A"]), (s["Y"], s["C"])]
     x, y = records
     assert set(x) == RECORD_KEYS
+    # The meeting is a clip, where the item-number tier is not asked: the words of the title answer.
     assert x["next_match"] == {"item_id": s["B"], "item_number": "7",
                                "title": "A Resolution about paving Elm Street",
-                               "method": "item_number", "same_item": False}
+                               "method": "text_similarity", "same_item": False}
     assert y["next_match"] == {"item_id": s["C"], "item_number": "9",
                                "title": "A Resolution about a sewer easement",
-                               "method": "item_number", "same_item": True}
+                               "method": "text_similarity", "same_item": True}
     assert (x["vote_found"], x["meeting_date"], x["clip"]) == (True, date(2025, 12, 9), LINK_CLIP)
     assert x["link"] == {"is_active": True, "match_method": "resolution_number",
                          "is_manual": False, "association_type": "explicit"}
@@ -1597,9 +1611,9 @@ def test_the_listing_says_what_the_next_match_would_be(linked, tmp_path, capsys)
         "next match: same item=1 another item=1 none=0 consent block=0\n"
         "passage from the minutes=0 from the stored window=2\n"
         f"1. vote {s['X']} item {s['A']} 2025-12-09 clip {LINK_CLIP}: old 1969-25 now NULL; active; "
-        f"found again no; next match item {s['B']} by item_number\n"
+        f"found again no; next match item {s['B']} by text_similarity\n"
         f"2. vote {s['Y']} item {s['C']} 2025-12-09 clip {LINK_CLIP}: old 44-25 now NULL; active; "
-        f"found again no; next match item {s['C']} by item_number (same item)\n"
+        f"found again no; next match item {s['C']} by text_similarity (same item)\n"
     )
     objects = [json.loads(row) for row in out_file.read_text().splitlines()]
     assert [o["k"] for o in objects] == [1, 2]
@@ -1642,11 +1656,12 @@ def test_the_next_match_follows_the_matchers_tiers_in_their_order(linked, tmp_pa
     from docket.services.vote_number_recovery import deactivate_links, list_links
 
     s = linked
+    _as_pdf_rows(s["links_meeting"])
     hospital = _linked_vote(s, HOSPITAL_TEXT, "A", n=5)
     creek = _linked_vote(s, CREEK_TEXT, "A", n=6)
     rules = _linked_vote(s, RULES_TEXT, "A", n=7)
     consent = _linked_vote(s, CONSENT_TEXT, "A", n=8)
-    # It holds a number item A cites and reads ITEM 7: the number tier comes before the item number.
+    # It holds a number item A cites and its words are item B's title: the number tier comes first.
     numbered = _linked_vote(s, X_TEXT, "B", number="1969-25", n=9)
     pairs = [(s["X"], s["A"]), (s["Y"], s["C"]), (hospital, s["A"]), (creek, s["A"]), (rules, s["A"]),
              (consent, s["A"]), (numbered, s["B"])]
@@ -1659,9 +1674,11 @@ def test_the_next_match_follows_the_matchers_tiers_in_their_order(linked, tmp_pa
             for r in list_links(SLUG, pairs, s["cache"], old)
         ]
 
+    # X and Y read `ITEM 7` and `ITEM 9`; the meeting is a clip, where the item-number tier is not
+    # asked, and the words of each title answer.
     expected = [
-        (s["B"], "item_number", False),
-        (s["C"], "item_number", True),
+        (s["B"], "text_similarity", False),
+        (s["C"], "text_similarity", True),
         (s["D"], "structured_fact", False),
         (s["E"], "text_similarity", False),
         None,
@@ -1699,13 +1716,73 @@ def test_the_next_match_follows_the_matchers_tiers_in_their_order(linked, tmp_pa
     # The matcher itself, once every one of the links is hidden, does what the listing said.
     assert deactivate_links(SLUG, pairs, apply=True)["deactivated"] == 7
     match_votes_for_meeting(s["links_meeting"])
-    assert _active_links(s["X"]) == [(s["B"], "item_number")]
+    assert _active_links(s["X"]) == [(s["B"], "text_similarity")]
     assert _active_links(s["Y"]) == []
     assert _active_links(hospital) == [(s["D"], "text_similarity")]
     assert _active_links(creek) == [(s["E"], "text_similarity")]
     assert _active_links(rules) == []
     assert _active_links(consent) == []
     assert _active_links(numbered) == [(s["A"], "resolution_number")]
+
+
+NINE_ELM_TEXT = "ITEM 9\na motion about paving Elm Street" + TALLY
+
+
+def test_the_next_match_leaves_out_headings_and_the_item_number_tier_of_a_clip(linked, tmp_path):
+    """The listing asks the matcher's one owner of the tier order (`first_tier_match`), so it leaves
+    out what the matcher leaves out (plan `birmingham-vote-links-stop-the-damage`, M3).
+
+    The vote reads `ITEM 9`, item C's number, and its words are item B's title. A row with no marker
+    and no description is a heading and is named by no tier; in a clip (a meeting whose id is all
+    digits) the item-number tier is not asked. The matcher's own run, at the end, does what each
+    listing said.
+    """
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+    from docket.services.vote_number_recovery import deactivate_links, list_links
+
+    s = linked
+    vote = _linked_vote(s, NINE_ELM_TEXT, "A", n=5)
+    pairs = [(vote, s["A"])]
+    old = {"numbers": {}, "all_numbers": {}, "links": pairs}
+
+    def said():
+        match = list_links(SLUG, pairs, s["cache"], old)[0]["next_match"]
+        return match if match is None else (match["item_id"], match["method"])
+
+    def set_clip(clip: str) -> None:
+        _update("UPDATE meetings SET external_id = %s WHERE id = %s", (clip, s["links_meeting"]))
+
+    def matched() -> list:
+        """What the matcher does with the vote left with no link at all; the link it writes is taken away."""
+        _update("DELETE FROM vote_agenda_items WHERE vote_id = %s AND is_active", (vote,))
+        match_votes_for_meeting(s["links_meeting"])
+        return _active_links(vote)
+
+    # As the fixture seeds them the rows are headings, and nothing can be named.
+    as_headings = said()
+    assert as_headings is None
+    # The rows of an agenda PDF, in a clip: `ITEM 9` is not asked about, and the words name item B.
+    _as_pdf_rows(s["links_meeting"])
+    in_a_clip = said()
+    assert in_a_clip == (s["B"], "text_similarity")
+    # The same rows in a meeting that is not a clip: the item-number tier answers first, with item C.
+    set_clip("event-77")
+    not_a_clip = said()
+    assert not_a_clip == (s["C"], "item_number")
+    # There too a heading is left out: with item C a heading the number names nothing and the words answer.
+    _update("UPDATE agenda_items SET description = NULL WHERE id = %s", (s["C"],))
+    number_names_a_heading = said()
+    assert number_names_a_heading == (s["B"], "text_similarity")
+
+    # The matcher itself, in each of the four states, once the link is hidden.
+    assert deactivate_links(SLUG, pairs, apply=True)["deactivated"] == 1
+    assert matched() == [number_names_a_heading]
+    _as_pdf_rows(s["links_meeting"])
+    assert matched() == [not_a_clip]
+    set_clip(LINK_CLIP)
+    assert matched() == [in_a_clip]
+    _update("UPDATE agenda_items SET description = NULL WHERE meeting_id = %s", (s["links_meeting"],))
+    assert matched() == []
 
 
 def test_the_listing_reads_the_passage_from_the_minutes_when_cached_and_the_window_otherwise(linked, tmp_path):
@@ -1753,6 +1830,7 @@ def test_a_link_found_again_with_the_recovered_number_is_marked(linked, tmp_path
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     s = linked
+    _as_pdf_rows(s["links_meeting"])
     with db_cursor() as cur:
         amended = _item(cur, s["meeting_id"], "4", "A Resolution amending Resolution No. 1970-25")
         _number_link(cur, s["second"], amended)
@@ -1791,6 +1869,7 @@ def test_a_link_found_again_with_the_recovered_number_is_marked(linked, tmp_path
 
 def test_the_listing_says_how_each_link_stands(linked, tmp_path, capsys):
     s = linked
+    _as_pdf_rows(s["links_meeting"])
     _update("UPDATE vote_agenda_items SET is_active = FALSE WHERE vote_id = %s", (s["Y"],))
     with db_cursor() as cur:
         other_meeting = _meeting(cur, s["other_city_id"], "9030")
@@ -2008,7 +2087,7 @@ def test_deactivate_is_one_statement_and_touches_only_the_ruled_links(linked, mo
     writes = [" ".join(q.split()) for q in _Recording.statements if not q.lstrip().upper().startswith("SELECT")]
     assert len(writes) == 1
     assert writes[0].startswith(
-        "UPDATE vote_agenda_items vai SET is_active = FALSE, updated_at = NOW() FROM (VALUES ")
+        "UPDATE vote_agenda_items vai SET is_active = FALSE, deactivated_reason = 'number_ruling', updated_at = NOW() FROM (VALUES ")
     assert _links_checksum(but=ruled) == others_before
     assert _link_row(s["X"], s["E"])["is_active"] is True
     assert _link_row(bystander, s["A"])["is_active"] is True
@@ -2072,6 +2151,7 @@ def test_the_matchers_next_run_after_a_deactivation(linked, tmp_path, capsys):
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     s = linked
+    _as_pdf_rows(s["links_meeting"])
     old = read_old_numbers(_links_file(tmp_path, s))
     x, y = list_links(SLUG, old["links"], s["cache"], old)
     rulings = _rulings_file(tmp_path, [
@@ -2084,10 +2164,11 @@ def test_the_matchers_next_run_after_a_deactivation(linked, tmp_path, capsys):
 
     match_votes_for_meeting(s["links_meeting"])
 
-    # X is filed under item B by its item number, and its link to A stays hidden: what the listing said.
+    # X is filed under item B by the words of its title (the meeting is a clip, where the item-number
+    # tier is not asked), and its link to A stays hidden: what the listing said.
     assert (x["next_match"]["item_id"], x["next_match"]["method"], x["next_match"]["same_item"]) == (
-        s["B"], "item_number", False)
-    assert _active_links(s["X"]) == [(s["B"], "item_number")]
+        s["B"], "text_similarity", False)
+    assert _active_links(s["X"]) == [(s["B"], "text_similarity")]
     assert _link_row(s["X"], s["A"])["is_active"] is False
     # The matcher chose item C again for Y, and a link it chooses again stays hidden: Y is unfiled.
     assert (y["next_match"]["item_id"], y["next_match"]["same_item"]) == (s["C"], True)
@@ -2134,10 +2215,13 @@ def test_the_next_match_is_asked_with_the_number_the_vote_will_hold(seeded, tmp_
 
     Before M7 the tiers were asked with the number stored now, NULL, and the
     listing said `item <B> by item_number` with or without a withhold file.
+    Since plan `birmingham-vote-links-stop-the-damage`, M3, the item-number
+    tier is not asked in a clip, and with no number the listing says `none`.
     """
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     ids = _vote_that_will_hold_a_number(seeded, tmp_path)
+    _as_pdf_rows(ids["meeting"])
     old = read_old_numbers(ids["old"])
     record = list_links(SLUG, old["links"], seeded["cache"], old)[0]
     assert (record["now"], record["recovered"], record["found_again"]) == (None, "77-25", False)
@@ -2157,7 +2241,7 @@ def test_the_next_match_is_asked_with_the_number_the_vote_will_hold(seeded, tmp_
     assert _script_main()(command + ["--withhold", str(withhold)]) == 0
     assert capsys.readouterr().out.endswith(
         f"1. vote {ids['vote']} item {ids['C']} 2025-12-02 clip {WILL_HOLD_CLIP}: old 9-25 now NULL; "
-        f"active; found again no; next match item {ids['B']} by item_number\n")
+        "active; found again no; next match none\n")
 
     # A number the vote already holds is kept where nothing is recovered, and a recovered one goes before it.
     _update("UPDATE votes SET resolution_number = '77-25' WHERE id = %s", (ids["vote"],))
@@ -2170,6 +2254,7 @@ def test_the_matchers_run_after_the_apply_and_the_deactivation_is_what_the_listi
     from docket.services.vote_number_recovery import list_links, read_old_numbers
 
     ids = _vote_that_will_hold_a_number(seeded, tmp_path)
+    _as_pdf_rows(ids["meeting"])
     old = read_old_numbers(ids["old"])
     said = list_links(SLUG, old["links"], seeded["cache"], old)[0]["next_match"]
     main = _script_main()
@@ -2258,3 +2343,86 @@ def test_the_runbooks_deactivation_first_run_and_second_run(linked, tmp_path, ca
         "deactivated=0\n"
     )
     assert _links_checksum() == after_first
+
+
+def _reason(vote_id: int, item_id: int) -> tuple:
+    """(is_active, deactivated_reason) of the pair's link."""
+    with db_cursor() as cur:
+        cur.execute(
+            "SELECT is_active, deactivated_reason FROM vote_agenda_items WHERE vote_id = %s AND agenda_item_id = %s",
+            (vote_id, item_id),
+        )
+        row = cur.fetchone()
+        return (row["is_active"], row["deactivated_reason"])
+
+
+def test_a_deactivation_by_ruling_writes_its_reason(linked):
+    """Plan `birmingham-vote-links-stop-the-damage`, M4: the link a ruling hides says so
+    (`number_ruling`); a link the statement leaves alone is given no reason, a link hidden
+    before among them, and the listing without the writing flag writes none."""
+    from docket.services.vote_number_recovery import deactivate_links
+
+    s = linked
+    six = _six_links(s)
+    left_alone = ["manual", "by_title", "inactive", "reader", "video", "other_city"]
+    pairs = [six["live"]] + [six[name] for name in left_alone]
+
+    assert deactivate_links(SLUG, pairs)["deactivated"] == 0
+    assert _reason(*six["live"]) == (True, None)
+
+    assert deactivate_links(SLUG, pairs, apply=True)["deactivated"] == 1
+    assert _reason(*six["live"]) == (False, "number_ruling")
+    assert {name: _reason(*six[name]) for name in left_alone} == {
+        "manual": (True, None), "by_title": (True, None), "inactive": (False, None),
+        "reader": (True, None), "video": (True, None), "other_city": (True, None)}
+
+
+def test_the_next_match_of_a_meeting_before_2024_is_the_number_tiers_alone(linked, tmp_path):
+    """For a meeting held before 2024-01-01 the matcher asks neither the shared-facts tier nor the
+    title's-words tier, and the listing, which asks the matcher's one owner of the tier order with
+    the meeting's date, foretells none of their links (plan `birmingham-vote-links-stop-the-damage`,
+    M9). The matcher's own run does what each listing said."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+    from docket.services.vote_number_recovery import _next_match, list_links
+
+    # The date is the caller's to give: a call without it is refused, not answered by every tier.
+    with pytest.raises(TypeError):
+        _next_match({"id": 1, "resolution_number": None, "match_context": None, "raw_text": "a motion"},
+                    [], set(), 1, [], archived=True)
+
+    s = linked
+    words = _linked_vote(s, "a motion about paving Elm Street" + QUIET_TALLY, "A", n=5)
+    facts = _linked_vote(s, HOSPITAL_TEXT, "A", n=6)
+    number = _linked_vote(s, RULES_TEXT, "B", number="1969-25", n=7)
+    pairs = [(words, s["A"]), (facts, s["A"]), (number, s["B"])]
+    old = {"numbers": {}, "all_numbers": {}, "links": pairs}
+    _as_pdf_rows(s["links_meeting"])
+
+    def said() -> list:
+        matches = [record["next_match"] for record in list_links(SLUG, pairs, s["cache"], old)]
+        return [match if match is None else (match["item_id"], match["method"]) for match in matches]
+
+    def held_on(day: date) -> None:
+        _update("UPDATE meetings SET meeting_date = %s WHERE id = %s", (day, s["links_meeting"]))
+
+    def matched() -> list:
+        """What the matcher does with each vote left with no link at all; the links it writes are taken away."""
+        _update("DELETE FROM vote_agenda_items WHERE vote_id = ANY(%s)", ([words, facts, number],))
+        match_votes_for_meeting(s["links_meeting"])
+        filed = [(_active_links(vote) or [None])[0] for vote in (words, facts, number)]
+        return filed
+
+    as_before = [(s["B"], "text_similarity"), (s["D"], "structured_fact"), (s["A"], "resolution_number")]
+    number_alone = [None, None, (s["A"], "resolution_number")]
+    held_on(date(2024, 1, 1))
+    on_the_first_day = said()
+    held_on(date(2023, 12, 31))
+    the_day_before = said()
+    held_on(date(2010, 3, 2))
+    in_2010 = said()
+    assert (on_the_first_day, the_day_before, in_2010) == (as_before, number_alone, number_alone)
+
+    # The matcher, on each side of the cut.
+    assert matched() == number_alone
+    held_on(date(2024, 1, 1))
+    assert matched() == as_before

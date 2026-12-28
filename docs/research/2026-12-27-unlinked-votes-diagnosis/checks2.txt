@@ -1,0 +1,91 @@
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+         run_at_utc         
+----------------------------
+ 2026-12-28 05:27:26.869119
+(1 row)
+
+== database and table sizes
+ database 
+----------
+ 440 MB
+(1 row)
+
+               relname               |  total  
+-------------------------------------+---------
+ agenda_items                        | 178 MB
+ ai_response_cache                   | 62 MB
+ transcript_segments                 | 42 MB
+ agenda_item_badges                  | 38 MB
+ votes                               | 24 MB
+ vote_agenda_items                   | 19 MB
+ votes_backup_2026_05_04             | 15 MB
+ member_votes                        | 15 MB
+ vote_agenda_items_backup_2026_05_04 | 9256 kB
+ meetings                            | 5184 kB
+ transcript_speakers                 | 3992 kB
+ minutes_texts                       | 2928 kB
+(12 rows)
+
+== vote_agenda_items columns; triggers on agenda_items
+                                                                        string_agg                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ id, vote_id, agenda_item_id, association_type, match_method, match_confidence, excerpt_context, provisional, is_manual, is_active, created_at, updated_at
+(1 row)
+
+           tgname            |                                                                  pg_get_triggerdef                                                                   
+-----------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------
+ agenda_items_search_trigger | CREATE TRIGGER agenda_items_search_trigger BEFORE INSERT OR UPDATE ON public.agenda_items FOR EACH ROW EXECUTE FUNCTION agenda_items_search_update()
+(1 row)
+
+== hidden links by kind
+ association_type |     match_method      | count 
+------------------+-----------------------+-------
+ consent_named    | consent_block_named   |   512
+ consent_implicit | consent_block_default |   220
+ explicit         | timestamp             |    77
+ consent_named    | consent_enumerated    |    16
+ explicit         | text_similarity       |     2
+(5 rows)
+
+== section and data_quality on items
+ has_section | items | no_marker_no_description 
+-------------+-------+--------------------------
+           0 | 58791 |                    11209
+(1 row)
+
+== items by number of active one-to-one votes
+ votes_on_item | items 
+---------------+-------
+             1 |  2564
+             2 |   755
+             3 |   162
+             4 |    87
+             5 |    97
+(5 rows)
+
+== motions for unanimous consent with a nay, by stored result
+ result | count 
+--------+-------
+ failed |     1
+ passed |    22
+(2 rows)
+
+== agenda order among one-to-one links that do not point at a heading
+ pairs | same_item | later_item | earlier_item 
+-------+-----------+------------+--------------
+  1535 |       524 |        898 |          113
+(1 row)
+
+== passages in the 44 stored minutes texts: documents opened between one tally and the next
+             passage              | passages | avg_chars | mentions_referral_withdrawal_or_deferral 
+----------------------------------+----------+-----------+------------------------------------------
+ one document opened              |      227 |      2636 |                                        2
+ no document opened (motion only) |       89 |       999 |                                        7
+ consent block                    |       43 |     83012 |                                        0
+ two or more documents opened     |        1 |      3078 |                                        0
+(4 rows)
+

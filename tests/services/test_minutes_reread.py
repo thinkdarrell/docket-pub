@@ -1452,6 +1452,16 @@ def _item(s: dict, clip: str, number: str, title: str, *, amends: str | None = N
         return cur.fetchone()["id"]
 
 
+def _as_pdf_rows(s: dict, clip: str) -> None:
+    """Give each row of the meeting that has no description its title as one, the shape of a row
+    from the agenda PDF. A row with no leading marker and no description is a heading, which the
+    matcher's tiers, and so a `next match`, never name; a test that reads what the tiers answer
+    over rows seeded with no description calls this first."""
+    with db_cursor() as cur:
+        cur.execute("UPDATE agenda_items SET description = title WHERE meeting_id = %s AND description IS NULL",
+                    (_meeting_id(s, clip),))
+
+
 def _link(vote_id: int, item_id: int, *, kind: str = "explicit", method: str = "text_similarity",
           active: bool = True, manual: bool = False) -> None:
     with db_cursor() as cur:
@@ -1575,6 +1585,7 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     ran_on, consent_vote = _seed(seeded, "7404", CONSENT_LATER, on=date(2013, 10, 4))
     named = _item(seeded, "7404", "1", ENGINES, consent=True)
     implicit = _item(seeded, "7404", "2", WAREHOUSE, consent=True)
+    _as_pdf_rows(seeded, "7404")
     for vote_id in (ran_on, consent_vote):
         _link(vote_id, named, kind="consent_named", method="consent_block_named")
         _link(vote_id, implicit, kind="consent_implicit", method="consent_block_default")
@@ -1628,8 +1639,10 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     # The tiers are asked with the surnames of the council on the meeting's day, as the matcher asks them:
     # a member's name is no proper noun of the vote, so the structured-fact tier passes and the title's
     # words answer; the name of somebody not on the council that day is one.
-    remarks, _ = _seed(seeded, "7405", _own(LONG_A, "7405"), on=date(2013, 10, 5))
+    # The meeting is of 2024: the two text tiers are not asked of a meeting held before it (M9).
+    remarks, _ = _seed(seeded, "7405", _own(LONG_A, "7405"), on=date(2024, 10, 5))
     item = _item(seeded, "7405", "1", "Remarks of Councilmember Tyson")
+    _as_pdf_rows(seeded, "7405")
     (cache / "minutes-7405.txt").write_bytes(_own(LONG_A, "7405").encode("utf-8"))
 
     def method() -> str:
@@ -1646,12 +1659,43 @@ def test_plan_links_of_a_corrected_substantive_vote(seeded, tmp_path):
     assert method() == "text_similarity"
     tyson(active=False)
     assert method() == "structured_fact"
-    tyson(term_end=date(2013, 1, 1))
+    tyson(term_end=date(2024, 1, 1))
     assert method() == "structured_fact"
-    tyson(term_start=date(2014, 1, 1))
+    tyson(term_start=date(2025, 1, 1))
     assert method() == "structured_fact"
-    tyson(term_start=date(2013, 1, 1), term_end=date(2014, 1, 1))
+    tyson(term_start=date(2024, 1, 1), term_end=date(2025, 1, 1))
     assert method() == "text_similarity"
+
+
+def test_plan_links_asks_the_tiers_as_the_matcher_does_of_a_clip_and_of_another_meeting(seeded, tmp_path, monkeypatch):
+    """The dry run's `next match` is the matcher's own (`first_tier_match`, through `_next_match` of the
+    recovery), so it is told whether the vote's meeting is a clip, a meeting whose id is all digits,
+    where the item-number tier is not asked (plan `birmingham-vote-links-stop-the-damage`, M3). And a
+    row with no marker and no description, a heading, is named by no tier."""
+    from docket.services import minutes_reread as reread
+
+    in_a_clip, _ = _seed(seeded, "7431", LONG_A, on=date(2013, 10, 1))
+    elsewhere, _ = _seed(seeded, "event-7432", _own(LONG_A, "event-7432"), on=date(2013, 10, 2))
+    for clip in ("7431", "event-7432"):
+        _item(seeded, clip, "1", AVONDALE, amends="1953-13")
+    cache = _cache(tmp_path, "cache", {"7431": LONG_A, "event-7432": _own(LONG_A, "event-7432")})
+    told: dict[int, bool] = {}
+    next_match = reread._next_match
+
+    def recording(vote, items, surnames, item_id, other_items, **kwargs):
+        told[vote["id"]] = kwargs["archived"]
+        return next_match(vote, items, surnames, item_id, other_items, **kwargs)
+
+    monkeypatch.setattr(reread, "_next_match", recording)
+    plan = reread.plan_reread(SLUG, cache)
+
+    assert (told[in_a_clip], told[elsewhere]) == (True, False)
+    assert _entry(plan, in_a_clip)["next_match"]["method"] == "resolution_number"
+
+    # The one row of the clip made a heading: the number its description held names nothing.
+    with db_cursor() as cur:
+        cur.execute("UPDATE agenda_items SET description = NULL WHERE meeting_id = %s", (_meeting_id(seeded, "7431"),))
+    assert _entry(reread.plan_reread(SLUG, cache, ["7431"]), in_a_clip)["next_match"] == "none"
 
 
 def test_plan_links_of_a_corrected_consent_vote_keep_consent_links(seeded, tmp_path):
@@ -1925,7 +1969,7 @@ def test_apply_writes_at_most_five_statements_a_meeting(seeded, tmp_path, monkey
         "DELETE FROM member_votes WHERE vote_id = ANY(",
         "INSERT INTO votes (",
         "INSERT INTO member_votes (",
-        "UPDATE vote_agenda_items vai SET is_active = FALSE, updated_at = NOW() FROM (VALUES (",
+        "UPDATE vote_agenda_items vai SET is_active = FALSE, deactivated_reason = 'reread', updated_at = NOW() FROM (VALUES (",
     ]
     assert len(writes) == 5 and [write.startswith(head) for write, head in zip(writes, heads)] == [True] * 5
     # The rows to change are read once for the save file, in three statements, before the first write.
@@ -2908,3 +2952,81 @@ def test_the_wrong_meeting_is_removed_first_and_its_twin_is_then_reread(seeded, 
         "nothing written",
     ]
     assert not refused.exists() and [_vote_row(vote_id) for vote_id in late] == before
+
+
+def test_apply_writes_reread_on_a_link_it_hides(seeded, tmp_path):
+    """Plan `birmingham-vote-links-stop-the-damage`, M4: the link the re-read hides says so
+    (`reread`); a link it keeps, a manual link and a link hidden before are given no reason."""
+    from docket.services.minutes_reread import apply_reread, plan_reread
+
+    merged, after = _seed(seeded, "7457", LONG_A, on=date(2013, 10, 1))
+    own = _item(seeded, "7457", "1", AVONDALE, amends="1953-13")
+    last = _item(seeded, "7457", "2", SIDEWALK, amends="1954-13")
+    by_hand = _item(seeded, "7457", "3", ENGINES)
+    hidden = _item(seeded, "7457", "4", WAREHOUSE)
+    _link(merged, own)
+    _link(merged, last, method="resolution_number")
+    _link(merged, by_hand, manual=True)
+    _link(merged, hidden, active=False)
+    _link(after, last, method="resolution_number")
+    cache = _cache(tmp_path, "cache", {"7457": LONG_A})
+
+    plan = plan_reread(SLUG, cache)
+    assert _verdicts(_entry(plan, merged)) == {
+        own: "kept", last: "to deactivate", by_hand: "manual", hidden: "inactive"}
+    assert {link["deactivated_reason"] for link in _links_of(merged) + _links_of(after)} == {None}
+
+    result = apply_reread(SLUG, plan, tmp_path / "saved.json")
+
+    assert result["counts"]["links_deactivated"] == 1
+    assert {link["agenda_item_id"]: (link["is_active"], link["deactivated_reason"]) for link in _links_of(merged)} == {
+        own: (True, None), last: (False, "reread"), by_hand: (True, None), hidden: (False, None)}
+    assert [(link["is_active"], link["deactivated_reason"]) for link in _links_of(after)] == [(True, None)]
+
+
+def test_plan_links_of_a_meeting_before_2024_foretell_no_link_by_the_text_tiers(seeded, tmp_path):
+    """For a meeting held before 2024-01-01 the matcher asks neither the shared-facts tier nor the
+    title's-words tier (plan `birmingham-vote-links-stop-the-damage`, M9), and the dry run's
+    `next match`, which is the matcher's own, says `none` where it would have named an item by
+    one of them. On the first day of 2024 it names the item as before."""
+    from docket.services.minutes_reread import plan_reread
+
+    votes, items = {}, {}
+    texts = {clip: _own(LONG_A, clip) for clip in ("7441", "7442")}
+    for clip, on in (("7441", date(2023, 12, 31)), ("7442", date(2024, 1, 1))):
+        votes[clip], _ = _seed(seeded, clip, texts[clip], on=on)
+        items[clip] = _item(seeded, clip, "1", "Remarks of Councilmember Tyson")
+        _as_pdf_rows(seeded, clip)
+    cache = _cache(tmp_path, "cache", texts)
+
+    plan = plan_reread(SLUG, cache)
+
+    assert _entry(plan, votes["7441"])["next_match"] == "none"
+    assert _line_of(plan, votes["7441"]).endswith("; next match none")
+    after = _entry(plan, votes["7442"])["next_match"]
+    assert (after["item_id"], after["method"]) == (items["7442"], "text_similarity")
+
+
+def test_plan_links_of_a_meeting_before_2024_keep_a_link_the_text_tiers_name(seeded, tmp_path):
+    """The link rule of the re-read is not the daily matching and is asked as it was: a link of a
+    tally-corrected vote is kept when the first of all four tiers to answer, on the corrected
+    vote, names its item, in a meeting of any year. So the cut on the two text tiers hides no
+    link of a meeting before 2024 that the re-read kept before it; only the `next match` of a
+    vote left with no link is asked with the meeting's date."""
+    from docket.services.minutes_reread import plan_reread
+
+    text = _own(LONG_A, "7443")
+    kept, _ = _seed(seeded, "7443", text, on=date(2013, 10, 6))
+    named = _item(seeded, "7443", "1", "Remarks of Councilmember Tyson")
+    other = _item(seeded, "7443", "2", SIDEWALK)
+    _as_pdf_rows(seeded, "7443")
+    _link(kept, named)
+    _link(kept, other)
+    cache = _cache(tmp_path, "cache", {"7443": text})
+
+    plan = plan_reread(SLUG, cache)
+
+    entry = _entry(plan, kept)
+    assert entry["kind"] == "tally corrected"
+    assert _verdicts(entry) == {named: "kept", other: "to deactivate"}
+    assert entry["next_match"] is None

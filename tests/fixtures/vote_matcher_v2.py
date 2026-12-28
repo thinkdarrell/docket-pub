@@ -71,18 +71,20 @@ AGENDA_ITEM_1256 = {
     "description": "",
 }
 
-# Distractor agenda items in the same meeting that should NOT match.
+# Distractor agenda items in the same meeting that should NOT match. Each is a
+# PDF row (no marker in the title, the title again as its description): with no
+# description it would be a heading, which the matcher never weighs.
 DISTRACTOR_AGENDA_ITEMS = [
     {
         "id": 1200,
         "item_number": "1",
         "title": "An Ordinance approving the City of Birmingham FY2026 budget",
-        "description": "",
+        "description": "An Ordinance approving the City of Birmingham FY2026 budget",
     },
     {
         "id": 1201,
         "item_number": "2",
         "title": "A Resolution honoring the Birmingham Public Library staff",
-        "description": "",
+        "description": "A Resolution honoring the Birmingham Public Library staff",
     },
 ]

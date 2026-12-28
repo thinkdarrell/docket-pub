@@ -1,0 +1,200 @@
+{
+  "tests": [
+    "tests/unit/test_vote_matcher.py",
+    "tests/services/test_heading_links.py",
+    "tests/services/test_vote_number_recovery.py",
+    "tests/services/test_minutes_reread.py"
+  ],
+  "removals": [
+    {
+      "label": "the cut is taken out: every tier is asked of a meeting of any year",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    if answer or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM):\n        return answer\n",
+      "replace": "    if answer:\n        return answer\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py",
+        "tests/services/test_heading_links.py",
+        "tests/services/test_vote_number_recovery.py",
+        "tests/services/test_minutes_reread.py"
+      ]
+    },
+    {
+      "label": "the first day of the two text tiers is 2024-01-01, not the day after",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "TEXT_TIERS_FROM = date(2024, 1, 1)\n",
+      "replace": "TEXT_TIERS_FROM = date(2024, 1, 2)\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py",
+        "tests/services/test_heading_links.py",
+        "tests/services/test_vote_number_recovery.py",
+        "tests/services/test_minutes_reread.py"
+      ]
+    },
+    {
+      "label": "the first day of the two text tiers is 2024-01-01, not the day before",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "TEXT_TIERS_FROM = date(2024, 1, 1)\n",
+      "replace": "TEXT_TIERS_FROM = date(2023, 12, 31)\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py",
+        "tests/services/test_heading_links.py",
+        "tests/services/test_vote_number_recovery.py",
+        "tests/services/test_minutes_reread.py"
+      ]
+    },
+    {
+      "label": "a meeting of the first day itself is asked the two text tiers",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "meeting_date < TEXT_TIERS_FROM):\n",
+      "replace": "meeting_date <= TEXT_TIERS_FROM):\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the cut is on the meetings before the day, not after it",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "meeting_date < TEXT_TIERS_FROM):\n",
+      "replace": "meeting_date > TEXT_TIERS_FROM):\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "a meeting with no date is asked every tier",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    if answer or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM):\n        return answer\n",
+      "replace": "    if answer or meeting_date is None or meeting_date < TEXT_TIERS_FROM:\n        return answer\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the number tier is asked of a meeting before the day",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    if answer or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM):\n        return answer\n",
+      "replace": "    if meeting_date is not None and meeting_date < TEXT_TIERS_FROM:\n        return None\n    if answer:\n        return answer\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the item-number tier is asked of a meeting before the day that is not a clip",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "        or (None if archived else _try_item_number_match(vote, items))\n    )\n    if answer or",
+      "replace": "        or (None if archived or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM)\n            else _try_item_number_match(vote, items))\n    )\n    if answer or",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the shared-facts tier is off before the day, not the title's-words tier alone",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    if answer or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM):\n        return answer\n    return (\n        _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "replace": "    if answer:\n        return answer\n    answer = _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n    if answer or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM):\n        return answer\n    return _try_keyword_match(vote, items)\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the title's-words tier is off before the day, not the shared-facts tier alone",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "    if answer or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM):\n        return answer\n    return (\n        _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "replace": "    if answer:\n        return answer\n    if meeting_date is not None and meeting_date < TEXT_TIERS_FROM:\n        return _try_keyword_match(vote, items)\n    return (\n        _try_structured_fact_match(vote, items, council_surnames=council_surnames)\n        or _try_keyword_match(vote, items)\n    )\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "first_tier_match has no default for the meeting's date",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "archived: bool, meeting_date: date | None\n) -> tuple",
+      "replace": "archived: bool, meeting_date: date | None = None\n) -> tuple",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "_match_substantive gives the owner the meeting's date",
+      "file": "src/docket/analysis/vote_matcher.py",
+      "find": "                    meeting_date=meeting[\"meeting_date\"],\n",
+      "replace": "                    meeting_date=None,\n",
+      "tests": [
+        "tests/unit/test_vote_matcher.py"
+      ]
+    },
+    {
+      "label": "the recovery's next match gives the owner the date it was given",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "                              meeting_date=meeting_date)\n",
+      "replace": "                              meeting_date=None)\n",
+      "tests": [
+        "tests/services/test_vote_number_recovery.py",
+        "tests/services/test_minutes_reread.py"
+      ]
+    },
+    {
+      "label": "the recovery's next match has no default for the meeting's date",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "other_items: list[int], *, archived: bool, meeting_date: date | None):\n",
+      "replace": "other_items: list[int], *, archived: bool, meeting_date: date | None = None):\n",
+      "tests": [
+        "tests/services/test_vote_number_recovery.py"
+      ]
+    },
+    {
+      "label": "the recovery's listing gives the next match the date of the vote's meeting",
+      "file": "src/docket/services/vote_number_recovery.py",
+      "find": "archived=is_archived_meeting(vote[\"clip\"]), meeting_date=vote[\"meeting_date\"])\n",
+      "replace": "archived=is_archived_meeting(vote[\"clip\"]), meeting_date=None)\n",
+      "tests": [
+        "tests/services/test_vote_number_recovery.py"
+      ]
+    },
+    {
+      "label": "the heading listing's next match gives the owner the date of the vote's meeting",
+      "file": "src/docket/services/heading_links.py",
+      "find": "                              meeting_date=vote[\"meeting_date\"])\n",
+      "replace": "                              meeting_date=None)\n",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the heading listing asks the next match with the date of the link's meeting",
+      "file": "src/docket/services/heading_links.py",
+      "find": "{**vote, \"clip\": row[\"clip\"], \"meeting_date\": row[\"meeting_date\"]}, items_by_meeting",
+      "replace": "{**vote, \"clip\": row[\"clip\"], \"meeting_date\": None}, items_by_meeting",
+      "tests": [
+        "tests/services/test_heading_links.py"
+      ]
+    },
+    {
+      "label": "the re-read's link rule is asked without the date, of every tier",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                            archived=archived[vote[\"meeting_id\"]], meeting_date=None)\n",
+      "replace": "                            archived=archived[vote[\"meeting_id\"]],\n                            meeting_date=held_on[vote[\"meeting_id\"]])\n",
+      "tests": [
+        "tests/services/test_minutes_reread.py"
+      ]
+    },
+    {
+      "label": "the re-read's next match is asked with the date of the vote's meeting",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "                            archived=archived[vote[\"meeting_id\"]],\n                            meeting_date=held_on[vote[\"meeting_id\"]])\n",
+      "replace": "                            archived=archived[vote[\"meeting_id\"]],\n                            meeting_date=None)\n",
+      "tests": [
+        "tests/services/test_minutes_reread.py"
+      ]
+    },
+    {
+      "label": "the re-read's next match is asked a second time, apart from the link rule",
+      "file": "src/docket/services/minutes_reread.py",
+      "find": "        match = _next_match(asked, items.get(vote[\"meeting_id\"], []),\n                            surnames.get(vote[\"meeting_id\"], set()), None, [],\n                            archived=archived[vote[\"meeting_id\"]],\n                            meeting_date=held_on[vote[\"meeting_id\"]])\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_minutes_reread.py"
+      ]
+    }
+  ]
+}

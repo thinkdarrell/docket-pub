@@ -1,5 +1,7 @@
 """Tests for the new vote matcher pipeline."""
 
+import datetime
+
 import pytest
 import psycopg2.extras
 
@@ -10,6 +12,9 @@ from docket.analysis.vote_matcher import _classify_vote, _upsert_link
 @pytest.fixture
 def sample_vote_and_item():
     """Create a vote and agenda item, yield their IDs, clean up after.
+
+    The item has a description: a row with no leading marker and no description
+    is a heading, which the matcher links nothing to.
 
     Performs an idempotent sweep of TEST_FIXTURE rows on entry so a previously
     failed run cannot leave stale data in the dev DB. ON DELETE CASCADE on the
@@ -32,8 +37,8 @@ def sample_vote_and_item():
             )
             mid = cur.fetchone()["id"]
             cur.execute(
-                """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent)
-                   VALUES (%s, 'Test Resolution', '1', FALSE) RETURNING id""",
+                """INSERT INTO agenda_items (meeting_id, title, description, item_number, is_consent)
+                   VALUES (%s, 'Test Resolution', 'A test resolution.', '1', FALSE) RETURNING id""",
                 (mid,),
             )
             aid = cur.fetchone()["id"]
@@ -342,14 +347,15 @@ def test_match_substantive_skips_consent_block_votes(sample_vote_and_item):
 
 
 def test_match_votes_for_meeting_ignores_inactive_ghost_links(sample_vote_and_item):
-    """An is_active=FALSE 'ghost' link should NOT prevent the matcher from
-    inserting a new active link via _upsert_link (the LEFT JOIN ... AND vai.is_active
-    skip predicate excludes ghost rows by design).
+    """A pair whose link exists and is hidden (an is_active=FALSE 'ghost') is skipped and not
+    counted (plan `birmingham-vote-links-stop-the-damage`, M3).
 
-    Note: _upsert_link does an ON CONFLICT DO UPDATE, so the existing inactive
-    row gets refreshed in place — but its association_type and match values
-    are now those of the new substantive match, and provisional/is_active
-    should be set per the new write."""
+    The vote has no active link, so the matcher takes it up (the LEFT JOIN ... AND
+    vai.is_active skip predicate excludes ghost rows by design), and the number tier names
+    the item of the hidden link. `_upsert_link` writes nothing to that pair: the row keeps
+    the association type, method and confidence it was seeded with, stays hidden, and the
+    run reports no match. Before M3 the row was rewritten in place by the ON CONFLICT DO
+    UPDATE (still hidden) and the run counted it."""
     # First, create an inactive ghost link
     with db() as conn:
         with conn.cursor() as cur:
@@ -374,30 +380,30 @@ def test_match_votes_for_meeting_ignores_inactive_ghost_links(sample_vote_and_it
     from docket.analysis.vote_matcher import match_votes_for_meeting
     result = match_votes_for_meeting(sample_vote_and_item["meeting_id"])
 
-    # Ghost link did not block re-matching (counted in substantive_matched)
-    assert result["substantive_matched"] == 1
+    # The hidden pair is skipped and not counted
+    assert result["substantive_matched"] == 0
 
     from docket.db import db_cursor
     with db_cursor() as cur:
         cur.execute(
-            "SELECT association_type, match_method, is_active FROM vote_agenda_items WHERE vote_id = %s",
+            "SELECT association_type, match_method, match_confidence, is_active "
+            "FROM vote_agenda_items WHERE vote_id = %s",
             (sample_vote_and_item["vote_id"],),
         )
-        row = cur.fetchone()
-    # The ON CONFLICT DO UPDATE refreshed the row with the new substantive match values
-    assert row["association_type"] == "explicit"
-    assert row["match_method"] == "resolution_number"
-    # Note: is_active stays False because _upsert_link's ON CONFLICT DO UPDATE
-    # does not modify is_active (only association_type, match_method, etc.)
-    # This is acceptable — the substantive-matched row is preserved as a tombstone
-    # but won't render in UI; if we wanted to revive it, that would need a
-    # follow-up patch to _upsert_link.
+        rows = cur.fetchall()
+    # One row, the hidden one, with the columns it was seeded with
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["association_type"] == "consent_implicit"
+    assert row["match_method"] == "consent_block_default"
+    assert row["match_confidence"] == pytest.approx(0.8)
     assert row["is_active"] is False
 
 
 @pytest.fixture
 def consent_block_meeting():
-    """Create a meeting with one consent-block vote and three is_consent agenda items.
+    """Create a meeting with one consent-block vote and three is_consent agenda items,
+    each a PDF row (no marker in the title, the title again as its description).
 
     Idempotent setup with TEST_CONSENT title; ON DELETE CASCADE handles teardown.
     """
@@ -424,9 +430,9 @@ def consent_block_meeting():
                 ("14", "A Resolution authorizing East Side Lounge license"),
             ]:
                 cur.execute(
-                    """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent)
-                       VALUES (%s, %s, %s, TRUE) RETURNING id""",
-                    (mid, title, item_num),
+                    """INSERT INTO agenda_items (meeting_id, title, description, item_number, is_consent)
+                       VALUES (%s, %s, %s, %s, TRUE) RETURNING id""",
+                    (mid, title, title, item_num),
                 )
                 ai_ids.append(cur.fetchone()["id"])
             cur.execute(
@@ -796,7 +802,8 @@ def test_strict_reparse_inserts_missing_enumerated_link(consent_block_meeting):
 @pytest.fixture
 def cued_meeting():
     """Insert a meeting with four cued items (63 at 2085, 3 at 2145, 64 and 65
-    both at 2256) under the municipality with slug 'birmingham'; yield the
+    both at 2256), each a PDF row (no marker in the title, the title again as
+    its description), under the municipality with slug 'birmingham'; yield the
     ids; delete the meeting on teardown (the cascade removes items, votes,
     and links). Sweeps any earlier TEST_CUED meeting on entry."""
     with db() as conn:
@@ -823,10 +830,10 @@ def cued_meeting():
                 ("65", 2256.0, "A Resolution setting a public hearing December 1, 2026"),
             ):
                 cur.execute(
-                    """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent,
-                                                 video_timestamp_seconds)
-                       VALUES (%s, %s, %s, FALSE, %s) RETURNING id""",
-                    (mid, title, number, cue),
+                    """INSERT INTO agenda_items (meeting_id, title, description, item_number,
+                                                 is_consent, video_timestamp_seconds)
+                       VALUES (%s, %s, %s, %s, FALSE, %s) RETURNING id""",
+                    (mid, title, title, number, cue),
                 )
                 items[number] = cur.fetchone()["id"]
         conn.commit()
@@ -1082,3 +1089,880 @@ def test_match_all_unmatched_does_not_list_a_meeting_whose_only_unlinked_votes_a
     visited.clear()
     vote_matcher.match_all_unmatched()
     assert visited.count(reader_only) == 1 and visited.count(other) == 1
+
+
+# --- A heading is never a candidate (plan birmingham-vote-links-stop-the-damage, M2) ---
+#
+# A heading is a stored row with no leading marker and no description
+# (`is_heading` in docket.analysis.agenda_match): `ROLL CALL` is the type case.
+# The rows below are in the shape a video player's list holds: a heading with
+# nothing but its words, and items whose titles begin with the clerk's marker.
+
+HEADING_ROWS = (
+    ("H", "ROLL CALL", "1"),
+    ("I", "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", "7"),
+    ("J", "ITEM 6.\nAn Ordinance rezoning certain property for a pharmacy", "8"),
+)
+
+
+def _seed_meeting(title: str, day: str, rows, *, external_id: str | None = None) -> tuple[int, dict]:
+    """Insert a Birmingham meeting and its rows, each (key, title, item_number,
+    is_consent, cue second), none with a description; return the meeting id and
+    the row ids by key. Sweeps an earlier meeting of the same title and day.
+    `external_id` is the meeting's: all digits for a Granicus clip."""
+    ids: dict[str, int] = {}
+    with db() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute("DELETE FROM meetings WHERE title = %s AND meeting_date = %s", (title, day))
+            cur.execute(
+                """INSERT INTO meetings (municipality_id, title, meeting_date, meeting_type, external_id)
+                   SELECT id, %s, %s, 'council', %s FROM municipalities WHERE slug = 'birmingham'
+                   RETURNING id""",
+                (title, day, external_id),
+            )
+            mid = cur.fetchone()["id"]
+            for key, row_title, number, is_consent, cue in rows:
+                cur.execute(
+                    """INSERT INTO agenda_items (meeting_id, title, item_number, is_consent,
+                                                 video_timestamp_seconds)
+                       VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+                    (mid, row_title, number, is_consent, cue),
+                )
+                ids[key] = cur.fetchone()["id"]
+        conn.commit()
+    return mid, ids
+
+
+def _delete_meeting(meeting_id: int) -> None:
+    with db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM meetings WHERE id = %s", (meeting_id,))
+        conn.commit()
+
+
+def _insert_minutes_vote(meeting_id: int, raw_text: str) -> int:
+    with db() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                """INSERT INTO votes (meeting_id, source, result, yeas, nays, abstentions,
+                                      confidence, needs_review, raw_text)
+                   VALUES (%s, 'minutes_text', 'passed', 2, 0, 0, 'high', FALSE, %s)
+                   RETURNING id""",
+                (meeting_id, raw_text),
+            )
+            vid = cur.fetchone()["id"]
+        conn.commit()
+    return vid
+
+
+def _all_links(vote_id: int) -> list[tuple]:
+    """Every link row of the vote, active or not: (item id, association type, method, active)."""
+    from docket.db import db_cursor
+    with db_cursor() as cur:
+        cur.execute(
+            "SELECT agenda_item_id, association_type, match_method, is_active FROM vote_agenda_items "
+            "WHERE vote_id = %s ORDER BY agenda_item_id", (vote_id,))
+        return [(r["agenda_item_id"], r["association_type"], r["match_method"], r["is_active"])
+                for r in cur.fetchall()]
+
+
+@pytest.fixture
+def heading_meeting():
+    """A meeting of three rows with no description: the heading H (`ROLL CALL`)
+    and the items I and J, whose titles begin with a marker."""
+    mid, ids = _seed_meeting(
+        "TEST_HEADING", "2099-01-05",
+        [(key, title, number, False, None) for key, title, number in HEADING_ROWS],
+    )
+    yield {"meeting_id": mid, "rows": ids}
+    _delete_meeting(mid)
+
+
+def test_a_vote_whose_text_names_only_the_heading_gets_no_link(heading_meeting):
+    """The words `roll call` stand in the boilerplate near a meeting's first votes. Before the
+    rule the keyword tier filed this vote under the row `ROLL CALL` (`text_similarity`, 0.75);
+    with the heading out of the candidates no tier answers, and nothing is written or counted."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    vid = _insert_minutes_vote(
+        heading_meeting["meeting_id"],
+        "the roll call showed nine members present. the following resolution was introduced by "
+        "councilmember smith, who moved its adoption, which motion was seconded by councilmember "
+        "jones. Ayes: smith, jones Nays: None",
+    )
+
+    result = match_votes_for_meeting(heading_meeting["meeting_id"])
+
+    assert _all_links(vid) == []
+    assert result["substantive_matched"] == 0
+
+
+def test_a_heading_no_longer_ties_with_the_item_voted(heading_meeting):
+    """The half of the rule that adds a right link. This vote names the lien item, and before
+    the rule it got no link at all: `ROLL CALL` and the item both scored 1.0 in the keyword
+    tier and neither had the margin. With the heading gone the item stands alone."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    vid = _insert_minutes_vote(
+        heading_meeting["meeting_id"],
+        "the roll call showed nine members present. the following resolution fixing a lien for "
+        "weed abatement costs was introduced by councilmember smith, who moved its adoption. "
+        "Ayes: smith, jones Nays: None",
+    )
+
+    result = match_votes_for_meeting(heading_meeting["meeting_id"])
+
+    assert _all_links(vid) == [(heading_meeting["rows"]["I"], "explicit", "text_similarity", True)]
+    assert result["substantive_matched"] == 1
+    from docket.db import db_cursor
+    with db_cursor() as cur:
+        cur.execute("SELECT match_confidence FROM vote_agenda_items WHERE vote_id = %s", (vid,))
+        assert cur.fetchone()["match_confidence"] == pytest.approx(0.75)
+
+
+CONSENT_VOTE_TEXT = (
+    "the resolutions and ordinances introduced as consent agenda matters were read by the City "
+    "Clerk, all public hearings having been announced, and the communications from the city clerk "
+    "were received. Ayes: smith, jones Nays: None"
+)
+
+
+def test_a_consent_vote_is_not_linked_to_a_heading_flagged_consent():
+    """The player's list flags headings as consent too. Before the rule the one vote on the
+    consent agenda was linked to `COMMUNICATIONS FROM THE CITY CLERK` as `consent_named` (its
+    three significant words are all in the vote's text); after, only to the consent item."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, rows = _seed_meeting("TEST_HEADING_CONSENT", "2099-01-06", [
+        ("item", "CONSENT ITEM 2.\nA Resolution authorizing a paving contract with Acme Paving Company",
+         "4", True, None),
+        ("heading", "COMMUNICATIONS FROM THE CITY CLERK", "3", True, None),
+    ])
+    try:
+        vid = _insert_minutes_vote(mid, CONSENT_VOTE_TEXT)
+
+        result = match_votes_for_meeting(mid)
+
+        assert _all_links(vid) == [(rows["item"], "consent_implicit", "consent_block_default", True)]
+        assert result["consent_matched"] == 1
+    finally:
+        _delete_meeting(mid)
+
+
+def test_a_consent_vote_in_a_meeting_whose_only_consent_rows_are_headings_gets_no_link():
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, _rows = _seed_meeting("TEST_HEADING_CONSENT", "2099-01-07", [
+        ("heading", "COMMUNICATIONS FROM THE CITY CLERK", "3", True, None),
+        ("other", "CONSIDERATION OF CONSENT AGENDA", "2", True, None),
+    ])
+    try:
+        vid = _insert_minutes_vote(mid, CONSENT_VOTE_TEXT)
+
+        result = match_votes_for_meeting(mid)
+
+        assert result["consent_matched"] == 0
+        assert _all_links(vid) == []
+    finally:
+        _delete_meeting(mid)
+
+
+def test_strict_reparse_does_not_add_a_link_to_a_heading():
+    """The adopted minutes enumerate what passed in the consent block, and each entry is
+    resolved to a consent row by a number or by three shared words. An entry that shares three
+    words with a heading flagged consent resolves to nothing; the entry beside it still
+    resolves to its item."""
+    from docket.analysis.vote_matcher import (
+        _resolve_enumerated_to_agenda_items, match_votes_for_meeting, strict_reparse_meeting,
+    )
+
+    mid, rows = _seed_meeting("TEST_HEADING_CONSENT", "2099-01-08", [
+        ("item", "CONSENT ITEM 2.\nA Resolution authorizing a paving contract with Acme Paving Company",
+         "4", True, None),
+        ("heading", "COMMUNICATIONS FROM THE CITY CLERK", "3", True, None),
+        ("numbered", "RESOLUTION NO. 1900-25 RECEIVED", "5", True, None),
+    ])
+    try:
+        vid = _insert_minutes_vote(mid, CONSENT_VOTE_TEXT)
+        to_the_heading = [("1857-25", "Communications from the City Clerk were received and filed")]
+        by_its_number = [("1900-25", "A Resolution of no words in common")]
+        to_the_item = [("1858-25", "A Resolution authorizing a paving contract with Acme Paving Company")]
+        with db() as conn:
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                assert _resolve_enumerated_to_agenda_items(cur, mid, to_the_heading) == set()
+                assert _resolve_enumerated_to_agenda_items(cur, mid, by_its_number) == set()
+                assert _resolve_enumerated_to_agenda_items(cur, mid, to_the_item) == {rows["item"]}
+
+        match_votes_for_meeting(mid)
+        strict_reparse_meeting(mid, minutes_text=(
+            "RESOLUTION 1857-25 Communications from the City Clerk were received and filed\n"
+            "RESOLUTION 1900-25 A Resolution of no words in common\n"
+            "RESOLUTION 1858-25 A Resolution authorizing a paving contract with Acme Paving Company\n"
+        ))
+
+        assert _all_links(vid) == [(rows["item"], "consent_named", "consent_enumerated", True)]
+    finally:
+        _delete_meeting(mid)
+
+
+def test_a_video_vote_whose_cue_is_a_heading_gets_no_link(caplog):
+    """The timestamp rule is computed over every cued row, headings included, and writes
+    nothing when the row it names is a heading: a vote read under `OLD AND NEW BUSINESS` is
+    not handed to the item before that heading. Rows cued at 100 (an item), 200 (the heading)
+    and 300 (an item): the vote at 250 is under the heading, the vote at 305 is within the
+    near-cue window of the third row and so steps back to the heading, and the vote at 400
+    goes to the third row as before."""
+    from docket.analysis.vote_matcher import item_index_for_vote, match_votes_for_meeting
+
+    assert [item_index_for_vote([100.0, 200.0, 300.0], t) for t in (250.0, 305.0, 400.0)] == [1, 1, 2]
+    mid, rows = _seed_meeting("TEST_HEADING_CUED", "2099-01-09", [
+        ("first", "ITEM 1.\nA Resolution fixing a lien for weed abatement costs", "1", False, 100.0),
+        ("heading", "OLD AND NEW BUSINESS", "2", False, 200.0),
+        ("third", "ITEM 2.\nAn Ordinance rezoning certain property for a pharmacy", "3", False, 300.0),
+    ])
+    try:
+        under_the_heading = _insert_video_vote(mid, 250.0)
+        stepped_back = _insert_video_vote(mid, 305.0)
+        under_the_third = _insert_video_vote(mid, 400.0)
+
+        with caplog.at_level("INFO", logger="docket.analysis.vote_matcher"):
+            result = match_votes_for_meeting(mid)
+
+        assert _all_links(under_the_heading) == []
+        assert _all_links(stepped_back) == []
+        assert _all_links(under_the_third) == [(rows["third"], "explicit", "timestamp", True)]
+        assert _active_links(under_the_third)[0]["match_confidence"] == pytest.approx(1.0)
+        assert result["timestamp_matched"] == 1
+        said = [r.getMessage() for r in caplog.records]
+        for vote_id in (under_the_heading, stepped_back):
+            assert (f"vote {vote_id}: the cue at or before it is a heading "
+                    f"(item {rows['heading']}); no link written") in said
+    finally:
+        _delete_meeting(mid)
+
+
+def test_candidate_items_are_the_rows_that_are_not_headings_in_order():
+    from docket.analysis.vote_matcher import candidate_items
+
+    rows = [
+        {"id": 1, "title": "ROLL CALL", "description": ""},
+        {"id": 2, "title": "ITEM 5.\nA Resolution fixing a lien", "description": ""},
+        {"id": 3, "title": "OLD AND NEW BUSINESS", "description": None},
+        {"id": 4, "title": "A Resolution authorizing the Mayor", "description": "A Resolution authorizing the Mayor"},
+    ]
+    assert [r["id"] for r in candidate_items(rows)] == [2, 4]
+    assert candidate_items([]) == []
+
+
+# --- The item-number tier, the hidden pair, the marked vote (plan birmingham-vote-links-stop-the-damage, M3) ---
+#
+# An archived meeting is one whose `external_id` is all digits, a Granicus clip. There a
+# player row's `item_number` is its place in the video player's list and not the number the
+# agenda prints, so the item-number tier is not asked. A pair whose link exists and is hidden
+# (`is_active` false) is skipped: nothing is written and nothing is counted. A vote ruled to
+# have no agenda item (`votes.no_item_reason`) is passed over by every path.
+
+ITEM_ROWS = [(key, title, number, False, None) for key, title, number in HEADING_ROWS[1:]]
+ITEM_SEVEN_TEXT = (
+    "Item 7 was called. councilmember smith moved that the matter be approved. "
+    "Ayes: smith Nays: None"
+)
+LIEN_TEXT = (
+    "the following resolution fixing a lien for weed abatement costs was introduced by "
+    "councilmember smith, who moved its adoption. Ayes: smith, jones Nays: None"
+)
+
+
+def _link_row(vote_id: int, item_id: int) -> dict | None:
+    """The whole link row of the pair, `updated_at` included, or None."""
+    from docket.db import db_cursor
+    with db_cursor() as cur:
+        cur.execute(
+            "SELECT * FROM vote_agenda_items WHERE vote_id = %s AND agenda_item_id = %s",
+            (vote_id, item_id),
+        )
+        row = cur.fetchone()
+    return dict(row) if row else None
+
+
+def _seed_link(vote_id: int, item_id: int, association: str, method: str, confidence: float, *,
+               active: bool, manual: bool = False, provisional: bool = False,
+               excerpt: str | None = "as seeded") -> dict:
+    """Insert one link in a transaction of its own and return the row as stored."""
+    with db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO vote_agenda_items
+                       (vote_id, agenda_item_id, association_type, match_method, match_confidence,
+                        excerpt_context, provisional, is_manual, is_active)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                (vote_id, item_id, association, method, confidence, excerpt, provisional, manual, active),
+            )
+        conn.commit()
+    return _link_row(vote_id, item_id)
+
+
+def _set_no_item(vote_id: int, reason: str | None) -> None:
+    with db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE votes SET no_item_reason = %s WHERE id = %s", (reason, vote_id))
+        conn.commit()
+
+
+def test_is_archived_meeting_is_an_external_id_of_digits_only():
+    """The definition `docket.services.agenda_text` and `item_merge` state in SQL as
+    `external_id ~ '^[0-9]+$'`: a Granicus clip id."""
+    from docket.analysis.vote_matcher import is_archived_meeting
+
+    assert is_archived_meeting("1931") is True
+    for not_a_clip in (None, "", "event-77", "1931-2", "19 31", " 1931", "1931\n", "١٩٣١"):
+        assert is_archived_meeting(not_a_clip) is False, not_a_clip
+
+
+FIRST_TIER_ROWS = [
+    {"id": 1, "item_number": "7", "title": "ROLL CALL", "description": ""},
+    {"id": 2, "item_number": "8", "title": "ITEM 5.\nA Resolution amending Resolution No. 1969-25",
+     "description": ""},
+    {"id": 3, "item_number": "9", "title": "ITEM 6.\nA Resolution honoring Carol Woods Hospital",
+     "description": ""},
+    {"id": 4, "item_number": "10", "title": "ITEM 7.\nA Resolution about drainage culverts along the creek",
+     "description": ""},
+]
+
+
+def _asked(text: str, number: str | None = None) -> dict:
+    return {"id": 99, "resolution_number": number, "raw_text": text, "match_context": None}
+
+
+# A day on which every tier is asked: the shared-facts and title's-words tiers are off for a
+# meeting held before 2024-01-01 (M9, below).
+A_DAY_OF_EVERY_TIER = datetime.date(2025, 12, 9)
+
+
+def test_first_tier_match_asks_the_tiers_in_their_order():
+    """The one owner of the tier order: the number, then the item number, then the shared
+    facts, then the title's words; the first to answer names the item."""
+    from docket.analysis.vote_matcher import first_tier_match
+
+    def ask(vote, archived=False):
+        return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=archived,
+                                meeting_date=A_DAY_OF_EVERY_TIER)
+
+    # Its number is cited by row 2 and it reads `Item 9`, row 3's: the number comes first.
+    assert ask(_asked("Item 9 was called and the matter was approved.", "1969-25")) == (
+        2, 0.9, "resolution_number")
+    # It reads `Item 10`, row 4's, and names the hospital of row 3: the item number comes first.
+    assert ask(_asked("Item 10 was called. a motion honoring Carol Woods Hospital and its staff")) == (
+        4, 0.7, "item_number")
+    # The hospital's name is a shared fact and its words are the title's: the facts come first.
+    assert ask(_asked("a motion honoring Carol Woods Hospital and its staff")) == (3, 0.8, "structured_fact")
+    # No fact shared: the words of the title.
+    assert ask(_asked("a motion to fund drainage culverts along the creek")) == (4, 0.75, "text_similarity")
+    assert ask(_asked("a motion to suspend the rules")) is None
+
+
+def test_first_tier_match_does_not_ask_the_item_number_tier_of_an_archived_meeting():
+    from docket.analysis.vote_matcher import first_tier_match
+
+    vote = _asked("Item 10 was called. a motion honoring Carol Woods Hospital and its staff")
+    day = A_DAY_OF_EVERY_TIER
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False, meeting_date=day) == (
+        4, 0.7, "item_number")
+    # The other tiers are asked as before: the shared fact names row 3.
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=True, meeting_date=day) == (
+        3, 0.8, "structured_fact")
+    # And the surnames given are the structured-fact tier's: a member named Woods is no fact.
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames={"Woods"}, archived=True,
+                            meeting_date=day) == (3, 0.75, "text_similarity")
+
+
+def test_first_tier_match_leaves_out_headings():
+    """`ROLL CALL` holds the number 7 in the player's list. A vote that reads `Item 7` is not
+    filed under it, in a meeting that is not a clip either."""
+    from docket.analysis.vote_matcher import _try_item_number_match, first_tier_match
+
+    vote = _asked("Item 7 was called. councilmember smith moved that the matter be approved.")
+    assert _try_item_number_match(vote, FIRST_TIER_ROWS) == (1, 0.7, "item_number")
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False,
+                            meeting_date=A_DAY_OF_EVERY_TIER) is None
+
+
+def test_match_substantive_asks_first_tier_match(monkeypatch):
+    """The text tiers have one owner. `_match_substantive` hands it the vote, the meeting's rows,
+    the council's surnames, whether the meeting is archived and the day it was held, and writes
+    what it answers."""
+    from docket.analysis import vote_matcher
+
+    mid, rows = _seed_meeting(
+        "TEST_ITEM_NUMBER", "2099-01-10",
+        [(key, title, number, False, None) for key, title, number in HEADING_ROWS],
+        external_id="1931",
+    )
+    asked: list[tuple] = []
+
+    def answer(vote, items, *, council_surnames, archived, meeting_date):
+        asked.append((vote["id"], sorted(item["id"] for item in items), archived, meeting_date))
+        return (rows["J"], 0.5, "text_similarity")
+
+    monkeypatch.setattr(vote_matcher, "first_tier_match", answer, raising=False)
+    try:
+        vid = _insert_minutes_vote(mid, ITEM_SEVEN_TEXT)
+
+        result = vote_matcher.match_votes_for_meeting(mid)
+
+        assert asked == [(vid, sorted(rows.values()), True, datetime.date(2099, 1, 10))]
+        assert _all_links(vid) == [(rows["J"], "explicit", "text_similarity", True)]
+        assert result["substantive_matched"] == 1
+    finally:
+        _delete_meeting(mid)
+
+
+def test_the_item_number_tier_is_off_for_an_archived_meeting():
+    """Row I is the seventh of the player's list and the agenda prints it as item 5. Before the
+    rule a vote that reads `Item 7` was filed under it (`item_number`, 0.7); in a clip the tier
+    is not asked, no other tier answers, and nothing is written or counted."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, _rows = _seed_meeting("TEST_ITEM_NUMBER", "2099-01-10", ITEM_ROWS, external_id="1931")
+    try:
+        vid = _insert_minutes_vote(mid, ITEM_SEVEN_TEXT)
+
+        result = match_votes_for_meeting(mid)
+
+        assert _all_links(vid) == []
+        assert result["substantive_matched"] == 0
+    finally:
+        _delete_meeting(mid)
+
+
+@pytest.mark.parametrize("external_id", ["event-77", None])
+def test_the_item_number_tier_still_runs_for_a_meeting_that_is_not_a_clip(external_id):
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, rows = _seed_meeting("TEST_ITEM_NUMBER", "2099-01-11", ITEM_ROWS, external_id=external_id)
+    try:
+        vid = _insert_minutes_vote(mid, ITEM_SEVEN_TEXT)
+
+        result = match_votes_for_meeting(mid)
+
+        assert _all_links(vid) == [(rows["I"], "explicit", "item_number", True)]
+        assert result["substantive_matched"] == 1
+    finally:
+        _delete_meeting(mid)
+
+
+def _upsert(vote_id: int, item_id: int, **values):
+    """Call `_upsert_link` in a transaction of its own and return what it returned."""
+    written = {"association_type": "explicit", "match_method": "resolution_number",
+               "match_confidence": 0.9, "excerpt_context": "new", "provisional": False, **values}
+    with db() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            returned = _upsert_link(cur, vote_id=vote_id, agenda_item_id=item_id, **written)
+        conn.commit()
+    return returned
+
+
+def test_upsert_link_returns_false_and_writes_nothing_for_a_hidden_pair(sample_vote_and_item):
+    vid, aid = sample_vote_and_item["vote_id"], sample_vote_and_item["agenda_item_id"]
+    hidden = _seed_link(vid, aid, "consent_implicit", "consent_block_default", 0.8,
+                        active=False, provisional=True)
+
+    assert _upsert(vid, aid) is False
+    # Not a column of the hidden row is written, `updated_at` included.
+    assert _link_row(vid, aid) == hidden
+
+    # A manual pair, as before, and now it says so.
+    with db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "UPDATE vote_agenda_items SET is_manual = TRUE, is_active = TRUE "
+                "WHERE vote_id = %s AND agenda_item_id = %s", (vid, aid))
+        conn.commit()
+    manual = _link_row(vid, aid)
+    assert _upsert(vid, aid) is False
+    assert _link_row(vid, aid) == manual
+
+
+def test_upsert_link_returns_true_when_it_writes(sample_vote_and_item):
+    vid, aid = sample_vote_and_item["vote_id"], sample_vote_and_item["agenda_item_id"]
+
+    assert _upsert(vid, aid) is True
+    inserted = _link_row(vid, aid)
+    assert (inserted["match_method"], inserted["is_active"]) == ("resolution_number", True)
+
+    # An active pair that is not manual is rewritten, as before.
+    assert _upsert(vid, aid, match_method="text_similarity", match_confidence=0.6) is True
+    rewritten = _link_row(vid, aid)
+    assert (rewritten["match_method"], rewritten["match_confidence"]) == ("text_similarity", pytest.approx(0.6))
+    assert rewritten["id"] == inserted["id"]
+
+
+HIDDEN_CONSENT_TEXT = (
+    "the resolutions and ordinances introduced as consent agenda matters were read by the City "
+    "Clerk, item 4 and the paving contract with acme paving company among them. "
+    "Ayes: smith, jones Nays: None"
+)
+
+
+def test_a_hidden_consent_link_is_not_rewritten_or_counted():
+    """One vote on the consent agenda, four consent items. The vote's links to three of them
+    were hidden: the item its text names by number, the item it names by its words, and one it
+    does not name. Before the rule each hidden row was rewritten (the first two as
+    `consent_named`) and all four were counted; now the three are left as they are and only the
+    link written, to the fourth, is counted."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, rows = _seed_meeting("TEST_HIDDEN_CONSENT", "2099-01-12", [
+        ("by_number", "CONSENT ITEM 2.\nA Resolution fixing a lien for weed abatement costs", "4", True, None),
+        ("by_words", "CONSENT ITEM 3.\nA Resolution authorizing a paving contract with Acme Paving Company",
+         "5", True, None),
+        ("unnamed", "CONSENT ITEM 4.\nAn Ordinance rezoning certain property for a pharmacy", "6", True, None),
+        ("fresh", "CONSENT ITEM 5.\nA Resolution accepting a bid for mowing equipment", "7", True, None),
+    ])
+    try:
+        vid = _insert_minutes_vote(mid, HIDDEN_CONSENT_TEXT)
+        hidden = {
+            key: _seed_link(vid, rows[key], "consent_implicit", "consent_block_default", 0.8,
+                            active=False, excerpt=None)
+            for key in ("by_number", "by_words", "unnamed")
+        }
+
+        result = match_votes_for_meeting(mid)
+
+        assert result["consent_matched"] == 1
+        for key, row in hidden.items():
+            assert _link_row(vid, rows[key]) == row, key
+        fresh = _link_row(vid, rows["fresh"])
+        assert (fresh["association_type"], fresh["match_method"], fresh["is_active"]) == (
+            "consent_implicit", "consent_block_default", True)
+    finally:
+        _delete_meeting(mid)
+
+
+def test_a_hidden_timestamp_link_is_not_rewritten_or_counted():
+    """A video vote whose link to the row cued before it was hidden: the timestamp rule names
+    that row again, writes nothing and counts nothing."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, rows = _seed_meeting("TEST_HIDDEN_CUED", "2099-01-13", [
+        ("first", "ITEM 1.\nA Resolution fixing a lien for weed abatement costs", "1", False, 100.0),
+    ])
+    try:
+        hidden_vote = _insert_video_vote(mid, 400.0)
+        other_vote = _insert_video_vote(mid, 500.0)
+        hidden = _seed_link(hidden_vote, rows["first"], "explicit", "timestamp", 0.3, active=False, excerpt=None)
+
+        result = match_votes_for_meeting(mid)
+
+        assert result["timestamp_matched"] == 1
+        assert _link_row(hidden_vote, rows["first"]) == hidden
+        assert _all_links(other_vote) == [(rows["first"], "explicit", "timestamp", True)]
+    finally:
+        _delete_meeting(mid)
+
+
+def test_a_vote_ruled_to_have_no_item_is_passed_over_by_every_path(monkeypatch):
+    """A substantive vote, a consent-block vote and a video vote, each marked with a
+    `no_item_reason` in a meeting where it would be linked unmarked: the three paths write
+    nothing, the adopted minutes' enumerated list adds nothing, and the daily task does not
+    list the meeting. With the marks cleared each is linked."""
+    from docket.analysis import vote_matcher
+
+    enumerated = "RESOLUTION 1858-25 A Resolution authorizing a paving contract with Acme Paving Company\n"
+    mid, rows = _seed_meeting("TEST_NO_ITEM", "2099-01-14", [
+        ("lien", "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", "7", False, 100.0),
+        ("pharmacy", "ITEM 6.\nAn Ordinance rezoning certain property for a pharmacy", "8", False, None),
+        ("consent", "CONSENT ITEM 2.\nA Resolution authorizing a paving contract with Acme Paving Company",
+         "4", True, None),
+    ])
+    try:
+        substantive = _insert_minutes_vote(mid, LIEN_TEXT)
+        consent = _insert_minutes_vote(mid, CONSENT_VOTE_TEXT)
+        video = _insert_video_vote(mid, 400.0)
+        _set_no_item(substantive, "procedural")
+        _set_no_item(consent, "off_agenda")
+        _set_no_item(video, "procedural")
+
+        result = vote_matcher.match_votes_for_meeting(mid)
+        vote_matcher.strict_reparse_meeting(mid, minutes_text=enumerated)
+
+        assert (result["timestamp_matched"], result["substantive_matched"], result["consent_matched"]) == (0, 0, 0)
+        assert [_all_links(v) for v in (substantive, consent, video)] == [[], [], []]
+
+        # The daily task visits a meeting for its unlinked votes, and a marked vote is not among them.
+        visited: list[int] = []
+
+        def record(meeting_id: int) -> dict:
+            visited.append(meeting_id)
+            return {"timestamp_matched": 0, "substantive_matched": 0, "consent_matched": 0}
+
+        with monkeypatch.context() as patched:
+            patched.setattr(vote_matcher, "match_votes_for_meeting", record)
+            vote_matcher.match_all_unmatched()
+            assert mid not in visited
+            _set_no_item(video, None)
+            vote_matcher.match_all_unmatched()
+            assert visited.count(mid) == 1
+            _set_no_item(video, "procedural")
+
+        # The enumerated list alone, with only the consent vote unmarked, adds its link.
+        _set_no_item(consent, None)
+        vote_matcher.strict_reparse_meeting(mid, minutes_text=enumerated)
+        assert _all_links(consent) == [(rows["consent"], "consent_named", "consent_enumerated", True)]
+        assert [_all_links(v) for v in (substantive, video)] == [[], []]
+        with db() as conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM vote_agenda_items WHERE vote_id = %s", (consent,))
+            conn.commit()
+
+        # Unmarked, each is linked by its own path.
+        _set_no_item(substantive, None)
+        _set_no_item(video, None)
+        result = vote_matcher.match_votes_for_meeting(mid)
+
+        assert (result["timestamp_matched"], result["substantive_matched"], result["consent_matched"]) == (1, 1, 1)
+        assert _all_links(substantive) == [(rows["lien"], "explicit", "text_similarity", True)]
+        assert _all_links(consent) == [(rows["consent"], "consent_implicit", "consent_block_default", True)]
+        assert _all_links(video) == [(rows["lien"], "explicit", "timestamp", True)]
+    finally:
+        _delete_meeting(mid)
+
+
+# ---------------------------------------------------------------------------
+# Plan `birmingham-vote-links-stop-the-damage`, M4: the re-parse of adopted
+# minutes writes why it hides a link, and no statement of it rewrites a link
+# that is already hidden.
+# ---------------------------------------------------------------------------
+
+def test_strict_reparse_writes_consent_pulled_on_the_link_it_hides(consent_block_meeting):
+    """The link of an item pulled from the consent agenda (absent from the enumerated list,
+    voted on separately) is hidden with the reason `consent_pulled`; the links the re-parse
+    keeps carry no reason."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting, strict_reparse_meeting
+
+    mid, vid = consent_block_meeting["meeting_id"], consent_block_meeting["vote_id"]
+    hcl, olb, east_side = consent_block_meeting["agenda_item_ids"]
+    match_votes_for_meeting(mid)
+    _add_separate_vote_for(mid, east_side)
+
+    result = strict_reparse_meeting(mid, minutes_text=(
+        "RESOLUTION 1854-25 A Resolution authorizing HCL Contracting paving services 9th Avenue\n"
+        "RESOLUTION 1855-25 A Resolution authorizing OLB Enterprises liquor license\n"
+    ))
+
+    assert result["deactivated"] == 1
+    pulled = _link_row(vid, east_side)
+    assert (pulled["is_active"], pulled["deactivated_reason"]) == (False, "consent_pulled")
+    for kept in (hcl, olb):
+        row = _link_row(vid, kept)
+        assert (row["is_active"], row["deactivated_reason"]) == (True, None), kept
+
+
+def test_strict_reparse_does_not_rewrite_a_hidden_link():
+    """Two statements of the re-parse were guarded on `is_manual` and not on `is_active`: the
+    promotion of the links of enumerated items, and the pass that makes an explicit link
+    official. A hidden link either reaches is left as it is, `updated_at` and its reason
+    included, and is not counted as promoted; the active link beside it is written as before."""
+    from docket.analysis.vote_matcher import strict_reparse_meeting
+
+    mid, rows = _seed_meeting("TEST_REPARSE_HIDDEN", "2099-01-15", [
+        ("hidden", "CONSENT ITEM 2.\nA Resolution authorizing a paving contract with Acme Paving Company",
+         "4", True, None),
+        ("active", "CONSENT ITEM 3.\nA Resolution accepting a bid for mowing equipment", "5", True, None),
+        ("lien", "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", "7", False, None),
+    ])
+    try:
+        consent = _insert_minutes_vote(mid, CONSENT_VOTE_TEXT)
+        substantive = _insert_minutes_vote(mid, LIEN_TEXT)
+        other = _insert_minutes_vote(mid, LIEN_TEXT + " again")
+        hidden_consent = _seed_link(consent, rows["hidden"], "consent_implicit", "consent_block_default", 0.8,
+                                    active=False, provisional=True, excerpt=None)
+        _seed_link(consent, rows["active"], "consent_implicit", "consent_block_default", 0.8,
+                   active=True, provisional=True, excerpt=None)
+        hidden_explicit = _seed_link(substantive, rows["lien"], "explicit", "text_similarity", 0.75,
+                                     active=False, provisional=True)
+        _seed_link(other, rows["lien"], "explicit", "text_similarity", 0.75, active=True, provisional=True)
+        with db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE vote_agenda_items SET deactivated_reason = 'number_ruling' "
+                    "WHERE vote_id = %s AND agenda_item_id = %s", (substantive, rows["lien"]))
+            conn.commit()
+        hidden_explicit = _link_row(substantive, rows["lien"])
+
+        result = strict_reparse_meeting(mid, minutes_text=(
+            "RESOLUTION 1858-25 A Resolution authorizing a paving contract with Acme Paving Company\n"
+            "RESOLUTION 1859-25 A Resolution accepting a bid for mowing equipment\n"
+        ))
+
+        assert _link_row(consent, rows["hidden"]) == hidden_consent
+        assert _link_row(substantive, rows["lien"]) == hidden_explicit
+        # Only the active consent link is promoted and counted.
+        assert result == {"promoted": 1, "deactivated": 0}
+        promoted = _link_row(consent, rows["active"])
+        assert (promoted["match_method"], promoted["association_type"], promoted["provisional"],
+                promoted["is_active"]) == ("consent_enumerated", "consent_named", False, True)
+        assert promoted["match_confidence"] == pytest.approx(1.0)
+        # The active explicit link still marked provisional is made official, as before.
+        official = _link_row(other, rows["lien"])
+        assert (official["provisional"], official["is_active"], official["match_method"]) == (
+            False, True, "text_similarity")
+    finally:
+        _delete_meeting(mid)
+
+
+# --- The text tiers are off for a meeting before 2024 (plan birmingham-vote-links-stop-the-damage, M9) ---
+#
+# For a meeting held before 2024-01-01 `first_tier_match` asks the resolution-number tier
+# (and, where the meeting is not a clip, the item-number tier, as before) and then nothing:
+# not the shared-facts tier and not the title's-words tier. A meeting of 2024-01-01 or
+# later, and a meeting with no date, is matched as before.
+
+HOSPITAL_TEXT = "a motion honoring Carol Woods Hospital and its staff"
+CULVERTS_TEXT = "a motion to fund drainage culverts along the creek"
+OLD_ROWS = [
+    ("lien", "ITEM 5.\nA Resolution fixing a lien for weed abatement costs", "7", False, None),
+    ("amending", "ITEM 6.\nA Resolution amending Resolution No. 1969-10", "8", False, None),
+    ("hospital", "ITEM 7.\nA Resolution honoring Zebulon Quartermaine Hospital", "9", False, None),
+]
+QUARTERMAINE_TEXT = (
+    "the chair recognized the staff of Zebulon Quartermaine Hospital and the matter carried. "
+    "Ayes: smith, jones Nays: None"
+)
+
+
+def _ask_on(day, vote, *, archived=True, surnames=frozenset()):
+    from docket.analysis.vote_matcher import first_tier_match
+
+    return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(surnames), archived=archived,
+                            meeting_date=day)
+
+
+def test_the_first_day_of_the_text_tiers_is_2024_01_01():
+    from datetime import date
+
+    from docket.analysis.vote_matcher import TEXT_TIERS_FROM
+
+    assert TEXT_TIERS_FROM == date(2024, 1, 1)
+
+
+def test_first_tier_match_asks_neither_text_tier_of_a_meeting_before_2024():
+    from datetime import date
+
+    facts, words = _asked(HOSPITAL_TEXT), _asked(CULVERTS_TEXT)
+    # The last day before the cut, and years before it: neither tier is asked.
+    for day in (date(2023, 12, 31), date(2015, 6, 2), date(2008, 1, 8)):
+        assert _ask_on(day, facts) is None, day
+        assert _ask_on(day, words) is None, day
+    # A vote the shared-facts tier would not file but the title's-words tier would (a member
+    # named Woods is no fact) is not handed to the title's words either.
+    assert _ask_on(date(2023, 12, 31), facts, surnames={"Woods"}) is None
+    # The first day of the cut and after: both are asked, in their order, as before.
+    for day in (date(2024, 1, 1), date(2024, 1, 2), date(2026, 12, 1)):
+        assert _ask_on(day, facts) == (3, 0.8, "structured_fact"), day
+        assert _ask_on(day, words) == (4, 0.75, "text_similarity"), day
+    assert _ask_on(date(2024, 1, 1), facts, surnames={"Woods"}) == (3, 0.75, "text_similarity")
+
+
+def test_first_tier_match_asks_the_number_tier_of_a_meeting_of_any_year():
+    from datetime import date
+
+    cited = _asked("Item 9 was called and the matter was approved.", "1969-25")
+    for day in (date(2010, 3, 2), date(2023, 12, 31), date(2024, 1, 1)):
+        assert _ask_on(day, cited) == (2, 0.9, "resolution_number"), day
+    # The number tier comes first and its answer is given, whatever the tiers after it would say.
+    both = _asked(HOSPITAL_TEXT, "1969-25")
+    assert _ask_on(date(2010, 3, 2), both) == (2, 0.9, "resolution_number")
+
+
+def test_first_tier_match_asks_the_item_number_tier_of_an_old_meeting_that_is_not_a_clip():
+    """The cut is on the two text tiers alone. The item-number tier is off for a clip, of any
+    year, and asked of a meeting that is not one, of any year."""
+    from datetime import date
+
+    vote = _asked("Item 10 was called. a motion honoring Carol Woods Hospital and its staff")
+    assert _ask_on(date(2015, 6, 2), vote, archived=False) == (4, 0.7, "item_number")
+    assert _ask_on(date(2015, 6, 2), vote, archived=True) is None
+    assert _ask_on(date(2024, 1, 1), vote, archived=True) == (3, 0.8, "structured_fact")
+
+
+def test_first_tier_match_asks_every_tier_of_a_meeting_with_no_date():
+    """A meeting whose date is not stored is not known to be before 2024, and is matched as
+    it was before the cut."""
+    assert _ask_on(None, _asked(HOSPITAL_TEXT)) == (3, 0.8, "structured_fact")
+    assert _ask_on(None, _asked(CULVERTS_TEXT)) == (4, 0.75, "text_similarity")
+
+
+def test_first_tier_match_must_be_given_the_meetings_date():
+    from docket.analysis.vote_matcher import first_tier_match
+
+    with pytest.raises(TypeError):
+        first_tier_match(_asked(CULVERTS_TEXT), FIRST_TIER_ROWS, council_surnames=set(), archived=True)
+
+
+def _matched_on(day: str, text: str, *, number: str | None = None, external_id: str | None = "1931"):
+    """A meeting of `OLD_ROWS` held on `day` with one minutes vote of `text`: what the matcher
+    counts and the vote's links, and the row ids by key."""
+    from docket.analysis.vote_matcher import match_votes_for_meeting
+
+    mid, rows = _seed_meeting("TEST_TEXT_TIERS", day, OLD_ROWS, external_id=external_id)
+    try:
+        vid = _insert_minutes_vote(mid, text)
+        if number is not None:
+            with db() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("UPDATE votes SET resolution_number = %s WHERE id = %s", (number, vid))
+                conn.commit()
+        result = match_votes_for_meeting(mid)
+        return result["substantive_matched"], _all_links(vid), rows
+    finally:
+        _delete_meeting(mid)
+
+
+def test_a_vote_the_titles_words_would_file_is_not_filed_in_a_meeting_of_2023_12_31():
+    """The same vote and the same rows on the two sides of the cut. On 2023-12-31 no tier
+    answers: nothing is written and the vote is not counted as matched, so it stays a vote
+    with no active link. On 2024-01-01 the title's-words tier files it as before."""
+    counted, links, _rows = _matched_on("2023-12-31", LIEN_TEXT)
+    assert (counted, links) == (0, [])
+
+    counted, links, rows = _matched_on("2024-01-01", LIEN_TEXT)
+    assert (counted, links) == (1, [(rows["lien"], "explicit", "text_similarity", True)])
+
+
+def test_a_vote_the_shared_facts_would_file_is_not_filed_in_a_meeting_of_2015():
+    counted, links, rows = _matched_on("2024-06-04", QUARTERMAINE_TEXT)
+    assert (counted, links) == (1, [(rows["hospital"], "explicit", "structured_fact", True)])
+
+    counted, links, _rows = _matched_on("2015-06-02", QUARTERMAINE_TEXT)
+    assert (counted, links) == (0, [])
+
+
+def test_a_vote_whose_number_an_item_carries_is_filed_by_the_number_in_a_meeting_of_2010():
+    counted, links, rows = _matched_on("2010-03-02", LIEN_TEXT, number="1969-10")
+    assert (counted, links) == (1, [(rows["amending"], "explicit", "resolution_number", True)])
+
+
+def test_match_substantive_gives_first_tier_match_the_meetings_date(monkeypatch):
+    """`_match_substantive` hands the owner of the tier order the day the meeting was held, as
+    the database stores it, and None for a meeting with no date."""
+    from datetime import date
+
+    from docket.analysis import vote_matcher
+
+    told: list = []
+
+    def answer(vote, items, *, council_surnames, archived, meeting_date):
+        told.append(meeting_date)
+        return None
+
+    monkeypatch.setattr(vote_matcher, "first_tier_match", answer)
+    for day in ("2015-06-02", None):
+        mid, _rows = _seed_meeting("TEST_TEXT_TIERS", day, OLD_ROWS, external_id="1931")
+        try:
+            _insert_minutes_vote(mid, LIEN_TEXT)
+            vote_matcher.match_votes_for_meeting(mid)
+        finally:
+            _delete_meeting(mid)
+
+    assert told == [date(2015, 6, 2), None]

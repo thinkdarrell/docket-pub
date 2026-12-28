@@ -1,0 +1,728 @@
+{
+ "tests": [
+  "tests/services/test_heading_links.py"
+ ],
+ "removals": [
+  {
+   "label": "the statements reach a row by its id (another link of the same pair is not the one listed)",
+   "file": "src/docket/services/heading_links.py",
+   "find": " WHERE vai.id = listed.id\n   AND vai.vote_id = listed.vote_id\n",
+   "replace": " WHERE vai.vote_id = listed.vote_id\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the guard on the vote listed",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\n   AND vai.vote_id = listed.vote_id",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the guard on the item listed",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\n   AND vai.agenda_item_id = listed.item_id",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the guard that the link is still active",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\n   AND vai.is_active\n",
+   "replace": "\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the guard that the link is not manual",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\n   AND vai.is_manual = FALSE\"\"\"",
+   "replace": "\"\"\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the guards by id alone, as the Plan of Work first worded them",
+   "file": "src/docket/services/heading_links.py",
+   "find": " WHERE vai.id = listed.id\n   AND vai.vote_id = listed.vote_id\n   AND vai.agenda_item_id = listed.item_id\n",
+   "replace": " WHERE vai.id = listed.id\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the hide writes the reason",
+   "file": "src/docket/services/heading_links.py",
+   "find": "SET is_active = FALSE, deactivated_reason = 'heading', updated_at = NOW()",
+   "replace": "SET is_active = FALSE, updated_at = NOW()",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the hide writes its own reason and not another writer's",
+   "file": "src/docket/services/heading_links.py",
+   "find": "deactivated_reason = 'heading', updated_at",
+   "replace": "deactivated_reason = 'reread', updated_at",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the hide sets is_active false",
+   "file": "src/docket/services/heading_links.py",
+   "find": "SET is_active = FALSE, deactivated_reason = 'heading'",
+   "replace": "SET deactivated_reason = 'heading'",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the hide writes updated_at",
+   "file": "src/docket/services/heading_links.py",
+   "find": "deactivated_reason = 'heading', updated_at = NOW()\"\"\"",
+   "replace": "deactivated_reason = 'heading'\"\"\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the hide writes no other column",
+   "file": "src/docket/services/heading_links.py",
+   "find": "deactivated_reason = 'heading', updated_at = NOW()\"\"\"",
+   "replace": "deactivated_reason = 'heading', provisional = FALSE, updated_at = NOW()\"\"\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the keep sets is_manual true",
+   "file": "src/docket/services/heading_links.py",
+   "find": "   SET is_manual = TRUE, updated_at = NOW()",
+   "replace": "   SET updated_at = NOW()",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the keep leaves the link active",
+   "file": "src/docket/services/heading_links.py",
+   "find": "   SET is_manual = TRUE, updated_at = NOW()",
+   "replace": "   SET is_manual = TRUE, is_active = FALSE, updated_at = NOW()",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the keep gives no reason",
+   "file": "src/docket/services/heading_links.py",
+   "find": "   SET is_manual = TRUE, updated_at = NOW()",
+   "replace": "   SET is_manual = TRUE, deactivated_reason = 'heading', updated_at = NOW()",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a hide is a hide and not a delete",
+   "file": "src/docket/services/heading_links.py",
+   "find": "_HIDE_SQL = \"\"\"UPDATE vote_agenda_items vai\n   SET is_active = FALSE, deactivated_reason = 'heading', updated_at = NOW()\"\"\" + _LISTED_SQL",
+   "replace": "_HIDE_SQL = \"\"\"DELETE FROM vote_agenda_items vai USING unnest(%s::int[], %s::int[], %s::int[]) AS listed(id, vote_id, item_id) WHERE vai.id = listed.id\"\"\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a kept link is not hidden",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\"hide\": [link for link in links if not link[\"kept\"]],",
+   "replace": "\"hide\": links,",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the kept links are locked as manual",
+   "file": "src/docket/services/heading_links.py",
+   "find": "((_HIDE_SQL, to_hide, \"hidden\"), (_KEEP_SQL, to_keep, \"kept\"))",
+   "replace": "((_HIDE_SQL, to_hide, \"hidden\"),)",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the hide runs before the keep",
+   "file": "src/docket/services/heading_links.py",
+   "find": "((_HIDE_SQL, to_hide, \"hidden\"), (_KEEP_SQL, to_keep, \"kept\"))",
+   "replace": "((_KEEP_SQL, to_keep, \"kept\"), (_HIDE_SQL, to_hide, \"hidden\"))",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "no statement for a half with no link",
+   "file": "src/docket/services/heading_links.py",
+   "find": "                if not links:\n                    continue\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a link is kept by its vote and its item, not by its vote",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        kept = (link[\"vote_id\"], link[\"item_id\"]) in pairs\n",
+   "replace": "        kept = link[\"vote_id\"] in {pair[0] for pair in pairs}\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the listing is read in the transaction that writes",
+   "file": "src/docket/services/heading_links.py",
+   "find": "split_listing(_read_listing(cur, slug), keep)",
+   "replace": "split_listing(list_heading_links(slug, read_only=False), keep)",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the row count of each statement is held to the listed figure",
+   "file": "src/docket/services/heading_links.py",
+   "find": "                if cur.rowcount != len(links):\n",
+   "replace": "                if False:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a row count that is short is refused",
+   "file": "src/docket/services/heading_links.py",
+   "find": "                if cur.rowcount != len(links):\n",
+   "replace": "                if cur.rowcount > len(links):\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the expected count to hide",
+   "file": "src/docket/services/heading_links.py",
+   "find": "if len(to_hide) != expect_hide or len(to_keep) != expect_keep:",
+   "replace": "if len(to_keep) != expect_keep:",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the expected count to keep",
+   "file": "src/docket/services/heading_links.py",
+   "find": "if len(to_hide) != expect_hide or len(to_keep) != expect_keep:",
+   "replace": "if len(to_hide) != expect_hide:",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "either count that differs refuses",
+   "file": "src/docket/services/heading_links.py",
+   "find": "if len(to_hide) != expect_hide or len(to_keep) != expect_keep:",
+   "replace": "if len(to_hide) != expect_hide and len(to_keep) != expect_keep:",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the total alone is not the two counts",
+   "file": "src/docket/services/heading_links.py",
+   "find": "if len(to_hide) != expect_hide or len(to_keep) != expect_keep:",
+   "replace": "if len(to_hide) + len(to_keep) != expect_hide + expect_keep:",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a listing not as expected stops before the save file",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            result[\"outcome\"] = NOT_AS_EXPECTED\n            return result\n",
+   "replace": "            result[\"outcome\"] = NOT_AS_EXPECTED\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the rows are read under a lock",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE id = ANY(%s) ORDER BY id FOR UPDATE\"",
+   "replace": "WHERE id = ANY(%s) ORDER BY id\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the rows are saved in id order",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE id = ANY(%s) ORDER BY id FOR UPDATE\"",
+   "replace": "WHERE id = ANY(%s) ORDER BY id DESC FOR UPDATE\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the kept rows are saved too",
+   "file": "src/docket/services/heading_links.py",
+   "find": "(sorted(link[\"link_id\"] for link in split[\"links\"]),)",
+   "replace": "(sorted(link[\"link_id\"] for link in to_hide),)",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the kept rows are saved apart",
+   "file": "src/docket/services/heading_links.py",
+   "find": "document[\"kept_as_manual\" if row[\"id\"] in kept_ids else \"hidden\"]",
+   "replace": "document[\"hidden\"]",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the save file is never written over",
+   "file": "src/docket/services/heading_links.py",
+   "find": "handle = open(save_path, \"x\")",
+   "replace": "handle = open(save_path, \"w\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the file is whole on disk before the first statement",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            with handle:\n                json.dump(document, handle, default=str, indent=1)\n                handle.write(\"\\n\")\n            for statement, links, key in ((_HIDE_SQL, to_hide, \"hidden\"), (_KEEP_SQL, to_keep, \"kept\")):\n                if not links:\n                    continue\n                cur.execute(statement, _listed(links))\n                if cur.rowcount != len(links):\n                    raise Refused(\n                        f\"refused: {cur.rowcount} rows would change where {len(links)} were listed; rolled back\")\n                result[key] = cur.rowcount\n",
+   "replace": "            for statement, links, key in ((_HIDE_SQL, to_hide, \"hidden\"), (_KEEP_SQL, to_keep, \"kept\")):\n                if not links:\n                    continue\n                cur.execute(statement, _listed(links))\n                if cur.rowcount != len(links):\n                    raise Refused(\n                        f\"refused: {cur.rowcount} rows would change where {len(links)} were listed; rolled back\")\n                result[key] = cur.rowcount\n            with handle:\n                json.dump(document, handle, default=str, indent=1)\n                handle.write(\"\\n\")\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the save file holds the city",
+   "file": "src/docket/services/heading_links.py",
+   "find": "document: dict = {\"slug\": slug, \"hidden\": [], \"kept_as_manual\": []}",
+   "replace": "document: dict = {\"hidden\": [], \"kept_as_manual\": []}",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a refused write takes the save file away",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            save_path.unlink()\n            raise\n",
+   "replace": "            raise\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "any error after the file was made takes it away, not a refusal only",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        except BaseException:\n",
+   "replace": "        except Refused:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "an interrupt after the file was made takes it away",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        except BaseException:\n",
+   "replace": "        except Exception:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a refused write is raised, so the transaction is rolled back",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            save_path.unlink()\n            raise\n",
+   "replace": "            save_path.unlink()\n            return result\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "without write nothing is written",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not write:\n            result[\"outcome\"] = DRY_RUN\n            return result\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the dry run is the default",
+   "file": "src/docket/services/heading_links.py",
+   "find": "save_path: Path, write: bool = False) -> dict:",
+   "replace": "save_path: Path, write: bool = True) -> dict:",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the dry run declares its transaction read-only",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not write:\n            cur.execute(\"SET TRANSACTION READ ONLY\")\n        cur.execute(\n            \"\"\"SELECT 1 FROM information_schema.columns",
+   "replace": "        cur.execute(\n            \"\"\"SELECT 1 FROM information_schema.columns",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a writing run does not declare itself read-only",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not write:\n            cur.execute(\"SET TRANSACTION READ ONLY\")\n        cur.execute(\n            \"\"\"SELECT 1",
+   "replace": "        if True:\n            cur.execute(\"SET TRANSACTION READ ONLY\")\n        cur.execute(\n            \"\"\"SELECT 1",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "nothing listed is nothing to do, before the counts and the file",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not to_hide and not to_keep:\n            return result\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "nothing to hide with links to keep is not nothing to do",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if not to_hide and not to_keep:\n",
+   "replace": "        if not to_hide:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a database without the reason column is refused",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        if cur.fetchone() is None:\n            raise Refused(",
+   "replace": "        if False:\n            raise Refused(",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the column looked for is the reason",
+   "file": "src/docket/services/heading_links.py",
+   "find": "AND column_name = 'deactivated_reason'\"\"\"",
+   "replace": "AND column_name = 'is_active'\"\"\"",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the column is looked for on the link table",
+   "file": "src/docket/services/heading_links.py",
+   "find": "AND table_name = 'vote_agenda_items'\n",
+   "replace": "AND table_name = 'votes'\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the column is looked for in the schema in use",
+   "file": "src/docket/services/heading_links.py",
+   "find": "WHERE table_schema = current_schema() AND table_name",
+   "replace": "WHERE table_name",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ],
+   "survives": "The test database has one schema that holds the table, so the clause filters nothing there. It stays: on a server where another schema held a vote_agenda_items with the column, the read without it would answer for the wrong table."
+  },
+  {
+   "label": "a vote with a kept link has no next match",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            link[\"next_match\"] = None\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the links to hide count the kept one",
+   "file": "src/docket/services/heading_links.py",
+   "find": "            link[\"other_active_links\"] += others\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a kept link does not count itself",
+   "file": "src/docket/services/heading_links.py",
+   "find": " - (1 if kept else 0)",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the rulings that name no listed link are returned",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\"not_listed\": [pair for pair in keep if pair not in listed],",
+   "replace": "\"not_listed\": [],",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a ruling that names a listed link is not returned as not listed",
+   "file": "src/docket/services/heading_links.py",
+   "find": "\"not_listed\": [pair for pair in keep if pair not in listed],",
+   "replace": "\"not_listed\": list(keep),",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the listing given is not changed",
+   "file": "src/docket/services/heading_links.py",
+   "find": "        link = {**link, \"kept\": kept}\n",
+   "replace": "        link[\"kept\"] = kept\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the result counts what was listed",
+   "file": "src/docket/services/heading_links.py",
+   "find": "result.update(to_hide=len(to_hide), to_keep=len(to_keep), not_listed=split[\"not_listed\"])",
+   "replace": "result.update(not_listed=split[\"not_listed\"])",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a ruling `deactivate` keeps nothing",
+   "file": "scripts/hide_heading_links.py",
+   "find": " for ruling in read_rulings(path) if ruling[\"ruling\"] == \"keep\"]",
+   "replace": " for ruling in read_rulings(path)]",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the script writes only with --yes",
+   "file": "scripts/hide_heading_links.py",
+   "find": "save_path=args.save, write=args.yes)",
+   "replace": "save_path=args.save, write=True)",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the script hands on the count to hide it was given",
+   "file": "scripts/hide_heading_links.py",
+   "find": "expect_hide=args.expect_hide, expect_keep=args.expect_keep",
+   "replace": "expect_hide=args.expect_keep, expect_keep=args.expect_keep",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the script hands on the count to keep it was given",
+   "file": "scripts/hide_heading_links.py",
+   "find": "expect_hide=args.expect_hide, expect_keep=args.expect_keep",
+   "replace": "expect_hide=args.expect_hide, expect_keep=args.expect_hide",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a save file that exists exits 2",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    except FileExistsError as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n",
+   "replace": "    except FileExistsError as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a refused write exits 3",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n",
+   "replace": "    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 1\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a refused write is said on stderr",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    except heading_links.Refused as exc:\n        print(str(exc), file=sys.stderr)\n",
+   "replace": "    except heading_links.Refused as exc:\n        print(str(exc))\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a listing not as expected exits 3",
+   "file": "scripts/hide_heading_links.py",
+   "find": "nothing written\", file=sys.stderr)\n        return 3\n",
+   "replace": "nothing written\", file=sys.stderr)\n        return 0\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a listing not as expected is said on stderr",
+   "file": "scripts/hide_heading_links.py",
+   "find": "print(\"refused: the listing is not the one expected; nothing written\", file=sys.stderr)",
+   "replace": "print(\"refused: the listing is not the one expected; nothing written\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "nothing to do is said in place of the figures",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        print(\"\\n\".join([*lines, \"nothing to do\"]))\n        return 0\n",
+   "replace": "        lines.append(\"nothing to do\")\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the rulings not listed are printed by apply",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    lines = not_listed_lines(result[\"not_listed\"])\n",
+   "replace": "    lines = []\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the figure to hide beside the one expected",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    lines += [f\"to hide={result['to_hide']} expected={args.expect_hide}\",\n",
+   "replace": "    lines += [\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the figure to keep beside the one expected",
+   "file": "scripts/hide_heading_links.py",
+   "find": "              f\"to keep={result['to_keep']} expected={args.expect_keep}\"]",
+   "replace": "              ]",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the dry run's last line",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        lines.append(\"nothing written; --yes writes\")",
+   "replace": "        lines.append(\"nothing written\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the writing run's last line names the file",
+   "file": "scripts/hide_heading_links.py",
+   "find": " saved={result['save_path']}\")",
+   "replace": "\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a rulings file that does not parse exits 2",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    except (ValueError, OSError) as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n",
+   "replace": "    except (ValueError, OSError) as exc:\n        print(str(exc), file=sys.stderr)\n        return 1\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "a rulings file that is not there exits 2",
+   "file": "scripts/hide_heading_links.py",
+   "find": "    except (ValueError, OSError) as exc:\n",
+   "replace": "    except ValueError as exc:\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "the rulings are read before the database",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        keep = None if args.keep is None else _kept_pairs(args.keep)\n    except (ValueError, OSError) as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n    try:\n        if args.command == \"apply\":\n            return _apply(args, keep)\n        return _list(args, keep)\n",
+   "replace": "        if args.command == \"apply\":\n            return _apply(args, None if args.keep is None else _kept_pairs(args.keep))\n        return _list(args, None if args.keep is None else _kept_pairs(args.keep))\n    except (ValueError, OSError) as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n    try:\n        pass\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "list --keep ends its first line with the two figures",
+   "file": "scripts/hide_heading_links.py",
+   "find": "        + (\"\" if split is None else f\" to hide={len(split['hide'])} to keep={len(split['keep'])}\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "list --keep counts a kept vote as one the matcher will not take up",
+   "file": "scripts/hide_heading_links.py",
+   "find": " or link.get(\"kept\", False)",
+   "replace": "",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "list --keep totals are of the links as the rulings leave them",
+   "file": "scripts/hide_heading_links.py",
+   "find": "links, groups = (listing if split is None else split)[\"links\"], listing[\"groups\"]",
+   "replace": "links, groups = listing[\"links\"], listing[\"groups\"]",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "list --keep writes kept into --out",
+   "file": "scripts/hide_heading_links.py",
+   "find": "link_objects((split or listing)[\"links\"])",
+   "replace": "link_objects(listing[\"links\"])",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "list --keep prints the rulings not listed",
+   "file": "scripts/hide_heading_links.py",
+   "find": "print(\"\\n\".join([*not_listed_lines(split[\"not_listed\"]), \"nothing written\"]))",
+   "replace": "print(\"nothing written\")",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "--yes is off unless given",
+   "file": "scripts/hide_heading_links.py",
+   "find": "apply.add_argument(\"--yes\", action=\"store_true\",",
+   "replace": "apply.add_argument(\"--yes\", action=\"store_false\",",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  }
+ ]
+}

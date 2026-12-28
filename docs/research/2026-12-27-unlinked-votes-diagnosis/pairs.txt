@@ -1,0 +1,35 @@
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+         run_at_utc         
+----------------------------
+ 2026-12-28 05:06:38.609244
+(1 row)
+
+                     what                     |  n   
+----------------------------------------------+------
+ pairs (first followed by second)             | 1660
+ pair: both linked                            |  615
+ pair: only first linked (second can inherit) |  168
+ pair: only second linked (first can inherit) |   34
+ pair: neither linked                         |  843
+ pair: neither linked, first has a number     |  290
+ second with no first before it               |  212
+ first with no second after it                |  248
+(8 rows)
+
+           era            |          shape          | votes | linked | pct  
+--------------------------+-------------------------+-------+--------+------
+ 2008-23 (titles cut)     | all other votes         |  4576 |   3265 | 71.4
+ 2008-23 (titles cut)     | unanimous-consent votes |  4219 |   2114 | 50.1
+ 2024-26 (full item text) | all other votes         |   578 |    486 | 84.1
+ 2024-26 (full item text) | unanimous-consent votes |   563 |    393 | 69.8
+(4 rows)
+
+ meetings_with_unlinked_votes | unlinked_votes | meetings_no_items | meetings_all_items_already_voted | votes_in_those | avg_unvoted_items_per_meeting 
+------------------------------+----------------+-------------------+----------------------------------+----------------+-------------------------------
+                          692 |           3983 |                30 |                                3 |             15 |                          21.2
+(1 row)
+
