@@ -347,6 +347,8 @@ The tests after the content (the YAML's `source` block, the five rows and the th
     Sherman Heights | first monday 17:30 | Conference call/ In Person | Morning Star Baptist Church 100 40th Avenue North, 35207 | Dial: 952-206-4918 / Access Code: 223418
     Zion City | first monday 18:30 | Teleconference | None | Dial: 605-313-9638 / Access Code: 3979206
 
+The reading sheet, regenerated after the content's commit `0404ed3` with the command of Concrete Steps: exit 0; its second paragraph reads "as of commit 0404ed3 2026-12-28, on 2026-12-28."; `head -12` shows "- Revised: 2026-02-18", the new address, "read 2026-12-28" and the digest `d4095019285c1ed619d7787d389591ea3b407ad6ef9c3cafaf821e5713f8ef9a`; `grep -c "^- \[ \]"` printed 99 and `grep -c "Next dates: none left"` printed 0. `git diff --stat` showed 20 lines changed, and the sheet it replaced held no ticked box. Its five changed blocks, read against the PDF's pages 3, 4 and 5: North Eastlake "Third Thursday of each month @ 6:00 p.m.", next Thursday, January 21, 2027; Norwood "Fourth Tuesday of each month @ 6:00 p.m.", next Tuesday, January 26, 2027; Riley Travellick "Third Monday of each month @ 6:00 p.m.", the Riley Center, next Monday, January 18, 2027; Sherman Heights "First Monday of each month @ 5:30 p.m.", Morning Star Baptist Church and the call-in, next Monday, January 4, 2027; Zion City, type "Teleconference". Each first date is the one the author worked on a calendar (Artifacts and Notes, above).
+
 ## Interfaces and Dependencies
 
 No new library. `pdfplumber` and `PyYAML` are already in the venv.
