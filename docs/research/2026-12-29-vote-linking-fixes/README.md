@@ -488,3 +488,60 @@ No kind has two rows that a mend of the matcher reaches. Two documents in one un
 ### What the rehearsal showed about the protocol
 
 The readers were fast: 310 row readings in 2,543 seconds of session time, 8.2 seconds a row, about one tool call a row, because each reader batched many searches into one command. The pilot's readers took about four seconds a row. Every reader said it searched the minutes for every row but one, which said it had not for three rows (91, 93 and 94, each a motion to affirm the status of the agenda). The readers' closing reports carried their answers, which the session had not meant to see before the commit. What went wrong with the aids and the conventions is listed in the plan's Surprises for M7, with what M9 should do differently.
+
+## The mends the rehearsal asked for (M8)
+
+Everything here is from `m8-trials.txt`, `m8-run-01-rematch.txt`, `m8-figures.txt`, `m8-removal-check.txt` and `m8-aids-selfcheck.txt`. The verdicts of the rehearsal are still M7's proposals; the operator has not ruled.
+
+### What was tried, and what was kept
+
+`m8-scripts/01-trials.py` runs variants of the matcher (its source as it stood before M8, one piece of text replaced) over every meeting that may be read: the 122 meetings of the old years (1,470 votes) and the 59 tuning meetings of 2013, 2018 and 2021 (623 votes), and scores each on the read rows there are: 485 read votes that ask which item (the rehearsal and the pilot's three samples) and 100 read consent rows. As built before M8 the read votes stood: link right 309, link wrong 3, no link and none read 148, no link and should link 24.
+
+| Mend | Votes that change of 2,093 | On the read rows | Kept |
+| --- | --- | --- | --- |
+| The floor of `text` at 0.499 or 0.495 (row 79's item scores 0.4987) | 0 | nothing: under the floor row 79 is `thin_text` | no |
+| The floor at 0.49 | 6 gain a link | 1 new link known wrong (old clip 974, at 0.495), 0 new right | no |
+| The floor at 0.45 | 14 | 2 new wrong, 1 new right, 1 right link lost | no |
+| The floor at 0.495 and `thin_text` asking fewer pairs of a short unit | 1 (row 79) | 1 new right; a figure fitted to one row, a known wrong link 0.004 below it | no |
+| `token_after_vote`: a vote before a second document whose token named the unit's item is left unlinked | 3 | 2 links not right removed (rows 120 and 144), 0 right links sent to the queue | yes |
+| The whole unit left unlinked when its token stands after its first vote | 6 | 2 removed, 1 right link lost (row 155) | no |
+| A token's link refused when the unit's clear words name another item | 7 | 2 removed, 1 right link lost | no |
+
+The one mend kept is a refusal, and it mends nothing of the reader of passages: the two votes it takes from wrong items go to the hand-rulings queue as votes that should link (their true items are 43 and 52). The reader's cut of the unit stays owed (`D277`). The refusal is switched by one name, `ANCHOR_REFUSALS` in `src/docket/analysis/vote_item_match.py`; with it empty the matcher proposes what it did before M8. M7 wrote that no kind of miss had two rows a mend of the matcher reaches; the M8 session read "two documents in one unit" (two rows) as reachable by a refusal that edits only the matcher, and the plan's Decision Log holds both readings for the directing session.
+
+Not built, and owed: a guard against an agenda file that is the meeting's minutes (clip 1434: the two files are the same 37,000 bytes). It is the item side's (`--insert-empty`), outside M8's scope, and matters before step 2 runs on production.
+
+### The rematch after it
+
+| | Votes of the three years | Link before | Link after | `token_after_vote` |
+| --- | --- | --- | --- | --- |
+| Old copy, every class (2010, 2016, 2022) | 1,470 | 1,026 | 1,026 | 0 |
+| New copy, tuning (2013, 2018, 2021) | 623 | 434 | 431 | 3 |
+| New copy, held_out | 463 | 289 | 289 | 0 |
+| New copy, reserve | 466 | 308 | 308 | 0 |
+
+The proposals files of the old copy and of the two held classes of the new copy are byte for byte what they were before M8. The mend changes three votes, all in the two tuning meetings it was fitted on. So the final sample, if drawn, is drawn from the same proposals M5 wrote, and M8 gives no reason to expect a different figure from it than the rehearsal's.
+
+### The rehearsal rows after the mend (adjusted on)
+
+Not a score: the mend was fitted to rows 120 and 144 of this sample. With it in place the 155 rows show links 105 of 105 right (before: 105 of 107), and votes with no link 32, of which 25 right and 7 that should link (before: 30, 25 and 5). `case_number` falls to 19 rows and `cited_number` to 10.
+
+### What the held meetings of 2013, 2018 and 2021 hold to draw from
+
+Sums only; no line of a held meeting was opened. Unchanged from M6.
+
+| Method | held_out | reserve | Together | Asked by M9 | 20 rows or more |
+| --- | --- | --- | --- | --- | --- |
+| `consent_section` (at most 3 of one consent vote) | 111 | 108 | 219 | 100 | yes |
+| `text` | 113 | 140 | 253 | 60 | yes |
+| `amount` | 87 | 71 | 158 | 40 | yes |
+| `case_number` | 36 | 42 | 78 | 40 | yes |
+| `cited_number` | 8 | 6 | 14 | 40 | no |
+| `text+order` | 2 | 9 | 11 | 40 | no |
+| `text+series` | 6 | 4 | 10 | 40 | no |
+
+Four methods can reach 20 read rows, in either held class alone or in both; three cannot, even with both classes spent.
+
+### The reading aids
+
+Mended in `m6-scripts/`, with the selfcheck at 52 checks, all ok: `mins.py --tallies` numbers a tally by the sheet's index (it ran one ahead in clip 1133, where rows 86 and 98 stand); an option may stand before or after the clip; the shared arguments may come as one word, as zsh hands them over; `view.py` prints whole rows up to 24,000 characters and names the rows it left; a space in a pattern crosses a line end; `items.py` looks for a word at a word's start and says what it searched; `--log FILE` keeps one line a call. `conventions.txt` was not edited; the lines it needs are listed in the plan's Decision Log for the directing session, and each changes its hash.
