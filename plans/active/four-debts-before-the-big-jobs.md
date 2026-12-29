@@ -24,7 +24,7 @@ How to see it working: in this checkout, `./tools/verify` passes; the named test
 
 - [x] (2026-12-29 05:57Z) M1 (`D232`): the day's spend that the budget gates read is the day's `ai_runs.cost_usd` plus the `ai_batches.cost_usd` of every batch ingested that day (`_today_spend` in `src/docket/ai/worker.py`); the tests in `tests/unit/test_today_spend.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m1.json`, the documents that state the rule say the new one, a decision record holds it, and row `D232` is deleted from `docs/DEBT.md`.
 - [x] (2026-12-29 06:18Z) M2 (`D230`): a Stage 2 batch request lists the enabled policy badge slugs of the item's city (`submit_batch` in `src/docket/ai/batches.py`, with `city_id` on every item `iterate_pending_items` yields), and reads `(none)` only for a city with none; the new tests in `tests/unit/test_batches.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m2.json`, `docs/specs/item-summaries.md` says so, and row `D230` is deleted from `docs/DEBT.md`.
-- [ ] M3 (`D61`): a visible meeting with no date that carries a policy-badge item, a public transcript, or a split vote does not break `/al/<slug>/`: `_PRIORITY_LATEST_SQL`, `_SAID_MEETING_SQL` and the splits of `_SPLIT_VOTES_SQL` in `src/docket/services/briefing.py` pass over it; the new tests in `tests/web/test_city_briefing.py` and `tests/services/test_briefing_facts.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m3.json`, `docs/specs/city-page.md` says so, and row `D61` is deleted from `docs/DEBT.md`.
+- [x] (2026-12-29 06:42Z) M3 (`D61`): a visible meeting with no date that carries a policy-badge item, a public transcript, or a split vote does not break `/al/<slug>/`: `_PRIORITY_LATEST_SQL`, `_SAID_MEETING_SQL` and the splits of `_SPLIT_VOTES_SQL` in `src/docket/services/briefing.py` pass over it; the new tests in `tests/web/test_city_briefing.py` and `tests/services/test_briefing_facts.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m3.json`, `docs/specs/city-page.md` says so, and row `D61` is deleted from `docs/DEBT.md`.
 - [ ] M4 (`D177`): `ingest_all` and `ingest_afternoon` ping failure when no city was ingested and ping success, with one warning line naming the cities missed, when some were (`_do_ingest_all` and `_do_ingest_afternoon` in `src/docket/worker/tasks.py`); an empty `AFTERNOON_INGEST_SLUGS` still turns the afternoon task off and pings success; the new tests in `tests/unit/test_worker_tasks.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m4.json`, the runbook and the spec say so, a decision record holds the rule, row `D177` is deleted from `docs/DEBT.md`, and `docs/DEBT.md` carries a row listing the operator's read-only checks after the merge.
 
 ## Surprises & Discoveries
@@ -115,6 +115,8 @@ As authored on 2026-12-29 UTC, nothing has been executed and there is no outcome
 M1, 2026-12-29 05:57Z: `D232` is paid. `tests/unit/test_today_spend.py` shows it (its batch test and its `run_once` test failed before the change). What the budget still does not see of a batch is row `D283`. Three rows remain. Nothing was run on production.
 
 M2, 2026-12-29 06:18Z: `D230` is paid. `TestStage2BadgeList` in `tests/unit/test_batches.py` shows it (all but its `(none)` test failed before the change). What the missing list did to the badges of rows batches already wrote was not measured. `D234` (d) and (e) still stand before the next Stage 2 batch. Two rows remain, `D61` and `D177`. No batch was submitted and nothing was run on production.
+
+M3, 2026-12-29 06:42Z: `D61` is paid, the split-vote road included. The five tests named in Plan of Work M3 show it (all failed before the change). `D59`, `D60` and `D62` stand. One row remains, `D177`. Nothing was run on production.
 
 ## Context and Orientation
 
@@ -426,6 +428,9 @@ M3 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
         No assertion was added after the commit that holds the tests failing (c93ee60); one test comment lost its citation of the closed row.
         Documents: docs/specs/city-page.md, and docs/DEBT.md (D61 deleted; a dated sentence on D59, D60 and D62).
           grep -c '^| D61 |' docs/DEBT.md    printed 0
+        Closing ./tools/verify, at a0d10ef, tree clean:
+          verify: 412s of the 480 s budget (AGENTS.md Commands).
+          verify: all 7 checks passed in 412s.
 
 ## Interfaces and Dependencies
 
@@ -452,3 +457,5 @@ Where the plan differs from the brief, and why: the brief said the split-vote qu
 2026-12-29 05:57Z, M1 session: added the M1 evidence block in Artifacts and Notes, two Surprises, two Decision Log entries, the M1 outcome and the tick. Reason: the living sections of `plans/PLANS.md`. The one departure from Plan of Work is `tests/integration/test_migration_013.py` (Decision Log).
 
 2026-12-29 06:18Z, M2 session: added the M2 evidence block in Artifacts and Notes, one Decision Log entry, the M2 outcome and the tick. Reason: the living sections of `plans/PLANS.md`. No departure from Plan of Work beyond the added test case and removals (Decision Log).
+
+2026-12-29 06:42Z, M3 session: added the M3 evidence block in Artifacts and Notes, one Surprise, the M3 outcome and the tick. Reason: the living sections of `plans/PLANS.md`. No departure from Plan of Work beyond two more assertions in the disagreed-door test (Surprises).
