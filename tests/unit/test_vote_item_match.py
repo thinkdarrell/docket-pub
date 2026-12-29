@@ -2355,6 +2355,31 @@ def test_the_item_a_token_named_stays_out_of_the_consent_agendas_vote_though_a_v
     assert _shape(block) == ("link", "consent_section", (21, 23), None)
 
 
+def test_a_unit_with_a_refused_vote_is_still_a_neighbour_that_agenda_order_reads():
+    # The joined unit keeps item 1 by its cited number; the budget after it stands between that item and the
+    # library item, where the Capital budget alone stands.
+    agenda = [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(
+        [RESCINDS, _budget_item(61, 2, "Capital"), AGENDA[1], _budget_item(62, 4, "Grants")], start=1)]
+    text = ("REGULAR MEETING\n" + document("100-16", PLAIN) + "RESOLUTION NO. 101-16\n"
+            + f"{PLAIN}, and that Resolution No. 54-09 be rescinded" + SECOND_MOVED
+            + document("102-16", SAME_BUDGET) + document("103-16", LIBRARY))
+    first, second, budget, library = _propose(text, agenda)
+    assert (_why(first)[:2], _why(second)[:3]) == (("unlinked", "token_after_vote"), ("link", "cited_number", (44,)))
+    assert _shape(library) == ("link", "text", (12,), None)
+    assert _shape(budget) == ("link", "text+order", (61,), None)
+
+
+def test_a_token_no_stretch_of_the_unit_holds_refuses_nothing():
+    # The unit's tokens are read in its stretches joined; one that stood across two of them would be in none.
+    from docket.analysis import vote_item_match
+    from docket.analysis.vote_passage import read_passages
+
+    text = _joined(SIGNS_PAID)
+    passages = read_passages(text)
+    assert vote_item_match._token_after(passages, text, 0, passages[0], "amount", {"7250.40"}) is True
+    assert vote_item_match._token_after(passages, text, 0, passages[0], "amount", {"99.99"}) is False
+
+
 def test_a_link_by_words_alone_is_not_asked_where_its_words_stand():
     # The second document's words name the paving item for both votes: the refusal is of a token's link alone.
     text = _joined(PAVING)
