@@ -416,6 +416,7 @@ M3 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
         The four web tests failed with ValueError: Invalid isoformat string: 'None'.
         After the three guards in src/docket/services/briefing.py, the same run:
           88 passed, 1 warning in 29.38s   (pytest exit 0)
+        The removals file tests/removals/four-debts-before-the-big-jobs/m3.json (three removals) is committed; its run follows.
 
 ## Interfaces and Dependencies
 
