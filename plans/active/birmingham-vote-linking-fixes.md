@@ -214,6 +214,15 @@ The entries below are the M9 session's, 2026-12-29 (UTC), each from a command th
 - Observation (M9): the readers were not slower than the rehearsal's for being given batches of 15 and a fixed sequence, but their logs show the minutes were searched.
   Evidence: 714 row readings in 6,465 seconds of session time, 9.1 seconds a row reading (8.2 at the rehearsal); 844 tool calls, 1.2 a row reading. The `--log` files, counted after the blind commit: 3,094 calls of `view.py`, `mins.py` and `items.py`, 4.3 a row reading, the least of a reader 2.2 (B-5, 25 rows of one meeting) and the most 6.2; 2,307 of them `mins.py`, 3.2 a row reading. A reader chains several aid calls in one command. Sixteen readers named something of their own conduct in their closing reports, none an opening of anything forbidden (`m9-scripts/readers.tsv`).
 
+- Observation (M10): the numbers that follow this branch's last decision and last debt row are spent on two open pull requests, so M10's records are `0175`, `0176` and `D287` to `D289`.
+  Evidence: after `git fetch origin`, `git ls-tree origin/<branch> docs/decisions` and the ids of `docs/DEBT.md` on each open pull request's branch: #238 holds `0171` and `D280` to `D283`, #239 holds `0172` to `0174` and `D284` to `D286`; this branch held `0170` and `D279`. The Decision Log has the whole listing.
+- Observation (M10): by the ruling of gate 3 more than half of the held meetings' votes go to the rulings queue, a figure no record held before M10 added it up.
+  Evidence: of the 929 paired votes of the held meetings of 2013, 2018 and 2021, 310 are left unlinked, 22 are proposed `no_item`, and 158, 14, 11 and 10 are linked by the four methods that stay off: 525; the three methods switched on link 73, 78 and 253 votes: 404 (sources in the Decision Log's entry on the sum). The 73 consent votes carry 3,258 of the links, which is why the weighted figure follows `consent_section`.
+- Observation (M10): no refusal this plan built refused a vote of the held meetings of 2013, 2018 and 2021, so the final sample shows nothing of any refusal's own work.
+  Evidence: the README's "The rematch, per year and class": for "held (both), 2013+2018+2021" `thin_text` 0, and "`kind_differs` and `series_differs` are 0 in every class and year"; the "Observed" of M8: `token_after_vote` 0 in each held class. The one wrong link of `text` on the final sample (row 261, a stub item at 0.804) is above the score `thin_text` is asked under (0.60). The README's closing section and `D276` say so.
+- Observation (M10): the starting `./tools/verify` took 190 seconds, where the runs of M1 to M9 on this machine took 110 to 157.
+  Evidence: `verify: all 7 checks passed in 190s.` at `ea25c1d` (`unit+web+services ... ok (98s)`, `integration ... ok (51s)`, `removal-check-fixtures ... ok (27s)`); the earlier runs are in each milestone's "Observed". Nothing failed and no cause was looked for; it is inside the budget of 480.
+
 ## Decision Log
 
 As authored on 2026-12-29 (UTC), nothing has been executed. The entries below are the author's.
