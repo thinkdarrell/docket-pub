@@ -3062,6 +3062,18 @@ def test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_g
     assert (f"The minutes' words for the vote's unit ({len(words)} characters, from offset {at} of "
             f"`minutes-448.txt`; the first and the last 120 are shown):") in section
     assert f"    [... {len(words) - 240} characters not shown ...]\n" in section
+    # What is shown is the first 120 characters and the last 120, no more and no less, each indented as a block.
+    block = section.split("are shown):\n\n")[1].rstrip("\n").split("\n")
+    marker = block.index(f"    [... {len(words) - 240} characters not shown ...]")
+    assert block[:marker] == [("    " + line).rstrip() for line in words[:120].strip("\n").split("\n")]
+    assert block[marker + 1:] == [("    " + line).rstrip() for line in words[-120:].strip("\n").split("\n")]
+    # The words about a consent vote's tally are cut the same way.
+    about = next(row for row in sample["blind"] if row["asks"])
+    assert len(about["words"]) > 240
+    consent_section = cut.split(f"## {about['n']}. vote {about['vote_id']}, ")[1].split("\n## ")[0]
+    assert (f"The minutes' words around the vote's tally ({len(about['words'])} characters, from offset {about['at']} of "
+            f"`minutes-448.txt`; the first and the last 120 are shown):") in consent_section
+    assert f"    [... {len(about['words']) - 240} characters not shown ...]\n" in consent_section
     shown = "\n".join(line[4:] for line in section.split("\n") if line.startswith("    "))
     assert shown.startswith(words[:120].strip("\n").split("\n")[0]) and shown.rstrip("\n").endswith(words[-120:].split("\n")[-1])
     assert words[120:-120].strip().split("\n")[2] not in section
@@ -3153,6 +3165,8 @@ def test_merge_takes_the_answer_two_readings_share(m5):
     a_bare = [{**row, "note": ""} for row in a]
     assert merge_readings(a_bare, b_noted)["rows"][3]["note"] == "unsure: two items alike"
     assert merge_readings(a_bare, [{**row, "note": ""} for row in b])["rows"][3]["note"] == ""
+    # A note the two wrote alike stands once.
+    assert merge_readings(a, [{**row, "note": "A's note"} for row in b])["rows"][3]["note"] == "A's note"
 
 
 def test_merge_takes_the_third_readings_answer_where_two_differ_and_says_so(m5):

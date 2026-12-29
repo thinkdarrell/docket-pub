@@ -1,0 +1,366 @@
+removal-check: commit 4735b9a97f3f tree clean | removals tests/removals/birmingham-vote-linking-fixes/m6.json sha256 944c7c1b4c2c | 120 removals | 1 test sets | timeout 300s
+removal-check: running baseline 1
+removal-check: baseline 1 took 6.2s
+removal-check: baseline 1 ok: 161 passed (tests/services/test_vote_pilot.py)
+removal-check: running 001
+removal-check: 001 took 5.9s
+removal-check: 001 failed: sample: no class named is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_a_sample_of_several_classes_refuses_what_is_not_of_them
+removal-check: running 002
+removal-check: 002 took 5.8s
+removal-check: 002 failed: sample: a class named that is none of the three is refused [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sample_of_links_refuses_a_line_of_another_class_and_a_twin
+removal-check: running 003
+removal-check: 003 took 6.0s
+removal-check: 003 failed: sample: tuning is never named beside a held class [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_a_sample_of_several_classes_refuses_what_is_not_of_them
+removal-check: running 004
+removal-check: 004 took 5.7s
+removal-check: 004 failed: sample: a twin clip is refused [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sample_of_links_refuses_a_line_of_another_class_and_a_twin
+removal-check: running 005
+removal-check: 005 took 6.4s
+removal-check: 005 failed: sample: a twin clip of any class named is refused, not of the first alone [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_a_sample_of_several_classes_refuses_what_is_not_of_them
+removal-check: running 006
+removal-check: 006 took 6.7s
+removal-check: 006 failed: sample: a line of a class not named is refused [src/docket/services/vote_pilot.py] 4 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sample_of_links_refuses_a_line_of_another_class_and_a_twin
+removal-check: running 007
+removal-check: 007 took 6.0s
+removal-check: 007 failed: sample: a line of the second class named is of the sample [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_one_sample_is_drawn_over_the_two_held_classes_together
+removal-check: running 008
+removal-check: 008 took 6.5s
+removal-check: 008 failed: sample: a vote on two lines is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_a_vote_that_stands_on_two_lines_is_refused
+removal-check: running 009
+removal-check: 009 took 6.1s
+removal-check: 009 failed: sample: a method takes the size given for it [src/docket/services/vote_pilot.py] 10 of 161 tests, first tests/services/test_vote_pilot.py::test_a_method_takes_its_own_size_where_one_is_given
+removal-check: running 010
+removal-check: 010 took 5.6s
+removal-check: 010 failed: sample: a size for a method that is none is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_a_method_takes_its_own_size_where_one_is_given
+removal-check: running 011
+removal-check: 011 took 5.6s
+removal-check: 011 failed: sample: a cap under one is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_no_consent_vote_gives_more_links_than_the_cap
+removal-check: running 012
+removal-check: 012 took 5.7s
+removal-check: 012 failed: sample: a year that is not four digits is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_a_draw_of_the_years_named_holds_no_line_of_another_year
+removal-check: running 013
+removal-check: 013 took 6.1s
+removal-check: 013 failed: sample: a year given as a number is the year [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_a_draw_of_the_years_named_holds_no_line_of_another_year
+removal-check: running 014
+removal-check: 014 took 5.8s
+removal-check: 014 failed: sample: the lines of a year not named are passed over [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_a_draw_of_the_years_named_holds_no_line_of_another_year
+removal-check: running 015
+removal-check: 015 took 7.9s
+removal-check: 015 failed: sample: with no year named every year is drawn from [src/docket/services/vote_pilot.py] 38 of 161 tests, first tests/services/test_vote_pilot.py::test_the_rematch_opens_no_database
+removal-check: running 016
+removal-check: 016 took 5.9s
+removal-check: 016 failed: sample: the votes named are passed over [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_the_votes_named_are_passed_over
+removal-check: running 017
+removal-check: 017 took 6.0s
+removal-check: 017 failed: sample: a vote named by a string is the vote [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_votes_named_are_passed_over
+removal-check: running 018
+removal-check: 018 took 6.3s
+removal-check: 018 failed: sample: with every no_item vote drawn, a year's votes are drawn from the unlinked alone [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_every_vote_proposed_no_item_is_drawn_beside_the_unlinked_of_each_year
+removal-check: running 019
+removal-check: 019 took 6.3s
+removal-check: 019 failed: sample: every vote proposed no_item is drawn where asked [src/docket/services/vote_pilot.py] 4 of 161 tests, first tests/services/test_vote_pilot.py::test_every_vote_proposed_no_item_is_drawn_beside_the_unlinked_of_each_year
+removal-check: running 020
+removal-check: 020 took 7.4s
+removal-check: 020 failed: sample: every vote proposed no_item is drawn only where asked [src/docket/services/vote_pilot.py] 21 of 161 tests, first tests/services/test_vote_pilot.py::test_the_rematch_opens_no_database
+removal-check: running 021
+removal-check: 021 took 7.2s
+removal-check: 021 failed: sample: a method gives no more links than its size [src/docket/services/vote_pilot.py] 20 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sample_of_links_takes_thirty_of_each_method_and_twenty_votes_with_none_of_each_year
+removal-check: running 022
+removal-check: 022 took 6.1s
+removal-check: 022 failed: sample: a consent vote gives no more links than the cap [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_no_consent_vote_gives_more_links_than_the_cap
+removal-check: running 023
+removal-check: 023 took 6.3s
+removal-check: 023 failed: sample: the cap is the consent agenda's alone [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_no_consent_vote_gives_more_links_than_the_cap
+removal-check: running 024
+removal-check: 024 took 6.0s
+removal-check: 024 failed: sample: a link passed over for the cap gives its place to the next [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_no_consent_vote_gives_more_links_than_the_cap
+removal-check: running 025
+removal-check: 025 took 6.8s
+removal-check: 025 failed: sample: the links of a vote are counted against the cap [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_no_consent_vote_gives_more_links_than_the_cap
+removal-check: running 026
+removal-check: 026 took 6.2s
+removal-check: 026 failed: sample: a vote proposed no_item has the stratum no_item where all are drawn [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_every_vote_proposed_no_item_is_drawn_beside_the_unlinked_of_each_year
+removal-check: running 027
+removal-check: 027 took 6.2s
+removal-check: 027 failed: sample: a vote proposed no_item has its year for stratum where they are not all drawn [src/docket/services/vote_pilot.py] 5 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sample_of_links_takes_thirty_of_each_method_and_twenty_votes_with_none_of_each_year
+removal-check: running 028
+removal-check: 028 took 6.3s
+removal-check: 028 failed: sample: the words of a unit begin where its opening vote's passage starts [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_a_blind_row_says_where_its_words_begin_in_the_minutes
+removal-check: running 029
+removal-check: 029 took 6.5s
+removal-check: 029 survived: sample: the words of a vote with no unit begin where its own stretch starts [src/docket/services/vote_pilot.py] 161 tests passed; UNPINNED: add an assertion that fails without this rule, or give the removal a "survives" reason.
+removal-check: running 030
+removal-check: 030 took 6.1s
+removal-check: 030 failed: sample: a year's drawn count leaves out the votes proposed no_item drawn apart [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_every_vote_proposed_no_item_is_drawn_beside_the_unlinked_of_each_year
+removal-check: running 031
+removal-check: 031 took 6.0s
+removal-check: 031 failed: sample: the consent votes with a row are counted as votes [src/docket/services/vote_pilot.py] 5 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sample_of_links_takes_thirty_of_each_method_and_twenty_votes_with_none_of_each_year
+removal-check: running 032
+removal-check: 032 took 5.9s
+removal-check: 032 failed: sample: the most links of one consent vote [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_no_consent_vote_gives_more_links_than_the_cap
+removal-check: running 033
+removal-check: 033 took 6.1s
+removal-check: 033 failed: sample: the consent votes there are, counted as votes [src/docket/services/vote_pilot.py] 7 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sample_of_links_takes_thirty_of_each_method_and_twenty_votes_with_none_of_each_year
+removal-check: running 034
+removal-check: 034 took 5.6s
+removal-check: 034 failed: sample: the meetings of a class are those drawn from, less what was passed over [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_its_limits_and_the_clips_to_leave_out
+removal-check: running 035
+removal-check: 035 took 5.9s
+removal-check: 035 failed: sample: the meetings of a class are that class's [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_one_sample_is_drawn_over_the_two_held_classes_together
+removal-check: running 036
+removal-check: 036 took 6.0s
+removal-check: 036 failed: sample: the meetings with a row are counted for each class [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_one_sample_is_drawn_over_the_two_held_classes_together
+removal-check: running 037
+removal-check: 037 took 6.0s
+removal-check: 037 failed: sample: the votes proposed no_item are counted [src/docket/services/vote_pilot.py] 5 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sample_of_links_takes_thirty_of_each_method_and_twenty_votes_with_none_of_each_year
+removal-check: running 038
+removal-check: 038 took 5.7s
+removal-check: 038 failed: sample: the lines of years not named are counted [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_a_draw_of_the_years_named_holds_no_line_of_another_year
+removal-check: running 039
+removal-check: 039 took 6.1s
+removal-check: 039 failed: sample: the votes passed over are counted [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_the_votes_named_are_passed_over
+removal-check: running 040
+removal-check: 040 took 5.9s
+removal-check: 040 failed: sample: a clip left out is counted as left out, before its year is asked [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sample_of_links_leaves_out_the_clips_named
+removal-check: running 041
+removal-check: 041 took 5.8s
+removal-check: 041 failed: merge: a row read twice in one set is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows
+removal-check: running 042
+removal-check: 042 took 6.0s
+removal-check: 042 failed: merge: a row with no answer is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows
+removal-check: running 043
+removal-check: 043 took 6.0s
+removal-check: 043 failed: merge: a consent row is answered yes or no [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows
+removal-check: running 044
+removal-check: 044 took 6.0s
+removal-check: 044 failed: merge: a row that asks which item is not answered yes or no [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows
+removal-check: running 045
+removal-check: 045 took 6.0s
+removal-check: 045 failed: merge: a row of A that B lacks is refused [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows
+removal-check: running 046
+removal-check: 046 took 5.7s
+removal-check: 046 failed: merge: a row of B that A lacks is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows
+removal-check: running 047
+removal-check: 047 took 5.8s
+removal-check: 047 failed: merge: a row must be the same row in A and in B [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows
+removal-check: running 048
+removal-check: 048 took 6.1s
+removal-check: 048 failed: merge: a row of the table read by neither is refused [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_holds_the_readings_to_the_table_as_drawn_where_it_is_given
+removal-check: running 049
+removal-check: 049 took 5.5s
+removal-check: 049 failed: merge: a row of the readings that the table lacks is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_holds_the_readings_to_the_table_as_drawn_where_it_is_given
+removal-check: running 050
+removal-check: 050 took 5.7s
+removal-check: 050 failed: merge: a row of the readings must be the table's row [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_holds_the_readings_to_the_table_as_drawn_where_it_is_given
+removal-check: running 051
+removal-check: 051 took 6.2s
+removal-check: 051 failed: merge: the table written keeps the order of the table as drawn [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_holds_the_readings_to_the_table_as_drawn_where_it_is_given
+removal-check: running 052
+removal-check: 052 took 6.2s
+removal-check: 052 failed: merge: two answers are the same as _said compares them [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_answer_two_readings_share
+removal-check: running 053
+removal-check: 053 took 5.7s
+removal-check: 053 failed: merge: a third reading of a row A and B agree on is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows
+removal-check: running 054
+removal-check: 054 took 6.0s
+removal-check: 054 failed: merge: a row must be the same row in A and in C [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows
+removal-check: running 055
+removal-check: 055 took 6.9s
+removal-check: 055 failed: merge: quotations are checked only where a cache is given [src/docket/services/vote_pilot.py] 7 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_answer_two_readings_share
+removal-check: running 056
+removal-check: 056 took 5.7s
+removal-check: 056 failed: merge: quotations are checked where a cache is given [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given
+removal-check: running 057
+removal-check: 057 took 6.4s
+removal-check: 057 failed: merge: an empty quotation is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given
+removal-check: running 058
+removal-check: 058 took 5.8s
+removal-check: 058 failed: merge: a quotation over 200 characters is refused [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given
+removal-check: running 059
+removal-check: 059 took 5.8s
+removal-check: 059 failed: merge: the longest quotation is 200 characters [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given
+removal-check: running 060
+removal-check: 060 took 6.5s
+removal-check: 060 failed: merge: a quotation that is not in the minutes is refused [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given
+removal-check: running 061
+removal-check: 061 took 5.7s
+removal-check: 061 failed: merge: the minutes' white space is made single before a quotation is looked for [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given
+removal-check: running 062
+removal-check: 062 took 6.0s
+removal-check: 062 failed: merge: A's quotations are checked [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given
+removal-check: running 063
+removal-check: 063 took 5.6s
+removal-check: 063 failed: merge: B's quotations are checked [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given
+removal-check: running 064
+removal-check: 064 took 5.7s
+removal-check: 064 failed: merge: C's quotations are checked [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given
+removal-check: running 065
+removal-check: 065 took 5.7s
+removal-check: 065 failed: merge: where the two agree the answer is A's as A wrote it [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_answer_two_readings_share
+removal-check: running 066
+removal-check: 066 took 5.7s
+removal-check: 066 failed: merge: where the two agree the quotation is A's [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_answer_two_readings_share
+removal-check: running 067
+removal-check: 067 took 5.8s
+removal-check: 067 failed: merge: where the two agree B's note stands beside A's [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_answer_two_readings_share
+removal-check: running 068
+removal-check: 068 took 5.7s
+removal-check: 068 survived: merge: a note both wrote alike stands once [src/docket/services/vote_pilot.py] 161 tests passed; UNPINNED: add an assertion that fails without this rule, or give the removal a "survives" reason.
+removal-check: running 069
+removal-check: 069 took 6.3s
+removal-check: 069 failed: merge: where the two differ the answer is the third reading's [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_third_readings_answer_where_two_differ_and_says_so
+removal-check: running 070
+removal-check: 070 took 5.9s
+removal-check: 070 failed: merge: where the two differ the quotation is the third reading's [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_third_readings_answer_where_two_differ_and_says_so
+removal-check: running 071
+removal-check: 071 took 5.7s
+removal-check: 071 failed: merge: the note of a row the two differ on says so [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_third_readings_answer_where_two_differ_and_says_so
+removal-check: running 072
+removal-check: 072 took 5.9s
+removal-check: 072 failed: merge: the note names both answers [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_third_readings_answer_where_two_differ_and_says_so
+removal-check: running 073
+removal-check: 073 took 5.7s
+removal-check: 073 failed: merge: the third reader's note follows [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_third_readings_answer_where_two_differ_and_says_so
+removal-check: running 074
+removal-check: 074 took 5.8s
+removal-check: 074 failed: merge: no table while a differing row has no third reading [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_gives_no_table_while_a_differing_row_has_no_third_reading
+removal-check: running 075
+removal-check: 075 took 5.8s
+removal-check: 075 failed: merge: the rows with no third reading are named [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_gives_no_table_while_a_differing_row_has_no_third_reading
+removal-check: running 076
+removal-check: 076 took 5.6s
+removal-check: 076 failed: merge: the third reading is counted with A where it gives A's answer [src/docket/services/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_third_readings_answer_where_two_differ_and_says_so
+removal-check: running 077
+removal-check: 077 took 6.0s
+removal-check: 077 failed: merge: the third reading is counted with B where it gives B's answer [src/docket/services/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_third_readings_answer_where_two_differ_and_says_so
+removal-check: running 078
+removal-check: 078 took 5.8s
+removal-check: 078 failed: merge: the rows are counted by kind [src/docket/services/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_merge_takes_the_answer_two_readings_share
+removal-check: running 079
+removal-check: 079 took 5.6s
+removal-check: 079 failed: script: --method-size wants METHOD=N [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_draws_one_sample_from_two_files_of_two_classes
+removal-check: running 080
+removal-check: 080 took 6.2s
+removal-check: 080 failed: script: --words-shown wants a length of one or more [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 081
+removal-check: 081 took 5.7s
+removal-check: 081 failed: script: the years named are passed to the draw [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 082
+removal-check: 082 took 6.0s
+removal-check: 082 failed: script: the votes of --exclude-votes are passed to the draw [scripts/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 083
+removal-check: 083 took 6.2s
+removal-check: 083 failed: script: --all-no-item is passed to the draw [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 084
+removal-check: 084 took 6.1s
+removal-check: 084 failed: script: --consent-per-vote is passed to the draw [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 085
+removal-check: 085 took 6.4s
+removal-check: 085 failed: script: the sizes of --method-size are passed to the draw [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 086
+removal-check: 086 took 5.8s
+removal-check: 086 failed: script: every file of --proposed is read [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_draws_one_sample_from_two_files_of_two_classes
+removal-check: running 087
+removal-check: 087 took 5.8s
+removal-check: 087 failed: script: every class of --class is named to the draw [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_draws_one_sample_from_two_files_of_two_classes
+removal-check: running 088
+removal-check: 088 took 5.7s
+removal-check: 088 failed: script: a table with a vote_id column names the votes by that column [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_reads_the_votes_to_pass_over_from_a_table_with_a_vote_id_column
+removal-check: running 089
+removal-check: 089 took 5.7s
+removal-check: 089 failed: script: a line of the votes file that is no id is refused [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_reads_the_votes_to_pass_over_from_a_table_with_a_vote_id_column
+removal-check: running 090
+removal-check: 090 took 6.3s
+removal-check: 090 failed: script: a blank line of the votes file is passed over [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 091
+removal-check: 091 took 6.8s
+removal-check: 091 failed: script: the printed size of a method is its own [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 092
+removal-check: 092 took 5.7s
+removal-check: 092 failed: script: the cap is printed where one is given [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 093
+removal-check: 093 took 5.9s
+removal-check: 093 failed: script: with --all-no-item a year's line says its votes are those left unlinked [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 094
+removal-check: 094 took 6.4s
+removal-check: 094 failed: script: the no_item line is printed with --all-no-item [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years
+removal-check: running 095
+removal-check: 095 took 5.8s
+removal-check: 095 failed: script: the no_item line is printed only with --all-no-item [scripts/vote_pilot.py] 3 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_writes_the_blind_pair_and_the_keyed_file
+removal-check: running 096
+removal-check: 096 took 6.3s
+removal-check: 096 failed: script: the meetings of each class are printed [scripts/vote_pilot.py] 4 of 161 tests, first tests/services/test_vote_pilot.py::test_script_sample_links_writes_the_blind_pair_and_the_keyed_file
+removal-check: running 097
+removal-check: 097 took 6.4s
+removal-check: 097 failed: script: the length of --words-shown is passed to the sheet [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 098
+removal-check: 098 took 6.0s
+removal-check: 098 failed: sheet: words no longer than twice the length are whole [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 099
+removal-check: 099 took 6.6s
+removal-check: 099 failed: sheet: longer words are cut [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 100
+removal-check: 100 took 5.6s
+removal-check: 100 survived: sheet: the head shown is the first so many characters [scripts/vote_pilot.py] 161 tests passed; UNPINNED: add an assertion that fails without this rule, or give the removal a "survives" reason.
+removal-check: running 101
+removal-check: 101 took 6.1s
+removal-check: 101 survived: sheet: the foot shown is the last so many characters [scripts/vote_pilot.py] 161 tests passed; UNPINNED: add an assertion that fails without this rule, or give the removal a "survives" reason.
+removal-check: running 102
+removal-check: 102 took 6.2s
+removal-check: 102 failed: sheet: the line between says how many characters are not shown [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 103
+removal-check: 103 took 5.9s
+removal-check: 103 failed: sheet: the heading of cut words says so [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 104
+removal-check: 104 took 5.9s
+removal-check: 104 failed: sheet: the heading of words of exactly twice the length does not say cut [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 105
+removal-check: 105 took 5.8s
+removal-check: 105 failed: sheet: with a length the heading says where the words begin [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 106
+removal-check: 106 took 6.3s
+removal-check: 106 failed: sheet: without a length the heading is the pilot's [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 107
+removal-check: 107 took 6.4s
+removal-check: 107 failed: sheet: the item a consent row asks about is cut the same way [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 108
+removal-check: 108 took 5.7s
+removal-check: 108 failed: sheet: the heading of a cut item says so [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 109
+removal-check: 109 took 5.7s
+removal-check: 109 survived: sheet: the words about a consent vote's tally are cut the same way [scripts/vote_pilot.py] 161 tests passed; UNPINNED: add an assertion that fails without this rule, or give the removal a "survives" reason.
+removal-check: running 110
+removal-check: 110 took 5.6s
+removal-check: 110 failed: sheet: with a length the heading of a consent row's words says where they begin [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 111
+removal-check: 111 took 5.7s
+removal-check: 111 failed: sheet: the words of a row that asks which item are cut [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given
+removal-check: running 112
+removal-check: 112 took 5.6s
+removal-check: 112 failed: merge script: the files of a set are put together [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
+removal-check: running 113
+removal-check: 113 took 5.7s
+removal-check: 113 failed: merge script: the table as drawn is held to where it is given [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
+removal-check: running 114
+removal-check: 114 took 5.7s
+removal-check: 114 failed: merge script: the cache is passed where it is given [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
+removal-check: running 115
+removal-check: 115 took 6.1s
+removal-check: 115 failed: merge script: the third reading is passed [scripts/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
+removal-check: running 116
+removal-check: 116 took 5.8s
+removal-check: 116 failed: merge script: the rows that differ are printed by number [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
+removal-check: running 117
+removal-check: 117 took 5.9s
+removal-check: 117 failed: merge script: the third reading's line is printed where it is given [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
+removal-check: running 118
+removal-check: 118 took 6.0s
+removal-check: 118 failed: merge script: the rows that differ are written for the third reader [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
+removal-check: running 119
+removal-check: 119 took 6.1s
+removal-check: 119 failed: merge script: exit 2 and no table while a row has no third reading [scripts/vote_pilot.py] 1 of 161 tests, first tests/services/test_vote_pilot.py::test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
+removal-check: running 120
+removal-check: 120 took 6.1s
+removal-check: 120 failed: merge script: a file that is not a reading's columns is refused [scripts/vote_pilot.py] 2 of 161 tests, first tests/services/test_vote_pilot.py::test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
+removal-check: 120 tried: 115 failed a test, 5 survived (0 accepted), 0 timed out, 0 refused. NOT as the file expects: 029, 068, 100, 101, 109.
+exit=1

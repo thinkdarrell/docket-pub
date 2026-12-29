@@ -1,0 +1,126 @@
+How a row of a blind sheet of proposed links is read (plan birmingham-vote-linking-fixes).
+One file for the rehearsal sample (M7) and for the final sample (M9), unchanged between them. Written
+in M6, before any row of either sample was read and before any keyed file or proposal of the fresh
+years was seen. It is the conventions.txt of the pilot's last reading
+(docs/research/2026-12-28-vote-linking-pilot/part-two/m8-scripts/conventions.txt) with the changes
+listed at its foot.
+
+The blind order
+  A reading is made from the blind sheet, the minutes of the row's own meeting, the items the
+  sheet lists for that meeting and, where those do not settle a row, the text of that meeting's
+  agenda, and from nothing else. Not opened, printed or searched: the keyed file of the sample
+  (the file beside the sheet whose name has no `-blind`), any proposed-links file, any passages
+  file, any items file, src/docket/analysis/vote_item_match.py and its tests,
+  src/docket/services/vote_pilot.py, scripts/vote_pilot.py (not run either), any figures file of
+  the research directories, the other samples and their readings, any database, the stored links
+  of any vote, git history. Only the meetings that have a row in the sample the reader was given
+  are read; the aids refuse any other, and refuse a sample that holds a meeting of a class the
+  reader was not given.
+
+Two readers, each alone
+  Every row is read by two readers who do not see each other's work, and by a third where the two
+  differ. A reader is given: this file, the aids, the sheet, the numbers of the rows of its batch,
+  an output file that is its own and a scratch directory that is its own. It reads the rows of
+  its batch and no other, writes each reading through put.py into its own output file and into
+  no other file, keeps any note of its own in its own scratch directory, and does not open,
+  list or search another reader's output file or scratch directory, or the merged table. It does
+  not ask or tell another reader anything. The third reader is given, besides, the two answers,
+  quotations and notes of each row it is to read; it reads the minutes again and writes its own
+  answer, which need be neither of the two. A reader says at its end that it kept to this.
+
+The tools (run from the worktree root with venv/bin/python; S is
+docs/research/2026-12-29-vote-linking-fixes/m6-scripts; every aid takes first the three arguments
+the reader was given, written here as G: --run RUN --sheet SHEET --class CLASS [--class CLASS])
+  S/view.py G 3 5 18          rows 3, 5 and 18 as the sheet prints them
+  S/view.py G --rows-of 957   the numbers of the rows of clip 957
+  S/items.py G 957            the items of the meeting, 170 characters each (--full: 300 of text)
+  S/items.py G 957 word word  the items that hold every word (the reader chooses the words)
+  S/mins.py G 957 'pattern'   where a pattern of the reader's stands in the minutes, between which tallies
+  S/mins.py G 957 --tallies   each tally with the words before it
+  S/mins.py G 957 --at 41200 1500        the minutes from an offset
+  S/mins.py G 957 --key-lines 41200 60000   between two offsets, the lines with a heading, a
+                              motion, a tally, an amount or a case number
+  S/mins.py G 957 --agenda 'pattern'     where a pattern stands in the agenda's text
+  S/mins.py G 957 --agenda-at 0 3000     the agenda's text from an offset
+  S/put.py G --rows ROWS --out FILE --list             the rows of the batch and which are read
+  S/put.py G --rows ROWS --out FILE n item 'quote' 'note'   write the reading of row n
+  put.py writes nothing for a row outside ROWS, for an answer the row's question does not allow,
+  or for a quotation that is empty, over 200 characters or not in the minutes of the row's meeting.
+
+What the sheet shows
+  For a row, the minutes' own words about the vote: its unit (the document the vote is on, from
+  its introduction to the declaration of each vote on it), or for the consent agenda's vote the
+  words about its tally. Where the words are long the sheet shows their first and their last part
+  and says how many characters lie between and at which offset of the meeting's minutes the words
+  begin; the part between is read with mins.py (--at, --key-lines) where the two ends do not
+  settle the row. After the rows, once for each meeting, its items by printed number with the
+  first 300 characters of each one's text.
+
+A row that asks "which item"
+  The answer is the printed number of the item of the meeting whose matter the vote acted on, or
+  none. The matter is the resolution, ordinance or other business the vote's unit is about: the
+  document introduced before the vote, or the matter its motion names.
+  The operator's ruling on which votes take an item (2026-12-28), word for word: "Deferrals and
+  amendments directly change the ordinance—either its text or its timeline. They belong on the
+  item's page. Speaking time and cutting off debate ... only govern how the meeting is run", and
+  "floor-management motions shouldn't live alongside an ordinance's actual legislative history."
+  So:
+  - A motion for unanimous consent and the adoption after it are of the same document and take its item.
+  - A motion to amend, defer, delay, refer, table, continue, substitute or reconsider takes the item
+    of the document it is about.
+  - A motion that only governs how the meeting is run takes no item, even made during the debate of
+    a document: to suspend the rules, to let someone speak, on speaking time, to cut off debate, to
+    challenge the chair, to recess, to adjourn, to go into executive session, to approve minutes
+    or the agenda's order. Answer none.
+  - A document that is not on the agenda as listed (a resolution from the floor, an item added at
+    the meeting, a matter the items of the sheet do not hold) takes none. The note says so.
+  - The item must be the same matter, not a like one: the same party, address, case number, amount
+    or subject. Two demolitions at two addresses are two items. Where the agenda lists the same text
+    twice, or two items equally fit, give the one the reading holds likelier and name the other in
+    the note; where the words cannot settle it, give the likelier and say `unsure`
+    in the note, so that the comparison shows it.
+  - The sheet prints only the first 300 characters of an item's text. Where two items begin
+    alike and the sheet cannot tell them apart, read the agenda's text (mins.py --agenda) before
+    answering, and say in the note that the agenda was read.
+  - An item the agenda prints WITHDRAWN: if the minutes all the same print its document and
+    a vote on it, the vote took that item; the note says `agenda prints WITHDRAWN`.
+  - An item the sheet lists with no marker (its line reads `- 12 (): ...`, nothing between the
+    brackets) is an item the agenda PDF gave: the meeting had no stored item and its items were
+    taken from the agenda's text. It is an item like any other and is answered by its printed number.
+  - A meeting with no `Items of clip` section in the sheet has no listed items. Its rows are
+    answered from the minutes and the agenda's text: the printed number the agenda's text gives
+    the matter (the number after `ITEM`), where the vote's matter is found there; none where the
+    vote is procedural or its matter is not on the agenda. The note begins
+    `no items in the sheet;` and says where the number was read. This is the one rule for such a
+    meeting, in every sample.
+  The quotation is at most 200 characters of the minutes (of the unit's own words) that show the
+  matter: the words that also stand in the item, or for none the motion or the title.
+
+A row that asks about one item (the vote is the consent agenda's)
+  yes: the item's document is among the matters the consent agenda's vote adopted. The minutes
+  print the consent resolutions before that vote's tally; the item's own words (party, address,
+  amount, case number) stand there, in the stretch between the tally before the consent vote (or
+  the head of the minutes) and the consent vote's tally, and no roll call of its own was taken on it.
+  no: the item was voted on by itself (its document is followed by a tally of its own, before or
+  after the consent vote), or was withdrawn, deferred or not taken up, or its words are
+  nowhere in the minutes. Several patterns are tried (an address, a name, an amount with and
+  without commas) before `nowhere` is concluded; the note says what was searched.
+  An item the agenda prints WITHDRAWN was not adopted by the consent vote: no, after the minutes
+  are checked; if the minutes print its document in the consent stretch all the same, yes, and
+  the note says so.
+  The quotation is at most 200 characters of the minutes that show the item's document where it
+  stands; for no, the words that show why (its own tally's motion, or the nearest words searched).
+
+The quotation is the minutes' own words, copied, on one line (line ends become spaces), with no tab.
+A doubt is written in the note with the word `unsure`; a reading is never left empty.
+
+What differs from the pilot's conventions.txt (M8 of plan birmingham-vote-linking-pilot-rematch)
+  1. The paths and the tools: the aids take the run directory, the sheet and the classes as
+     arguments and name no sample; put.py writes the reader's own file; mins.py has --key-lines.
+     The marks `(M8)` and the history of what M6 and M8 of the pilot did are taken out.
+  2. The operator's ruling on which votes take an item is given word for word.
+  3. A meeting whose sheet lists no item has one rule, for every sample (the pilot had two).
+  4. An item listed with no marker is an item the agenda PDF gave.
+  5. "Two readers, each alone" is new: the pilot's rows rested on one reader.
+  6. "What the sheet shows" is new: the sheet shows the two ends of long words.
+  Nothing else of the pilot's rules for an answer is changed.

@@ -262,7 +262,8 @@
    "replace": "            at, words = passage.start, own\n",
    "tests": [
     "tests/services/test_vote_pilot.py"
-   ]
+   ],
+   "survives": "a vote with no unit opens no document, and the passage reader gives a vote that opens none a `start` equal to its `span_start` (`start = _offset(...) if opens else span_start` in src/docket/analysis/vote_passage.py), so no minutes can tell the two offsets apart; the words of such a row are cut from `span_start`, and the offset printed is the same name for clarity"
   },
   {
    "label": "sample: a year's drawn count leaves out the votes proposed no_item drawn apart",
