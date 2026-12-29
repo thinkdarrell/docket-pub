@@ -224,6 +224,42 @@ def test_an_unknown_city_is_a_value_error(seeded):
         list_items("no_such_city", SINCE, UNTIL, seeded["cache"])
 
 
+def test_items_inserted_from_the_agenda_alone_are_listed_by_their_agenda_numbers_and_none_is_a_heading(tmp_path):
+    """Plan `birmingham-vote-linking-fixes`, M1: a meeting with no stored item, given its
+    agenda's items by `plan_window(..., insert_empty=True)` and `apply_window`."""
+    from docket.services.agenda_text import apply_window, plan_window
+    from docket.services.vote_pilot import list_items
+
+    _delete_cities()
+    cache = tmp_path / "agendas"
+    cache.mkdir()
+    try:
+        with db_cursor() as cur:
+            meeting = _meeting(cur, _city(cur, SLUG), "985", date(2016, 6, 28))
+        (cache / "985.txt").write_text(
+            f"REGULAR MEETING OF THE COUNCIL\n{FINAL_PASSAGE}\nITEM 1.\n{_text(1)}{MAYOR}\n"
+            f"{INTRODUCTION}\nCONSENT ITEM 2.\n{_text(2)}{MAYOR}\nITEM 3.\n{_text(3)}{MAYOR}\nADJOURNMENT\n")
+        assert list_items(SLUG, SINCE, UNTIL, cache) == {"tuning": [], "held": [], "years": {}}
+
+        plan = plan_window(SLUG, SINCE, UNTIL, cache, insert_empty=True)
+        applied = apply_window(plan, tmp_path / "applied.jsonl", report=lambda line: None)
+        assert applied["inserted"] == 3
+
+        found = list_items(SLUG, SINCE, UNTIL, cache)
+        assert found["held"] == []
+        items = found["tuning"]
+        assert [(i["printed_number"], i["marker"], i["is_consent"], i["position"]) for i in items] == [
+            ("1", None, False, 1), ("2", None, True, 2), ("3", None, False, 3)]
+        assert [i["description"] for i in items] == [_text(n) + MAYOR for n in (1, 2, 3)]
+        assert [i["section"] for i in items] == [FINAL_PASSAGE, INTRODUCTION, INTRODUCTION]
+        assert {(i["meeting_id"], i["clip"], i["class"]) for i in items} == {(meeting, "985", "tuning")}
+        assert found["years"] == {2016: {
+            "items": 3, "headings": 0, "full_text": 3, "with_section": 3, "consent": 1,
+            "sections": {FINAL_PASSAGE: 1, INTRODUCTION: 2}, "meetings_no_text": 0}}
+    finally:
+        _delete_cities()
+
+
 def _script(*argv) -> int:
     import importlib.util
     from pathlib import Path
