@@ -128,7 +128,7 @@ def test_youtube_ingest_runs_each_city_with_a_channel_and_survives_quota(caplog)
 
 def test_ingest_all_loops_active_municipalities():
     with patch("docket.worker.tasks.active_slugs", return_value=["birmingham", "mobile"]), \
-         patch("docket.worker.tasks.ingest_municipality") as mock_ingest:
+         patch("docket.worker.tasks.ingest_municipality", return_value=_ingest_result()) as mock_ingest:
         tasks._do_ingest_all()
 
     assert mock_ingest.call_args_list[0].args == ("birmingham",)
@@ -140,6 +140,7 @@ def test_ingest_all_continues_on_per_city_failure():
     def maybe_fail(slug):
         if slug == "birmingham":
             raise RuntimeError("bham broke")
+        return _ingest_result()
 
     with patch("docket.worker.tasks.active_slugs", return_value=["birmingham", "mobile"]), \
          patch("docket.worker.tasks.ingest_municipality", side_effect=maybe_fail) as mock_ingest:
@@ -268,7 +269,10 @@ def test_ingest_afternoon_skips_a_configured_city_that_is_not_active(caplog):
 
     assert [c.args for c in mock_ingest.call_args_list] == [("birmingham",)]
     warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
-    assert warnings == ["ingest_afternoon: hoover is not an active municipality; skipped"]
+    assert warnings == [
+        "ingest_afternoon: hoover is not an active municipality; skipped",
+        "ingest_afternoon: 1 of 2 cities not ingested: hoover",
+    ]
 
 
 def test_ingest_afternoon_continues_on_per_city_failure(caplog):
