@@ -14,6 +14,13 @@ source:
   sha256: "f9987d63389a280b5333fb9675d090bcf76c3069ccce7f05ea1052fabda7333e"
   read: 2026-11-17
   year: 2026
+  # The city's page that lists the schedule, and the day a person last looked
+  # at it and found no schedule for a later year. Dates after `year` are
+  # computed from these rules and say so, naming this day (plan
+  # birmingham-neighborhood-dates-in-2027, M1). Move the date each time the
+  # page is looked at again.
+  page: "https://www.birminghamal.gov/government/city-departments/community-resource-services-division/neighborhood-meetings"
+  no_later_schedule_on: 2026-12-28
 checked:
   - by: "Claude, plan birmingham-coming-up M4"
     on: 2026-11-17

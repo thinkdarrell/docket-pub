@@ -3,7 +3,8 @@
 Every association of ``content/coming-up/<city>/neighborhood-schedule.yaml``
 is listed with a tick box: its name and rule as transcribed, what the loader
 made of the rule, the meeting type and the modes read from it, the place,
-the call-in details, and the next dates the rule gives. A person reads each
+the call-in details, and the next dates the rule gives (past the schedule's
+year too, carried forward from the same rule). A person reads each
 line against the city's PDF saved beside the file and records that the
 reading was made, as a ``checked`` entry in the YAML. The sheet names the
 commit whose content it lists; content changed after that commit has not
@@ -21,7 +22,7 @@ from __future__ import annotations
 import calendar
 import subprocess
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -36,6 +37,9 @@ from docket.services.neighborhood_schedule import (
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content" / "coming-up"
 NEXT_DATES = 3
+# How far ahead the next dates are looked for: a year and a day, so a rule
+# that names one month still has a date in range.
+AHEAD_DAYS = 366
 
 
 def _content_commit(city_dir: Path) -> str:
@@ -77,13 +81,11 @@ def _reading(association: Association) -> str:
     return f"{association.ordinal} {association.weekday.capitalize()}, {months}, {time}"
 
 
-def _association_lines(association: Association, dates: list[date], today: date, year: int) -> list[str]:
+def _association_lines(association: Association, dates: list[date]) -> list[str]:
     if association.ordinal is None:
         next_dates = "none, because the rule is given no dates"
-    elif dates:
-        next_dates = "; ".join(_day(on) for on in dates[:NEXT_DATES])
     else:
-        next_dates = f"none left in {year} from {today.isoformat()}"
+        next_dates = "; ".join(_day(on) for on in dates[:NEXT_DATES])
     return [
         f"- [ ] **{association.name}**: \"{association.rule_text}\"",
         f"  - Read as: {_reading(association)}",
@@ -96,7 +98,7 @@ def _association_lines(association: Association, dates: list[date], today: date,
 
 def sheet(slug: str, schedule: Schedule, commit: str, today: date) -> str:
     by_name: dict[str, list[date]] = {}
-    for occurrence in occurrences(schedule, today, date(schedule.year, 12, 31)):
+    for occurrence in occurrences(schedule, today, today + timedelta(days=AHEAD_DAYS)):
         by_name.setdefault(occurrence.association.name, []).append(occurrence.on)
     lines = [
         f"# Reading sheet: the neighborhood meeting schedule for {slug}",
@@ -112,6 +114,8 @@ def sheet(slug: str, schedule: Schedule, commit: str, today: date) -> str:
         f"- Saved copy: `content/coming-up/{slug}/{schedule.file}`, read {schedule.read.isoformat()}",
         f"- SHA-256 of the saved copy: `{schedule.sha256}`",
         f"- Year the rules are expanded over: {schedule.year}",
+        f"- City page that lists the schedule: {schedule.page}",
+        f"- No later schedule published as of: {schedule.no_later_schedule_on.isoformat()}",
         "",
         (
             "Every line with a box is one row of the city's table. Open the saved copy (or the public address), "
@@ -119,7 +123,8 @@ def sheet(slug: str, schedule: Schedule, commit: str, today: date) -> str:
             "are the city's cells as printed, misspellings included; \"Read as\" is what docket.pub computes "
             "dates from; the type in quotes is the city's cell and the modes are what was read from it; the "
             "place and the call-in details are the two parts of the city's information cell; the dates are the "
-            f"next {NEXT_DATES} the rule gives in {schedule.year}, counted from the day this sheet was generated. "
+            f"next {NEXT_DATES} the rule gives, counted from the day this sheet was generated; "
+            f"a date after {schedule.year} is carried forward from the {schedule.year} schedule's rule. "
             f"Tick the box, and correct `content/coming-up/{slug}/{SCHEDULE_FILE}` where a line is wrong "
             "(then regenerate this sheet). When every box is ticked, add an entry to the file's `checked` list "
             "with your name, the date, and how you read it, fill in the record at the foot, and commit. "
@@ -130,7 +135,7 @@ def sheet(slug: str, schedule: Schedule, commit: str, today: date) -> str:
         "",
     ]
     for association in schedule.associations:
-        lines.extend(_association_lines(association, by_name.get(association.name, []), today, schedule.year))
+        lines.extend(_association_lines(association, by_name.get(association.name, [])))
     lines.extend([
         "",
         "## Record of the reading",
