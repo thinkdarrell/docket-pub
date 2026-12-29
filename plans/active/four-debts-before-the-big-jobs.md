@@ -337,6 +337,7 @@ M1 evidence (milestone session of 2026-12-29 UTC, in `/home/user/docket-pub/.cla
           2 failed, 3 passed, 1 warning in 1.18s   (pytest exit 1)
         After the change to _today_spend, the same run:
           5 passed, 1 warning in 1.04s   (pytest exit 0)
+        The removals file tests/removals/four-debts-before-the-big-jobs/m1.json (four removals) is committed; its run follows.
 
 ## Interfaces and Dependencies
 
