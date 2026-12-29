@@ -53,6 +53,9 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
 - Observation (authoring): the local development database told the research little. It holds 2,238 meetings, none with a NULL `meeting_date`, and its `ai_batches` table has no `ingested_at` column (it is behind the migrations), so no real batch row was read. Birmingham is the only city with enabled policy badges there (four).
   Evidence: three read-only `psql` statements against the database `docket.config.DATABASE_URL` names, on 2026-12-29 UTC.
 
+- Observation (M1): `README.md`, **Cost telemetry**, says the daily budget cap is "enforced before any API call". A batch submit makes no budget check (the second part of `D283`), so the sentence is wider than the code. It was so before M1, the plan names no edit to it, and it was left.
+  Evidence: read at `README.md` line 489; `submit_batch` in `src/docket/ai/batches.py` calls no `_today_spend`.
+
 ## Decision Log
 
 - Decision: the day's spend counts a batch by `ai_batches.ingested_at`, inside the one function `_today_spend`, with no new `ai_runs` row and no migration.
@@ -86,6 +89,10 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
 - Decision: each milestone writes its own documents, its own debt edits and, for M1 and M4, its own decision record; there is no separate closing milestone, and no milestone moves this file to `plans/completed/` or writes the closing retrospective.
   Rationale: four rows that share no code; a fifth milestone would hold only paperwork. The move and the retrospective are the retro stage's, after the last milestone.
   Date/Author: 2026-12-29 UTC, plan author.
+
+- Decision (M1 session): the decision record is `0172` and the new debt row is `D283`.
+  Rationale: the readings of this session, by `git ls-tree` and `git show <branch>:docs/DEBT.md` over every ref `git branch -a` lists: `origin/main` holds decisions to `0167` and debt ids to `D275`; `origin/plan/birmingham-vote-linking-pilot` holds `0170` and `D279`; no other ref is higher. The branch `plan/birmingham-neighborhood-dates-in-2027`, which Context records as holding `0171` and `D282`, is not among the refs of this checkout. The rule read over visible refs alone gives `0171` and `D280`, both of which that record says are or may be spent, so the numbers above its reading were taken. A gap in the numbering costs nothing; a number used twice does.
+  Date/Author: 2026-12-29 UTC, M1 session (Claude).
 
 ## Outcomes & Retrospective
 
@@ -338,6 +345,13 @@ M1 evidence (milestone session of 2026-12-29 UTC, in `/home/user/docket-pub/.cla
         After the change to _today_spend, the same run:
           5 passed, 1 warning in 1.04s   (pytest exit 0)
         The removals file tests/removals/four-debts-before-the-big-jobs/m1.json (four removals) is committed; its run follows.
+        tools/removal-check tests/removals/four-debts-before-the-big-jobs/m1.json, first and last lines (exit 0):
+          removal-check: commit ecfbb999d497 tree clean | removals tests/removals/four-debts-before-the-big-jobs/m1.json sha256 85ea4634226d | 4 removals | 1 test sets | timeout 300s
+          removal-check: 4 tried: 4 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
+        No assertion was added after the commit that holds the tests failing (0a53bc6).
+        Documents: the comment in src/docket/ai/rewrite.py, the Budget bullet of docs/birmingham/04-ai-summaries.md, docs/specs/item-summaries.md, decision 0172, and docs/DEBT.md (D232 deleted, D283 added).
+          grep -c '^| D232 |' docs/DEBT.md    printed 0
+          grep -c '^| D283 |' docs/DEBT.md    printed 1
 
 ## Interfaces and Dependencies
 
