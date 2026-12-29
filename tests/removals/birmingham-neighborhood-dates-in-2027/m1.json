@@ -1,0 +1,272 @@
+{
+  "tests": [
+    "tests/unit/test_neighborhood_schedule.py",
+    "tests/unit/test_coming_up_reading_sheet.py",
+    "tests/services/test_coming_up.py",
+    "tests/web/test_coming_up_page.py",
+    "tests/web/test_coming_up_feed.py"
+  ],
+  "removals": [
+    {
+      "label": "the year loop put back to the schedule's year alone: no later year is computed",
+      "file": "src/docket/services/neighborhood_schedule.py",
+      "find": "        for year in range(max(schedule.year, start.year), end.year + 1):\n",
+      "replace": "        for year in range(schedule.year, schedule.year + 1):\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the lower bound dropped: a year before the schedule's is computed",
+      "file": "src/docket/services/neighborhood_schedule.py",
+      "find": "        for year in range(max(schedule.year, start.year), end.year + 1):\n",
+      "replace": "        for year in range(start.year, end.year + 1):\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the loop stops at the range's first year: a range across the year's end holds one year",
+      "file": "src/docket/services/neighborhood_schedule.py",
+      "find": "        for year in range(max(schedule.year, start.year), end.year + 1):\n",
+      "replace": "        for year in range(max(schedule.year, start.year), max(schedule.year, start.year) + 1):\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "source.page no longer required by the loader",
+      "file": "src/docket/services/neighborhood_schedule.py",
+      "find": "    _keys(source, _SOURCE_KEYS, (), fail, \"`source`\")\n",
+      "replace": "    _keys(source, tuple(k for k in _SOURCE_KEYS if k != \"page\"), (\"page\",), fail, \"`source`\")\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "source.no_later_schedule_on no longer required by the loader",
+      "file": "src/docket/services/neighborhood_schedule.py",
+      "find": "    _keys(source, _SOURCE_KEYS, (), fail, \"`source`\")\n",
+      "replace": "    _keys(source, tuple(k for k in _SOURCE_KEYS if k != \"no_later_schedule_on\"), (\"no_later_schedule_on\",), fail, \"`source`\")\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "source.page no longer has to be text",
+      "file": "src/docket/services/neighborhood_schedule.py",
+      "find": "    for key in (\"title\", \"url\", \"file\", \"sha256\", \"page\"):\n",
+      "replace": "    for key in (\"title\", \"url\", \"file\", \"sha256\"):\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "source.no_later_schedule_on no longer has to be a date",
+      "file": "src/docket/services/neighborhood_schedule.py",
+      "find": "    for key in (\"revised\", \"read\", \"no_later_schedule_on\"):\n",
+      "replace": "    for key in (\"revised\", \"read\"):\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "carried is true for the schedule's own year too",
+      "file": "src/docket/services/neighborhood_schedule.py",
+      "find": "    return on.year > schedule.year\n",
+      "replace": "    return on.year >= schedule.year\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "carried is true for a year before the schedule's",
+      "file": "src/docket/services/neighborhood_schedule.py",
+      "find": "    return on.year > schedule.year\n",
+      "replace": "    return on.year != schedule.year\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the carried line appended always",
+      "file": "src/docket/services/coming_up.py",
+      "find": "    if neighborhood_schedule.carried(schedule, on):\n        detail.append(\n",
+      "replace": "    if True:\n        detail.append(\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "the carried line never appended",
+      "file": "src/docket/services/coming_up.py",
+      "find": "    if neighborhood_schedule.carried(schedule, on):\n        detail.append(\n",
+      "replace": "    if False:\n        detail.append(\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "the carried line appended always, as the page shows it",
+      "file": "src/docket/services/coming_up.py",
+      "find": "    if neighborhood_schedule.carried(schedule, on):\n        detail.append(\n",
+      "replace": "    if True:\n        detail.append(\n",
+      "tests": [
+        "tests/web/test_coming_up_page.py"
+      ]
+    },
+    {
+      "label": "the carried line never appended, as the page shows it",
+      "file": "src/docket/services/coming_up.py",
+      "find": "    if neighborhood_schedule.carried(schedule, on):\n        detail.append(\n",
+      "replace": "    if False:\n        detail.append(\n",
+      "tests": [
+        "tests/web/test_coming_up_page.py"
+      ]
+    },
+    {
+      "label": "the carried line appended always, as the feed shows it",
+      "file": "src/docket/services/coming_up.py",
+      "find": "    if neighborhood_schedule.carried(schedule, on):\n        detail.append(\n",
+      "replace": "    if True:\n        detail.append(\n",
+      "tests": [
+        "tests/web/test_coming_up_feed.py"
+      ]
+    },
+    {
+      "label": "the carried line never appended, as the feed shows it",
+      "file": "src/docket/services/coming_up.py",
+      "find": "    if neighborhood_schedule.carried(schedule, on):\n        detail.append(\n",
+      "replace": "    if False:\n        detail.append(\n",
+      "tests": [
+        "tests/web/test_coming_up_feed.py"
+      ]
+    },
+    {
+      "label": "the carried line's year typed in, not the schedule's",
+      "file": "src/docket/services/coming_up.py",
+      "find": "            f\"Date computed from the city's {schedule.year} schedule; \"\n",
+      "replace": "            f\"Date computed from the city's 2026 schedule; \"\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "the carried line's day is the day the PDF was read, not the day no later schedule was found",
+      "file": "src/docket/services/coming_up.py",
+      "find": "{_long_date(schedule.no_later_schedule_on)}.\"\n",
+      "replace": "{_long_date(schedule.read)}.\"\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "carries always false",
+      "file": "src/docket/services/coming_up.py",
+      "find": "        \"carries\": neighborhood_schedule.carried(schedule, start + timedelta(days=WINDOW_DAYS)),\n",
+      "replace": "        \"carries\": False,\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "carries always true",
+      "file": "src/docket/services/coming_up.py",
+      "find": "        \"carries\": neighborhood_schedule.carried(schedule, start + timedelta(days=WINDOW_DAYS)),\n",
+      "replace": "        \"carries\": True,\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "carries computed from today's year and not the window's end",
+      "file": "src/docket/services/coming_up.py",
+      "find": "        \"carries\": neighborhood_schedule.carried(schedule, start + timedelta(days=WINDOW_DAYS)),\n",
+      "replace": "        \"carries\": neighborhood_schedule.carried(schedule, start),\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "carries computed from today's year and not the window's end, as the page shows it",
+      "file": "src/docket/services/coming_up.py",
+      "find": "        \"carries\": neighborhood_schedule.carried(schedule, start + timedelta(days=WINDOW_DAYS)),\n",
+      "replace": "        \"carries\": neighborhood_schedule.carried(schedule, start),\n",
+      "tests": [
+        "tests/web/test_coming_up_page.py"
+      ]
+    },
+    {
+      "label": "schedule_source ignores the module's today when given no day",
+      "file": "src/docket/services/coming_up.py",
+      "find": "    start = today if today is not None else _today()\n    return {\n",
+      "replace": "    start = today if today is not None else date(2026, 1, 1)\n    return {\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "the template's carried sentence taken out of its condition",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "        {%- if schedule.carries %}\n",
+      "replace": "        {%- if true %}\n",
+      "tests": [
+        "tests/web/test_coming_up_page.py"
+      ]
+    },
+    {
+      "label": "the template's carried sentence never printed",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "        {%- if schedule.carries %}\n",
+      "replace": "        {%- if false %}\n",
+      "tests": [
+        "tests/web/test_coming_up_page.py"
+      ]
+    },
+    {
+      "label": "the template's link to the city's page points at the PDF",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "<a href=\"{{ schedule.page }}\" rel=\"external noopener\">",
+      "replace": "<a href=\"{{ schedule.url }}\" rel=\"external noopener\">",
+      "tests": [
+        "tests/web/test_coming_up_page.py"
+      ]
+    },
+    {
+      "label": "the template's day is the revision's, not the day no later schedule was found",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "on {{ schedule.no_later_schedule_on.strftime('%B %-d, %Y') }},",
+      "replace": "on {{ schedule.revised.strftime('%B %-d, %Y') }},",
+      "tests": [
+        "tests/web/test_coming_up_page.py"
+      ]
+    },
+    {
+      "label": "the sheet's range put back to December 31 of the schedule's year",
+      "file": "scripts/coming_up_reading_sheet.py",
+      "find": "occurrences(schedule, today, today + timedelta(days=AHEAD_DAYS))",
+      "replace": "occurrences(schedule, today, date(schedule.year, 12, 31))",
+      "tests": [
+        "tests/unit/test_coming_up_reading_sheet.py"
+      ]
+    },
+    {
+      "label": "the sheet's header without the city's page",
+      "file": "scripts/coming_up_reading_sheet.py",
+      "find": "        f\"- City page that lists the schedule: {schedule.page}\",\n",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_coming_up_reading_sheet.py"
+      ]
+    },
+    {
+      "label": "the sheet's header without the day no later schedule was found",
+      "file": "scripts/coming_up_reading_sheet.py",
+      "find": "        f\"- No later schedule published as of: {schedule.no_later_schedule_on.isoformat()}\",\n",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_coming_up_reading_sheet.py"
+      ]
+    }
+  ]
+}

@@ -274,6 +274,8 @@ The paragraph as the page renders it, tags removed and whitespace collapsed, rea
 
 The reading sheet, regenerated after commit `6ff442e` with the command of Concrete Steps: exit 0; its second paragraph reads "as of commit 6ff442e 2026-12-28, on 2026-12-28."; the header holds the two new lines (the city's page and "- No later schedule published as of: 2026-12-28"); `grep -c "Next dates: none left" docs/runbooks/coming-up-reading-birmingham.md` printed 0 and `grep -c "^- \[ \]" docs/runbooks/coming-up-reading-birmingham.md` printed 99. The sheet it replaced, generated 2026-11-17, held no ticked box (`git diff` showed no removed `- [x]` line), so no record of a reading was overwritten. Acipco-Finley's last line is now "  - Next dates: Wednesday, January 6, 2027; Wednesday, February 3, 2027; Wednesday, March 3, 2027".
 
+The removals file `tests/removals/birmingham-neighborhood-dates-in-2027/m1.json` holds 29 removals: the nine the Plan of Work names (the year loop, the lower bound, the line always and never, `carries` always false and from today's year, the template's condition, each new key no longer required, the sheet's range), and beside them the loop stopping at a range's first year, each new key's type check, `carried` at its two edges, the line's year and day taken from the file, `carries` always true, `schedule_source`'s default day, the template's link and day, and the sheet's two header lines. Where one rule is shown by the service, the page and the feed, it is removed once against each test file. The result of the run is recorded below.
+
 ## Interfaces and Dependencies
 
 No new library. `pdfplumber` and `PyYAML` are already in the venv.
