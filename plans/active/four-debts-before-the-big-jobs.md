@@ -414,6 +414,8 @@ M3 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
           FAILED tests/services/test_briefing_facts.py::test_split_votes_payload_leaves_out_a_vote_on_a_meeting_with_no_date
           5 failed, 83 passed, 1 warning in 30.11s   (pytest exit 1)
         The four web tests failed with ValueError: Invalid isoformat string: 'None'.
+        After the three guards in src/docket/services/briefing.py, the same run:
+          88 passed, 1 warning in 29.38s   (pytest exit 0)
 
 ## Interfaces and Dependencies
 
