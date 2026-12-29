@@ -56,7 +56,7 @@ Settings reach code only through `src/docket/config.py` (`ARCHITECTURE.md` invar
 ## Watching it
 
 - `/al/birmingham/source-health/` shows the five stages (source, adapter, parser, index, briefing facts) with their last-success ages and an overall "All systems live / Some stages stale / Pipeline behind".
-- `/admin/ai` shows the day's spend against the budget and the ship gate; `/admin/calibration` shows score drift; `/admin/review/discrepancies` and the badge review queue are the two human-approval queues.
+- `/admin/ai` shows the last seven days' cost beside the daily budget, with no figure for the day ([chapter 4](04-ai-summaries.md), Budget), and the ship gate; `/admin/calibration` shows score drift; `/admin/review/discrepancies` and the badge review queue are the two human-approval queues.
 - Healthchecks.io pages on a missed ping; the `ALERT_WEBHOOK_URL` receives transcript holds, failures, and a stalled producer.
 - `docs/DEBT.md` is the list of known deferrals with the trigger that pays each; `docs/runbooks/` has the procedures for the worker, the transcriber, analytics, and the two UI flips.
 

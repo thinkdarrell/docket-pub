@@ -38,7 +38,7 @@ Badges drive the landing pages (`/al/birmingham/<badge_slug>/`), the "What they 
 
 ## The fences
 
-- **Budget.** Every call records an `ai_runs` row with its token usage and cost. When the day's cost since UTC midnight reaches `AI_DAILY_BUDGET_USD`, the gate raises and the task logs a skip; nothing runs past it. `/admin/ai` shows the day.
+- **Budget.** A call on the worker's paths records an `ai_runs` row with its token usage and cost. A batch's cost, its live retries included, is written to `ai_batches` when the batch is ingested. The day's cost since UTC midnight is both, so a batch counts on the day it is ingested and after it is spent (`0172`). When that cost reaches `AI_DAILY_BUDGET_USD`, the gate raises and the task logs a skip. `/admin/ai` shows the last seven days' cost and the daily budget, from `ai_runs` only: it has no figure for the day and no batch cost (`D286`).
 - **Cache.** `ai_response_cache` is keyed by model, prompt version, and input hash, so a re-run of an unchanged item costs nothing; entries unused for 90 days are pruned.
 - **Batches.** Large backfills go through the Anthropic Batches API from the operator's CLI (`src/docket/ai/cli.py --wave N --stage S`, always with a limit; `docs/PRINCIPLES.md`, "Production is not a sandbox"); the worker's half-hourly `process_batches` collects the results into the same Phase C write.
 - **Every call site mirrors `client.py`** (`0027`), and a pipeline change is compared old against new on real rows before it ships (`0028`; the transcript A/B harness in chapter 5 is one such comparison).

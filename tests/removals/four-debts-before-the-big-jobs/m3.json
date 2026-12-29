@@ -1,0 +1,29 @@
+{
+  "tests": [
+    "tests/web/test_city_briefing.py::test_topics_door_passes_over_a_badged_item_on_a_meeting_with_no_date",
+    "tests/web/test_city_briefing.py::test_said_door_quotes_the_newest_dated_meeting_past_an_undated_transcript",
+    "tests/web/test_city_briefing.py::test_said_door_is_absent_when_the_only_transcript_is_on_a_meeting_with_no_date",
+    "tests/web/test_city_briefing.py::test_disagreed_door_passes_over_a_split_vote_on_a_meeting_with_no_date",
+    "tests/services/test_briefing_facts.py::test_split_votes_payload_leaves_out_a_vote_on_a_meeting_with_no_date"
+  ],
+  "removals": [
+    {
+      "label": "the newest badged item passes over a meeting with no date",
+      "file": "src/docket/services/briefing.py",
+      "find": "       AND mt.meeting_date IS NOT NULL\n       {significance}",
+      "replace": "       {significance}"
+    },
+    {
+      "label": "the quoted transcript passes over a meeting with no date",
+      "file": "src/docket/services/briefing.py",
+      "find": "       AND m.meeting_date IS NOT NULL\n     ORDER BY m.meeting_date DESC, m.id DESC",
+      "replace": "     ORDER BY m.meeting_date DESC, m.id DESC"
+    },
+    {
+      "label": "the listed splits pass over a meeting with no date",
+      "file": "src/docket/services/briefing.py",
+      "find": " AND c.meeting_date IS NOT NULL\n         ORDER BY c.meeting_date DESC",
+      "replace": "\n         ORDER BY c.meeting_date DESC"
+    }
+  ]
+}

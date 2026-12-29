@@ -144,7 +144,9 @@ def test_013_up_down_up_cycle():
         # order so each rollback runs against a self-consistent schema.
         # Add new entries to the head as later migrations introduce
         # dependents on 13's objects.
-        for v in (28, 27, 26, 25, 24, 23, 22, 21):
+        # 18 adds a column to 13's ai_batches: left recorded as applied, it
+        # would not be re-applied and the table would come back without it.
+        for v in (28, 27, 26, 25, 24, 23, 22, 21, 18):
             try:
                 rollback_migration(conn, v)
             except Exception:

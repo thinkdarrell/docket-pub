@@ -382,10 +382,18 @@ def _make_client() -> AIClient:
 
 
 def _today_spend(conn) -> float:
+    """The day's spend, in dollars, that the budget gates read.
+
+    The ``cost_usd`` of the ``ai_runs`` started since the day boundary plus
+    that of the ``ai_batches`` ingested since it: a batch writes no
+    ``ai_runs`` row, and its cost is known only once it is ingested.
+    """
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT COALESCE(SUM(cost_usd), 0) FROM ai_runs
-             WHERE started_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC')
+            SELECT (SELECT COALESCE(SUM(cost_usd), 0) FROM ai_runs
+                     WHERE started_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC'))
+                 + (SELECT COALESCE(SUM(cost_usd), 0) FROM ai_batches
+                     WHERE ingested_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC'))
         """)
         return float(cur.fetchone()[0])
 

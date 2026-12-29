@@ -1,0 +1,37 @@
+{
+  "tests": [
+    "tests/unit/test_batches.py"
+  ],
+  "removals": [
+    {
+      "label": "the city's enabled policy badges are passed to the Stage 2 request",
+      "file": "src/docket/ai/batches.py",
+      "find": "item, facts, list(get_enabled_policy_slugs(city_id)))",
+      "replace": "item, facts)"
+    },
+    {
+      "label": "an item with no city_id is refused",
+      "file": "src/docket/ai/batches.py",
+      "find": "if city_id is None:\n                raise",
+      "replace": "if False:\n                raise"
+    },
+    {
+      "label": "a missing city_id attribute is refused like a None one",
+      "file": "src/docket/ai/batches.py",
+      "find": "city_id = getattr(item, 'city_id', None)",
+      "replace": "city_id = item.city_id"
+    },
+    {
+      "label": "only a None city_id is refused, not the city id 0",
+      "file": "src/docket/ai/batches.py",
+      "find": "if city_id is None:",
+      "replace": "if not city_id:"
+    },
+    {
+      "label": "a yielded item carries its city id",
+      "file": "src/docket/ai/backfill_driver.py",
+      "find": " city_id=r[9],",
+      "replace": ""
+    }
+  ]
+}
