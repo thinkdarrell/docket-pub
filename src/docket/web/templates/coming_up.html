@@ -33,7 +33,11 @@
      undated (list[tuple[str, str]]) — name and reason of each association
        the schedule gives no dates
      schedule (dict | None) — the neighborhood schedule's title, url,
-       revised (date) and year, or None for a city with no schedule
+       revised (date) and year; page, the city's page that lists it, and
+       no_later_schedule_on (date), the day that page was last seen to
+       hold no schedule for a later year; carries (bool), true when the
+       window reaches past the schedule's year and so can list a date
+       carried forward from it; or None for a city with no schedule
      feeds (dict) — the calendar feed's addresses, every one built by the
        route: webcal (what a calendar program subscribes to), google (the
        same handed to Google Calendar), file (the plain address), kinds and
@@ -177,9 +181,17 @@
     </p>
     {%- if schedule %}
     <p>
-        Neighborhood dates are computed by docket.pub from the monthly rule in the city's schedule,
+        Neighborhood dates are computed by docket.pub from the monthly rule in the city's
+        {{ schedule.year }} schedule,
         <a href="{{ schedule.url }}" rel="external noopener">{{ schedule.title }}</a>
-        (revised {{ schedule.revised.strftime('%B %-d, %Y') }}), which covers {{ schedule.year }} only.
+        (revised {{ schedule.revised.strftime('%B %-d, %Y') }}).
+        {%- if schedule.carries %}
+        The city had published no schedule for a later year when docket.pub last checked
+        <a href="{{ schedule.page }}" rel="external noopener">its neighborhood meetings page</a>,
+        on {{ schedule.no_later_schedule_on.strftime('%B %-d, %Y') }}, so the dates listed after
+        {{ schedule.year }} are computed from the {{ schedule.year }} schedule's rules and may
+        change when the city publishes a new schedule.
+        {%- endif %}
         A meeting moved for a holiday is not reflected.
     </p>
     {%- endif %}
