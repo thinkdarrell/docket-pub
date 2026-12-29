@@ -335,6 +335,8 @@ M1 evidence (milestone session of 2026-12-29 UTC, in `/home/user/docket-pub/.cla
           FAILED tests/unit/test_today_spend.py::test_a_batch_ingested_today_is_in_the_days_spend
           FAILED tests/unit/test_today_spend.py::test_run_once_refuses_when_a_batch_spent_the_budget
           2 failed, 3 passed, 1 warning in 1.18s   (pytest exit 1)
+        After the change to _today_spend, the same run:
+          5 passed, 1 warning in 1.04s   (pytest exit 0)
 
 ## Interfaces and Dependencies
 
