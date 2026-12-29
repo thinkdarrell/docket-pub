@@ -1,0 +1,349 @@
+# Four debts before the big jobs: a batch's cost counts against the daily budget, a batch request lists the city's policy badges, a meeting with no date cannot break the city page, and an ingest that read nothing pings failure
+
+This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
+
+This document must be maintained in accordance with `plans/PLANS.md`.
+
+## Purpose / Big Picture
+
+docket.pub is about to run larger jobs: batches of language-model work over old agenda items, and more cities. Four known faults, each written down as a row of `docs/DEBT.md` (the register of deliberate deferrals; a row has an id such as `D232` and a trigger that says when it must be paid), would bite whichever of those jobs runs next. This plan pays the four, one per milestone, and nothing else. The operator asked for it as "step 0 before the larger jobs".
+
+After the work, four things that are false today are true, and each is shown by a test that fails without the fix.
+
+First (`D232`): the money a batch spends counts against the daily budget. Today the function that reads "what has been spent today" sums one table and a batch writes its cost to another, so a batch, and the full-price retries its ingest makes, never count, and the daily tasks keep spending after a batch has used the day's budget. Afterwards the day's spend includes every batch ingested that day, so every budget gate refuses once the budget is spent, and `python -m docket.ai.cli` prints the true figure on its `Today's spend:` line.
+
+Second (`D230`): a batch request tells the model which policy badges the city has enabled, as the daily worker's request does. Today every batch request says `Available policy badge slugs: (none)`.
+
+Third (`D61`): a meeting row with no date cannot make a city's front page, `/al/<slug>/`, answer with a server error. Today such a meeting is sorted first by three queries behind the page, its missing date is handed to a function that raises, and the whole page fails. Afterwards the three places pass over a meeting with no date, and the page shows the newest dated meeting in each, or leaves the section out when there is none.
+
+Fourth (`D177`): the two ingest tasks tell the monitoring service the truth. Today `ingest_all` and `ingest_afternoon` report success even when they read nothing from any city. Afterwards each reports failure when no city was ingested, and this plan states what a partial failure reports (success, with one warning line that names the cities missed; Decision Log).
+
+How to see it working: in this checkout, `./tools/verify` passes; the named tests of each milestone fail on the commit that adds them and pass on the commit that adds the fix; `tools/removal-check` exits 0 on each of the four files under `tests/removals/four-debts-before-the-big-jobs/`; and the four rows are gone from `docs/DEBT.md`. Nothing in this plan is run on production. The operator's read-only checks after the merge are named in Validation and Acceptance and are no session's to run.
+
+## Progress
+
+- [ ] M1 (`D232`): the day's spend that the budget gates read is the day's `ai_runs.cost_usd` plus the `ai_batches.cost_usd` of every batch ingested that day (`_today_spend` in `src/docket/ai/worker.py`); the tests in `tests/unit/test_today_spend.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m1.json`, the documents that state the rule say the new one, a decision record holds it, and row `D232` is deleted from `docs/DEBT.md`.
+- [ ] M2 (`D230`): a Stage 2 batch request lists the enabled policy badge slugs of the item's city (`submit_batch` in `src/docket/ai/batches.py`, with `city_id` on every item `iterate_pending_items` yields), and reads `(none)` only for a city with none; the new tests in `tests/unit/test_batches.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m2.json`, `docs/specs/item-summaries.md` says so, and row `D230` is deleted from `docs/DEBT.md`.
+- [ ] M3 (`D61`): a visible meeting with no date that carries a policy-badge item, a public transcript, or a split vote does not break `/al/<slug>/`: `_PRIORITY_LATEST_SQL`, `_SAID_MEETING_SQL` and the splits of `_SPLIT_VOTES_SQL` in `src/docket/services/briefing.py` pass over it; the new tests in `tests/web/test_city_briefing.py` and `tests/services/test_briefing_facts.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m3.json`, `docs/specs/city-page.md` says so, and row `D61` is deleted from `docs/DEBT.md`.
+- [ ] M4 (`D177`): `ingest_all` and `ingest_afternoon` ping failure when no city was ingested and ping success, with one warning line naming the cities missed, when some were (`_do_ingest_all` and `_do_ingest_afternoon` in `src/docket/worker/tasks.py`); an empty `AFTERNOON_INGEST_SLUGS` still turns the afternoon task off and pings success; the new tests in `tests/unit/test_worker_tasks.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m4.json`, the runbook and the spec say so, a decision record holds the rule, row `D177` is deleted from `docs/DEBT.md`, and `docs/DEBT.md` carries a row listing the operator's read-only checks after the merge.
+
+## Surprises & Discoveries
+
+As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been executed. The entries below are what the authoring itself found; milestone sessions write beneath them.
+
+- Observation (authoring): a third query can break the city page on a meeting with no date, beside the two `D61` names. The scope brief said the split-vote query "selects no date into `_as_date`, so it cannot raise". It can: `_SPLIT_VOTES_SQL` orders its splits by `meeting_date DESC`, which puts a meeting with no date first, the stored payload then carries the text `None` as that split's date, and the door's `_disagreement_line` hands it to `_as_date`.
+  Evidence: a scratch test, written at authoring, run on a throwaway database built by `tools/test-db --suffix author`, and deleted afterwards (its whole text is in Artifacts and Notes). It seeded Birmingham with the full test seed and one extra visible meeting with no date, then asked for `/al/birmingham/`. It printed:
+
+        TRIAL none: status 200
+        TRIAL badge: raised ValueError: Invalid isoformat string: 'None' via ['public.py:171:_city_overview_render', 'briefing.py:1144:topics_door', 'briefing.py:1103:_example', 'briefing.py:469:_as_date']
+        TRIAL transcript: raised ValueError: Invalid isoformat string: 'None' via ['public.py:146:city_overview', 'public.py:182:_city_overview_render', 'briefing.py:1360:said_at_the_meeting', 'briefing.py:469:_as_date']
+        TRIAL split: recompute ok
+        TRIAL split: raised ValueError: Invalid isoformat string: 'None' via ['briefing.py:974:disagreement', 'briefing.py:974:<listcomp>', 'briefing.py:916:_disagreement_line', 'briefing.py:469:_as_date']
+        TRIAL plain: status 200
+        5 passed, 1 warning in 1.88s
+
+  `none` is the seed alone; `plain` is the undated meeting with one item that has an amount and nothing else; `badge`, `transcript` and `split` add an applied policy badge, a public transcript, and a split vote (after `briefing.recompute_city_facts`). So three roads fail and M3 guards all three (Decision Log).
+
+- Observation (authoring): `ingest_municipality` does not raise when a city's site cannot be read. It returns a result with `meetings_found` 0 and one error (`Failed to scrape meetings: ...`), and the same for a slug with no row and for a bad `adapter_config` (`src/docket/services/ingest.py`, the three early `return IngestResult(slug, 0, 0, 0, 0, 0, [...])` lines). A fix that pinged failure only when a city raised would stay green in the commonest total failure, a city site that is down. M4 therefore counts such a result as a city not ingested (Decision Log).
+  Evidence: read from the code at `c0a2772`; not run.
+
+- Observation (authoring): the day boundary `_today_spend` uses is not UTC midnight under every session time zone. The expression `date_trunc('day', NOW() AT TIME ZONE 'UTC')` is a timestamp without a zone, and comparing it to the `TIMESTAMPTZ` column reads it in the session's zone.
+  Evidence: on the local development server, `show timezone` printed `America/Chicago` and `select (date_trunc('day', now() at time zone 'UTC'))::timestamptz at time zone 'UTC'` printed `2026-12-29 06:00:00`; after `set timezone='UTC'` it printed `2026-12-29 00:00:00`. Production's session zone was not read. M1 does not change the boundary; it uses the same expression for the new term so both tables share one boundary, and writes the finding into the new debt row it adds.
+
+- Observation (authoring): the local development database told the research little. It holds 2,238 meetings, none with a NULL `meeting_date`, and its `ai_batches` table has no `ingested_at` column (it is behind the migrations), so no real batch row was read. Birmingham is the only city with enabled policy badges there (four).
+  Evidence: three read-only `psql` statements against the database `docket.config.DATABASE_URL` names, on 2026-12-29 UTC.
+
+## Decision Log
+
+- Decision: the day's spend counts a batch by `ai_batches.ingested_at`, inside the one function `_today_spend`, with no new `ai_runs` row and no migration.
+  Rationale: `ingest_batch` writes `cost_usd` and `ingested_at` in one statement, so `ingested_at` is the moment the cost becomes known; before it the cost is NULL. Every gate already calls `_today_spend`, so one function changes and every gate follows. Writing an `ai_runs` row from `ingest_batch` would also work but touches `ingest_batch`, puts one cost in two tables, and needs a rule for which one is read. The cost of the choice: a batch counts on the day it is ingested, which can be the day after Anthropic ran it, and it counts after it is spent, not before.
+  Date/Author: 2026-12-29 UTC, plan author (Claude, under `cycle-plan`), from the scope brief's default.
+
+- Decision: no budget check is added before a batch is submitted, nor before the live retry inside `ingest_batch`; and the seven-day figure on `/admin/ai` (`query.ai_pipeline_summary`) is left summing `ai_runs` only. M1 writes one new debt row that holds these two and the time-zone finding above.
+  Rationale: `D232`'s reach is the spend the gates read. A submit-time gate needs a cost estimate that does not exist, and the dashboard is a different row's worth of work; the operator's goal limits this plan to four rows.
+  Date/Author: 2026-12-29 UTC, plan author.
+
+- Decision: `submit_batch` looks the slugs up itself, through `docket.services.badges.get_enabled_policy_slugs(item.city_id)` imported inside the function, and `iterate_pending_items` puts `city_id` on each item. A Stage 2 item with no `city_id` (the attribute missing or None) is refused with `ValueError` before anything is sent.
+  Rationale: `get_enabled_policy_slugs` is the one owner of "which policy badges has this city enabled" (`docs/PRINCIPLES.md`, One owner per fact) and is what the daily worker (`src/docket/ai/pipeline.py`) and the ingest retry (`src/docket/ai/batch_ingest.py`) call, so the three messages cannot drift. It is cached per city, so a wave of ten thousand items costs one read per city. The alternative, joining the badge tables in `iterate_pending_items`, would write the lookup a second time. `ARCHITECTURE.md` forbids `src/docket/ai/` importing `src/docket/services/` and records the existing breach as a known rough edge (`D8`, three sites); this adds a fourth site of the same import and M2 writes it on the `D8` row. Moving the lookup is `D8`'s payment and a restructure the operator's goal excludes. The refusal exists because a silent `(none)` is the debt itself: an item built without its city must not quietly bring it back.
+  Date/Author: 2026-12-29 UTC, plan author.
+
+- Decision: `D61` is paid with `meeting_date IS NOT NULL` in the WHERE clause of each query, with no `NULLS LAST` and no change to `_as_date`; and a third guard, on the splits of `_SPLIT_VOTES_SQL`, is in scope.
+  Rationale: the row's own words are "the fix is the guard on both queries", and `_LAST_MEETING_SQL` and `_NEXT_MEETING_SQL` in the same file already guard this way. Once undated rows are excluded the order never meets a NULL, so `NULLS LAST` would be dead text. `_as_date` stays strict: a default date for a missing one would break "source or silence" (`docs/PRINCIPLES.md`: a value the source does not supply is shown as missing, not filled in). The third guard is in scope because the operator's stated reach is "a meeting with no date cannot break `/al/<slug>/`" and the authoring trial showed the split-vote road breaks it (Surprises).
+  Date/Author: 2026-12-29 UTC, plan author.
+
+- Decision: a city counts as ingested when `ingest_municipality` returned without raising and its result either found at least one meeting or reported no error (`result.meetings_found > 0 or not result.errors`). A task raises after its loop when it ingested no city: every city raised, read nothing, or (afternoon) was skipped as not active, and `ingest_all` also when no municipality is active. An empty `AFTERNOON_INGEST_SLUGS` is the documented off switch and stays a clean return.
+  Rationale: `D177`'s trigger text gives the rule for a raise and a skip; the read-nothing clause is added because of the second Surprise. A clean visit that finds no meeting (no error) is a city with nothing posted, not a failure. A result with meetings and some errors is a partial read of one city, which the task's log line already reports and which stays green, as the runbook note says today.
+  Date/Author: 2026-12-29 UTC, plan author.
+
+- Decision: a partial failure (at least one city ingested, at least one not) pings success, and the task logs one WARNING line, `<task>: <k> of <n> cities not ingested: <slugs>`. M4 writes a new debt row for what this leaves unseen.
+  Rationale: the operator asked the plan to decide and state this. Every city sits under one Healthchecks check per task (decision `0115`, `docs/runbooks/cron-worker.md`), and a check has two states. If one failed city failed the task, a city whose site is broken for a week would hold the check red for a week and hide a total failure behind it; the runbook already treats the per-city log line as the record of a partial failure. The cost: one city, Birmingham included, can fail for days under a green check, visible only in the log. That is the new debt row, with per-city checks as its payment.
+  Date/Author: 2026-12-29 UTC, plan author. The operator may overrule this before `/cycle-run`; it changes two tests and one branch of M4.
+
+- Decision: seven other debt rows whose triggers these edits fire are re-deferred, each with a dated sentence written on the row by the milestone that touches its file: `D8` and `D234` (d) and (e) by M2, `D59`, `D60` and `D62` by M3, `D34` and `D46` by M4.
+  Rationale: the operator's goal says "out of scope: every other debt row" and "keep it small: about four milestones, one row each". Context and Orientation gives each row's trigger and why it fires.
+  Date/Author: 2026-12-29 UTC, plan author.
+
+- Decision: each milestone writes its own documents, its own debt edits and, for M1 and M4, its own decision record; there is no separate closing milestone, and no milestone moves this file to `plans/completed/` or writes the closing retrospective.
+  Rationale: four rows that share no code; a fifth milestone would hold only paperwork. The move and the retrospective are the retro stage's, after the last milestone.
+  Date/Author: 2026-12-29 UTC, plan author.
+
+## Outcomes & Retrospective
+
+As authored on 2026-12-29 UTC, nothing has been executed and there is no outcome to report. The closing entry compares the result with Purpose above and says, for each of the four rows, which test shows it paid; it also says plainly that `D234` (d) and (e), which concern a Stage 2 batch, still stand.
+
+## Context and Orientation
+
+The repository is a Python 3.10 application: a Flask website, a scheduled worker, and command-line tools over one PostgreSQL database. Work is done in this git worktree with its own `venv/`. `AGENTS.md` is the map; read it first.
+
+Terms used below. A "batch" is a set of language-model requests sent together through Anthropic's Batches API at half price and collected later; `python -m docket.ai.cli --wave N --stage S` submits one and the worker's half-hourly `process_batches` task collects ("ingests") it. "Stage 2" is the step that writes an agenda item's headline and "why it matters" line. A "policy badge" is a label a city has chosen to track (Birmingham has four, such as `housing_stability`); the rows of `priority_badges_config` say which are enabled for which city. A "slug" is a short machine name (`birmingham`, `housing_stability`). The "daily budget" is the setting `AI_DAILY_BUDGET_USD` (default 10, `src/docket/config.py`). A "gate" is a place that reads the day's spend and refuses to start model work when it has reached the budget. "Healthchecks" is the outside monitoring service: each worker task sends it a `start` ping, then `success` or `fail`, and a failure or a missed ping pages the operator. A "door" is one section of a city's front page. The "throwaway database" is a database `tools/test-db` builds from the migrations for tests and drops afterwards; no test may run against any other.
+
+All four rows were re-read against `origin/main` at `c0a2772` while authoring and are true as stated here.
+
+### D232, the day's spend
+
+`_today_spend(conn)` in `src/docket/ai/worker.py` (line 384) is:
+
+        SELECT COALESCE(SUM(cost_usd), 0) FROM ai_runs
+         WHERE started_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC')
+
+`ai_runs` (migration 012) holds one row per run of the worker's own paths, with `started_at TIMESTAMPTZ NOT NULL` and `cost_usd NUMERIC(10,4) NOT NULL DEFAULT 0`. `ai_batches` (migrations 013 and 018) holds one row per batch, with `cost_usd NUMERIC(10,4)` and `ingested_at TIMESTAMPTZ`, both NULL until `ingest_batch` in `src/docket/ai/batch_ingest.py` (line 452) runs `UPDATE ai_batches SET ingested_at = NOW(), cost_usd = %s WHERE id = %s`. That cost is the batch's own results plus the full-price live retry ingest makes for an answer that failed a check. The batch path writes no `ai_runs` row (the only writers are `_open_run` in `worker.py` and its callers in `src/docket/ai/transcripts/pipeline.py`, `cards.py`, `ab.py` and `scripts/backfill_ai_since.py`), so adding the batch table counts nothing twice.
+
+Every reader of `_today_spend`, and what each does with a larger figure: `run_once` in `worker.py` (line 425) raises `BudgetExceededError`, which the `ai_items` and `ai_meetings` tasks log as a skip; `src/docket/ai/transcripts/pipeline.py` (line 303) and `src/docket/ai/transcripts/cards.py` (line 672) stop their loops; `src/docket/services/agenda_text.py` (line 836) prints it and stops its re-run; `src/docket/ai/cli.py` (line 79) prints the `Today's spend:` line. None needs a change. The consequence to know: on a day a costly batch is ingested, the daily model tasks skip until the next day. That is the budget working.
+
+Tests that replace `_today_spend` with a stub (`tests/integration/test_worker_v3_dispatch.py`, `tests/integration/test_cards_stage.py`, `tests/unit/test_transcript_fitness.py`, `tests/services/test_agenda_text.py`) are untouched by a change to its body.
+
+Prose that states the old rule, each an edit for M1: the comment at `src/docket/ai/rewrite.py` lines 697 to 699 ("which the daily budget does not read (D232)"); `docs/birmingham/04-ai-summaries.md`, the Budget bullet under "The fences" ("Every call records an `ai_runs` row ..."); `docs/specs/item-summaries.md`, the batch-path paragraphs (which gain the sentence) and the sentence "No batch is submitted on this path (`D230`, `D232`)" (which loses `D232`). Leave alone: `GOALS.md` ("every batch respects it" becomes true), `docs/runbooks/transcripts.md` and `docs/runbooks/transcripts-pipeline-map.md` (they say the budget is shared, which stays true), completed plans (history).
+
+### D230, the batch request's badge list
+
+`submit_batch(items, stage, wave)` in `src/docket/ai/batches.py` (line 213) builds each Stage 2 request with `build_stage2_request(item, facts)`. That function takes `enabled_policy_badges: list[str] | None = None` and passes `enabled_policy_badges or []` to `build_user_message` in `src/docket/ai/rewrite.py`, whose second line is `Available policy badge slugs: <slugs joined by ", ">`, or `(none)` for an empty list. The only caller of `submit_batch` is `run_wave` in `src/docket/ai/backfill_driver.py`, which gets its items from `iterate_pending_items` in the same file; that function's SELECT joins `meetings m` and yields `SimpleNamespace` objects with `id`, `title`, `description`, `sponsor`, `dollars_amount`, `topic`, `is_consent`, `meeting_date`, `city_name`, and no city id. The live path calls `list(get_enabled_policy_slugs(item.city_id))` (`src/docket/ai/pipeline.py`, line 292) and so does the ingest retry (`src/docket/ai/batch_ingest.py`, line 290). `get_enabled_policy_slugs(city_id)` in `src/docket/services/badges.py` returns a tuple of slugs in slug order and is wrapped in `lru_cache`; a test that changes `priority_badges_config` must call `docket.services.badges.cache_clear_for_city(city_id)` before and after.
+
+In the throwaway database migration 013 enables four policy badges for Birmingham and none for any other city, and seeds the policy templates (`housing_stability` among them), so a test can enable one for its own city with `INSERT INTO priority_badges_config (city_id, template_slug, enabled) VALUES (<id>, 'housing_stability', TRUE)`.
+
+`tests/unit/test_batches.py` has the helpers `make_item`, `make_facts` and `_insert_meeting_and_item` (which creates the city `test_batches_muni`), and three existing Stage 2 submit tests that build items with `make_item` (`test_submit_batch_items_have_correct_custom_ids`, `test_stage2_skips_items_without_facts_and_records_only_submitted_count`, `test_submit_batch_raises_when_all_items_skipped`). `make_item` gains the default `'city_id': 0`, a city no row has, so those tests keep passing with a message that reads `(none)`.
+
+### D61, a meeting with no date on the city page
+
+`meetings.meeting_date` is nullable. `src/docket/services/briefing.py` builds the doors of `/al/<slug>/`. `_as_date(value)` (line 464) returns a date for a date, a datetime or an ISO string and raises `ValueError` for None. Three queries can hand it one, because PostgreSQL sorts NULL first under `ORDER BY ... DESC`:
+
+`_PRIORITY_LATEST_SQL` (line 1049), the newest item carrying a policy badge, used by `topics_door` through `_example`. `_SAID_MEETING_SQL` (line 1305), the newest visible meeting with a public transcript, used by `said_at_the_meeting`. And `_SPLIT_VOTES_SQL` (line 202), whose `splits` subquery (`FROM chosen c WHERE c.nays > 0 OR c.abstentions > 0 ORDER BY c.meeting_date DESC, c.id DESC LIMIT %s`) feeds `recompute_city_facts`, the function the worker's `briefing_facts` task calls to store a payload in `city_briefing_facts`; that function turns each date into text with `str()`, an undated split becomes the text `None`, sorts as inside the window, and `disagreement` later hands it to `_as_date` through `_disagreement_line` (line 916).
+
+Queries in the file that need no change, each checked: `_LAST_MEETING_SQL` and `_NEXT_MEETING_SQL` already carry `mt.meeting_date IS NOT NULL`; `_BUSIEST_TOPICS_SQL` and `_MONEY_ITEMS_SQL` compare `meeting_date >=` a bound, which a NULL fails; `_BRIEFING_MEETINGS_SQL` orders `NULLS LAST` and `list_briefing_meetings` prints an empty date; `_MEETING_SPLITS_SQL` reads the votes of the meeting `_LAST_MEETING_SQL` chose, which has a date; `_NEWEST_SOURCE_URL_SQL` selects no date; `_MEMBER_COUNTS_SQL` and the `votes_in_window` count compare `meeting_date >=`. The authoring trial's `plain` case (an undated meeting with one item that has an amount) answered 200.
+
+The tests: `tests/web/test_city_briefing.py` renders `/al/birmingham/` through the Flask test client after `tests/support/briefing_seed.py` seeds Birmingham (`seed(conn, **options)` returns ids such as `municipality_id`, `past_meeting_id`, `items`; `cleanup(conn)` deletes every meeting whose title begins `BRIEFING_TEST_`; `clear_caches()` empties the page's caches). The fixture `seeded` seeds and cleans up; `facts` also runs `recompute_city_facts`. The seed's private helpers `_insert_meeting`, `_insert_item`, `_insert_badge`, `_insert_transcript`, `_insert_vote`, `_roster` and `_cur` take a cursor and are what the new helper uses. Seeded item A carries `blight_accountability`; no seeded item in the default seed carries `housing_stability`. `tests/services/test_briefing_facts.py` tests `recompute_city_facts` on the same seed.
+
+The app under test has `TESTING` on, so a failing page raises the `ValueError` into the test instead of answering 500; that is how the new tests fail before the fix.
+
+### D177, the ingest pings
+
+`src/docket/worker/tasks.py`: `_safe_run(task_name, fn)` pings `start`, runs `fn`, pings `success`, or on any exception logs it and pings `fail` with the traceback; it never re-raises. `_do_ingest_all` (line 68) loops `active_slugs()` and calls `ingest_municipality(slug)`, logging `ingest failed for <slug>` on an exception. `_do_ingest_afternoon` (line 80) returns at once with an INFO line when `config.AFTERNOON_INGEST_SLUGS` is empty; otherwise, for each configured slug, it logs a WARNING `ingest_afternoon: <slug> is not an active municipality; skipped` for a name that is not active, logs `ingest failed for <slug>` on an exception, and otherwise logs `ingest_afternoon <slug>: found=... errors=<n>` at INFO. Both then return normally, so `_safe_run` pings success whatever happened. `ingest_municipality` (`src/docket/services/ingest.py`) returns an `IngestResult` with `meetings_found`, the insert and update counts, and `errors: list[str]`; see the second Surprise for when it returns instead of raising.
+
+`tests/unit/test_worker_tasks.py` holds the tests of both tasks and the helper `_ingest_result(**counts)` (a `MagicMock` with `meetings_found=7` and `errors=[]` by default). Three existing tests change, and Plan of Work says how.
+
+Prose that states today's behaviour, each an edit for M4: `docs/runbooks/cron-worker.md`, the **Note** under "When a Healthchecks alert fires" and the two table rows for `ingest_all` and `ingest_afternoon` ("per-city failure isolation"); `docs/specs/operations.md`, the afternoon-pass paragraph (after "The task's Healthchecks variable is `HEALTHCHECK_INGEST_AFTERNOON_UUID`"). Leave alone: `docs/decisions/0115-...md` (a dated record; the new record cites it), `docs/birmingham/07-operations.md` (its sentence that the wrapper pings at start, success and failure stays true), the docstring reference in `src/docket/services/city_calendar.py`.
+
+### Debt rows these edits pass by
+
+For every file the plan edits the register was searched for the file's path and bare name. Paid: `D232`, `D230`, `D61`, `D177`. Tripped and re-deferred with a dated sentence on the row (Decision Log): `D8` (its Where column lists the three sites where `ai/` imports `docket.services.badges`; M2 adds a fourth, and its trigger, "next change to badge policy", is not this); `D234` (trigger: "the next plan that touches one of the named files mends the faults in that file"; M2 touches `src/docket/ai/batches.py`, which carries faults (d), a batch built across Chicago midnight can store the wrong voice, and (e), the prompt version sent is recorded nowhere on the batch; both need a stored value per batch, a design of their own; in `src/docket/ai/rewrite.py`, which M1 touches in a comment, the row's faults (a) and (b) are already mended); `D59` (trigger: "when the topic or category queries next change, apply the predicate in all of them at once"; M3 changes `_PRIORITY_LATEST_SQL`, but adds a date guard, not the cancelled-meeting predicate); `D60` and `D62` (overdue rows that fire on any touch of `briefing.py`: five sentences of copy and two small defects); `D34` and `D46` (overdue rows that fire on any touch of `src/docket/worker/tasks.py`: `os.environ` reads and the duplicated calibration queries).
+
+Not tripped, with the words of each trigger: `D65` ("the next plan touching each task moves its SQL into a service function": neither ingest task holds a statement since `active_slugs()` moved to the service, and M4 adds none); `D83` (touching `is_cancelled_title`); `D49` (a change to the rewrite tool schema); `D75` (a touch of `door_disagreed.html`); `D218`, `D259`, `D121`, `D111`, `D36`, `D41`, `D9`, `D73` (each names one of these files as a place, with a trigger about something else). `D18`, `D48` and `D64` are Railway variables and Healthchecks steps for the operator and are out of scope by the operator's word.
+
+Identifiers. A decision number or a debt id is taken by the session that writes it, by this rule: the lowest number above every one spent on `origin/main` and on every other branch the session can see (`git branch -a`), with the readings recorded in the plan. Observed at authoring on 2026-12-29 UTC, and stale by the time a session reads this: `origin/main` held decisions to `0167` and debt ids to `D275`; the open pull request #237 (`origin/plan/birmingham-vote-linking-pilot`) held `0170` and `D279`; the local branch `plan/birmingham-neighborhood-dates-in-2027`, another run still closing on this machine, held `0171` and `D282`. A milestone session does not touch that other worktree and does not reach outside the repository; the retro stage reads the open pull requests.
+
+Work in flight. `plans/active/birmingham-vote-links-stop-the-damage.md` is on `main` with every milestone done; it and the two branches above change none of the files this plan edits (`git diff --stat origin/main...<branch> -- <the files>` printed nothing for each at authoring).
+
+## Plan of Work
+
+Every milestone has the same shape: run `./tools/verify`; write the tests and commit them failing; make the change and commit it; write the removals file, commit it, run `tools/removal-check` on a clean tree; edit the documents and `docs/DEBT.md`; run `./tools/verify`; record what was observed in this file; tick the Progress line. Every commit also changes this plan file (decision `0037`: the judge refuses a commit that does not), so each commit carries at least a line of evidence here.
+
+### M1, the day's spend (D232)
+
+Create `tests/unit/test_today_spend.py`. Each of the first four tests works on one connection from `docket.db.db()` that it never commits and rolls back at the end, reads `_today_spend(conn)` before and after its inserts, and asserts on the difference, so rows other tests left in the database do not matter. `test_a_batch_ingested_today_is_in_the_days_spend` inserts an `ai_batches` row (`anthropic_batch_id` unique to the test, `stage` `'stage2'`, `wave` `'test'`, `item_count` 1, `status` `'ended'`, `cost_usd` 1.2345, `ingested_at` `NOW()`) and expects the spend to rise by 1.2345. `test_a_run_today_is_still_in_the_days_spend` inserts an `ai_runs` row (`started_at` `NOW()`, `stage` `'items'`, `model` `'test'`, `cost_usd` 0.5) and expects a rise of 0.5. `test_a_batch_ingested_on_an_earlier_day_is_not_in_the_days_spend` uses `ingested_at` `NOW() - INTERVAL '2 days'` (two days, to stay clear of the boundary whatever the session's time zone) and expects no rise. `test_a_batch_without_a_cost_adds_nothing` inserts one row with `ingested_at` NULL and `cost_usd` NULL and one with `ingested_at` `NOW()` and `cost_usd` NULL, and expects no rise and a `float`. The fifth, `test_run_once_refuses_when_a_batch_spent_the_budget`, commits an `ai_batches` row ingested now whose cost is `docket.ai.worker.AI_DAILY_BUDGET_USD + 1`, expects `run_once(stage="items", limit=1)` to raise `BudgetExceededError`, and deletes its row in a `finally`. Before the change the first and fifth fail and the others pass.
+
+In `src/docket/ai/worker.py`, change the statement of `_today_spend` to the sum of two subselects with the same day boundary, each with its own `COALESCE(SUM(cost_usd), 0)`: the `ai_runs` one as it is, and `ai_batches` by `ingested_at`. Give the function a docstring that says what the day's spend is. Change nothing else in the file.
+
+The removals file `tests/removals/four-debts-before-the-big-jobs/m1.json` names `tests/unit/test_today_spend.py` and removes, one at a time, at least: the `ai_batches` term; the day bound of the `ai_batches` term; the `ai_runs` term; the `COALESCE` of the `ai_batches` term.
+
+Documents. Rewrite the comment in `src/docket/ai/rewrite.py` to say that batch ingest adds the retry to `ai_batches.cost_usd`, which the day's spend reads once the batch is ingested. In `docs/birmingham/04-ai-summaries.md` rewrite the Budget bullet: a call on the worker's paths records an `ai_runs` row; a batch's cost, its live retries included, is written to `ai_batches` when the batch is ingested; the day's cost is both; a batch therefore counts on the day it is ingested and after it is spent. In `docs/specs/item-summaries.md` add that sentence to the batch-path paragraph and drop `D232` from the sentence that cites it. Write a decision record under `docs/decisions/` (format: `docs/decisions/DECISION_FORMAT.md`) for the first decision of the Decision Log. In `docs/DEBT.md` delete the `D232` row and add one new row, with the next free id, whose Item holds three things: `/admin/ai`'s seven-day total (`query.ai_pipeline_summary` in `src/docket/services/query.py`) sums `ai_runs` only, so a batch's cost is missing from the page `GOALS.md` says shows the spend; nothing checks the budget before a batch is submitted or before a live retry inside `ingest_batch`, so a batch counts after it is spent; and the day boundary is UTC midnight only when the session's time zone is UTC (the evidence in Surprises). Its trigger: before the operator submits a batch whose expected cost is near the day's budget, or the next plan that touches `_today_spend` or `ai_pipeline_summary`.
+
+### M2, the batch request's badge list (D230)
+
+Tests, in `tests/unit/test_batches.py`. `test_a_yielded_stage2_item_carries_its_city_id`: seed with `_insert_meeting_and_item`, set the item `extracted`, and assert the item `iterate_pending_items(..., stage='stage2')` yields has `city_id` equal to the id of `test_batches_muni`. `test_stage2_batch_request_lists_the_citys_enabled_policy_badges`: the same seed with `extracted_facts` set (copy the facts dictionary the existing custom-id test uses) and one `priority_badges_config` row enabling `housing_stability` for the test city, `cache_clear_for_city` called after the insert; take the item from `iterate_pending_items`, call `submit_batch([item], 'stage2', 'wave2')` with `docket.ai.batches.anthropic.Anthropic` and `docket.config.ANTHROPIC_API_KEY` patched as the existing tests do, and assert that the one request passed to `messages.batches.create` has, in `params['messages'][0]['content']`, the line `Available policy badge slugs: housing_stability`, and that this is what `", ".join(get_enabled_policy_slugs(item.city_id))` gives. `test_stage2_batch_request_for_a_city_with_no_enabled_badge_reads_none`: the same with no config row; the line is `Available policy badge slugs: (none)`. `test_stage2_submit_refuses_an_item_with_no_city_id`: an item with facts and no `city_id` attribute raises `ValueError` and `messages.batches.create` is not called. Each test deletes its config row, its `ai_batches` row, its item, meeting and city, and clears the cache, in a `finally`. Before the change the first, second and fourth fail. Add `'city_id': 0` to `make_item`'s defaults.
+
+Code. In `src/docket/ai/backfill_driver.py`, `iterate_pending_items`: add `m.municipality_id AS city_id` as the last column of the SELECT (after `muni.name AS city_name`), `city_id=r[9]` to the `SimpleNamespace`, and `.city_id` to the docstring's list of attributes. In `src/docket/ai/batches.py`, `submit_batch`, Stage 2 branch, after the facts are found: read `city_id = getattr(item, 'city_id', None)`; raise `ValueError(f"submit_batch: item {item.id} has no city_id; a Stage 2 request lists its city's policy badges")` when it is None; otherwise call `build_stage2_request(item, facts, list(get_enabled_policy_slugs(city_id)))`, importing `get_enabled_policy_slugs` from `docket.services.badges` inside the function as `_ingest_stage2_message` in `src/docket/ai/batch_ingest.py` does. Say in `submit_batch`'s docstring that a Stage 2 item must carry `city_id`. `build_stage2_request` itself does not change.
+
+The removals file `m2.json` names `tests/unit/test_batches.py` and removes at least: the list passed to `build_stage2_request`; the refusal; `city_id` from the yielded item.
+
+Documents. In `docs/specs/item-summaries.md`: the batch-path paragraph says the request names the city and lists its enabled policy badge slugs, as the worker's does; the bullet "The batch path's badge list ..." under "What is not built" is deleted; the parenthesis citing `D230` in "No batch is submitted on this path" goes. In `docs/DEBT.md`: delete `D230`; append to `D8` a dated sentence that this plan added a fourth site, `src/docket/ai/batches.py` (`submit_batch`), and re-deferred the row; append to `D234` a dated sentence that this plan touched `batches.py`, mended neither (d) nor (e), and re-deferred them, and that both still stand before the next Stage 2 batch.
+
+### M3, a meeting with no date (D61)
+
+Read `docs/PRINCIPLES.md` first; the rule that binds here is "source or silence".
+
+Add one helper to `tests/support/briefing_seed.py`: `add_undated_meeting(conn, ids, *, badge: str | None = None, transcript: bool = False, split: bool = False) -> dict`. It inserts, for `ids["municipality_id"]`, a visible meeting with `meeting_date=None` whose title begins with `PREFIX`, one item on it (title beginning with `PREFIX`, a description and `dollars_amount` of 2,000,000 that pass the dollar check, `significance_score` 5), and then, as asked, an applied policy badge with that slug at confidence 0.9, a public transcript (`_insert_transcript(..., resolved_speaker=True)`), and a split vote of 8 to 1 linked to the item with `MEMBER_NAY` voting nay; it commits and returns `{"meeting_id", "item_id", "vote_id"}` (`vote_id` None without `split`). The authoring trial in Artifacts and Notes is this, inline.
+
+Tests in `tests/web/test_city_briefing.py`, each using the `seeded` fixture, calling the helper, then `briefing_seed.clear_caches()`, then `_page(client)` (which asserts status 200). `test_topics_door_passes_over_a_badged_item_on_a_meeting_with_no_date`: `badge="housing_stability"`; the page answers and the topics door holds no link to `/al/birmingham/housing_stability/` (the priority's only item is undated, so it has no line) while the `blight_accountability` line still reads `1 item`. `test_said_door_quotes_the_newest_dated_meeting_past_an_undated_transcript`: `transcript=True` on the default seed; the door links to `/meetings/<past_meeting_id>/transcript/#t-1` and holds no link to the undated meeting. `test_said_door_is_absent_when_the_only_transcript_is_on_a_meeting_with_no_date`: `seeded` parametrized with `{"transcript": False}`, then `transcript=True` on the undated meeting; the page answers and has no `brf-door-said` section. `test_disagreed_door_passes_over_a_split_vote_on_a_meeting_with_no_date`: `split=True`, then `briefing.recompute_city_facts(seeded["municipality_id"])`; the page answers and holds no `#vote-<vote_id>` of the undated vote, while the seed's own split is still listed. In `tests/services/test_briefing_facts.py`, `test_split_votes_payload_leaves_out_a_vote_on_a_meeting_with_no_date`: after the helper with `split=True`, the payload's `splits` and `last_split` hold no entry whose `vote_id` is the undated vote's and no entry whose `meeting_date` is the text `None`. Before the change all five fail (four with `ValueError: Invalid isoformat string: 'None'`).
+
+Code, in `src/docket/services/briefing.py`: add `AND mt.meeting_date IS NOT NULL` to the WHERE of `_PRIORITY_LATEST_SQL`; add `AND m.meeting_date IS NOT NULL` to the WHERE of `_SAID_MEETING_SQL`; in `_SPLIT_VOTES_SQL` make the `splits` filter `WHERE (c.nays > 0 OR c.abstentions > 0) AND c.meeting_date IS NOT NULL`. A one-line comment at each says a meeting with no date is passed over. Change nothing else: not the ORDER BY, not `_as_date`, not `_MEETING_SPLITS_SQL` (it shares `_SPLIT_ROW_COLUMNS` but has its own `splits` text).
+
+The removals file `m3.json` names the five tests and removes each of the three guards alone.
+
+Documents. In `docs/specs/city-page.md` add, to the paragraphs on the tracked priorities ("What they keep dealing with"), on "Said at the meeting", and on the `split_votes` payload of `briefing_facts`, that a meeting with no date is passed over. In `docs/DEBT.md`: delete `D61`; append to each of `D59`, `D60` and `D62` a dated sentence that this plan changed `briefing.py` (three date guards), took none of the row, and re-deferred it at the operator's word that the plan pays four rows only.
+
+### M4, the ingest pings (D177)
+
+Tests in `tests/unit/test_worker_tasks.py`, all with `active_slugs`, `ingest_municipality` and (for the afternoon) `config.AFTERNOON_INGEST_SLUGS` patched as the existing tests patch them. For `ingest_all`: `test_ingest_all_raises_when_every_city_raised` (two active cities, both raise; `_do_ingest_all()` raises `RuntimeError` whose message is `ingest_all: no city was ingested (2 of 2 not ingested: birmingham, mobile)`, and both were visited); `test_ingest_all_counts_a_city_that_read_nothing_as_not_ingested` (one city, result `meetings_found=0, errors=["Failed to scrape meetings: boom"]`; it raises, and an ERROR line reads `ingest read nothing for birmingham: Failed to scrape meetings: boom`); `test_ingest_all_counts_a_clean_visit_that_found_no_meeting` (`meetings_found=0, errors=[]`; no raise); `test_ingest_all_raises_when_no_city_is_active` (message `ingest_all: no city was ingested (no active municipality)`); `test_ingest_all_pings_fail_when_no_city_was_ingested` (through `tasks.TASKS["ingest_all"]()` with `health.ping` patched: the pings are `start` then `fail`, and the fail body holds `no city was ingested`); `test_ingest_all_pings_success_and_warns_when_one_city_of_several_failed` (Birmingham raises, Mobile returns `_ingest_result()`: pings `start` then `success`, and one WARNING line reads `ingest_all: 1 of 2 cities not ingested: birmingham`). For `ingest_afternoon`: `test_ingest_afternoon_raises_when_the_only_city_raised`; `test_ingest_afternoon_raises_when_every_configured_name_was_skipped` (the setting `("Birmingham",)`, the misspelling the retro of 2026-11-19 tried; message `ingest_afternoon: no city was ingested (1 of 1 not ingested: Birmingham)`); `test_ingest_afternoon_pings_fail_when_no_city_was_ingested`; `test_ingest_afternoon_warns_when_one_city_of_several_failed` (WARNING `ingest_afternoon: 1 of 2 cities not ingested: birmingham`, no raise). Before the change every one of these fails except `test_ingest_all_counts_a_clean_visit_that_found_no_meeting`.
+
+Three existing tests are restated in the same commit as the code, because the new code reads the result and adds a line: `test_ingest_all_loops_active_municipalities` patches `ingest_municipality` with `return_value=_ingest_result()`; `test_ingest_all_continues_on_per_city_failure` has `maybe_fail` return `_ingest_result()` for Mobile; and `test_ingest_afternoon_skips_a_configured_city_that_is_not_active` expects two WARNING lines, the skip and then `ingest_afternoon: 1 of 2 cities not ingested: hoover`. `test_ingest_afternoon_continues_on_per_city_failure` asserts the ERROR and INFO lines only and passes unchanged beside the new WARNING. `test_ingest_afternoon_does_nothing_when_no_city_is_configured` and `test_ingest_afternoon_is_registered_and_safe_run_wrapped` pass unchanged: the empty setting is the off switch.
+
+Code, in `src/docket/worker/tasks.py`. Add two small private helpers above `_do_ingest_all`. `_city_was_ingested(result) -> bool` returns `result.meetings_found > 0 or not result.errors`. `_close_ingest(task_name: str, visited: list[str], missed: list[str]) -> None` raises `RuntimeError(f"{task_name}: no city was ingested ({len(missed)} of {len(visited)} not ingested: {', '.join(missed)})")` when `missed` is as long as `visited`, and otherwise, when `missed` is not empty, logs `log.warning("%s: %d of %d cities not ingested: %s", task_name, len(missed), len(visited), ", ".join(missed))`. `_do_ingest_all` raises `RuntimeError("ingest_all: no city was ingested (no active municipality)")` when `active_slugs()` is empty; otherwise it keeps a `missed` list: a city that raised is logged as today and appended; a city whose result fails `_city_was_ingested` is logged with `log.error("ingest read nothing for %s: %s", slug, "; ".join(result.errors))` and appended; after the loop it calls `_close_ingest("ingest_all", slugs, missed)`. `_do_ingest_afternoon` keeps its early return for the empty setting; a skipped name, a city that raised, and a city that read nothing (the same ERROR line, after its existing INFO line) are each appended to `missed`; after the loop it calls `_close_ingest("ingest_afternoon", list(slugs), missed)`. Update both docstrings. No statement, no `os.environ` read and no other task changes.
+
+The removals file `m4.json` names `tests/unit/test_worker_tasks.py` and removes at least: the raise in `_close_ingest`; the warning in `_close_ingest`; the read-nothing clause of `_city_was_ingested`; the append for a city that raised in each task; the append for a skipped name; the no-active-municipality raise.
+
+Documents. In `docs/runbooks/cron-worker.md` rewrite the **Note** under "When a Healthchecks alert fires" to the new rule (red when no city was ingested, with the message in the alert body; green with a `not ingested` WARNING line when some were; green when a city returned meetings with an `errors=` count; the empty afternoon setting green by design) and drop its citation of `D177`; in the table rows of `ingest_all` and `ingest_afternoon` say the same in a clause. In `docs/specs/operations.md`, the afternoon-pass paragraph, add one sentence with the rule and a pointer to the runbook. Write a decision record for the two ping decisions of the Decision Log, citing `0115`. In `docs/DEBT.md`: delete `D177`; append to `D34` and `D46` a dated sentence that this plan changed `tasks.py` (the two ingest bodies), took neither, and re-deferred them; add a new row for the partial failure (a city can fail for days under a green check; trigger: a `not ingested` line naming the same city on two days running, or the operator wanting a check per city); and add a new row, trigger "the pull request of plan `four-debts-before-the-big-jobs` merges", that lists the operator's read-only checks of Validation and Acceptance in order and says none was run by a session.
+
+## Concrete Steps
+
+All commands run from the worktree root, `/home/thinkdarrell/docket-pub/.claude/worktrees/four-debts-before-the-big-jobs`, with its own `venv/`. Never run bare `pytest`: `tests/conftest.py` refuses any database not named `docket_test_*`.
+
+Start and end of every milestone:
+
+        ./tools/verify
+
+Expected, on the last two lines (the seconds vary; about 106 on this machine, budget 480):
+
+        verify: <N>s of the 480 s budget (AGENTS.md Commands).
+        verify: all 7 checks passed in <N>s.
+
+A second run started while one is running in this checkout is refused with exit 3; wait for the first. Not run whole at authoring: an accidental start was cut off during the database build, and the database it left was dropped with `tools/test-db --drop`.
+
+The new tests by hand, on a database of their own (replace `m1` and the paths per milestone):
+
+        DATABASE_URL=$(tools/test-db --suffix m1 2>/dev/null) venv/bin/python -m pytest tests/unit/test_today_spend.py -q -p no:cacheprovider -rfE > "${TMPDIR:-/tmp}/four-debts-m1.txt" 2>&1; rc=$?; tools/test-db --drop --suffix m1; echo "pytest exit $rc"; tail -5 "${TMPDIR:-/tmp}/four-debts-m1.txt"
+
+Record the exit status and the summary line, once on the commit that holds the tests failing and once after the change. This form was run at authoring with `--suffix author` on the scratch test (its output went through `grep` to the terminal, not to a file); it built the database, ran, dropped it, and exited 0.
+
+The paths per milestone: M1 `tests/unit/test_today_spend.py`; M2 `tests/unit/test_batches.py`; M3 `tests/web/test_city_briefing.py tests/services/test_briefing_facts.py`; M4 `tests/unit/test_worker_tasks.py`.
+
+The removal check, after the removals file is committed and the tree is clean:
+
+        tools/removal-check tests/removals/four-debts-before-the-big-jobs/m1.json; echo "exit $?"
+
+Expected: a first line beginning `removal-check: commit <sha> tree clean | removals tests/removals/four-debts-before-the-big-jobs/m1.json sha256 ...`, one line per removal, and a last line of the shape `removal-check: <n> tried: <n> failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.`, then `exit 0`. Run at authoring before the file existed, the command printed `removal-check: refused file: tests/removals/four-debts-before-the-big-jobs/m1.json: cannot be read (No such file or directory).` and exited 2. The file is one JSON object with `tests` (a list of paths or test ids) and `removals` (a list of objects with `label`, `file`, `find`, `replace`); `docs/specs/operations.md`, Tests ("The removals file and the lines"), has every key, and `tests/removals/birmingham-vote-links-stop-the-damage/m1.json` is an example. A removal reported `survived` gets an assertion in a named test, or a `survives` reason in the file and a Surprises entry.
+
+The debt rows, after each milestone's edit (each counts lines of `docs/DEBT.md` that begin with the row, and prints 0):
+
+        grep -c '^| D232 |' docs/DEBT.md
+        grep -c '^| D230 |' docs/DEBT.md
+        grep -c '^| D61 |' docs/DEBT.md
+        grep -c '^| D177 |' docs/DEBT.md
+
+Each printed 1 at authoring. The plan check, which `./tools/verify` also runs:
+
+        tools/check-plans
+
+## Validation and Acceptance
+
+A milestone is accepted when all of these were run in this worktree and observed, and are recorded in this file with the command and what it printed.
+
+M1. `./tools/verify` passes at the start and at the end. On the commit that adds `tests/unit/test_today_spend.py` the by-hand run fails `test_a_batch_ingested_today_is_in_the_days_spend` and `test_run_once_refuses_when_a_batch_spent_the_budget` and passes the other three; after the change all five pass. `tools/removal-check tests/removals/four-debts-before-the-big-jobs/m1.json` exits 0 with every removal failed or accepted. `grep -c '^| D232 |' docs/DEBT.md` prints 0, and the new row and the decision record exist with the numbers taken by the rule in Context.
+
+M2. The same two verify runs. On the commit that adds the tests, `test_a_yielded_stage2_item_carries_its_city_id`, `test_stage2_batch_request_lists_the_citys_enabled_policy_badges` and `test_stage2_submit_refuses_an_item_with_no_city_id` fail; after the change every test in `tests/unit/test_batches.py` passes, the `(none)` test included. `tools/removal-check` exits 0 on `m2.json`. `grep -c '^| D230 |' docs/DEBT.md` prints 0, and `D8` and `D234` each carry the dated sentence.
+
+M3. The same two verify runs. On the commit that adds the tests the five named tests fail; after the change they pass with every other test of the two files. `tools/removal-check` exits 0 on `m3.json`, whose three removals are the three guards. `grep -c '^| D61 |' docs/DEBT.md` prints 0, and `D59`, `D60` and `D62` each carry the dated sentence.
+
+M4. The same two verify runs. On the commit that adds the tests every new test but `test_ingest_all_counts_a_clean_visit_that_found_no_meeting` fails; after the change every test in `tests/unit/test_worker_tasks.py` passes. `tools/removal-check` exits 0 on `m4.json`. `grep -c '^| D177 |' docs/DEBT.md` prints 0; `D34` and `D46` carry the dated sentence; the partial-failure row and the operator's row exist.
+
+The operator's read-only checks, after the pull request merges. No session runs these (a session's read of production is refused, and the operator's goal keeps production out of this plan); M4 copies them into the operator's debt row. None can change the design, since each fix is right for any count; each says whether the fault was live. They are run on the Legion, in the WSL terminal, in the main checkout of docket-pub, against production with the read-only connection the operator uses.
+
+1. Batches and the spend: `SELECT id, stage, wave, status, item_count, cost_usd, submitted_at, ingested_at FROM ai_batches ORDER BY id DESC LIMIT 10;` and `SELECT count(*) AS batches, count(*) FILTER (WHERE ingested_at IS NOT NULL AND cost_usd IS NULL) AS ingested_without_cost FROM ai_batches;`. The design assumes nothing about the counts; a row ingested with no cost adds nothing to the spend.
+2. The session's time zone: `SHOW timezone;`. `UTC` means the day turns at UTC midnight; anything else moves the turn by that zone's offset (the new debt row of M1).
+3. Meetings with no date: `SELECT count(*) FILTER (WHERE meeting_date IS NULL) AS undated, count(*) FILTER (WHERE meeting_date IS NULL AND NOT is_hidden) AS undated_visible FROM meetings;`. A visible count above zero means a city page could have failed the day such a meeting got a badged item, a transcript or a split vote.
+4. Enabled policy badges by city: `SELECT m.slug, count(*) FROM priority_badges_config c JOIN priority_badge_templates t ON t.slug = c.template_slug JOIN municipalities m ON m.id = c.city_id WHERE c.enabled AND t.kind = 'policy' GROUP BY m.slug ORDER BY m.slug;`. These are the cities whose batch requests change.
+5. The worker's log, after the deploy the operator makes when convenient: `railway logs --service worker` searched for `ingest failed for`, `ingest read nothing for` and `not ingested`.
+
+## Idempotence and Recovery
+
+Every step can be repeated. The tests clean up the rows they insert, and the by-hand command drops its database whether pytest passed or not. `tools/removal-check` works on a temporary copy and never writes the working tree. There is no migration, no production statement and no deploy in this plan. If a session stops part way, the next reads Progress and the Decision Log, splits the open line in place if it must ("completed: X; remaining: Y", with a Decision Log entry), and goes on; a commit that holds failing tests is a normal intermediate state inside a milestone and is never the state a milestone ends in. If a leftover database blocks a run, `tools/test-db --drop` (and `--drop --suffix <s>`) removes this checkout's. Git hooks are never bypassed.
+
+No milestone needs production, Railway, or a real `ANTHROPIC_API_KEY`. What a machine needs to run the plan: a PostgreSQL server that `DATABASE_URL` reaches with a role allowed to create databases, this checkout's `venv/`, and `tesseract` for the OCR tests inside `./tools/verify`. Whether a cloud environment has those was not checked at authoring.
+
+## Artifacts and Notes
+
+The authoring trial, kept so a session can reproduce the before state of M3. It was the file `tests/web/test_zz_authoring_trial.py`, deleted after the run; its output is in Surprises.
+
+        import traceback
+        import pytest
+        from docket.db import db
+        from docket.services import briefing
+        from docket.web import create_app
+        from tests.support import briefing_seed
+
+        ITEM = {"item_number": "9", "title": briefing_seed.PREFIX + "Undated item",
+                "description": "Agreement in the amount of $2,000,000.", "headline": "$2 million agreement",
+                "dollars_amount": 2_000_000, "is_consent": False, "topic": "contracts", "significance_score": 5}
+
+        def _try(label):
+            app = create_app(); app.config["TESTING"] = True
+            briefing_seed.clear_caches()
+            with app.test_client() as c:
+                try:
+                    r = c.get("/al/birmingham/")
+                    print(f"TRIAL {label}: status {r.status_code}")
+                except Exception as e:
+                    tb = traceback.extract_tb(e.__traceback__)
+                    frames = [f"{f.filename.split('/')[-1]}:{f.lineno}:{f.name}" for f in tb if "docket" in f.filename][-4:]
+                    print(f"TRIAL {label}: raised {type(e).__name__}: {e} via {frames}")
+
+        @pytest.mark.parametrize("case", ["none", "badge", "transcript", "split", "plain"])
+        def test_trial(case):
+            with db() as conn:
+                ids = briefing_seed.seed(conn)
+                with briefing_seed._cur(conn) as cur:
+                    mid = ids["municipality_id"]
+                    if case != "none":
+                        m = briefing_seed._insert_meeting(cur, mid, external_id="undated",
+                                                          title=briefing_seed.PREFIX + "Undated", meeting_date=None)
+                        item = briefing_seed._insert_item(cur, m, ITEM)
+                        if case == "badge":
+                            briefing_seed._insert_badge(cur, item, mid, "housing_stability", "policy", "llm", 0.9)
+                        if case == "transcript":
+                            briefing_seed._insert_transcript(cur, m, item, briefing_seed._roster(cur, mid), resolved_speaker=True)
+                        if case == "split":
+                            briefing_seed._insert_vote(cur, m, result="passed", yeas=8, nays=1, item_ids=[item],
+                                                       roster=briefing_seed._roster(cur, mid),
+                                                       positions={briefing_seed.MEMBER_NAY: "nay"})
+                conn.commit()
+            try:
+                if case == "split":
+                    briefing.recompute_city_facts(ids["municipality_id"])
+                    print("TRIAL split: recompute ok")
+                _try(case)
+            finally:
+                with db() as conn:
+                    briefing_seed.cleanup(conn)
+                briefing_seed.clear_caches()
+
+It was run as `DATABASE_URL=$(tools/test-db --suffix author 2>/dev/null) venv/bin/python -m pytest tests/web/test_zz_authoring_trial.py -q -p no:cacheprovider -s`, followed by `tools/test-db --drop --suffix author`.
+
+## Interfaces and Dependencies
+
+No new library, table, column, setting or migration. Signatures at the end of each milestone:
+
+In `src/docket/ai/worker.py`, unchanged in shape: `_today_spend(conn) -> float`, now the sum over `ai_runs` (by `started_at`) and `ai_batches` (by `ingested_at`) since the day boundary.
+
+In `src/docket/ai/backfill_driver.py`: `iterate_pending_items(date_range, stage, batch_size=10_000)` yields lists of items that also carry `city_id: int`. In `src/docket/ai/batches.py`: `submit_batch(items, stage, wave) -> str`, which for `stage == 'stage2'` raises `ValueError` for an item without a `city_id` and builds each request with `build_stage2_request(item, facts, list(get_enabled_policy_slugs(city_id)))`; `build_stage2_request(item, facts, enabled_policy_badges=None, *, model=...)` unchanged. The lookup is `docket.services.badges.get_enabled_policy_slugs(city_id: int) -> tuple[str, ...]`, unchanged.
+
+In `src/docket/services/briefing.py`: no signature changes; three SQL constants gain a guard. In `tests/support/briefing_seed.py`: `add_undated_meeting(conn, ids, *, badge=None, transcript=False, split=False) -> dict`.
+
+In `src/docket/worker/tasks.py`: `_city_was_ingested(result) -> bool`; `_close_ingest(task_name: str, visited: list[str], missed: list[str]) -> None`; `_do_ingest_all() -> None` and `_do_ingest_afternoon() -> None`, each of which may now raise `RuntimeError`; `_safe_run` unchanged.
+
+New files: `tests/unit/test_today_spend.py`; `tests/removals/four-debts-before-the-big-jobs/m1.json` to `m4.json`; two decision records under `docs/decisions/`.
+
+## Revision notes
+
+2026-12-29 UTC, authored by the plan author (Claude, under `cycle-plan`) from the operator's goal and a read-only scope brief, in a worktree cut from `origin/main` at `c0a2772`. The brief is folded into Purpose and Context as prose and is not committed as a file.
+
+Left out on purpose, as the brief's out-of-scope list and the operator's goal say: every other debt row (seven are tripped by these edits and re-deferred in writing, Decision Log); the Healthchecks rows `D18`, `D48` and `D64`, which are Railway variables and operator steps; any restructure of `worker.py`, `batches.py`, `briefing.py` or `tasks.py`; the production deploy and every production query (named for the operator in Validation and run by no session); the `/admin/ai` seven-day figure, a budget check before a batch is submitted, and the day boundary's time zone (one new debt row, M1); measuring what the missing badge list did to rows batches already wrote (it needs production data); per-city Healthchecks checks (a new debt row, M4); an ingest that returned meetings with an `errors=` count, which stays green; issue #219 (flaky setup errors in `tests/web/test_source_health_briefing.py`), which is beside the `D61` tests and not caused by them; and the other worktree on this machine, which no session touches.
+
+Where the plan differs from the brief, and why: the brief said the split-vote query could not raise on a meeting with no date, and the authoring trial showed it does, so M3 guards three queries where the brief named two; and the brief left "a city's ingest returned errors without raising" out unless it came for free, where reading `ingest_municipality` showed that a city whose site is down returns and does not raise, so M4 counts a result with no meeting and an error as a city not ingested. Both are in the Decision Log.
