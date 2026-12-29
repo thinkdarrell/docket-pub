@@ -207,6 +207,8 @@ Nothing was routed to `plans/PLANS.md`, `docs/PRINCIPLES.md`, `GOALS.md`, a skil
 
 Lifecycle. Durable behaviour is in `docs/specs/coming-up.md` (M3): the retro read there the two `source` keys, the carried line, the page's condition `carries`, the fold, the six-step save procedure with its new step 4, and the renamed row's 404. The durable decision is `0171` in `docs/decisions/` (M3), which the retro read against the Decision Log and found to hold the carry with no year limit, the dated and linked claim, the line on the entry itself, and that no earlier year is produced; it agrees with M3's entry that the rest of the log is present behaviour the spec states or mattered to this change alone, and graduates nothing further. The file then moves to `plans/completed/`. Not decided by this pass, and the operator's: when the deploy runs, and whether the files that say "a person last looked" should be reworded now or left for his first look at the city's page to make true.
 
+Correction, 2026-12-28 (America/Chicago), by the doc-garden pass after the move (`skills/doc-garden/SKILL.md`). The paragraph above says "the six-step save procedure". The procedure in `docs/specs/coming-up.md`, "Saving a later revision or the next year's schedule", has seven numbered steps, and had seven when the retro read it: the pass counted them in the file as committed, where step 4 is the look at the city's page and step 7 is `./tools/verify`. The paragraph is left as written; `D280` ("the procedure's step 4") and `D282` ("the save procedure's step 6") number the steps as the spec does.
+
 ## Context and Orientation
 
 ### The system in one paragraph
