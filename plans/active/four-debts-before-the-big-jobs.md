@@ -59,6 +59,9 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
 - Observation (M1): the first closing `./tools/verify`, at 2be89e1, failed one check of seven, integration: `test_ai_pipeline_e2e.py::test_end_to_end` raised `column "ingested_at" does not exist` inside `_today_spend`. `test_013_up_down_up_cycle` rolls migration 013 back and re-applies only what `schema_migrations` lacks; 018 stayed recorded, so `ai_batches` came back without its column for every later test on that database. Nothing read the column there before M1. The same holds outside tests: on a database without migration 018, every budget gate now raises instead of answering, and Surprises above records that the authoring machine's development database is such a one (`python -m docket.migrations.runner` there).
   Evidence: verify printed `1 failed, 1232 passed` for the integration tier. The two tests run alone, in that order, on a fresh throwaway database: `1 failed, 1 passed` before the mend, `2 passed` after it.
 
+- Observation (M3): the disagreed door writes `#vote-<id>` only for a split with no linked item; a split with one links the item. The assertion Plan of Work names (no `#vote-<vote_id>` of the undated vote) would therefore hold even if the split were listed. The test keeps it and also asserts that the undated item is not linked, that the seed's split is, and that the door holds one line.
+  Evidence: read in `_disagreement_line` (`clause_href`) and `partials/briefing/door_disagreed.html`.
+
 ## Decision Log
 
 - Decision: the day's spend counts a batch by `ai_batches.ingested_at`, inside the one function `_today_spend`, with no new `ai_runs` row and no migration.
@@ -417,6 +420,12 @@ M3 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
         After the three guards in src/docket/services/briefing.py, the same run:
           88 passed, 1 warning in 29.38s   (pytest exit 0)
         The removals file tests/removals/four-debts-before-the-big-jobs/m3.json (three removals) is committed; its run follows.
+        tools/removal-check tests/removals/four-debts-before-the-big-jobs/m3.json, first and last lines (exit 0):
+          removal-check: commit 01e0b91561b1 tree clean | removals tests/removals/four-debts-before-the-big-jobs/m3.json sha256 22e725539b3b | 3 removals | 1 test sets | timeout 300s
+          removal-check: 3 tried: 3 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
+        No assertion was added after the commit that holds the tests failing (c93ee60); one test comment lost its citation of the closed row.
+        Documents: docs/specs/city-page.md, and docs/DEBT.md (D61 deleted; a dated sentence on D59, D60 and D62).
+          grep -c '^| D61 |' docs/DEBT.md    printed 0
 
 ## Interfaces and Dependencies
 

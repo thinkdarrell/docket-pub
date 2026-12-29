@@ -1153,7 +1153,7 @@ def test_meetings_list_rows_print_the_label_not_the_clip_name(client, seeded):
     assert briefing_seed.PREFIX + "City Council Regular Work Session" not in section
 
 
-# --- a meeting with no date is passed over (D61) ------------------------------
+# --- a meeting with no date is passed over -------------------------------------
 
 
 def _add_undated(seeded, **kinds) -> dict:
