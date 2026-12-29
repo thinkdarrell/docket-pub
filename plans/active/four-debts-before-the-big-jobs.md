@@ -442,6 +442,7 @@ M4 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
         The nine are the new tests but test_ingest_all_counts_a_clean_visit_that_found_no_meeting, which passed.
         After the change to src/docket/worker/tasks.py, the three existing tests restated as Plan of Work says, the same run:
           40 passed, 1 warning in 1.51s   (pytest exit 0)
+        The removals file tests/removals/four-debts-before-the-big-jobs/m4.json (ten removals) is committed; its run follows.
 
 ## Interfaces and Dependencies
 
