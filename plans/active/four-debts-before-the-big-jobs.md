@@ -537,6 +537,18 @@ M4 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
           verify: 327s of the 480 s budget (AGENTS.md Commands).
           verify: all 7 checks passed in 327s.
 
+M5 evidence (milestone session of 2026-12-29 UTC, in `/home/thinkdarrell/docket-pub/.claude/worktrees/four-debts-before-the-big-jobs`, the eight-core development machine).
+
+        Start, at f693fa9, tree clean, before any edit: ./tools/verify
+          verify: 111s of the 480 s budget (AGENTS.md Commands).
+          verify: all 7 checks passed in 111s.
+        Failing tests, the by-hand run of Concrete Steps with --suffix m5 and tests/unit/test_generic_cms.py tests/integration/test_ingest_unreadable_listing.py, before any change under src/ (output to the session scratchpad):
+          FAILED tests/unit/test_generic_cms.py::TestListMeetingsUnreadArchives::test_list_meetings_raises_when_no_archive_page_could_be_read
+          FAILED tests/unit/test_generic_cms.py::TestListMeetingsUnreadArchives::test_list_meetings_raises_when_the_only_page_answers_an_error_status
+          FAILED tests/integration/test_ingest_unreadable_listing.py::test_an_unreachable_homewood_is_not_ingested
+          3 failed, 17 passed, 1 warning in 0.89s   (pytest exit 1)
+        The one-of-two test and the no-link test are among the 17 that passed.
+
 ## Interfaces and Dependencies
 
 No new library, table, column, setting or migration. Signatures at the end of each milestone:

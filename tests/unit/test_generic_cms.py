@@ -1,6 +1,11 @@
 """Unit tests for GenericCMS date parsing from filenames."""
 
+import logging
 from datetime import date
+from unittest.mock import MagicMock, patch
+
+import pytest
+import requests
 
 from docket.adapters.generic_cms import GenericCMSAdapter
 
@@ -72,3 +77,67 @@ class TestParseDateFromFilename:
 
     def test_oldest_in_archive(self):
         assert self.parse("011022+Council+Agenda.pdf") == date(2022, 1, 10)
+
+
+class TestListMeetingsUnreadArchives:
+    """A listing of which no archive page could be read is a failed listing.
+
+    Plan `four-debts-before-the-big-jobs`, M5: with every page unread the
+    method used to return [], which the ingest counted as a clean visit.
+    One page of several unread is still a listing (decision `0173`'s rule
+    for one city of several, applied inside one city).
+    """
+
+    PAGE_A = "https://example.invalid/city-council-archives"
+    PAGE_B = "https://example.invalid/bza-archives"
+
+    @staticmethod
+    def _response(text: str = "", status_error: Exception | None = None):
+        resp = MagicMock()
+        resp.text = text
+        if status_error is not None:
+            resp.raise_for_status.side_effect = status_error
+        return resp
+
+    def test_list_meetings_raises_when_no_archive_page_could_be_read(self):
+        adapter = GenericCMSAdapter("homewood", {"archive_urls": [self.PAGE_A, self.PAGE_B]})
+        with patch(
+            "docket.adapters.generic_cms.requests.get",
+            side_effect=requests.ConnectionError("network down"),
+        ) as get, patch("docket.adapters.generic_cms.time.sleep"):
+            with pytest.raises(requests.RequestException) as raised:
+                adapter.list_meetings()
+        assert str(raised.value).startswith("no archive page could be read (2 of 2 failed")
+        assert "network down" in str(raised.value)
+        assert [c.args[0] for c in get.call_args_list] == [self.PAGE_A, self.PAGE_B]
+
+    def test_list_meetings_raises_when_the_only_page_answers_an_error_status(self):
+        adapter = GenericCMSAdapter("homewood", {"archive_urls": [self.PAGE_A]})
+        resp = self._response(status_error=requests.HTTPError("500 Server Error"))
+        with patch("docket.adapters.generic_cms.requests.get", return_value=resp), \
+                patch("docket.adapters.generic_cms.time.sleep"):
+            with pytest.raises(requests.RequestException) as raised:
+                adapter.list_meetings()
+        assert str(raised.value).startswith("no archive page could be read (1 of 1 failed")
+        assert "500 Server Error" in str(raised.value)
+
+    def test_list_meetings_returns_what_it_read_when_one_page_of_two_failed(self, caplog):
+        adapter = GenericCMSAdapter("homewood", {"archive_urls": [self.PAGE_A, self.PAGE_B]})
+        page = self._response('<a href="/files/042726+Council+Agenda.pdf">AGENDA</a>')
+        with patch(
+            "docket.adapters.generic_cms.requests.get",
+            side_effect=[requests.ConnectionError("network down"), page],
+        ), patch("docket.adapters.generic_cms.time.sleep"):
+            with caplog.at_level(logging.WARNING, logger="docket.adapters.generic_cms"):
+                meetings = adapter.list_meetings()
+        assert [m.meeting_date for m in meetings] == [date(2026, 4, 27)]
+        warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+        assert len(warnings) == 1
+        assert warnings[0].startswith("Failed to fetch https://example.invalid/")
+
+    def test_list_meetings_returns_no_meeting_for_a_page_with_no_pdf_link(self):
+        adapter = GenericCMSAdapter("homewood", {"archive_urls": [self.PAGE_A]})
+        page = self._response("<p>nothing posted</p>")
+        with patch("docket.adapters.generic_cms.requests.get", return_value=page), \
+                patch("docket.adapters.generic_cms.time.sleep"):
+            assert adapter.list_meetings() == []
