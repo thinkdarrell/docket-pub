@@ -1,0 +1,218 @@
+# Plan birmingham-vote-linking-fixes, M3: figures. Written by m3-scripts/02-figures.py; files only, no database.
+# 'before' is M2's rematch ($OLD/out3/m2); 'after' is M3's ($OLD/out3/m3), the refusals in force; the item files are M1's.
+# Every figure on rows a rule was built or adjusted on is 'adjusted on', never a score.
+
+== the files read
+d3214d7089d8d8c4    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m2/proposed-links-tuning.jsonl
+d6d891225239ddb0    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m2/proposed-links-held_out.jsonl
+44900cdd4160fac8    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m2/proposed-links-reserve.jsonl
+1aaffe60ad3522d1    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m3/proposed-links-tuning.jsonl
+16c1b1c3dc082fdc    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m3/proposed-links-held_out.jsonl
+2caf551243fe1755    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m3/proposed-links-reserve.jsonl
+38842ca5a353d568   3793 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/items-tuning.jsonl
+49868695c6dd9c00   4392 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/items-held.jsonl
+fa43f3c09921bcf9   3641 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/items-tuning.jsonl
+dc056e220059a934    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-tuning.jsonl
+03bf8f247788f6fb    729 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-held.jsonl
+5886417cf118929f    201 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-after.tsv
+d23eee33f450ccfb     89 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-2.tsv
+fc1e2f54d0634410    182 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample.tsv
+a47a80cb459e8a1b    201 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-blind.tsv
+d3c5124e8d130d35     89 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-2-blind.tsv
+6e206727e6438c4e    182 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample-blind.tsv
+4f084bb1d6872914    479 lines  src/docket/analysis/vote_item_match.py
+REFUSALS=('thin_text', 'series_differs') THIN_SCORE=0.6 THIN_PAIRS=3 TEXT_FLOOR=0.5 TEXT_LEAD=0.15 SERIES_SHARE=0.6 SERIES_LEAD=0.3
+
+== the old years' paired votes, before and after
+before: votes=1470 link=1037 no_item=11 unlinked=422
+before: votes linked by method: amount=355 case_number=97 cited_number=26 consent_section=121 text=391 text+order=20 text+series=27
+before: links by method: amount=355 case_number=97 cited_number=26 consent_section=4881 text=391 text+order=20 text+series=27 all=5797
+before: no link by reason: no_candidate=378 no_consent_items=1 procedural=11 role_unknown=2 two_or_more=41
+after: votes=1470 link=1026 no_item=11 unlinked=433
+after: votes linked by method: amount=355 case_number=97 cited_number=26 consent_section=121 text=380 text+order=20 text+series=27
+after: links by method: amount=355 case_number=97 cited_number=26 consent_section=4884 text=380 text+order=20 text+series=27 all=5789
+after: no link by reason: no_candidate=378 no_consent_items=1 procedural=11 role_unknown=2 series_differs=2 thin_text=9 two_or_more=41
+
+== the votes each refusal leaves unlinked, as built, by class and year (a unit is the votes that share one opening vote)
+tuning 2010: votes linked by words before=53 after=53 | thin_text: votes=0 units=0 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+tuning 2016: votes linked by words before=82 after=78 | thin_text: votes=4 units=2 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+tuning 2022: votes linked by words before=54 after=54 | thin_text: votes=0 units=0 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+tuning, all years: votes linked by words before=189 after=185 | thin_text: votes=4 units=2 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+held_out 2010: votes linked by words before=27 after=26 | thin_text: votes=1 units=1 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+held_out 2016: votes linked by words before=65 after=61 | thin_text: votes=2 units=1 kind_differs: votes=0 units=0 series_differs: votes=2 units=1
+held_out 2022: votes linked by words before=52 after=52 | thin_text: votes=0 units=0 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+held_out, all years: votes linked by words before=144 after=139 | thin_text: votes=3 units=2 kind_differs: votes=0 units=0 series_differs: votes=2 units=1
+reserve 2010: votes linked by words before=9 after=9 | thin_text: votes=0 units=0 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+reserve 2016: votes linked by words before=52 after=52 | thin_text: votes=0 units=0 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+reserve 2022: votes linked by words before=44 after=42 | thin_text: votes=2 units=1 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+reserve, all years: votes linked by words before=105 after=103 | thin_text: votes=2 units=1 kind_differs: votes=0 units=0 series_differs: votes=0 units=0
+all: votes linked by words before=438 (units 355) after=427 | thin_text: votes=9 units=5 kind_differs: votes=0 units=0 series_differs: votes=2 units=1
+
+== every vote whose proposal differs from M2's (class clip vote: before -> after)
+votes whose proposal differs: 14; by change: consent_section->consent_section=3 text->unlinked:series_differs=2 text->unlinked:thin_text=9
+of them, votes linked before and now linked to another item: 0
+of them, votes with no link before and a link now: 0
+of them, votes of a method that is not by words (the consent agenda's vote gains the item a refused link had taken from it): 3
+  tuning clip 980 vote 5533 index 19 unit 19: text item 12 (0.540 over 0.153) -> unlinked:thin_text (item 31642 at 0.540, 1 of its 15 own pairs)
+  tuning clip 980 vote 5534 index 20 unit 19: text item 12 (0.540 over 0.153) -> unlinked:thin_text (item 31642 at 0.540, 1 of its 15 own pairs)
+  tuning clip 992 vote 5426 index 0 unit 0: text item 107 (0.520 over 0.178) -> unlinked:thin_text (item 30968 at 0.520, 2 of its 15 own pairs)
+  tuning clip 992 vote 5427 index 1 unit 0: text item 107 (0.520 over 0.178) -> unlinked:thin_text (item 30968 at 0.520, 2 of its 15 own pairs)
+  held_out clip 474 vote 9503 index 0 unit 0: consent_section 37 items -> consent_section 38 items; gains item 46; loses none
+  held_out clip 474 vote 9504 index 1 unit 1: text item 46 (0.592 over 0.288) -> unlinked:thin_text (item 50820 at 0.592, 0 of its 3 own pairs)
+  held_out clip 949 vote 5737 index 7 unit 7: text item 57 (0.845 over 0.574) -> unlinked:series_differs (item 32421: 2007A 2016B against 2016A)
+  held_out clip 949 vote 5738 index 8 unit 7: text item 57 (0.845 over 0.574) -> unlinked:series_differs (item 32421: 2007A 2016B against 2016A)
+  held_out clip 1003 vote 5282 index 0 unit 0: text item 23 (0.510 over 0.351) -> unlinked:thin_text (item 29828 at 0.510, 0 of its 2 own pairs)
+  held_out clip 1003 vote 5283 index 1 unit 0: text item 23 (0.510 over 0.351) -> unlinked:thin_text (item 29828 at 0.510, 0 of its 2 own pairs)
+  held_out clip 1003 vote 5284 index 2 unit 2: consent_section 56 items -> consent_section 57 items; gains item 23; loses none
+  reserve clip 1520 vote 2706 index 0 unit 0: consent_section 47 items -> consent_section 48 items; gains item 27; loses none
+  reserve clip 1520 vote 2715 index 9 unit 9: text item 27 (0.526 over 0.258) -> unlinked:thin_text (item 10945 at 0.526, 0 of its 2 own pairs)
+  reserve clip 1520 vote 2716 index 10 unit 9: text item 27 (0.526 over 0.258) -> unlinked:thin_text (item 10945 at 0.526, 0 of its 2 own pairs)
+
+== the consent items a refusal gives back to the consent agenda's vote, and where the minutes print each
+  clip 474 consent vote 9503 (its stretch: characters 3960 to 116438) gains item 46: `Tuscaloosa Ave. Relocation Record Map` stands at [125756], inside the consent vote's stretch: [False]. The session's reading: not right: the minutes adopt it apart, as Resolution No. 1193-10, by a roll call of its own (stored vote 9505), which has no link because the stored item is a stub
+  clip 1003 consent vote 5284 (its stretch: characters 6246 to 117898) gains item 23: `14 Center Place SW` stands at [42899], inside the consent vote's stretch: [True]. The session's reading: right: Resolution No. 2453-16, printed among the consent agenda's resolutions
+  clip 1520 consent vote 2706 (its stretch: characters 1215 to 69266) gains item 27: `18 3rd Street South` stands at [29891], inside the consent vote's stretch: [True]. The session's reading: right: Resolution No. 112-22, printed among the consent agenda's resolutions
+
+== each refusal alone, all three, and none: the matcher run over every meeting with REFUSALS set (not the rematch files)
+with none in force, votes whose proposal is not M2's: 0
+as built, votes whose proposal is not M3's rematch file's: 0
+as built: units taken=6 votes=11 | thin_text: not right units=5 votes=9, right units=0 votes=0, unread units=0 votes=0; series_differs: not right units=1 votes=2, right units=0 votes=0, unread units=0 votes=0
+all three: units taken=7 votes=12 | thin_text: not right units=5 votes=9, right units=0 votes=0, unread units=0 votes=0; kind_differs: not right units=0 votes=0, right units=1 votes=1, unread units=0 votes=0; series_differs: not right units=1 votes=2, right units=0 votes=0, unread units=0 votes=0
+thin_text alone: units taken=5 votes=9 | thin_text: not right units=5 votes=9, right units=0 votes=0, unread units=0 votes=0
+kind_differs alone: units taken=2 votes=3 | kind_differs: not right units=1 votes=2, right units=1 votes=1, unread units=0 votes=0
+series_differs alone: units taken=1 votes=2 | series_differs: not right units=1 votes=2, right units=0 votes=0, unread units=0 votes=0
+each unit a refusal takes, with every refusal that would take it alone, and the reading:
+  held_out clip 474 unit 1 votes [9504]: text item 46 (0.592 over 0.288), score of the item 0.592, own pairs shared 0 of 3, kinds ORDINANCE NO. / no kind, series none / none
+      alone: thin_text | as built: thin_text (item 50820 at 0.592, 0 of its 3 own pairs)
+      the link was NOT RIGHT: the session's reading of the minutes: Ordinance No. 1893-G, `Case No. ZAC2008-00160`, the rezoning the agenda prints as item 1; the stored item 46 is the stub `CONSENT ITEM 46. WITH 1 & 21`, and the agenda's item 46 (the dedication of the Tuscaloosa Avenue Relocation Record Map) is adopted apart as Resolution No. 1193-10
+  held_out clip 949 unit 7 votes [5737, 5738]: text item 57 (0.845 over 0.574), score of the item 0.845, own pairs shared 11 of 17, kinds ORDINANCE NO. / An Ordinance, series 2007A 2016B / 2016A
+      alone: series_differs | as built: series_differs (item 32421: 2007A 2016B against 2016A)
+      the link was NOT RIGHT: the operator's column, final-sample row 73 (vote 5737): cannot tell; the operator's column, final-sample row 40 (vote 5738): cannot tell
+  tuning clip 980 unit 19 votes [5533, 5534]: text item 12 (0.540 over 0.153), score of the item 0.540, own pairs shared 1 of 15, kinds RESOLUTION NO. / An Ordinance, series none / none
+      alone: thin_text, kind_differs | as built: thin_text (item 31642 at 0.540, 1 of its 15 own pairs)
+      the link was NOT RIGHT: the session's reading of the minutes: Resolution No. 1110-16, `a resolution expressing condolences to the family of Dr. Jerome Scales`, given `An Ordinance rescinding Ordinance No. 15-9`
+  tuning clip 992 unit 0 votes [5426, 5427]: text item 107 (0.520 over 0.178), score of the item 0.520, own pairs shared 2 of 15, kinds RESOLUTION NO. / no kind, series none / none
+      alone: thin_text | as built: thin_text (item 30968 at 0.520, 2 of its 15 own pairs)
+      the link was NOT RIGHT: the operator's column, tuning-sample row 74 (vote 5426): wrong
+  held_out clip 1003 unit 0 votes [5282, 5283]: text item 23 (0.510 over 0.351), score of the item 0.510, own pairs shared 0 of 2, kinds RESOLUTION NO. / A Resolution, series none / none
+      alone: thin_text | as built: thin_text (item 29828 at 0.510, 0 of its 2 own pairs)
+      the link was NOT RIGHT: the operator's column, final-sample row 84 (vote 5282): wrong
+  reserve clip 1520 unit 9 votes [2715, 2716]: text item 27 (0.526 over 0.258), score of the item 0.526, own pairs shared 0 of 2, kinds RESOLUTION NO. / A Resolution, series none / none
+      alone: thin_text | as built: thin_text (item 10945 at 0.526, 0 of its 2 own pairs)
+      the link was NOT RIGHT: the session's reading of the minutes: Resolution No. 142-22, `declaring that freedom from human trafficking is a fundamental human right`, given the demolition of `18 - 3rd Street South`
+  held_out clip 1541 unit 5 votes [2578]: text item 25 (0.990 over 0.291), score of the item 0.990, own pairs shared 100 of 102, kinds ORDINANCE NO. / A Resolution, series none / none
+      alone: kind_differs | as built: the link stays
+      the link was RIGHT: the blind reading, final-sample row 150 (vote 2578): item 25
+
+== the trade (the plan's Decision Log: kept at up to five right links sent to the queue for each link not right removed)
+counted in units and in votes over the old years; 'right' and 'not right' by the operator's column, a blind reading or the session's reading, as each unit above says; adjusted on.
+thin_text, alone: not right removed units=5 votes=9; right sent to the queue units=0 votes=0; unread units=0
+thin_text, beyond the refusals asked before it (none): not right removed units=5 votes=9; right sent to the queue units=0 votes=0; unread units=0 | in force as built: True
+kind_differs, alone: not right removed units=1 votes=2; right sent to the queue units=1 votes=1; unread units=0
+kind_differs, beyond the refusals asked before it (thin_text): not right removed units=0 votes=0; right sent to the queue units=1 votes=1; unread units=0 | in force as built: False
+series_differs, alone: not right removed units=1 votes=2; right sent to the queue units=0 votes=0; unread units=0
+series_differs, beyond the refusals asked before it (thin_text, kind_differs): not right removed units=1 votes=2; right sent to the queue units=0 votes=0; unread units=0 | in force as built: True
+
+== tuning, against the author's counts (`thin_text` takes the link of 4 votes of 186 and `kind_differs` of none beyond them)
+tuning votes linked by words before the refusals, with M1's item files: 189; with the pilot's item file ($OLD/out/items-tuning.jsonl, which the author read): 188; the meetings that make the difference: clip 985 (1 votes)
+with the pilot's item file and the series rule off (the matcher as the author ran it): 186; the series rule of M2 links 2 tuning votes that had no link by words
+tuning, thin_text alone: units=2 votes=4 (clip 980 votes [5533, 5534], clip 992 votes [5426, 5427])
+tuning, kind_differs alone: units=1 votes=2 (clip 980 votes [5533, 5534])
+tuning, series_differs alone: units=0 votes=0 (none)
+tuning, kind_differs beyond thin_text: units=0
+
+== the links by words whose item scores under 0.60, before the refusals: what each shares of its item's own pairs
+  tuning clip 943 unit 4 votes [5809]: text item 14 at 0.508, own pairs shared 5 of 20 -> stays | right (the session's reading of the minutes)
+  tuning clip 943 unit 5 votes [5810]: text item 14 at 0.508, own pairs shared 5 of 20 -> stays | right (the session's reading of the minutes)
+  held_out clip 1003 unit 0 votes [5282, 5283]: text item 23 at 0.510, own pairs shared 0 of 2 -> thin_text | not right (the operator's column, final-sample row 84 (vote 5282))
+  held_out clip 474 unit 8 votes [9510]: text item 51 at 0.510, own pairs shared 9 of 21 -> stays | unread
+  tuning clip 1528 unit 3 votes [2683]: text item 30 at 0.515, own pairs shared 17 of 48 -> stays | unread
+  tuning clip 937 unit 8 votes [5875]: text item 34 at 0.519, own pairs shared 7 of 26 -> stays | right (the session's reading of the minutes)
+  tuning clip 937 unit 9 votes [5876]: text item 34 at 0.519, own pairs shared 7 of 26 -> stays | unread
+  tuning clip 937 unit 10 votes [5877]: text item 34 at 0.519, own pairs shared 7 of 26 -> stays | unread
+  tuning clip 992 unit 0 votes [5426, 5427]: text item 107 at 0.520, own pairs shared 2 of 15 -> thin_text | not right (the operator's column, tuning-sample row 74 (vote 5426))
+  reserve clip 1520 unit 9 votes [2715, 2716]: text item 27 at 0.526, own pairs shared 0 of 2 -> thin_text | not right (the session's reading of the minutes)
+  tuning clip 1576 unit 4 votes [2447]: text item 17 at 0.527, own pairs shared 17 of 48 -> stays | unread
+  held_out clip 1536 unit 7 votes [2594]: text item 17 at 0.528, own pairs shared 8 of 23 -> stays | unread
+  tuning clip 468 unit 4 votes [9562, 9563]: text+order item 14 at 0.528, own pairs shared 3 of 26 -> stays | right (the operator's column, tuning-sample row 199 (vote 9562))
+  tuning clip 468 unit 6 votes [9564]: text item 21 at 0.535, own pairs shared 9 of 48 -> stays | unread
+  tuning clip 944 unit 4 votes [5788]: text item 13 at 0.539, own pairs shared 19 of 40 -> stays | unread
+  held_out clip 942 unit 3 votes [5830]: text item 2 at 0.539, own pairs shared 9 of 28 -> stays | right (the operator's column, final-sample row 121 (vote 5830))
+  tuning clip 980 unit 19 votes [5533, 5534]: text item 12 at 0.540, own pairs shared 1 of 15 -> thin_text | not right (the session's reading of the minutes)
+  tuning clip 451 unit 22 votes [9681]: text item 40 at 0.543, own pairs shared 4 of 28 -> stays | right (the session's reading of the minutes)
+  reserve clip 939 unit 3 votes [5844]: text item 9 at 0.544, own pairs shared 18 of 39 -> stays | unread
+  reserve clip 990 unit 4 votes [5450]: text item 82 at 0.554, own pairs shared 4 of 14 -> stays | unread
+  held_out clip 986 unit 1 votes [5491]: text item 9 at 0.558, own pairs shared 7 of 26 -> stays | unread
+  tuning clip 448 unit 2 votes [9706]: text item 2 at 0.559, own pairs shared 9 of 24 -> stays | unread
+  held_out clip 1523 unit 8 votes [2698]: text item 30 at 0.560, own pairs shared 5 of 20 -> stays | unread
+  tuning clip 470 unit 18 votes [9557]: text item 22 at 0.562, own pairs shared 3 of 9 -> stays | unread
+  tuning clip 1532 unit 5 votes [2635]: text+order item 20 at 0.571, own pairs shared 19 of 56 -> stays | right (the operator's column, tuning-sample row 193 (vote 2635))
+  held_out clip 443 unit 10 votes [9740]: text item 17 at 0.575, own pairs shared 5 of 6 -> stays | unread
+  tuning clip 1559 unit 17 votes [2494]: text item 33 at 0.578, own pairs shared 7 of 20 -> stays | right (the operator's column, tuning-sample row 20 (vote 2494))
+  reserve clip 956 unit 11 votes [5618]: text item 39 at 0.578, own pairs shared 3 of 20 -> stays | unread
+  tuning clip 477 unit 7 votes [9495]: text item 25 at 0.583, own pairs shared 3 of 7 -> stays | right (the operator's column, tuning-sample row 129 (vote 9495))
+  held_out clip 1519 unit 5 votes [2722]: text item 63 at 0.587, own pairs shared 19 of 36 -> stays | unread
+  held_out clip 474 unit 1 votes [9504]: text item 46 at 0.592, own pairs shared 0 of 3 -> thin_text | not right (the session's reading of the minutes)
+  tuning clip 936 unit 12 votes [5898]: text item 57 at 0.592, own pairs shared 18 of 35 -> stays | unread
+  held_out clip 987 unit 5 votes [5478]: text item 66 at 0.593, own pairs shared 5 of 30 -> stays | unread
+  held_out clip 450 unit 9 votes [9692]: text item 16 at 0.598, own pairs shared 8 of 23 -> stays | unread
+units under 0.60: 34; taken: not right=5, right=0, unread=0; stays: not right=0, right=9, unread=20
+what other thresholds of thin_text would take (units; not right / right / unread by the same readings), for the record; none was tried in the code:
+  score under 0.55 and fewer than 2 own pairs: units=3 not right=3 right=0 unread=0
+  score under 0.55 and fewer than 3 own pairs: units=4 not right=4 right=0 unread=0
+  score under 0.55 and fewer than 4 own pairs: units=5 not right=4 right=1 unread=0
+  score under 0.60 and fewer than 2 own pairs: units=4 not right=4 right=0 unread=0
+  score under 0.60 and fewer than 3 own pairs: units=5 not right=5 right=0 unread=0   <- as built
+  score under 0.60 and fewer than 4 own pairs: units=9 not right=5 right=2 unread=2
+  score under 0.65 and fewer than 2 own pairs: units=8 not right=4 right=1 unread=3
+  score under 0.65 and fewer than 3 own pairs: units=9 not right=5 right=1 unread=3
+  score under 0.65 and fewer than 4 own pairs: units=15 not right=5 right=3 unread=7
+  score under 0.70 and fewer than 2 own pairs: units=9 not right=4 right=2 unread=3
+  score under 0.70 and fewer than 3 own pairs: units=10 not right=5 right=2 unread=3
+  score under 0.70 and fewer than 4 own pairs: units=17 not right=5 right=4 unread=8
+
+== the pilot's three link samples scored again (compare-links against each blind table)
+tuning-sample, before: rows=200 right=189 differs=5 should link=6  [rescored-tuning-sample-before.tsv sha256 f1d7864dacbb8c91]
+tuning-sample, after: rows=200 right=190 differs=4 should link=6  [rescored-tuning-sample-after.tsv sha256 2b27e2f90471e390]
+tuning-sample-2, before: rows=88 right=82 differs=3 should link=3  [rescored-tuning-sample-2-before.tsv sha256 f432a0799042078e]
+tuning-sample-2, after: rows=88 right=82 differs=3 should link=3  [rescored-tuning-sample-2-after.tsv sha256 f432a0799042078e]
+final-sample, before: rows=181 right=169 differs=3 should link=9  [rescored-final-sample-before.tsv sha256 05c00fcf80c08d47]
+final-sample, after: rows=181 right=168 differs=2 should link=11  [rescored-final-sample-after.tsv sha256 f2300019d8628dc5]
+
+set apart, and in no tally below: final-sample row 133 (the consent agenda's own vote of clip 1541, as in M1's and M2's figures).
+links and votes with no link, by the blind table (right: the link is to the item read, or no link and none read):
+tuning-sample, before: link differs=5 link right=139 no link right=50 no link should link=6
+tuning-sample, after: link differs=4 link right=139 no link right=51 no link should link=6
+tuning-sample-2, before: link differs=3 link right=56 no link right=26 no link should link=3
+tuning-sample-2, after: link differs=3 link right=56 no link right=26 no link should link=3
+final-sample, before: link differs=2 link right=137 no link right=32 no link should link=9
+final-sample, after: link differs=1 link right=135 no link right=33 no link should link=11
+the three samples, before: link differs=10 link right=332 no link right=108 no link should link=18
+the three samples, after: link differs=8 link right=330 no link right=110 no link should link=20
+
+the rows whose proposal differs before and after, each against its blind reading and the operator's column of the pilot's keyed file:
+  tuning-sample row 74 clip 992 vote 5426: before text item 107 (differs by the blind table) -> after thin_text (right by the blind table); blind reading: item none; the pilot's keyed row: text 107 operator=wrong
+  final-sample row 40 clip 949 vote 5738: before text item 57 (right by the blind table) -> after series_differs (should link by the blind table); blind reading: item 57; the pilot's keyed row: text 57 operator=cannot tell
+  final-sample row 73 clip 949 vote 5737: before text item 57 (right by the blind table) -> after series_differs (should link by the blind table); blind reading: item 57; the pilot's keyed row: text 57 operator=cannot tell
+  final-sample row 84 clip 1003 vote 5282: before text item 23 (differs by the blind table) -> after thin_text (right by the blind table); blind reading: item none; the pilot's keyed row: text 23 operator=wrong
+rows changed, by the blind table's verdict before -> after: differs -> right=2 right -> should link=2
+sampled links the operator's column holds `right` that are no longer proposed: 0; sampled links it holds `wrong` or `cannot tell` that are no longer proposed: 4
+the sampled links not right in the operator's column, and what is proposed for each now:
+  tuning-sample row 74 clip 992 vote 5426: text item 107 (0.520 over 0.178), operator=wrong -> now thin_text (item 30968 at 0.520, 2 of its 15 own pairs): no longer proposed
+  tuning-sample row 196 clip 1008 vote 5240: cited_number item 2 (2768-05), operator=wrong -> now cited_number: still proposed
+  tuning-sample-2 row 8 clip 1532 vote 2630: consent_section item 27 (71 consent items), operator=wrong -> now consent_section: still proposed
+  tuning-sample-2 row 75 clip 1008 vote 5240: cited_number item 2 (2768-05), operator=wrong -> now cited_number: still proposed
+  final-sample row 5 clip 474 vote 9503: consent_section item 4 (37 consent items), operator=wrong -> now consent_section: still proposed
+  final-sample row 40 clip 949 vote 5738: text item 57 (0.845 over 0.574), operator=cannot tell -> now series_differs (item 32421: 2007A 2016B against 2016A): no longer proposed
+  final-sample row 73 clip 949 vote 5737: text item 57 (0.845 over 0.574), operator=cannot tell -> now series_differs (item 32421: 2007A 2016B against 2016A): no longer proposed
+  final-sample row 84 clip 1003 vote 5282: text item 23 (0.510 over 0.351), operator=wrong -> now thin_text (item 29828 at 0.510, 0 of its 2 own pairs): no longer proposed
+
+== the named cases
+  clip 992 votes [5426, 5427], tuning-sample row 74 (the recognition given the notice of a veto): text item 107 at 0.520, own pairs shared 2 of 15, kinds RESOLUTION NO. / no kind, series none / none | taken alone by: thin_text | as built: thin_text
+  clip 980 votes [5533, 5534], Resolution No. 1110-16 (the condolence given the ordinance that rescinds another; in no sample): text item 12 at 0.540, own pairs shared 1 of 15, kinds RESOLUTION NO. / An Ordinance, series none / none | taken alone by: thin_text, kind_differs | as built: thin_text
+  clip 1003 votes [5282, 5283], final-sample row 84 (the resolution from the floor given a demolition): text item 23 at 0.510, own pairs shared 0 of 2, kinds RESOLUTION NO. / A Resolution, series none / none | taken alone by: thin_text | as built: thin_text
+  clip 949 votes [5737, 5738], final-sample rows 40 and 73 (the bond ordinance): text item 57 at 0.845, own pairs shared 11 of 17, kinds ORDINANCE NO. / An Ordinance, series 2007A 2016B / 2016A | taken alone by: series_differs | as built: series_differs
+  clip 1541 votes [2578], final-sample row 150 (the ordinance the agenda calls a resolution): text item 25 at 0.990, own pairs shared 100 of 102, kinds ORDINANCE NO. / A Resolution, series none / none | taken alone by: kind_differs | as built: the link stays
+thin_text, alone, takes 5 units: 3 of the named cases and 2 other (clip 474 unit 1, clip 1520 unit 9)
+kind_differs, alone, takes 2 units: 2 of the named cases and 0 other (none)
+series_differs, alone, takes 1 units: 1 of the named cases and 0 other (none)

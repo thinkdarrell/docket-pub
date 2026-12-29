@@ -367,6 +367,15 @@ more = sorted({p["clip"] for p in tuning_b} - {p["clip"] for p in old_links}, ke
 print(f"tuning votes linked by words before the refusals, with M1's item files: {len(tuning_b)}; with the pilot's item file "
       f"($OLD/out/items-tuning.jsonl, which the author read): {len(old_links)}; the meetings that make the difference: "
       + ", ".join(f"clip {clip} ({sum(1 for p in tuning_b if p['clip'] == clip)} votes)" for clip in more))
+share, m.SERIES_SHARE = m.SERIES_SHARE, 2.0        # the series rule off: the matcher the author ran, of before M2
+try:
+    as_authored = run((), old_items)
+finally:
+    m.SERIES_SHARE = share
+print(f"with the pilot's item file and the series rule off (the matcher as the author ran it): "
+      f"{sum(1 for p in before['tuning'] if as_authored[p['vote_id']].method in BY_WORDS)}; the series rule of M2 links "
+      f"{sum(1 for p in before['tuning'] if with_old[p['vote_id']].method in BY_WORDS and as_authored[p['vote_id']].method not in BY_WORDS)} "
+      f"tuning votes that had no link by words")
 for name in (m.THIN_TEXT, m.KIND_DIFFERS, m.SERIES_DIFFERS):
     got = [(clip, unit) for (clip, unit) in units_of[name + " alone"] if FACTS[clip][unit]["class"] == "tuning"]
     listed = ", ".join(f"clip {clip} votes {FACTS[clip][unit]['votes']}" for clip, unit in sorted(got, key=lambda k: int(k[0])))

@@ -88,3 +88,61 @@ What the rule refuses, over the 69 units in which `text` had an item over the fl
 The variants tried (`m2-variants.txt`). Moving the share to 0.5 changes nothing; to 0.75, or the lead to 0.5, loses two units and gains none. A lead of 0.2 or 0.15 adds one unit and none of the twelve rows; a lead of 0.05 adds a link the blind reading says is wrong (clip 1532 vote 2635, item 26 where item 20 was read). The caption in place of the whole text links one of the twelve rows and gives five other budgets of clip 993 to the Birmingham Fund's item, one of them a sampled row read otherwise (row 78). Counting an item under the floor as near links the two rows of clip 1578 and also gives a resolution of recognition in clip 1559 (votes 2479 and 2480) to the Birmingham Fund budget's item on the word `birmingham`, which the session read as wrong. Adjacent pairs of words, asked where the words take nothing, would link ten of the twelve rows and no read row wrongly; it was not built, because it also links the capital budget that names every fund (the plan's third worked case, which is to stay in the queue), and because what it adds beyond a change of method is twelve units of two budget meetings (clips 993 and 470), seven of them unread.
 
 What is not shown. The rule is fitted to few examples: its 17 units lie in nine meetings, sixteen of its 27 votes are one series of one meeting (clip 945), and every link it makes on the old years was seen by the session that built it, so none of them could have failed. Two weaknesses seen and not mended, since the rule as built made no wrong link through either: an item whose only telling word is a word every document holds (the Birmingham Fund's `birmingham`) wins whenever the other near item's telling words are missing, which is how clip 993's row 16 links and how the wider variant went wrong in clip 1559; and a one-character telling word (`1` against `2` in clip 957, `c` against `d` in clip 1002) links only when the other's character happens to be absent from the whole document.
+
+## The stricter test for links by words alone (M3)
+
+A link that `text`, `text+order` or `text+series` would make is now asked of the refusals named in `REFUSALS`, and a unit whose link is refused is left `unlinked` with the refusal's name as its reason and, as its evidence, the item and what showed it. Three are built and two are in force.
+
+- `thin_text` (in force). The score of the item the link is to is under 0.60 (`THIN_SCORE`) and the unit's text holds fewer than 3 (`THIN_PAIRS`) of the item's own pairs. A pair is two words side by side; an item's own pairs are those of its text that stand in no other item of the meeting.
+- `series_differs` (in force). The unit's text and the item's text each print a series designation (`Series 2016-B`, `SERIES 2016A`) and they share none.
+- `kind_differs` (built, not in force). The unit's first heading reads `RESOLUTION NO.` and the item opens `An Ordinance`, or the other way about. It is a reason and has its tests, and it is not in `REFUSALS`; why is below.
+
+A link a token made (`amount`, `case_number`, `cited_number`) is never refused. A refused unit is no neighbour that agenda order reads, order is not asked about it, and its item is not taken from the consent agenda's vote.
+
+Every figure here is on rows the rules were built or adjusted on. None is a score. Sources: `m3-figures.txt` (written by `m3-scripts/02-figures.py`), `m3-run-01-rematch.txt` (`01-rematch.sh`), `m3-removal-check.txt` and `m3-removal-check-first.txt`. M3 wrote to no database. Its proposals are under `$OLD/out3/m3/`, so M1's files under `$OLD/out3/` and M2's under `$OLD/out3/m2/` stand as those milestones' figures read them.
+
+Over the old years' 1,470 paired votes, before (M2) and after:
+
+| | before | after |
+|---|---|---|
+| votes proposed a link | 1,037 | 1,026 |
+| votes left unlinked | 422 | 433 |
+| of them `thin_text` | 0 | 9 (5 units) |
+| of them `series_differs` | 0 | 2 (1 unit) |
+| of them `kind_differs` | 0 | 0 |
+| votes linked by `text` | 391 | 380 |
+| votes linked by `text+order`, by `text+series` | 20, 27 | 20, 27 |
+| consent links | 4,881 | 4,884 |
+| links | 5,797 | 5,789 |
+
+By class: tuning, 4 votes by `thin_text` (2016, clips 980 and 992); held_out, 3 by `thin_text` (clip 474 of 2010, one vote; clip 1003 of 2016, two) and 2 by `series_differs` (clip 949 of 2016); reserve, 2 by `thin_text` (clip 1520 of 2022). No vote linked before is linked to another item and no vote gains a link. Every refused link was by `text`; none by order or by the series rule was touched.
+
+What each refusal takes, and whether the link it takes was right. The matcher was run over every meeting with each refusal alone in force, with all three, and with none (`m3-figures.txt`, "each refusal alone"). "Not right" and "right" are by the operator's column or a blind reading of the pilot's samples where a vote of the unit was sampled, and otherwise by the M3 session's own reading of the minutes, which is not a blind reading; which it is, is said for each.
+
+| refusal, alone | units | votes | not right | right | unread |
+|---|---|---|---|---|---|
+| `thin_text` | 5 | 9 | 5 units, 9 votes | 0 | 0 |
+| `kind_differs` | 2 | 3 | 1 unit, 2 votes | 1 unit, 1 vote | 0 |
+| `series_differs` | 1 | 2 | 1 unit, 2 votes | 0 | 0 |
+
+`thin_text`, five units, all not right:
+
+- Clip 992, votes 5426 and 5427 (row 74 of the first tuning sample, `wrong` in the operator's column): Resolution No. 1592-16 congratulates a Paralympian and was given the notice of a veto at 0.520, sharing 2 of the item's 15 own pairs (`city clerk`, `resolution no`).
+- Clip 980, votes 5533 and 5534 (no sample; the session's reading): Resolution No. 1110-16, condolences, given `An Ordinance rescinding Ordinance No. 15-9` at 0.540, sharing 1 of 15 (`adopted by`).
+- Clip 1003, votes 5282 and 5283 (final-sample row 84, `wrong` in the operator's column): Resolution No. 2433-16 opposes statewide Amendment 14 and was given the demolition of 14 Center Place S.W. at 0.510. The item has two own pairs in all and the unit holds neither. So `thin_text` does catch row 84, with the constants as the plan states them; they were not adjusted.
+- Clip 1520, votes 2715 and 2716 (no sample; the session's reading): Resolution No. 142-22 declares freedom from human trafficking a human right and was given the demolition of 18 - 3rd Street South at 0.526, sharing 0 of 2.
+- Clip 474, vote 9504 (no sample; the session's reading): Ordinance No. 1893-G, the rezoning the agenda prints as item 1, was given item 46 at 0.592, sharing 0 of 3. The stored item 46 is the stub `CONSENT ITEM 46. WITH 1 & 21`.
+
+So `thin_text` is not fitted to one case: of its five units two are the plan's, one is the final sample's, and two it was not built on. It sends no link known right to the queue. Of the 34 units linked by words whose item scores under 0.60, it takes those 5 and leaves 29, of which 9 are known right (5 by a sample, 4 by the session's reading) and 20 are unread. Four of the 29 stay with exactly three own pairs shared, two of them read right in the samples (clip 468, the ordinance for George Ward Park, by agenda order; clip 477) and two unread (clips 470 and 956). The author's count for tuning is met: `thin_text` takes 4 votes of the 186 the author counted (186 with the pilot's item file and the matcher of before M2; 189 now, two more by M2's series rule and one of clip 985 by M1's items).
+
+`series_differs`, one unit, and it is fitted to that unit. It takes the bond ordinance of clip 949 (votes 5737 and 5738; final-sample rows 73 and 40) and nothing else in the old years: the minutes print `$42,735,000 GENERAL OBLIGATION REFUNDING BONDS, SERIES 2016-B` (and the `Series 2007-A` warrants refunded) and item 57 prints `$23,990,000.00 ... Series 2016A`. Those two rows are `cannot tell` in the operator's column, and by the operator's rule a row that cannot be settled is not right; the blind reader had answered item 57 for both, so by the blind table alone the refusal sends two right links to the queue and removes none not right. The minutes of that meeting hold no ordinance of a Series 2016-A and the agenda no item of a Series 2016-B. Three other units of the old years print a designation on both sides and each shares one (clip 944 twice; clip 1002, linked by the series rule), so the refusal has one case for it and none against, which is as little as a rule can rest on.
+
+`kind_differs`, two units alone, and nothing but a right link beyond `thin_text`. Alone it takes the condolence of clip 980 (not right, and `thin_text` takes it first) and the one vote of clip 1541 that final-sample row 150 read as item 25: the agenda prints item 25 as `A Resolution approving and authorizing the Mayor to execute a Redevelopment Agreement` and the minutes adopt it as ORDINANCE NO. 22-48, at 0.990 with 100 of the item's 102 own pairs shared. Asked after `thin_text`, as the plan orders them, it removes no link not right and sends that one right link to the queue. By the plan's trade (at most five right links sent to the queue for each link not right removed) a refusal that removes none fails at any cost, so it is not in force. The plan's author found it free on tuning (142 of 143 units agree, the one that differs being clip 980), and on tuning it still is; the right link it costs is in a held_out meeting the author did not run.
+
+The trade, for the two in force: `thin_text` removes 5 units (9 votes) not right for no right link; `series_differs` removes 1 unit (2 votes) the operator could not settle for no link the operator's column holds right.
+
+What else changed. Three consent votes each take back the consent item that a refused link had taken from them: clip 1003 item 23 and clip 1520 item 27, each printed among the consent agenda's own resolutions (Resolution No. 2453-16 and No. 112-22; right by the session's reading), and clip 474 item 46, which is not right: the minutes adopt that item apart, as Resolution No. 1193-10, by a roll call of its own (stored vote 9505), and that vote has no link because the stored item is a stub. So in clip 474 a wrong link by `text` is gone and a wrong consent link stands in its place; the cause is the stub row (`D278`), not the refusal. No link of any other method changed.
+
+The pilot's three link samples scored again by `compare-links` against their blind tables (keyed files `$OLD/out3/m3/rescored-<sample>-before.tsv` and `-after.tsv`): links to the item read 332 before and 330 after; links not as read 10 and 8; votes with no link and none read 108 and 110; votes with no link where an item was read 18 and 20. Four sampled rows changed: tuning-sample row 74 and final-sample row 84 from a link not as read to no link and none read; final-sample rows 40 and 73 from a link to the item read to no link where an item was read (the two rows the operator could not settle). By the operator's column: of the sampled links it holds `wrong` or `cannot tell`, four are no longer proposed (rows 74, 84, 40 and 73) and four still are (the cited number of clip 1008, sampled twice; the consent rows of clips 1532 and 474, which are M4's); of the sampled links it holds `right`, none is lost. Final-sample row 133 is in no tally (M1 set it apart).
+
+What is not shown. Every link the refusals take was seen by the session that built them, and three of the seven units any of them takes (clips 474, 980 and 1520) rest on that session's reading alone. `series_differs` has one case. `kind_differs` has one case for and one against and is off on that evidence; the fresh years may show it differently, and switching it on is one name in `REFUSALS`. `thin_text` leaves 20 units under 0.60 that nobody has read. Other thresholds were counted and not tried in the code (`m3-figures.txt`): four own pairs at 0.60 would take four more units, two of them known right; three pairs at 0.65 would take one link known right and at 0.70 two, among them that of clip 971 (0.657, no own pair shared), which the plan names as one that must stay. And of the mechanism M2 asked M3 to watch (a telling word that every document holds): none of the series rule's 17 units was touched by a refusal, and M3 saw nothing new of it.
