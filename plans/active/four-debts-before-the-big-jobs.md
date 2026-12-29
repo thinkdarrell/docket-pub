@@ -383,6 +383,14 @@ M2 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
           31 passed, 1 warning in 1.91s   (pytest exit 0)
         With tests/unit/test_backfill_driver.py beside it: 46 passed (pytest exit 0).
         The removals file tests/removals/four-debts-before-the-big-jobs/m2.json (five removals) is committed; its run follows.
+        tools/removal-check tests/removals/four-debts-before-the-big-jobs/m2.json, first and last lines (exit 0):
+          removal-check: commit 728d482192aa tree clean | removals tests/removals/four-debts-before-the-big-jobs/m2.json sha256 12c26b7d3843 | 5 removals | 1 test sets | timeout 300s
+          removal-check: 5 tried: 5 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
+        No assertion was added after the commit that holds the tests failing (36f1ba0).
+        Documents: docs/specs/item-summaries.md, and docs/DEBT.md (D230 deleted; a dated sentence on D8 and on D234).
+          grep -c '^| D230 |' docs/DEBT.md    printed 0
+          grep -c '^| D8 |' docs/DEBT.md      printed 1
+          grep -c '^| D234 |' docs/DEBT.md    printed 1
 
 ## Interfaces and Dependencies
 
