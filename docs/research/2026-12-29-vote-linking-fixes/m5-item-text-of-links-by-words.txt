@@ -1,0 +1,27 @@
+2009 text tuning clip 285 | 0.918 over 0.284 | the item's title: CONSENT ITEM 24.
+2009 text tuning clip 285 | 0.812 over 0.361 | the item's title: CONSENT(ph) ITEM 11.
+2009 text tuning clip 285 | 0.743 over 0.204 | the item's title: ph) ITEM 2.
+2009 text+series tuning clip 286 | 1.000 over 0.500 | the item's title: ITEM 10.
+2009 text+series tuning clip 286 | 1.000 over 0.500 | the item's title: ITEM 10.
+2009 text+series tuning clip 286 | 1.000 over 0.500 | the item's title: ITEM 10.
+2009 text+series tuning clip 286 | 1.000 over 0.500 | the item's title: ITEM 10.
+2009 text tuning clip 294 | 0.969 over 0.595 | the item's title: ITEM 58.
+2009 text+order tuning clip 321 | 0.957 over 0.957 | the item's title: CONSENT ITEM 9.
+2009 tuning text: links=39 median characters of the item's title and description=14 under 40 characters=37
+2009 tuning text+order: links=1 median characters of the item's title and description=15 under 40 characters=1
+2009 tuning text+series: links=60 median characters of the item's title and description=8 under 40 characters=60
+2013 tuning text: links=78 median characters of the item's title and description=691 under 40 characters=0
+2013 tuning text+order: links=1 median characters of the item's title and description=711 under 40 characters=0
+2013 tuning text+series: links=2 median characters of the item's title and description=1387 under 40 characters=0
+2014 tuning text: links=74 median characters of the item's title and description=255 under 40 characters=3
+2014 tuning text+order: links=8 median characters of the item's title and description=228 under 40 characters=3
+2014 tuning text+series: links=10 median characters of the item's title and description=253 under 40 characters=3
+2018 tuning text: links=40 median characters of the item's title and description=746 under 40 characters=0
+2018 tuning text+series: links=2 median characters of the item's title and description=533 under 40 characters=0
+2021 tuning text: links=86 median characters of the item's title and description=1088 under 40 characters=0
+2021 tuning text+series: links=1 median characters of the item's title and description=722 under 40 characters=0
+2009 tuning items: n=733 median characters of title and description=16 under 40 characters=676
+2013 tuning items: n=864 median characters of title and description=680 under 40 characters=2
+2014 tuning items: n=1553 median characters of title and description=255 under 40 characters=48
+2018 tuning items: n=1325 median characters of title and description=790 under 40 characters=2
+2021 tuning items: n=1385 median characters of title and description=781 under 40 characters=8

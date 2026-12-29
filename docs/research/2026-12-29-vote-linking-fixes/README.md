@@ -233,3 +233,153 @@ By the operator's column of the pilot's keyed files:
 - Of the final sample's 122 links of the pilot, M4 still proposes 118, all `right` in the operator's column (the pilot: 118 of 122; by words alone 27 of 27 where the pilot had 27 of 30). This is not the bar met: the four were removed by rules built with those four rows in sight.
 
 The sha256 of `src/docket/analysis/vote_item_match.py` at M4 is `57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f`.
+
+## The fresh years (M5)
+
+No code. The second copy, `docket_pilot_fixes`, was made, loaded and its agendas and minutes fetched by the directing session (the plan's Decision Log holds what each step printed). M5 ran existing commands against it from `m5-scripts/`, each after the guard lines, which printed `docket_pilot_fixes` for psql and for the application's own connection every time. The transcripts are `m5-run-01-check-dump-dry-run.txt`, `m5-run-03-apply-twice.txt` and `m5-run-04-items-passages-rematch.txt`; every figure below is from them or from `m5-figures.txt`, which `m5-scripts/05-figures.py` wrote from files alone.
+
+What was and was not looked at. A fresh year's `tuning` meetings may be read; its `held_out` and `reserve` meetings are the held meetings, and nobody reads them until M9. Of the held meetings this milestone saw sums only, by year and class. Each command's printed lines went whole to a file under `$NEW/out/` that the session did not open and were shown through `m5-scripts/held_filter.py`, which passes a line only when every clip it names is `tuning` and otherwise counts it. Not opened by the session, by eye or by any program that prints a line of them: `items-held.jsonl`, `passages-held.jsonl`, `proposed-links-held_out.jsonl`, `proposed-links-reserve.jsonl`, the five `agenda-plan-<year>.jsonl` and the three `agenda-applied-<year>.jsonl` (programs summed them; of the plan files a program printed rows of tuning meetings only, the class asserted), the unfiltered outputs under `$NEW/out/` (`agenda-dry-run-<year>.txt`, `m5-agenda-applied*-<year>.txt`, `m5-items.txt`, `m5-passages.txt`, `m5-rematch-<class>.txt`), and the minutes and the agenda of every held meeting. `$NEW/out/meetings.txt` (date, clip, type, class and counts of every meeting, no text) was read. Read by eye, of tuning meetings: the unmatched rows of the 2009 and 2014 dry runs (stored title beside the PDF's, the five and six meetings with most), the lines `passages` lists of single votes, and four links by words of 2009 with their item's title.
+
+### The check, the dump, the write
+
+`hide_heading_links.py check --city birmingham --by-year` printed `an active link to a heading=0` and `check: ok` (votes 3,073; linked 1,240; source missing 97; by year as the plan's authoring figures: 764, 595, 754, 544, 416 votes).
+
+The dump of the copy as loaded: `$NEW/out/copy-as-loaded-m5.dump`, 5,229,382 bytes, sha256 `757c0cbd0e12878165106417a08f00d607e59bad48a442c08b3989568b2d37eb`.
+
+Written, to `docket_pilot_fixes` and no other database, by `apply --insert-empty --yes` for 2013, 2018 and 2021: `agenda_items` 7,892 rows updated and 339 inserted in 151 meetings, none faulted, none left alone by the guard. `agenda_items` 16,230 rows before and 16,569 after; rows with a description 0 and 8,231; `meetings`, `votes`, `member_votes` and `vote_agenda_items` the same count and the same md5 of every row before and after; the database 59,561,663 and 94,402,239 bytes. The second apply of each year changed nothing (`meetings applied=0 ... rows updated=0 items inserted=0`). 2009 and 2014 were not applied, because their dry runs stopped.
+
+### The agenda text, per year
+
+| | 2009 | 2013 | 2014 | 2018 | 2021 | the old years |
+|---|---|---|---|---|---|---|
+| council meetings | 54 | 54 | 55 | 52 | 53 | 52, 53, 53 |
+| with an agenda link | 53 | 53 | 54 | 50 | 52 | |
+| agenda text fetched | 52 | 53 | 54 | 50 | 52 | |
+| planned by the dry run | 50 | 51 | 51 | 50 | 50 | 51, 52, 49 |
+| planned, of those with an agenda link | 94.3% | 96.2% | 94.4% | 100.0% | 96.2% | |
+| skipped: no agenda | 1 | 1 | 1 | 2 | 0 | |
+| skipped: fetch failed | 1 | 0 | 0 | 0 | 0 | |
+| skipped: no marker found in the text | 1 | 1 | 2 | 0 | 1 | |
+| skipped: unmatched share above 25% | 1 | 1 | 1 | 0 | 0 | |
+| skipped: number twice in PDF | 0 | 0 | 0 | 0 | 1 | |
+| rows with a marker | 2,219 | 2,724 | 2,589 | 3,062 | 2,357 | |
+| unmatched rows | 190 | 82 | 135 | 50 | 112 | |
+| unmatched share | 8.56% | 3.01% | 5.21% | 1.63% | 4.75% | 4.04%, 4.26%, 2.40% |
+| the dry run | STOP, exit 4 | exit 0 | STOP, exit 4 | exit 0 | exit 0 | |
+| matched rows (`matched_number_only` + `matched_text`) | 2,029 | 2,642 | 2,454 | 3,012 | 2,245 | |
+| of them `matched_number_only` (`D272`) | 1,991, 98.1% | 46, 1.7% | 98, 4.0% | 6, 0.2% | 57, 2.5% | |
+| `not_in_pdf` / `text_differs` / `tail_differs` | 139 / 48 / 3 | 63 / 17 / 2 | 125 / 8 / 2 | 43 / 5 / 2 | 97 / 8 / 7 | |
+| meetings with no stored item the dry run would give items | 2 (130 items) | 1 (37) | 4 (210) | 1 (64) | 7 (238) | |
+| applied: rows updated | not applied | 2,635 | not applied | 3,012 | 2,245 | |
+| applied: items inserted | not applied | 37 | not applied | 64 | 238 | |
+| applied: meetings | not applied | 51 | not applied | 50 | 50 | |
+| meetings given items by `--insert-empty`, by class | none | held 1 | none | held 1 | tuning 4 (128 items), held 3 (110) | |
+| items that are not headings | 2,221 | 2,829 | 2,633 | 3,126 | 2,646 | |
+| of them with full text | 0, 0.0% | 2,672, 94.5% | 0, 0.0% | 3,076, 98.4% | 2,483, 93.8% | 96.1%, 96.0%, 97.7% |
+
+The one council meeting of 2021 whose id is not a number (reserve, no agenda link) is outside the agenda command's window and is in no row above but the first.
+
+In the three years applied, every inserted item is an item of a council meeting that had no stored item (9 meetings: 2013 one, 2018 one, 2021 seven; the tuning ones are clips 1434, 1419, 1425 and 1424 of 2021 with 61, 31, 23 and 13 items). The stored votes of those nine meetings: 2013 0, 2018 0, 2021 39 (tuning 30, held 9). After the applies no vote of the three years is `no_items`.
+
+Meetings the dry run skipped keep their stored rows as they were. Their stored votes, in the three years applied: 2013 7 (reserve; two meetings), 2018 0, 2021 13 (reserve; the meeting whose agenda prints a number twice).
+
+### The six agendas the fetch skipped
+
+The six the directing session's entry in the plan's Decision Log names: one of 2009 whose body was not a PDF (clip 312, tuning) and five with `no agenda`, of 2009, 2013, 2014 and 2018 (two of 2018); four of the six are tuning meetings (clips 312, 811, 1098, 1146) and two are held. Five of the six have no agenda link at all. Together they hold 88 stored item rows, which keep their stored title, and no stored minutes vote: they cost the measurement no vote. Three of them hold no stored item (the three tuning ones of 2014 and 2018).
+
+### The reader's health, per year
+
+From `passages`, every class together. No meeting shares its minutes with another in any year (`shares its minutes=0`; `held meetings, counted and not listed: ... meetings that share their minutes=0`).
+
+| | 2009 | 2013 | 2014 | 2018 | 2021 | all five | the pilot's years (2010, 2016, 2022; all) | the plan's line |
+|---|---|---|---|---|---|---|---|---|
+| meetings whose minutes were read | 43 | 44 | 48 | 47 | 43 | 225 | | |
+| stored minutes votes | 764 | 595 | 754 | 544 | 416 | 3,073 | | |
+| paired | 762 | 593 | 754 | 543 | 416 | 3,068 | | |
+| not found in the minutes | 2 | 2 | 0 | 1 | 0 | 5 | | |
+| paired, of the votes of minutes read | 99.7% | 99.7% | 100.0% | 99.8% | 100.0% | 99.8% | 99.5, 99.8, 100.0; 99.8 | at least 97 |
+| with a declaration, of the paired | 99.2% (756) | 99.8% (592) | 100.0% | 100.0% | 100.0% | 99.8% (3,061) | 100.0, 99.8, 100.0; 99.9 | at least 98 |
+| role `unknown`, of the paired | 1.3% (10) | 0.2% (1) | 0.0% | 0.4% (2) | 0.0% | 0.4% (13) | 1.4, 1.4, 0.0; 1.0 before the reader's mend (0.0, 0.3, 0.0; 0.1 after) | at most 3 |
+| declared result differs from the stored | 23 | 23 | 3 | 4 | 6 | 59 | | |
+
+Paired votes by class (tuning / held_out / reserve): 2009 239 / 337 / 186; 2013 212 / 163 / 218; 2014 451 / 105 / 198; 2018 193 / 252 / 98; 2021 218 / 48 / 150; all 1,313 / 905 / 850.
+
+### The rematch, per year and class
+
+One line a paired stored vote; the matcher at sha256 `57220f5f...` (M4's), the reader at `51342220...`; each class's second run byte for byte the first. For the held classes these are counts and nothing else was seen.
+
+| votes | 2009 | 2013 | 2014 | 2018 | 2021 | 2013+2018+2021 | all five |
+|---|---|---|---|---|---|---|---|
+| tuning: votes | 239 | 212 | 451 | 193 | 218 | 623 | 1,313 |
+| tuning: link | 128 (53.6%) | 141 (66.5%) | 207 (45.9%) | 118 (61.1%) | 175 (80.3%) | 434 (69.7%) | 769 (58.6%) |
+| tuning: no item | 3 | 0 | 2 | 4 | 14 | 18 | 23 |
+| tuning: unlinked | 108 | 71 | 242 | 71 | 29 | 171 | 521 |
+| held_out: votes | 337 | 163 | 105 | 252 | 48 | 463 | 905 |
+| held_out: link | 159 (47.2%) | 91 (55.8%) | 60 (57.1%) | 162 (64.3%) | 36 (75.0%) | 289 (62.4%) | 508 (56.1%) |
+| held_out: no item | 6 | 1 | 0 | 1 | 3 | 5 | 11 |
+| held_out: unlinked | 172 | 71 | 45 | 89 | 9 | 169 | 386 |
+| reserve: votes | 186 | 218 | 198 | 98 | 150 | 466 | 850 |
+| reserve: link | 89 (47.8%) | 114 (52.3%) | 96 (48.5%) | 59 (60.2%) | 135 (90.0%) | 308 (66.1%) | 493 (58.0%) |
+| reserve: no item | 3 | 12 | 0 | 1 | 4 | 17 | 20 |
+| reserve: unlinked | 94 | 92 | 102 | 38 | 11 | 141 | 337 |
+
+Votes linked by method (the links are the same numbers but for `consent_section`, whose links are in brackets):
+
+| | `consent_section` | `amount` | `case_number` | `cited_number` | `text` | `text+order` | `text+series` |
+|---|---|---|---|---|---|---|---|
+| tuning 2009 | 16 [351] | 12 | 0 | 0 | 39 | 1 | 60 |
+| tuning 2013 | 16 [424] | 22 | 14 | 8 | 78 | 1 | 2 |
+| tuning 2014 | 26 [1,035] | 65 | 14 | 10 | 74 | 8 | 10 |
+| tuning 2018 | 21 [1,134] | 33 | 20 | 2 | 40 | 0 | 2 |
+| tuning 2021 | 21 [900] | 42 | 24 | 1 | 86 | 0 | 1 |
+| tuning, 2013+2018+2021 | 58 [2,458] | 97 | 58 | 11 | 204 | 1 | 5 |
+| tuning, all five | 100 [3,844] | 174 | 72 | 21 | 317 | 10 | 75 |
+| held_out 2009 | 14 [312] | 15 | 1 | 4 | 49 | 18 | 58 |
+| held_out 2013 | 13 [572] | 24 | 9 | 3 | 42 | 0 | 0 |
+| held_out 2014 | 7 [257] | 11 | 8 | 0 | 32 | 1 | 1 |
+| held_out 2018 | 17 [721] | 59 | 18 | 4 | 57 | 2 | 5 |
+| held_out 2021 | 7 [297] | 4 | 9 | 1 | 14 | 0 | 1 |
+| reserve 2009 | 10 [253] | 10 | 0 | 1 | 35 | 8 | 25 |
+| reserve 2013 | 13 [550] | 22 | 17 | 5 | 48 | 5 | 4 |
+| reserve 2014 | 13 [463] | 38 | 4 | 0 | 32 | 3 | 6 |
+| reserve 2018 | 9 [578] | 8 | 11 | 0 | 27 | 4 | 0 |
+| reserve 2021 | 14 [540] | 41 | 14 | 1 | 65 | 0 | 0 |
+| held (both), 2013+2018+2021 | 73 [3,258] | 158 | 78 | 14 | 253 | 11 | 10 |
+| held (both), all five | 117 [4,543] | 232 | 91 | 19 | 401 | 41 | 100 |
+
+No link, by reason (`procedural` is the `no_item` votes):
+
+| | `no_candidate` | `two_or_more` | `no_items` | `thin_text` | `role_unknown` | `procedural` | other |
+|---|---|---|---|---|---|---|---|
+| tuning 2009 | 23 | 79 | 0 | 0 | 6 | 3 | |
+| tuning 2013 | 70 | 1 | 0 | 0 | 0 | 0 | |
+| tuning 2014 | 205 | 29 | 0 | 6 | 0 | 2 | `no_consent_items` 1, `consent_unit` 1 |
+| tuning 2018 | 65 | 0 | 0 | 4 | 2 | 4 | |
+| tuning 2021 | 24 | 3 | 0 | 1 | 0 | 14 | `no_consent_items` 1 |
+| held (both) 2009 | 32 | 183 | 45 | 0 | 4 | 9 | `no_consent_items` 1, `no_unit` 1 |
+| held (both) 2013 | 151 | 11 | 0 | 0 | 1 | 13 | |
+| held (both) 2014 | 109 | 24 | 12 | 2 | 0 | 0 | |
+| held (both) 2018 | 111 | 15 | 0 | 0 | 0 | 2 | `no_unit` 1 |
+| held (both) 2021 | 18 | 2 | 0 | 0 | 0 | 7 | |
+| held (both), 2013+2018+2021 | 280 | 28 | 0 | 0 | 1 | 22 | `no_unit` 1 |
+| held (both), all five | 421 | 235 | 57 | 2 | 5 | 31 | `no_consent_items` 1, `no_unit` 2 |
+
+`kind_differs` and `series_differs` are 0 in every class and year. `m5-figures.txt` holds each class apart.
+
+### Which years are doubtful, by the plan's test
+
+- 2009: doubtful. Its agenda dry run stops: unmatched 190 of 2,219 rows with a marker, 8.56%, over 5%. No other test fails (planned 50 of 53 linked meetings, 94.3%; paired 99.7%; declared 99.2%; unknown 1.3%; no shared minutes).
+- 2013: not doubtful.
+- 2014: doubtful. Its agenda dry run stops: unmatched 135 of 2,589, 5.21%, over 5%. No other test fails (planned 51 of 54, 94.4%; paired 100.0%; declared 100.0%; unknown 0.0%).
+- 2018: not doubtful.
+- 2021: not doubtful (unmatched 4.75%, under the line by 0.25 of a point; planned 50 of 52, 96.2%).
+
+By the plan's default a year whose dry run stopped is left out whole, which leaves 2013, 2018 and 2021: three years. The session decides nothing; the question is the operator's.
+
+Why, read in the tuning meetings only (`m5-unmatched-by-class.txt`; `02-unmatched-by-class.py --rows`). 2014, tuning: 77 unmatched rows, 71 of them `not_in_pdf`, and 68 of those 71 are stored rows whose title says `ADDENDUM`: items added to the meeting after the agenda PDF was printed, numbered past its last item (clip 726 of 2014-03-04: eleven, `ADDENDUM ITEM 57.` to `66.`, all budget ordinances), often stored two or three times over. It is the kind the pilot's years showed at 4.0% and 4.3%, here a little more of it. 2009, tuning: 57 unmatched rows; 41 `not_in_pdf`, of which 8 say `ADDENDUM` and 33 do not but are of the same make (items numbered past the PDF's last, e.g. clip 323 `ITEM 32.` to `38.`); and 15 `text_differs` whose stored title is under 80 characters, the clerk's note of what was done in place of the item's words (`ITEM 24.- PASSED`, `CONSENT ITEM 32. WITHDRAWN`, `ITEM 21. & 22 were approved together`), which the PDF's item cannot match. The held meetings' unmatched rows were counted, not read: 2009 held_out 85 and reserve 48; 2014 held_out 26 and reserve 32.
+
+What the two years are as they stand on the copy, since nothing was written for them: none of their items has a description (2009 0 of 2,221, 2014 0 of 2,633), their meetings with no stored item still have none (2009 two meetings with 46 votes, 2014 one with 12 votes and four with none), and the rematch ran on the stored titles. For 2009 those titles are bare markers: of the 733 items of its tuning meetings 676 have under 40 characters of text (median 16), and every one of its 60 tuning links by `text+series`, 37 of its 39 by `text` and its one by `text+order` is to an item with under 40 characters (`ITEM 10.`, `CONSENT ITEM 24.`): the "words" matched are the item's number (`m5-item-text-of-links-by-words.txt`). So the 2009 lines of the three proposals files are not a rematch on item text, and 143 of the five years' 175 `text+series` votes are 2009's. 2014's stored titles hold words (median 255 characters in tuning) but are cut, and 45.9% of its tuning votes link where the three applied years link 69.7%.
+
+### What the held meetings give a final sample
+
+Links in the held meetings (held_out and reserve together), all five years and the three not doubtful: `consent_section` 4,543 and 3,258 (117 and 73 consent votes); `amount` 232 and 158; `case_number` 91 and 78; `cited_number` 19 and 14; `text` 401 and 253; `text+order` 41 and 11; `text+series` 100 and 10. With the three years, `cited_number`, `text+order` and `text+series` each have fewer than 20 links in the held meetings; with all five, `cited_number` has 19. The plan expected, by the pilot's rates on five years, about 26 `cited_number` and 23 `text+order` in the held half.
