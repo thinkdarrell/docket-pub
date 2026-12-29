@@ -4,12 +4,16 @@ Every row is seeded under Birmingham: meetings whose titles begin
 ``COMINGUP_TEST_`` and calendar events whose ``source_event_id`` begins the
 same. The meetings, the events, and the hearings the seeded items were
 linked to are deleted before and after every test. ``today`` is always
-passed in, so no test depends on the day it runs; the checked-in schedule
-gives no neighborhood meeting after 2026-12-31. The service's names are
-imported inside each test, so the file collects before the service exists.
+passed in, so no test depends on the day it runs. The fixed day's window
+(2026-11-16 through 2027-01-15) reaches past the checked-in schedule's year,
+so it holds neighborhood meetings of January 2027 carried forward from the
+2026 schedule's rules; a test about one meeting of an association picks it
+by its date. The service's names are imported inside each test, so the file
+collects before the service exists.
 Runs in the services tier (DATABASE_URL names docket_test_*).
 
-Plan `birmingham-coming-up`, M6.
+Plan `birmingham-coming-up`, M6; the carried dates are plan
+`birmingham-neighborhood-dates-in-2027`, M1.
 """
 
 from __future__ import annotations
@@ -56,6 +60,13 @@ _use_schedule = seed.use_schedule
 
 UTC = ZoneInfo("UTC")
 BADGES = {"meeting", "zoning", "weed-lots", "vacation", "budget", "hearing", "neighborhood"}
+DEC_2 = date(2026, 12, 2)
+JAN_6 = date(2027, 1, 6)
+CITY_PAGE = (
+    "https://www.birminghamal.gov/government/city-departments/"
+    "community-resource-services-division/neighborhood-meetings"
+)
+CARRIED = "Date computed from the city's 2026 schedule; the city had published no later one as of December 28, 2026."
 
 
 @pytest.fixture(autouse=True)
@@ -67,6 +78,12 @@ def _clean():
 
 def _by_uid(entries) -> dict:
     return {e.uid: e for e in entries}
+
+
+def _on(day: date, entries=None):
+    """The one neighborhood entry dated ``day``; the fixed day's window also holds each rule's January 2027 date."""
+    (entry,) = [e for e in (_entries() if entries is None else entries) if e.kind == "neighborhood" and e.on == day]
+    return entry
 
 
 # --- the gate and the slug --------------------------------------------------
@@ -555,19 +572,84 @@ def test_a_hearing_dated_today_is_listed_and_one_dated_yesterday_is_not():
 
 
 def test_neighborhood_meetings_are_listed_from_today_through_sixty_days_ahead():
-    """Acipco-Finley meets on the first Wednesday: November 4 and December 2, 2026."""
+    """Acipco-Finley meets on the first Wednesday: November 4 and December 2, 2026, and January 6, 2027."""
     def acipco(today: date) -> list[date]:
         return [e.on for e in _entries(today) if e.association == "acipco-finley"]
 
-    assert acipco(TODAY) == [date(2026, 12, 2)]
+    assert acipco(TODAY) == [date(2026, 12, 2), date(2027, 1, 6)]  # the window ends 2027-01-15
+    assert acipco(date(2026, 11, 7)) == [date(2026, 12, 2), date(2027, 1, 6)]  # ends 2027-01-06
+    assert acipco(date(2026, 11, 6)) == [date(2026, 12, 2)]  # ends 2027-01-05
     assert acipco(date(2026, 11, 4)) == [date(2026, 11, 4), date(2026, 12, 2)]
     assert acipco(date(2026, 11, 5)) == [date(2026, 12, 2)]
     assert acipco(date(2026, 10, 3)) == [date(2026, 10, 7), date(2026, 11, 4), date(2026, 12, 2)]
     assert acipco(date(2026, 10, 2)) == [date(2026, 10, 7), date(2026, 11, 4)]
 
 
-def test_in_2027_there_is_no_neighborhood_entry():
-    assert [e for e in _entries(date(2027, 1, 5)) if e.kind == "neighborhood"] == []
+def test_in_2027_neighborhood_entries_are_carried_from_the_2026_schedule():
+    """The city has published no 2027 schedule: the 2026 rules give the dates, and each entry says so."""
+    acipco = [e for e in _entries(date(2027, 1, 5)) if e.association == "acipco-finley"]
+
+    assert [e.on for e in acipco] == [date(2027, 1, 6), date(2027, 2, 3), date(2027, 3, 3)]
+    assert acipco[0].uid == "na-acipco-finley-20270106@docket.pub"
+    assert acipco[0].starts_at == _at(date(2027, 1, 6), 17, 30)
+    for entry in acipco:
+        assert entry.detail[-1] == CARRIED
+        assert entry.detail == ("In-Person", CARRIED)  # the schedule's own words still come first
+
+
+def test_an_entry_of_the_schedules_own_year_has_no_carried_line():
+    acipco = {e.on: e for e in _entries() if e.association == "acipco-finley"}
+
+    assert sorted(acipco) == [DEC_2, JAN_6]
+    assert not any(line.startswith("Date computed from") for line in acipco[DEC_2].detail)
+    assert acipco[JAN_6].detail[-1] == CARRIED
+    assert [line.startswith("Date computed from") for line in acipco[JAN_6].detail] == [False, True]
+    # Of every neighborhood entry of the window: the line is on the 2027 ones and on no other.
+    for entry in _entries():
+        if entry.kind == "neighborhood":
+            assert (CARRIED in entry.detail) == (entry.on.year == 2027), entry.uid
+
+
+def test_the_carried_line_names_the_schedules_year_and_the_day_from_the_file(monkeypatch):
+    from dataclasses import replace
+
+    from docket.services import neighborhood_schedule
+
+    real = neighborhood_schedule.get_schedule("birmingham")
+    made = replace(real, year=2025, no_later_schedule_on=date(2026, 3, 9))
+    monkeypatch.setattr(neighborhood_schedule, "get_schedule", lambda slug: made)
+
+    entry = next(e for e in _entries() if e.association == "acipco-finley")
+
+    assert entry.on == DEC_2
+    assert entry.detail[-1] == (
+        "Date computed from the city's 2025 schedule; the city had published no later one as of March 9, 2026."
+    )
+
+
+def test_schedule_source_says_whether_the_window_reaches_past_the_year():
+    from docket.services import coming_up
+
+    def carries(today: date) -> bool:
+        return coming_up.schedule_source("birmingham", today=today)["carries"]
+
+    assert carries(date(2026, 11, 1)) is False  # the window ends 2026-12-31
+    assert carries(date(2026, 11, 2)) is True  # ends 2027-01-01
+    assert carries(TODAY) is True
+    assert carries(date(2027, 3, 1)) is True
+    assert carries(date(2026, 1, 1)) is False
+    source = coming_up.schedule_source("birmingham", today=TODAY)
+    assert source["page"] == CITY_PAGE
+    assert source["no_later_schedule_on"] == date(2026, 12, 28)
+
+
+def test_schedule_source_takes_its_day_from_the_modules_today_when_given_none(monkeypatch):
+    from docket.services import coming_up
+
+    monkeypatch.setattr(coming_up, "_today", lambda: date(2026, 11, 1))
+    assert coming_up.schedule_source("birmingham")["carries"] is False
+    monkeypatch.setattr(coming_up, "_today", lambda: date(2026, 11, 2))
+    assert coming_up.schedule_source("birmingham")["carries"] is True
 
 
 def test_the_default_day_is_the_modules_today(monkeypatch):
@@ -748,7 +830,7 @@ def test_a_hearing_whose_meetings_have_no_agenda_address_has_item_links_alone_an
 
 def test_a_neighborhood_entry_carries_the_schedule_and_what_it_gives():
     """Acipco-Finley: first Wednesday at 5:30 p.m., in person, a place and no call-in."""
-    (entry,) = [e for e in _entries() if e.association == "acipco-finley"]
+    entry = _on(DEC_2, [e for e in _entries() if e.association == "acipco-finley"])
 
     assert entry.kind == "neighborhood"
     assert entry.uid == "na-acipco-finley-20261202@docket.pub"
@@ -777,7 +859,7 @@ def test_a_neighborhood_meeting_in_summer_is_on_daylight_time(monkeypatch):
 
 
 def test_gate_city_says_call_in_details_are_not_in_the_schedule():
-    (entry,) = [e for e in _entries() if e.association == "gate-city"]
+    entry = _on(date(2026, 12, 14), [e for e in _entries() if e.association == "gate-city"])
 
     assert entry.on == date(2026, 12, 14)
     assert entry.detail == ("Teleconfernce / In-Person", "Call-in details are not in the schedule")
@@ -803,7 +885,7 @@ def test_the_first_association_with_call_in_details_has_them_under_attend_and_no
 def test_attend_holds_where_then_call_in_when_the_schedule_gives_both(monkeypatch):
     _use_schedule(monkeypatch, _association("Acipco-Finley", place="The hall", remote="Dial: 555 0100", modes=("in_person", "phone")))
 
-    (entry,) = _entries()
+    entry = _on(DEC_2)
 
     assert entry.attend == (("Where", "The hall"), ("Call-in", "Dial: 555 0100"))
     assert entry.place == "The hall"
@@ -813,7 +895,7 @@ def test_attend_holds_where_then_call_in_when_the_schedule_gives_both(monkeypatc
 def test_an_association_with_call_in_details_alone_has_no_place(monkeypatch):
     _use_schedule(monkeypatch, _association("Acipco-Finley", place=None, remote="Dial: 555 0100", modes=("phone",)))
 
-    (entry,) = _entries()
+    entry = _on(DEC_2)
 
     assert entry.attend == (("Call-in", "Dial: 555 0100"),)
     assert entry.place is None
@@ -822,7 +904,7 @@ def test_an_association_with_call_in_details_alone_has_no_place(monkeypatch):
 def test_an_association_with_neither_place_nor_call_in_has_an_empty_attend(monkeypatch):
     _use_schedule(monkeypatch, _association("Acipco-Finley", place=None, remote=None))
 
-    (entry,) = _entries()
+    entry = _on(DEC_2)
 
     assert entry.attend == ()
     assert entry.detail == ("In-Person",)
@@ -832,7 +914,7 @@ def test_an_association_with_neither_place_nor_call_in_has_an_empty_attend(monke
 def test_a_call_or_video_meeting_with_no_details_says_so(monkeypatch, modes):
     _use_schedule(monkeypatch, _association("Acipco-Finley", remote=None, modes=modes))
 
-    (entry,) = _entries()
+    entry = _on(DEC_2)
 
     assert entry.detail == ("In-Person", "Call-in details are not in the schedule")
 
@@ -840,7 +922,7 @@ def test_a_call_or_video_meeting_with_no_details_says_so(monkeypatch, modes):
 def test_an_association_with_no_time_says_so_and_has_no_start(monkeypatch):
     _use_schedule(monkeypatch, _association("Acipco-Finley", time=None, remote=None, modes=("phone",)))
 
-    (entry,) = _entries()
+    entry = _on(DEC_2)
 
     assert entry.starts_at is None
     assert entry.detail == ("In-Person", "Call-in details are not in the schedule", "The schedule gives no time")
@@ -943,7 +1025,7 @@ def test_filter_entries_by_kind_by_association_by_both_and_by_neither():
     assert only_hearings == [e for e in entries if e.kind == "hearing"]
 
     acipco = coming_up.filter_entries(entries, association="acipco-finley")
-    assert [e.uid for e in acipco] == ["na-acipco-finley-20261202@docket.pub"]
+    assert [e.uid for e in acipco] == ["na-acipco-finley-20261202@docket.pub", "na-acipco-finley-20270106@docket.pub"]
 
     assert coming_up.filter_entries(entries, kind="meeting", association="acipco-finley") == []
     assert coming_up.filter_entries(entries, kind="neighborhood", association="acipco-finley") == acipco
@@ -992,11 +1074,14 @@ def test_undated_associations_and_the_schedules_source():
         ("Glen Iris", "The schedule says: First Monday of this month @ 6:30 pm"),
     ]
     assert coming_up.undated_associations("mobile") == []
-    assert coming_up.schedule_source("birmingham") == {
+    assert coming_up.schedule_source("birmingham", today=TODAY) == {
         "title": "City of Birmingham Community Resource Services Division Neighborhood Association Meeting Schedule",
         "url": PDF,
         "revised": date(2026, 2, 3),
         "year": 2026,
+        "page": CITY_PAGE,
+        "no_later_schedule_on": date(2026, 12, 28),
+        "carries": True,
     }
     assert coming_up.schedule_source("mobile") is None
 

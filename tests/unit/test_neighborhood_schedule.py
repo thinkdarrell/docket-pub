@@ -5,7 +5,9 @@ Birmingham file under `content/coming-up/birmingham/`. The second builds a
 three-association schedule in a temporary directory to show what the loader
 refuses. The third opens the saved PDF and holds every transcribed row to
 the row the city printed. A fourth group, at the end of the file, is M5's:
-the dates each rule gives over the schedule's year.
+the dates each rule gives in the schedule's year, and, since plan
+`birmingham-neighborhood-dates-in-2027` (M1), in every later year a range
+reaches, carried forward from the same printed rules.
 
 `docket.services.neighborhood_schedule` is imported inside each test, not at
 the top of the module, so the file collects before the module exists.
@@ -30,6 +32,11 @@ BIRMINGHAM = REPO / "content" / "coming-up" / "birmingham"
 SCHEDULE_FILE = "neighborhood-schedule.yaml"
 PDF_NAME = "2026_NA_Meeting_Schedule_rev._2-3-2026.pdf"
 PDF_SHA256 = "f9987d63389a280b5333fb9675d090bcf76c3069ccce7f05ea1052fabda7333e"
+# The city's page that lists the schedule, where a person looks for a later one.
+CITY_PAGE = (
+    "https://www.birminghamal.gov/government/city-departments/"
+    "community-resource-services-division/neighborhood-meetings"
+)
 
 # Rows where pdfplumber's table reading is itself wrong, name to reason. For
 # these the place and the remote are held to the page's text instead of the
@@ -76,6 +83,8 @@ def test_the_source_block_is_the_citys_document():
     assert schedule.sha256 == PDF_SHA256
     assert schedule.read == date(2026, 11, 17)
     assert schedule.year == 2026
+    assert schedule.page == CITY_PAGE
+    assert schedule.no_later_schedule_on == date(2026, 12, 28)
 
 
 def test_the_saved_pdf_has_the_digest_the_yaml_and_the_readme_record():
@@ -254,6 +263,8 @@ def _doc() -> dict:
             "sha256": hashlib.sha256(FAKE_PDF).hexdigest(),
             "read": date(2026, 11, 17),
             "year": 2026,
+            "page": "https://example.org/neighborhood-meetings",
+            "no_later_schedule_on": date(2026, 12, 28),
         },
         "checked": [{"by": "A reader", "on": date(2026, 11, 17), "how": "each row read against the page"}],
         "associations": [
@@ -349,6 +360,8 @@ def test_the_three_association_file_loads(tmp_path):
     assert schedule.sha256 == hashlib.sha256(FAKE_PDF).hexdigest()
     assert schedule.read == date(2026, 11, 17)
     assert schedule.year == 2026
+    assert schedule.page == "https://example.org/neighborhood-meetings"
+    assert schedule.no_later_schedule_on == date(2026, 12, 28)
     assert len(schedule.checked) == 1
     assert (schedule.checked[0].by, schedule.checked[0].on) == ("A reader", date(2026, 11, 17))
     assert schedule.checked[0].how == "each row read against the page"
@@ -488,6 +501,17 @@ REFUSALS = [
     ("read not a date", _source(read="today"), ["source", "read"]),
     ("year not a number", _source(year="2026"), ["source", "year"]),
     ("title empty", _source(title=""), ["source", "title"]),
+    # the city's page and the day no later schedule was found on it (plan
+    # birmingham-neighborhood-dates-in-2027, M1)
+    ("page missing", _drop("source", "page"), ["source", "page"]),
+    ("no_later_schedule_on missing", _drop("source", "no_later_schedule_on"), ["source", "no_later_schedule_on"]),
+    ("page not text", _source(page=5), ["source.page", "must be text"]),
+    ("page empty", _source(page=""), ["source.page", "must be text"]),
+    (
+        "no_later_schedule_on as text",
+        _source(no_later_schedule_on="2026-12-28"),
+        ["source.no_later_schedule_on", "'2026-12-28'", "YYYY-MM-DD"],
+    ),
     # shapes
     ("associations not a list", _set("associations", {"name": "x"}), ["associations"]),
     ("an association not a mapping", _set("associations", ["Alder Park"]), ["associations[0]"]),
@@ -656,6 +680,11 @@ PINNED_REFUSALS = [
     ("file not text", _source(file=5), ["source", "file"]),
     ("year true", _source(year=True), ["source", "year"]),
     ("check how empty", _check(how=""), ["checked", "how"]),
+    (
+        "no_later_schedule_on with a time of day",
+        _source(no_later_schedule_on=datetime(2026, 12, 28, 9, 0)),
+        ["source.no_later_schedule_on", "YYYY-MM-DD"],
+    ),
     ("associations an empty mapping", _set("associations", {}), ["associations", "list"]),
 ]
 
@@ -827,7 +856,8 @@ def test_a_row_transcribed_twice_under_two_names_fails_the_cross_check(tmp_path)
 
 # ---------------------------------------------------------------------------
 # Dates: each rule expanded over the schedule's year (plan
-# birmingham-coming-up, M5)
+# birmingham-coming-up, M5) and over every later year a range reaches (plan
+# birmingham-neighborhood-dates-in-2027, M1)
 # ---------------------------------------------------------------------------
 
 YEAR_START = date(2026, 1, 1)
@@ -899,15 +929,59 @@ def test_every_date_is_the_rules_weekday_and_its_ordinal_week():
         assert ordinals[(o.on.day - 1) // 7] == o.association.ordinal, o
 
 
-def test_nothing_is_produced_for_another_year():
+def test_a_later_year_is_computed_from_the_same_rules():
+    """The city has published no 2027 schedule, so 2027 is the 2026 rules on a 2027 calendar."""
     schedule = _load(BIRMINGHAM)
-    assert _occurrences(schedule, date(2027, 1, 1), date(2027, 12, 31)) == []
+    found = _occurrences(schedule, date(2027, 1, 1), date(2027, 12, 31))
+    assert len(found) == 1158  # as in 2026: 96 associations x 12 months, and Overton's 6
+    assert {o.on.year for o in found} == {2027}
+    assert _dates_of("Acipco-Finley", date(2027, 1, 1), date(2027, 12, 31))[:3] == [
+        date(2027, 1, 6),
+        date(2027, 2, 3),
+        date(2027, 3, 3),
+    ]
+    assert _dates_of("Jones Valley", date(2027, 1, 1), date(2027, 12, 31))[0] == date(2027, 1, 1)
+    overton = _dates_of("Overton", date(2027, 1, 1), date(2027, 12, 31))
+    assert [d.month for d in overton] == [2, 4, 6, 8, 10, 12]
+    assert overton[0] == date(2027, 2, 2)
+    # No limit of one year: two whole later years are twice one.
+    two_years = _occurrences(schedule, date(2027, 1, 1), date(2028, 12, 31))
+    assert len(two_years) == 2316
+    assert {o.on.year for o in two_years} == {2027, 2028}
+
+
+def test_nothing_is_produced_before_the_schedules_year():
+    """A schedule says nothing about what an association did before it."""
+    schedule = _load(BIRMINGHAM)
     assert _occurrences(schedule, date(2025, 1, 1), date(2025, 12, 31)) == []
-    # A window that runs past the year's end holds the year's dates alone.
-    past_the_end = _occurrences(schedule, date(2026, 12, 20), date(2027, 2, 28))
-    assert past_the_end
-    assert {o.on.year for o in past_the_end} == {2026}
-    assert max(o.on for o in past_the_end) == date(2026, 12, 28)
+    # A range that begins before the year holds the year's dates alone.
+    from_before = _occurrences(schedule, date(2025, 12, 1), date(2026, 1, 31))
+    assert from_before
+    assert {o.on.year for o in from_before} == {2026}
+
+
+def test_a_range_across_the_years_end_holds_both_years():
+    schedule = _load(BIRMINGHAM)
+    across = _occurrences(schedule, date(2026, 12, 20), date(2027, 2, 28))
+    assert {o.on.year for o in across} == {2026, 2027}
+    assert _dates_of("Huffman", date(2026, 12, 20), date(2027, 2, 28)) == [
+        date(2026, 12, 28),
+        date(2027, 1, 25),
+        date(2027, 2, 22),
+    ]
+    # The order is by date across the year's end, as within a year.
+    assert [o.on for o in across] == sorted(o.on for o in across)
+
+
+def test_carried_is_true_for_a_date_after_the_schedules_year_alone():
+    from docket.services.neighborhood_schedule import carried
+
+    schedule = _load(BIRMINGHAM)
+    assert carried(schedule, date(2027, 1, 1)) is True
+    assert carried(schedule, date(2028, 6, 1)) is True
+    assert carried(schedule, date(2026, 12, 31)) is False
+    assert carried(schedule, date(2026, 1, 1)) is False
+    assert carried(schedule, date(2025, 6, 1)) is False
 
 
 def test_the_year_is_the_schedules_own():

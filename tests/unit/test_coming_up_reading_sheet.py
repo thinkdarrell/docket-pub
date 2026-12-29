@@ -7,7 +7,8 @@ before it exists. No database.
 
 Pattern: scripts/how_it_works_reading_sheet.py has no test file; this one
 follows tests/unit/test_backfill_hearings_script.py in calling ``main`` with
-an argument list. Plan `birmingham-coming-up`, M5.
+an argument list. Plan `birmingham-coming-up`, M5; the dates past the
+schedule's year are plan `birmingham-neighborhood-dates-in-2027`, M1.
 """
 
 from __future__ import annotations
@@ -74,7 +75,16 @@ def test_the_header_names_the_source_the_digest_the_commit_and_the_day():
     assert f"- Public address: {schedule.url}\n" in head
     assert f"- Saved copy: `content/coming-up/birmingham/{schedule.file}`, read 2026-11-17\n" in head
     assert f"- SHA-256 of the saved copy: `{schedule.sha256}`\n" in head
-    assert "- Year the rules are expanded over: 2026\n" in head
+    assert (
+        "- Year the rules are expanded over: 2026\n"
+        f"- City page that lists the schedule: {schedule.page}\n"
+        "- No later schedule published as of: 2026-12-28\n"
+    ) in head
+    assert schedule.page.startswith("https://www.birminghamal.gov/")
+    assert (
+        "the dates are the next 3 the rule gives, counted from the day this sheet was generated; "
+        "a date after 2026 is carried forward from the 2026 schedule's rule. "
+    ) in head
     assert "`content/coming-up/birmingham/neighborhood-schedule.yaml`" in head
     assert "`checked`" in head
 
@@ -86,7 +96,7 @@ def test_acipco_finleys_block_is_the_row_and_what_was_made_of_it():
         '  - Type: "In-Person", read as: in_person',
         "  - Place: Acipco Finley Community Room, 453 38th Ave W, Birmingham, AL 35207",
         "  - Call-in: none",
-        "  - Next dates: Wednesday, December 2, 2026",
+        "  - Next dates: Wednesday, December 2, 2026; Wednesday, January 6, 2027; Wednesday, February 3, 2027",
     ]
 
 
@@ -101,9 +111,25 @@ def test_the_next_dates_are_three_counted_from_the_day_given():
     )
 
 
-def test_an_association_with_no_date_left_says_so():
-    assert _block(_sheet(date(2026, 12, 3)), "Acipco-Finley")[-1] == "  - Next dates: none left in 2026 from 2026-12-03"
-    assert _block(_sheet(date(2027, 3, 1)), "Huffman")[-1] == "  - Next dates: none left in 2026 from 2027-03-01"
+def test_the_next_dates_run_past_the_schedules_year():
+    assert _block(_sheet(date(2026, 12, 3)), "Acipco-Finley")[-1] == (
+        "  - Next dates: Wednesday, January 6, 2027; Wednesday, February 3, 2027; Wednesday, March 3, 2027"
+    )
+    assert _block(_sheet(date(2027, 3, 1)), "Huffman")[-1] == (
+        "  - Next dates: Monday, March 22, 2027; Monday, April 26, 2027; Monday, May 24, 2027"
+    )
+
+
+def test_every_dated_row_prints_three_next_dates_whatever_the_day():
+    for today in (date(2026, 12, 28), date(2026, 12, 31), date(2027, 6, 15)):
+        text = _sheet(today)
+        assert "none left" not in text
+        for association in _schedule().associations:
+            last = _block(text, association.name)[-1]
+            if association.ordinal is None:
+                assert last == "  - Next dates: none, because the rule is given no dates"
+            else:
+                assert last.count(";") == 2, last
 
 
 def test_overtons_block_names_its_months():
@@ -111,7 +137,7 @@ def test_overtons_block_names_its_months():
     assert block[1] == (
         "  - Read as: first Tuesday, in February, April, June, August, October and December, 6:00 p.m."
     )
-    assert block[-1] == "  - Next dates: Tuesday, December 1, 2026"
+    assert block[-1] == "  - Next dates: Tuesday, December 1, 2026; Tuesday, February 2, 2027; Tuesday, April 6, 2027"
 
 
 def test_the_two_undated_rows_print_their_reason_and_no_date():
