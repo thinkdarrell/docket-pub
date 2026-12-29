@@ -48,6 +48,12 @@ As authored on 2026-12-28, nothing has been executed. What the author found whil
 - Observation (M2): the cross-check alone cannot tell a wrong `ordinal`, `weekday` or `time` under a rightly copied `rule_text`: it compares printed cells. What holds the read values of the changed rows is `test_the_rows_the_revision_of_february_18_changed_are_transcribed_as_it_prints_them` and the hand-worked dates.
   Evidence: removals 002, 003, 005, 008, 009, 012 and 013 keep the new rule text and put one read value back; each failed 1 or 2 of 184 tests, the first being that test, and none failed the cross-check. For the 94 unchanged rows the read values rest on the readings of 2026-11-17 and on this session's (Artifacts and Notes), not on a test.
 
+- Observation (M3, 2026-12-28): two sentences of `docs/specs/coming-up.md` that the plan's list did not name stated the old rule's consequences and were restated with the listed ones: "Terms" gained the carried date, and "A rule is read as printed and no further" gained the sentence that the rules carry into later years. One the plan did name, the subscribe block's "so that a reader subscribing late in the year knows why the feed runs out", is no longer true of the code and now says the feed does not run out.
+  Evidence: the diff of the commit that holds the record and the documents; the acceptance greps under Artifacts and Notes.
+
+- Observation (M3): no file outside the ones the plan lists cites `D161` or `0110` as present behaviour. `plans/completed/birmingham-coming-up.md` and the Rationale of `0110` cite them as history and were left alone, as the plan says.
+  Evidence: `grep -rl "D161"` over `src`, `scripts`, `tests`, `content`, `docs/specs`, `docs/birmingham`, `docs/runbooks`, `AGENTS.md`, `ARCHITECTURE.md` and `GOALS.md` printed nothing after the edit; `docs/DEBT.md` holds `D161` nowhere.
+
 ## Decision Log
 
 - Decision: Carrying forward has no year limit and no switch. `occurrences` computes dates for the schedule's year and every later year the asked range reaches, and for no earlier year.
@@ -121,6 +127,26 @@ As authored on 2026-12-28, nothing has been executed. What the author found whil
 - Decision: The fold's joining of a name-only row is covered by a removal in the test file, not by the fallback the plan allowed (the made-up rows' test alone).
   Rationale: The tool accepted the removal and the cross-check failed without the join (Surprises & Discoveries), which is the stronger of the two the plan offered.
   Date/Author: 2026-12-28, M2 session (Claude).
+
+- Decision: The M3 session did not make the starting run of `./tools/verify`; it read it from the plan, as `skills/plan-execute/SKILL.md` allows.
+  Rationale: The plan names a passing run at commit `1f838f3` (M2's closing run, all 7 checks). Before any edit, `git status --short` printed nothing and `git diff --stat 1f838f3 HEAD -- . ':(exclude)plans'` printed nothing, so nothing but this file differs from the tree that run measured. The closing run is made.
+  Date/Author: 2026-12-28, M3 session (Claude).
+
+- Decision: The superseding record is decision `0171`, and the two new debt rows are `D280` (the hand-kept date and the unwatched page) and `D281` (the operator's steps after the merge).
+  Rationale: The rule of the entry above ("Decision numbers and debt ids are not fixed here"), applied to what the session read on 2026-12-29 (UTC) after `git fetch origin` (exit 0): `origin/main` is `c0a2772`, the commit this branch was cut from (`git log HEAD..origin/main` printed nothing), and ends at decision `0167` and debt row `D275`. `gh pr list --state open` printed two pull requests: #237 (`plan/birmingham-vote-linking-pilot`, head `195ec2e`), whose `docs/decisions/` runs to `0170` and whose `docs/DEBT.md` runs to `D279`, and #235 (`docs/reread-runbook-record`, head `b41e087`), which runs to `0160` and `D265`. The lowest numbers above all of those are `0171` and `D280`. The output is under Artifacts and Notes.
+  Date/Author: 2026-12-28, M3 session (Claude).
+
+- Decision: The M3 session ran `git fetch origin` and `gh pr list --state open`, and nothing else that reaches outside the worktree.
+  Rationale: The session's instructions say nothing outside the repository is available to it, and this plan's rule for numbers and M3's acceptance ("the session records the `gh pr list` output it read") ask for those two commands. Both read the repository's own remote and write nothing to it; without them a number could be taken that an open pull request has already spent, which is the collision `D70` exists for. The session made no request to the city, to production, or to any other address. Had either command been refused, the numbers would have been taken from the remote-tracking refs already in the checkout and the acceptance clause named as unmet.
+  Date/Author: 2026-12-28, M3 session (Claude).
+
+- Decision: Nothing else of this Decision Log graduates to `docs/decisions/`. `0171` holds the carry-forward with no year limit, the dated and linked claim, the carried line on the entry, and that no earlier year is produced.
+  Rationale: Those are what an agent would otherwise undo. The window's end deciding the page's sentence, the fold, the Riley Travellick slug, the removal of the older PDF and the save procedure's new step are present behaviour, and `docs/specs/coming-up.md` now states each; the order of the milestones and the tests added mattered for this change alone.
+  Date/Author: 2026-12-28, M3 session (Claude).
+
+- Decision: `D156`'s dated clause is written into its "Why deferred" cell, after the sentence that cites `0110`, and its trigger is left as it was. M3's dates in the documents are 2026-12-28, the day in America/Chicago, as M2 decided for its own.
+  Rationale: The clause corrects that cell's citation and says why the row weighs more now; neither condition for paying the row has changed. The session's clock in UTC read 2026-12-29.
+  Date/Author: 2026-12-28, M3 session (Claude).
 
 ## Outcomes & Retrospective
 
