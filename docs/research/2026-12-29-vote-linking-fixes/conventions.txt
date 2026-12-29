@@ -1,7 +1,8 @@
 How a row of a blind sheet of proposed links is read (plan birmingham-vote-linking-fixes).
-One file for the rehearsal sample (M7) and for the final sample (M9), unchanged between them. Written
-in M6, before any row of either sample was read and before any keyed file or proposal of the fresh
-years was seen. It is the conventions.txt of the pilot's last reading
+One file for the rehearsal sample (M7) and for the final sample (M9). Written in M6, before any
+row of either sample was read and before any keyed file or proposal of the fresh years was seen;
+changed once after the rehearsal's reading and before any row of the final sample was drawn or
+read, in the things listed under 8 at its foot. It is the conventions.txt of the pilot's last reading
 (docs/research/2026-12-28-vote-linking-pilot/part-two/m8-scripts/conventions.txt) with the changes
 listed at its foot.
 
@@ -30,13 +31,26 @@ Two readers, each alone
 
 The tools (run from the worktree root with venv/bin/python; S is
 docs/research/2026-12-29-vote-linking-fixes/m6-scripts; every aid takes first the three arguments
-the reader was given, written here as G: --run RUN --sheet SHEET --class CLASS [--class CLASS])
-  S/view.py G 3 5 18          rows 3, 5 and 18 as the sheet prints them
+the reader was given, written here as G: --run RUN --sheet SHEET --class CLASS [--class CLASS],
+and after them --log FILE, a file in the reader's own scratch directory to which each call adds
+one line. The shell is zsh, which does not split a variable into words: set the shared arguments
+once as an array, G=(--run RUN --sheet SHEET --class CLASS --log FILE), and write "${G[@]}" where
+these lines write G.)
+  S/view.py G 3 5 18          rows 3, 5 and 18 as the sheet prints them; one call prints about
+                              24,000 characters at most, whole rows, and names on a last line
+                              (NOT SHOWN ...) the rows left, which are asked for in another call
   S/view.py G --rows-of 957   the numbers of the rows of clip 957
-  S/items.py G 957            the items of the meeting, 170 characters each (--full: 300 of text)
-  S/items.py G 957 word word  the items that hold every word (the reader chooses the words)
-  S/mins.py G 957 'pattern'   where a pattern of the reader's stands in the minutes, between which tallies
-  S/mins.py G 957 --tallies   each tally with the words before it
+  S/items.py G 957            the items of the meeting, 170 characters each (--full, before or
+                              after the clip: 300 of text)
+  S/items.py G 957 word word  the items that hold every word (the reader chooses the words); a
+                              word is looked for at the start of a word, in the first 300
+                              characters of an item's text and no further: for words further on,
+                              search the agenda's text with mins.py --agenda
+  S/mins.py G 957 'pattern'   where a pattern of the reader's stands in the minutes, between which
+                              tallies; a space in a pattern stands for any white space
+  S/mins.py G 957 --tallies   each tally with the words before it. A tally's number is the index
+                              the sheet gives a row (`Its tally is index N`); an `Ayes:` label
+                              marked `no tally of the index` has no number and is not counted
   S/mins.py G 957 --at 41200 1500        the minutes from an offset
   S/mins.py G 957 --key-lines 41200 60000   between two offsets, the lines with a heading, a
                               motion, a tally, an amount or a case number
@@ -46,6 +60,10 @@ the reader was given, written here as G: --run RUN --sheet SHEET --class CLASS [
   S/put.py G --rows ROWS --out FILE n item 'quote' 'note'   write the reading of row n
   put.py writes nothing for a row outside ROWS, for an answer the row's question does not allow,
   or for a quotation that is empty, over 200 characters or not in the minutes of the row's meeting.
+  A reader runs the aids and no other program on the sample, the minutes or the agendas. The
+  output of an aid may be passed through a plain filter that only narrows what is shown (grep,
+  head, tail, cut, sed -n, awk printing lines) and writes no file; a row whose view was narrowed
+  is still read whole before it is answered.
 
 What the sheet shows
   For a row, the minutes' own words about the vote: its unit (the document the vote is on, from
@@ -72,8 +90,22 @@ A row that asks "which item"
     a document: to suspend the rules, to let someone speak, on speaking time, to cut off debate, to
     challenge the chair, to recess, to adjourn, to go into executive session, to approve minutes
     or the agenda's order. Answer none.
+  - A motion to close the nominations for an appointment only governs how the meeting is run:
+    answer none, and name the appointment's item in the note. The vote that makes the appointment
+    takes the appointment's item. (The operator's ruling, 2026-12-29: "procedural".)
+  - The motion, at the virtual meetings of 2021, to affirm the status of the proposed actions
+    contained on the agenda only governs how the meeting is run: answer none. (The operator's
+    ruling, 2026-12-29: "procedural".)
   - A document that is not on the agenda as listed (a resolution from the floor, an item added at
     the meeting, a matter the items of the sheet do not hold) takes none. The note says so.
+  - An item of an addendum that the sheet lists is on the agenda as listed: it is answered by the
+    number the sheet lists it under, and the note says `addendum`.
+  - An item the sheet lists with a marker and no text is an item like any other. What it is about
+    is read from the agenda's text (mins.py --agenda, by its printed number or its marker); where
+    that shows it is the vote's matter, answer its number and say in the note that the agenda was
+    read; where the agenda's text does not show what it is about, it is not answered on a guess:
+    give the answer the other items and the minutes support and say `unsure` and
+    `item N has no text` in the note.
   - The item must be the same matter, not a like one: the same party, address, case number, amount
     or subject. Two demolitions at two addresses are two items. Where the agenda lists the same text
     twice, or two items equally fit, give the one the reading holds likelier and name the other in
@@ -131,4 +163,12 @@ What differs from the pilot's conventions.txt (M8 of plan birmingham-vote-linkin
   7. A "which item" row whose vote is the consent agenda's own has a rule (added by the directing
      session after M6 and before any row of either sample was read): the pilot's reader answered
      such a row none, and the comparison could not then count a consent vote left unlinked.
+  8. Changed by the directing session after the rehearsal's reading (M7) and the mended aids (M8),
+     and before any row of the final sample was drawn or read: the tools section says what the
+     mended aids do (the shared arguments as an array under zsh, --log, view.py's limit, where
+     --full stands, how a word and a pattern are looked for, how tallies are numbered) and that
+     plain filters on an aid's output are permitted; and four rules for an answer are added, on
+     which the rehearsal's readers had no line: a motion to close nominations and the motion to
+     affirm the status of the agenda (both by the operator's ruling of 2026-12-29), an addendum
+     item the sheet lists, and an item listed with a marker and no text.
   Nothing else of the pilot's rules for an answer is changed.
