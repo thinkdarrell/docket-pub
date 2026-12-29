@@ -1,358 +1,358 @@
 n	stratum	vote_id	clip	meeting_date	proposal	method	reason	item_id	printed_number	evidence	proposed	quote	operator	operator_note
-1	2013	7732	673	2013-07-09	unlinked		no_candidate				right			
-2	consent_section	2787	1508	2021-11-02	link	consent_section		11685	31	37 consent items	right			
-3	consent_section	4496	1104	2018-04-17	link	consent_section		24143	68	77 consent items	right			
-4	text	2916	1491	2021-08-10	link	text		12575	8	0.921 over 0.473	right			
-5	consent_section	3128	1418	2021-02-09	link	consent_section		55521	37	49 consent items	right			
-6	consent_section	7497	703	2013-12-03	link	consent_section		40482	19	62 consent items	right			
-7	consent_section	2867	1497	2021-08-31	link	consent_section		12353	61	56 consent items	right			
-8	text	4535	1100	2018-03-27	link	text		24375	6	0.892 over 0.321	right			
-9	consent_section	2814	1505	2021-10-19	link	consent_section		11815	9	35 consent items	right			
-10	consent_section	4553	1099	2018-03-20	link	consent_section		24445	57	90 consent items	right			
-11	consent_section	2867	1497	2021-08-31	link	consent_section		12329	28	56 consent items	right			
-12	consent_section	4621	1085	2018-01-09	link	consent_section		24998	17	54 consent items	right			
-13	consent_section	4347	1120	2018-07-17	link	consent_section		23062	85	93 consent items; disposed: 23078	right			
-14	consent_section	4260	1123	2018-08-07	link	consent_section		22765	55	85 consent items	right			
-15	consent_section	7516	702	2013-11-26	link	consent_section		40627	71	55 consent items; disposed: 40646	right			
-16	consent_section	7599	687	2013-10-01	link	consent_section		41033	7	75 consent items; disposed: 41126 41130	right			
-17	consent_section	3116	1420	2021-02-23	link	consent_section		13989	8	23 consent items	right			
-18	2013	7809	665	2013-05-21	unlinked		no_candidate				right			
-19	consent_section	2867	1497	2021-08-31	link	consent_section		12320	19	56 consent items	right			
-20	case_number	3072	1433	2021-03-23	link	case_number		13790	2	ZAC202000024	right			
-21	consent_section	2831	1502	2021-10-05	link	consent_section		11991	45	78 consent items	right			
-22	consent_section	8034	630	2013-01-02	link	consent_section		43700	6	5 consent items	right			
-23	amount	3101	1421	2021-03-02	link	amount		13947	4	70000.00	right			
-24	consent_section	2732	1517	2021-12-29	link	consent_section		11120	8	20 consent items	right			
-25	consent_section	7497	703	2013-12-03	link	consent_section		40472	9	62 consent items	right			
-26	consent_section	4249	1125	2018-08-21	link	consent_section		22620	41	60 consent items	right			
-27	consent_section	4207	1131	2018-09-25	link	consent_section		22252	13	26 consent items	right			
-28	consent_section	7924	653	2013-03-19	link	consent_section		42923	9	35 consent items	right			
-29	2021	2830	1502	2021-10-05	unlinked		no_candidate				right			
-30	consent_section	7815	664	2013-05-14	link	consent_section		42353	33	52 consent items	right			
-31	consent_section	4490	1105	2018-04-24	link	consent_section		24005	57	107 consent items	right			
-32	consent_section	3070	1433	2021-03-23	link	consent_section		13775	46	43 consent items	right			
-33	consent_section	4521	1100	2018-03-27	link	consent_section		24340	11	33 consent items	right			
-34	consent_section	4260	1123	2018-08-07	link	consent_section		22792	81	85 consent items	right			
-35	consent_section	7783	666	2013-05-28	link	consent_section		42130	15	89 consent items	right			
-36	consent_section	4496	1104	2018-04-17	link	consent_section		24126	50	77 consent items	right			
-37	consent_section	4521	1100	2018-03-27	link	consent_section		24358	32	33 consent items	right			
-38	consent_section	8032	631	2013-01-08	link	consent_section		43665	59	71 consent items	right			
-39	consent_section	4490	1105	2018-04-24	link	consent_section		23987	39	107 consent items	right			
-40	consent_section	2897	1492	2021-08-17	link	consent_section		12495	16	33 consent items	right			
-41	cited_number	4270	1122	2018-07-31	link	cited_number		22834	5	1632-18	right			
-42	consent_section	4116	1142	2018-11-27	link	consent_section		21655	15	47 consent items; disposed: 21645 21646	right			
-43	consent_section	4621	1085	2018-01-09	link	consent_section		25007	26	54 consent items	right			
-44	amount	7847	662	2013-04-30	link	amount		42529	58	18634.72	right			
-45	consent_section	4571	1092	2018-02-13	link	consent_section		24724	19	23 consent items	right			
-46	consent_section	7626	685	2013-09-24	link	consent_section		41191	25	72 consent items	right			
-47	consent_section	7798	665	2013-05-21	link	consent_section		42268	34	48 consent items; disposed: 42309	right			
-48	consent_section	4240	1126	2018-08-28	link	consent_section		22531	32	50 consent items	right			
-49	consent_section	4267	1122	2018-07-31	link	consent_section		22889	57	3 consent items	wrong	BE IT RESOLVED by the Council of the City of Birmingham that the employee ‘EXPENSE’ of the following be and the same is hereby approved for payment:		
-50	consent_section	7736	673	2013-07-09	link	consent_section		41834	31	38 consent items	right			
-51	consent_section	4137	1141	2018-11-20	link	consent_section		21756	43	52 consent items	right			
-52	consent_section	4345	1121	2018-07-24	link	consent_section		22919	10	45 consent items; disposed: 22965	right			
-53	text	4557	1096	2018-03-06	link	text		24564	1	0.898 over 0.438	right			
-54	consent_section	7448	715	2013-12-17	link	consent_section		40357	20	20 consent items	right			
-55	consent_section	3012	1454	2021-05-25	link	consent_section		13329	15	17 consent items	right			
-56	2013	7655	684	2013-09-17	unlinked		no_candidate				right			
-57	consent_section	4604	1087	2018-01-23	link	consent_section		24868	5	81 consent items	right			
-58	consent_section	4556	1096	2018-03-06	link	consent_section		24541	30	45 consent items	right			
-59	consent_section	4240	1126	2018-08-28	link	consent_section		22538	39	50 consent items	right			
-60	consent_section	4249	1125	2018-08-21	link	consent_section		22642	64	60 consent items	right			
-61	consent_section	4496	1104	2018-04-17	link	consent_section		24156	81	77 consent items	right			
-62	consent_section	7448	715	2013-12-17	link	consent_section		40352	14	20 consent items	right			
-63	consent_section	4490	1105	2018-04-24	link	consent_section		23984	36	107 consent items	right			
-64	consent_section	4116	1142	2018-11-27	link	consent_section		21683	44	47 consent items; disposed: 21645 21646	right			
-65	consent_section	8032	631	2013-01-08	link	consent_section		43663	57	71 consent items	right			
-66	consent_section	4448	1110	2018-05-22	link	consent_section		23669	27	42 consent items; disposed: 23690	right			
-67	no_item	3069	1433	2021-03-23	no_item		procedural				right			
-68	consent_section	3012	1454	2021-05-25	link	consent_section		13340	21	17 consent items	right			
-69	consent_section	4571	1092	2018-02-13	link	consent_section		24726	21	23 consent items	right			
-70	2018	4537	1100	2018-03-27	unlinked		no_candidate				cannot tell	Dan Johnson, Landfill Supervisor, Public Works, Orange Beach, AL, $867.78, April 2-4, 2018 to attend Solid Waste Association of North America		
-71	consent_section	3128	1418	2021-02-09	link	consent_section		55507	23	49 consent items	right			
-72	consent_section	2831	1502	2021-10-05	link	consent_section		11980	33	78 consent items	right			
-73	amount	4301	1122	2018-07-31	link	amount		22865	34	3046.00	right			
-74	2018	4338	1121	2018-07-24	unlinked		no_candidate				right			
-75	consent_section	8015	635	2013-01-29	link	consent_section		43352	15	26 consent items	right			
-76	consent_section	4104	1143	2018-12-04	link	consent_section		21622	52	47 consent items	right			
-77	case_number	4326	1122	2018-07-31	link	case_number		22894	61	ZAC201800009	right			
-78	consent_section	4249	1125	2018-08-21	link	consent_section		22591	6	60 consent items	right			
-79	text	4111	1143	2018-12-04	link	text		21632	53	0.852 over 0.340	right			
-80	consent_section	4207	1131	2018-09-25	link	consent_section		22262	26	26 consent items	right			
-81	2018	4343	1121	2018-07-24	unlinked		no_candidate				right			
-82	consent_section	2944	1484	2021-07-20	link	consent_section		12725	2	46 consent items	right			
-83	amount	4306	1122	2018-07-31	link	amount		22870	39	14264.74	right			
-84	text	2820	1504	2021-10-12	link	text		11934	28	0.998 over 0.663	right			
-85	consent_section	4448	1110	2018-05-22	link	consent_section		23686	44	42 consent items; disposed: 23690	right			
-86	consent_section	4571	1092	2018-02-13	link	consent_section		24718	13	23 consent items	right			
-87	consent_section	7911	654	2013-03-26	link	consent_section		42861	22	38 consent items	right			
-88	2013	7730	675	2013-07-23	unlinked		no_candidate				right			
-89	consent_section	7516	702	2013-11-26	link	consent_section		40566	4	55 consent items; disposed: 40646	right			
-90	2018	4395	1115	2018-06-19	unlinked		two_or_more				should link	ORDINANCE TO ADOPT THE STORM WATER FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2019		
-91	consent_section	4347	1120	2018-07-17	link	consent_section		23050	73	93 consent items; disposed: 23078	right			
-92	consent_section	8032	631	2013-01-08	link	consent_section		43625	18	71 consent items	right			
-93	consent_section	2818	1504	2021-10-12	link	consent_section		11883	18	62 consent items	right			
-94	consent_section	4347	1120	2018-07-17	link	consent_section		22986	8	93 consent items; disposed: 23078	right			
-95	text	7501	703	2013-12-03	link	text		40539	44	0.952 over 0.403	right			
-96	consent_section	4234	1127	2018-09-04	link	consent_section		22441	12	48 consent items	right			
-97	text	2919	1491	2021-08-10	link	text		12577	10	0.649 over 0.335	right			
-98	2013	7790	666	2013-05-28	unlinked		no_candidate				right			
-99	2018	4532	1100	2018-03-27	unlinked		no_candidate				right			
-100	consent_section	4448	1110	2018-05-22	link	consent_section		23660	18	42 consent items; disposed: 23690	right			
-101	consent_section	7924	653	2013-03-19	link	consent_section		42943	32	35 consent items	right			
-102	amount	7843	662	2013-04-30	link	amount		42526	48	5185000.00	right			
-103	consent_section	7650	684	2013-09-17	link	consent_section		41313	52	48 consent items	right			
-104	consent_section	7650	684	2013-09-17	link	consent_section		41275	2	48 consent items	right			
-105	consent_section	4116	1142	2018-11-27	link	consent_section		21671	32	47 consent items; disposed: 21645 21646	right			
-106	consent_section	7661	682	2013-09-03	link	consent_section		41415	63	75 consent items	right			
-107	consent_section	2832	1501	2021-09-28	link	consent_section		12049	7	53 consent items	right			
-108	consent_section	2956	1481	2021-07-13	link	consent_section		12849	54	64 consent items	right			
-109	text	7664	682	2013-09-03	link	text		41452	64	0.860 over 0.428	right			
-110	consent_section	7798	665	2013-05-21	link	consent_section		42283	51	48 consent items; disposed: 42309	right			
-111	consent_section	2732	1517	2021-12-29	link	consent_section		11116	4	20 consent items	right			
-112	consent_section	7911	654	2013-03-26	link	consent_section		42871	33	38 consent items	cannot tell	Janice Johnson-Browne Survey: Tuxedo Park $970.29		
-113	consent_section	7650	684	2013-09-17	link	consent_section		41300	38	48 consent items	wrong	NOTE: The following matters were withdrawn: A Resolution determining that the building or structure located at 813 – 37th Place North, Birmingham, to be unsafe		
-114	consent_section	7626	685	2013-09-24	link	consent_section		41231	76	72 consent items	right			
-115	consent_section	4553	1099	2018-03-20	link	consent_section		24454	66	90 consent items	right			
-116	consent_section	4104	1143	2018-12-04	link	consent_section		21588	15	47 consent items	right			
-117	amount	2875	1497	2021-08-31	link	amount		12373	48	10000.00	right			
-118	consent_section	7964	645	2013-03-05	link	consent_section		43064	27	40 consent items	right			
-119	consent_section	7516	702	2013-11-26	link	consent_section		40606	50	55 consent items; disposed: 40646	right			
-120	consent_section	2831	1502	2021-10-05	link	consent_section		11971	22	78 consent items	right			
-121	amount	7919	654	2013-03-26	link	amount		42902	43	30867.00	right			
-122	consent_section	2814	1505	2021-10-19	link	consent_section		11840	44	35 consent items	right			
-123	consent_section	2956	1481	2021-07-13	link	consent_section		12837	42	64 consent items	right			
-124	consent_section	2956	1481	2021-07-13	link	consent_section		12854	59	64 consent items	right			
-125	consent_section	7599	687	2013-10-01	link	consent_section		41034	8	75 consent items; disposed: 41126 41130	right			
-126	consent_section	2737	1516	2021-12-21	link	consent_section		11230	94	102 consent items	right			
-127	consent_section	7661	682	2013-09-03	link	consent_section		41419	69	75 consent items	right			
-128	consent_section	7626	685	2013-09-24	link	consent_section		41223	68	72 consent items	right			
-129	consent_section	7783	666	2013-05-28	link	consent_section		42146	31	89 consent items	right			
-130	consent_section	4137	1141	2018-11-20	link	consent_section		21760	46	52 consent items	right			
-131	amount	2954	1484	2021-07-20	link	amount		12785	56	1141.95	right			
-132	text+order	7607	687	2013-10-01	link	text+order		41147	49	0.980 over 0.967	wrong	AN ORDINANCE TO ADOPT THE TAX INCREMENT FINANCING FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014		
-133	text	7457	715	2013-12-17	link	text		40378	9	0.984 over 0.508	right			
-134	amount	7503	703	2013-12-03	link	amount		40541	48	400000.00	right			
-135	case_number	7697	679	2013-08-20	link	case_number		41565	13	ZAC201300013	right			
-136	cited_number	2952	1484	2021-07-20	link	cited_number		12782	54	2349-20	right			
-137	amount	7631	685	2013-09-24	link	amount		41252	40	150000.00 1959686.20 2566187.00 756500.80	right			
-138	2013	8012	635	2013-01-29	unlinked		no_candidate				right			
-139	text	7665	682	2013-09-03	link	text		41453	58	0.813 over 0.445	right			
-140	amount	2797	1508	2021-11-02	link	amount		11712	18	500000.00	right			
-141	amount	2922	1491	2021-08-10	link	amount		12579	13	25000.00	right			
-142	case_number	7462	715	2013-12-17	link	case_number		40386	40	ZAC201300023	right			
-143	2013	7464	715	2013-12-17	unlinked		no_candidate				right			
-144	text	7912	654	2013-03-26	link	text		42888	52	0.940 over 0.259	right			
-145	case_number	3112	1421	2021-03-02	link	case_number		13968	25	SUB202000065	right			
-146	2018	4115	1143	2018-12-04	unlinked		no_candidate				right			
-147	2013	7672	682	2013-09-03	unlinked		no_candidate				right			
-148	text	7519	702	2013-11-26	link	text		40643	37	0.758 over 0.185	right			
-149	2013	7590	687	2013-10-01	unlinked		no_candidate				right			
-150	amount	4314	1122	2018-07-31	link	amount		22878	47	6701.08	right			
-151	2013	7638	684	2013-09-17	unlinked		no_candidate				should link	hereby appoints Sheila Tyson to serve the remaining term of the period 2009-2013 for Council District 6.		
-152	text	7716	676	2013-07-30	link	text		41667	14	0.580 over 0.128	right			
-153	text	4329	1122	2018-07-31	link	text		22896	65	0.915 over 0.377	right			
-154	2018	4447	1110	2018-05-22	unlinked		no_candidate				right			
-155	amount	7633	685	2013-09-24	link	amount		41254	85	14920.00 1532.00 6328.00 7060.00	right			
-156	case_number	4613	1087	2018-01-23	link	case_number		24964	94	ZAC201700013	right			
-157	text+series	4279	1122	2018-07-31	link	text+series		22842	12	0.818 over 0.500	right			
-158	2018	4335	1122	2018-07-31	unlinked		no_candidate				right			
-159	2013	7861	662	2013-04-30	unlinked		no_candidate				right			
-160	text	4492	1105	2018-04-24	link	text		24065	65	0.818 over 0.183	right			
-161	case_number	8035	630	2013-01-02	link	case_number		43711	1	SUB201200041	right			
-162	amount	4373	1117	2018-07-03	link	amount		23193	20	129681.04 3152900.04	right			
-163	amount	2813	1505	2021-10-19	link	amount		11854	23	0.60	right			
-164	amount	7668	682	2013-09-03	link	amount		41451	88	285000.00	right			
-165	2013	7814	664	2013-05-14	unlinked		no_candidate				right			
-166	text	7524	701	2013-11-19	link	text		40700	5	0.945 over 0.392	right			
-167	2013	7713	677	2013-08-06	unlinked		no_candidate				right			
-168	2018	4489	1105	2018-04-24	unlinked		no_candidate				right			
-169	2018	4599	1088	2018-01-30	unlinked		no_candidate				right			
-170	2018	4113	1143	2018-12-04	unlinked		no_candidate				right			
-171	text	4317	1122	2018-07-31	link	text		22882	51	0.976 over 0.600	right			
-172	text	4318	1122	2018-07-31	link	text		22883	52	0.949 over 0.200	right			
-173	amount	2804	1505	2021-10-19	link	amount		11847	25	1000000.00	right			
-174	2018	4346	1121	2018-07-24	unlinked		no_candidate				right			
-175	text	4500	1104	2018-04-17	link	text		24162	34	0.692 over 0.129	right			
-176	amount	3109	1421	2021-03-02	link	amount		13957	12	50000.00	right			
-177	2013	7859	662	2013-04-30	unlinked		no_candidate				right			
-178	2013	7649	684	2013-09-17	unlinked		no_candidate				right			
-179	2018	4488	1105	2018-04-24	unlinked		no_candidate				right			
-180	amount	4245	1126	2018-08-28	link	amount		22573	20	161279.00	right			
-181	text	2774	1511	2021-11-23	link	text		11480	10	0.645 over 0.164	right			
-182	amount	4290	1122	2018-07-31	link	amount		22854	23	800.00	right			
-183	2013	7795	666	2013-05-28	unlinked		no_candidate				right			
-184	text	4618	1087	2018-01-23	link	text		24955	25	0.826 over 0.408	right			
-185	no_item	7857	662	2013-04-30	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on appointing James Stewart		
-186	case_number	4107	1143	2018-12-04	link	case_number		21628	6	SUB201800057	right			
-187	amount	4593	1088	2018-01-30	link	amount		24849	9	26350.00 6587.50	right			
-188	2013	7840	662	2013-04-30	unlinked		no_candidate				right			
-189	2013	8028	631	2013-01-08	unlinked		no_candidate				right			
-190	2018	4506	1104	2018-04-17	unlinked		no_candidate				right			
-191	amount	3106	1421	2021-03-02	link	amount		13953	9	90000.00	right			
-192	2018	4421	1112	2018-06-05	unlinked		no_candidate				right			
-193	text	4238	1127	2018-09-04	link	text		22485	2	0.924 over 0.210	right			
-194	amount	7972	645	2013-03-05	link	amount		43095	49	33750.00	wrong	by appropriating $9,000,000.00 to Street Resurfacing, funds to be repaid from bond proceeds,” be deferred to the regular meeting Tuesday, March 12, 2013		
-195	amount	7458	715	2013-12-17	link	amount		40379	13	375000.00	right			
-196	no_item	3099	1421	2021-03-02	no_item		procedural				right			
-197	amount	8019	631	2013-01-08	link	amount		43685	76	20000.00	right			
-198	text	2961	1481	2021-07-13	link	text		12869	69	0.894 over 0.222	right			
-199	case_number	4608	1087	2018-01-23	link	case_number		24959	73	SUB201700083	right			
-200	text	4408	1115	2018-06-19	link	text		23394	36	0.739 over 0.293	right			
-201	text	7782	668	2013-06-04	link	text		42105	4	0.752 over 0.289	right			
-202	case_number	2801	1507	2021-10-26	link	case_number		11788	3	ZAC202100013	right			
-203	text	2792	1508	2021-11-02	link	text		11707	11	0.974 over 0.351	right			
-204	text+order	4273	1122	2018-07-31	link	text+order		22838	8	0.926 over 0.914	right			
-205	2013	7616	687	2013-10-01	unlinked		two_or_more				should link	AN ORDINANCE TO ADOPT THE DEBT SERVICE FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014		
-206	2013	7929	653	2013-03-19	unlinked		no_candidate				right			
-207	amount	3102	1421	2021-03-02	link	amount		13948	5	45000.00	right			
-208	case_number	4262	1123	2018-08-07	link	case_number		22809	1	ZAC201700012	right			
-209	cited_number	4316	1122	2018-07-31	link	cited_number		22881	50	832-18	right			
-210	text	4295	1122	2018-07-31	link	text		22859	28	0.849 over 0.403	right			
-211	text	7695	679	2013-08-20	link	text		41571	19	0.667 over 0.442	right			
-212	amount	2902	1492	2021-08-17	link	amount		12527	7	40141.36	right			
-213	text	4596	1088	2018-01-30	link	text		24851	15	0.940 over 0.204	right			
-214	2018	4548	1099	2018-03-20	unlinked		two_or_more				should link	OBLIGATION WARRANT, SERIES 2018 LRSRF-02 OF THE CITY OF BIRMINGHAM, ALABAMA IN A MAXIMUM PRINCIPAL AMOUNT NOT TO EXCEED $467,000		
-215	amount	4561	1096	2018-03-06	link	amount		24558	47	1685.70	wrong	Desmond Wilson, Media Specialist, City Council, Washington, DC, $1,685.70, March 10-13, 2018 to attend National League of Cities Congressional City Conference		
-216	text	4256	1125	2018-08-21	link	text		22655	31	0.835 over 0.203	right			
-217	text+series	7466	715	2013-12-17	link	text+series		40377	8	0.750 over 0.400	right			
-218	amount	7517	702	2013-11-26	link	amount		40641	31	187000.00	right			
-219	text	4405	1115	2018-06-19	link	text		23390	26	0.784 over 0.444	right			
-220	2018	4452	1110	2018-05-22	unlinked		no_candidate				right			
-221	text	2777	1511	2021-11-23	link	text		11479	6	0.865 over 0.245	right			
-222	2018	4597	1088	2018-01-30	unlinked		no_candidate				right			
-223	text	4502	1104	2018-04-17	link	text		24163	35	0.702 over 0.275	right			
-224	text	4125	1142	2018-11-27	link	text		21705	58	0.937 over 0.764	right			
-225	2018	4340	1121	2018-07-24	unlinked		no_candidate				right			
-226	amount	2741	1516	2021-12-21	link	amount		11254	54	65034.62	right			
-227	case_number	2839	1501	2021-09-28	link	case_number		12107	61	ZAC202100013	right			
-228	no_item	4106	1143	2018-12-04	no_item		procedural				right			
-229	cited_number	7784	666	2013-05-28	link	cited_number		42225	57	13-74	right			
-230	text	7641	684	2013-09-17	link	text		41328	25	0.817 over 0.399	right			
-231	text	2945	1484	2021-07-20	link	text		12774	16	0.959 over 0.246	right			
-232	2018	4417	1112	2018-06-05	unlinked		no_candidate				right			
-233	text	2790	1508	2021-11-02	link	text		11706	7	0.773 over 0.420	right			
-234	case_number	2925	1491	2021-08-10	link	case_number		12583	37	ZAC202100014	right			
-235	amount	4309	1122	2018-07-31	link	amount		22873	42	8564.00	right			
-236	amount	2819	1504	2021-10-12	link	amount		11932	27	57600.00	right			
-237	case_number	4350	1120	2018-07-17	link	case_number		23082	97	SUB201800034	right			
-238	text	7918	654	2013-03-26	link	text		42901	37	0.988 over 0.340	right			
-239	amount	4140	1141	2018-11-20	link	amount		21782	16	117000.00	right			
-240	text+order	7606	687	2013-10-01	link	text+order		41147	49	0.983 over 0.967	wrong	AN ORDINANCE TO ADOPT THE GENERAL BOND DEBT RESERVE FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014		
-241	amount	2874	1497	2021-08-31	link	amount		12367	39	1.00	right			
-242	amount	4280	1122	2018-07-31	link	amount		22843	13	200000.00	right			
-243	text	7598	687	2013-10-01	link	text		41123	4	0.852 over 0.202	right			
-244	text	8008	635	2013-01-29	link	text		43402	39	0.753 over 0.178	right			
-245	text	3131	1418	2021-02-09	link	text		55487	3	0.947 over 0.732	right			
-246	text+series	7453	715	2013-12-17	link	text+series		40376	7	0.800 over 0.500	right			
-247	text	4299	1122	2018-07-31	link	text		22863	32	0.889 over 0.603	right			
-248	text	7460	715	2013-12-17	link	text		40382	36	0.569 over 0.134	right			
-249	text	7663	682	2013-09-03	link	text		41442	62	0.596 over 0.187	right			
-250	text	2914	1491	2021-08-10	link	text		12573	6	0.874 over 0.277	right			
-251	text	7999	635	2013-01-29	link	text		43395	12	0.917 over 0.756	right			
-252	text	7921	654	2013-03-26	link	text		42904	45	0.956 over 0.321	right			
-253	case_number	4494	1105	2018-04-24	link	case_number		24067	111	SUB201800015	right			
-254	text	4246	1126	2018-08-28	link	text		22574	59	0.962 over 0.168	right			
-255	case_number	4242	1126	2018-08-28	link	case_number		22567	16	SUB201700077	right			
-256	cited_number	7683	680	2013-08-27	link	cited_number		41531	63	1534-13	right			
-257	2021	2746	1516	2021-12-21	unlinked		no_candidate				should link	to the Board of Directors of the Birmingham Civil Rights Institute, Inc. for a term expiring September 1, 2023, be and hereby is confirmed		
-258	text	4559	1096	2018-03-06	link	text		24567	10	0.737 over 0.282	right			
-259	text+order	7609	687	2013-10-01	link	text+order		41147	49	0.967 over 0.967	wrong	AN ORDINANCE TO ADOPT THE HIGHWAY IMPROVEMENT FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014		
-260	text	4143	1141	2018-11-20	link	text		21787	21	0.993 over 0.447	right			
-261	text	7522	701	2013-11-19	link	text		40692	41	0.804 over 0.546	wrong	Declaration of Vacation executed by WF Real Property Resources and Mortgage Realty, LLC, being the owners		
-262	text	2812	1505	2021-10-19	link	text		11853	22	0.953 over 0.711	right			
-263	amount	4560	1096	2018-03-06	link	amount		24558	47	1685.70	wrong	Desmond Wilson, Media Specialist, City Council, Washington, DC, $1,685.70, March 10-13, 2018 to attend National League of Cities Congressional City Conference		
-264	amount	4313	1122	2018-07-31	link	amount		22877	46	7778.12	right			
-265	cited_number	2823	1504	2021-10-12	link	cited_number		11941	1	2399-18	right			
-266	text	7680	680	2013-08-27	link	text		41528	39	0.972 over 0.237	right			
-267	text	4522	1100	2018-03-27	link	text		24371	16	0.955 over 0.273	right			
-268	text	4420	1112	2018-06-05	link	text		23535	8	0.902 over 0.344	right			
-269	text	7792	666	2013-05-28	link	text		42238	6	0.992 over 0.209	right			
-270	text	4406	1115	2018-06-19	link	text		23390	26	0.784 over 0.444	right			
-271	text	8020	631	2013-01-08	link	text		43684	75	0.992 over 0.236	right			
-272	amount	4305	1122	2018-07-31	link	amount		22869	38	3619.20	right			
-273	case_number	4105	1143	2018-12-04	link	case_number		21627	5	SUB201800033	right			
-274	amount	4147	1141	2018-11-20	link	amount		21786	20	181250.00	right			
-275	text	4404	1115	2018-06-19	link	text		23389	25	0.645 over 0.283	right			
-276	no_item	7449	715	2013-12-17	no_item		procedural				should link	Councilmember Scales made a substitute motion to change the linear feet to 5,000 feet which motion was seconded by Councilmember Hoyt		
-277	text	3133	1418	2021-02-09	link	text		55489	5	0.960 over 0.642	right			
-278	case_number	3071	1433	2021-03-23	link	case_number		13789	1	ZAC202000023	right			
-279	cited_number	7810	665	2013-05-21	link	cited_number		42316	1	04-96	right			
-280	case_number	2869	1497	2021-08-31	link	case_number		12363	2	ZAC202100001	right			
-281	case_number	7595	687	2013-10-01	link	case_number		41107	113	ZAC201300016	right			
-282	no_item	7834	663	2013-05-07	no_item		procedural				right			
-283	2021	2745	1516	2021-12-21	unlinked		no_candidate				right			
-284	case_number	2898	1492	2021-08-17	link	case_number		12523	1	ZAC202100002	right			
-285	case_number	7597	687	2013-10-01	link	case_number		41120	2	ZAC201300013	right			
-286	case_number	3111	1421	2021-03-02	link	case_number		13967	24	SUB201900001	right			
-287	case_number	7445	717	2013-12-31	link	case_number		40295	1	ZAC201300022	right			
-288	2021	2862	1498	2021-09-07	unlinked		no_candidate				should link	7, Section 14 of the City of Birmingham Zoning Ordinance, Ordinance No. 15-133, as amended, is hereby amended to read as follows: SECTION 14. NONCONFORMING SIGNS		
-289	2021	2828	1502	2021-10-05	unlinked		no_candidate				right			
-290	case_number	7966	645	2013-03-05	link	case_number		43092	48	ZAC201300001	right			
-291	text+series	7454	715	2013-12-17	link	text+series		40376	7	0.800 over 0.500	right			
-292	case_number	7779	668	2013-06-04	link	case_number		42108	1	ZAC201300003	right			
-293	case_number	8002	635	2013-01-29	link	case_number		43399	2	ZAC201200021	right			
-294	cited_number	7853	662	2013-04-30	link	cited_number		42537	1	90-130	right			
-295	case_number	2775	1511	2021-11-23	link	case_number		11481	18	SUB202100066	right			
-296	case_number	7797	666	2013-05-28	link	case_number		42233	1	ZAC201300005	right			
-297	text+order	4403	1115	2018-06-19	link	text+order		23388	24	0.629 over 0.536	right			
-298	case_number	7690	679	2013-08-20	link	case_number		41564	12	ZAC201300009	right			
-299	text+order	4400	1115	2018-06-19	link	text+order		23385	21	0.961 over 0.925	right			
-300	no_item	7832	663	2013-05-07	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on appointing James Stewart		
-301	text+order	4401	1115	2018-06-19	link	text+order		23386	22	0.973 over 0.925	right			
-302	case_number	4241	1126	2018-08-28	link	case_number		22565	1	ZAC201800009	right			
-303	case_number	4607	1087	2018-01-23	link	case_number		24958	72	SUB201700075	right			
-304	2021	2789	1508	2021-11-02	unlinked		no_candidate				should link	I recommend the above appropriation in the amount of $36,018.00.		
-305	no_item	4208	1131	2018-09-25	no_item		procedural				right			
-306	case_number	3118	1420	2021-02-23	link	case_number		14011	25	ZAC202000023	right			
-307	case_number	2949	1484	2021-07-20	link	case_number		12779	51	SUB202100037	right			
-308	case_number	4503	1104	2018-04-17	link	case_number		24165	83	ZAC201800001	right			
-309	case_number	7594	687	2013-10-01	link	case_number		41106	112	ZAC201300014	right			
-310	case_number	4605	1087	2018-01-23	link	case_number		24954	1	ZAC201700016	right			
-311	text+order	7610	687	2013-10-01	link	text+order		41147	49	0.972 over 0.967	wrong	AN ORDINANCE TO ADOPT THE FUEL TAX FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014		
-312	case_number	7500	703	2013-12-03	link	case_number		40537	36	SUB201300035	right			
-313	case_number	4491	1105	2018-04-24	link	case_number		24062	1	ZAC201700010	right			
-314	text+series	4333	1122	2018-07-31	link	text+series		22830	3	1.000 over 0.000	right			
-315	2021	2859	1498	2021-09-07	unlinked		no_candidate				right			
-316	cited_number	4573	1092	2018-02-13	link	cited_number		24735	25	1451-16 1453-16	right			
-317	no_item	3127	1418	2021-02-09	no_item		procedural				right			
-318	cited_number	7806	665	2013-05-21	link	cited_number		42316	1	04-96	right			
-319	2021	2733	1516	2021-12-21	unlinked		no_candidate				right			
-320	case_number	4243	1126	2018-08-28	link	case_number		22570	17	SUB201800030	right			
-321	no_item	7856	662	2013-04-30	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on the nomination of Varick Taylor		
-322	cited_number	4536	1100	2018-03-27	link	cited_number		24376	7	1451-16 1453-16	right			
-323	text+series	4334	1122	2018-07-31	link	text+series		22833	4	1.000 over 0.000	right			
-324	2021	2901	1492	2021-08-17	unlinked		no_candidate				should link	Declaration of Vacation executed by the Arlington Redevelopment LLC, being the owner		
-325	text+series	2740	1516	2021-12-21	link	text+series		11253	53	0.800 over 0.250	right			
-326	2021	2955	1484	2021-07-20	unlinked		no_candidate				should link	Michael Pickett, Lieutenant, Police Department, Washington, DC, $1,080.89, July 28-29, 2021 to attend Executive Meetings.		
-327	no_item	7858	662	2013-04-30	no_item		procedural				right			
-328	2021	2829	1502	2021-10-05	unlinked		no_candidate				right			
-329	2021	2821	1504	2021-10-12	unlinked		no_candidate				should link	controlled by the Guaranteed Energy Cost Savings Act, ALA. CODE § 41-16-143 (the “Act”); and		
-330	cited_number	7785	666	2013-05-28	link	cited_number		42225	57	13-74	right			
-331	no_item	7866	662	2013-04-30	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on appointing Sheila Tyson		
-332	2021	2816	1505	2021-10-19	unlinked		no_candidate				should link	adopt and approve the Division “G” Multi-Jurisdictional Hazard Mitigation Plan and is immediately made effective on, October 19, 2021.		
-333	2021	2734	1516	2021-12-21	unlinked		no_candidate				right			
-334	no_item	2861	1498	2021-09-07	no_item		procedural				right			
-335	2021	2827	1502	2021-10-05	unlinked		no_candidate				right			
-336	no_item	8006	635	2013-01-29	no_item		procedural				right			
-337	2021	2735	1516	2021-12-21	unlinked		no_candidate				right			
-338	text+order	4274	1122	2018-07-31	link	text+order		22838	8	0.926 over 0.914	right			
-339	no_item	7855	662	2013-04-30	no_item		procedural				right			
-340	no_item	7831	663	2013-05-07	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on the nomination of Varick Taylor		
-341	text+order	7603	687	2013-10-01	link	text+order		41148	48	0.993 over 0.981	right			
-342	2021	2738	1516	2021-12-21	unlinked		two_or_more				should link	The Public Right-of-Way to be vacated contains 12,786 square feet or 0.294 acres.		
-343	cited_number	7451	715	2013-12-17	link	cited_number		40373	1	90-130	right			
-344	text+series	4286	1122	2018-07-31	link	text+series		22849	19	1.000 over 0.000	right			
-345	2021	2860	1498	2021-09-07	unlinked		two_or_more				should link	For the property located at 4700 Richard Arrington Jr. Blvd N; situated in the NE ¼ of Section 20,		
-346	2021	2736	1516	2021-12-21	unlinked		no_candidate				right			
-347	cited_number	7450	715	2013-12-17	link	cited_number		40373	1	90-130	right			
-348	no_item	2824	1504	2021-10-12	no_item		procedural				right			
-349	text+series	7455	715	2013-12-17	link	text+series		40377	8	0.750 over 0.400	right			
-350	no_item	7854	662	2013-04-30	no_item		procedural				should link	The Council voted on the appointment of Sheila Tyson, as recommended by the Administration Committee		
-351	text+series	4285	1122	2018-07-31	link	text+series		22848	18	1.000 over 0.000	right			
-352	no_item	7833	663	2013-05-07	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on appointing Sheila Tyson		
-353	text+order	4544	1099	2018-03-20	link	text+order		24493	39	0.612 over 0.498	right			
-354	no_item	3015	1454	2021-05-25	no_item		procedural				right			
-355	2021	2744	1516	2021-12-21	unlinked		no_candidate				right			
-356	no_item	7830	663	2013-05-07	no_item		procedural				right			
-357	no_item	3115	1420	2021-02-23	no_item		procedural				right			
+1	2013	7732	673	2013-07-09	unlinked		no_candidate				right		right	
+2	consent_section	2787	1508	2021-11-02	link	consent_section		11685	31	37 consent items	right		right	
+3	consent_section	4496	1104	2018-04-17	link	consent_section		24143	68	77 consent items	right		right	
+4	text	2916	1491	2021-08-10	link	text		12575	8	0.921 over 0.473	right		right	
+5	consent_section	3128	1418	2021-02-09	link	consent_section		55521	37	49 consent items	right		right	
+6	consent_section	7497	703	2013-12-03	link	consent_section		40482	19	62 consent items	right		right	
+7	consent_section	2867	1497	2021-08-31	link	consent_section		12353	61	56 consent items	right		right	
+8	text	4535	1100	2018-03-27	link	text		24375	6	0.892 over 0.321	right		right	
+9	consent_section	2814	1505	2021-10-19	link	consent_section		11815	9	35 consent items	right		right	
+10	consent_section	4553	1099	2018-03-20	link	consent_section		24445	57	90 consent items	right		right	
+11	consent_section	2867	1497	2021-08-31	link	consent_section		12329	28	56 consent items	right		right	
+12	consent_section	4621	1085	2018-01-09	link	consent_section		24998	17	54 consent items	right		right	
+13	consent_section	4347	1120	2018-07-17	link	consent_section		23062	85	93 consent items; disposed: 23078	right		right	
+14	consent_section	4260	1123	2018-08-07	link	consent_section		22765	55	85 consent items	right		right	
+15	consent_section	7516	702	2013-11-26	link	consent_section		40627	71	55 consent items; disposed: 40646	right		right	
+16	consent_section	7599	687	2013-10-01	link	consent_section		41033	7	75 consent items; disposed: 41126 41130	right		right	
+17	consent_section	3116	1420	2021-02-23	link	consent_section		13989	8	23 consent items	right		right	
+18	2013	7809	665	2013-05-21	unlinked		no_candidate				right		right	
+19	consent_section	2867	1497	2021-08-31	link	consent_section		12320	19	56 consent items	right		right	
+20	case_number	3072	1433	2021-03-23	link	case_number		13790	2	ZAC202000024	right		right	
+21	consent_section	2831	1502	2021-10-05	link	consent_section		11991	45	78 consent items	right		right	
+22	consent_section	8034	630	2013-01-02	link	consent_section		43700	6	5 consent items	right		right	
+23	amount	3101	1421	2021-03-02	link	amount		13947	4	70000.00	right		right	
+24	consent_section	2732	1517	2021-12-29	link	consent_section		11120	8	20 consent items	right		right	
+25	consent_section	7497	703	2013-12-03	link	consent_section		40472	9	62 consent items	right		right	
+26	consent_section	4249	1125	2018-08-21	link	consent_section		22620	41	60 consent items	right		right	
+27	consent_section	4207	1131	2018-09-25	link	consent_section		22252	13	26 consent items	right		right	
+28	consent_section	7924	653	2013-03-19	link	consent_section		42923	9	35 consent items	right		right	
+29	2021	2830	1502	2021-10-05	unlinked		no_candidate				right		right	
+30	consent_section	7815	664	2013-05-14	link	consent_section		42353	33	52 consent items	right		right	
+31	consent_section	4490	1105	2018-04-24	link	consent_section		24005	57	107 consent items	right		right	
+32	consent_section	3070	1433	2021-03-23	link	consent_section		13775	46	43 consent items	right		right	
+33	consent_section	4521	1100	2018-03-27	link	consent_section		24340	11	33 consent items	right		right	
+34	consent_section	4260	1123	2018-08-07	link	consent_section		22792	81	85 consent items	right		right	
+35	consent_section	7783	666	2013-05-28	link	consent_section		42130	15	89 consent items	right		right	
+36	consent_section	4496	1104	2018-04-17	link	consent_section		24126	50	77 consent items	right		right	
+37	consent_section	4521	1100	2018-03-27	link	consent_section		24358	32	33 consent items	right		right	
+38	consent_section	8032	631	2013-01-08	link	consent_section		43665	59	71 consent items	right		right	
+39	consent_section	4490	1105	2018-04-24	link	consent_section		23987	39	107 consent items	right		right	
+40	consent_section	2897	1492	2021-08-17	link	consent_section		12495	16	33 consent items	right		right	
+41	cited_number	4270	1122	2018-07-31	link	cited_number		22834	5	1632-18	right		right	
+42	consent_section	4116	1142	2018-11-27	link	consent_section		21655	15	47 consent items; disposed: 21645 21646	right		right	
+43	consent_section	4621	1085	2018-01-09	link	consent_section		25007	26	54 consent items	right		right	
+44	amount	7847	662	2013-04-30	link	amount		42529	58	18634.72	right		right	
+45	consent_section	4571	1092	2018-02-13	link	consent_section		24724	19	23 consent items	right		right	
+46	consent_section	7626	685	2013-09-24	link	consent_section		41191	25	72 consent items	right		right	
+47	consent_section	7798	665	2013-05-21	link	consent_section		42268	34	48 consent items; disposed: 42309	right		right	
+48	consent_section	4240	1126	2018-08-28	link	consent_section		22531	32	50 consent items	right		right	
+49	consent_section	4267	1122	2018-07-31	link	consent_section		22889	57	3 consent items	wrong	BE IT RESOLVED by the Council of the City of Birmingham that the employee ‘EXPENSE’ of the following be and the same is hereby approved for payment:	wrong	
+50	consent_section	7736	673	2013-07-09	link	consent_section		41834	31	38 consent items	right		right	
+51	consent_section	4137	1141	2018-11-20	link	consent_section		21756	43	52 consent items	right		right	
+52	consent_section	4345	1121	2018-07-24	link	consent_section		22919	10	45 consent items; disposed: 22965	right		right	
+53	text	4557	1096	2018-03-06	link	text		24564	1	0.898 over 0.438	right		right	
+54	consent_section	7448	715	2013-12-17	link	consent_section		40357	20	20 consent items	right		right	
+55	consent_section	3012	1454	2021-05-25	link	consent_section		13329	15	17 consent items	right		right	
+56	2013	7655	684	2013-09-17	unlinked		no_candidate				right		right	
+57	consent_section	4604	1087	2018-01-23	link	consent_section		24868	5	81 consent items	right		right	
+58	consent_section	4556	1096	2018-03-06	link	consent_section		24541	30	45 consent items	right		right	
+59	consent_section	4240	1126	2018-08-28	link	consent_section		22538	39	50 consent items	right		right	
+60	consent_section	4249	1125	2018-08-21	link	consent_section		22642	64	60 consent items	right		right	
+61	consent_section	4496	1104	2018-04-17	link	consent_section		24156	81	77 consent items	right		right	
+62	consent_section	7448	715	2013-12-17	link	consent_section		40352	14	20 consent items	right		right	
+63	consent_section	4490	1105	2018-04-24	link	consent_section		23984	36	107 consent items	right		right	
+64	consent_section	4116	1142	2018-11-27	link	consent_section		21683	44	47 consent items; disposed: 21645 21646	right		right	
+65	consent_section	8032	631	2013-01-08	link	consent_section		43663	57	71 consent items	right		right	
+66	consent_section	4448	1110	2018-05-22	link	consent_section		23669	27	42 consent items; disposed: 23690	right		right	
+67	no_item	3069	1433	2021-03-23	no_item		procedural				right		right	
+68	consent_section	3012	1454	2021-05-25	link	consent_section		13340	21	17 consent items	right		right	
+69	consent_section	4571	1092	2018-02-13	link	consent_section		24726	21	23 consent items	right		right	
+70	2018	4537	1100	2018-03-27	unlinked		no_candidate				cannot tell	Dan Johnson, Landfill Supervisor, Public Works, Orange Beach, AL, $867.78, April 2-4, 2018 to attend Solid Waste Association of North America	cannot tell	
+71	consent_section	3128	1418	2021-02-09	link	consent_section		55507	23	49 consent items	right		right	
+72	consent_section	2831	1502	2021-10-05	link	consent_section		11980	33	78 consent items	right		right	
+73	amount	4301	1122	2018-07-31	link	amount		22865	34	3046.00	right		right	
+74	2018	4338	1121	2018-07-24	unlinked		no_candidate				right		right	
+75	consent_section	8015	635	2013-01-29	link	consent_section		43352	15	26 consent items	right		right	
+76	consent_section	4104	1143	2018-12-04	link	consent_section		21622	52	47 consent items	right		right	
+77	case_number	4326	1122	2018-07-31	link	case_number		22894	61	ZAC201800009	right		right	
+78	consent_section	4249	1125	2018-08-21	link	consent_section		22591	6	60 consent items	right		right	
+79	text	4111	1143	2018-12-04	link	text		21632	53	0.852 over 0.340	right		right	
+80	consent_section	4207	1131	2018-09-25	link	consent_section		22262	26	26 consent items	right		right	
+81	2018	4343	1121	2018-07-24	unlinked		no_candidate				right		right	
+82	consent_section	2944	1484	2021-07-20	link	consent_section		12725	2	46 consent items	right		right	
+83	amount	4306	1122	2018-07-31	link	amount		22870	39	14264.74	right		right	
+84	text	2820	1504	2021-10-12	link	text		11934	28	0.998 over 0.663	right		right	
+85	consent_section	4448	1110	2018-05-22	link	consent_section		23686	44	42 consent items; disposed: 23690	right		right	
+86	consent_section	4571	1092	2018-02-13	link	consent_section		24718	13	23 consent items	right		right	
+87	consent_section	7911	654	2013-03-26	link	consent_section		42861	22	38 consent items	right		right	
+88	2013	7730	675	2013-07-23	unlinked		no_candidate				right		right	
+89	consent_section	7516	702	2013-11-26	link	consent_section		40566	4	55 consent items; disposed: 40646	right		right	
+90	2018	4395	1115	2018-06-19	unlinked		two_or_more				should link	ORDINANCE TO ADOPT THE STORM WATER FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2019	should link	
+91	consent_section	4347	1120	2018-07-17	link	consent_section		23050	73	93 consent items; disposed: 23078	right		right	
+92	consent_section	8032	631	2013-01-08	link	consent_section		43625	18	71 consent items	right		right	
+93	consent_section	2818	1504	2021-10-12	link	consent_section		11883	18	62 consent items	right		right	
+94	consent_section	4347	1120	2018-07-17	link	consent_section		22986	8	93 consent items; disposed: 23078	right		right	
+95	text	7501	703	2013-12-03	link	text		40539	44	0.952 over 0.403	right		right	
+96	consent_section	4234	1127	2018-09-04	link	consent_section		22441	12	48 consent items	right		right	
+97	text	2919	1491	2021-08-10	link	text		12577	10	0.649 over 0.335	right		right	
+98	2013	7790	666	2013-05-28	unlinked		no_candidate				right		right	
+99	2018	4532	1100	2018-03-27	unlinked		no_candidate				right		right	
+100	consent_section	4448	1110	2018-05-22	link	consent_section		23660	18	42 consent items; disposed: 23690	right		right	
+101	consent_section	7924	653	2013-03-19	link	consent_section		42943	32	35 consent items	right		right	
+102	amount	7843	662	2013-04-30	link	amount		42526	48	5185000.00	right		right	
+103	consent_section	7650	684	2013-09-17	link	consent_section		41313	52	48 consent items	right		right	
+104	consent_section	7650	684	2013-09-17	link	consent_section		41275	2	48 consent items	right		right	
+105	consent_section	4116	1142	2018-11-27	link	consent_section		21671	32	47 consent items; disposed: 21645 21646	right		right	
+106	consent_section	7661	682	2013-09-03	link	consent_section		41415	63	75 consent items	right		right	
+107	consent_section	2832	1501	2021-09-28	link	consent_section		12049	7	53 consent items	right		right	
+108	consent_section	2956	1481	2021-07-13	link	consent_section		12849	54	64 consent items	right		right	
+109	text	7664	682	2013-09-03	link	text		41452	64	0.860 over 0.428	right		right	
+110	consent_section	7798	665	2013-05-21	link	consent_section		42283	51	48 consent items; disposed: 42309	right		right	
+111	consent_section	2732	1517	2021-12-29	link	consent_section		11116	4	20 consent items	right		right	
+112	consent_section	7911	654	2013-03-26	link	consent_section		42871	33	38 consent items	cannot tell	Janice Johnson-Browne Survey: Tuxedo Park $970.29	cannot tell	
+113	consent_section	7650	684	2013-09-17	link	consent_section		41300	38	48 consent items	wrong	NOTE: The following matters were withdrawn: A Resolution determining that the building or structure located at 813 – 37th Place North, Birmingham, to be unsafe	wrong	
+114	consent_section	7626	685	2013-09-24	link	consent_section		41231	76	72 consent items	right		right	
+115	consent_section	4553	1099	2018-03-20	link	consent_section		24454	66	90 consent items	right		right	
+116	consent_section	4104	1143	2018-12-04	link	consent_section		21588	15	47 consent items	right		right	
+117	amount	2875	1497	2021-08-31	link	amount		12373	48	10000.00	right		right	
+118	consent_section	7964	645	2013-03-05	link	consent_section		43064	27	40 consent items	right		right	
+119	consent_section	7516	702	2013-11-26	link	consent_section		40606	50	55 consent items; disposed: 40646	right		right	
+120	consent_section	2831	1502	2021-10-05	link	consent_section		11971	22	78 consent items	right		right	
+121	amount	7919	654	2013-03-26	link	amount		42902	43	30867.00	right		right	
+122	consent_section	2814	1505	2021-10-19	link	consent_section		11840	44	35 consent items	right		right	
+123	consent_section	2956	1481	2021-07-13	link	consent_section		12837	42	64 consent items	right		right	
+124	consent_section	2956	1481	2021-07-13	link	consent_section		12854	59	64 consent items	right		right	
+125	consent_section	7599	687	2013-10-01	link	consent_section		41034	8	75 consent items; disposed: 41126 41130	right		right	
+126	consent_section	2737	1516	2021-12-21	link	consent_section		11230	94	102 consent items	right		right	
+127	consent_section	7661	682	2013-09-03	link	consent_section		41419	69	75 consent items	right		right	
+128	consent_section	7626	685	2013-09-24	link	consent_section		41223	68	72 consent items	right		right	
+129	consent_section	7783	666	2013-05-28	link	consent_section		42146	31	89 consent items	right		right	
+130	consent_section	4137	1141	2018-11-20	link	consent_section		21760	46	52 consent items	right		right	
+131	amount	2954	1484	2021-07-20	link	amount		12785	56	1141.95	right		right	
+132	text+order	7607	687	2013-10-01	link	text+order		41147	49	0.980 over 0.967	wrong	AN ORDINANCE TO ADOPT THE TAX INCREMENT FINANCING FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014	wrong	
+133	text	7457	715	2013-12-17	link	text		40378	9	0.984 over 0.508	right		right	
+134	amount	7503	703	2013-12-03	link	amount		40541	48	400000.00	right		right	
+135	case_number	7697	679	2013-08-20	link	case_number		41565	13	ZAC201300013	right		right	
+136	cited_number	2952	1484	2021-07-20	link	cited_number		12782	54	2349-20	right		right	
+137	amount	7631	685	2013-09-24	link	amount		41252	40	150000.00 1959686.20 2566187.00 756500.80	right		right	
+138	2013	8012	635	2013-01-29	unlinked		no_candidate				right		right	
+139	text	7665	682	2013-09-03	link	text		41453	58	0.813 over 0.445	right		right	
+140	amount	2797	1508	2021-11-02	link	amount		11712	18	500000.00	right		right	
+141	amount	2922	1491	2021-08-10	link	amount		12579	13	25000.00	right		right	
+142	case_number	7462	715	2013-12-17	link	case_number		40386	40	ZAC201300023	right		right	
+143	2013	7464	715	2013-12-17	unlinked		no_candidate				right		right	
+144	text	7912	654	2013-03-26	link	text		42888	52	0.940 over 0.259	right		right	
+145	case_number	3112	1421	2021-03-02	link	case_number		13968	25	SUB202000065	right		right	
+146	2018	4115	1143	2018-12-04	unlinked		no_candidate				right		right	
+147	2013	7672	682	2013-09-03	unlinked		no_candidate				right		right	
+148	text	7519	702	2013-11-26	link	text		40643	37	0.758 over 0.185	right		right	
+149	2013	7590	687	2013-10-01	unlinked		no_candidate				right		right	
+150	amount	4314	1122	2018-07-31	link	amount		22878	47	6701.08	right		right	
+151	2013	7638	684	2013-09-17	unlinked		no_candidate				should link	hereby appoints Sheila Tyson to serve the remaining term of the period 2009-2013 for Council District 6.	should link	
+152	text	7716	676	2013-07-30	link	text		41667	14	0.580 over 0.128	right		right	
+153	text	4329	1122	2018-07-31	link	text		22896	65	0.915 over 0.377	right		right	
+154	2018	4447	1110	2018-05-22	unlinked		no_candidate				right		right	
+155	amount	7633	685	2013-09-24	link	amount		41254	85	14920.00 1532.00 6328.00 7060.00	right		right	
+156	case_number	4613	1087	2018-01-23	link	case_number		24964	94	ZAC201700013	right		right	
+157	text+series	4279	1122	2018-07-31	link	text+series		22842	12	0.818 over 0.500	right		right	
+158	2018	4335	1122	2018-07-31	unlinked		no_candidate				right		right	
+159	2013	7861	662	2013-04-30	unlinked		no_candidate				right		right	
+160	text	4492	1105	2018-04-24	link	text		24065	65	0.818 over 0.183	right		right	
+161	case_number	8035	630	2013-01-02	link	case_number		43711	1	SUB201200041	right		right	
+162	amount	4373	1117	2018-07-03	link	amount		23193	20	129681.04 3152900.04	right		right	
+163	amount	2813	1505	2021-10-19	link	amount		11854	23	0.60	right		right	
+164	amount	7668	682	2013-09-03	link	amount		41451	88	285000.00	right		right	
+165	2013	7814	664	2013-05-14	unlinked		no_candidate				right		right	
+166	text	7524	701	2013-11-19	link	text		40700	5	0.945 over 0.392	right		right	
+167	2013	7713	677	2013-08-06	unlinked		no_candidate				right		right	
+168	2018	4489	1105	2018-04-24	unlinked		no_candidate				right		right	
+169	2018	4599	1088	2018-01-30	unlinked		no_candidate				right		right	
+170	2018	4113	1143	2018-12-04	unlinked		no_candidate				right		right	
+171	text	4317	1122	2018-07-31	link	text		22882	51	0.976 over 0.600	right		right	
+172	text	4318	1122	2018-07-31	link	text		22883	52	0.949 over 0.200	right		right	
+173	amount	2804	1505	2021-10-19	link	amount		11847	25	1000000.00	right		right	
+174	2018	4346	1121	2018-07-24	unlinked		no_candidate				right		right	
+175	text	4500	1104	2018-04-17	link	text		24162	34	0.692 over 0.129	right		right	
+176	amount	3109	1421	2021-03-02	link	amount		13957	12	50000.00	right		right	
+177	2013	7859	662	2013-04-30	unlinked		no_candidate				right		right	
+178	2013	7649	684	2013-09-17	unlinked		no_candidate				right		right	
+179	2018	4488	1105	2018-04-24	unlinked		no_candidate				right		right	
+180	amount	4245	1126	2018-08-28	link	amount		22573	20	161279.00	right		right	
+181	text	2774	1511	2021-11-23	link	text		11480	10	0.645 over 0.164	right		right	
+182	amount	4290	1122	2018-07-31	link	amount		22854	23	800.00	right		right	
+183	2013	7795	666	2013-05-28	unlinked		no_candidate				right		right	
+184	text	4618	1087	2018-01-23	link	text		24955	25	0.826 over 0.408	right		right	
+185	no_item	7857	662	2013-04-30	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on appointing James Stewart	should link	
+186	case_number	4107	1143	2018-12-04	link	case_number		21628	6	SUB201800057	right		right	
+187	amount	4593	1088	2018-01-30	link	amount		24849	9	26350.00 6587.50	right		right	
+188	2013	7840	662	2013-04-30	unlinked		no_candidate				right		right	
+189	2013	8028	631	2013-01-08	unlinked		no_candidate				right		right	
+190	2018	4506	1104	2018-04-17	unlinked		no_candidate				right		right	
+191	amount	3106	1421	2021-03-02	link	amount		13953	9	90000.00	right		right	
+192	2018	4421	1112	2018-06-05	unlinked		no_candidate				right		right	
+193	text	4238	1127	2018-09-04	link	text		22485	2	0.924 over 0.210	right		right	
+194	amount	7972	645	2013-03-05	link	amount		43095	49	33750.00	wrong	by appropriating $9,000,000.00 to Street Resurfacing, funds to be repaid from bond proceeds,” be deferred to the regular meeting Tuesday, March 12, 2013	wrong	
+195	amount	7458	715	2013-12-17	link	amount		40379	13	375000.00	right		right	
+196	no_item	3099	1421	2021-03-02	no_item		procedural				right		right	
+197	amount	8019	631	2013-01-08	link	amount		43685	76	20000.00	right		right	
+198	text	2961	1481	2021-07-13	link	text		12869	69	0.894 over 0.222	right		right	
+199	case_number	4608	1087	2018-01-23	link	case_number		24959	73	SUB201700083	right		right	
+200	text	4408	1115	2018-06-19	link	text		23394	36	0.739 over 0.293	right		right	
+201	text	7782	668	2013-06-04	link	text		42105	4	0.752 over 0.289	right		right	
+202	case_number	2801	1507	2021-10-26	link	case_number		11788	3	ZAC202100013	right		right	
+203	text	2792	1508	2021-11-02	link	text		11707	11	0.974 over 0.351	right		right	
+204	text+order	4273	1122	2018-07-31	link	text+order		22838	8	0.926 over 0.914	right		right	
+205	2013	7616	687	2013-10-01	unlinked		two_or_more				should link	AN ORDINANCE TO ADOPT THE DEBT SERVICE FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014	should link	
+206	2013	7929	653	2013-03-19	unlinked		no_candidate				right		right	
+207	amount	3102	1421	2021-03-02	link	amount		13948	5	45000.00	right		right	
+208	case_number	4262	1123	2018-08-07	link	case_number		22809	1	ZAC201700012	right		right	
+209	cited_number	4316	1122	2018-07-31	link	cited_number		22881	50	832-18	right		right	
+210	text	4295	1122	2018-07-31	link	text		22859	28	0.849 over 0.403	right		right	
+211	text	7695	679	2013-08-20	link	text		41571	19	0.667 over 0.442	right		right	
+212	amount	2902	1492	2021-08-17	link	amount		12527	7	40141.36	right		right	
+213	text	4596	1088	2018-01-30	link	text		24851	15	0.940 over 0.204	right		right	
+214	2018	4548	1099	2018-03-20	unlinked		two_or_more				should link	OBLIGATION WARRANT, SERIES 2018 LRSRF-02 OF THE CITY OF BIRMINGHAM, ALABAMA IN A MAXIMUM PRINCIPAL AMOUNT NOT TO EXCEED $467,000	should link	
+215	amount	4561	1096	2018-03-06	link	amount		24558	47	1685.70	wrong	Desmond Wilson, Media Specialist, City Council, Washington, DC, $1,685.70, March 10-13, 2018 to attend National League of Cities Congressional City Conference	wrong	
+216	text	4256	1125	2018-08-21	link	text		22655	31	0.835 over 0.203	right		right	
+217	text+series	7466	715	2013-12-17	link	text+series		40377	8	0.750 over 0.400	right		right	
+218	amount	7517	702	2013-11-26	link	amount		40641	31	187000.00	right		right	
+219	text	4405	1115	2018-06-19	link	text		23390	26	0.784 over 0.444	right		right	
+220	2018	4452	1110	2018-05-22	unlinked		no_candidate				right		right	
+221	text	2777	1511	2021-11-23	link	text		11479	6	0.865 over 0.245	right		right	
+222	2018	4597	1088	2018-01-30	unlinked		no_candidate				right		right	
+223	text	4502	1104	2018-04-17	link	text		24163	35	0.702 over 0.275	right		right	
+224	text	4125	1142	2018-11-27	link	text		21705	58	0.937 over 0.764	right		right	
+225	2018	4340	1121	2018-07-24	unlinked		no_candidate				right		right	
+226	amount	2741	1516	2021-12-21	link	amount		11254	54	65034.62	right		right	
+227	case_number	2839	1501	2021-09-28	link	case_number		12107	61	ZAC202100013	right		right	
+228	no_item	4106	1143	2018-12-04	no_item		procedural				right		right	
+229	cited_number	7784	666	2013-05-28	link	cited_number		42225	57	13-74	right		right	
+230	text	7641	684	2013-09-17	link	text		41328	25	0.817 over 0.399	right		right	
+231	text	2945	1484	2021-07-20	link	text		12774	16	0.959 over 0.246	right		right	
+232	2018	4417	1112	2018-06-05	unlinked		no_candidate				right		right	
+233	text	2790	1508	2021-11-02	link	text		11706	7	0.773 over 0.420	right		right	
+234	case_number	2925	1491	2021-08-10	link	case_number		12583	37	ZAC202100014	right		right	
+235	amount	4309	1122	2018-07-31	link	amount		22873	42	8564.00	right		right	
+236	amount	2819	1504	2021-10-12	link	amount		11932	27	57600.00	right		right	
+237	case_number	4350	1120	2018-07-17	link	case_number		23082	97	SUB201800034	right		right	
+238	text	7918	654	2013-03-26	link	text		42901	37	0.988 over 0.340	right		right	
+239	amount	4140	1141	2018-11-20	link	amount		21782	16	117000.00	right		right	
+240	text+order	7606	687	2013-10-01	link	text+order		41147	49	0.983 over 0.967	wrong	AN ORDINANCE TO ADOPT THE GENERAL BOND DEBT RESERVE FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014	wrong	
+241	amount	2874	1497	2021-08-31	link	amount		12367	39	1.00	right		right	
+242	amount	4280	1122	2018-07-31	link	amount		22843	13	200000.00	right		right	
+243	text	7598	687	2013-10-01	link	text		41123	4	0.852 over 0.202	right		right	
+244	text	8008	635	2013-01-29	link	text		43402	39	0.753 over 0.178	right		right	
+245	text	3131	1418	2021-02-09	link	text		55487	3	0.947 over 0.732	right		right	
+246	text+series	7453	715	2013-12-17	link	text+series		40376	7	0.800 over 0.500	right		right	
+247	text	4299	1122	2018-07-31	link	text		22863	32	0.889 over 0.603	right		right	
+248	text	7460	715	2013-12-17	link	text		40382	36	0.569 over 0.134	right		right	
+249	text	7663	682	2013-09-03	link	text		41442	62	0.596 over 0.187	right		right	
+250	text	2914	1491	2021-08-10	link	text		12573	6	0.874 over 0.277	right		right	
+251	text	7999	635	2013-01-29	link	text		43395	12	0.917 over 0.756	right		right	
+252	text	7921	654	2013-03-26	link	text		42904	45	0.956 over 0.321	right		right	
+253	case_number	4494	1105	2018-04-24	link	case_number		24067	111	SUB201800015	right		right	
+254	text	4246	1126	2018-08-28	link	text		22574	59	0.962 over 0.168	right		right	
+255	case_number	4242	1126	2018-08-28	link	case_number		22567	16	SUB201700077	right		right	
+256	cited_number	7683	680	2013-08-27	link	cited_number		41531	63	1534-13	right		right	
+257	2021	2746	1516	2021-12-21	unlinked		no_candidate				should link	to the Board of Directors of the Birmingham Civil Rights Institute, Inc. for a term expiring September 1, 2023, be and hereby is confirmed	should link	
+258	text	4559	1096	2018-03-06	link	text		24567	10	0.737 over 0.282	right		right	
+259	text+order	7609	687	2013-10-01	link	text+order		41147	49	0.967 over 0.967	wrong	AN ORDINANCE TO ADOPT THE HIGHWAY IMPROVEMENT FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014	wrong	
+260	text	4143	1141	2018-11-20	link	text		21787	21	0.993 over 0.447	right		right	
+261	text	7522	701	2013-11-19	link	text		40692	41	0.804 over 0.546	wrong	Declaration of Vacation executed by WF Real Property Resources and Mortgage Realty, LLC, being the owners	wrong	
+262	text	2812	1505	2021-10-19	link	text		11853	22	0.953 over 0.711	right		right	
+263	amount	4560	1096	2018-03-06	link	amount		24558	47	1685.70	wrong	Desmond Wilson, Media Specialist, City Council, Washington, DC, $1,685.70, March 10-13, 2018 to attend National League of Cities Congressional City Conference	wrong	
+264	amount	4313	1122	2018-07-31	link	amount		22877	46	7778.12	right		right	
+265	cited_number	2823	1504	2021-10-12	link	cited_number		11941	1	2399-18	right		right	
+266	text	7680	680	2013-08-27	link	text		41528	39	0.972 over 0.237	right		right	
+267	text	4522	1100	2018-03-27	link	text		24371	16	0.955 over 0.273	right		right	
+268	text	4420	1112	2018-06-05	link	text		23535	8	0.902 over 0.344	right		right	
+269	text	7792	666	2013-05-28	link	text		42238	6	0.992 over 0.209	right		right	
+270	text	4406	1115	2018-06-19	link	text		23390	26	0.784 over 0.444	right		right	
+271	text	8020	631	2013-01-08	link	text		43684	75	0.992 over 0.236	right		right	
+272	amount	4305	1122	2018-07-31	link	amount		22869	38	3619.20	right		right	
+273	case_number	4105	1143	2018-12-04	link	case_number		21627	5	SUB201800033	right		right	
+274	amount	4147	1141	2018-11-20	link	amount		21786	20	181250.00	right		right	
+275	text	4404	1115	2018-06-19	link	text		23389	25	0.645 over 0.283	right		right	
+276	no_item	7449	715	2013-12-17	no_item		procedural				should link	Councilmember Scales made a substitute motion to change the linear feet to 5,000 feet which motion was seconded by Councilmember Hoyt	should link	
+277	text	3133	1418	2021-02-09	link	text		55489	5	0.960 over 0.642	right		right	
+278	case_number	3071	1433	2021-03-23	link	case_number		13789	1	ZAC202000023	right		right	
+279	cited_number	7810	665	2013-05-21	link	cited_number		42316	1	04-96	right		right	
+280	case_number	2869	1497	2021-08-31	link	case_number		12363	2	ZAC202100001	right		right	
+281	case_number	7595	687	2013-10-01	link	case_number		41107	113	ZAC201300016	right		right	
+282	no_item	7834	663	2013-05-07	no_item		procedural				right		right	
+283	2021	2745	1516	2021-12-21	unlinked		no_candidate				right		right	
+284	case_number	2898	1492	2021-08-17	link	case_number		12523	1	ZAC202100002	right		right	
+285	case_number	7597	687	2013-10-01	link	case_number		41120	2	ZAC201300013	right		right	
+286	case_number	3111	1421	2021-03-02	link	case_number		13967	24	SUB201900001	right		right	
+287	case_number	7445	717	2013-12-31	link	case_number		40295	1	ZAC201300022	right		right	
+288	2021	2862	1498	2021-09-07	unlinked		no_candidate				should link	7, Section 14 of the City of Birmingham Zoning Ordinance, Ordinance No. 15-133, as amended, is hereby amended to read as follows: SECTION 14. NONCONFORMING SIGNS	should link	
+289	2021	2828	1502	2021-10-05	unlinked		no_candidate				right		right	
+290	case_number	7966	645	2013-03-05	link	case_number		43092	48	ZAC201300001	right		right	
+291	text+series	7454	715	2013-12-17	link	text+series		40376	7	0.800 over 0.500	right		right	
+292	case_number	7779	668	2013-06-04	link	case_number		42108	1	ZAC201300003	right		right	
+293	case_number	8002	635	2013-01-29	link	case_number		43399	2	ZAC201200021	right		right	
+294	cited_number	7853	662	2013-04-30	link	cited_number		42537	1	90-130	right		right	
+295	case_number	2775	1511	2021-11-23	link	case_number		11481	18	SUB202100066	right		right	
+296	case_number	7797	666	2013-05-28	link	case_number		42233	1	ZAC201300005	right		right	
+297	text+order	4403	1115	2018-06-19	link	text+order		23388	24	0.629 over 0.536	right		right	
+298	case_number	7690	679	2013-08-20	link	case_number		41564	12	ZAC201300009	right		right	
+299	text+order	4400	1115	2018-06-19	link	text+order		23385	21	0.961 over 0.925	right		right	
+300	no_item	7832	663	2013-05-07	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on appointing James Stewart	should link	
+301	text+order	4401	1115	2018-06-19	link	text+order		23386	22	0.973 over 0.925	right		right	
+302	case_number	4241	1126	2018-08-28	link	case_number		22565	1	ZAC201800009	right		right	
+303	case_number	4607	1087	2018-01-23	link	case_number		24958	72	SUB201700075	right		right	
+304	2021	2789	1508	2021-11-02	unlinked		no_candidate				should link	I recommend the above appropriation in the amount of $36,018.00.	should link	
+305	no_item	4208	1131	2018-09-25	no_item		procedural				right		right	
+306	case_number	3118	1420	2021-02-23	link	case_number		14011	25	ZAC202000023	right		right	
+307	case_number	2949	1484	2021-07-20	link	case_number		12779	51	SUB202100037	right		right	
+308	case_number	4503	1104	2018-04-17	link	case_number		24165	83	ZAC201800001	right		right	
+309	case_number	7594	687	2013-10-01	link	case_number		41106	112	ZAC201300014	right		right	
+310	case_number	4605	1087	2018-01-23	link	case_number		24954	1	ZAC201700016	right		right	
+311	text+order	7610	687	2013-10-01	link	text+order		41147	49	0.972 over 0.967	wrong	AN ORDINANCE TO ADOPT THE FUEL TAX FUND BUDGET FOR THE FISCAL YEAR ENDING JUNE 30, 2014	wrong	
+312	case_number	7500	703	2013-12-03	link	case_number		40537	36	SUB201300035	right		right	
+313	case_number	4491	1105	2018-04-24	link	case_number		24062	1	ZAC201700010	right		right	
+314	text+series	4333	1122	2018-07-31	link	text+series		22830	3	1.000 over 0.000	right		right	
+315	2021	2859	1498	2021-09-07	unlinked		no_candidate				right		right	
+316	cited_number	4573	1092	2018-02-13	link	cited_number		24735	25	1451-16 1453-16	right		right	
+317	no_item	3127	1418	2021-02-09	no_item		procedural				right		right	
+318	cited_number	7806	665	2013-05-21	link	cited_number		42316	1	04-96	right		right	
+319	2021	2733	1516	2021-12-21	unlinked		no_candidate				right		right	
+320	case_number	4243	1126	2018-08-28	link	case_number		22570	17	SUB201800030	right		right	
+321	no_item	7856	662	2013-04-30	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on the nomination of Varick Taylor	should link	
+322	cited_number	4536	1100	2018-03-27	link	cited_number		24376	7	1451-16 1453-16	right		right	
+323	text+series	4334	1122	2018-07-31	link	text+series		22833	4	1.000 over 0.000	right		right	
+324	2021	2901	1492	2021-08-17	unlinked		no_candidate				should link	Declaration of Vacation executed by the Arlington Redevelopment LLC, being the owner	should link	
+325	text+series	2740	1516	2021-12-21	link	text+series		11253	53	0.800 over 0.250	right		right	
+326	2021	2955	1484	2021-07-20	unlinked		no_candidate				should link	Michael Pickett, Lieutenant, Police Department, Washington, DC, $1,080.89, July 28-29, 2021 to attend Executive Meetings.	should link	
+327	no_item	7858	662	2013-04-30	no_item		procedural				right		right	
+328	2021	2829	1502	2021-10-05	unlinked		no_candidate				right		right	
+329	2021	2821	1504	2021-10-12	unlinked		no_candidate				should link	controlled by the Guaranteed Energy Cost Savings Act, ALA. CODE § 41-16-143 (the “Act”); and	should link	
+330	cited_number	7785	666	2013-05-28	link	cited_number		42225	57	13-74	right		right	
+331	no_item	7866	662	2013-04-30	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on appointing Sheila Tyson	should link	
+332	2021	2816	1505	2021-10-19	unlinked		no_candidate				should link	adopt and approve the Division “G” Multi-Jurisdictional Hazard Mitigation Plan and is immediately made effective on, October 19, 2021.	should link	
+333	2021	2734	1516	2021-12-21	unlinked		no_candidate				right		right	
+334	no_item	2861	1498	2021-09-07	no_item		procedural				right		right	
+335	2021	2827	1502	2021-10-05	unlinked		no_candidate				right		right	
+336	no_item	8006	635	2013-01-29	no_item		procedural				right		right	
+337	2021	2735	1516	2021-12-21	unlinked		no_candidate				right		right	
+338	text+order	4274	1122	2018-07-31	link	text+order		22838	8	0.926 over 0.914	right		right	
+339	no_item	7855	662	2013-04-30	no_item		procedural				right		right	
+340	no_item	7831	663	2013-05-07	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on the nomination of Varick Taylor	should link	
+341	text+order	7603	687	2013-10-01	link	text+order		41148	48	0.993 over 0.981	right		right	
+342	2021	2738	1516	2021-12-21	unlinked		two_or_more				should link	The Public Right-of-Way to be vacated contains 12,786 square feet or 0.294 acres.	should link	
+343	cited_number	7451	715	2013-12-17	link	cited_number		40373	1	90-130	right		right	
+344	text+series	4286	1122	2018-07-31	link	text+series		22849	19	1.000 over 0.000	right		right	
+345	2021	2860	1498	2021-09-07	unlinked		two_or_more				should link	For the property located at 4700 Richard Arrington Jr. Blvd N; situated in the NE ¼ of Section 20,	should link	
+346	2021	2736	1516	2021-12-21	unlinked		no_candidate				right		right	
+347	cited_number	7450	715	2013-12-17	link	cited_number		40373	1	90-130	right		right	
+348	no_item	2824	1504	2021-10-12	no_item		procedural				right		right	
+349	text+series	7455	715	2013-12-17	link	text+series		40377	8	0.750 over 0.400	right		right	
+350	no_item	7854	662	2013-04-30	no_item		procedural				should link	The Council voted on the appointment of Sheila Tyson, as recommended by the Administration Committee	should link	
+351	text+series	4285	1122	2018-07-31	link	text+series		22848	18	1.000 over 0.000	right		right	
+352	no_item	7833	663	2013-05-07	no_item		procedural				should link	Whereupon the Presiding Officer called for the vote on appointing Sheila Tyson	should link	
+353	text+order	4544	1099	2018-03-20	link	text+order		24493	39	0.612 over 0.498	right		right	
+354	no_item	3015	1454	2021-05-25	no_item		procedural				right		right	
+355	2021	2744	1516	2021-12-21	unlinked		no_candidate				right		right	
+356	no_item	7830	663	2013-05-07	no_item		procedural				right		right	
+357	no_item	3115	1420	2021-02-23	no_item		procedural				right		right	
