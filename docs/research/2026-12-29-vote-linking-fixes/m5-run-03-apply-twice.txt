@@ -1,0 +1,268 @@
+psql connects to: docket_pilot_fixes
+the commands connect to: docket_pilot_fixes
+HEAD 1d8debac567302af03692f43b7e88774a3eb7a69
+== 2009: the dry run ended exit=4; not applied
+== apply --insert-empty --yes 2013, record agenda-applied-2013.jsonl
+city=birmingham window=2013-01-01..2013-12-31 meetings=54
+planned=51 skipped=3
+skipped, no agenda=1
+skipped, no marker found in the text=1
+skipped, unmatched share above 25%=1
+rows by outcome: pdf_row=0 not_an_item=676 not_in_pdf=63 addendum_bare=0 matched_number_only=46 matched_text=2596 text_differs=17 tail_differs=2
+rows that would change=2635 (2013=2635)
+items to insert=37
+unmatched=82 of 2724 rows with a marker (3.01%)
+values that would change: is_consent=3 sponsor=1821 dollars_amount=435 topic=789
+values that would become empty=1
+hearings, old title against new: newly read=23 date newly found=0 no longer read=0 date differs=0 same=2612
+merge groups=50 rows a merge would retire=55
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=2635 (completed=2556, data_quality_skipped=46, failed_permanent=1, withdrawn=32)
+description bytes to add=2725949
+meetings with no stored item given the agenda's items=1 items=37
+database size before=59561663 bytes
+2013-12-26 clip 716 updated=20 inserted=0 left alone by the guard=0
+2013-12-10 clip 714 updated=51 inserted=0 left alone by the guard=0
+2013-11-12 clip 699 updated=26 inserted=0 left alone by the guard=0
+2013-11-05 clip 698 updated=36 inserted=0 left alone by the guard=0
+2013-10-22 clip 696 updated=49 inserted=0 left alone by the guard=0
+2013-10-15 clip 690 updated=25 inserted=0 left alone by the guard=0
+2013-10-08 clip 688 updated=53 inserted=0 left alone by the guard=0
+2013-08-13 clip 678 updated=31 inserted=0 left alone by the guard=0
+2013-07-02 clip 672 updated=38 inserted=0 left alone by the guard=0
+2013-06-25 clip 671 updated=32 inserted=0 left alone by the guard=0
+2013-06-11 clip 669 updated=39 inserted=0 left alone by the guard=0
+2013-04-23 clip 660 updated=54 inserted=0 left alone by the guard=0
+2013-04-09 clip 656 updated=107 inserted=0 left alone by the guard=0
+2013-04-02 clip 655 updated=14 inserted=0 left alone by the guard=0
+2013-03-12 clip 646 updated=59 inserted=0 left alone by the guard=0
+2013-02-26 clip 644 updated=49 inserted=0 left alone by the guard=0
+2013-02-19 clip 643 updated=56 inserted=0 left alone by the guard=0
+2013-02-12 clip 639 updated=36 inserted=0 left alone by the guard=0
+2013-01-22 clip 634 updated=64 inserted=0 left alone by the guard=0
+meetings applied=51 faulted=0 rows updated=2635 items inserted=37 rows left alone by the guard=0
+database size before=59561663 after=71038655 bytes
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=36 (clips named, by class: held_out=20 reserve=16)
+[held_filter]   applied=32 | sums: inserted=37 left alone by the guard=0 updated=1796
+[held_filter]   given the agenda's items=1 | sums: consent=22 items=37
+[held_filter]   skipped: no agenda=1
+[held_filter]   skipped: no marker found in the text=1
+[held_filter]   skipped: unmatched share above 25%=1
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=1
+stderr: 0 bytes
+== 2014: the dry run ended exit=4; not applied
+== apply --insert-empty --yes 2018, record agenda-applied-2018.jsonl
+city=birmingham window=2018-01-01..2018-12-31 meetings=52
+planned=50 skipped=2
+skipped, no agenda=2
+rows by outcome: pdf_row=0 not_an_item=668 not_in_pdf=43 addendum_bare=0 matched_number_only=6 matched_text=3006 text_differs=5 tail_differs=2
+rows that would change=3012 (2018=3012)
+items to insert=64
+unmatched=50 of 3062 rows with a marker (1.63%)
+values that would change: is_consent=2 sponsor=2194 dollars_amount=398 topic=717
+values that would become empty=0
+hearings, old title against new: newly read=24 date newly found=0 no longer read=0 date differs=0 same=2988
+merge groups=42 rows a merge would retire=50
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=3012 (completed=2976, data_quality_skipped=6, failed_permanent=1, withdrawn=29)
+description bytes to add=2945947
+skipped: 2018-12-25 clip 1146 no agenda
+skipped: 2018-03-13 clip 1098 no agenda
+meetings with no stored item given the agenda's items=1 items=64
+database size before=71038655 bytes
+2018-12-18 clip 1145 updated=80 inserted=0 left alone by the guard=0
+2018-11-13 clip 1138 updated=77 inserted=0 left alone by the guard=0
+2018-10-30 clip 1136 updated=22 inserted=0 left alone by the guard=0
+2018-10-23 clip 1135 updated=67 inserted=0 left alone by the guard=0
+2018-10-16 clip 1134 updated=63 inserted=0 left alone by the guard=0
+2018-10-09 clip 1133 updated=56 inserted=0 left alone by the guard=0
+2018-10-02 clip 1132 updated=39 inserted=0 left alone by the guard=0
+2018-09-18 clip 1130 updated=49 inserted=0 left alone by the guard=0
+2018-09-11 clip 1128 updated=68 inserted=0 left alone by the guard=0
+2018-07-10 clip 1119 updated=53 inserted=0 left alone by the guard=0
+2018-06-26 clip 1116 updated=82 inserted=0 left alone by the guard=0
+2018-06-12 clip 1114 updated=74 inserted=0 left alone by the guard=0
+2018-05-29 clip 1111 updated=84 inserted=0 left alone by the guard=0
+2018-05-15 clip 1109 updated=55 inserted=0 left alone by the guard=0
+2018-05-08 clip 1107 updated=70 inserted=0 left alone by the guard=0
+2018-05-01 clip 1106 updated=74 inserted=0 left alone by the guard=0
+2018-04-10 clip 1103 updated=58 inserted=0 left alone by the guard=0
+2018-04-03 clip 1102 updated=66 inserted=0 left alone by the guard=0
+2018-02-27 clip 1094 updated=35 inserted=0 left alone by the guard=0
+2018-02-20 clip 1093 updated=67 inserted=0 left alone by the guard=0
+2018-01-03 clip 1084 updated=60 inserted=0 left alone by the guard=0
+meetings applied=50 faulted=0 rows updated=3012 items inserted=64 rows left alone by the guard=0
+database size before=71038655 after=83883711 bytes
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=30 (clips named, by class: held_out=18 reserve=12)
+[held_filter]   applied=29 | sums: inserted=64 left alone by the guard=0 updated=1713
+[held_filter]   given the agenda's items=1 | sums: consent=55 items=64
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+== apply --insert-empty --yes 2021, record agenda-applied-2021.jsonl
+city=birmingham window=2021-01-01..2021-12-31 meetings=52
+planned=50 skipped=2
+skipped, no marker found in the text=1
+skipped, number twice in PDF=1
+rows by outcome: pdf_row=0 not_an_item=510 not_in_pdf=97 addendum_bare=0 matched_number_only=57 matched_text=2188 text_differs=8 tail_differs=7
+rows that would change=2245 (2021=2245)
+items to insert=238
+unmatched=112 of 2357 rows with a marker (4.75%)
+values that would change: is_consent=40 sponsor=1618 dollars_amount=424 topic=473
+values that would become empty=16
+hearings, old title against new: newly read=21 date newly found=0 no longer read=0 date differs=0 same=2224
+merge groups=47 rows a merge would retire=52
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=2245 (completed=2169, cross_stage_conflict=5, data_quality_skipped=57, withdrawn=14)
+description bytes to add=2319714
+skipped: 2021-06-01 clip 1456 no marker found in the text
+meetings with no stored item given the agenda's items=7 items=238
+  clip 1434 2021-03-30 items=61 consent=0
+  clip 1419 2021-02-16 items=31 consent=28
+  clip 1425 2021-01-26 items=23 consent=15
+  clip 1424 2021-01-19 items=13 consent=13
+database size before=83883711 bytes
+2021-12-14 clip 1515 updated=47 inserted=0 left alone by the guard=0
+2021-12-07 clip 1514 updated=68 inserted=0 left alone by the guard=0
+2021-11-30 clip 1513 updated=35 inserted=0 left alone by the guard=0
+2021-11-16 clip 1510 updated=66 inserted=0 left alone by the guard=0
+2021-11-09 clip 1509 updated=70 inserted=0 left alone by the guard=0
+2021-09-21 clip 1500 updated=74 inserted=0 left alone by the guard=0
+2021-09-14 clip 1499 updated=45 inserted=0 left alone by the guard=0
+2021-08-24 clip 1494 updated=87 inserted=0 left alone by the guard=0
+2021-08-03 clip 1489 updated=42 inserted=0 left alone by the guard=0
+2021-07-27 clip 1488 updated=60 inserted=0 left alone by the guard=0
+2021-07-06 clip 1461 updated=19 inserted=0 left alone by the guard=0
+2021-06-29 clip 1460 updated=78 inserted=0 left alone by the guard=0
+2021-06-22 clip 1459 updated=64 inserted=0 left alone by the guard=0
+2021-06-15 clip 1458 updated=77 inserted=0 left alone by the guard=0
+2021-06-08 clip 1457 updated=23 inserted=0 left alone by the guard=0
+2021-06-01 clip 1455 updated=75 inserted=0 left alone by the guard=0
+2021-05-04 clip 1441 updated=75 inserted=0 left alone by the guard=0
+2021-04-27 clip 1440 updated=39 inserted=0 left alone by the guard=0
+2021-04-06 clip 1437 updated=42 inserted=0 left alone by the guard=0
+2021-03-30 clip 1434 updated=0 inserted=61 left alone by the guard=0
+2021-03-16 clip 1423 updated=44 inserted=0 left alone by the guard=0
+2021-03-09 clip 1422 updated=43 inserted=0 left alone by the guard=0
+2021-02-16 clip 1419 updated=0 inserted=31 left alone by the guard=0
+2021-02-02 clip 1414 updated=15 inserted=0 left alone by the guard=0
+2021-01-26 clip 1425 updated=0 inserted=23 left alone by the guard=0
+2021-01-19 clip 1424 updated=0 inserted=13 left alone by the guard=0
+meetings applied=50 faulted=0 rows updated=2245 items inserted=238 rows left alone by the guard=0
+database size before=83883711 after=94402239 bytes
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=28 (clips named, by class: held_out=11 reserve=17)
+[held_filter]   applied=24 | sums: inserted=110 left alone by the guard=0 updated=1057
+[held_filter]   given the agenda's items=3 | sums: consent=101 items=110
+[held_filter]   skipped: number twice in PDF=1
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=16
+stderr: 0 bytes
+== 2009: the dry run ended exit=4; not applied
+== apply --insert-empty --yes 2013, record agenda-applied-second-2013.jsonl
+city=birmingham window=2013-01-01..2013-12-31 meetings=54
+planned=51 skipped=3
+skipped, no agenda=1
+skipped, no marker found in the text=1
+skipped, unmatched share above 25%=1
+rows by outcome: pdf_row=37 not_an_item=676 not_in_pdf=63 addendum_bare=0 matched_number_only=0 matched_text=2642 text_differs=17 tail_differs=2
+rows that would change=0 ()
+items to insert=0
+unmatched=82 of 2724 rows with a marker (3.01%)
+values that would change: is_consent=0 sponsor=0 dollars_amount=0 topic=0
+values that would become empty=0
+hearings, old title against new: newly read=0 date newly found=0 no longer read=0 date differs=0 same=0
+merge groups=50 rows a merge would retire=55
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=0 ()
+description bytes to add=0
+meetings with no stored item given the agenda's items=0 items=0
+database size before=94402239 bytes
+meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+database size before=94402239 after=94402239 bytes
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=3 (clips named, by class: held_out=1 reserve=2)
+[held_filter]   skipped: no agenda=1
+[held_filter]   skipped: no marker found in the text=1
+[held_filter]   skipped: unmatched share above 25%=1
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+== 2014: the dry run ended exit=4; not applied
+== apply --insert-empty --yes 2018, record agenda-applied-second-2018.jsonl
+city=birmingham window=2018-01-01..2018-12-31 meetings=52
+planned=50 skipped=2
+skipped, no agenda=2
+rows by outcome: pdf_row=64 not_an_item=668 not_in_pdf=43 addendum_bare=0 matched_number_only=0 matched_text=3012 text_differs=5 tail_differs=2
+rows that would change=0 ()
+items to insert=0
+unmatched=50 of 3062 rows with a marker (1.63%)
+values that would change: is_consent=0 sponsor=0 dollars_amount=0 topic=0
+values that would become empty=0
+hearings, old title against new: newly read=0 date newly found=0 no longer read=0 date differs=0 same=0
+merge groups=42 rows a merge would retire=50
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=0 ()
+description bytes to add=0
+skipped: 2018-12-25 clip 1146 no agenda
+skipped: 2018-03-13 clip 1098 no agenda
+meetings with no stored item given the agenda's items=0 items=0
+database size before=94402239 bytes
+meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+database size before=94402239 after=94402239 bytes
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=0 (clips named, by class: )
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+== apply --insert-empty --yes 2021, record agenda-applied-second-2021.jsonl
+city=birmingham window=2021-01-01..2021-12-31 meetings=52
+planned=50 skipped=2
+skipped, no marker found in the text=1
+skipped, number twice in PDF=1
+rows by outcome: pdf_row=238 not_an_item=510 not_in_pdf=97 addendum_bare=0 matched_number_only=0 matched_text=2245 text_differs=8 tail_differs=7
+rows that would change=0 ()
+items to insert=0
+unmatched=112 of 2357 rows with a marker (4.75%)
+values that would change: is_consent=0 sponsor=0 dollars_amount=0 topic=0
+values that would become empty=0
+hearings, old title against new: newly read=0 date newly found=0 no longer read=0 date differs=0 same=0
+merge groups=47 rows a merge would retire=52
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=0 ()
+description bytes to add=0
+skipped: 2021-06-01 clip 1456 no marker found in the text
+meetings with no stored item given the agenda's items=0 items=0
+database size before=94402239 bytes
+meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+database size before=94402239 after=94402239 bytes
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=1 (clips named, by class: reserve=1)
+[held_filter]   skipped: number twice in PDF=1
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+== the copy after
+meetings | 348
+votes | 3073
+vote_agenda_items | 12167
+member_votes | 23388
+agenda_items | 16569
+agenda_items with a description | 8231
+agenda_items inserted from an agenda PDF (external_id agenda-%) | 339
+md5 of the id and external_id of every agenda_items row whose external_id is not agenda-% | bc4931679d09193dc6abe7c5667fc4b3
+md5 of every meetings row | 9bda9dc95a23596bedc8a2370cc46476
+md5 of every votes row | 9d7b856caacc7c4eecb54c91f8fdae34
+md5 of every member_votes row | 32affb03b586aa361330dc6b4eaab041
+md5 of every vote_agenda_items row | 9b8273dc677177f9c54940d3b29fc3f8
+year 2009 | agenda_items=2813 from an agenda PDF=0 with a description=0 description bytes=0 title bytes=89524
+year 2013 | agenda_items=3522 from an agenda PDF=37 with a description=2672 description bytes=2790193 title bytes=915360
+year 2014 | agenda_items=3263 from an agenda PDF=0 with a description=0 description bytes=0 title bytes=629815
+year 2018 | agenda_items=3794 from an agenda PDF=64 with a description=3076 description bytes=2976985 title bytes=1058409
+year 2021 | agenda_items=3177 from an agenda PDF=238 with a description=2483 description bytes=2455249 title bytes=942884
+year 2009 | council meetings with no stored item=2 their votes=46
+year 2014 | council meetings with no stored item=5 their votes=12
+year 2018 | council meetings with no stored item=2 their votes=0
+database bytes | 94402239
+== the record files (lines, bytes)
+   51 24977 agenda-applied-2013.jsonl
+   50 27732 agenda-applied-2018.jsonl
+   50 23581 agenda-applied-2021.jsonl
+  151 76290 total

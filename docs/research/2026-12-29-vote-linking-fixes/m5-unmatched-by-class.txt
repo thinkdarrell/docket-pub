@@ -1,0 +1,115 @@
+== 2009: stop=True meetings=54 planned=50 unmatched=190 of 2219 (8.56%)
+   tuning: meetings=19 meetings with an unmatched row=15 planned=17 rows matched_number_only=665 rows matched_text=11 rows not_an_item=210 rows not_in_pdf=41 rows tail_differs=1 rows text_differs=15 rows to change=676 skipped=2 skipped, fetch failed=1 skipped, no marker found in the text=1 unmatched rows=57
+   held_out: given the agenda's items=1 items to insert, whole agenda=72 meetings=21 meetings with an unmatched row=16 planned=20 rows matched_number_only=809 rows matched_text=20 rows not_an_item=208 rows not_in_pdf=63 rows tail_differs=2 rows text_differs=20 rows to change=829 skipped=1 skipped, no agenda=1 unmatched rows=85
+   reserve: given the agenda's items=1 items to insert, whole agenda=58 meetings=14 meetings with an unmatched row=11 planned=13 rows matched_number_only=517 rows matched_text=7 rows not_an_item=163 rows not_in_pdf=35 rows text_differs=13 rows to change=513 skipped=1 skipped, unmatched share above 25%=1 unmatched rows=48
+   rows of an unmatched or matched outcome, every meeting that was compared: 2219
+   tuning clip 323 2009-08-11 planned unmatched=9 | matched_number_only=32 matched_text=1 not_an_item=11 not_in_pdf=8 text_differs=1
+   tuning clip 285 2009-02-03 planned unmatched=8 | matched_number_only=24 matched_text=2 not_an_item=12 not_in_pdf=7 text_differs=1
+   tuning clip 378 2009-10-20 planned unmatched=6 | matched_number_only=61 not_an_item=9 not_in_pdf=4 text_differs=2
+   tuning clip 284 2009-01-27 planned unmatched=6 | matched_number_only=68 not_an_item=13 not_in_pdf=3 text_differs=3
+   tuning clip 375 2009-10-06 planned unmatched=4 | matched_number_only=26 not_an_item=11 not_in_pdf=2 text_differs=2
+   tuning clip 333 2009-09-01 planned unmatched=4 | matched_number_only=29 not_an_item=11 not_in_pdf=4
+   tuning clip 286 2009-02-10 planned unmatched=4 | matched_number_only=48 not_an_item=15 not_in_pdf=3 text_differs=1
+   tuning clip 387 2009-11-17 planned unmatched=3 | matched_number_only=29 not_an_item=12 not_in_pdf=3
+   tuning clip 324 2009-08-18 planned unmatched=3 | matched_number_only=38 matched_text=1 not_an_item=11 not_in_pdf=3
+   tuning clip 294 2009-03-24 planned unmatched=3 | matched_number_only=59 matched_text=2 not_an_item=13 text_differs=3
+   tuning clip 321 2009-07-28 planned unmatched=2 | matched_number_only=53 matched_text=1 not_an_item=16 not_in_pdf=1 tail_differs=1
+   tuning clip 307 2009-05-19 planned unmatched=2 | matched_number_only=39 not_an_item=15 not_in_pdf=2
+   tuning clip 393 2009-11-24 planned unmatched=1 | matched_number_only=38 not_an_item=11 text_differs=1
+   tuning clip 334 2009-09-08 planned unmatched=1 | matched_number_only=34 matched_text=2 not_an_item=14 text_differs=1
+   tuning clip 297 2009-04-07 planned unmatched=1 | matched_number_only=25 not_an_item=12 not_in_pdf=1
+   tuning clip 312 2009-06-10 skipped (fetch failed) unmatched=0 | 
+   tuning clip 309 2009-05-27 skipped (no marker found in the text) unmatched=0 | 
+== 2013: stop=False meetings=54 planned=51 unmatched=82 of 2724 (3.01%)
+   tuning: meetings=19 meetings with an unmatched row=10 planned=19 rows matched_number_only=41 rows matched_text=798 rows not_an_item=235 rows not_in_pdf=21 rows text_differs=4 rows to change=839 unmatched rows=25
+   held_out: given the agenda's items=1 items to insert, whole agenda=37 meetings=19 meetings with an unmatched row=11 planned=18 rows matched_number_only=1 rows matched_text=963 rows not_an_item=244 rows not_in_pdf=28 rows tail_differs=1 rows text_differs=5 rows to change=964 skipped=1 skipped, no agenda=1 unmatched rows=34
+   reserve: meetings=16 meetings with an unmatched row=10 planned=14 rows matched_number_only=4 rows matched_text=835 rows not_an_item=197 rows not_in_pdf=14 rows tail_differs=1 rows text_differs=8 rows to change=832 skipped=2 skipped, no marker found in the text=1 skipped, unmatched share above 25%=1 unmatched rows=23
+   rows of an unmatched or matched outcome, every meeting that was compared: 2724
+   tuning clip 714 2013-12-10 planned unmatched=6 | matched_text=51 not_an_item=11 not_in_pdf=6
+   tuning clip 643 2013-02-19 planned unmatched=4 | matched_text=56 not_an_item=14 not_in_pdf=4
+   tuning clip 690 2013-10-15 planned unmatched=3 | matched_text=25 not_an_item=15 not_in_pdf=3
+   tuning clip 669 2013-06-11 planned unmatched=3 | matched_text=39 not_an_item=9 not_in_pdf=1 text_differs=2
+   tuning clip 646 2013-03-12 planned unmatched=3 | matched_text=59 not_an_item=12 not_in_pdf=3
+   tuning clip 656 2013-04-09 planned unmatched=2 | matched_number_only=16 matched_text=91 not_an_item=12 not_in_pdf=2
+   tuning clip 688 2013-10-08 planned unmatched=1 | matched_text=53 not_an_item=13 text_differs=1
+   tuning clip 660 2013-04-23 planned unmatched=1 | matched_text=54 not_an_item=12 not_in_pdf=1
+   tuning clip 655 2013-04-02 planned unmatched=1 | matched_text=14 not_an_item=12 not_in_pdf=1
+   tuning clip 634 2013-01-22 planned unmatched=1 | matched_text=64 not_an_item=12 text_differs=1
+== 2014: stop=True meetings=55 planned=51 unmatched=135 of 2589 (5.21%)
+   tuning: given the agenda's items=2 items to insert, whole agenda=116 meetings=32 meetings with an unmatched row=20 planned=30 rows matched_number_only=44 rows matched_text=1388 rows not_an_item=354 rows not_in_pdf=71 rows tail_differs=2 rows text_differs=4 rows to change=1432 skipped=2 skipped, no agenda=1 skipped, no marker found in the text=1 unmatched rows=77
+   held_out: given the agenda's items=1 items to insert, whole agenda=47 meetings=8 meetings with an unmatched row=6 planned=7 rows matched_number_only=1 rows matched_text=373 rows not_an_item=88 rows not_in_pdf=26 rows to change=363 skipped=1 skipped, unmatched share above 25%=1 unmatched rows=26
+   reserve: given the agenda's items=1 items to insert, whole agenda=47 meetings=15 meetings with an unmatched row=10 planned=14 rows matched_number_only=53 rows matched_text=595 rows not_an_item=173 rows not_in_pdf=28 rows text_differs=4 rows to change=648 skipped=1 skipped, no marker found in the text=1 unmatched rows=32
+   rows of an unmatched or matched outcome, every meeting that was compared: 2589
+   tuning clip 726 2014-03-04 planned unmatched=11 | matched_text=56 not_an_item=11 not_in_pdf=11
+   tuning clip 786 2014-08-12 planned unmatched=8 | matched_number_only=1 matched_text=53 not_an_item=14 not_in_pdf=8
+   tuning clip 731 2014-04-08 planned unmatched=6 | matched_text=65 not_an_item=12 not_in_pdf=6
+   tuning clip 724 2014-02-18 planned unmatched=6 | matched_text=65 not_an_item=13 not_in_pdf=6
+   tuning clip 820 2014-12-23 planned unmatched=5 | matched_text=62 not_an_item=11 not_in_pdf=5
+   tuning clip 788 2014-08-26 planned unmatched=5 | matched_text=52 not_an_item=12 not_in_pdf=4 text_differs=1
+   tuning clip 781 2014-07-08 planned unmatched=5 | matched_text=24 not_an_item=12 not_in_pdf=5
+   tuning clip 722 2014-02-04 planned unmatched=5 | matched_number_only=21 matched_text=1 not_an_item=13 not_in_pdf=5
+   tuning clip 733 2014-04-22 planned unmatched=4 | matched_text=103 not_an_item=13 not_in_pdf=4
+   tuning clip 728 2014-03-18 planned unmatched=4 | matched_text=136 not_an_item=15 not_in_pdf=4
+   tuning clip 785 2014-08-05 planned unmatched=3 | matched_text=29 not_an_item=14 not_in_pdf=3
+   tuning clip 783 2014-07-22 planned unmatched=3 | matched_text=58 not_an_item=18 text_differs=3
+   tuning clip 821 2014-12-30 planned unmatched=2 | matched_text=25 not_an_item=15 not_in_pdf=2
+   tuning clip 808 2014-10-21 planned unmatched=2 | matched_text=68 not_an_item=12 not_in_pdf=2
+   tuning clip 745 2014-06-10 planned unmatched=2 | matched_text=53 not_an_item=8 tail_differs=2
+   tuning clip 741 2014-06-03 planned unmatched=2 | matched_text=58 not_an_item=13 not_in_pdf=2
+   tuning clip 817 2014-12-16 planned unmatched=1 | matched_text=52 not_an_item=16 not_in_pdf=1
+   tuning clip 794 2014-09-23 planned unmatched=1 | matched_text=47 not_an_item=13 not_in_pdf=1
+   tuning clip 792 2014-09-09 planned unmatched=1 | matched_text=27 not_an_item=11 not_in_pdf=1
+   tuning clip 729 2014-03-25 planned unmatched=1 | matched_text=47 not_an_item=12 not_in_pdf=1
+   tuning clip 811 2014-11-11 skipped (no agenda) unmatched=0 | 
+   tuning clip 782 2014-07-15 skipped (no marker found in the text) unmatched=0 | 
+   tuning clip 755 2014-06-17 planned whole agenda, items=45 unmatched=0 | 
+   tuning clip 727 2014-03-11 planned whole agenda, items=71 unmatched=0 | 
+== 2018: stop=False meetings=52 planned=50 unmatched=50 of 3062 (1.63%)
+   tuning: meetings=23 meetings with an unmatched row=11 planned=21 rows matched_number_only=6 rows matched_text=1293 rows not_an_item=289 rows not_in_pdf=22 rows tail_differs=1 rows text_differs=3 rows to change=1299 skipped=2 skipped, no agenda=2 unmatched rows=26
+   held_out: meetings=18 meetings with an unmatched row=9 planned=18 rows matched_text=992 rows not_an_item=242 rows not_in_pdf=15 rows tail_differs=1 rows text_differs=1 rows to change=992 unmatched rows=17
+   reserve: given the agenda's items=1 items to insert, whole agenda=64 meetings=11 meetings with an unmatched row=3 planned=11 rows matched_text=721 rows not_an_item=137 rows not_in_pdf=6 rows text_differs=1 rows to change=721 unmatched rows=7
+   rows of an unmatched or matched outcome, every meeting that was compared: 3062
+   tuning clip 1136 2018-10-30 planned unmatched=4 | matched_number_only=3 matched_text=19 not_an_item=13 not_in_pdf=4
+   tuning clip 1135 2018-10-23 planned unmatched=4 | matched_text=67 not_an_item=12 not_in_pdf=4
+   tuning clip 1103 2018-04-10 planned unmatched=4 | matched_text=58 not_an_item=13 not_in_pdf=4
+   tuning clip 1145 2018-12-18 planned unmatched=3 | matched_text=80 not_an_item=14 not_in_pdf=3
+   tuning clip 1116 2018-06-26 planned unmatched=3 | matched_number_only=3 matched_text=79 not_an_item=13 text_differs=3
+   tuning clip 1106 2018-05-01 planned unmatched=3 | matched_text=74 not_an_item=15 not_in_pdf=2 tail_differs=1
+   tuning clip 1138 2018-11-13 planned unmatched=1 | matched_text=77 not_an_item=12 not_in_pdf=1
+   tuning clip 1134 2018-10-16 planned unmatched=1 | matched_text=63 not_an_item=16 not_in_pdf=1
+   tuning clip 1130 2018-09-18 planned unmatched=1 | matched_text=49 not_an_item=15 not_in_pdf=1
+   tuning clip 1128 2018-09-11 planned unmatched=1 | matched_text=68 not_an_item=13 not_in_pdf=1
+   tuning clip 1093 2018-02-20 planned unmatched=1 | matched_text=67 not_an_item=13 not_in_pdf=1
+   tuning clip 1146 2018-12-25 skipped (no agenda) unmatched=0 | 
+   tuning clip 1098 2018-03-13 skipped (no agenda) unmatched=0 | 
+== 2021: stop=False meetings=52 planned=50 unmatched=112 of 2357 (4.75%)
+   tuning: given the agenda's items=4 items to insert, whole agenda=128 meetings=27 meetings with an unmatched row=16 planned=26 rows matched_text=1188 rows not_an_item=268 rows not_in_pdf=56 rows tail_differs=6 rows text_differs=7 rows to change=1188 skipped=1 skipped, no marker found in the text=1 unmatched rows=69
+   held_out: given the agenda's items=2 items to insert, whole agenda=101 meetings=9 meetings with an unmatched row=6 planned=9 rows matched_number_only=56 rows matched_text=299 rows not_an_item=89 rows not_in_pdf=13 rows to change=355 unmatched rows=13
+   reserve: given the agenda's items=1 items to insert, whole agenda=9 meetings=16 meetings with an unmatched row=11 planned=15 rows matched_number_only=1 rows matched_text=701 rows not_an_item=153 rows not_in_pdf=28 rows tail_differs=1 rows text_differs=1 rows to change=702 skipped=1 skipped, number twice in PDF=1 unmatched rows=30
+   rows of an unmatched or matched outcome, every meeting that was compared: 2357
+   tuning clip 1440 2021-04-27 planned unmatched=12 | matched_text=39 not_an_item=8 not_in_pdf=11 text_differs=1
+   tuning clip 1460 2021-06-29 planned unmatched=11 | matched_text=78 not_an_item=16 not_in_pdf=11
+   tuning clip 1458 2021-06-15 planned unmatched=8 | matched_text=77 not_an_item=14 not_in_pdf=8
+   tuning clip 1422 2021-03-09 planned unmatched=8 | matched_text=43 not_an_item=11 not_in_pdf=1 tail_differs=5 text_differs=2
+   tuning clip 1494 2021-08-24 planned unmatched=5 | matched_text=87 not_an_item=9 not_in_pdf=5
+   tuning clip 1514 2021-12-07 planned unmatched=4 | matched_text=68 not_an_item=16 not_in_pdf=3 text_differs=1
+   tuning clip 1437 2021-04-06 planned unmatched=4 | matched_text=42 not_an_item=12 not_in_pdf=4
+   tuning clip 1441 2021-05-04 planned unmatched=3 | matched_text=75 not_an_item=11 not_in_pdf=3
+   tuning clip 1414 2021-02-02 planned unmatched=3 | matched_text=15 not_an_item=9 not_in_pdf=1 text_differs=2
+   tuning clip 1488 2021-07-27 planned unmatched=2 | matched_text=60 not_an_item=13 not_in_pdf=2
+   tuning clip 1459 2021-06-22 planned unmatched=2 | matched_text=64 not_an_item=13 not_in_pdf=2
+   tuning clip 1457 2021-06-08 planned unmatched=2 | matched_text=23 not_an_item=11 not_in_pdf=2
+   tuning clip 1455 2021-06-01 planned unmatched=2 | matched_text=75 not_an_item=16 not_in_pdf=2
+   tuning clip 1515 2021-12-14 planned unmatched=1 | matched_text=47 not_an_item=17 tail_differs=1
+   tuning clip 1489 2021-08-03 planned unmatched=1 | matched_text=42 not_an_item=10 text_differs=1
+   tuning clip 1423 2021-03-16 planned unmatched=1 | matched_text=44 not_an_item=13 not_in_pdf=1
+   tuning clip 1456 2021-06-01 skipped (no marker found in the text) unmatched=0 | 
+   tuning clip 1434 2021-03-30 planned whole agenda, items=61 unmatched=0 | 
+   tuning clip 1419 2021-02-16 planned whole agenda, items=31 unmatched=0 | 
+   tuning clip 1425 2021-01-26 planned whole agenda, items=23 unmatched=0 | 
+   tuning clip 1424 2021-01-19 planned whole agenda, items=13 unmatched=0 | 
+2009 tuning, unmatched rows by kind: not_in_pdf, no ADDENDUM in the stored title=33 | not_in_pdf, the stored title says ADDENDUM=8 | tail_differs, the stored title is 80 characters or more=1 | text_differs, the stored title is under 80 characters=15
+2013 tuning, unmatched rows by kind: not_in_pdf, the stored title says ADDENDUM=21 | text_differs, the stored title is 80 characters or more=2 | text_differs, the stored title is under 80 characters=2
+2014 tuning, unmatched rows by kind: not_in_pdf, no ADDENDUM in the stored title=3 | not_in_pdf, the stored title says ADDENDUM=68 | tail_differs, the stored title is 80 characters or more=2 | text_differs, the stored title is 80 characters or more=3 | text_differs, the stored title is under 80 characters=1
+2018 tuning, unmatched rows by kind: not_in_pdf, no ADDENDUM in the stored title=3 | not_in_pdf, the stored title says ADDENDUM=19 | tail_differs, the stored title is 80 characters or more=1 | text_differs, the stored title is under 80 characters=3
+2021 tuning, unmatched rows by kind: not_in_pdf, no ADDENDUM in the stored title=14 | not_in_pdf, the stored title says ADDENDUM=42 | tail_differs, the stored title is 80 characters or more=6 | text_differs, the stored title is 80 characters or more=6 | text_differs, the stored title is under 80 characters=1
