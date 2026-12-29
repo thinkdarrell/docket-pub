@@ -33,6 +33,36 @@ agenda-applied-2022.jsonl: clip 1541 2022-04-26 updated=0 inserted=57 refused=0
 agenda-applied-second-2010.jsonl: no file (an apply that writes nothing writes no line)
 agenda-applied-second-2016.jsonl: no file (an apply that writes nothing writes no line)
 agenda-applied-second-2022.jsonl: no file (an apply that writes nothing writes no line)
+what each apply printed, in the order run (three first applies, then three second), from the saved transcript:
+  == apply --insert-empty --yes 2010, record agenda-applied-2010.jsonl
+  meetings with no stored item given the agenda's items=1 items=64
+    clip 460 2010-05-10 items=64 consent=45
+  meetings applied=1 faulted=0 rows updated=0 items inserted=64 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2016, record agenda-applied-2016.jsonl
+  meetings with no stored item given the agenda's items=3 items=233
+    clip 988 2016-07-26 items=83 consent=68
+    clip 985 2016-06-28 items=69 consent=51
+    clip 954 2016-04-26 items=81 consent=50
+  meetings applied=3 faulted=0 rows updated=0 items inserted=233 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2022, record agenda-applied-2022.jsonl
+  meetings with no stored item given the agenda's items=1 items=57
+    clip 1541 2022-04-26 items=57 consent=51
+  meetings applied=1 faulted=0 rows updated=0 items inserted=57 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2010, record agenda-applied-second-2010.jsonl
+  meetings with no stored item given the agenda's items=0 items=0
+  meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2016, record agenda-applied-second-2016.jsonl
+  meetings with no stored item given the agenda's items=0 items=0
+  meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2022, record agenda-applied-second-2022.jsonl
+  meetings with no stored item given the agenda's items=0 items=0
+  meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+  exit=0
 
 == the old years' paired votes, before and after
 before: votes=1470 link=986 no_item=11 unlinked=473

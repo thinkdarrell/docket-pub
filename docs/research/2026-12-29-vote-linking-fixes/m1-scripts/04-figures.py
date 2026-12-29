@@ -2,7 +2,7 @@
 
 Reads files only and opens no database: the pilot's proposals ($OLD/out2), the proposals and
 item files M1 wrote ($OLD/out3), the record files of the two applies, and the pilot's final
-sample (keyed and blind) in the repository. Every class of the old years may be read from M1
+sample (keyed and blind) and the saved transcript of the applies in the repository. Every class of the old years may be read from M1
 on (the plan's Decision Log; Open question 1 at its default). Run from the worktree root:
 
     venv/bin/python docs/research/2026-12-29-vote-linking-fixes/m1-scripts/04-figures.py > docs/research/2026-12-29-vote-linking-fixes/m1-figures.txt
@@ -90,6 +90,12 @@ for name in ("agenda-applied", "agenda-applied-second"):
         for line in lines(path):
             print(f"{path.name}: clip {line['clip']} {line['date']} updated={len(line['updated'])} "
                   f"inserted={len(line['inserted'])} refused={len(line['refused'])}")
+
+print("what each apply printed, in the order run (three first applies, then three second), from the saved transcript:")
+transcript = Path("docs/research/2026-12-29-vote-linking-fixes/m1-run-02-apply-twice.txt").read_text().splitlines()
+for line in transcript:
+    if line.startswith(("== apply", "meetings with no stored item", "  clip ", "meetings applied=", "exit=")):
+        print("  " + line)
 
 print()
 print("== the old years' paired votes, before and after")
