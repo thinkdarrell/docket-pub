@@ -382,6 +382,7 @@ M2 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
         After the change to backfill_driver.py and batches.py, the same run:
           31 passed, 1 warning in 1.91s   (pytest exit 0)
         With tests/unit/test_backfill_driver.py beside it: 46 passed (pytest exit 0).
+        The removals file tests/removals/four-debts-before-the-big-jobs/m2.json (five removals) is committed; its run follows.
 
 ## Interfaces and Dependencies
 
