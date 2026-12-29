@@ -148,6 +148,81 @@ def test_ingest_all_continues_on_per_city_failure():
     assert mock_ingest.call_count == 2
 
 
+# --- the ingest pings --------------------------------------------------------
+# Plan four-debts-before-the-big-jobs, M4: a task that ingested no city fails,
+# and one that ingested some warns with the names it missed.
+
+_READ_NOTHING = dict(meetings_found=0, errors=["Failed to scrape meetings: boom"])
+
+
+def _messages(caplog, level):
+    return [r.getMessage() for r in caplog.records if r.levelname == level]
+
+
+def _bham_raises(slug):
+    if slug == "birmingham":
+        raise RuntimeError("bham broke")
+    return _ingest_result()
+
+
+def test_ingest_all_raises_when_every_city_raised():
+    with patch("docket.worker.tasks.active_slugs", return_value=["birmingham", "mobile"]), \
+         patch("docket.worker.tasks.ingest_municipality", side_effect=RuntimeError("broke")) as mock_ingest:
+        with pytest.raises(RuntimeError) as raised:
+            tasks._do_ingest_all()
+
+    assert str(raised.value) == "ingest_all: no city was ingested (2 of 2 not ingested: birmingham, mobile)"
+    assert [c.args for c in mock_ingest.call_args_list] == [("birmingham",), ("mobile",)]
+
+
+def test_ingest_all_counts_a_city_that_read_nothing_as_not_ingested(caplog):
+    with patch("docket.worker.tasks.active_slugs", return_value=["birmingham"]), \
+         patch("docket.worker.tasks.ingest_municipality", return_value=_ingest_result(**_READ_NOTHING)), \
+         caplog.at_level("INFO", logger="docket.worker.tasks"):
+        with pytest.raises(RuntimeError, match="no city was ingested"):
+            tasks._do_ingest_all()
+
+    assert _messages(caplog, "ERROR") == ["ingest read nothing for birmingham: Failed to scrape meetings: boom"]
+
+
+def test_ingest_all_counts_a_clean_visit_that_found_no_meeting():
+    with patch("docket.worker.tasks.active_slugs", return_value=["birmingham"]), \
+         patch("docket.worker.tasks.ingest_municipality",
+               return_value=_ingest_result(meetings_found=0, errors=[])):
+        tasks._do_ingest_all()  # must not raise
+
+
+def test_ingest_all_raises_when_no_city_is_active():
+    with patch("docket.worker.tasks.active_slugs", return_value=[]), \
+         patch("docket.worker.tasks.ingest_municipality") as mock_ingest:
+        with pytest.raises(RuntimeError) as raised:
+            tasks._do_ingest_all()
+
+    assert str(raised.value) == "ingest_all: no city was ingested (no active municipality)"
+    mock_ingest.assert_not_called()
+
+
+def test_ingest_all_pings_fail_when_no_city_was_ingested():
+    with patch("docket.worker.tasks.health.ping") as mock_ping, \
+         patch("docket.worker.tasks.active_slugs", return_value=["birmingham"]), \
+         patch("docket.worker.tasks.ingest_municipality", side_effect=RuntimeError("broke")):
+        tasks.TASKS["ingest_all"]()
+
+    assert [c.args[1] for c in mock_ping.call_args_list] == ["start", "fail"]
+    assert "no city was ingested" in mock_ping.call_args_list[-1].kwargs["body"]
+
+
+def test_ingest_all_pings_success_and_warns_when_one_city_of_several_failed(caplog):
+    with patch("docket.worker.tasks.health.ping") as mock_ping, \
+         patch("docket.worker.tasks.active_slugs", return_value=["birmingham", "mobile"]), \
+         patch("docket.worker.tasks.ingest_municipality", side_effect=_bham_raises), \
+         caplog.at_level("INFO", logger="docket.worker.tasks"):
+        tasks.TASKS["ingest_all"]()
+
+    assert [c.args[1] for c in mock_ping.call_args_list] == ["start", "success"]
+    assert _messages(caplog, "WARNING") == ["ingest_all: 1 of 2 cities not ingested: birmingham"]
+
+
 # --- task_ingest_afternoon ---------------------------------------------------
 # Plan recordings-seen-the-day-posted, M1. The afternoon ingest visits the
 # cities AFTERNOON_INGEST_SLUGS names that are also active, and no other.
@@ -214,6 +289,50 @@ def test_ingest_afternoon_continues_on_per_city_failure(caplog):
     assert errors[0].exc_info is not None
     infos = [r.getMessage() for r in caplog.records if r.levelname == "INFO"]
     assert infos == ["ingest_afternoon mobile: found=7 inserted=1 updated=2 items=3 votes=4 errors=0"]
+
+
+def test_ingest_afternoon_raises_when_the_only_city_raised():
+    with patch("docket.worker.tasks.config.AFTERNOON_INGEST_SLUGS", ("birmingham",)), \
+         patch("docket.worker.tasks.active_slugs", return_value=list(_ACTIVE)), \
+         patch("docket.worker.tasks.ingest_municipality", side_effect=RuntimeError("broke")):
+        with pytest.raises(RuntimeError) as raised:
+            tasks._do_ingest_afternoon()
+
+    assert str(raised.value) == "ingest_afternoon: no city was ingested (1 of 1 not ingested: birmingham)"
+
+
+def test_ingest_afternoon_raises_when_every_configured_name_was_skipped():
+    with patch("docket.worker.tasks.config.AFTERNOON_INGEST_SLUGS", ("Birmingham",)), \
+         patch("docket.worker.tasks.active_slugs", return_value=list(_ACTIVE)), \
+         patch("docket.worker.tasks.ingest_municipality") as mock_ingest:
+        with pytest.raises(RuntimeError) as raised:
+            tasks._do_ingest_afternoon()
+
+    assert str(raised.value) == "ingest_afternoon: no city was ingested (1 of 1 not ingested: Birmingham)"
+    mock_ingest.assert_not_called()
+
+
+def test_ingest_afternoon_pings_fail_when_no_city_was_ingested(caplog):
+    with patch("docket.worker.tasks.health.ping") as mock_ping, \
+         patch("docket.worker.tasks.config.AFTERNOON_INGEST_SLUGS", ("birmingham",)), \
+         patch("docket.worker.tasks.active_slugs", return_value=list(_ACTIVE)), \
+         patch("docket.worker.tasks.ingest_municipality", return_value=_ingest_result(**_READ_NOTHING)), \
+         caplog.at_level("INFO", logger="docket.worker.tasks"):
+        tasks.TASKS["ingest_afternoon"]()
+
+    assert [c.args[1] for c in mock_ping.call_args_list] == ["start", "fail"]
+    assert "no city was ingested" in mock_ping.call_args_list[-1].kwargs["body"]
+    assert _messages(caplog, "ERROR")[0] == "ingest read nothing for birmingham: Failed to scrape meetings: boom"
+
+
+def test_ingest_afternoon_warns_when_one_city_of_several_failed(caplog):
+    with patch("docket.worker.tasks.config.AFTERNOON_INGEST_SLUGS", ("birmingham", "mobile")), \
+         patch("docket.worker.tasks.active_slugs", return_value=list(_ACTIVE)), \
+         patch("docket.worker.tasks.ingest_municipality", side_effect=_bham_raises), \
+         caplog.at_level("INFO", logger="docket.worker.tasks"):
+        tasks._do_ingest_afternoon()  # must not raise
+
+    assert _messages(caplog, "WARNING") == ["ingest_afternoon: 1 of 2 cities not ingested: birmingham"]
 
 
 def test_ingest_afternoon_does_nothing_when_no_city_is_configured(caplog):

@@ -432,6 +432,15 @@ M3 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
           verify: 412s of the 480 s budget (AGENTS.md Commands).
           verify: all 7 checks passed in 412s.
 
+M4 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
+
+        Start, at 5da08f2, tree clean, before any edit: ./tools/verify
+          verify: 378s of the 480 s budget (AGENTS.md Commands).
+          verify: all 7 checks passed in 378s.
+        Failing tests, the by-hand run of Concrete Steps with tests/unit/test_worker_tasks.py, before any change under src/:
+          9 failed, 31 passed, 1 warning in 1.61s   (pytest exit 1)
+        The nine are the new tests but test_ingest_all_counts_a_clean_visit_that_found_no_meeting, which passed.
+
 ## Interfaces and Dependencies
 
 No new library, table, column, setting or migration. Signatures at the end of each milestone:
