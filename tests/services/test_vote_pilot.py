@@ -2798,8 +2798,11 @@ def test_no_consent_vote_gives_more_links_than_the_cap(m5):
     counts = sample_links(lines, items, "tuning", m5["cache"], "k", consent_per_vote=4,
                           method_sizes={"consent_section": 1})["counts"]
     assert (counts["consent_votes"], counts["consent_votes_drawn"], counts["consent_most"]) == (3, 1, 1)
-    # The cap is the consent agenda's alone: forty votes of one item by `text` are not held to it.
+    # The cap is the consent agenda's alone: forty votes of one item by `text` are not held to it, nor would
+    # a vote of another method that held two items be.
     assert _m6_strata(_m5_sample(m5, consent_per_vote=1))["text"] == 30
+    two = [{**line, "item_ids": [801, 802]} if line["vote_id"] == 3000 else line for line in _m5_proposed()]
+    assert _m6_strata(_m5_sample(m5, lines=two, consent_per_vote=1))["amount"] == 4
     with pytest.raises(ValueError, match="at most 0 links of a consent vote"):
         drawn(consent_per_vote=0)
 
@@ -3269,6 +3272,9 @@ def test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given(
         with pytest.raises(ValueError, match=f"the quotation of row 5 of B {why}"):
             merge_readings(a, wrong, cache_dir=m5["cache"])
         assert merge_readings(a, wrong)["rows"] is not None                         # with no cache nothing is checked
+    with pytest.raises(ValueError, match="the quotation of row 1 of A does not stand in the minutes of clip 448"):
+        merge_readings([{**row, "quote": "words A made up"} if row["n"] == "1" else row for row in a], b,
+                       cache_dir=m5["cache"])
     differs = [{**row, "item": "3"} if row["n"] == "4" else row for row in b]
     with pytest.raises(ValueError, match="the quotation of row 4 of C does not stand in the minutes of clip 448"):
         merge_readings(a, differs, _m6_reading(blind, {4: "4"}, quote="not there"), cache_dir=m5["cache"])
@@ -3346,6 +3352,17 @@ def test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file
     assert captured.out == "" and "rows 6 are in A and not in B" in captured.err and out.read_bytes() == written
     assert _script("merge-readings", "--a", out.with_name("differing.tsv"), "--b", b1, "--out", out) == 2
     assert "is not a reading file" in capsys.readouterr().err
+    # The table as drawn and the minutes are each held to where they are given, and not where they are not.
+    _m6_write(b1, _m6_reading(blind, {1: "yes", 2: "no", 3: "yes", 4: "4", 5: "none", 6: "4"}))
+    plain = ("merge-readings", "--a", a1, "--a", a2, "--b", b1, "--out", out)
+    assert _script(*plain) == 0
+    longer = _m6_write(d / "longer-blind.tsv", [*_m6_cells(blind), {**_m6_cells(blind)[5], "n": "7", "vote_id": "77"}])
+    assert _script(*plain, "--blind", longer) == 2
+    assert "rows 7 of the table are in neither reading" in capsys.readouterr().err
+    _m6_write(b1, _m6_reading(blind, {1: "yes", 2: "no", 3: "yes", 4: "4", 5: "none", 6: "4"}, quote="words B made up"))
+    assert _script(*plain) == 0
+    assert _script(*plain, "--cache", m5["cache"]) == 2
+    assert "the quotation of row 1 of B does not stand in the minutes of clip 448" in capsys.readouterr().err
 
 
 def test_a_merged_table_is_one_compare_links_takes(m5, capsys):

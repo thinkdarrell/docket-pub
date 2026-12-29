@@ -32,6 +32,12 @@ proposal for each paired vote, with counts; `sample_links` draws the sample of p
 reading rules on, blind rows apart from keyed rows, and `compare_links` sets the reading
 against the keyed rows. None of the three opens a database, and a proposal is a line of a
 file: nothing here writes a link.
+
+`sample_links` draws over one class or over the two held classes together, with a size for
+each method, a cap on the links of any one consent vote, every vote proposed no item, and
+the votes and the years to pass over (plan `birmingham-vote-linking-fixes`, M6).
+`merge_readings` makes the one blind table `compare_links` takes from two independent
+readings of the same rows and a third reading of the rows on which the two differ.
 """
 
 from __future__ import annotations
@@ -39,7 +45,7 @@ from __future__ import annotations
 import hashlib
 import re
 import statistics
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import date
 from pathlib import Path
 
@@ -1007,27 +1013,56 @@ def _item_text(item: dict) -> str:
     return description if description.strip() else (item.get("title") or "")
 
 
-def sample_links(proposed: Iterable[dict], items: Iterable[dict], klass: str, cache_dir: Path, key: str,
+NO_ITEM_STRATUM = NO_ITEM      # the stratum of a vote proposed no item, where every such vote is drawn
+
+
+def _classes_named(klass: str | Sequence[str]) -> tuple[str, ...]:
+    """The classes a sample is of: one, or the two held classes together; never tuning beside a held class."""
+    classes = (klass,) if isinstance(klass, str) else tuple(klass)
+    if not classes:
+        raise ValueError("no class named: a sample is of the lines of one class, or of held_out and reserve together")
+    for name in classes:
+        if name not in CLASSES:
+            raise ValueError(f"class {name}: a class is one of {', '.join(CLASSES)}")
+    if TUNING in classes and len(set(classes)) > 1:
+        raise ValueError("class tuning with a held class: a sample is of tuning meetings or of held meetings, never both")
+    return classes
+
+
+def sample_links(proposed: Iterable[dict], items: Iterable[dict], klass: str | Sequence[str], cache_dir: Path, key: str,
                  per_method: int = LINKS_PER_METHOD, unlinked_per_year: int = UNLINKED_PER_YEAR,
-                 leave_out: Sequence[str] = ()) -> dict:
+                 leave_out: Sequence[str] = (), *, method_sizes: Mapping[str, int] | None = None,
+                 consent_per_vote: int | None = None, all_no_item: bool = False,
+                 exclude_votes: Iterable[int | str] = (), years: Sequence[int | str] = ()) -> dict:
     """The sample of proposals a reading rules on, drawn from the lines `rematch` wrote. Opens no database.
 
-    Every line of `proposed` must be of `klass`: a line of another class is a ValueError, as is
-    a class that is none of the three and a line of one of `TWIN_CLIPS`. The lines of the
-    clips of `leave_out` are passed over and counted.
+    `klass` is one class or several (`held_out` and `reserve` together, for one sample over the
+    held meetings). Every line of `proposed` must be of a class named: a line of another class
+    is a ValueError, as are a class that is none of the three, `tuning` named beside a held
+    class, a line of one of `TWIN_CLIPS`, and a vote that stands on two lines.
+
+    Passed over and counted, in this order: the lines of the clips of `leave_out`; where
+    `years` names any, the lines of every other year; the lines of the votes of
+    `exclude_votes`. What is left is what the sample is drawn from, and every count of what
+    there is to draw is of that.
 
     A proposed link is one vote and one item, so a consent vote gives as many as it takes
-    items. For each method, the `per_method` links with the lowest
-    `md5('<key>:<vote id>:<item id>')` are drawn, all when there are fewer; for each year, the
-    `unlinked_per_year` votes proposed `no_item` or `unlinked` with the lowest
-    `md5('<key>:<vote id>:')`. The rows stand in the order of that md5, links and votes with
+    items. For each method, the links with the lowest `md5('<key>:<vote id>:<item id>')` are
+    drawn, as many as the method's size, all when there are fewer: the size is
+    `method_sizes[method]` where that is given, else `per_method`. With `consent_per_vote`, a
+    link of the consent agenda's vote is passed over once that vote has given so many, and the
+    next in the order takes its place. For each year, the `unlinked_per_year` votes proposed
+    `no_item` or `unlinked` with the lowest `md5('<key>:<vote id>:')`; with `all_no_item`,
+    every vote proposed `no_item` is drawn, and the votes of a year are drawn from those
+    proposed `unlinked` alone. The rows stand in the order of that md5, links and votes with
     none together, numbered from 1.
 
     Returns `{"rows", "blind", "agendas", "counts"}`, the first two of one length and order.
 
     `rows` is the keyed file: the fifteen `LINK_COLUMNS` (`stratum` the method, or the year for
-    a vote with no link; `item_id` and `printed_number` of the proposed item, empty for a vote
-    with none; the last four empty).
+    a vote with no link, or `no_item` for a vote proposed no item where `all_no_item` draws
+    them all; `item_id` and `printed_number` of the proposed item, empty for a vote with none;
+    the last four empty).
 
     `blind` is what a reading is made from and holds no proposal, method, reason or stratum:
     the nine `BLIND_LINK_COLUMNS` (`asks` is empty where the question is which item of the
@@ -1037,30 +1072,86 @@ def sample_links(proposed: Iterable[dict], items: Iterable[dict], klass: str, ca
     words: the vote's unit text in full (`docket.analysis.vote_item_match.unit_text`) and,
     where that does not hold it, the vote's own stretch; for the consent agenda's vote, the
     600 characters before its tally, the tally and the declaration. A consent row has
-    `asked`, the text of the item asked about.
+    `asked`, the text of the item asked about. `at` is the offset in the meeting's minutes at
+    which `words` begin.
 
     `agendas` holds, for each clip with a row, the meeting's items that are not headings, one
     for each printed number in agenda order: `printed_number`, `marker` and `text` (the rows'
-    texts joined). `counts` holds `lines`, `left_out`, `links` and `drawn` by method, and
-    `unlinked` and `unlinked_drawn` by year.
+    texts joined). `counts` holds `lines`, `left_out`, `other_years` and `passed_over`;
+    `links`, `sizes` and `drawn` by method; `consent_votes`, `consent_votes_drawn` and
+    `consent_most` (the most links drawn of one consent vote); `unlinked` and `unlinked_drawn`
+    by year; `no_item` and `no_item_drawn`; and `meetings`, for each class named, its
+    `meetings` and how many of them have a row (`with_a_row`).
     """
     cache_dir = Path(cache_dir)
+    classes = _classes_named(klass)
     lines = list(proposed)
-    others = sorted({line["class"] for line in lines} - {klass})
-    if len(_of_class(lines, klass)) != len(lines):
-        raise ValueError(f"a line of a {others[0]} meeting in a sample of class {klass}")
-    population = [line for line in lines if line["clip"] not in leave_out]
+    twins = [line["clip"] for line in lines if line["class"] in classes and line["clip"] in TWIN_CLIPS]
+    if twins:
+        raise ValueError(f"a line of clip {twins[0]}, which shares its minutes with another meeting")
+    others = sorted({line["class"] for line in lines} - set(classes))
+    if others:
+        named = f"class {classes[0]}" if len(classes) == 1 else f"classes {', '.join(classes)}"
+        raise ValueError(f"a line of a {others[0]} meeting in a sample of {named}")
+    seen: set[int] = set()
+    for line in lines:
+        if line["vote_id"] in seen:
+            raise ValueError(f"vote {line['vote_id']} stands on two lines")
+        seen.add(line["vote_id"])
+    sizes = {method: per_method for method in METHODS}
+    for method, size in (method_sizes or {}).items():
+        if method not in METHODS:
+            raise ValueError(f"method {method}: a method is one of {', '.join(METHODS)}")
+        sizes[method] = size
+    if consent_per_vote is not None and consent_per_vote < 1:
+        raise ValueError(f"at most {consent_per_vote} links of a consent vote: the cap is 1 or more")
+    named_years = tuple(str(year) for year in years)
+    for year in named_years:
+        if not (len(year) == 4 and year.isdigit()):
+            raise ValueError(f"year {year}: a year is four digits")
+    passed = {int(vote) for vote in exclude_votes}
+
+    population, left_out, other_years, passed_over = [], 0, 0, 0
+    for line in lines:
+        if line["clip"] in leave_out:
+            left_out += 1
+        elif named_years and line["meeting_date"][:4] not in named_years:
+            other_years += 1
+        elif line["vote_id"] in passed:
+            passed_over += 1
+        else:
+            population.append(line)
 
     links: dict[str, list[tuple[str, dict, int]]] = {}
     unlinked: dict[str, list[tuple[str, dict, None]]] = {}
+    no_item: list[tuple[str, dict, None]] = []
     for line in population:
         if line["proposal"] == LINK:
             for item_id in line["item_ids"]:
                 links.setdefault(line["method"], []).append((_link_key(key, line["vote_id"], item_id), line, item_id))
-        else:
-            unlinked.setdefault(line["meeting_date"][:4], []).append((_link_key(key, line["vote_id"], ""), line, None))
-    drawn = [draw for of_method in links.values() for draw in sorted(of_method, key=lambda d: d[0])[:per_method]]
+            continue
+        draw = (_link_key(key, line["vote_id"], ""), line, None)
+        if line["proposal"] == NO_ITEM:
+            no_item.append(draw)
+            if all_no_item:
+                continue
+        unlinked.setdefault(line["meeting_date"][:4], []).append(draw)
+    drawn = []
+    for method, of_method in links.items():
+        given: dict[int, int] = {}
+        taken = 0
+        for draw in sorted(of_method, key=lambda d: d[0]):
+            if taken == sizes[method]:
+                break
+            vote_id = draw[1]["vote_id"]
+            if method == CONSENT_SECTION and consent_per_vote is not None and given.get(vote_id, 0) == consent_per_vote:
+                continue
+            given[vote_id] = given.get(vote_id, 0) + 1
+            taken += 1
+            drawn.append(draw)
     drawn += [draw for of_year in unlinked.values() for draw in sorted(of_year, key=lambda d: d[0])[:unlinked_per_year]]
+    if all_no_item:
+        drawn += no_item
     drawn.sort(key=lambda d: d[0])
 
     clips = {line["clip"] for _key, line, _item in drawn}
@@ -1097,15 +1188,23 @@ def sample_links(proposed: Iterable[dict], items: Iterable[dict], klass: str, ca
         consent = line["method"] == CONSENT_SECTION
         own = text[passage.span_start:passage.declared_end]
         if consent:
-            words = text[max(passage.span_start, vote.tally_start - CONSENT_BEFORE):passage.declared_end]
+            at = max(passage.span_start, vote.tally_start - CONSENT_BEFORE)
+            words = text[at:passage.declared_end]
         elif passage.unit >= 0:
+            at = passages[passage.unit].start
             words = unit_text(passages, text, passage.unit)
             if passage.role == "unknown" and passage.unit != passage.index:
                 words += "\n" + own
         else:
-            words = own
+            at, words = passage.span_start, own
+        if item_id is not None:
+            stratum = line["method"]
+        elif all_no_item and line["proposal"] == NO_ITEM:
+            stratum = NO_ITEM_STRATUM
+        else:
+            stratum = line["meeting_date"][:4]
         rows.append({
-            "n": n, "stratum": line["method"] if item_id is not None else line["meeting_date"][:4],
+            "n": n, "stratum": stratum,
             "vote_id": line["vote_id"], "clip": clip, "meeting_date": line["meeting_date"],
             "proposal": line["proposal"], "method": line["method"], "reason": line["reason"], "item_id": item_id,
             "printed_number": number_of[item_id] if item_id is not None else None, "evidence": line["evidence"],
@@ -1115,17 +1214,29 @@ def sample_links(proposed: Iterable[dict], items: Iterable[dict], klass: str, ca
             "n": n, "vote_id": line["vote_id"], "clip": clip, "meeting_date": line["meeting_date"],
             "index": line["index"], "asks": number_of[item_id] if consent else "",
             "item": "", "quote": "", "note": "", "words": words,
-            "asked": text_of[item_id] if consent else None,
+            "asked": text_of[item_id] if consent else None, "at": at,
         })
 
+    consent_drawn: dict[int, int] = {}
+    for row in rows:
+        if row["item_id"] is not None and row["method"] == CONSENT_SECTION:
+            consent_drawn[row["vote_id"]] = consent_drawn.get(row["vote_id"], 0) + 1
     counts = {
-        "lines": len(lines), "left_out": len(lines) - len(population),
+        "lines": len(lines), "left_out": left_out,
         "links": {method: len(links.get(method, ())) for method in METHODS},
         "drawn": {method: sum(1 for row in rows if row["item_id"] is not None and row["method"] == method)
                   for method in METHODS},
         "unlinked": {year: len(of_year) for year, of_year in sorted(unlinked.items())},
-        "unlinked_drawn": {year: sum(1 for row in rows if row["item_id"] is None and row["meeting_date"][:4] == year)
+        "unlinked_drawn": {year: sum(1 for row in rows if row["item_id"] is None and row["meeting_date"][:4] == year
+                                     and row["stratum"] != NO_ITEM_STRATUM)
                            for year in sorted(unlinked)},
+        "other_years": other_years, "passed_over": passed_over, "sizes": sizes,
+        "consent_votes": len({line["vote_id"] for _key, line, _item in links.get(CONSENT_SECTION, ())}),
+        "consent_votes_drawn": len(consent_drawn), "consent_most": max(consent_drawn.values(), default=0),
+        "no_item": len(no_item), "no_item_drawn": sum(1 for row in rows if row["proposal"] == NO_ITEM),
+        "meetings": {name: {"meetings": len({line["clip"] for line in population if line["class"] == name}),
+                            "with_a_row": len({line["clip"] for _key, line, _item in drawn if line["class"] == name})}
+                     for name in classes},
     }
     return {"rows": rows, "blind": blind, "agendas": agendas, "counts": counts}
 
@@ -1160,3 +1271,151 @@ def compare_links(blind: Sequence[dict], keyed: Sequence[dict]) -> list[dict]:
             verdict = RIGHT if said == _said(row["printed_number"]) else DIFFERS
         out.append({**row, "proposed": verdict})
     return out
+
+
+# --- Two readings of one sample, and a third where they differ, made one blind table ----------
+
+DIFFERING_COLUMNS = ("n", "vote_id", "clip", "meeting_date", "index", "asks", "a_item", "a_quote", "a_note",
+                     "b_item", "b_quote", "b_note")
+WHICH_ITEM = "which item"      # a row that asks which item of the meeting the vote acted on
+ONE_ITEM = "one item"          # a row of the consent agenda's vote, which asks about one item
+READERS_DIFFERED = "readers differed"
+QUOTE_LONGEST = 200
+_ROW_IS = ("vote_id", "clip", "meeting_date", "index", "asks")
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _reading(rows: Sequence[dict], name: str) -> dict[str, dict]:
+    """One set of readings by row number: each row read once, with an answer its question allows."""
+    read: dict[str, dict] = {}
+    for row in rows:
+        if row["n"] in read:
+            raise ValueError(f"row {row['n']} is read twice in {name}")
+        read[row["n"]] = row
+    unread = [n for n, row in read.items() if not row["item"].strip()]
+    if unread:
+        raise ValueError(f"no item on rows {', '.join(unread)} of {name}: a reading is never left empty")
+    for n, row in read.items():
+        answer = row["item"].strip()
+        if row["asks"] and answer.lower() not in (YES, "no"):
+            raise ValueError(f"row {n} of {name} asks about one item and is answered {answer}: yes or no")
+        if not row["asks"] and answer.lower() in (YES, "no"):
+            raise ValueError(f"row {n} of {name} asks which item and is answered {answer}: a printed number or none")
+    return read
+
+
+def _by_number(numbers: Iterable[str]) -> list[str]:
+    return sorted(numbers, key=lambda n: (0, int(n)) if n.isdigit() else (1, n))
+
+
+def merge_readings(a: Sequence[dict], b: Sequence[dict], c: Sequence[dict] | None = None, *,
+                   blind: Sequence[dict] | None = None, cache_dir: Path | None = None) -> dict:
+    """One blind table from two readings of the same rows and a third of the rows they differ on. No database.
+
+    `a`, `b` and `c` are rows of cells with the nine `BLIND_LINK_COLUMNS`, as each reader's
+    own file holds them, the files of one set put together. A row is named by its `n`.
+
+    A ValueError, naming the rows: a row read twice in one set; a row with no `item`; a row
+    that asks about one item answered other than `yes` or `no`, or one that asks which item
+    answered `yes` or `no`; a row of A that is not in B, or of B not in A; a row whose
+    `vote_id`, `clip`, `meeting_date`, `index` or `asks` is not the same in two sets; a row
+    of C on which A and B do not differ. With `blind`, the table as drawn: a row of it that
+    is in neither reading, a row of the readings that is not in it, and a row that is not
+    the table's row of that number. With `cache_dir`, every quotation of A, B and C must be
+    at most 200 characters and stand in `minutes-<clip>.txt` of its row's meeting, white
+    space made single: one that is empty, longer or not there is a ValueError.
+
+    A and B give the same answer when their `item` cells are one as `_said` compares them.
+    Such a row takes A's `item`, A's `quote`, and the notes of both (`<A's> | <B's>` where
+    both wrote one and they are not the same). A row on which they differ takes C's `item`
+    and `quote`, and its note is `readers differed: A <A's item>, B <B's item>`, then `; `
+    and C's note where C wrote one.
+
+    Returns `{"rows", "differing", "unsettled", "counts"}`. `rows` is the blind table, in
+    the order of `blind` where it is given and else of the row numbers; it is None while a
+    row on which A and B differ has no reading in C, and `unsettled` names those rows.
+    `differing` holds every row A and B differ on with the twelve `DIFFERING_COLUMNS`, what
+    the third reader is given. `counts`: `rows`, `same`, `differed`; the same three for each
+    kind of row (`which item`, `one item`) under `kinds`; and under `third`, of the rows C
+    settled, how many C answered `with_a`, `with_b` and `with_neither`.
+    """
+    read_a, read_b = _reading(a, "A"), _reading(b, "B")
+    read_c = _reading(c or (), "C")
+    only_a, only_b = _by_number(set(read_a) - set(read_b)), _by_number(set(read_b) - set(read_a))
+    if only_a:
+        raise ValueError(f"rows {', '.join(only_a)} are in A and not in B")
+    if only_b:
+        raise ValueError(f"rows {', '.join(only_b)} are in B and not in A")
+    order = _by_number(read_a)
+    for n in order:
+        if any(read_a[n][column] != read_b[n][column] for column in _ROW_IS):
+            raise ValueError(f"row {n} is not the same row in A and in B")
+    if blind is not None:
+        table = {row["n"]: row for row in blind}
+        unread = _by_number(set(table) - set(read_a))
+        if unread:
+            raise ValueError(f"rows {', '.join(unread)} of the table are in neither reading")
+        beyond = _by_number(set(read_a) - set(table))
+        if beyond:
+            raise ValueError(f"rows {', '.join(beyond)} of the readings are not in the table")
+        for n in order:
+            if any(read_a[n][column] != table[n][column] for column in _ROW_IS):
+                raise ValueError(f"row {n} of the readings is not the table's row {n}")
+        order = [row["n"] for row in blind]
+
+    differ = [n for n in order if _said(read_a[n]["item"]) != _said(read_b[n]["item"])]
+    for n in _by_number(read_c):
+        if n not in differ:
+            raise ValueError(f"row {n} of C: A and B do not differ on it")
+        if any(read_a[n][column] != read_c[n][column] for column in _ROW_IS):
+            raise ValueError(f"row {n} is not the same row in A and in C")
+
+    if cache_dir is not None:
+        minutes: dict[str, str] = {}
+        for name, read in (("A", read_a), ("B", read_b), ("C", read_c)):
+            for n in _by_number(read):
+                clip, quote = read[n]["clip"], _flat(read[n]["quote"])
+                if clip not in minutes:
+                    minutes[clip] = _flat(_minutes_of(Path(cache_dir), clip))
+                if not quote:
+                    raise ValueError(f"the quotation of row {n} of {name} is empty")
+                if len(quote) > QUOTE_LONGEST:
+                    raise ValueError(f"the quotation of row {n} of {name} is over {QUOTE_LONGEST} characters")
+                if quote not in minutes[clip]:
+                    raise ValueError(f"the quotation of row {n} of {name} does not stand in the minutes of clip {clip}")
+
+    kinds = {kind: {"rows": 0, "same": 0, "differed": 0} for kind in (WHICH_ITEM, ONE_ITEM)}
+    third = {"with_a": 0, "with_b": 0, "with_neither": 0}
+    rows, differing = [], []
+    for n in order:
+        own_a, own_b = read_a[n], read_b[n]
+        kind = kinds[ONE_ITEM if own_a["asks"] else WHICH_ITEM]
+        kind["rows"] += 1
+        row = {column: own_a[column] for column in ("n", *_ROW_IS)}
+        a_item, b_item = own_a["item"].strip(), own_b["item"].strip()
+        a_note, b_note = _flat(own_a["note"]), _flat(own_b["note"])
+        if n not in differ:
+            kind["same"] += 1
+            notes = [a_note] if a_note == b_note else [note for note in (a_note, b_note) if note]
+            rows.append({**row, "item": a_item, "quote": _flat(own_a["quote"]), "note": " | ".join(notes)})
+            continue
+        kind["differed"] += 1
+        differing.append({**row, "a_item": a_item, "a_quote": _flat(own_a["quote"]), "a_note": a_note,
+                          "b_item": b_item, "b_quote": _flat(own_b["quote"]), "b_note": b_note})
+        if n not in read_c:
+            continue
+        own_c = read_c[n]
+        said = _said(own_c["item"])
+        third["with_a" if said == _said(a_item) else "with_b" if said == _said(b_item) else "with_neither"] += 1
+        note = f"{READERS_DIFFERED}: A {a_item}, B {b_item}"
+        if _flat(own_c["note"]):
+            note += "; " + _flat(own_c["note"])
+        rows.append({**row, "item": own_c["item"].strip(), "quote": _flat(own_c["quote"]), "note": note})
+    unsettled = [n for n in differ if n not in read_c]
+    counts = {"rows": len(order), "same": len(order) - len(differ), "differed": len(differ), "kinds": kinds,
+              "third": third}
+    return {"rows": None if unsettled else [{column: row[column] for column in BLIND_LINK_COLUMNS} for row in rows],
+            "differing": differing, "unsettled": unsettled, "counts": counts}
