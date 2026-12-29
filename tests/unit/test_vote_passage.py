@@ -723,11 +723,11 @@ def test_the_mended_readings_of_a_whole_minutes_text(clip):
 
 # The minutes copied for the matcher's tests alone (plan `birmingham-vote-linking-fixes`, M2: clips 945,
 # 993 and 1578; M3: clips 980, 1003, 949, 943, 937, 477, 971 and 1541; M4: the 24 meetings of the consent
-# items the minutes dispose of otherwise); `tests/unit/test_vote_item_match.py` checks their hashes and
-# this file reads none of them.
+# items the minutes dispose of otherwise; M8: clips 1440 and 714, tuning meetings of 2021 and 2013);
+# `tests/unit/test_vote_item_match.py` checks their hashes and this file reads none of them.
 MATCHER_MINUTES = {"945", "993", "1578", "980", "1003", "949", "943", "937", "477", "971", "1541",
                    "448", "449", "450", "456", "474", "479", "483", "485", "487", "950", "976", "987", "995", "997",
-                   "1009", "1521", "1532", "1536", "1542", "1581", "1597", "1599", "1605", "1609"}
+                   "1009", "1521", "1532", "1536", "1542", "1581", "1597", "1599", "1605", "1609", "1440", "714"}
 
 
 def test_every_minutes_text_of_the_mend_is_the_one_copied():

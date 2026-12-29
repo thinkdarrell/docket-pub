@@ -121,6 +121,14 @@ FIXTURES = {
              "193552cdd672df39fde1615ac45b4232636c013cb950b32ebaa3b5f84bcaa0ec"),
     "1609": ("0e54dc76bcb3765f0a59f33034716d93b124e65e6d54283f4c49ee26db7242f9",
              "648f2d8d1debb4434b772fb5c4e1cf6668794b7847c83ca44357e6a0cb88d597"),
+    # Plan `birmingham-vote-linking-fixes`, M8: two tuning meetings of the fresh years whose units the
+    # reader of passages joined two documents into (rows 120 and 144 of that plan's rehearsal sample):
+    # clip 1440 (2021-04-27) and clip 714 (2013-12-10). The minutes are the cached texts of that plan's
+    # second run directory and the item lines are cut whole from its `items-tuning.jsonl`.
+    "1440": ("a28677519be94d81e5edbfe00067af2db1b246c800c10bc8d1fa0c71270959ba",
+             "e51c5b6ee2f86ceb6edf138bee417e3464ffeb1944ca903074fb589bfed19816"),
+    "714": ("fa3f83a030567aa8bb2c60caf331a3bd49c9ded17f6a555f817d33984a7c3309",
+            "0cef7ffbcc51d5fcecf19f9ce2c1716f618533100596dc77991ecf624aea8d44"),
 }
 # Of the fixtures M2 of plan `birmingham-vote-linking-fixes` added: the bytes of the minutes and of the item lines.
 BYTES = {"470": (120326, 10822), "945": (103151, 61873), "993": (246277, 114431), "1578": (43101, 31433),
@@ -134,7 +142,9 @@ BYTES = {"470": (120326, 10822), "945": (103151, 61873), "993": (246277, 114431)
          "487": (132698, 78417), "950": (80795, 45477), "976": (90829, 54905), "987": (180638, 116237),
          "995": (130260, 84213), "997": (203776, 120784), "1009": (108070, 80498), "1521": (103304, 73167),
          "1532": (191975, 124336), "1536": (153801, 163636), "1542": (79738, 88603), "1581": (161912, 114640),
-         "1597": (64155, 57205), "1599": (114143, 80540), "1605": (163332, 69099), "1609": (132869, 83104)}
+         "1597": (64155, 57205), "1599": (114143, 80540), "1605": (163332, 69099), "1609": (132869, 83104),
+         # M8 of the same plan.
+         "1440": (102879, 74459), "714": (180209, 84348)}
 
 
 def _fixture(clip: str) -> tuple[str, list[dict]]:
@@ -1425,7 +1435,7 @@ def test_the_three_refusals_have_their_reasons_their_thresholds_and_their_switch
     from docket.analysis import vote_item_match
 
     assert (vote_item_match.THIN_TEXT, vote_item_match.KIND_DIFFERS, vote_item_match.SERIES_DIFFERS) == EVERY_REFUSAL
-    assert vote_item_match.REASONS[-3:] == EVERY_REFUSAL
+    assert vote_item_match.REASONS[-4:-1] == EVERY_REFUSAL
     assert (vote_item_match.THIN_SCORE, vote_item_match.THIN_PAIRS) == (0.60, 3)
     # `kind_differs` is built and is not in force: on the old years it took one right link (final-sample
     # row 150) and no link not right that `thin_text` had left (the plan's Decision Log, M3).
@@ -2181,3 +2191,201 @@ def test_two_consent_items_the_minutes_print_among_the_consent_agendas_resolutio
     block, number = _consent_vote("1541")
     taken = {number[item_id] for item_id in block.item_ids}
     assert "3" in taken and "24" not in taken
+
+
+# --- A vote declared before the token that named its unit's item ---------------------------------
+
+# Plan `birmingham-vote-linking-fixes`, M8. The reader of passages can join two documents in one unit: a
+# second document printed with no line of introduction, or one opened by `to pick up the following
+# ordinance from the table:`. A number of the second document then named the second's item for the
+# votes on the first, which were taken before that number stood in the minutes; both wrong links of
+# that plan's rehearsal sample were such votes. A link a token made is not proposed for a vote of
+# the unit that came before the stretch in which a naming token first stands, when that stretch
+# prints a document's heading of its own: `token_after_vote`. Each test shows the link the matcher
+# gave before by taking the refusal out of `ANCHOR_REFUSALS`.
+
+SECOND_MOVED = ("\nThe resolution was read by the City Clerk, whereupon Councilmember Abbott moved its adoption" + ROLL
+                + tally("the resolution adopted"))
+RESCINDS = item(44, 4, "A Resolution rescinding Resolution No. 54-09 adopted by the Council.")
+REZONES = item(44, 4, "An Ordinance to amend the zoning map (Case No. ZAC2016-00012) filed by the owner.")
+PAYS = item(44, 4, "A Resolution approving payment to Vulcan Signs in the amount of $7,250.40 for street signs.")
+SIGNS_PAID = "BE IT RESOLVED that payment to Vulcan Signs in the amount of $7,250.40 for street signs be approved."
+
+
+def _anchor_refusals(monkeypatch, *names: str) -> None:
+    from docket.analysis import vote_item_match
+
+    monkeypatch.setattr(vote_item_match, "ANCHOR_REFUSALS", names)
+
+
+def _joined(second: str, *more: str) -> str:
+    """The Library Board's resolution adopted, then a second resolution printed with no line of introduction."""
+    return "REGULAR MEETING\n" + document("100-16", LIBRARY) + "RESOLUTION NO. 101-16\n" + second + SECOND_MOVED + "".join(more)
+
+
+def test_the_refusal_of_a_token_after_the_vote_has_its_reason_and_its_switch():
+    from docket.analysis import vote_item_match
+
+    assert vote_item_match.TOKEN_AFTER_VOTE == "token_after_vote"
+    assert vote_item_match.REASONS[-1] == "token_after_vote"
+    assert vote_item_match.ANCHOR_REFUSALS == ("token_after_vote",)
+    # The refusals of a link by words alone are as they were.
+    assert vote_item_match.REFUSALS == ("thin_text", "series_differs")
+
+
+@pytest.mark.parametrize("second, printed, named, method, evidence", [
+    (f"{PLAIN}, and that Resolution No. 54-09 be rescinded", "54-09", RESCINDS, "cited_number", "54-09"),
+    (f"Case No. ZAC2016-00012\n{PLAIN}", "ZAC2016-00012", REZONES, "case_number", "ZAC201600012"),
+    (SIGNS_PAID, "$7,250.40", PAYS, "amount", "7250.40"),
+], ids=["cited_number", "case_number", "amount"])
+def test_a_vote_before_a_second_document_whose_token_names_the_units_item_is_not_given_the_item(
+        monkeypatch, second, printed, named, method, evidence):
+    from docket.analysis.vote_passage import read_passages
+
+    text = _joined(second)
+    first, later = read_passages(text)
+    # The reader joins the two: the second vote names the first as its unit, and the first vote's own
+    # stretch ends at its declaration, before the second document.
+    assert (first.unit, later.unit) == (0, 0)
+    assert printed not in text[first.start:first.declared_end] and printed in text[later.start:later.declared_end]
+    library, signs = _propose(text, [*AGENDA, named])
+    assert _why(library) == ("unlinked", "token_after_vote", (), f"item 44 by {method}: {evidence}")
+    assert _why(signs) == ("link", method, (44,), evidence)
+    # Before the refusal every vote of the unit took the item the token names.
+    _anchor_refusals(monkeypatch)
+    assert [_why(p) for p in _propose(text, [*AGENDA, named])] == [("link", method, (44,), evidence)] * 2
+
+
+def test_the_votes_of_a_unit_from_the_token_on_keep_the_item():
+    # A third vote of the unit, with no number in its own stretch: the number stood before it.
+    text = _joined(f"{PLAIN}, and that Resolution No. 54-09 be rescinded", SAID)
+    first, second, third = _propose(text, [*AGENDA, RESCINDS])
+    assert (first.unit, second.unit, third.unit) == (0, 0, 0)
+    assert _why(first)[:2] == ("unlinked", "token_after_vote")
+    assert _why(second) == _why(third) == ("link", "cited_number", (44,), "54-09")
+
+
+def test_a_token_in_the_document_before_the_first_vote_names_the_item_for_every_vote():
+    # One document, a motion for unanimous consent and the adoption: the number stands before both votes.
+    text = ("REGULAR MEETING\n"
+            + document("100-16", f"{PLAIN}, and that Resolution No. 54-09 be rescinded", moved=UC.replace("made", "then made"),
+                       declared=UC_DECLARED) + SAID)
+    first, second = _propose(text, [*OTHERS, RESCINDS])
+    assert (first.unit, second.unit) == (0, 0)
+    assert _why(first) == _why(second) == ("link", "cited_number", (44,), "54-09")
+
+
+def test_a_token_that_first_stands_in_a_votes_own_stretch_names_the_item_for_that_vote():
+    # The second vote's own stretch prints a heading and the token: it is no vote before the token's stretch.
+    text = _joined(f"{PLAIN}, and that Resolution No. 54-09 be rescinded")
+    _first, second = _propose(text, [*AGENDA, RESCINDS])
+    assert _why(second) == ("link", "cited_number", (44,), "54-09")
+    # A stretch runs to the end of its vote's declaration, as the unit's text does: a number only there is the vote's.
+    (proposal,) = _propose("REGULAR MEETING\n" + document(
+        "100-16", PLAIN, declared="the resolution rescinding Resolution No. 54-09 adopted"), [*OTHERS, RESCINDS])
+    assert _why(proposal) == ("link", "cited_number", (44,), "54-09")
+
+
+def test_a_token_between_two_votes_under_no_heading_names_the_item_for_both(monkeypatch):
+    # The clerk's note of a case number between the motion for unanimous consent and the adoption: no second
+    # document, so the first vote keeps the item (`test_the_words_before_a_later_vote_of_the_unit_are_the_units`).
+    between = "The Clerk noted that the matter is Case No. ZAC2016-00012.\n"
+    text = "REGULAR MEETING\n" + document("100-16", PLAIN, moved=UC, declared=UC_DECLARED) + between + SAID
+    first, second = _propose(text, [*OTHERS, REZONES])
+    assert _why(first) == _why(second) == ("link", "case_number", (44,), "ZAC201600012")
+    # A heading in small letters is no document's heading.
+    lower = text.replace(between, "The Clerk noted that Resolution No. 7-16 is of Case No. ZAC2016-00012.\n")
+    assert [_why(p) for p in _propose(lower, [*OTHERS, REZONES])] == [("link", "case_number", (44,), "ZAC201600012")] * 2
+    # The same note under a document's heading is read as a second document.
+    headed = text.replace(between, "ORDINANCE NO. 2046-G\n" + between)
+    first, second = _propose(headed, [*OTHERS, REZONES])
+    assert (first.unit, second.unit) == (0, 0)
+    assert _why(first) == ("unlinked", "token_after_vote", (), "item 44 by case_number: ZAC201600012")
+    assert _why(second) == ("link", "case_number", (44,), "ZAC201600012")
+
+
+def test_a_document_printed_again_as_amended_is_read_as_a_second_document():
+    # What the rule cannot tell from two documents: the amendment is voted, then the resolution is printed
+    # again as amended under its own number, and only there stands the amount that names the item.
+    text = ("REGULAR MEETING\n"
+            + document("100-16", PLAIN, moved="made a motion to amend the resolution by striking Section 2",
+                       declared="the motion to amend adopted")
+            + "Councilmember Abbott made a motion that the resolution be adopted as amended as follows:\n"
+              "RESOLUTION NO. 101-16\n" + SIGNS_PAID + "\n" + ROLL.lstrip(", ").capitalize() + tally("the resolution adopted"))
+    amend, adoption = _propose(text, [*OTHERS, PAYS])
+    assert (amend.unit, adoption.unit) == (0, 0)
+    assert _why(amend) == ("unlinked", "token_after_vote", (), "item 44 by amount: 7250.40")
+    assert _why(adoption) == ("link", "amount", (44,), "7250.40")
+
+
+def test_one_of_the_tokens_that_named_the_item_is_enough():
+    # Two amounts name the item; the first vote had one of them before it.
+    pays = item(44, 4, "A Resolution approving payments of $7,250.40 and $411.07 to Vulcan Signs for street signs.")
+    text = ("REGULAR MEETING\n" + document("100-16", "BE IT RESOLVED that payment to Vulcan Signs of $7,250.40 for street signs "
+                                                     "be approved.")
+            + "RESOLUTION NO. 101-16\nBE IT RESOLVED that a further payment of $411.07 be approved." + SECOND_MOVED)
+    first, second = _propose(text, [*OTHERS, pays])
+    assert (first.unit, second.unit) == (0, 0)
+    assert _why(first) == _why(second) == ("link", "amount", (44,), "411.07 7250.40")
+
+
+def test_a_token_of_another_method_before_the_vote_does_not_stand_for_the_one_that_named_the_item():
+    # The first document prints an amount that names nothing; the case number of the second names the item.
+    text = ("REGULAR MEETING\n" + document("100-16", f"{PLAIN} in the amount of $7,250.40")
+            + f"RESOLUTION NO. 101-16\nCase No. ZAC2016-00012\n{PLAIN}" + SECOND_MOVED)
+    first, second = _propose(text, [*OTHERS, REZONES])
+    assert _why(first) == ("unlinked", "token_after_vote", (), "item 44 by case_number: ZAC201600012")
+    assert _why(second) == ("link", "case_number", (44,), "ZAC201600012")
+
+
+def test_the_item_a_token_named_stays_out_of_the_consent_agendas_vote_though_a_vote_of_the_unit_is_refused():
+    # The unit keeps its item: item 2 of the consent agenda was voted on by itself, in the second document.
+    text = ("REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.")
+            + document("300-16", LIBRARY) + "RESOLUTION NO. 301-16\n" + SIGNS_PAID + SECOND_MOVED)
+    block, library, signs = _propose(text, CONSENT_AGENDA)
+    assert _why(library) == ("unlinked", "token_after_vote", (), "item 22 by amount: 7250.40")
+    assert _shape(signs) == ("link", "amount", (22,), None)
+    assert _shape(block) == ("link", "consent_section", (21, 23), None)
+
+
+def test_a_link_by_words_alone_is_not_asked_where_its_words_stand():
+    # The second document's words name the paving item for both votes: the refusal is of a token's link alone.
+    text = _joined(PAVING)
+    first, second = _propose(text, AGENDA)
+    assert (first.unit, second.unit) == (0, 0)
+    assert _shape(first) == _shape(second) and first.method in (None, "text") and first.reason != "token_after_vote"
+
+
+def test_the_interlocal_agreement_of_clip_1440_is_not_given_the_rezoning_picked_up_after_it(monkeypatch):
+    # Indexes 16 to 19 (stored votes 3040 to 3043; vote 3040 is row 120 of the rehearsal sample, read item 43
+    # by both readers). Ordinance No. 21-40, the interlocal agreement with the Jefferson County Department of
+    # Health, is granted unanimous consent and adopted; then a motion `to pick up the following ordinance from
+    # the table: Case No. ZAC2020-00026 ORDINANCE NO. 2046-G` is amended and adopted. The reader puts the four
+    # votes in one unit, and the case number named item 1 for all four.
+    text, _items = _fixture("1440")
+    assert "to pick up the following ordinance from the table: Case No. ZAC2020-00026 ORDINANCE NO. 2046-G" in " ".join(text.split())
+    late = "item 13519 by case_number: ZAC202000026"
+    assert _took("1440", {16, 17, 18, 19}) == [
+        (16, 16, "token_after_vote", None, late), (17, 16, "token_after_vote", None, late),
+        (18, 16, "case_number", "1", "ZAC202000026"), (19, 16, "case_number", "1", "ZAC202000026")]
+    _anchor_refusals(monkeypatch)
+    assert _took("1440", {16, 17, 18, 19}) == [(index, 16, "case_number", "1", "ZAC202000026") for index in (16, 17, 18, 19)]
+
+
+def test_the_announce_party_of_clip_714_is_not_given_the_resolution_printed_after_it(monkeypatch):
+    # Indexes 14 and 15 (stored votes 7482 and 7483; rows 144 and 155 of the rehearsal sample, read items 52
+    # and 53). Resolution No. 2342-13, the NCAA Championships Announce Party, is adopted; RESOLUTION NO. 2343-13,
+    # `amending Resolution No. 718-13`, follows with no line of introduction and is adopted by the next vote.
+    text, _items = _fixture("714")
+    assert "RESOLUTION NO. 2343-13" in text and "RESOLUTION NO. 2342-13" in text
+    assert _took("714", {14, 15}) == [(14, 14, "token_after_vote", None, "item 40452 by cited_number: 718-13"),
+                                      (15, 14, "cited_number", "53", "718-13")]
+    _anchor_refusals(monkeypatch)
+    assert _took("714", {14, 15}) == [(14, 14, "cited_number", "53", "718-13"), (15, 14, "cited_number", "53", "718-13")]
+
+
+def test_the_license_of_clip_1440_a_hair_under_the_floor_stays_in_the_queue():
+    # Index 6 (stored vote 3045; row 79 of the rehearsal sample, read item 6). Resolution No. 575-21 on the Club
+    # Liquor License of Bosses Private Lounge holds 0.4987 of item 6's words by weight. No lower floor was
+    # kept (the plan's Decision Log, M8): the first link known wrong a lower floor makes stands at 0.495.
+    assert _took("1440", {6}) == [(6, 6, "no_candidate", None, None)]

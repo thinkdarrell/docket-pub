@@ -2205,7 +2205,7 @@ M5_PRINTED_ALL = [
     ("all: links by method: consent_section=2 amount=1 case_number=0 cited_number=0 text=3 amount+order=0 "
      "case_number+order=0 cited_number+order=0 text+order=0 text+series=0"),
     ("all: no link by reason: procedural=1 role_unknown=1 no_unit=0 no_items=0 no_candidate=2 two_or_more=0 "
-     "no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0"),
+     "no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0"),
     "all: against the stored active links: proposed links=6 agree=3 differ=2 new=1 | stored links=7 with no proposal=4",
     "all: against the stored, consent_section: links=2 agree=1 differ=1 new=0",
     "all: against the stored, amount: links=1 agree=0 differ=0 new=1",
