@@ -12,7 +12,11 @@ in America/Chicago), in three kinds:
   shown and nothing here rules between them.
 - `hearing`: the stored hearings of `docket.services.hearings`.
 - `neighborhood`: the dated meetings `docket.services.neighborhood_schedule`
-  computes from the city's published schedule.
+  computes from the city's published schedule. A date in a later year than
+  the schedule's is carried forward from the same rules, the city having
+  published no later schedule, and its entry says so in the last line of
+  its `detail`, which the page and the calendar feed both print (plan
+  `birmingham-neighborhood-dates-in-2027`, M1).
 
 An entry carries the city document it came from where a stored row gives
 its address; `source_url` is None where none does, and the page says so
@@ -362,6 +366,13 @@ def _neighborhood_entry(schedule: neighborhood_schedule.Schedule, occurrence: ne
         detail.append("The schedule gives no time")
     else:
         starts_at = datetime.combine(on, time.fromisoformat(association.time), tzinfo=_CHICAGO)
+    # Last, so that the schedule's own words come first. The feed prints
+    # `detail` and none of the page's prose, so the entry says it itself.
+    if neighborhood_schedule.carried(schedule, on):
+        detail.append(
+            f"Date computed from the city's {schedule.year} schedule; "
+            f"the city had published no later one as of {_long_date(schedule.no_later_schedule_on)}."
+        )
 
     attend: list[tuple[str, str]] = []
     if association.place is not None:
@@ -442,12 +453,29 @@ def undated_associations(slug: str) -> list[tuple[str, str]]:
     return [(a.name, a.undated_reason) for a in neighborhood_schedule.undated(schedule)]
 
 
-def schedule_source(slug: str) -> dict | None:
-    """The schedule's `title`, `url`, `revised` date and `year`, or None for a city with no schedule."""
+def schedule_source(slug: str, *, today: date | None = None) -> dict | None:
+    """What the page says of the city's schedule, or None for a city with no schedule.
+
+    `title`, `url`, `revised` (date) and `year` are the schedule's own.
+    `page` is the city's page that lists it and `no_later_schedule_on` the
+    day that page was last seen to hold no schedule for a later year.
+    `carries` is true when the window of `today` (as in `list_entries`,
+    today through `WINDOW_DAYS` days ahead) ends in a later year than the
+    schedule's, which is exactly when the list can hold a carried date.
+    """
     schedule = neighborhood_schedule.get_schedule(slug)
     if schedule is None:
         return None
-    return {"title": schedule.title, "url": schedule.url, "revised": schedule.revised, "year": schedule.year}
+    start = today if today is not None else _today()
+    return {
+        "title": schedule.title,
+        "url": schedule.url,
+        "revised": schedule.revised,
+        "year": schedule.year,
+        "page": schedule.page,
+        "no_later_schedule_on": schedule.no_later_schedule_on,
+        "carries": neighborhood_schedule.carried(schedule, start + timedelta(days=WINDOW_DAYS)),
+    }
 
 
 def association_feeds(slug: str) -> list[tuple[str, str]]:
