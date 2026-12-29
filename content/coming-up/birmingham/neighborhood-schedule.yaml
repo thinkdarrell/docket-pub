@@ -1,5 +1,7 @@
 # The 2026 neighborhood association meeting schedule, transcribed by hand
-# from the saved PDF beside it (plan birmingham-coming-up, M4). The
+# from the saved PDF beside it (plan birmingham-coming-up, M4), and read
+# again against the revision printed "Revised 2/18/2026" (plan
+# birmingham-neighborhood-dates-in-2027, M2), which changed five rows. The
 # loader is src/docket/services/neighborhood_schedule.py, which refuses a
 # malformed file or one whose saved PDF is not the one named here.
 #
@@ -8,11 +10,11 @@
 # are parts of the fourth cell, each copied as printed.
 source:
   title: "City of Birmingham Community Resource Services Division Neighborhood Association Meeting Schedule"
-  revised: 2026-02-03
-  url: "https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/2026_NA_Meeting_Schedule_rev._2-3-2026.pdf"
-  file: "sources/2026_NA_Meeting_Schedule_rev._2-3-2026.pdf"
-  sha256: "f9987d63389a280b5333fb9675d090bcf76c3069ccce7f05ea1052fabda7333e"
-  read: 2026-11-17
+  revised: 2026-02-18
+  url: "https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/NA_Meeting_Schedule_2026_rev._0.pdf"
+  file: "sources/NA_Meeting_Schedule_2026_rev._0.pdf"
+  sha256: "d4095019285c1ed619d7787d389591ea3b407ad6ef9c3cafaf821e5713f8ef9a"
+  read: 2026-12-28
   year: 2026
   # The city's page that lists the schedule, and the day a person last looked
   # at it and found no schedule for a later year. Dates after `year` are
@@ -28,6 +30,9 @@ checked:
   - by: "Darrell Nance"
     on: 2026-11-17
     how: "the four judgement rows (Glen Iris, East Birmingham, East Brownsville, Gate City) read against the saved PDF; the other 95 rows read by Claude against the PDF's page images, not by a person"
+  - by: "Claude, plan birmingham-neighborhood-dates-in-2027 M2"
+    on: 2026-12-28
+    how: "every row compared with the saved PDF's pages and with its table as the cross-check folds it"
 associations:
   - name: "Acipco-Finley"
     rule_text: "First Wednesday of each month @ 5:30 p.m."
@@ -563,9 +568,9 @@ associations:
     place: "Birmingham Public Library- North Birmingham Bracnch 2501 31th Avenue North, 35207"
     remote: null
   - name: "North Eastlake"
-    rule_text: "Second Tuesday of each month @ 6:00 p.m."
-    ordinal: second
-    weekday: tuesday
+    rule_text: "Third Thursday of each month @ 6:00 p.m."
+    ordinal: third
+    weekday: thursday
     time: "18:00"
     type_text: "Conference Call/ In-Person"
     modes: [phone, in_person]
@@ -590,9 +595,9 @@ associations:
     place: "Memorial Park Recreational Center 524 6th Avenue South, 35206"
     remote: null
   - name: "Norwood"
-    rule_text: "Fourth Wednesday of each month @ 6:00 p.m."
+    rule_text: "Fourth Tuesday of each month @ 6:00 p.m."
     ordinal: fourth
-    weekday: wednesday
+    weekday: tuesday
     time: "18:00"
     type_text: "Zoom"
     modes: [video]
@@ -680,14 +685,14 @@ associations:
     modes: [in_person]
     place: "Birmingham Botanical Gardens 2612 Lane Park Road, 35223"
     remote: null
-  - name: "Riley Travelick"
-    rule_text: "Second Tuesday of each month @ 6:00 p.m."
-    ordinal: second
-    weekday: tuesday
+  - name: "Riley Travellick"
+    rule_text: "Third Monday of each month @ 6:00 p.m."
+    ordinal: third
+    weekday: monday
     time: "18:00"
     type_text: "In-Person"
     modes: [in_person]
-    place: "Nobel Chapel CME 3700 Maple Avenue SW, Birmingham, AL 35221"
+    place: "Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221"
     remote: null
   - name: "Rising/West Princeton"
     rule_text: "Second Monday of each month @ 6:00 p.m."
@@ -735,13 +740,13 @@ associations:
     place: "Jimmie Hudson Rec Center 237 Pratt City Highway, 35214"
     remote: null
   - name: "Sherman Heights"
-    rule_text: "Second Monday of each month @ 6:00 p.m."
-    ordinal: second
+    rule_text: "First Monday of each month @ 5:30 p.m."
+    ordinal: first
     weekday: monday
-    time: "18:00"
+    time: "17:30"
     type_text: "Conference call/ In Person"
     modes: [phone, in_person]
-    place: "Morning Star Christian Church 100 40th Avenue North, 35207"
+    place: "Morning Star Baptist Church 100 40th Avenue North, 35207"
     remote: "Dial: 952-206-4918 / Access Code: 223418"
   - name: "Smithfield"
     rule_text: "Second Thursday of each month @ 6:00 p.m."
@@ -919,7 +924,7 @@ associations:
     ordinal: first
     weekday: monday
     time: "18:30"
-    type_text: "Teleconfernce"
+    type_text: "Teleconference"
     modes: [phone]
     place: null
     remote: "Dial: 605-313-9638 / Access Code: 3979206"
