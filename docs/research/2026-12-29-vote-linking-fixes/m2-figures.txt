@@ -1,0 +1,208 @@
+# Plan birmingham-vote-linking-fixes, M2: figures. Written by m2-scripts/02-figures.py; files only, no database.
+# 'before' is M1's rematch ($OLD/out3); 'after' is M2's ($OLD/out3/m2), the series rule in place; the item files are M1's.
+# Every figure on rows the rule was built or adjusted on is 'adjusted on', never a score.
+
+== the files read
+6b52f0ba4eddc07e    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/proposed-links-tuning.jsonl
+5a011fd7b3fb5d90    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/proposed-links-held_out.jsonl
+0cf10db0d4d8424a    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/proposed-links-reserve.jsonl
+d3214d7089d8d8c4    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m2/proposed-links-tuning.jsonl
+d6d891225239ddb0    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m2/proposed-links-held_out.jsonl
+44900cdd4160fac8    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m2/proposed-links-reserve.jsonl
+38842ca5a353d568   3793 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/items-tuning.jsonl
+49868695c6dd9c00   4392 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/items-held.jsonl
+dc056e220059a934    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-tuning.jsonl
+03bf8f247788f6fb    729 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-held.jsonl
+5886417cf118929f    201 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-after.tsv
+d23eee33f450ccfb     89 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-2.tsv
+fc1e2f54d0634410    182 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample.tsv
+a47a80cb459e8a1b    201 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-blind.tsv
+d3c5124e8d130d35     89 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-2-blind.tsv
+6e206727e6438c4e    182 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample-blind.tsv
+2433680aabe77fb7    387 lines  src/docket/analysis/vote_item_match.py
+SERIES_SHARE=0.6 SERIES_LEAD=0.3 TEXT_FLOOR=0.5 TEXT_LEAD=0.15
+
+== the old years' paired votes, before and after
+before: votes=1470 link=1013 no_item=11 unlinked=446
+before: votes linked by method: amount=355 case_number=97 cited_number=26 consent_section=121 text=391 text+order=23
+before: links by method: amount=355 case_number=97 cited_number=26 consent_section=4882 text=391 text+order=23 all=5774
+before: no link by reason: no_candidate=378 no_consent_items=1 procedural=11 role_unknown=2 two_or_more=65
+after: votes=1470 link=1037 no_item=11 unlinked=422
+after: votes linked by method: amount=355 case_number=97 cited_number=26 consent_section=121 text=391 text+order=20 text+series=27
+after: links by method: amount=355 case_number=97 cited_number=26 consent_section=4881 text=391 text+order=20 text+series=27 all=5797
+after: no link by reason: no_candidate=378 no_consent_items=1 procedural=11 role_unknown=2 two_or_more=41
+
+== two_or_more and text+series, by class and year (votes; a unit is the votes that share one opening vote)
+tuning 2010: two_or_more votes before=12 after=10 | text+series votes=2 units=2 (before: unlinked:two_or_more=2)
+tuning 2016: two_or_more votes before=3 after=3 | text+series votes=1 units=1 (before: text+order=1)
+tuning 2022: two_or_more votes before=3 after=3 | text+series votes=0 units=0 (before: none)
+held_out 2010: two_or_more votes before=0 after=0 | text+series votes=0 units=0 (before: none)
+held_out 2016: two_or_more votes before=37 after=19 | text+series votes=18 units=10 (before: unlinked:two_or_more=18)
+held_out 2022: two_or_more votes before=3 after=3 | text+series votes=0 units=0 (before: none)
+reserve 2010: two_or_more votes before=0 after=0 | text+series votes=0 units=0 (before: none)
+reserve 2016: two_or_more votes before=4 after=2 | text+series votes=4 units=3 (before: text+order=2 unlinked:two_or_more=2)
+reserve 2022: two_or_more votes before=3 after=1 | text+series votes=2 units=1 (before: unlinked:two_or_more=2)
+all: two_or_more votes before=65 units before=48 after=41 units after=34 | text+series votes=27 units=17 (before: text+order=3 unlinked:two_or_more=24)
+
+== every vote whose proposal differs from M1's (class clip vote: before -> after)
+votes whose proposal differs: 28; by change: consent_section->consent_section=1 text+order->text+series=3 unlinked:two_or_more->text+series=24
+of them, votes linked before and now linked to another item: 0
+  tuning clip 468 vote 9559 index 1 unit 1: unlinked:two_or_more -> text+series item 1 (0.667 over 0.250)
+  tuning clip 470 vote 9554 index 15 unit 15: unlinked:two_or_more -> text+series item 8 (1.000 over 0.000)
+  tuning clip 937 vote 5869 index 2 unit 2: text+order item 17 (0.967 over 0.835) -> text+series item 17 (1.000 over 0.000)
+  held_out clip 945 vote 5760 index 5 unit 5: unlinked:two_or_more -> text+series item 9 (1.000 over 0.000)
+  held_out clip 945 vote 5761 index 6 unit 5: unlinked:two_or_more -> text+series item 9 (1.000 over 0.000)
+  held_out clip 945 vote 5762 index 7 unit 7: unlinked:two_or_more -> text+series item 10 (1.000 over 0.000)
+  held_out clip 945 vote 5763 index 8 unit 7: unlinked:two_or_more -> text+series item 10 (1.000 over 0.000)
+  held_out clip 945 vote 5764 index 9 unit 9: unlinked:two_or_more -> text+series item 11 (1.000 over 0.000)
+  held_out clip 945 vote 5765 index 10 unit 9: unlinked:two_or_more -> text+series item 11 (1.000 over 0.000)
+  held_out clip 945 vote 5766 index 11 unit 11: unlinked:two_or_more -> text+series item 12 (1.000 over 0.000)
+  held_out clip 945 vote 5767 index 12 unit 11: unlinked:two_or_more -> text+series item 12 (1.000 over 0.000)
+  held_out clip 945 vote 5768 index 13 unit 13: unlinked:two_or_more -> text+series item 13 (1.000 over 0.000)
+  held_out clip 945 vote 5769 index 14 unit 13: unlinked:two_or_more -> text+series item 13 (1.000 over 0.000)
+  held_out clip 945 vote 5770 index 15 unit 15: unlinked:two_or_more -> text+series item 14 (1.000 over 0.000)
+  held_out clip 945 vote 5771 index 16 unit 15: unlinked:two_or_more -> text+series item 14 (1.000 over 0.000)
+  held_out clip 945 vote 5772 index 17 unit 17: unlinked:two_or_more -> text+series item 15 (1.000 over 0.000)
+  held_out clip 945 vote 5773 index 18 unit 17: unlinked:two_or_more -> text+series item 15 (1.000 over 0.000)
+  held_out clip 945 vote 5774 index 19 unit 19: unlinked:two_or_more -> text+series item 16 (1.000 over 0.000)
+  held_out clip 945 vote 5775 index 20 unit 19: unlinked:two_or_more -> text+series item 16 (1.000 over 0.000)
+  held_out clip 957 vote 5575 index 0 unit 0: consent_section 26 items -> consent_section 25 items; no longer takes item 34
+  held_out clip 957 vote 5593 index 18 unit 18: unlinked:two_or_more -> text+series item 34 (1.000 over 0.000)
+  held_out clip 993 vote 5406 index 13 unit 13: unlinked:two_or_more -> text+series item 23 (1.000 over 0.333)
+  reserve clip 1002 vote 5294 index 1 unit 1: unlinked:two_or_more -> text+series item 29 (1.000 over 0.000)
+  reserve clip 1002 vote 5295 index 2 unit 1: unlinked:two_or_more -> text+series item 29 (1.000 over 0.000)
+  reserve clip 1006 vote 5262 index 6 unit 6: text+order item 64 (0.951 over 0.827) -> text+series item 64 (0.667 over 0.333)
+  reserve clip 1006 vote 5264 index 8 unit 8: text+order item 66 (0.957 over 0.821) -> text+series item 66 (1.000 over 0.000)
+  reserve clip 1529 vote 2670 index 5 unit 5: unlinked:two_or_more -> text+series item 8 (1.000 over 0.000)
+  reserve clip 1529 vote 2671 index 6 unit 5: unlinked:two_or_more -> text+series item 8 (1.000 over 0.000)
+
+== the units text left without a lead (the matcher's own functions over the minutes and the item files)
+held_out: units 12: refused: a near item has no telling word
+held_out: units 5: refused: one near item (the second is under the floor), not a series
+held_out: units 16: refused: the highest share does not lead the second by 0.3
+held_out: units 10: taken by the series rule
+reserve: units 1: refused: one near item (the second is under the floor), not a series
+reserve: units 2: refused: the highest share does not lead the second by 0.3
+reserve: units 4: taken by the series rule
+tuning: units 2: refused: a near item has no telling word
+tuning: units 2: refused: no share reaches 0.6
+tuning: units 5: refused: one near item (the second is under the floor), not a series
+tuning: units 7: refused: the highest share does not lead the second by 0.3
+tuning: units 3: taken by the series rule
+each unit:
+  tuning clip 447 unit 6 votes [9722]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 7: score 0.901, 14 of 16 telling; item 5: score 0.883, 14 of 16 telling
+  tuning clip 448 unit 12 votes [9715]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 22: score 0.972, 26 of 26 telling; item 6: score 0.872, 15 of 19 telling
+  tuning clip 467 unit 2 votes [9579]: before unlinked:two_or_more, now unlinked:two_or_more | refused: one near item (the second is under the floor), not a series | item 5: score 0.592; the second: 0.499
+  tuning clip 468 unit 1 votes [9559]: before unlinked:two_or_more, now text+series item 1 (0.667 over 0.250) | taken by the series rule | item 2: score 0.641, 2 of 8 telling; item 1: score 0.632, 4 of 6 telling
+  tuning clip 468 unit 4 votes [9562, 9563]: before text+order, now text+order item 14 (0.528 over 0.394) | refused: one near item (the second is under the floor), not a series | item 14: score 0.528; the second: 0.394
+  tuning clip 470 unit 9 votes [9548]: before unlinked:two_or_more, now unlinked:two_or_more | refused: no share reaches 0.6 | item 9: score 0.664, 6 of 11 telling; item 5: score 0.613, 5 of 10 telling; item 10: score 0.596, 8 of 15 telling; item 8: score 0.554, 6 of 12 telling; item 11: score 0.545, 6 of 11 telling
+  tuning clip 470 unit 10 votes [9549, 9550]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 6: score 0.991, 12 of 12 telling; item 8: score 0.982, 4 of 4 telling; item 9: score 0.978, 3 of 3 telling
+  tuning clip 470 unit 12 votes [9551, 9552]: before text+order, now text+order item 9 (0.898 over 0.876) | refused: the highest share does not lead the second by 0.3 | item 11: score 0.898, 2 of 2 telling; item 9: score 0.876, 2 of 2 telling
+  tuning clip 470 unit 14 votes [9553]: before text+order, now text+order item 7 (0.918 over 0.898) | refused: the highest share does not lead the second by 0.3 | item 7: score 0.918, 3 of 3 telling; item 11: score 0.898, 1 of 1 telling
+  tuning clip 470 unit 15 votes [9554]: before unlinked:two_or_more, now text+series item 8 (1.000 over 0.000) | taken by the series rule | item 8: score 0.966, 3 of 3 telling; item 9: score 0.821, 0 of 2 telling
+  tuning clip 470 unit 17 votes [9556]: before text+order, now text+order item 11 (0.898 over 0.876) | refused: the highest share does not lead the second by 0.3 | item 11: score 0.898, 2 of 2 telling; item 9: score 0.876, 2 of 2 telling
+  tuning clip 483 unit 2 votes [9404, 9405]: before unlinked:two_or_more, now unlinked:two_or_more | refused: a near item has no telling word | item 59: score 0.770, no telling word; item 60: score 0.770, no telling word
+  tuning clip 483 unit 18 votes [9420, 9421]: before unlinked:two_or_more, now unlinked:two_or_more | refused: one near item (the second is under the floor), not a series | item 35: score 0.523; the second: 0.384
+  tuning clip 937 unit 2 votes [5869]: before text+order, now text+series item 17 (1.000 over 0.000) | taken by the series rule | item 17: score 0.967, 2 of 2 telling; item 16: score 0.835, 0 of 2 telling
+  held_out clip 945 unit 5 votes [5760, 5761]: before unlinked:two_or_more, now text+series item 9 (1.000 over 0.000) | taken by the series rule | item 9: score 0.794, 1 of 1 telling; item 11: score 0.656, 0 of 1 telling; item 12: score 0.656, 0 of 1 telling; item 13: score 0.656, 0 of 1 telling; item 14: score 0.656, 0 of 1 telling; item 15: score 0.656, 0 of 1 telling; item 16: score 0.656, 0 of 1 telling; item 10: score 0.656, 0 of 1 telling
+  held_out clip 945 unit 7 votes [5762, 5763]: before unlinked:two_or_more, now text+series item 10 (1.000 over 0.000) | taken by the series rule | item 10: score 0.794, 1 of 1 telling; item 11: score 0.656, 0 of 1 telling; item 12: score 0.656, 0 of 1 telling; item 13: score 0.656, 0 of 1 telling; item 14: score 0.656, 0 of 1 telling; item 15: score 0.656, 0 of 1 telling; item 16: score 0.656, 0 of 1 telling; item 9: score 0.656, 0 of 1 telling
+  held_out clip 945 unit 9 votes [5764, 5765]: before unlinked:two_or_more, now text+series item 11 (1.000 over 0.000) | taken by the series rule | item 11: score 0.794, 1 of 1 telling; item 12: score 0.656, 0 of 1 telling; item 13: score 0.656, 0 of 1 telling; item 14: score 0.656, 0 of 1 telling; item 15: score 0.656, 0 of 1 telling; item 16: score 0.656, 0 of 1 telling; item 9: score 0.656, 0 of 1 telling; item 10: score 0.656, 0 of 1 telling
+  held_out clip 945 unit 11 votes [5766, 5767]: before unlinked:two_or_more, now text+series item 12 (1.000 over 0.000) | taken by the series rule | item 12: score 0.794, 1 of 1 telling; item 11: score 0.656, 0 of 1 telling; item 13: score 0.656, 0 of 1 telling; item 14: score 0.656, 0 of 1 telling; item 15: score 0.656, 0 of 1 telling; item 16: score 0.656, 0 of 1 telling; item 9: score 0.656, 0 of 1 telling; item 10: score 0.656, 0 of 1 telling
+  held_out clip 945 unit 13 votes [5768, 5769]: before unlinked:two_or_more, now text+series item 13 (1.000 over 0.000) | taken by the series rule | item 13: score 0.794, 1 of 1 telling; item 11: score 0.656, 0 of 1 telling; item 12: score 0.656, 0 of 1 telling; item 14: score 0.656, 0 of 1 telling; item 15: score 0.656, 0 of 1 telling; item 16: score 0.656, 0 of 1 telling; item 9: score 0.656, 0 of 1 telling; item 10: score 0.656, 0 of 1 telling
+  held_out clip 945 unit 15 votes [5770, 5771]: before unlinked:two_or_more, now text+series item 14 (1.000 over 0.000) | taken by the series rule | item 14: score 0.794, 1 of 1 telling; item 11: score 0.656, 0 of 1 telling; item 12: score 0.656, 0 of 1 telling; item 13: score 0.656, 0 of 1 telling; item 15: score 0.656, 0 of 1 telling; item 16: score 0.656, 0 of 1 telling; item 9: score 0.656, 0 of 1 telling; item 10: score 0.656, 0 of 1 telling
+  held_out clip 945 unit 17 votes [5772, 5773]: before unlinked:two_or_more, now text+series item 15 (1.000 over 0.000) | taken by the series rule | item 15: score 0.794, 1 of 1 telling; item 11: score 0.656, 0 of 1 telling; item 12: score 0.656, 0 of 1 telling; item 13: score 0.656, 0 of 1 telling; item 14: score 0.656, 0 of 1 telling; item 16: score 0.656, 0 of 1 telling; item 9: score 0.656, 0 of 1 telling; item 10: score 0.656, 0 of 1 telling
+  held_out clip 945 unit 19 votes [5774, 5775]: before unlinked:two_or_more, now text+series item 16 (1.000 over 0.000) | taken by the series rule | item 16: score 0.794, 1 of 1 telling; item 11: score 0.656, 0 of 1 telling; item 12: score 0.656, 0 of 1 telling; item 13: score 0.656, 0 of 1 telling; item 14: score 0.656, 0 of 1 telling; item 15: score 0.656, 0 of 1 telling; item 9: score 0.656, 0 of 1 telling; item 10: score 0.656, 0 of 1 telling
+  tuning clip 955 unit 14 votes [5644, 5645]: before unlinked:two_or_more, now unlinked:two_or_more | refused: a near item has no telling word | item 47: score 0.605, no telling word; item 48: score 0.605, no telling word
+  held_out clip 957 unit 5 votes [5580]: before text+order, now text+order item 15 (0.895 over 0.801) | refused: a near item has no telling word | item 15: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 6 votes [5581]: before text+order, now text+order item 16 (0.895 over 0.801) | refused: a near item has no telling word | item 16: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 7 votes [5582]: before text+order, now text+order item 17 (0.888 over 0.801) | refused: a near item has no telling word | item 17: score 0.888, 2 of 2 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 8 votes [5583]: before text+order, now text+order item 18 (0.895 over 0.801) | refused: a near item has no telling word | item 18: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 9 votes [5584]: before text+order, now text+order item 19 (0.895 over 0.801) | refused: a near item has no telling word | item 19: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 10 votes [5585]: before text+order, now text+order item 20 (0.895 over 0.801) | refused: a near item has no telling word | item 20: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 11 votes [5586]: before text+order, now text+order item 21 (0.895 over 0.801) | refused: a near item has no telling word | item 21: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 12 votes [5587]: before text+order, now text+order item 22 (0.895 over 0.801) | refused: a near item has no telling word | item 22: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 14 votes [5589]: before text+order, now text+order item 24 (0.895 over 0.801) | refused: a near item has no telling word | item 24: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 15 votes [5590]: before text+order, now text+order item 25 (0.895 over 0.801) | refused: a near item has no telling word | item 25: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 16 votes [5591]: before text+order, now text+order item 26 (0.895 over 0.801) | refused: a near item has no telling word | item 26: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 17 votes [5592]: before text+order, now text+order item 27 (0.895 over 0.801) | refused: a near item has no telling word | item 27: score 0.895, 4 of 4 telling; item 23: score 0.801, no telling word
+  held_out clip 957 unit 18 votes [5593]: before unlinked:two_or_more, now text+series item 34 (1.000 over 0.000) | taken by the series rule | item 34: score 0.978, 1 of 1 telling; item 35: score 0.968, 0 of 1 telling
+  held_out clip 957 unit 19 votes [5594]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 35: score 0.978, 1 of 1 telling; item 34: score 0.978, 1 of 1 telling
+  held_out clip 993 unit 2 votes [5395]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 17: score 0.904, 2 of 2 telling; item 22: score 0.881, 4 of 4 telling; item 12: score 0.863, 3 of 3 telling; item 13: score 0.863, 3 of 3 telling; item 26: score 0.840, 5 of 6 telling; item 23: score 0.801, 1 of 1 telling
+  held_out clip 993 unit 3 votes [5396]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 12: score 0.987, 3 of 3 telling; item 13: score 0.987, 3 of 3 telling; item 23: score 0.980, 1 of 1 telling; item 22: score 0.858, 3 of 4 telling
+  held_out clip 993 unit 4 votes [5397]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 14: score 0.983, 4 of 4 telling; item 23: score 0.934, 1 of 1 telling
+  held_out clip 993 unit 5 votes [5398]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 15: score 0.974, 3 of 3 telling; item 23: score 0.934, 1 of 1 telling
+  held_out clip 993 unit 6 votes [5399]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 16: score 0.976, 2 of 2 telling; item 23: score 0.934, 1 of 1 telling
+  held_out clip 993 unit 7 votes [5400]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 17: score 0.968, 2 of 2 telling; item 23: score 0.934, 1 of 1 telling
+  held_out clip 993 unit 8 votes [5401]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 18: score 0.968, 2 of 2 telling; item 23: score 0.934, 1 of 1 telling
+  held_out clip 993 unit 9 votes [5402]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 19: score 0.993, 4 of 4 telling; item 23: score 0.980, 1 of 1 telling
+  held_out clip 993 unit 10 votes [5403]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 20: score 0.990, 3 of 3 telling; item 23: score 0.980, 1 of 1 telling
+  held_out clip 993 unit 11 votes [5404]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 21: score 0.977, 3 of 3 telling; item 23: score 0.934, 1 of 1 telling
+  held_out clip 993 unit 12 votes [5405]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 22: score 0.988, 4 of 4 telling; item 12: score 0.987, 3 of 3 telling; item 13: score 0.987, 3 of 3 telling; item 11: score 0.986, 3 of 3 telling; item 23: score 0.980, 1 of 1 telling
+  held_out clip 993 unit 13 votes [5406]: before unlinked:two_or_more, now text+series item 23 (1.000 over 0.333) | taken by the series rule | item 23: score 0.934, 1 of 1 telling; item 11: score 0.825, 1 of 3 telling
+  held_out clip 993 unit 14 votes [5407]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 24: score 0.966, 2 of 2 telling; item 23: score 0.934, 1 of 1 telling
+  held_out clip 993 unit 15 votes [5408]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 25: score 0.979, 3 of 3 telling; item 23: score 0.934, 1 of 1 telling
+  held_out clip 993 unit 16 votes [5409]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 26: score 0.994, 6 of 6 telling; item 23: score 0.980, 1 of 1 telling
+  held_out clip 993 unit 19 votes [5412]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 12: score 0.866, 3 of 3 telling; item 13: score 0.866, 3 of 3 telling; item 11: score 0.858, 3 of 3 telling; item 26: score 0.841, 5 of 6 telling; item 23: score 0.805, 1 of 1 telling; item 22: score 0.753, 3 of 4 telling
+  held_out clip 996 unit 9 votes [5372]: before unlinked:two_or_more, now unlinked:two_or_more | refused: one near item (the second is under the floor), not a series | item 78: score 0.503; the second: 0.404
+  reserve clip 1002 unit 1 votes [5294, 5295]: before unlinked:two_or_more, now text+series item 29 (1.000 over 0.000) | taken by the series rule | item 29: score 0.850, 1 of 1 telling; item 30: score 0.796, 0 of 1 telling
+  reserve clip 1002 unit 3 votes [5296, 5297]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 30: score 0.961, 1 of 1 telling; item 29: score 0.960, 1 of 1 telling
+  held_out clip 1003 unit 9 votes [5290, 5291]: before unlinked:two_or_more, now unlinked:two_or_more | refused: one near item (the second is under the floor), not a series | item 23: score 0.503; the second: 0.403
+  reserve clip 1006 unit 6 votes [5262]: before text+order, now text+series item 64 (0.667 over 0.333) | taken by the series rule | item 64: score 0.951, 2 of 3 telling; item 66: score 0.827, 1 of 3 telling
+  reserve clip 1006 unit 8 votes [5264]: before text+order, now text+series item 66 (1.000 over 0.000) | taken by the series rule | item 66: score 0.957, 3 of 3 telling; item 64: score 0.821, 0 of 3 telling
+  tuning clip 1007 unit 5 votes [5253]: before unlinked:two_or_more, now unlinked:two_or_more | refused: one near item (the second is under the floor), not a series | item 56: score 0.514; the second: 0.456
+  reserve clip 1529 unit 5 votes [2670, 2671]: before unlinked:two_or_more, now text+series item 8 (1.000 over 0.000) | taken by the series rule | item 8: score 0.930, 12 of 12 telling; item 7: score 0.806, 0 of 2 telling
+  reserve clip 1530 unit 2 votes [2664]: before text+order, now text+order item 2 (0.620 over 0.489) | refused: one near item (the second is under the floor), not a series | item 2: score 0.620; the second: 0.489
+  tuning clip 1532 unit 5 votes [2635]: before text+order, now text+order item 20 (0.687 over 0.571) | refused: the highest share does not lead the second by 0.3 | item 26: score 0.687, 11 of 15 telling; item 20: score 0.571, 27 of 46 telling
+  held_out clip 1534 unit 9 votes [2612]: before unlinked:two_or_more, now unlinked:two_or_more | refused: one near item (the second is under the floor), not a series | item 34: score 0.554; the second: 0.444
+  reserve clip 1558 unit 11 votes [2516]: before unlinked:two_or_more, now unlinked:two_or_more | refused: the highest share does not lead the second by 0.3 | item 84: score 0.904, 17 of 17 telling; item 85: score 0.903, 16 of 16 telling
+  tuning clip 1559 unit 2 votes [2479, 2480]: before unlinked:two_or_more, now unlinked:two_or_more | refused: one near item (the second is under the floor), not a series | item 16: score 0.524; the second: 0.471
+  tuning clip 1559 unit 27 votes [2504]: before unlinked:two_or_more, now unlinked:two_or_more | refused: no share reaches 0.6 | item 18: score 0.785, 16 of 31 telling; item 59: score 0.684, 4 of 7 telling
+  held_out clip 1578 unit 1 votes [2438]: before unlinked:two_or_more, now unlinked:two_or_more | refused: one near item (the second is under the floor), not a series | item 1: score 0.536; the second: 0.441
+  held_out clip 1578 unit 2 votes [2439]: before unlinked:two_or_more, now unlinked:two_or_more | refused: one near item (the second is under the floor), not a series | item 2: score 0.559; the second: 0.460
+
+== the pilot's three link samples scored again (compare-links against each blind table)
+tuning-sample, before: rows=200 right=188 differs=5 should link=7  [rescored-tuning-sample-before.tsv sha256 7353ecd38221eda5]
+tuning-sample, after: rows=200 right=189 differs=5 should link=6  [rescored-tuning-sample-after.tsv sha256 f1d7864dacbb8c91]
+tuning-sample-2, before: rows=88 right=82 differs=3 should link=3  [rescored-tuning-sample-2-before.tsv sha256 1c473bd0456feb5b]
+tuning-sample-2, after: rows=88 right=82 differs=3 should link=3  [rescored-tuning-sample-2-after.tsv sha256 f432a0799042078e]
+final-sample, before: rows=181 right=163 differs=3 should link=15  [rescored-final-sample-before.tsv sha256 9608f7582121d8e0]
+final-sample, after: rows=181 right=169 differs=3 should link=9  [rescored-final-sample-after.tsv sha256 05c00fcf80c08d47]
+
+set apart, and in no tally below: final-sample row 133, a vote the pilot sampled with no link (its meeting had no stored item) that is the consent agenda's own vote and since M1 takes its consent items, before and after alike; compare-links counts it `differs` because its blind answer is `none`.
+links and votes with no link, by the blind table (right: the link is to the item read, or no link and none read):
+tuning-sample, before: link differs=5 link right=138 no link right=50 no link should link=7
+tuning-sample, after: link differs=5 link right=139 no link right=50 no link should link=6
+tuning-sample-2, before: link differs=3 link right=56 no link right=26 no link should link=3
+tuning-sample-2, after: link differs=3 link right=56 no link right=26 no link should link=3
+final-sample, before: link differs=2 link right=131 no link right=32 no link should link=15
+final-sample, after: link differs=2 link right=137 no link right=32 no link should link=9
+the three samples, before: link differs=10 link right=325 no link right=108 no link should link=25
+the three samples, after: link differs=10 link right=332 no link right=108 no link should link=18
+
+the rows whose proposal differs before and after, each against its blind reading and, where the pilot's keyed file holds the same proposal, the operator's column:
+  tuning-sample row 49 clip 468 vote 9559: before two_or_more  (should link) -> after text+series item 1 (right); blind reading: item 1; the pilot's keyed row: two_or_more  operator=should link
+  tuning-sample row 63 clip 937 vote 5869: before text+order item 17 (right) -> after text+series item 17 (right); blind reading: item 17; the pilot's keyed row: text+order 17 operator=right; the same item, another method
+  tuning-sample-2 row 77 clip 937 vote 5869: before text+order item 17 (right) -> after text+series item 17 (right); blind reading: item 17; the pilot's keyed row: text+order 17 operator=right; the same item, another method
+  final-sample row 16 clip 993 vote 5406: before two_or_more  (should link) -> after text+series item 23 (right); blind reading: item 23; the pilot's keyed row: two_or_more  operator=should link
+  final-sample row 52 clip 945 vote 5770: before two_or_more  (should link) -> after text+series item 14 (right); blind reading: item 14; the pilot's keyed row: two_or_more  operator=should link
+  final-sample row 55 clip 945 vote 5760: before two_or_more  (should link) -> after text+series item 9 (right); blind reading: item 9; the pilot's keyed row: two_or_more  operator=should link
+  final-sample row 60 clip 945 vote 5768: before two_or_more  (should link) -> after text+series item 13 (right); blind reading: item 13; the pilot's keyed row: two_or_more  operator=should link
+  final-sample row 70 clip 945 vote 5761: before two_or_more  (should link) -> after text+series item 9 (right); blind reading: item 9; the pilot's keyed row: two_or_more  operator=should link
+  final-sample row 75 clip 945 vote 5769: before two_or_more  (should link) -> after text+series item 13 (right); blind reading: item 13; the pilot's keyed row: two_or_more  operator=should link
+rows changed, by verdict before -> after: right -> right=2 should link -> right=7
+sampled rows now linked by text+series: 9; of them not as the blind reading says: 0
+
+== the twelve rows of the final sample that were like items of one series (adjusted on: the rule was built on them)
+  row 16 clip 993 vote 5406: read item 23; operator: should link; now text+series item 23 (1.000 over 0.333) -> links to the item read [adjusted on]
+  row 56 clip 993 vote 5408: read item 25; operator: should link; now two_or_more -> stays in the queue [adjusted on]
+  row 67 clip 993 vote 5398: read item 15; operator: should link; now two_or_more -> stays in the queue [adjusted on]
+  row 78 clip 993 vote 5403: read item 20; operator: should link; now two_or_more -> stays in the queue [adjusted on]
+  row 103 clip 993 vote 5401: read item 18; operator: should link; now two_or_more -> stays in the queue [adjusted on]
+  row 52 clip 945 vote 5770: read item 14; operator: should link; now text+series item 14 (1.000 over 0.000) -> links to the item read [adjusted on]
+  row 55 clip 945 vote 5760: read item 9; operator: should link; now text+series item 9 (1.000 over 0.000) -> links to the item read [adjusted on]
+  row 60 clip 945 vote 5768: read item 13; operator: should link; now text+series item 13 (1.000 over 0.000) -> links to the item read [adjusted on]
+  row 70 clip 945 vote 5761: read item 9; operator: should link; now text+series item 9 (1.000 over 0.000) -> links to the item read [adjusted on]
+  row 75 clip 945 vote 5769: read item 13; operator: should link; now text+series item 13 (1.000 over 0.000) -> links to the item read [adjusted on]
+  row 59 clip 1578 vote 2438: read item 1; operator: should link; now two_or_more -> stays in the queue [adjusted on]
+  row 165 clip 1578 vote 2439: read item 2; operator: should link; now two_or_more -> stays in the queue [adjusted on]
+of the twelve: link to the item read=6, stay two_or_more=6, link to another item=0 [adjusted on]

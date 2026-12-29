@@ -1,0 +1,137 @@
+# Plan birmingham-vote-linking-fixes, M2: the variants tried. Written by m2-scripts/03-variants.py; files only, no database.
+# units in which text names an item over the floor with no lead and no token names one: 69 (88 votes); votes of them with a blind reading: 39. All figures adjusted on.
+
+== as built: share 0.6, lead 0.3, whole text
+units taken=17 votes=27 | votes with a blind reading: to the item read=8 to another item=0 | of the twelve rows: 6 | units of the variant as built not taken=0 units taken that it does not take=0 units given another item than it gives=0
+
+== share 0.5
+units taken=17 votes=27 | votes with a blind reading: to the item read=8 to another item=0 | of the twelve rows: 6 | units of the variant as built not taken=0 units taken that it does not take=0 units given another item than it gives=0
+
+== share 0.75
+units taken=15 votes=25 | votes with a blind reading: to the item read=7 to another item=0 | of the twelve rows: 6 | units of the variant as built not taken=2 units taken that it does not take=0 units given another item than it gives=0
+  takes nothing, where the variant as built takes item 1: tuning clip 468 unit 1 votes [9559]; blind: ['1']
+  takes nothing, where the variant as built takes item 64: reserve clip 1006 unit 6 votes [5262]; blind: [None]
+
+== lead 0.5
+units taken=15 votes=25 | votes with a blind reading: to the item read=7 to another item=0 | of the twelve rows: 6 | units of the variant as built not taken=2 units taken that it does not take=0 units given another item than it gives=0
+  takes nothing, where the variant as built takes item 1: tuning clip 468 unit 1 votes [9559]; blind: ['1']
+  takes nothing, where the variant as built takes item 64: reserve clip 1006 unit 6 votes [5262]; blind: [None]
+
+== lead 0.2
+units taken=18 votes=28 | votes with a blind reading: to the item read=8 to another item=0 | of the twelve rows: 6 | units of the variant as built not taken=0 units taken that it does not take=1 units given another item than it gives=0
+  takes, where the variant as built takes nothing: tuning clip 448 unit 12 votes [9715] (stands two_or_more) -> item 22 (1.000 over 0.789); blind: [None]
+
+== lead 0.15
+units taken=18 votes=28 | votes with a blind reading: to the item read=8 to another item=0 | of the twelve rows: 6 | units of the variant as built not taken=0 units taken that it does not take=1 units given another item than it gives=0
+  takes, where the variant as built takes nothing: tuning clip 448 unit 12 votes [9715] (stands two_or_more) -> item 22 (1.000 over 0.789); blind: [None]
+
+== lead 0.05
+units taken=19 votes=29 | votes with a blind reading: to the item read=8 to another item=1 | of the twelve rows: 6 | units of the variant as built not taken=0 units taken that it does not take=2 units given another item than it gives=0
+  NOT AS READ: vote 2635 taken to item 26; the blind reading says 20
+  takes, where the variant as built takes nothing: tuning clip 448 unit 12 votes [9715] (stands two_or_more) -> item 22 (1.000 over 0.789); blind: [None]
+  takes, where the variant as built takes nothing: tuning clip 1532 unit 5 votes [2635] (stands text+order) -> item 26 (0.733 over 0.587); blind: ['20']
+
+== the caption in place of the whole text
+units taken=16 votes=19 | votes with a blind reading: to the item read=7 to another item=1 | of the twelve rows: 1 | units of the variant as built not taken=11 units taken that it does not take=10 units given another item than it gives=0
+  NOT AS READ: vote 5403 taken to item 23; the blind reading says 20
+  takes, where the variant as built takes nothing: tuning clip 470 unit 12 votes [9551, 9552] (stands text+order) -> item 9 (1.000 over 0.000); blind: ['9', '9']
+  takes, where the variant as built takes nothing: tuning clip 470 unit 14 votes [9553] (stands text+order) -> item 7 (1.000 over 0.000); blind: ['7']
+  takes, where the variant as built takes nothing: tuning clip 470 unit 17 votes [9556] (stands text+order) -> item 11 (1.000 over 0.000); blind: ['11']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 19 votes [5594] (stands two_or_more) -> item 35 (1.000 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 3 votes [5396] (stands two_or_more) -> item 23 (1.000 over 0.333); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 9 votes [5402] (stands two_or_more) -> item 23 (1.000 over 0.500); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 10 votes [5403] (stands two_or_more) -> item 23 (1.000 over 0.333); blind: ['20']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 12 votes [5405] (stands two_or_more) -> item 23 (1.000 over 0.500); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 16 votes [5409] (stands two_or_more) -> item 23 (1.000 over 0.667); blind: [None]
+  takes, where the variant as built takes nothing: reserve clip 1002 unit 3 votes [5296, 5297] (stands two_or_more) -> item 30 (1.000 over 0.000); blind: [None, None]
+  takes nothing, where the variant as built takes item 8: tuning clip 470 unit 15 votes [9554]; blind: [None]
+  takes nothing, where the variant as built takes item 9: held_out clip 945 unit 5 votes [5760, 5761]; blind: ['9', '9']
+  takes nothing, where the variant as built takes item 10: held_out clip 945 unit 7 votes [5762, 5763]; blind: [None, None]
+  takes nothing, where the variant as built takes item 11: held_out clip 945 unit 9 votes [5764, 5765]; blind: [None, None]
+  takes nothing, where the variant as built takes item 12: held_out clip 945 unit 11 votes [5766, 5767]; blind: [None, None]
+  takes nothing, where the variant as built takes item 13: held_out clip 945 unit 13 votes [5768, 5769]; blind: ['13', '13']
+  takes nothing, where the variant as built takes item 14: held_out clip 945 unit 15 votes [5770, 5771]; blind: ['14', None]
+  takes nothing, where the variant as built takes item 15: held_out clip 945 unit 17 votes [5772, 5773]; blind: [None, None]
+  takes nothing, where the variant as built takes item 16: held_out clip 945 unit 19 votes [5774, 5775]; blind: [None, None]
+  takes nothing, where the variant as built takes item 64: reserve clip 1006 unit 6 votes [5262]; blind: [None]
+  takes nothing, where the variant as built takes item 8: reserve clip 1529 unit 5 votes [2670, 2671]; blind: [None, None]
+
+== an item under the floor and within the lead counted as near
+units taken=21 votes=32 | votes with a blind reading: to the item read=10 to another item=0 | of the twelve rows: 8 | units of the variant as built not taken=0 units taken that it does not take=4 units given another item than it gives=0
+  takes, where the variant as built takes nothing: reserve clip 1530 unit 2 votes [2664] (stands text+order) -> item 2 (0.600 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: tuning clip 1559 unit 2 votes [2479, 2480] (stands two_or_more) -> item 16 (1.000 over 0.250); blind: [None, None]
+  takes, where the variant as built takes nothing: held_out clip 1578 unit 1 votes [2438] (stands two_or_more) -> item 1 (0.667 over 0.000); blind: ['1']
+  takes, where the variant as built takes nothing: held_out clip 1578 unit 2 votes [2439] (stands two_or_more) -> item 2 (1.000 over 0.444); blind: ['2']
+
+== adjacent pairs of words in place of words
+units taken=31 votes=34 | votes with a blind reading: to the item read=23 to another item=0 | of the twelve rows: 5 | units of the variant as built not taken=13 units taken that it does not take=27 units given another item than it gives=0
+  takes, where the variant as built takes nothing: tuning clip 470 unit 10 votes [9549, 9550] (stands two_or_more) -> item 6 (0.909 over 0.500); blind: [None, '6']
+  takes, where the variant as built takes nothing: tuning clip 470 unit 12 votes [9551, 9552] (stands text+order) -> item 9 (1.000 over 0.333); blind: ['9', '9']
+  takes, where the variant as built takes nothing: tuning clip 470 unit 14 votes [9553] (stands text+order) -> item 7 (1.000 over 0.333); blind: ['7']
+  takes, where the variant as built takes nothing: tuning clip 470 unit 17 votes [9556] (stands text+order) -> item 11 (1.000 over 0.667); blind: ['11']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 5 votes [5580] (stands text+order) -> item 15 (0.875 over 0.000); blind: ['15']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 6 votes [5581] (stands text+order) -> item 16 (0.875 over 0.000); blind: ['16']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 7 votes [5582] (stands text+order) -> item 17 (0.833 over 0.000); blind: ['17']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 8 votes [5583] (stands text+order) -> item 18 (0.875 over 0.000); blind: ['18']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 9 votes [5584] (stands text+order) -> item 19 (0.875 over 0.000); blind: ['19']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 10 votes [5585] (stands text+order) -> item 20 (0.875 over 0.000); blind: ['20']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 11 votes [5586] (stands text+order) -> item 21 (0.875 over 0.000); blind: ['21']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 12 votes [5587] (stands text+order) -> item 22 (0.875 over 0.000); blind: ['22']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 14 votes [5589] (stands text+order) -> item 24 (0.875 over 0.000); blind: ['24']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 15 votes [5590] (stands text+order) -> item 25 (0.875 over 0.000); blind: ['25']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 16 votes [5591] (stands text+order) -> item 26 (0.875 over 0.000); blind: ['26']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 17 votes [5592] (stands text+order) -> item 27 (0.875 over 0.000); blind: ['27']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 4 votes [5397] (stands two_or_more) -> item 14 (0.833 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 5 votes [5398] (stands two_or_more) -> item 15 (1.000 over 0.000); blind: ['15']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 6 votes [5399] (stands two_or_more) -> item 16 (1.000 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 7 votes [5400] (stands two_or_more) -> item 17 (1.000 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 8 votes [5401] (stands two_or_more) -> item 18 (1.000 over 0.000); blind: ['18']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 9 votes [5402] (stands two_or_more) -> item 19 (0.667 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 10 votes [5403] (stands two_or_more) -> item 20 (0.600 over 0.000); blind: ['20']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 11 votes [5404] (stands two_or_more) -> item 21 (1.000 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 14 votes [5407] (stands two_or_more) -> item 24 (1.000 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 15 votes [5408] (stands two_or_more) -> item 25 (1.000 over 0.000); blind: ['25']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 16 votes [5409] (stands two_or_more) -> item 26 (0.750 over 0.000); blind: [None]
+  takes nothing, where the variant as built takes item 1: tuning clip 468 unit 1 votes [9559]; blind: ['1']
+  takes nothing, where the variant as built takes item 9: held_out clip 945 unit 5 votes [5760, 5761]; blind: ['9', '9']
+  takes nothing, where the variant as built takes item 10: held_out clip 945 unit 7 votes [5762, 5763]; blind: [None, None]
+  takes nothing, where the variant as built takes item 11: held_out clip 945 unit 9 votes [5764, 5765]; blind: [None, None]
+  takes nothing, where the variant as built takes item 12: held_out clip 945 unit 11 votes [5766, 5767]; blind: [None, None]
+  takes nothing, where the variant as built takes item 13: held_out clip 945 unit 13 votes [5768, 5769]; blind: ['13', '13']
+  takes nothing, where the variant as built takes item 14: held_out clip 945 unit 15 votes [5770, 5771]; blind: ['14', None]
+  takes nothing, where the variant as built takes item 15: held_out clip 945 unit 17 votes [5772, 5773]; blind: [None, None]
+  takes nothing, where the variant as built takes item 16: held_out clip 945 unit 19 votes [5774, 5775]; blind: [None, None]
+  takes nothing, where the variant as built takes item 34: held_out clip 957 unit 18 votes [5593]; blind: [None]
+  takes nothing, where the variant as built takes item 29: reserve clip 1002 unit 1 votes [5294, 5295]; blind: [None, None]
+  takes nothing, where the variant as built takes item 64: reserve clip 1006 unit 6 votes [5262]; blind: [None]
+  takes nothing, where the variant as built takes item 66: reserve clip 1006 unit 8 votes [5264]; blind: [None]
+
+== words, and pairs where words take nothing
+units taken=44 votes=56 | votes with a blind reading: to the item read=29 to another item=0 | of the twelve rows: 10 | units of the variant as built not taken=0 units taken that it does not take=27 units given another item than it gives=0
+  takes, where the variant as built takes nothing: tuning clip 470 unit 10 votes [9549, 9550] (stands two_or_more) -> item 6 (0.909 over 0.500); blind: [None, '6']
+  takes, where the variant as built takes nothing: tuning clip 470 unit 12 votes [9551, 9552] (stands text+order) -> item 9 (1.000 over 0.333); blind: ['9', '9']
+  takes, where the variant as built takes nothing: tuning clip 470 unit 14 votes [9553] (stands text+order) -> item 7 (1.000 over 0.333); blind: ['7']
+  takes, where the variant as built takes nothing: tuning clip 470 unit 17 votes [9556] (stands text+order) -> item 11 (1.000 over 0.667); blind: ['11']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 5 votes [5580] (stands text+order) -> item 15 (0.875 over 0.000); blind: ['15']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 6 votes [5581] (stands text+order) -> item 16 (0.875 over 0.000); blind: ['16']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 7 votes [5582] (stands text+order) -> item 17 (0.833 over 0.000); blind: ['17']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 8 votes [5583] (stands text+order) -> item 18 (0.875 over 0.000); blind: ['18']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 9 votes [5584] (stands text+order) -> item 19 (0.875 over 0.000); blind: ['19']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 10 votes [5585] (stands text+order) -> item 20 (0.875 over 0.000); blind: ['20']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 11 votes [5586] (stands text+order) -> item 21 (0.875 over 0.000); blind: ['21']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 12 votes [5587] (stands text+order) -> item 22 (0.875 over 0.000); blind: ['22']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 14 votes [5589] (stands text+order) -> item 24 (0.875 over 0.000); blind: ['24']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 15 votes [5590] (stands text+order) -> item 25 (0.875 over 0.000); blind: ['25']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 16 votes [5591] (stands text+order) -> item 26 (0.875 over 0.000); blind: ['26']
+  takes, where the variant as built takes nothing: held_out clip 957 unit 17 votes [5592] (stands text+order) -> item 27 (0.875 over 0.000); blind: ['27']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 4 votes [5397] (stands two_or_more) -> item 14 (0.833 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 5 votes [5398] (stands two_or_more) -> item 15 (1.000 over 0.000); blind: ['15']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 6 votes [5399] (stands two_or_more) -> item 16 (1.000 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 7 votes [5400] (stands two_or_more) -> item 17 (1.000 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 8 votes [5401] (stands two_or_more) -> item 18 (1.000 over 0.000); blind: ['18']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 9 votes [5402] (stands two_or_more) -> item 19 (0.667 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 10 votes [5403] (stands two_or_more) -> item 20 (0.600 over 0.000); blind: ['20']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 11 votes [5404] (stands two_or_more) -> item 21 (1.000 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 14 votes [5407] (stands two_or_more) -> item 24 (1.000 over 0.000); blind: [None]
+  takes, where the variant as built takes nothing: held_out clip 993 unit 15 votes [5408] (stands two_or_more) -> item 25 (1.000 over 0.000); blind: ['25']
+  takes, where the variant as built takes nothing: held_out clip 993 unit 16 votes [5409] (stands two_or_more) -> item 26 (0.750 over 0.000); blind: [None]

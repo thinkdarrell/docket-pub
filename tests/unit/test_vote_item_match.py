@@ -1127,6 +1127,8 @@ def test_the_share_is_of_the_telling_words_and_must_reach_the_threshold():
     assert (_shape(proposal), proposal.evidence) == (("link", "text+series", (81,), None), "0.600 over 0.000")
     # Two of the five: 0.4, which leads by more than the lead asks and is still too little.
     assert _shape(_one(_held("alfa bravo"), items)) == TWO_OR_MORE
+    # One of two: a half, which is still too little.
+    assert _shape(_one(_held("alfa"), _like("alfa bravo", "juliet kilo"))) == TWO_OR_MORE
 
 
 def test_the_share_must_lead_every_other_near_items_by_the_lead():
@@ -1137,6 +1139,9 @@ def test_the_share_must_lead_every_other_near_items_by_the_lead():
     assert (_shape(proposal), proposal.evidence) == (("link", "text+series", (81,), None), "0.700 over 0.400")
     # Seven of ten against five of ten.
     assert _shape(_one(_held(*seven, *TEN_B.split()[:5]), items)) == TWO_OR_MORE
+    # Four of four against three of four: a lead of a quarter.
+    quarter = _like("alfa bravo charlie delta", "juliet kilo lima mike")
+    assert _shape(_one(_held("alfa bravo charlie delta juliet kilo lima"), quarter)) == TWO_OR_MORE
     # The lead is over the second highest share, wherever its item stands: a third item held whole
     # in its telling words beside one held whole stops the rule, though the first leads the second by all.
     three = [*_like("alfa bravo", "juliet kilo"), item(83, 3, f"{LIKE}, oscar papa.")]
