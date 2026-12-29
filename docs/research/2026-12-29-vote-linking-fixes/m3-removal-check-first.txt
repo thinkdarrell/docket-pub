@@ -1,0 +1,104 @@
+removal-check: commit 5df60ad8c1ec tree clean | removals tests/removals/birmingham-vote-linking-fixes/m3.json sha256 2d7c89bb4771 | 33 removals | 1 test sets | timeout 300s
+removal-check: running baseline 1
+removal-check: baseline 1 took 4.5s
+removal-check: baseline 1 ok: 140 passed (tests/unit/test_vote_item_match.py)
+removal-check: running 001
+removal-check: 001 took 4.0s
+removal-check: 001 failed: the three refusals are reasons [src/docket/analysis/vote_item_match.py] 2 of 140 tests, first tests/unit/test_vote_item_match.py::test_every_method_named_is_one_of_the_methods
+removal-check: running 002
+removal-check: 002 took 4.3s
+removal-check: 002 failed: the thin score is 0.60 and no lower [src/docket/analysis/vote_item_match.py] 5 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_three_refusals_have_their_reasons_their_thresholds_and_their_switch
+removal-check: running 003
+removal-check: 003 took 4.3s
+removal-check: 003 failed: the thin score is 0.60 and no higher [src/docket/analysis/vote_item_match.py] 4 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_license_of_clip_468_is_told_from_the_dance_permit_beside_it
+removal-check: running 004
+removal-check: 004 took 4.3s
+removal-check: 004 failed: the own pairs asked are three and no fewer [src/docket/analysis/vote_item_match.py] 7 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_three_refusals_have_their_reasons_their_thresholds_and_their_switch
+removal-check: running 005
+removal-check: 005 took 4.3s
+removal-check: 005 failed: the own pairs asked are three and no more [src/docket/analysis/vote_item_match.py] 6 of 140 tests, first tests/unit/test_vote_item_match.py::test_text_names_no_item_under_the_floor
+removal-check: running 006
+removal-check: 006 took 4.5s
+removal-check: 006 failed: kind_differs is not in force [src/docket/analysis/vote_item_match.py] 20 of 140 tests, first tests/unit/test_vote_item_match.py::test_order_takes_the_one_item_that_stands_between_the_neighbours_items
+removal-check: running 007
+removal-check: 007 took 4.3s
+removal-check: 007 failed: series_differs is in force [src/docket/analysis/vote_item_match.py] 7 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_three_refusals_have_their_reasons_their_thresholds_and_their_switch
+removal-check: running 008
+removal-check: 008 took 4.3s
+removal-check: 008 failed: thin_text is in force [src/docket/analysis/vote_item_match.py] 15 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_three_refusals_have_their_reasons_their_thresholds_and_their_switch
+removal-check: running 009
+removal-check: 009 took 4.3s
+removal-check: 009 failed: thin_text is switched off by REFUSALS [src/docket/analysis/vote_item_match.py] 6 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_by_words_under_the_thin_score_that_shares_fewer_than_three_own_pairs_is_refused
+removal-check: running 010
+removal-check: 010 took 4.5s
+removal-check: 010 failed: thin_text asks the score [src/docket/analysis/vote_item_match.py] 27 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_word_weighs_one_over_the_items_that_hold_it
+removal-check: running 011
+removal-check: 011 took 4.2s
+removal-check: 011 failed: a score at the thin score is not thin [src/docket/analysis/vote_item_match.py] 1 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_at_the_thin_score_or_over_it_stands_whatever_pairs_it_shares
+removal-check: running 012
+removal-check: 012 took 4.2s
+removal-check: 012 failed: thin_text asks the pairs shared [src/docket/analysis/vote_item_match.py] 9 of 140 tests, first tests/unit/test_vote_item_match.py::test_text_names_no_item_under_the_floor
+removal-check: running 013
+removal-check: 013 took 4.3s
+removal-check: 013 failed: three own pairs shared are enough [src/docket/analysis/vote_item_match.py] 6 of 140 tests, first tests/unit/test_vote_item_match.py::test_text_names_no_item_under_the_floor
+removal-check: running 014
+removal-check: 014 took 4.2s
+removal-check: 014 failed: the pairs are asked of the unit's text [src/docket/analysis/vote_item_match.py] 15 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_by_words_under_the_thin_score_that_shares_fewer_than_three_own_pairs_is_refused
+removal-check: running 015
+removal-check: 015 took 79.1s
+removal-check: 015 failed: a pair is two words side by side [src/docket/analysis/vote_item_match.py] 15 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_by_words_under_the_thin_score_that_shares_fewer_than_three_own_pairs_is_refused
+removal-check: running 016
+removal-check: 016 took 4.1s
+removal-check: 016 failed: an own pair stands in no other item [src/docket/analysis/vote_item_match.py] 7 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_pair_that_stands_in_another_item_of_the_meeting_is_not_the_items_own
+removal-check: running 017
+removal-check: 017 took 4.5s
+removal-check: 017 failed: kind_differs is switched off by REFUSALS [src/docket/analysis/vote_item_match.py] 21 of 140 tests, first tests/unit/test_vote_item_match.py::test_order_takes_the_one_item_that_stands_between_the_neighbours_items
+removal-check: running 018
+removal-check: 018 took 4.2s
+removal-check: 018 failed: the unit's kind is read in its first 400 characters [src/docket/analysis/vote_item_match.py] 1 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_kind_rule_says_nothing_where_a_side_shows_no_kind
+removal-check: running 019
+removal-check: 019 took 4.2s
+removal-check: 019 failed: the item's kind is read in its first 200 characters [src/docket/analysis/vote_item_match.py] 1 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_kind_rule_says_nothing_where_a_side_shows_no_kind
+removal-check: running 020
+removal-check: 020 took 4.4s
+removal-check: 020 failed: kind_differs asks that the kinds differ [src/docket/analysis/vote_item_match.py] 6 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_resolution_is_not_linked_to_an_ordinance_where_the_kind_rule_is_in_force
+removal-check: running 021
+removal-check: 021 took 4.3s
+removal-check: 021 failed: series_differs is switched off by REFUSALS [src/docket/analysis/vote_item_match.py] 6 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_whose_series_designations_differ_is_refused
+removal-check: running 022
+removal-check: 022 took 4.8s
+removal-check: 022 failed: series_differs asks a designation on each side [src/docket/analysis/vote_item_match.py] 64 of 140 tests, first tests/unit/test_vote_item_match.py::test_every_vote_of_a_unit_takes_the_units_item
+removal-check: running 023
+removal-check: 023 took 4.2s
+removal-check: 023 failed: series_differs asks that none is shared, not that the two sets differ [src/docket/analysis/vote_item_match.py] 1 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_series_rule_of_refusal_asks_one_designation_shared_and_one_on_each_side
+removal-check: running 024
+removal-check: 024 took 4.2s
+removal-check: 024 survived: a designation is printed in capitals too [src/docket/analysis/vote_item_match.py] 140 tests passed; UNPINNED: add an assertion that fails without this rule, or give the removal a "survives" reason.
+removal-check: running 025
+removal-check: 025 took 4.3s
+removal-check: 025 survived: a designation may hold white space about its hyphen [src/docket/analysis/vote_item_match.py] 140 tests passed; UNPINNED: add an assertion that fails without this rule, or give the removal a "survives" reason.
+removal-check: running 026
+removal-check: 026 took 4.2s
+removal-check: 026 failed: a designation's letter is a capital [src/docket/analysis/vote_item_match.py] 1 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_series_rule_of_refusal_asks_one_designation_shared_and_one_on_each_side
+removal-check: running 027
+removal-check: 027 took 4.3s
+removal-check: 027 failed: a link by text is asked of the refusals [src/docket/analysis/vote_item_match.py] 21 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_by_words_under_the_thin_score_that_shares_fewer_than_three_own_pairs_is_refused
+removal-check: running 028
+removal-check: 028 took 4.2s
+removal-check: 028 failed: a link by the series rule is asked of the refusals [src/docket/analysis/vote_item_match.py] 2 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_by_the_series_rule_is_refused_as_a_link_by_text_is
+removal-check: running 029
+removal-check: 029 took 4.3s
+removal-check: 029 failed: a link by text and order is asked of the refusals [src/docket/analysis/vote_item_match.py] 2 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_by_agenda_order_is_refused_as_a_link_by_text_is
+removal-check: running 030
+removal-check: 030 took 4.3s
+removal-check: 030 failed: the score asked is the score of the item the link is to [src/docket/analysis/vote_item_match.py] 1 of 140 tests, first tests/unit/test_vote_item_match.py::test_the_score_of_a_link_by_order_is_the_score_of_the_item_order_took
+removal-check: running 031
+removal-check: 031 took 4.3s
+removal-check: 031 failed: order is not asked about a unit whose link was refused [src/docket/analysis/vote_item_match.py] 1 of 140 tests, first tests/unit/test_vote_item_match.py::test_agenda_order_does_not_place_a_unit_the_series_rule_named_an_item_for_and_a_refusal_took
+removal-check: running 032
+removal-check: 032 took 4.4s
+removal-check: 032 failed: a refused unit's votes carry the refusal as their reason [src/docket/analysis/vote_item_match.py] 25 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_by_words_under_the_thin_score_that_shares_fewer_than_three_own_pairs_is_refused
+removal-check: running 033
+removal-check: 033 took 4.3s
+removal-check: 033 failed: a refused unit's votes carry the item and what showed it [src/docket/analysis/vote_item_match.py] 16 of 140 tests, first tests/unit/test_vote_item_match.py::test_a_link_by_words_under_the_thin_score_that_shares_fewer_than_three_own_pairs_is_refused
+removal-check: 33 tried: 31 failed a test, 2 survived (0 accepted), 0 timed out, 0 refused. NOT as the file expects: 024, 025.

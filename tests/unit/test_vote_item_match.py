@@ -1497,6 +1497,10 @@ def test_a_link_whose_series_designations_differ_is_refused(monkeypatch):
     for printed in ("Series 2016-A", "Series 2016 A", "SERIES 2016A", "Series\n2016- A"):
         same = _one(PAVING + f" General Obligation Warrants, {printed}", BONDED)
         assert (same.method, same.item_ids) == ("text", (11,)), printed
+    # And another series printed each of those ways is read as another.
+    for printed in ("Series 2016 B", "SERIES 2016-B", "Series 2016 - B", "Series\n2016- B"):
+        other = _one(PAVING + f" General Obligation Warrants, {printed}", BONDED)
+        assert _why(other)[1:] == ("series_differs", (), "item 11: 2016B against 2016A"), printed
     _refusals(monkeypatch, "thin_text")
     assert _why(_one(PAVING + " General Obligation Warrants, Series 2016-B", BONDED)) == (
         "link", "text", (11,), "0.833 over 0.188")
