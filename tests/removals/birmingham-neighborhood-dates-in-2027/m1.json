@@ -1,7 +1,13 @@
 {
   "tests": [
     "tests/unit/test_neighborhood_schedule.py",
-    "tests/unit/test_coming_up_reading_sheet.py",
+    "tests/unit/test_coming_up_reading_sheet.py::test_the_header_names_the_source_the_digest_the_commit_and_the_day",
+    "tests/unit/test_coming_up_reading_sheet.py::test_acipco_finleys_block_is_the_row_and_what_was_made_of_it",
+    "tests/unit/test_coming_up_reading_sheet.py::test_the_next_dates_are_three_counted_from_the_day_given",
+    "tests/unit/test_coming_up_reading_sheet.py::test_the_next_dates_run_past_the_schedules_year",
+    "tests/unit/test_coming_up_reading_sheet.py::test_every_dated_row_prints_three_next_dates_whatever_the_day",
+    "tests/unit/test_coming_up_reading_sheet.py::test_overtons_block_names_its_months",
+    "tests/unit/test_coming_up_reading_sheet.py::test_the_two_undated_rows_print_their_reason_and_no_date",
     "tests/services/test_coming_up.py",
     "tests/web/test_coming_up_page.py",
     "tests/web/test_coming_up_feed.py"
@@ -247,7 +253,13 @@
       "find": "occurrences(schedule, today, today + timedelta(days=AHEAD_DAYS))",
       "replace": "occurrences(schedule, today, date(schedule.year, 12, 31))",
       "tests": [
-        "tests/unit/test_coming_up_reading_sheet.py"
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_header_names_the_source_the_digest_the_commit_and_the_day",
+        "tests/unit/test_coming_up_reading_sheet.py::test_acipco_finleys_block_is_the_row_and_what_was_made_of_it",
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_next_dates_are_three_counted_from_the_day_given",
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_next_dates_run_past_the_schedules_year",
+        "tests/unit/test_coming_up_reading_sheet.py::test_every_dated_row_prints_three_next_dates_whatever_the_day",
+        "tests/unit/test_coming_up_reading_sheet.py::test_overtons_block_names_its_months",
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_two_undated_rows_print_their_reason_and_no_date"
       ]
     },
     {
@@ -256,7 +268,13 @@
       "find": "        f\"- City page that lists the schedule: {schedule.page}\",\n",
       "replace": "",
       "tests": [
-        "tests/unit/test_coming_up_reading_sheet.py"
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_header_names_the_source_the_digest_the_commit_and_the_day",
+        "tests/unit/test_coming_up_reading_sheet.py::test_acipco_finleys_block_is_the_row_and_what_was_made_of_it",
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_next_dates_are_three_counted_from_the_day_given",
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_next_dates_run_past_the_schedules_year",
+        "tests/unit/test_coming_up_reading_sheet.py::test_every_dated_row_prints_three_next_dates_whatever_the_day",
+        "tests/unit/test_coming_up_reading_sheet.py::test_overtons_block_names_its_months",
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_two_undated_rows_print_their_reason_and_no_date"
       ]
     },
     {
@@ -265,7 +283,13 @@
       "find": "        f\"- No later schedule published as of: {schedule.no_later_schedule_on.isoformat()}\",\n",
       "replace": "",
       "tests": [
-        "tests/unit/test_coming_up_reading_sheet.py"
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_header_names_the_source_the_digest_the_commit_and_the_day",
+        "tests/unit/test_coming_up_reading_sheet.py::test_acipco_finleys_block_is_the_row_and_what_was_made_of_it",
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_next_dates_are_three_counted_from_the_day_given",
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_next_dates_run_past_the_schedules_year",
+        "tests/unit/test_coming_up_reading_sheet.py::test_every_dated_row_prints_three_next_dates_whatever_the_day",
+        "tests/unit/test_coming_up_reading_sheet.py::test_overtons_block_names_its_months",
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_two_undated_rows_print_their_reason_and_no_date"
       ]
     }
   ]

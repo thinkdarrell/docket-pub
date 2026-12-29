@@ -62,6 +62,9 @@ As authored on 2026-12-28, nothing has been executed. What the author found whil
   Rationale: A figure written at authoring goes stale while other plans merge.
   Date/Author: 2026-12-28, plan author (Claude).
 
+- Observation: The removal check refuses `tests/unit/test_coming_up_reading_sheet.py` named as a whole file. Its `test_main_prints_the_sheet_for_the_content_commit_and_todays_date` asks git for the last commit to change the content directory, and the tool runs the tests in a temporary copy of the tree that is not a git checkout, so that one test fails with nothing removed. The same test passes in the worktree and in `./tools/verify`.
+  Evidence: the first run of `tools/removal-check tests/removals/birmingham-neighborhood-dates-in-2027/m1.json`, at commit `2886cff`, exited 2 with `removal-check: refused baseline 5: pytest exited 1 with nothing removed (1 of 26 tests failed, first tests/unit/test_coming_up_reading_sheet.py::test_main_prints_the_sheet_for_the_content_commit_and_todays_date); make the tests pass before removing anything.` Baselines 1 to 4 were ok (172, 101, 73 and 43 passed). The file was mended to name seven of the sheet's tests by id, the ones that build the sheet with a made-up commit name; no removal was judged in that run. M2's removals file should name the sheet's tests the same way if it names them at all.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-28, nothing has been executed and there is no outcome to report.
