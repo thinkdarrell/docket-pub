@@ -1,0 +1,44 @@
+{
+  "tests": [
+    "tests/unit/test_generic_cms.py",
+    "tests/integration/test_ingest_unreadable_listing.py"
+  ],
+  "removals": [
+    {
+      "label": "a listing with no archive page read raises",
+      "file": "src/docket/adapters/generic_cms.py",
+      "find": "        if failed and len(failed) == len(self.archive_urls):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "a page that could not be fetched is counted as failed",
+      "file": "src/docket/adapters/generic_cms.py",
+      "find": "                failed.append((archive_url, e))\n",
+      "replace": "                pass\n"
+    },
+    {
+      "label": "only a listing with every page unread raises, not one with any page unread",
+      "file": "src/docket/adapters/generic_cms.py",
+      "find": "        if failed and len(failed) == len(self.archive_urls):\n",
+      "replace": "        if failed:\n"
+    },
+    {
+      "label": "a listing with no page configured does not raise",
+      "file": "src/docket/adapters/generic_cms.py",
+      "find": "        if failed and len(failed) == len(self.archive_urls):\n",
+      "replace": "        if len(failed) == len(self.archive_urls):\n"
+    },
+    {
+      "label": "the message carries the last error",
+      "file": "src/docket/adapters/generic_cms.py",
+      "find": "failed; last: {failed[-1][1]})\"",
+      "replace": "failed)\""
+    },
+    {
+      "label": "the warning for a page that failed stays",
+      "file": "src/docket/adapters/generic_cms.py",
+      "find": "                logger.warning(\"Failed to fetch %s: %s\", archive_url, e)\n",
+      "replace": ""
+    }
+  ]
+}

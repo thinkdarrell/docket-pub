@@ -551,6 +551,7 @@ M5 evidence (milestone session of 2026-12-29 UTC, in `/home/thinkdarrell/docket-
         After the change to GenericCMSAdapter.list_meetings, with one test added beside it (test_list_meetings_with_no_archive_page_configured_returns_no_meeting; Decision Log), the same run:
           21 passed, 1 warning in 0.80s   (pytest exit 0)
         Before that test and its guard were added, the change alone gave: 20 passed, 1 warning in 0.74s (pytest exit 0).
+        The removals file tests/removals/four-debts-before-the-big-jobs/m5.json (six removals) is committed; its run follows.
 
 ## Interfaces and Dependencies
 
