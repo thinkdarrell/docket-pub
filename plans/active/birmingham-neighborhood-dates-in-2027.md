@@ -16,13 +16,22 @@ How to see it working. In the repository: a test sets the page's day to one in 2
 
 ## Progress
 
-- [ ] M1: a neighborhood date after the schedule's year is computed from the same printed rules; each such entry, on the page and in the calendar feed, and the page's "Where these dates come from" say which year's schedule the date comes from and the day the city was last seen to have published no later one; the reading sheet lists dates past the year's end.
+- [x] (2026-12-29 04:25Z) M1: a neighborhood date after the schedule's year is computed from the same printed rules; each such entry, on the page and in the calendar feed, and the page's "Where these dates come from" say which year's schedule the date comes from and the day the city was last seen to have published no later one; the reading sheet lists dates past the year's end.
 - [ ] M2: the saved source is the city's revision printed "Revised 2/18/2026", every row of the transcription is read again against it, the cross-check folds that file's split table rows into one row per association, and the reading sheet is regenerated.
 - [ ] M3: the superseding decision is recorded and `0110` is marked superseded, `docs/specs/coming-up.md` and the Birmingham tour state the new rule and the new revision, the `D161` row is deleted from `docs/DEBT.md`, and the debt rows this plan leaves (the hand-kept date and the unwatched city page, and the operator's steps after the merge) are written.
 
 ## Surprises & Discoveries
 
 As authored on 2026-12-28, nothing has been executed. What the author found while reading the city's later PDF and trying the change is in Context and Orientation ("What the author read on 2026-12-28"), because a milestone session cannot repeat a request to the city.
+
+- Observation (M1, 2026-12-28): one test the author's trial did not list had to be mended, and for a reason the trial could not show. `tests/services/test_coming_up.py::test_undated_associations_and_the_schedules_source` compares `schedule_source("birmingham")` with a whole dict; the trial changed `occurrences` alone, so it passed there. With three more keys, and `carries` depending on the day, it now passes `today=TODAY` and expects the seven keys.
+  Evidence: it is one of the 106 failures of the run at commit `3d51474` (Artifacts and Notes), and passes in the 465.
+
+- Observation (M1): of the author's 19 failing tests, the 13 that unpack one entry each needed nothing more than selecting the entry by its 2026 date or UID. Eight in the service tests take the one neighborhood entry dated 2026-12-02 (2026-12-14 for Gate City) through a helper `_on(day)`, which still fails if two entries share that day; three in the page tests take the article by its UID through the file's `_article`, which asserts exactly one; the feed test asserts the feed holds exactly the two UIDs of December 2 and January 6 and reads the first. No assertion about what an entry holds was changed.
+  Evidence: `465 passed` in the by-hand run; the diff of commit `3d51474`.
+
+- Observation (M1): a 2028 calendar gives the same count as 2027 and 2026, 1,158, so two later years are 2,316 as the plan worked out; every month holds a first to fourth of each weekday, and a leap day changes none of them.
+  Evidence: `test_a_later_year_is_computed_from_the_same_rules` passes with `len(two_years) == 2316` and the years `{2027, 2028}`.
 
 ## Decision Log
 
@@ -65,9 +74,31 @@ As authored on 2026-12-28, nothing has been executed. What the author found whil
 - Observation: The removal check refuses `tests/unit/test_coming_up_reading_sheet.py` named as a whole file. Its `test_main_prints_the_sheet_for_the_content_commit_and_todays_date` asks git for the last commit to change the content directory, and the tool runs the tests in a temporary copy of the tree that is not a git checkout, so that one test fails with nothing removed. The same test passes in the worktree and in `./tools/verify`.
   Evidence: the first run of `tools/removal-check tests/removals/birmingham-neighborhood-dates-in-2027/m1.json`, at commit `2886cff`, exited 2 with `removal-check: refused baseline 5: pytest exited 1 with nothing removed (1 of 26 tests failed, first tests/unit/test_coming_up_reading_sheet.py::test_main_prints_the_sheet_for_the_content_commit_and_todays_date); make the tests pass before removing anything.` Baselines 1 to 4 were ok (172, 101, 73 and 43 passed). The file was mended to name seven of the sheet's tests by id, the ones that build the sheet with a made-up commit name; no removal was judged in that run. M2's removals file should name the sheet's tests the same way if it names them at all.
 
+- Decision: The session made the starting run of `./tools/verify` and did not read it from the plan.
+  Rationale: The plan names no passing run on this tree: its author wrote that `./tools/verify` was not observed on this branch, and the branch holds the operator's PDF commit `66f3668` besides. The run passed (Artifacts and Notes, "M1, as observed").
+  Date/Author: 2026-12-28, M1 session (Claude).
+
+- Decision: M1 holds seven tests and some assertions the Plan of Work does not name: `test_carried_is_true_for_a_date_after_the_schedules_year_alone` (the plan gave the assertions and no test name); `test_the_carried_line_names_the_schedules_year_and_the_day_from_the_file`; `test_schedule_source_takes_its_day_from_the_modules_today_when_given_none`; `test_the_window_that_first_reaches_the_next_year_says_dates_are_carried` (the page on 2026-11-01 and on 2026-11-02, with Jones Valley's article of 2027-01-01); `test_every_dated_row_prints_three_next_dates_whatever_the_day`; in `test_nothing_is_produced_before_the_schedules_year`, a range from 2025-12-01 to 2026-01-31 holding 2026 alone; in `test_neighborhood_meetings_are_listed_from_today_through_sixty_days_ahead`, the days 2026-11-07 (window to 2027-01-06, which holds January 6) and 2026-11-06 (to 2027-01-05, which does not); two more refusals (an empty `page`, a `no_later_schedule_on` with a time of day).
+  Rationale: Each pins a rule the removal check would otherwise have found free: that the line's year and day come from the file and are not typed in, that the route's call with no day reads the module's today, that the window's end and not today decides the sentence, that the window's last day across the year's end is inside it. Writing them before the code put them in the failing commit. The alternative, adding them after a survivor, leaves the same tests with less evidence.
+  Date/Author: 2026-12-28, M1 session (Claude).
+
+- Decision: The reading sheet looks 366 days ahead through a named constant, `AHEAD_DAYS`, and `_association_lines` lost its `today` and `year` parameters with the branch that used them. The header line "- Year the rules are expanded over: 2026" keeps its words.
+  Rationale: The plan gives the range and says the unreachable branch goes; the parameters served that branch alone. The header line is pinned by a test the plan says gains two lines after it and does not say to reword; the paragraph beneath now says a date after 2026 is carried forward, which is where a reader of the sheet learns it. Rewording the line was a change the plan did not ask for.
+  Date/Author: 2026-12-28, M1 session (Claude).
+
+- Decision: `test_a_day_with_one_neighborhood_meeting_says_meeting_and_a_day_with_none_has_no_summary` keeps December 2 as its day and now names the two days that hold a summary block, December 2, 2026 and January 6, 2027, where it counted one.
+  Rationale: The plan asks that a test about the single meeting of a day keep that day. Naming the days is a stronger assertion than the count of two alone, and moving the fixed day to shrink the window would have changed the seeded rows the test also reads.
+  Date/Author: 2026-12-28, M1 session (Claude).
+
+- Decision: In the removals file the sheet's tests are named by id, seven of them, not as the whole file.
+  Rationale: Surprises & Discoveries: one test of that file needs a git checkout, which the removal check's copy is not. The seven are the tests that build the sheet from the checked-in schedule; each of the three sheet removals failed one of them.
+  Date/Author: 2026-12-28, M1 session (Claude).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-28, nothing has been executed and there is no outcome to report.
+
+M1, 2026-12-28. The carry-forward is built and the page says so; nothing is deployed, so production is as it was. What exists now: `occurrences` computes the schedule's year and every later year a range reaches; `carried(schedule, on)`; the last detail line of a carried entry, on the page and in the feed; `schedule_source(slug, *, today=None)` with `page`, `no_later_schedule_on` and `carries`; the page's paragraph in its two forms; `source.page` and `source.no_later_schedule_on` required in the schedule file, set to the city's page and 2026-12-28; the reading sheet listing three next dates for every dated row. Acceptance met in full, each clause run and recorded under Artifacts and Notes, with no carve-out. Not seen by any session: the page in a browser (the operator's step 3 after the merge). Still stating the old rule until M3: `docs/specs/coming-up.md`, `docs/birmingham/01-sources.md`, `docs/DEBT.md` row `D161`, decision `0110`'s Status. The association rows, the saved PDF and its digest are untouched; M2 is next and its precondition is met in the tree as M1 found it (`content/coming-up/birmingham/sources/NA_Meeting_Schedule_2026_rev._0.pdf` is committed, commit `66f3668`; M1 did not open it or check its digest).
 
 ## Context and Orientation
 
@@ -278,6 +309,12 @@ The paragraph as the page renders it, tags removed and whitespace collapsed, rea
 The reading sheet, regenerated after commit `6ff442e` with the command of Concrete Steps: exit 0; its second paragraph reads "as of commit 6ff442e 2026-12-28, on 2026-12-28."; the header holds the two new lines (the city's page and "- No later schedule published as of: 2026-12-28"); `grep -c "Next dates: none left" docs/runbooks/coming-up-reading-birmingham.md` printed 0 and `grep -c "^- \[ \]" docs/runbooks/coming-up-reading-birmingham.md` printed 99. The sheet it replaced, generated 2026-11-17, held no ticked box (`git diff` showed no removed `- [x]` line), so no record of a reading was overwritten. Acipco-Finley's last line is now "  - Next dates: Wednesday, January 6, 2027; Wednesday, February 3, 2027; Wednesday, March 3, 2027".
 
 The removals file `tests/removals/birmingham-neighborhood-dates-in-2027/m1.json` holds 29 removals: the nine the Plan of Work names (the year loop, the lower bound, the line always and never, `carries` always false and from today's year, the template's condition, each new key no longer required, the sheet's range), and beside them the loop stopping at a range's first year, each new key's type check, `carried` at its two edges, the line's year and day taken from the file, `carries` always true, `schedule_source`'s default day, the template's link and day, and the sheet's two header lines. Where one rule is shown by the service, the page and the feed, it is removed once against each test file. The result of the run is recorded below.
+
+The removal check, on a clean tree: `tools/removal-check tests/removals/birmingham-neighborhood-dates-in-2027/m1.json` exited 0. Its first line: `removal-check: commit 8b5fbccb67d4 tree clean | removals tests/removals/birmingham-neighborhood-dates-in-2027/m1.json sha256 e6cdbc5348e2 | 29 removals | 5 test sets | timeout 300s`. Its last: `removal-check: 29 tried: 29 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.` The five baselines passed 172, 101, 73, 43 and 7 tests. No assertion was added after the commit that holds the tests failing (`3d51474`): every test the 29 removals failed is in that commit. The run before it, at `2886cff`, was refused at its fifth baseline and judged nothing (Surprises & Discoveries).
+
+The closing run. `./tools/verify` at commit `8b5fbcc` with `git status --short` printing nothing: exit 0, `verify: all 7 checks passed in 161s.`, `verify: 161s of the 480 s budget`; unit+web+services `5403 passed, 5 skipped, 4 xfailed` (5385 at the start; 18 more tests), integration `1233 passed`, judge fixtures 12 of 12, transcriber `147 passed`, the removal check's fixtures `102 passed`. The commit that follows it changes this file alone. The throwaway database of the by-hand runs was dropped (`tools/test-db --drop --suffix m1`, exit 0).
+
+M1's commits: `3d51474` (the tests, failing), `6ff442e` (the code, the template, the sheet script, the two keys), `a7d11b9` (the sheet regenerated), `2886cff` and `8b5fbcc` (the removals file), and the commit that ticks M1.
 
 ## Interfaces and Dependencies
 
