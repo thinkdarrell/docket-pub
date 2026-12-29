@@ -67,13 +67,74 @@ FIXTURES = {
             "462aae997eb20f8d00a4fe934204662538b36f6da1c35cf586a0578a6901cc8d"),
     "1541": ("a0bf18d0ab54833cd245c029c74f4139fcf436931abdbee4df252b0215c518f4",
              "1b20129f78294b44936d0d00ec062878eaceb7d5cfa59388c7cf1d536ddbef62"),
+    # Plan `birmingham-vote-linking-fixes`, M4: the meetings whose consent agenda's vote was given an item
+    # the clerk prints under a heading of disposition (with clips 451, 937, 949, 1003, 1541 and 1602 above,
+    # the 29 meetings of the candidates the M4 session read), and clip 1532, whose consent miss the rule
+    # does not reach. Clips 448, 483, 485, 950, 997, 1009 and 1532 are tuning meetings; 450, 474, 479, 487,
+    # 987, 1536, 1542, 1605 and 1609 held_out; 449, 456, 976, 995, 1521, 1581, 1597 and 1599 reserve. The
+    # minutes are the pilot's cached texts and the item lines are cut whole from the item files M1 wrote.
+    "448": ("17cc5710c5169fc1bdabcfab69581988516ac0e6187fb84ef07365d4c3fe6b76",
+            "9cc97709b4f67e652bb631ddee077d82c8a9b49f96c6d9f36253c53326590594"),
+    "449": ("61021bb86386448ccb61376e52f632a8501bb3a87b9eff4b4eb93dc0446e513c",
+            "7c8c810eef68c16d0f8684c925d94985500942ce2baf880d1ef77b7db0f6a858"),
+    "450": ("451b9ad2f3257d350b8168a8e0646f1fa70912d6abf73f8d547367e26b3f711b",
+            "1e7bff3ae2c513a462df52c610ce9a179495d15eabb110348b5c39c065be5568"),
+    "456": ("54828acead09fc9f89a74b7e8de795dc3c60446ab832ed47537c32016ae2d153",
+            "96fea473b9aec75a1c13034a2b83b0f68afc386cc14c74c05de6b0532165b4f0"),
+    "474": ("e1fe3242797354a87a21cfbb42d95f1385026200d41b850a69037b4a38c20fea",
+            "72f19ea1504a3863d56e4e645787838913d746973eed7286f38c38dd8ecf3a15"),
+    "479": ("21b1631d1691585c17635720c249ee8538730aebfee8b3c4df53c5a6cfa41957",
+            "2e10ef2f0d18796182a3fc32221eecc46fe42c61bd5fa86829a42a64abac77b8"),
+    "483": ("67ede8c3f1df810bb7bb6a47fc7015d22fab95ec4e5351d4040ffd9aa5fe9d46",
+            "12a5c4ea715766ad7a509a6d0f5d011612087babf529fba335783f01332d45b2"),
+    "485": ("6983b0c8ec41c27deeaa08aa559a7673c5858aa88da87f23c60806907df471d7",
+            "d99bbc83c975059436220d88c6d86511346fdb96d9585dcd616b5e9e9771f00b"),
+    "487": ("ce1a142e3e3ce1bb2caee10da530d6978196839cfc7809ede354964e380d91cb",
+            "ed066b2c0dd97a7df063c4d207f0a123500901f5deb343f07eaeedf5fb364a78"),
+    "950": ("f7d519aa32527fdad7ff6619c4226ed30116be8441732e9281ab344378277b8c",
+            "96171692086cc279e4f7898aabb65f14bd0153b1c2df405ac9520f6db70f7d9d"),
+    "976": ("c403f811a77e8b25a49e45f09613bdb33cd92ef83f89486deed2537130360013",
+            "e0b6e873de63c5ba107b9d722728eeec5ddc7b028de5d7e1a38c2aa04f46193a"),
+    "987": ("9e28791a7fde057d11efe491abf38ccefbca4e85573e4a5ef5fa086b8ae9625f",
+            "ec7b1c88a8282d0bb5a8bdbf84411027ee139a78b714d2b291b815f9e52d2e2f"),
+    "995": ("d07c00ba829dfd30c9ad203293e78859998dffed1e0ca3e6e9fe9222f0a43d14",
+            "f9143997d3e87a35294be67bea453fb23ad0e1132af3ae1b3f4ad71616b8d68f"),
+    "997": ("4d467a266365fa9d205e6cf339e5d24adf87e966dd37dd8a86e5430f29ac2873",
+            "390474742489fa5c55c0498c5c36c29afa193bc22a6d66824c17da5e6a3f92ac"),
+    "1009": ("7852a135211306a7d9055eab1d92e01c554cc4396269030aacd4d4c300068211",
+             "199732eab754edd1dfc33a16d48840e392d350e5c6c008fea332ae45ee012079"),
+    "1521": ("715777d45656880d67aca09e7830d1ee2e2020794d01fedd4dbd97e4cc0b31bf",
+             "0355b7feaab33ebab5b281b026591d2c9a865263650ac858b913b1cd19026086"),
+    "1532": ("fafcf8f89aa80f50b960fbe357a6798c5cc8d1873928a1baafb369605a77381c",
+             "0ed1bd39e1f7a8a593870b9c0e6ebfb9530b9fbc865f66ad3b1832fe64f866ce"),
+    "1536": ("b491611022180a8cf9b9f427a6d84a9edc8ec104c70e2abcdf3b5a33742aba80",
+             "d7387cd6643ef9cb7a8ceedf86cb4e5ec5cec7af72d0662c8bc4cff8cd4aa4a4"),
+    "1542": ("4a5dbe00cfde03da28a8c401ca8a4ddc9f3c0d9468bec764914a98eb97f3c39f",
+             "ebe719bce3280a145e44e7b90f526c9abf124a2cfa6ca02bfc00fbcc678b59aa"),
+    "1581": ("90dcbffc22827fbee7ed17947a3ba3a678ed5084a158b51d48993a8cfa1b7d42",
+             "3dce1e9866897df37e4ec6e4ca109763e0e750f8e227f12d435fb8adaf001d4f"),
+    "1597": ("4e5302ffb2a124ea1289579e0be2191256361e32a984b947231dcaeba3798cf1",
+             "8be84474dab39b85c0f4225a87546c269e3084553974a62e9f4e424dee0d1ab3"),
+    "1599": ("0a4209d2a5a2d3041ea5eeffc226616fd825873a551f453751d85f9c1c87f326",
+             "9b48a4495dacabc82d4027aa1832e33a84902c6df7c9077421a9f35e5e044195"),
+    "1605": ("062fb9fd0a1f6049fcc2b07f06b72289330b3422e0a84bde3a3ede9d901bb14e",
+             "193552cdd672df39fde1615ac45b4232636c013cb950b32ebaa3b5f84bcaa0ec"),
+    "1609": ("0e54dc76bcb3765f0a59f33034716d93b124e65e6d54283f4c49ee26db7242f9",
+             "648f2d8d1debb4434b772fb5c4e1cf6668794b7847c83ca44357e6a0cb88d597"),
 }
 # Of the fixtures M2 of plan `birmingham-vote-linking-fixes` added: the bytes of the minutes and of the item lines.
 BYTES = {"470": (120326, 10822), "945": (103151, 61873), "993": (246277, 114431), "1578": (43101, 31433),
          # M3 of the same plan.
          "980": (224367, 123655), "992": (250135, 143100), "1003": (137781, 68159), "949": (167027, 66766),
          "943": (75299, 55792), "937": (102978, 64606), "477": (95869, 55279), "971": (122206, 82123),
-         "1541": (121539, 76832)}
+         "1541": (121539, 76832),
+         # M4 of the same plan.
+         "448": (152903, 94480), "449": (99575, 86599), "450": (67822, 34885), "456": (64494, 36633),
+         "474": (150777, 110321), "479": (157666, 82600), "483": (170451, 97689), "485": (90336, 67215),
+         "487": (132698, 78417), "950": (80795, 45477), "976": (90829, 54905), "987": (180638, 116237),
+         "995": (130260, 84213), "997": (203776, 120784), "1009": (108070, 80498), "1521": (103304, 73167),
+         "1532": (191975, 124336), "1536": (153801, 163636), "1542": (79738, 88603), "1581": (161912, 114640),
+         "1597": (64155, 57205), "1599": (114143, 80540), "1605": (163332, 69099), "1609": (132869, 83104)}
 
 
 def _fixture(clip: str) -> tuple[str, list[dict]]:
@@ -849,10 +910,12 @@ def test_the_proposals_of_clip_1602():
     ]
     block = proposals[2]
     consent = [row for row in items if row["is_consent"]]
-    # The consent agenda's vote takes the consent items less item 24, which the last vote took.
-    assert len(block.item_ids) == 22 and block.evidence == "22 consent items"
+    # The consent agenda's vote takes the consent items less item 24, which the last vote took, and (plan
+    # `birmingham-vote-linking-fixes`, M4) less item 12, which the minutes print at their foot under THE
+    # FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED.
+    assert len(block.item_ids) == 21 and block.evidence == "21 consent items; disposed: 8528"
     assert proposals[13].item_ids[0] not in block.item_ids
-    assert {number[i] for i in block.item_ids} == {row["printed_number"] for row in consent} - {"24"}
+    assert {number[i] for i in block.item_ids} == {row["printed_number"] for row in consent} - {"24", "12"}
 
 
 # --- Nothing in the daily path reads the pilot's modules ----------------------------------------
@@ -1733,3 +1796,379 @@ def test_the_ordinance_of_clip_1541_that_the_agenda_calls_a_resolution_keeps_its
     assert _took("1541", {5}) == [(5, 5, "text", "25", "0.990 over 0.291")]
     _refusals(monkeypatch, *EVERY_REFUSAL)
     assert _took("1541", {5}) == [(5, 5, "kind_differs", None, "item 52800: ORDINANCE NO. against A Resolution")]
+
+
+# --- The consent items the minutes dispose of otherwise (plan `birmingham-vote-linking-fixes`, M4) ----
+#
+# The clerk closes the minutes with what was done with no roll call: under a heading in capitals, each
+# matter that was deferred or referred, in the words of its agenda item; then ALL OTHER MATTERS WENT OVER
+# and the signatures; then, in mixed case, `NOTE: The following matters were withdrawn:`. A consent item
+# printed there and not among the consent agenda's resolutions was not adopted by the consent agenda's
+# vote. Every heading below is the clerk's own line, with a meeting of 2010, 2016 or 2022 that prints it.
+
+SIGNS = "A Resolution approving payment to Vulcan Signs in the amount of $7,250.40 for street signs"
+MOWERS = "A Resolution accepting the bid of Magic City Mowers for mowing equipment"
+ASSESSED = "BE IT RESOLVED that a special assessment of $411.07 be fixed against 12 Elm Street."
+BOUGHT = "BE IT RESOLVED that the bid of Magic City Mowers for mowing equipment be accepted."
+WENT_OVER = ("ALL OTHER MATTERS WENT OVER\nUpon motion by the Presiding Officer, the Council adjourned at 11:17 o’clock "
+             "a.m.\nApproved: July 5, 2016\nPRESIDENT OF THE COUNCIL\nPrinted Name\nCITY CLERK\nPrinted Name\n"
+             "APPROVED AS TO FORM:\nCITY ATTORNEY\nPrinted Name\n")
+
+
+def _deferred(words: str) -> str:
+    """A matter disposed of with no roll call, as the clerk prints it under a heading at the foot."""
+    return ("Councilmember Austin made a motion which motion was seconded by Councilmember Roberson and adopted, "
+            f"that “{words},” be deferred to the regular\nmeeting on Tuesday, April 12, 2016 at 9:30 o’clock a.m.\n")
+
+
+def _foot(*parts: str) -> str:
+    """A meeting whose consent agenda prints items 1 and 3 of CONSENT_AGENDA, and the foot of its minutes."""
+    return "REGULAR MEETING\n" + _block(ASSESSED, BOUGHT) + "".join(parts)
+
+
+ALL_THREE = ("link", "consent_section", (21, 22, 23), None)
+LESS_SIGNS = ("link", "consent_section", (21, 23), None)
+
+# The clerk's headings of disposition, and a meeting whose minutes print each.
+DISPOSITION_LINES = [
+    "THE FOLLOWING MATTERS WERE DEFERRED:",                                  # clips 451, 474, 483
+    "THE FOLLOWING MATTER(S) WERE DEFERRED:",                                # clips 950, 949, 995
+    "THE FOLLOWING MATTER WAS DEFERRED:",                                    # clips 449, 456, 1609
+    "THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:",                       # clips 450, 987, 1542
+    "THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:",                   # clips 937, 1003
+    "THE FOLLOWING MATTERS WERE REFERRED TO COMMITTEE:",                     # clip 451
+    "THE FOLLOWING MATTERS WERE REFERRED TO THE COMMITTEE:",                 # clip 438
+    "THE FOLLOWING ITEMS WERE REFERRED TO COMMITTEE:",                       # clip 448
+    "THE FOLLOWING MATTER WAS REFERRED TO PUBLIC SAFTEY COMMITTEE:",         # clip 485
+    "THE FOLLOWING MATTER WAS REFERRED TO THE TRANSPORTATION AND\nCOMMUNICATION COMMITTEE",    # clip 479
+    "THE FOLLOWING MATTER WAS REFERRED TO THE PUBLIC SAFETY\nCOMMITTEE:",                      # clip 1605
+    "THE FOLLOWING MATTER(S) WERE REFERRED:",                                # clip 1008
+    "THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:",              # clips 1602, 1536
+    "THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:",          # clips 487, 976, 1581
+    "THE FOLLOWING MATTERS WERE INTRODUCED, READ, AND DEFERRED:",            # clip 483
+    "THE FOLLOWING MATTER WAS INTRODUCED, READ AND DEFERRED:",               # clip 450
+    "THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:",              # clip 1599
+    "THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND REFERRED:",          # clip 737's form, of 2012
+    "THE FOLLOWING MATTERS WERE INTRODUCED, READ, AND REFERRED TO\nTHE BUDGET AND FINANCE COMMITTEE:",   # clip 480
+    "NOTE: The following matters were withdrawn:",                           # clips 448, 451, 997 and most others
+    "NOTE: The following matter was withdrawn:",                             # clips 450, 479
+    "NOTE: The following matters was withdrawn:",                            # clip 466
+    "The following matters were withdrawn:",                                 # clip 446
+]
+
+
+@pytest.mark.parametrize("heading", DISPOSITION_LINES)
+def test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote(heading):
+    (block,) = _propose(_foot(heading + "\n", _deferred(SIGNS), WENT_OVER), CONSENT_AGENDA)
+    assert _shape(block) == LESS_SIGNS
+    assert block.evidence == "2 consent items; disposed: 22"
+    # With the same words under no heading the vote takes the item: it is the heading that disposes.
+    (block,) = _propose(_foot(_deferred(SIGNS), WENT_OVER), CONSENT_AGENDA)
+    assert _shape(block) == ALL_THREE and block.evidence == "3 consent items"
+
+
+def test_the_headings_of_disposition_are_four_kinds():
+    from docket.analysis import vote_item_match
+
+    assert len(vote_item_match.DISPOSITION_HEADINGS) == 4
+    assert vote_item_match.TEXT_FLOOR == 0.5
+
+
+@pytest.mark.parametrize("heading", [
+    "ALL OTHER MATTERS WENT OVER",                                           # every meeting
+    "ALL OTHER MATTERS WENT OVER.",                                          # clip 451
+    "THE FOLLOWING MATTER WAS INTRODUCED, READ, AND HELD OVER:",             # clip 1009: a first reading, no disposal
+    "THE FOLLOWING MATTER(S) WERE HELD OVER:",
+    "THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND HELD\nOVER:",        # clip 1008
+    "The following was read by the City Clerk:",                             # clip 1532
+    "The following items were tabled:",                                      # clip 1579
+    "NOTE: The signature on this assignment must correspond with the name of the registered owner",   # a bond form
+    "The following matters were deferred:",                                  # not the clerk's line: hers is in capitals
+    "the following matters were withdrawn:",
+    "THE FOLLOWING MATTERS WERE ADOPTED:",
+    "PRESIDENT OF THE COUNCIL",
+])
+def test_a_line_that_is_no_heading_of_disposition_disposes_of_nothing(heading):
+    (block,) = _propose(_foot(heading + "\n", _deferred(SIGNS), WENT_OVER), CONSENT_AGENDA)
+    assert _shape(block) == ALL_THREE and block.evidence == "3 consent items"
+
+
+def test_a_heading_of_disposition_is_a_whole_line():
+    # The words of a heading inside a sentence, or with more on the line, are no heading.
+    for line in ("The clerk announced THE FOLLOWING MATTERS WERE DEFERRED:",
+                 "THE FOLLOWING MATTERS WERE DEFERRED: as the President ruled",
+                 "NOTE: The following matters were withdrawn: none"):
+        (block,) = _propose(_foot(line + "\n", _deferred(SIGNS), WENT_OVER), CONSENT_AGENDA)
+        assert _shape(block) == ALL_THREE, line
+    # White space about it is not more on the line.
+    (block,) = _propose(_foot("  THE FOLLOWING MATTERS WERE DEFERRED: \t\n", _deferred(SIGNS), WENT_OVER), CONSENT_AGENDA)
+    assert _shape(block) == LESS_SIGNS
+
+
+@pytest.mark.parametrize("closing", [
+    "ALL OTHER MATTERS WENT OVER\n",
+    "ALL OTHER MATTERS WENT OVER.\n",
+    "THE FOLLOWING MATTER WAS INTRODUCED, READ, AND HELD OVER:\n",
+    "NOTE: The following items were deleted from the list:\n",
+])
+def test_a_disposing_stretch_ends_at_the_next_heading_of_another_kind(closing):
+    # The kennel's revocation is deferred; the signs' payment is printed after a heading of another kind.
+    kennel = _deferred("A Resolution revoking the kennel license of Barkley Boarding on Oporto Avenue")
+    (block,) = _propose(_foot("THE FOLLOWING MATTERS WERE DEFERRED:\n", kennel, closing, _deferred(SIGNS)), CONSENT_AGENDA)
+    assert _shape(block) == ALL_THREE and block.evidence == "3 consent items"
+    # Nothing of the foot's own ends it: a page stamp, a line of a legal description in capitals, a signature line.
+    between = "MAR 29 2016 38\nLOT 8 BLK 1 NORTH BHAM LD COS\nPRESIDENT OF THE COUNCIL\n"
+    (block,) = _propose(_foot("THE FOLLOWING MATTERS WERE DEFERRED:\n", kennel, between, _deferred(SIGNS)), CONSENT_AGENDA)
+    assert _shape(block) == LESS_SIGNS
+
+
+def test_each_heading_of_disposition_opens_a_disposing_stretch_of_its_own():
+    # As clip 451 prints them: the deferred, the referred, ALL OTHER MATTERS WENT OVER, and the withdrawn.
+    foot = ("THE FOLLOWING MATTERS WERE DEFERRED:\n" + _deferred(SIGNS)
+            + "THE FOLLOWING MATTERS WERE REFERRED TO COMMITTEE:\n"
+            + _deferred("A Resolution revoking the kennel license of Barkley Boarding on Oporto Avenue")
+            + WENT_OVER + "NOTE: The following matters were withdrawn:\n" + MOWERS + ".\n")
+    (block,) = _propose(_foot(foot), CONSENT_AGENDA)
+    # The mowers' bid stands under `withdrawn` and in the consent agenda's stretch, and is kept.
+    assert _shape(block) == LESS_SIGNS
+    text = "REGULAR MEETING\n" + _block(ASSESSED) + foot
+    (block,) = _propose(text, CONSENT_AGENDA)
+    assert _shape(block) == ("link", "consent_section", (21,), None)
+    assert block.evidence == "1 consent items; disposed: 22 23"
+
+
+def test_an_item_whose_words_stand_in_the_consent_stretch_and_under_a_heading_is_kept():
+    # The clerk lists under `withdrawn` the parcels struck from a resolution the consent agenda adopted.
+    withdrawn = "NOTE: The following matters were withdrawn:\nA Resolution fixing a special assessment of $411.07 against 12 Elm Street.\n"
+    (block,) = _propose(_foot(WENT_OVER, withdrawn), CONSENT_AGENDA)
+    assert _shape(block) == ALL_THREE and block.evidence == "3 consent items"
+
+
+FOUR_WORDS = [item(41, 1, "alfa bravo charlie delta", consent=True), item(42, 2, "echo foxtrot golf hotel", consent=True)]
+
+
+@pytest.mark.parametrize("in_block,under_heading,taken", [
+    ("echo", "alfa bravo charlie delta", (42,)),          # none of four in the block, four of four under the heading
+    ("echo", "alfa bravo zulu", (42,)),                   # two of four under the heading: at the floor, disposed
+    ("echo", "alfa zulu", (41, 42)),                      # one of four: under the floor, not disposed
+    ("echo alfa", "alfa bravo charlie delta", (42,)),     # one of four in the block: under the floor, disposed
+    ("echo alfa bravo", "alfa bravo charlie delta", (41, 42)),     # two of four in the block: at the floor, kept
+])
+def test_the_floor_is_asked_under_the_heading_and_in_the_consent_stretch(in_block, under_heading, taken):
+    text = ("REGULAR MEETING\n" + _block(f"BE IT RESOLVED that {in_block} be approved.")
+            + f"THE FOLLOWING MATTER WAS DEFERRED:\n{under_heading}\n" + WENT_OVER)
+    (block,) = _propose(text, FOUR_WORDS)
+    assert block.item_ids == taken
+
+
+def test_a_words_weight_is_the_meetings_under_a_heading_as_in_text():
+    # `golf` and `hotel` stand in both items and weigh a half each: item 1's two own words are two thirds of it.
+    agenda = [item(41, 1, "alfa bravo golf hotel", consent=True), item(42, 2, "echo foxtrot golf hotel", consent=True)]
+    text = ("REGULAR MEETING\n" + _block("BE IT RESOLVED that echo foxtrot be approved.")
+            + "THE FOLLOWING MATTER WAS DEFERRED:\ngolf hotel\n" + WENT_OVER)
+    (block,) = _propose(text, agenda)
+    assert block.item_ids == (41, 42)          # a third of each item: under the floor
+    text = text.replace("golf hotel\n", "alfa golf\n")
+    (block,) = _propose(text, agenda)
+    assert block.item_ids == (42,)             # a third and a sixth of item 1: at the floor
+
+
+def test_only_a_stretch_that_is_no_votes_disposes():
+    from docket.analysis.vote_passage import read_passages
+
+    # The heading and the signs' payment stand inside the passage of a vote that follows (a motion with no
+    # document introduced starts where the vote before stopped): that is a vote's own stretch.
+    text = _foot("THE FOLLOWING MATTERS WERE DEFERRED:\n", _deferred(SIGNS),
+                 motion("to suspend the rules to allow additional time to speak", "the motion adopted"))
+    passages = read_passages(text)
+    assert passages[1].start == passages[0].declared_end and "DEFERRED:" in text[passages[1].start:passages[1].end]
+    block = _propose(text, CONSENT_AGENDA)[0]
+    assert _shape(block) == ALL_THREE
+    # Between two votes, before the line that introduces the next document, it is no vote's and disposes.
+    text = _foot("THE FOLLOWING MATTERS WERE DEFERRED:\n", _deferred(SIGNS), document("300-16", LIBRARY))
+    passages = read_passages(text)
+    assert "DEFERRED:" in text[passages[0].declared_end:passages[1].start]
+    block, library = _propose(text, CONSENT_AGENDA)
+    assert _shape(block) == LESS_SIGNS and block.evidence == "2 consent items; disposed: 22"
+    assert _shape(library) == ("link", "text", (24,), None)
+    # What the minutes print before the first vote is no stretch between votes.
+    text = ("REGULAR MEETING\nTHE FOLLOWING MATTERS WERE DEFERRED:\n" + _deferred(SIGNS) + _block(ASSESSED, BOUGHT))
+    assert _shape(_propose(text, CONSENT_AGENDA)[0]) == ALL_THREE
+
+
+def test_disposing_stretches_are_what_follows_each_heading_of_disposition():
+    from docket.analysis.vote_item_match import disposing_stretches
+    from docket.analysis.vote_passage import read_passages
+
+    text = _foot("Councilmember Abbott absented herself.\nTHE FOLLOWING MATTERS WERE DEFERRED:\n", "one\n",
+                 document("300-16", LIBRARY), "THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:\ntwo\n", WENT_OVER,
+                 "NOTE: The following matters were withdrawn:\nthree\n")
+    assert disposing_stretches(read_passages(text), text) == ["\none\n", "\ntwo\n", "\nthree\n"]
+    assert disposing_stretches([], text) == []
+
+
+def test_only_a_consent_item_the_vote_would_take_is_disposed():
+    # The library appointment is no consent item; the signs' payment was pulled and voted on by itself.
+    pulled = "BE IT RESOLVED that payment to Vulcan Signs in the amount of $7,250.40 for street signs be approved."
+    foot = ("THE FOLLOWING MATTERS WERE DEFERRED:\n" + _deferred(SIGNS)
+            + _deferred("A Resolution appointing Harriet Quimby to the Library Board for a term of four years"))
+    block, signs = _propose(_foot(document("300-16", pulled), foot, WENT_OVER), CONSENT_AGENDA)
+    assert _shape(signs) == ("link", "amount", (22,), None)
+    assert _shape(block) == LESS_SIGNS and block.evidence == "2 consent items"
+
+
+def test_a_consent_vote_whose_every_item_is_disposed_is_unlinked_and_says_why():
+    one = [CONSENT_AGENDA[1], CONSENT_AGENDA[3]]
+    (block,) = _propose(_foot("THE FOLLOWING MATTER WAS DEFERRED:\n", _deferred(SIGNS), WENT_OVER), one)
+    assert _shape(block) == ("unlinked", None, (), "no_consent_items") and block.evidence == "disposed: 22"
+    (block,) = _propose(_foot(WENT_OVER), [CONSENT_AGENDA[3]])
+    assert _shape(block) == ("unlinked", None, (), "no_consent_items") and block.evidence is None
+
+
+def test_the_other_rows_of_a_disposed_item_are_not_the_consent_votes():
+    twice = [*CONSENT_AGENDA, {**item(25, 2, SIGNS + ". (Submitted by the Mayor)", consent=True), "position": 5}]
+    (block,) = _propose(_foot("THE FOLLOWING MATTER WAS DEFERRED:\n", _deferred(SIGNS), WENT_OVER), twice)
+    assert (block.item_ids, block.other_rows, block.evidence) == ((21, 23), (), "2 consent items; disposed: 22")
+    (block,) = _propose(_foot(WENT_OVER), twice)
+    assert (block.item_ids, block.other_rows) == ((21, 22, 23), (25,))
+
+
+def _consent_vote(clip: str):
+    """Of a fixture meeting: the consent agenda's vote, and its items' printed numbers by id."""
+    text, items = _fixture(clip)
+    number = {row["item_id"]: row["printed_number"] for row in items}
+    (block,) = [p for p in _propose(text, items) if p.method == "consent_section"]
+    return block, number
+
+
+# The candidates the M4 session read (docs/research/2026-12-29-vote-linking-fixes/m4-candidates-read.md):
+# of each meeting, the consent items whose document the clerk prints under a heading of disposition and not
+# among the consent agenda's resolutions, with the heading, and the evidence of the consent agenda's vote.
+# None of the 37 was adopted by the consent agenda's vote, by the session's reading of the minutes.
+DISPOSED = [
+    # tuning
+    ("448", {"12": "withdrawn"}, "24 consent items; disposed: 52212"),
+    ("451", {"32": "withdrawn"}, "29 consent items; disposed: 52018"),
+    ("483", {"3": "DEFERRED"}, "53 consent items; disposed: 50419"),
+    ("485", {"35": "REFERRED TO PUBLIC SAFTEY COMMITTEE"}, "36 consent items; disposed: 50309"),
+    ("937", {"24": "REFERRED TO COMMITTEE"}, "38 consent items; disposed: 32945"),
+    ("950", {"10": "DEFERRED", "17": "DEFERRED"}, "31 consent items; disposed: 32342 32344"),
+    ("997", {"34": "withdrawn", "88": "withdrawn"}, "92 consent items; disposed: 30457 30461"),
+    ("1009", {"4": "DEFERRED"}, "54 consent items; disposed: 29358"),
+    ("1602", {"12": "INTRODUCED, READ, AND DEFERRED"}, "21 consent items; disposed: 8528"),
+    # held_out
+    ("450", {"4": "REFERRED TO COMMITTEE"}, "20 consent items; disposed: 52099"),
+    ("474", {"4": "DEFERRED"}, "37 consent items; disposed: 50821"),
+    ("479", {"32": "REFERRED TO THE TRANSPORTATION AND COMMUNICATION COMMITTEE"}, "26 consent items; disposed: 50637"),
+    ("487", {"7": "withdrawn", "48": "INTRODUCED, READ, AND DEFERRED"}, "46 consent items; disposed: 50200 50205"),
+    ("949", {"8": "DEFERRED"}, "32 consent items; disposed: 32411"),
+    ("987", {"8": "withdrawn"}, "49 consent items; disposed: 31410"),
+    ("1003", {"59": "REFERRED TO COMMITTEE"}, "56 consent items; disposed: 29878"),
+    ("1541", {"24": "withdrawn"}, "49 consent items; disposed: 52799"),
+    ("1542", {"12": "REFERRED TO COMMITTEE"}, "34 consent items; disposed: 10071"),
+    ("1605", {"4": "REFERRED TO THE PUBLIC SAFETY COMMITTEE"}, "43 consent items; disposed: 8484"),
+    ("1609", {"6": "DEFERRED"}, "59 consent items; disposed: 8387"),
+    # reserve
+    ("449", {"10": "withdrawn"}, "26 consent items; disposed: 52123"),
+    ("456", {"4": "DEFERRED"}, "20 consent items; disposed: 51839"),
+    ("976", {"36": "INTRODUCED, READ, AND DEFERRED"}, "32 consent items; disposed: 31704"),
+    ("995", {"8": "DEFERRED", "9": "withdrawn", "13": "DEFERRED", "14": "DEFERRED"},
+     "44 consent items; disposed: 30636 30637 30638 30639"),
+    ("1521", {"1": "DEFERRED", "2": "DEFERRED"}, "39 consent items; disposed: 10908 10909"),
+    ("1581", {"39": "INTRODUCED, READ, AND DEFERRED"}, "55 consent items; disposed: 9054"),
+    ("1597", {"7": "withdrawn"}, "32 consent items; disposed: 8721"),
+    ("1599", {"15": "INTRODUCED READ AND DEFERRED", "18": "INTRODUCED READ AND DEFERRED", "36": "withdrawn"},
+     "43 consent items; disposed: 8661 8663 8666"),
+]
+
+
+@pytest.mark.parametrize("clip,gone,evidence", DISPOSED, ids=[row[0] for row in DISPOSED])
+def test_the_consent_vote_does_not_take_the_items_the_minutes_print_as_deferred_referred_or_withdrawn(clip, gone, evidence):
+    block, number = _consent_vote(clip)
+    taken = {number[item_id] for item_id in block.item_ids}
+    assert not taken & set(gone)
+    assert block.evidence == evidence
+    assert [number[int(item_id)] for item_id in evidence.split("disposed: ")[1].split()] == list(gone)
+    assert len(block.item_ids) == int(evidence.split()[0])
+
+
+def test_the_candidates_read_are_37_items_of_28_meetings():
+    assert (sum(len(gone) for _clip, gone, _evidence in DISPOSED), len(DISPOSED)) == (37, 28)
+
+
+def test_the_avia_revocation_of_clip_474_is_deferred_by_its_own_motion_and_is_not_the_consent_votes():
+    # Row 5 of the pilot's final sample (stored vote 9503; `wrong` in the operator's column): the consent
+    # agenda's vote was given item 4, `A Resolution revoking the Certificates of Public Necessity and
+    # Convenience issued to Avia Valet and Parking Services`, which the minutes print after the last tally
+    # under THE FOLLOWING MATTERS WERE DEFERRED: `Councilmember Hoyt made a motion ... be deferred to the
+    # regular meeting on Tuesday, August 10, 2010`.
+    text, items = _fixture("474")
+    block, number = _consent_vote("474")
+    taken = {number[item_id] for item_id in block.item_ids}
+    assert "4" not in taken and block.evidence == "37 consent items; disposed: 50821"
+    deferred = text[text.index("THE FOLLOWING MATTERS WERE DEFERRED:"):text.index("ALL OTHER MATTERS WENT OVER.")]
+    assert "issued to Avia Valet and Parking Services" in " ".join(deferred.split())
+    # Item 5, the like revocation of the Hill Cab Company's certificates, shares the deferred resolution's
+    # stock words and is among the consent agenda's resolutions (No. 1160-10): it stays.
+    assert "5" in taken
+    assert "RESOLUTION NO. 1160-10" in text and "d/b/a Hill Cab Company" in text
+    # Two consent items of the meeting that the minutes print in the consent stretch stay: item 6, the
+    # abatement of nuisances, and item 7, the special assessment for weeds declared by Resolution No. 1088-08.
+    assert {"6", "7"} <= taken
+    assert "WHEREAS, on Tuesday, September 9, 2008, by Resolution No. 1088-08 by the Council" in text
+
+
+def test_what_the_rule_does_not_reach_in_clip_474_stays_with_the_consent_vote():
+    block, number = _consent_vote("474")
+    taken = {number[item_id] for item_id in block.item_ids}
+    # Item 46 is a stub row (`CONSENT ITEM 46. WITH 1 & 21`) whose matter the minutes adopt apart, as
+    # Resolution No. 1193-10; its own vote cannot be linked to a stub, and no heading names it. Not right.
+    assert "46" in taken
+    # Item 49, the expense accounts, is laid on the table by a motion printed between two votes, under no
+    # heading (`that "A Resolution approving the itemized expense accounts of city employees." be laid on
+    # the table`). Not right, and not reached.
+    assert "49" in taken
+
+
+def test_the_judgment_of_clip_1532_that_was_only_read_stays_with_the_consent_vote():
+    # Row 8 of the pilot's second tuning sample: item 27, the judgment in favor of Sharon Alexander, which
+    # the minutes print only later, with no vote, under `The following was read by the City Clerk:`. That
+    # line says the matter was read, not what was done with it, and is no heading of disposition. A known
+    # consent miss the rule does not reach.
+    text, _items = _fixture("1532")
+    assert "The following was read by the City Clerk:\nPursuant to the provisions of §2-3-27" in text
+    block, number = _consent_vote("1532")
+    assert "27" in {number[item_id] for item_id in block.item_ids}
+    assert "disposed" not in block.evidence
+
+
+def test_in_clip_1536_the_rule_takes_a_like_item_and_leaves_the_one_deferred():
+    # What the rule costs, kept in sight. The minutes defer, under THE FOLLOWING MATTER WAS INTRODUCED,
+    # READ, AND DEFERRED, the ordinance `transferring $6,525.00 from City Council, Professional
+    # Fees-Consulting and appropriating $6,252.00 to Parks and Recreation for Camp at Legion Field`, which
+    # is item 81. Item 80 is a like ordinance of the same series (`transferring $6,000.00 from City
+    # Council, Professional Fees-Consulting`), which the consent agenda adopts as Ordinance No. 22-44 in a
+    # table whose figures the text prints letter by letter (`$ ( 6 ,0 0 0 .0`). Item 80 holds the deferred
+    # ordinance's words at 0.525 and the consent stretch's at 0.427 and is left out: a right link lost.
+    # Item 81 holds the consent stretch's words at 0.538 and stays: a link not right, not reached.
+    text, _items = _fixture("1536")
+    assert "appropriating $6,252.00 to Parks and Recreation for Camp at\nLegion Field.,” be deferred" in text
+    block, number = _consent_vote("1536")
+    taken = {number[item_id] for item_id in block.item_ids}
+    assert block.evidence == "74 consent items; disposed: 10188"
+    assert "80" not in taken and "81" in taken
+
+
+def test_two_consent_items_the_minutes_print_among_the_consent_agendas_resolutions_stay():
+    # Clip 483: item 4, the revocation of Rare Transportation's certificates, is Resolution No. 1423-10 of
+    # the consent agenda, and shares the stock words of the Avia revocation deferred at the foot (item 3).
+    text, _items = _fixture("483")
+    assert "RESOLUTION NO. 1423-10\nWHEREAS, three (3) Certificates of Public Necessity and Convenience" in text
+    block, number = _consent_vote("483")
+    taken = {number[item_id] for item_id in block.item_ids}
+    assert "4" in taken and "3" not in taken
+    # Clip 1541: item 3, the special assessment for weeds, of which the clerk lists one parcel under
+    # `withdrawn`; the consent agenda adopts the assessment for the others.
+    block, number = _consent_vote("1541")
+    taken = {number[item_id] for item_id in block.item_ids}
+    assert "3" in taken and "24" not in taken
