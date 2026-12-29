@@ -2284,6 +2284,13 @@ def test_a_token_that_first_stands_in_a_votes_own_stretch_names_the_item_for_tha
     (proposal,) = _propose("REGULAR MEETING\n" + document(
         "100-16", PLAIN, declared="the resolution rescinding Resolution No. 54-09 adopted"), [*OTHERS, RESCINDS])
     assert _why(proposal) == ("link", "cited_number", (44,), "54-09")
+    # And a number that stands only in the second document's declaration is in the second's stretch.
+    declared = ("REGULAR MEETING\n" + document("100-16", LIBRARY) + "RESOLUTION NO. 101-16\n" + PLAIN
+                + SECOND_MOVED.replace("the resolution adopted", "the resolution rescinding Resolution No. 54-09 adopted"))
+    first, second = _propose(declared, [*AGENDA, RESCINDS])
+    assert (first.unit, second.unit) == (0, 0)
+    assert _why(first) == ("unlinked", "token_after_vote", (), "item 44 by cited_number: 54-09")
+    assert _why(second) == ("link", "cited_number", (44,), "54-09")
 
 
 def test_a_token_between_two_votes_under_no_heading_names_the_item_for_both(monkeypatch):

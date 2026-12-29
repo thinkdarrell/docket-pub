@@ -1,6 +1,6 @@
 # Plan birmingham-vote-linking-fixes, M8: the mends tried. Written by m8-scripts/01-trials.py; files only, no database.
 # Every figure is adjusted on (rows the rules were built on, or rehearsal rows after their comparison): none is a score.
-the matcher as built: src/docket/analysis/vote_item_match.py sha256 57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f
+the matcher as built before M8: src/docket/analysis/vote_item_match.py at a9b776f, sha256 57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f
 meetings read: old years=122 (votes 1470), tuning meetings of 2013, 2018 and 2021=59 (votes 623), every one of them of class tuning by the clip id
 votes whose proposal by the module as built is not the proposals file's: 0
 read votes that ask which item: 485 (old years 360, rehearsal 125); read consent rows: 100; rows read `none` under the pilot's first convention for a meeting with no stored item, which judge nothing: 4
@@ -187,3 +187,16 @@ row 79 (new clip 1440 vote 3045) under each floor above: 0.499: unlinked:no_cand
     unit: new clip 714 unit 14 votes [7482, 7483]: cited_number item 53 -> unlinked:words_name_another (item 40452 by cited_number; item 40451 at 0.866 over 0.684) | read: no link, should link
     unit: new clip 1440 unit 16 votes [3040, 3041, 3042, 3043]: case_number item 1 -> unlinked:words_name_another (item 13519 by case_number; item 13534 at 0.870 over 0.685) | read: no link, should link
     unit: old clip 1005 unit 3 votes [5271]: case_number item 1 -> unlinked:words_name_another (item 29699 by case_number; item 29655 at 0.936 over 0.756) | unread
+
+#### 3. The module as it stands in the tree, beside the matcher as built before M8
+src/docket/analysis/vote_item_match.py sha256 627becca9498a41fc97cdc27172a5cf8d7872bf6dd69105a3ff033be19a7ffa8
+== the module in the tree
+  votes=2093 link=1457 (as built 1460) | votes whose proposal changes=3: link -> no link=3
+  votes linked by method: amount=452 case_number=153 cited_number=36 consent_section=179 text=584 text+order=21 text+series=32
+  read votes whose proposal changes=2: link wrong -> no link, should link=2
+    new clip 714 vote 7482: cited_number item 53 -> unlinked:token_after_vote (item 40452 by cited_number: 718-13) | link wrong -> no link, should link | rehearsal row 144 read 52
+    new clip 1440 vote 3040: case_number item 1 -> unlinked:token_after_vote (item 13519 by case_number: ZAC202000026) | link wrong -> no link, should link | rehearsal row 120 read 43
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=2 | new links right=0 | new links wrong=0 | a right link moved to a wrong item=0
+    unit: new clip 714 unit 14 votes [7482]: cited_number item 53 -> unlinked:token_after_vote (item 40452 by cited_number: 718-13) | read: no link, should link
+    unit: new clip 1440 unit 16 votes [3040, 3041]: case_number item 1 -> unlinked:token_after_vote (item 13519 by case_number: ZAC202000026) | read: no link, should link

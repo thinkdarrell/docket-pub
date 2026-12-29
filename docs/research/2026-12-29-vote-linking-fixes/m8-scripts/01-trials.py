@@ -1,8 +1,10 @@
 """Plan birmingham-vote-linking-fixes, M8: each mend the rehearsal could ask for, tried and counted.
 
 Reads files only, opens no database and writes nothing. No mend is built here: each variant is
-the matcher's own source (`src/docket/analysis/vote_item_match.py`) with one named piece of text
-replaced, loaded as a module of its own, and run over every meeting that may be read:
+the matcher's own source as it stood before M8 (`src/docket/analysis/vote_item_match.py` at
+commit `a9b776f`, read with `git show` and checked by its sha256) with one named piece of text
+replaced, loaded as a module of its own, and run over every meeting that may be read. The last
+section runs the module as it stands in the tree beside them.
 
   the old years (2010, 2016, 2022), every class (the plan's Decision Log: both held classes of
   those years are spent), from M4's proposals ($OLD/out3/m4), M1's item files and the minutes;
@@ -24,12 +26,13 @@ on rows the rules were built or adjusted on, or on rehearsal rows after their co
 """
 import hashlib
 import json
+import subprocess
 import sys
 import types
 from collections import Counter
 from pathlib import Path
 
-from docket.analysis import vote_item_match as built
+from docket.analysis import vote_item_match as in_the_tree
 from docket.analysis.vote_passage import read_passages
 from docket.services.pilot_snapshot import meeting_class
 
@@ -38,6 +41,8 @@ NEW = Path("/home/thinkdarrell/docket-pub-runs/vote-fixes")
 HERE = Path("docs/research/2026-12-29-vote-linking-fixes")
 PILOT = Path("docs/research/2026-12-28-vote-linking-pilot/part-two")
 SOURCE = Path("src/docket/analysis/vote_item_match.py")
+BEFORE_M8 = "a9b776f"
+BEFORE_SHA = "57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f"
 YEARS = ("2013", "2018", "2021")
 PILOT_SAMPLES = {"tuning-sample": "tuning-sample-after.tsv", "tuning-sample-2": "tuning-sample-2.tsv",
                  "final-sample": "final-sample.tsv"}
@@ -57,7 +62,9 @@ def table(path):
 
 def variant(*changes):
     """The matcher with each (old text, new text) replaced, each old text standing exactly once."""
-    source = SOURCE.read_text(encoding="utf-8")
+    source = subprocess.run(["git", "show", f"{BEFORE_M8}:{SOURCE}"], capture_output=True, check=True).stdout
+    assert hashlib.sha256(source).hexdigest() == BEFORE_SHA
+    source = source.decode("utf-8")
     for old, new in changes:
         assert source.count(old) == 1, (source.count(old), old)
         source = source.replace(old, new)
@@ -170,7 +177,7 @@ def counts(c):
     return " ".join(f"{k}={c[k]}" for k in sorted(c)) or "none"
 
 
-BASE = run(built)
+BASE = run(variant())
 stored = {(copy, vote["vote_id"]): vote for (copy, _clip), meeting in MEETINGS.items() for vote in meeting["votes"]}
 differs = [key for key, p in BASE.items() if (p["proposal"], p["method"], p["item_ids"], p["reason"], p["evidence"]) !=
            tuple(stored[key][k] for k in ("proposal", "method", "item_ids", "reason", "evidence"))]
@@ -293,7 +300,7 @@ def main():
     units = "--units" in sys.argv[1:]
     print("# Plan birmingham-vote-linking-fixes, M8: the mends tried. Written by m8-scripts/01-trials.py; files only, no database.")
     print("# Every figure is adjusted on (rows the rules were built on, or rehearsal rows after their comparison): none is a score.")
-    print(f"the matcher as built: {SOURCE} sha256 {hashlib.sha256(SOURCE.read_bytes()).hexdigest()}")
+    print(f"the matcher as built before M8: {SOURCE} at {BEFORE_M8}, sha256 {BEFORE_SHA}")
     old = [key for key in BASE if key[0] == "old"]
     new = [key for key in BASE if key[0] == "new"]
     print(f"meetings read: old years={sum(1 for k in MEETINGS if k[0] == 'old')} (votes {len(old)}), tuning meetings of 2013, 2018 and 2021="
@@ -326,6 +333,10 @@ def main():
            variant(*LATE_UNIT), units)
     report("a case number or a cited number names one item while the unit's words hold another at the floor and by the lead: left unlinked",
            variant(*AGAINST_WORDS), units)
+    print()
+    print("#### 3. The module as it stands in the tree, beside the matcher as built before M8")
+    print(f"{SOURCE} sha256 {hashlib.sha256(SOURCE.read_bytes()).hexdigest()}")
+    report("the module in the tree", in_the_tree, units)
     return 0
 
 

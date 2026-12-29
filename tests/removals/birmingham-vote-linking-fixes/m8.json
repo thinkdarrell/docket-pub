@@ -1,0 +1,151 @@
+{
+ "tests": [
+  "tests/unit/test_vote_item_match.py"
+ ],
+ "removals": [
+  {
+   "label": "token_after_vote is a reason",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": ", TOKEN_AFTER_VOTE)\n",
+   "replace": ")\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the refusal is in force",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "ANCHOR_REFUSALS = (TOKEN_AFTER_VOTE,)\n",
+   "replace": "ANCHOR_REFUSALS = ()\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the refusal is switched off by ANCHOR_REFUSALS",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                if (TOKEN_AFTER_VOTE in ANCHOR_REFUSALS and unit in named_by\n",
+   "replace": "                if (unit in named_by\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "only a link a token made is asked",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                if (TOKEN_AFTER_VOTE in ANCHOR_REFUSALS and unit in named_by\n                        and _token_after(",
+   "replace": "                if (TOKEN_AFTER_VOTE in ANCHOR_REFUSALS\n                        and _token_after(",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the tokens asked about are those that named the item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                named_by[unit] = set(found)\n",
+   "replace": "                named_by[unit] = set()\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a vote whose own stretch holds the token is not before it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            return other.index > vote.index and bool(_UNIT_KIND_RE.search(stretch))\n",
+   "replace": "            return other.index >= vote.index and bool(_UNIT_KIND_RE.search(stretch))\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the token's stretch must come after the vote",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            return other.index > vote.index and bool(_UNIT_KIND_RE.search(stretch))\n",
+   "replace": "            return bool(_UNIT_KIND_RE.search(stretch))\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the token's stretch must print a document's heading",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            return other.index > vote.index and bool(_UNIT_KIND_RE.search(stretch))\n",
+   "replace": "            return other.index > vote.index\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the heading is in capitals",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            return other.index > vote.index and bool(_UNIT_KIND_RE.search(stretch))\n",
+   "replace": "            return other.index > vote.index and bool(_CITED_RE.search(stretch))\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the first stretch that holds a token is the token's, not any later one",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if tokens & _TOKENS[name](stretch):\n            return other.index > vote.index and bool(_UNIT_KIND_RE.search(stretch))\n    return False\n",
+   "replace": "        if tokens & _TOKENS[name](stretch) and other.index > vote.index and _UNIT_KIND_RE.search(stretch):\n            return True\n    return False\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a stretch runs to the end of its vote's declaration",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        stretch = text[other.start:other.declared_end]\n        if tokens & _TOKENS[name](stretch):\n",
+   "replace": "        stretch = text[other.start:other.end]\n        if tokens & _TOKENS[name](stretch):\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the tokens read in a stretch are the method's that named the item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if tokens & _TOKENS[name](stretch):\n",
+   "replace": "        if tokens & _TOKENS[AMOUNT](stretch):\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "with no stretch holding a token nothing is refused",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            return other.index > vote.index and bool(_UNIT_KIND_RE.search(stretch))\n    return False\n",
+   "replace": "            return other.index > vote.index and bool(_UNIT_KIND_RE.search(stretch))\n    return True\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a refused vote is unlinked with the reason token_after_vote",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                    settle(vote, UNLINKED, TOKEN_AFTER_VOTE, why=",
+   "replace": "                    settle(vote, UNLINKED, NO_CANDIDATE, why=",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a refused vote carries the item, the method and the tokens",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "why=f\"item {item.ids[0]} by {method}: {evidence}\")\n",
+   "replace": "why=None)\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the other votes of the unit keep the link",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                    settle(vote, UNLINKED, TOKEN_AFTER_VOTE, why=f\"item {item.ids[0]} by {method}: {evidence}\")\n                else:\n                    settle(vote, LINK, found=taken[unit])\n",
+   "replace": "                    settle(vote, UNLINKED, TOKEN_AFTER_VOTE, why=f\"item {item.ids[0]} by {method}: {evidence}\")\n                    taken.pop(unit)\n                    break\n                else:\n                    settle(vote, LINK, found=taken[unit])\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  }
+ ]
+}

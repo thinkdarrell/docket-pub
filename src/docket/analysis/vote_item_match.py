@@ -8,13 +8,14 @@ an item with the method that found it, no item, or unlinked with the reason. Pur
 database, no network, and it writes nothing. It is a pilot's tool (plan
 `birmingham-vote-linking-pilot-rematch`, M5; the rule for like items of one series, the
 three refusals of a link by words alone and the consent items the minutes dispose of otherwise
-are of plan `birmingham-vote-linking-fixes`, M2, M3 and M4); nothing in the daily path calls
-it, and the daily matcher
-(`docket.analysis.vote_matcher`) is not changed by it.
+are of plan `birmingham-vote-linking-fixes`, M2, M3 and M4, and the refusal of a link whose
+token stands after the vote of its M8); nothing in the daily path calls it, and the daily
+matcher (`docket.analysis.vote_matcher`) is not changed by it.
 
 What is matched is the unit, not the vote. A unit is the votes that name one opening vote as
 their `unit`: a motion for unanimous consent and the adoption after it, an amendment, a
-deferral, a reconsideration of one document. Every vote of a unit gets the unit's item. The
+deferral, a reconsideration of one document. Every vote of a unit gets the unit's item, but
+for a vote declared before the token that named the item (`token_after_vote`, below). The
 unit's text (`unit_text`) is the minutes' own words for its votes, joined in the minutes'
 order: of each vote, from where its passage starts to the end of its declaration. The
 passage of a vote that opens a document starts at the line that introduces it, so what the
@@ -99,7 +100,7 @@ placed by order or by the series rule is none. A unit no method names an item fo
 A link by words alone (`text`, `text+order`, `text+series`) is not proposed when one of the
 refusals named in `REFUSALS` takes it; they are asked in this order, and the unit is then
 `unlinked` with the refusal's name as its reason and, as its evidence, the item and what
-showed it. A link a token made is never refused.
+showed it. A link a token made is never refused by these.
 
 - `thin_text`: the score of the item the link is to is under `THIN_SCORE` and the unit's text
   holds fewer than `THIN_PAIRS` of the item's own pairs. A pair is two words side by side in a
@@ -119,6 +120,24 @@ showed it. A link a token made is never refused.
 
 A unit whose link was refused is no neighbour that order reads, order is not asked about it,
 and its item is not taken from the consent agenda's vote.
+
+A link a token made (`amount`, `case_number`, `cited_number`; not one agenda order chose) is
+not proposed for a vote of the unit that came before a second document, while
+`token_after_vote` is named in `ANCHOR_REFUSALS`. The unit's votes are read in the minutes'
+order, each one's stretch from the start of its passage to the end of its declaration; the
+first stretch that holds one of the tokens that named the item is the token's. When the
+token's stretch prints a document's heading (`RESOLUTION NO.` or `ORDINANCE NO.`, in
+capitals), each vote of the unit before it is `unlinked`, reason `token_after_vote`, with the
+item, the method and the tokens as its evidence. The votes of the unit from the token's
+stretch on keep the link, and the unit keeps its item against the consent agenda's vote and
+stays a neighbour that order reads. The reader of passages can join two documents in one unit
+(a second document printed with no line of introduction, or opened by `to pick up the
+following ordinance from the table:`), and a number of the second then names the second's
+item for the votes on the first, which were taken before the second was read. A token that
+first stands between two votes of a unit under no heading (the clerk's note of a case number
+before the adoption) still names the item for every vote. A document printed again as
+amended is read as a second document: where only it holds the token, the vote on the
+amendment is left unlinked.
 
 The consent agenda's vote takes every consent item of the meeting, less each item another
 unit took (an item voted on by itself was pulled from the consent agenda), less each
@@ -189,8 +208,9 @@ CONSENT_UNIT = "consent_unit"
 THIN_TEXT = "thin_text"
 KIND_DIFFERS = "kind_differs"
 SERIES_DIFFERS = "series_differs"
+TOKEN_AFTER_VOTE = "token_after_vote"
 REASONS = (PROCEDURAL, ROLE_UNKNOWN, NO_UNIT, NO_ITEMS, NO_CANDIDATE, TWO_OR_MORE, NO_CONSENT_ITEMS, CONSENT_UNIT,
-           THIN_TEXT, KIND_DIFFERS, SERIES_DIFFERS)
+           THIN_TEXT, KIND_DIFFERS, SERIES_DIFFERS, TOKEN_AFTER_VOTE)
 
 TEXT_FLOOR = 0.5
 TEXT_LEAD = 0.15
@@ -200,6 +220,8 @@ THIN_SCORE = 0.60
 THIN_PAIRS = 3
 # The refusals of a link by words alone that are in force; the module's docstring says why `kind_differs` is not.
 REFUSALS = (THIN_TEXT, SERIES_DIFFERS)
+# The refusals of a link a token made that are in force.
+ANCHOR_REFUSALS = (TOKEN_AFTER_VOTE,)
 
 
 @dataclass(frozen=True)
@@ -335,6 +357,16 @@ def unit_text(passages: Sequence[VotePassage], text: str, unit: int) -> str:
     return "\n".join(text[vote.start:vote.declared_end] for vote in _unit_votes(passages, unit))
 
 
+def _token_after(passages: Sequence[VotePassage], text: str, unit: int, vote: VotePassage, name: str,
+                 tokens: set[str]) -> bool:
+    """Whether the tokens that named a unit's item first stand after `vote`, in a stretch that prints a document of its own."""
+    for other in _unit_votes(passages, unit):
+        stretch = text[other.start:other.declared_end]
+        if tokens & _TOKENS[name](stretch):
+            return other.index > vote.index and bool(_UNIT_KIND_RE.search(stretch))
+    return False
+
+
 def disposing_stretches(passages: Sequence[VotePassage], text: str) -> list[str]:
     """The parts of the minutes' no-vote stretches that follow a heading of disposition, each up to the next heading."""
     bounds = [(before.declared_end, after.start) for before, after in pairwise(passages)]
@@ -426,6 +458,7 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
     opening = {vote.index: vote for vote in passages}
 
     taken: dict[int, tuple[_Item, str, str]] = {}                 # unit -> its item, the method, the evidence
+    named_by: dict[int, set[str]] = {}                            # unit -> the tokens that named its item
     several: dict[int, list[tuple[str, list[int], str]]] = {}     # unit -> each method that named two or more
     series: dict[int, tuple[_Item, str, str]] = {}                # unit -> the item its telling words name
     refused: dict[int, tuple[str, str]] = {}                      # unit -> why its link by words is not proposed
@@ -463,6 +496,7 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             if len(named) == 1:
                 (place, found), = named.items()
                 taken[unit] = (agenda[place], name, " ".join(found))
+                named_by[unit] = set(found)
                 break
             if named:
                 several.setdefault(unit, []).append(
@@ -512,7 +546,12 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             continue
         for vote in votes:
             if unit in taken:
-                settle(vote, LINK, found=taken[unit])
+                item, method, evidence = taken[unit]
+                if (TOKEN_AFTER_VOTE in ANCHOR_REFUSALS and unit in named_by
+                        and _token_after(passages, text, unit, vote, method, named_by[unit])):
+                    settle(vote, UNLINKED, TOKEN_AFTER_VOTE, why=f"item {item.ids[0]} by {method}: {evidence}")
+                else:
+                    settle(vote, LINK, found=taken[unit])
             elif unit in refused:
                 settle(vote, UNLINKED, refused[unit][0], why=refused[unit][1])
             else:
