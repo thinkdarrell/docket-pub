@@ -22,7 +22,7 @@ How to see it working: in this checkout, `./tools/verify` passes; the named test
 
 ## Progress
 
-- [ ] M1 (`D232`): the day's spend that the budget gates read is the day's `ai_runs.cost_usd` plus the `ai_batches.cost_usd` of every batch ingested that day (`_today_spend` in `src/docket/ai/worker.py`); the tests in `tests/unit/test_today_spend.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m1.json`, the documents that state the rule say the new one, a decision record holds it, and row `D232` is deleted from `docs/DEBT.md`.
+- [x] (2026-12-29 05:57Z) M1 (`D232`): the day's spend that the budget gates read is the day's `ai_runs.cost_usd` plus the `ai_batches.cost_usd` of every batch ingested that day (`_today_spend` in `src/docket/ai/worker.py`); the tests in `tests/unit/test_today_spend.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m1.json`, the documents that state the rule say the new one, a decision record holds it, and row `D232` is deleted from `docs/DEBT.md`.
 - [ ] M2 (`D230`): a Stage 2 batch request lists the enabled policy badge slugs of the item's city (`submit_batch` in `src/docket/ai/batches.py`, with `city_id` on every item `iterate_pending_items` yields), and reads `(none)` only for a city with none; the new tests in `tests/unit/test_batches.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m2.json`, `docs/specs/item-summaries.md` says so, and row `D230` is deleted from `docs/DEBT.md`.
 - [ ] M3 (`D61`): a visible meeting with no date that carries a policy-badge item, a public transcript, or a split vote does not break `/al/<slug>/`: `_PRIORITY_LATEST_SQL`, `_SAID_MEETING_SQL` and the splits of `_SPLIT_VOTES_SQL` in `src/docket/services/briefing.py` pass over it; the new tests in `tests/web/test_city_briefing.py` and `tests/services/test_briefing_facts.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m3.json`, `docs/specs/city-page.md` says so, and row `D61` is deleted from `docs/DEBT.md`.
 - [ ] M4 (`D177`): `ingest_all` and `ingest_afternoon` ping failure when no city was ingested and ping success, with one warning line naming the cities missed, when some were (`_do_ingest_all` and `_do_ingest_afternoon` in `src/docket/worker/tasks.py`); an empty `AFTERNOON_INGEST_SLUGS` still turns the afternoon task off and pings success; the new tests in `tests/unit/test_worker_tasks.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m4.json`, the runbook and the spec say so, a decision record holds the rule, row `D177` is deleted from `docs/DEBT.md`, and `docs/DEBT.md` carries a row listing the operator's read-only checks after the merge.
@@ -104,6 +104,8 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
 ## Outcomes & Retrospective
 
 As authored on 2026-12-29 UTC, nothing has been executed and there is no outcome to report. The closing entry compares the result with Purpose above and says, for each of the four rows, which test shows it paid; it also says plainly that `D234` (d) and (e), which concern a Stage 2 batch, still stand.
+
+M1, 2026-12-29 05:57Z: `D232` is paid. `tests/unit/test_today_spend.py` shows it (its batch test and its `run_once` test failed before the change). What the budget still does not see of a batch is row `D283`. Three rows remain. Nothing was run on production.
 
 ## Context and Orientation
 
@@ -359,6 +361,12 @@ M1 evidence (milestone session of 2026-12-29 UTC, in `/home/user/docket-pub/.cla
         Documents: the comment in src/docket/ai/rewrite.py, the Budget bullet of docs/birmingham/04-ai-summaries.md, docs/specs/item-summaries.md, decision 0172, and docs/DEBT.md (D232 deleted, D283 added).
           grep -c '^| D232 |' docs/DEBT.md    printed 0
           grep -c '^| D283 |' docs/DEBT.md    printed 1
+        First closing ./tools/verify, at 2be89e1: 1 of 7 checks failed in 276s (integration; see Surprises).
+        The two tests alone, on a fresh database: 1 failed, 1 passed before the mend; 2 passed after it.
+        Closing ./tools/verify, at 0548288:
+          verify: 352s of the 480 s budget (AGENTS.md Commands).
+          verify: all 7 checks passed in 352s.
+        For later milestones: the numbers spent here are decision 0172 and debt row D283.
 
 ## Interfaces and Dependencies
 
@@ -381,3 +389,5 @@ New files: `tests/unit/test_today_spend.py`; `tests/removals/four-debts-before-t
 Left out on purpose, as the brief's out-of-scope list and the operator's goal say: every other debt row (seven are tripped by these edits and re-deferred in writing, Decision Log); the Healthchecks rows `D18`, `D48` and `D64`, which are Railway variables and operator steps; any restructure of `worker.py`, `batches.py`, `briefing.py` or `tasks.py`; the production deploy and every production query (named for the operator in Validation and run by no session); the `/admin/ai` seven-day figure, a budget check before a batch is submitted, and the day boundary's time zone (one new debt row, M1); measuring what the missing badge list did to rows batches already wrote (it needs production data); per-city Healthchecks checks (a new debt row, M4); an ingest that returned meetings with an `errors=` count, which stays green; issue #219 (flaky setup errors in `tests/web/test_source_health_briefing.py`), which is beside the `D61` tests and not caused by them; and the other worktree on this machine, which no session touches.
 
 Where the plan differs from the brief, and why: the brief said the split-vote query could not raise on a meeting with no date, and the authoring trial showed it does, so M3 guards three queries where the brief named two; and the brief left "a city's ingest returned errors without raising" out unless it came for free, where reading `ingest_municipality` showed that a city whose site is down returns and does not raise, so M4 counts a result with no meeting and an error as a city not ingested. Both are in the Decision Log.
+
+2026-12-29 05:57Z, M1 session: added the M1 evidence block in Artifacts and Notes, two Surprises, two Decision Log entries, the M1 outcome and the tick. Reason: the living sections of `plans/PLANS.md`. The one departure from Plan of Work is `tests/integration/test_migration_013.py` (Decision Log).
