@@ -44,9 +44,36 @@ FIXTURES = {
             "0886788c41acf04c88013d7dbfd6ed8c8514e34f190b730714d6bb464ddfd5be"),
     "1578": ("55449d7804e7370218dc777789ea0ce2416cab24b6ae3162c9552833f0878602",
              "663d550d8af966962f39eaa25c69f2e813100851051d3c570664d7f412852399"),
+    # Plan `birmingham-vote-linking-fixes`, M3: the meetings of the links by words alone that must go and
+    # that must stay. Clips 980, 992, 943, 937, 477 and 971 are tuning meetings of 2016 and 2010; clips
+    # 1003, 949 and 1541 are held_out meetings of 2016 and 2022 that the pilot's final sample read. The
+    # minutes are the pilot's cached texts (clip 992's was in the tree already, the same bytes) and the
+    # item lines are cut whole from the item files that plan's M1 wrote.
+    "980": ("f6a1469a431378c2d23469728cd05ca1fe4cd8ff472f0b49c7954c1b8c1ecdd1",
+            "58ad1c000bb6e499018699cbc7d5a756b56884ac8ad83ca0dfd8c449d46d3b94"),
+    "992": ("90caf2d319f23d6d2e9c6ed3ed21c41f92f7b488bfd3dcf412d106730c7a24fe",
+            "41869ec09bff511d4c6c08c9af4c111b0bdea7d595413c16880b496aca3bafc2"),
+    "1003": ("2a5fb1ed79c15ee4b5c0b78ef0a93e86593ba692a52807995ec5909d09e0850d",
+             "912fb67c9b97649cdd8f76f7e1c785fe068cfeac07ac378bb8da682b1a4abc0d"),
+    "949": ("c1cd17db6fb47c775e1547a386dc6be59fcbab4ab4917aa0953cf18cf76b716f",
+            "8f9a2725430d27844971651830ea2749911ef8abdd32aaf95063f697497accc1"),
+    "943": ("6e88b15914b0ca4a2e0da27ffd81b2a0a35066de0be6b45a4aa081db5634fd33",
+            "5375a68d0c88fed9d4b5f70aa098fc950d40a9f458ddbb7eeba72aff5011063f"),
+    "937": ("3896d574b98816b8769fb5c9df902f2c740079d375ebacf29e0595bbbe01d424",
+            "22e22e070d9abdf417fc8929a13dc5b1a77114f0b934717ecbb651c5a46bf48d"),
+    "477": ("c11d28bf2a884108e2d3cc5ffd0433097c8abe7beebd085b780e75ac53625ff1",
+            "6ae88f52598c0c0019945d65892ee91a48ae0d8319dc8431f03ff7cc95de4d1e"),
+    "971": ("710847bc11ecad67c83326b1f3d9cf07e9bddd71998bd2ce332dc3d794765369",
+            "462aae997eb20f8d00a4fe934204662538b36f6da1c35cf586a0578a6901cc8d"),
+    "1541": ("a0bf18d0ab54833cd245c029c74f4139fcf436931abdbee4df252b0215c518f4",
+             "1b20129f78294b44936d0d00ec062878eaceb7d5cfa59388c7cf1d536ddbef62"),
 }
 # Of the fixtures M2 of plan `birmingham-vote-linking-fixes` added: the bytes of the minutes and of the item lines.
-BYTES = {"470": (120326, 10822), "945": (103151, 61873), "993": (246277, 114431), "1578": (43101, 31433)}
+BYTES = {"470": (120326, 10822), "945": (103151, 61873), "993": (246277, 114431), "1578": (43101, 31433),
+         # M3 of the same plan.
+         "980": (224367, 123655), "992": (250135, 143100), "1003": (137781, 68159), "949": (167027, 66766),
+         "943": (75299, 55792), "937": (102978, 64606), "477": (95869, 55279), "971": (122206, 82123),
+         "1541": (121539, 76832)}
 
 
 def _fixture(clip: str) -> tuple[str, list[dict]]:
@@ -476,9 +503,11 @@ def test_text_names_no_item_under_the_floor():
     # Two of five weights: 0.4.
     items = [item(51, 1, "alpha beta gamma delta epsilon"), item(52, 2, "zeta")]
     assert _shape(_one("alpha beta", items, moved="moved the same")) == ("unlinked", None, (), "no_candidate")
-    # Three of six: 0.5, the floor itself.
-    at_floor = [item(51, 1, "alpha beta gamma delta epsilon zeta"), item(52, 2, "eta")]
-    assert _one("alpha beta gamma", at_floor, moved="moved the same").evidence == "0.500 over 0.000"
+    # Four of eight: 0.5, the floor itself. (Until M3 of plan `birmingham-vote-linking-fixes` this was three
+    # words of six; a link at the floor that shares two pairs of its item's words is now `thin_text`, and
+    # four words side by side share three.)
+    at_floor = [item(51, 1, "alpha beta gamma delta epsilon zeta eta theta"), item(52, 2, "iota")]
+    assert _one("alpha beta gamma delta", at_floor, moved="moved the same").evidence == "0.500 over 0.000"
 
 
 def test_text_names_no_item_that_does_not_lead_the_second():
@@ -1306,3 +1335,397 @@ def test_the_urban_renewal_plans_of_clip_1578_stay_in_the_queue():
     # resolution's own item over the floor (0.536, 0.559) and the other plan's item under it (0.441,
     # 0.460), within the lead: one near item, not two, and the rule is for two or more.
     assert _took("1578", {1, 2}) == [(1, 1, "two_or_more", None, None), (2, 2, "two_or_more", None, None)]
+
+
+# --- The three refusals of a link by words alone (plan `birmingham-vote-linking-fixes`, M3) ----
+#
+# A link `text`, `text+order` or `text+series` would make is not proposed when it is thin
+# (`thin_text`), when it joins a resolution to an ordinance (`kind_differs`), or when the two sides
+# print series designations and share none (`series_differs`). The unit is left `unlinked` with
+# that reason. `REFUSALS` names the refusals in force; each test of a refusal shows the link the
+# matcher gave before it by taking the refusal out of `REFUSALS`.
+
+EVERY_REFUSAL = ("thin_text", "kind_differs", "series_differs")
+
+
+def _refusals(monkeypatch, *names: str) -> None:
+    from docket.analysis import vote_item_match
+
+    monkeypatch.setattr(vote_item_match, "REFUSALS", names)
+
+
+def _why(proposal) -> tuple:
+    return (proposal.kind, proposal.method or proposal.reason, proposal.item_ids, proposal.evidence)
+
+
+def test_the_three_refusals_have_their_reasons_their_thresholds_and_their_switch():
+    from docket.analysis import vote_item_match
+
+    assert (vote_item_match.THIN_TEXT, vote_item_match.KIND_DIFFERS, vote_item_match.SERIES_DIFFERS) == EVERY_REFUSAL
+    assert vote_item_match.REASONS[-3:] == EVERY_REFUSAL
+    assert (vote_item_match.THIN_SCORE, vote_item_match.THIN_PAIRS) == (0.60, 3)
+    # `kind_differs` is built and is not in force: on the old years it took one right link (final-sample
+    # row 150) and no link not right that `thin_text` had left (the plan's Decision Log, M3).
+    assert vote_item_match.REFUSALS == ("thin_text", "series_differs")
+
+
+# Eight words of an item's own: seven own pairs. A unit that holds four of the words scores a half.
+EIGHT = "alpha beta gamma delta epsilon zeta eta theta"
+THIN_AGENDA = [item(51, 1, EIGHT), item(52, 2, "iota")]
+
+
+def test_a_link_by_words_under_the_thin_score_that_shares_fewer_than_three_own_pairs_is_refused(monkeypatch):
+    # Four of the eight words, which stand side by side in the item nowhere but in two pairs.
+    thin = _one("alpha beta gamma epsilon", THIN_AGENDA, moved="moved the same")
+    assert _why(thin) == ("unlinked", "thin_text", (), "item 51 at 0.500, 2 of its 7 own pairs")
+    assert thin.other_rows == ()
+    # A link of the same shape that shares three: the same score, the words as the item has them.
+    held = _one("alpha beta gamma delta", THIN_AGENDA, moved="moved the same")
+    assert _why(held) == ("link", "text", (51,), "0.500 over 0.000")
+    # None at all, and the link the matcher gave before the refusal.
+    assert _why(_one("alpha gamma epsilon eta", THIN_AGENDA, moved="moved the same"))[1:] == (
+        "thin_text", (), "item 51 at 0.500, 0 of its 7 own pairs")
+    _refusals(monkeypatch, "series_differs")
+    assert _why(_one("alpha beta gamma epsilon", THIN_AGENDA, moved="moved the same")) == (
+        "link", "text", (51,), "0.500 over 0.000")
+
+
+def test_a_link_at_the_thin_score_or_over_it_stands_whatever_pairs_it_shares(monkeypatch):
+    from docket.analysis import vote_item_match
+
+    # Three of five words, 0.6, and no two of them side by side in the item.
+    items = [item(51, 1, "alpha beta gamma delta epsilon"), item(52, 2, "iota")]
+    proposal = _one("alpha gamma epsilon", items, moved="moved the same")
+    assert _why(proposal) == ("link", "text", (51,), "0.600 over 0.000")
+    # Raise the score the rule asks and the same link goes; lower it and the thin link of the test above stands.
+    monkeypatch.setattr(vote_item_match, "THIN_SCORE", 0.61)
+    assert _one("alpha gamma epsilon", items, moved="moved the same").reason == "thin_text"
+    monkeypatch.setattr(vote_item_match, "THIN_SCORE", 0.50)
+    assert _one("alpha beta gamma epsilon", THIN_AGENDA, moved="moved the same").method == "text"
+
+
+def test_the_count_of_own_pairs_the_rule_asks_is_three(monkeypatch):
+    from docket.analysis import vote_item_match
+
+    monkeypatch.setattr(vote_item_match, "THIN_PAIRS", 2)
+    assert _one("alpha beta gamma epsilon", THIN_AGENDA, moved="moved the same").method == "text"
+    monkeypatch.setattr(vote_item_match, "THIN_PAIRS", 4)
+    assert _one("alpha beta gamma delta", THIN_AGENDA, moved="moved the same").reason == "thin_text"
+    # At nought no link is thin.
+    monkeypatch.setattr(vote_item_match, "THIN_PAIRS", 0)
+    assert _one("alpha gamma epsilon eta", THIN_AGENDA, moved="moved the same").method == "text"
+
+
+def test_a_pair_that_stands_in_another_item_of_the_meeting_is_not_the_items_own():
+    # The unit holds `alpha beta gamma delta` and `zeta`: 4 of the 7 its item weighs, three pairs.
+    # Where another item prints `gamma delta` side by side, that pair is not the first item's own.
+    apart = [item(51, 1, EIGHT), item(52, 2, "gamma iota delta kappa lambda mu nu xi omicron pi")]
+    beside = [item(51, 1, EIGHT), item(52, 2, "gamma delta iota kappa lambda mu nu xi omicron pi")]
+    body = "alpha beta gamma delta zeta"
+    assert _why(_one(body, apart, moved="moved the same")) == ("link", "text", (51,), "0.571 over 0.111")
+    assert _why(_one(body, beside, moved="moved the same")) == (
+        "unlinked", "thin_text", (), "item 51 at 0.571, 2 of its 6 own pairs")
+    # A pair is two words side by side in the unit's text too, in that order.
+    assert _one("beta alpha delta gamma zeta", apart, moved="moved the same").reason == "thin_text"
+
+
+def test_an_item_printed_withdrawn_still_holds_its_pairs():
+    # `gamma delta` stands in an item the agenda prints withdrawn: it is still no pair of the first item's own.
+    beside = [item(51, 1, EIGHT), _withdrawn(item(52, 2, "gamma delta iota kappa lambda mu nu xi omicron pi"))]
+    assert _one("alpha beta gamma delta zeta", beside, moved="moved the same").reason == "thin_text"
+
+
+# The paving item as an ordinance, and as a notice that shows no kind.
+ORDAINED = [item(11, 1, AGENDA[0]["description"].replace("A Resolution", "An Ordinance")), *AGENDA[1:]]
+NOTICED = [item(11, 1, AGENDA[0]["description"].replace("A Resolution authorizing", "Notice authorizing")), *AGENDA[1:]]
+
+
+def test_a_resolution_is_not_linked_to_an_ordinance_where_the_kind_rule_is_in_force(monkeypatch):
+    # As built the rule is not in force, and the links stand.
+    assert _why(_one(PAVING, ORDAINED))[:3] == ("link", "text", (11,))
+    assert _why(_one(PAVING, AGENDA, kind="ordinance"))[:3] == ("link", "text", (11,))
+    _refusals(monkeypatch, "kind_differs")
+    # `RESOLUTION NO.` in the minutes, `An Ordinance` on the agenda; and the other way about.
+    assert _why(_one(PAVING, ORDAINED)) == (
+        "unlinked", "kind_differs", (), "item 11: RESOLUTION NO. against An Ordinance")
+    assert _why(_one(PAVING, AGENDA, kind="ordinance")) == (
+        "unlinked", "kind_differs", (), "item 11: ORDINANCE NO. against A Resolution")
+    # Links of the same shape whose two sides agree.
+    assert _one(PAVING, AGENDA).method == "text"
+    assert _one(PAVING, ORDAINED, kind="ordinance").method == "text"
+
+
+def test_the_kind_rule_says_nothing_where_a_side_shows_no_kind(monkeypatch):
+    _refusals(monkeypatch, "kind_differs")
+    # The item opens with neither `A Resolution` nor `An Ordinance`.
+    assert _one(PAVING, NOTICED, kind="ordinance").method == "text"
+    # The item names its kind after its first 200 characters.
+    sentence = "Recommended by the Budget and Finance Committee and by the Director of Finance. "
+    far = [item(11, 1, sentence * 3 + AGENDA[0]["description"]), *AGENDA[1:]]
+    assert len(sentence * 3) > 200 and _one(PAVING + " " + sentence, far, kind="ordinance").method == "text"
+    near = [item(11, 1, sentence * 2 + AGENDA[0]["description"]), *AGENDA[1:]]
+    assert len(sentence * 2) < 190 and _one(PAVING + " " + sentence, near, kind="ordinance").reason == "kind_differs"
+    # The unit prints no heading within its first 400 characters: a long preamble stands before it.
+    preamble = "WHEREAS the Council has considered the matter at length in committee and in open session; and\n" * 5
+    text = ("REGULAR MEETING\nThe following ordinance was introduced by Councilmember Abbott:\n" + preamble
+            + "ORDINANCE NO. 100-16\n" + PAVING + "\nThe ordinance was read by the City Clerk, whereupon Councilmember "
+            "Abbott moved its adoption" + ROLL + tally("the ordinance adopted"))
+    (proposal,) = _propose(text, AGENDA)
+    assert len(preamble) > 400 and proposal.method == "text"
+    # With the heading within them, the same document is refused.
+    short = text.replace(preamble, preamble[:94])
+    (proposal,) = _propose(short, AGENDA)
+    assert proposal.reason == "kind_differs"
+
+
+def test_the_kind_is_read_from_the_first_heading_of_the_unit(monkeypatch):
+    _refusals(monkeypatch, "kind_differs")
+    # A resolution that cites an ordinance by its number lower down is a resolution.
+    body = PAVING + "\nORDINANCE NO. 15-9 is not affected."
+    assert _one(body, AGENDA).method == "text"
+    assert _one(body, ORDAINED).reason == "kind_differs"
+
+
+BONDED = [item(11, 1, AGENDA[0]["description"] + " General Obligation Warrants, Series 2016A"), *AGENDA[1:]]
+
+
+def test_a_link_whose_series_designations_differ_is_refused(monkeypatch):
+    # `Series 2016-B` in the minutes, `Series 2016A` on the agenda.
+    other = _one(PAVING + " General Obligation Warrants, Series 2016-B", BONDED)
+    assert _why(other) == ("unlinked", "series_differs", (), "item 11: 2016B against 2016A")
+    # Links of the same shape: the same series, printed with a hyphen, with a space, in capitals, across a line.
+    for printed in ("Series 2016-A", "Series 2016 A", "SERIES 2016A", "Series\n2016- A"):
+        same = _one(PAVING + f" General Obligation Warrants, {printed}", BONDED)
+        assert (same.method, same.item_ids) == ("text", (11,)), printed
+    _refusals(monkeypatch, "thin_text")
+    assert _why(_one(PAVING + " General Obligation Warrants, Series 2016-B", BONDED)) == (
+        "link", "text", (11,), "0.833 over 0.188")
+
+
+def test_the_series_rule_of_refusal_asks_one_designation_shared_and_one_on_each_side():
+    # The unit prints two (the bonds refunded and the bonds issued) and the item one of them.
+    both = _one(PAVING + " General Obligation Warrants, Series 2016-A, refunding the Series 2007-A Warrants", BONDED)
+    assert both.method == "text"
+    # Neither of the unit's two is the item's.
+    neither = _one(PAVING + " General Obligation Warrants, Series 2016-B, refunding the Series 2007-A Warrants", BONDED)
+    assert _why(neither) == ("unlinked", "series_differs", (), "item 11: 2007A 2016B against 2016A")
+    # One side prints none: the rule says nothing.
+    assert _one(PAVING + " General Obligation Warrants", BONDED).method == "text"
+    assert _one(PAVING + " General Obligation Warrants, Series 2016-B", AGENDA).method == "text"
+    # A year with no letter, and a letter in small type, are no designation.
+    assert _one(PAVING + " General Obligation Warrants, Series 2016 and Series 2016 b", BONDED).method == "text"
+
+
+def test_the_refusals_are_asked_in_their_order_and_each_is_switched_off_apart(monkeypatch):
+    # A thin link of a resolution to an ordinance whose designations differ: all three would refuse it.
+    items = [item(51, 1, "An Ordinance " + EIGHT + " Series 2016A"), item(52, 2, "iota")]
+    body = "alpha beta gamma epsilon ordinance Series 2016-B"
+    for names, reason in ((EVERY_REFUSAL, "thin_text"), (("kind_differs", "series_differs"), "kind_differs"),
+                          (("series_differs",), "series_differs"), (("series_differs", "thin_text"), "thin_text"),
+                          (("kind_differs",), "kind_differs"), (("thin_text",), "thin_text")):
+        _refusals(monkeypatch, *names)
+        assert _one(body, items, moved="moved the same").reason == reason, names
+    _refusals(monkeypatch)
+    proposal = _one(body, items, moved="moved the same")
+    assert (proposal.kind, proposal.method, proposal.item_ids) == ("link", "text", (51,))
+
+
+def test_a_token_still_names_an_item_whose_words_are_thin():
+    # An amount that stands in one item names it at a score under the thin score with no own pair shared:
+    # the refusals are of links by words alone.
+    items = [item(51, 1, EIGHT + " $12,345.67"), item(52, 2, "iota")]
+    proposal = _one("alpha gamma epsilon eta $12,345.67", items, moved="moved the same")
+    assert _why(proposal) == ("link", "amount", (51,), "12345.67")
+    assert _one("alpha gamma epsilon eta beta zeta", items, moved="moved the same").reason == "thin_text"
+
+
+def test_a_link_by_agenda_order_is_refused_as_a_link_by_text_is(monkeypatch):
+    # The case of `test_order_chooses_among_the_items_over_the_floor_and_no_other`, with the five words the
+    # unit holds of the item in an order that makes no pair of the item's.
+    items = _placed(item(71, 0, NATO), item(72, 0, RADIO), item(73, 0, "zulu"))
+    text = _meeting(PAVING, "alfa charlie echo bravo delta juliet kilo lima mike", LIBRARY)
+    proposals = _propose(text, items)
+    assert _why(proposals[1]) == ("unlinked", "thin_text", (), "item 71 at 0.556, 0 of its 8 own pairs")
+    _refusals(monkeypatch)
+    assert _why(_propose(text, items)[1]) == ("link", "text+order", (71,), "0.556 over 0.444")
+
+
+def test_the_score_of_a_link_by_order_is_the_score_of_the_item_order_took(monkeypatch):
+    # Between the neighbours stands the item the unit holds less well: 5 of 9 words, where the first by
+    # words, which stands after the library item, has 6 of 9. The thin score is asked of the item order
+    # took (0.556), not of the first by words (0.667, which is over it).
+    items = _placed(item(71, 0, NATO), item(72, 0, "zulu"))
+    items.append({**item(73, 5, RADIO), "position": 5})
+    most = " juliet kilo lima mike november oscar"
+    held = _meeting(PAVING, "alfa bravo charlie delta echo" + most, LIBRARY)
+    assert _why(_propose(held, items)[1]) == ("link", "text+order", (71,), "0.667 over 0.556")
+    thin = _meeting(PAVING, "alfa charlie echo bravo delta" + most, LIBRARY)
+    assert _why(_propose(thin, items)[1]) == ("unlinked", "thin_text", (), "item 71 at 0.556, 0 of its 8 own pairs")
+
+
+def test_a_link_by_the_series_rule_is_refused_as_a_link_by_text_is(monkeypatch):
+    # The Grants budget's item names a series of warrants and the document another.
+    agenda = [{**row, "description": row["description"] + " Series 2016A"} if row["item_id"] == 62 else row
+              for row in SERIES_AGENDA]
+    proposal = _one(_budget("Grants") + " Series 2016-B", agenda)
+    assert _why(proposal) == ("unlinked", "series_differs", (), "item 62: 2016B against 2016A")
+    assert _why(_one(_budget("Grants") + " Series 2016-A", agenda)) == (
+        "link", "text+series", (62,), "0.667 over 0.000")
+    _refusals(monkeypatch)
+    assert _why(_one(_budget("Grants") + " Series 2016-B", agenda)) == (
+        "link", "text+series", (62,), "0.667 over 0.000")
+
+
+def test_agenda_order_does_not_place_a_unit_the_series_rule_named_an_item_for_and_a_refusal_took(monkeypatch):
+    # Paving (place 1), Capital (2), library (3), Grants (4), Debt (5). The second document is the Grants
+    # budget, which the series rule names and `series_differs` refuses; between its neighbours' items
+    # stands the Capital budget alone, and order is not asked: the refusal is the unit's answer.
+    agenda = [SERIES_AGENDA[0], SERIES_AGENDA[1], SERIES_AGENDA[3],
+              {**SERIES_AGENDA[2], "description": SERIES_AGENDA[2]["description"] + " Series 2016A"}, SERIES_AGENDA[4]]
+    agenda = [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(agenda, start=1)]
+    text = _meeting(PAVING, _budget("Grants") + " Series 2016-B", LIBRARY)
+    assert _why(_propose(text, agenda)[1]) == ("unlinked", "series_differs", (), "item 62: 2016B against 2016A")
+    _refusals(monkeypatch)
+    assert _propose(text, agenda)[1].method == "text+series"
+
+
+def test_a_unit_whose_link_was_refused_is_no_neighbour_of_agenda_order(monkeypatch):
+    # The budget that names no fund stands between the paving document and the library's. The library's
+    # link is refused, so the budget has no neighbour after it and order gives it nothing.
+    bonded = [{**row, "description": row["description"] + " Series 2016A"} if row["item_id"] == 12 else row
+              for row in BUDGETS]
+    text = _meeting(PAVING, SAME_BUDGET, LIBRARY + " Series 2016-B")
+    proposals = _propose(text, bonded)
+    assert [_why(p)[:3] for p in proposals] == [
+        ("link", "text", (11,)), ("unlinked", "two_or_more", ()), ("unlinked", "series_differs", ())]
+    _refusals(monkeypatch)
+    assert [_why(p)[:3] for p in _propose(text, bonded)] == [
+        ("link", "text", (11,)), ("link", "text+order", (61,)), ("link", "text", (12,))]
+
+
+def test_the_consent_agendas_vote_takes_a_consent_item_whose_own_link_was_refused(monkeypatch):
+    # A resolution from the floor shares stock words with a consent item and no pair of the item's own.
+    stock = item(25, 5, "A Resolution " + EIGHT, consent=True)
+    agenda = [*CONSENT_AGENDA[:3], stock]
+    text = ("REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.")
+            + document("300-16", "alpha gamma epsilon eta", moved="moved the same"))
+    block, floor = _propose(text, agenda)
+    assert _why(floor) == ("unlinked", "thin_text", (), "item 25 at 0.500, 0 of its 8 own pairs")
+    assert (_shape(block), block.evidence) == (("link", "consent_section", (21, 22, 23, 25), None), "4 consent items")
+    _refusals(monkeypatch)
+    block, floor = _propose(text, agenda)
+    assert (floor.method, floor.item_ids, block.item_ids) == ("text", (25,), (21, 22, 23))
+
+
+def test_every_vote_of_a_unit_whose_link_was_refused_is_unlinked_with_the_reason():
+    text = ("REGULAR MEETING\n"
+            + document("100-16", "alpha beta gamma epsilon", moved=UC.replace("made", "then made"), declared=UC_DECLARED)
+            + SAID)
+    first, second = _propose(text, THIN_AGENDA)
+    assert (first.unit, second.unit) == (0, 0)
+    assert _why(first)[:3] == _why(second)[:3] == ("unlinked", "thin_text", ())
+    assert first.evidence == second.evidence
+
+
+# The links that must go, on the minutes of the meetings they were made in. Each test shows the link
+# the matcher gave before the refusal by taking the refusal out of force.
+
+def test_the_recognition_of_clip_992_is_not_linked_to_the_notice_of_a_veto(monkeypatch):
+    # Indexes 0 and 1 (stored votes 5426 and 5427; row 74 of the pilot's first tuning sample, `wrong` in
+    # the operator's column). Resolution No. 1592-16 congratulates a Paralympian; `text` gave it item 107,
+    # `Notice from the City Clerk of the Mayor's Veto of Resolution No. 1515-16`, at 0.520. Of the item's
+    # fifteen own pairs the unit holds `city clerk` and `resolution no`.
+    thin = "item 30968 at 0.520, 2 of its 15 own pairs"
+    assert _took("992", {0, 1}) == [(0, 0, "thin_text", None, thin), (1, 0, "thin_text", None, thin)]
+    _refusals(monkeypatch, "series_differs")
+    assert _took("992", {0, 1}) == [(0, 0, "text", "107", "0.520 over 0.178"), (1, 0, "text", "107", "0.520 over 0.178")]
+
+
+def test_the_condolence_of_clip_980_is_not_linked_to_the_ordinance_that_rescinds_another(monkeypatch):
+    from docket.analysis import vote_item_match
+
+    # Indexes 19 and 20 (stored votes 5533 and 5534; in no sample, read against the minutes). Resolution
+    # No. 1110-16 expresses condolences `adopted by reference`; `text` gave it item 12, `An Ordinance
+    # rescinding Ordinance No. 15-9, adopted by the Council January 27, 2015`, at 0.540. The one own pair
+    # shared is `adopted by`.
+    thin = "item 31642 at 0.540, 1 of its 15 own pairs"
+    assert _took("980", {19, 20}) == [(19, 19, "thin_text", None, thin), (20, 19, "thin_text", None, thin)]
+    # With no link thin and the kind rule in force, the kind rule alone takes it: a resolution, an ordinance.
+    monkeypatch.setattr(vote_item_match, "THIN_PAIRS", 0)
+    assert [took[2:] for took in _took("980", {19, 20})] == [("text", "12", "0.540 over 0.153")] * 2
+    _refusals(monkeypatch, *EVERY_REFUSAL)
+    kind = "item 31642: RESOLUTION NO. against An Ordinance"
+    assert _took("980", {19, 20}) == [(19, 19, "kind_differs", None, kind), (20, 19, "kind_differs", None, kind)]
+
+
+def test_the_floor_resolution_of_clip_1003_is_not_linked_to_a_demolition(monkeypatch):
+    # Indexes 0 and 1 (stored votes 5282 and 5283; row 84 of the pilot's final sample, `wrong` in the
+    # operator's column). Resolution No. 2433-16 opposes statewide Amendment 14; `text` gave it item 23,
+    # a resolution finding the structure at 14 Center Place S.W. unsafe, at 0.510 over 0.351. The item
+    # has two own pairs in all (the address) and the unit holds neither: `thin_text` takes it.
+    thin = "item 29828 at 0.510, 0 of its 2 own pairs"
+    assert _took("1003", {0, 1}) == [(0, 0, "thin_text", None, thin), (1, 0, "thin_text", None, thin)]
+    # Item 23 is a consent item, and the consent agenda's vote (index 2) takes it again.
+    text, items = _fixture("1003")
+    assert 29828 in _propose(text, items)[2].item_ids
+    _refusals(monkeypatch, "series_differs")
+    assert [took[2:] for took in _took("1003", {0, 1})] == [("text", "23", "0.510 over 0.351")] * 2
+    assert 29828 not in _propose(text, items)[2].item_ids
+
+
+def test_the_bond_ordinance_of_clip_949_is_not_linked_to_the_bonds_of_another_series(monkeypatch):
+    # Indexes 7 and 8 (stored votes 5737 and 5738; rows 73 and 40 of the pilot's final sample, `cannot
+    # tell` in the operator's column). Ordinance No. 16-61 issues `$42,735,000 GENERAL OBLIGATION REFUNDING
+    # BONDS, SERIES 2016-B` and refunds the `Series 2007-A` warrants; item 57 is `$23,990,000.00 General
+    # Obligation Refunding Bonds, Series 2016A`. At 0.845 with eleven own pairs shared it is not thin.
+    differs = "item 32421: 2007A 2016B against 2016A"
+    assert _took("949", {7, 8}) == [(7, 7, "series_differs", None, differs), (8, 7, "series_differs", None, differs)]
+    _refusals(monkeypatch, "thin_text")
+    assert [took[2:] for took in _took("949", {7, 8})] == [("text", "57", "0.845 over 0.574")] * 2
+
+
+# The links that must stay, each read right by a blind reading of the pilot or against the minutes.
+
+def test_the_links_by_words_that_are_right_at_a_low_score_stay():
+    # Clip 943, indexes 4 and 5 (stored votes 5809 and 5810): two appointments to the Birmingham Library
+    # Board, item 14, at 0.508; five own pairs shared (`library board`, `december 31`, `31 2020`).
+    assert _took("943", {4, 5}) == [(4, 4, "text", "14", "0.508 over 0.173"), (5, 5, "text", "14", "0.508 over 0.173")]
+    # Clip 937, indexes 8 to 10 (5875 to 5877): three members of the Civil Rights Institute's board, item 34.
+    assert _took("937", {8, 9, 10}) == [(index, index, "text", "34", "0.519 over 0.208") for index in (8, 9, 10)]
+    # Clip 468, indexes 4 and 5 (9562 and 9563; read item 14 in both tuning samples): the ordinance to
+    # dedicate George Ward Park, by agenda order at 0.528, three own pairs shared, the fewest that pass.
+    assert _took("468", {4, 5}) == [(4, 4, "text+order", "14", "0.528 over 0.394"),
+                                    (5, 4, "text+order", "14", "0.528 over 0.394")]
+    # Clip 477, index 7 (9495; read item 25 in both tuning samples): directors of the Medical Clinic
+    # Board, at 0.583, three own pairs shared (`june 7`, `7 2014`, `7 2016`).
+    assert _took("477", {7}) == [(7, 7, "text", "25", "0.583 over 0.181")]
+    # Clip 451, index 22 (9681): the intent to support the Genesis Corporation, item 40, at 0.543, four shared.
+    assert _took("451", {22}) == [(22, 22, "text", "40", "0.543 over 0.215")]
+
+
+def test_a_link_with_no_own_pair_shared_stays_over_the_thin_score(monkeypatch):
+    from docket.analysis import vote_item_match
+
+    # Clip 971, index 1 (stored vote 5565): a resolution recognising the Principal of Inglenook K-8 School,
+    # on the agenda in other words (item 37, `supporting the Principal and Staff of Inglenook Elementary
+    # School`), at 0.657. It shares no own pair with its item and stays because its score is over 0.60.
+    assert _took("971", {1}) == [(1, 1, "text", "37", "0.657 over 0.263")]
+    monkeypatch.setattr(vote_item_match, "THIN_SCORE", 0.66)
+    assert _took("971", {1}) == [(1, 1, "thin_text", None, "item 31855 at 0.657, 0 of its 11 own pairs")]
+
+
+def test_the_warrants_of_clip_944_print_the_same_two_series_on_both_sides():
+    # Indexes 11 and 12 (stored votes 5794 and 5795): the minutes and item 20 both print `Series 2007-A`
+    # and `Series 2016-B`.
+    assert _took("944", {11, 12}) == [(11, 11, "text", "20", "0.990 over 0.811"), (12, 11, "text", "20", "0.990 over 0.811")]
+
+
+def test_the_ordinance_of_clip_1541_that_the_agenda_calls_a_resolution_keeps_its_item(monkeypatch):
+    # Index 5 (stored vote 2578; row 150 of the pilot's final sample, read item 25). The agenda prints item
+    # 25 as `A Resolution approving and authorizing the Mayor to execute a Redevelopment Agreement ... Black
+    # & White Photography`, and the minutes adopt it as ORDINANCE NO. 22-48, at 0.990 with 100 of the
+    # item's 102 own pairs. As built the link stands. With the kind rule in force it would go: this is
+    # the right link the rule cost on the old years, and why the rule is not in force.
+    assert _took("1541", {5}) == [(5, 5, "text", "25", "0.990 over 0.291")]
+    _refusals(monkeypatch, *EVERY_REFUSAL)
+    assert _took("1541", {5}) == [(5, 5, "kind_differs", None, "item 52800: ORDINANCE NO. against A Resolution")]
