@@ -6,15 +6,21 @@ Covers:
   - TestPollBatch: ended/in_progress status handling
   - TestGetStage1Facts: DB read with missing / present rows
   - TestPersistBatchResult: result_status update + parent batch status
+  - TestStage2BadgeList: a Stage 2 request lists its city's policy badges
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import json
+import uuid
+from contextlib import contextmanager
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
 
+from docket.ai.backfill_driver import iterate_pending_items
 from docket.ai.batches import (
     BatchStatus,
     build_stage1_request,
@@ -27,6 +33,7 @@ from docket.ai.batches import (
 )
 from docket.ai.extraction_schema import StructuredFacts
 from docket.db import db
+from docket.services.badges import cache_clear_for_city, get_enabled_policy_slugs
 
 
 # ---------------------------------------------------------------------------
@@ -44,6 +51,8 @@ def make_item(**kw):
         'topic': 'contracts',
         'is_consent': False,
         'city_name': 'Birmingham',
+        # No row has this id, so the Stage 2 message lists no badge.
+        'city_id': 0,
     }
     defaults.update(kw)
     return type('Item', (), defaults)()
@@ -539,6 +548,123 @@ class TestSubmitBatch:
                 cur.execute(
                     "DELETE FROM municipalities WHERE slug = 'test_batches_muni'"
                 )
+
+
+# ---------------------------------------------------------------------------
+# TestStage2BadgeList — plan `four-debts-before-the-big-jobs`, M2
+# ---------------------------------------------------------------------------
+
+_BADGE_FACTS = {
+    'funding_source': 'general_fund',
+    'counterparty': 'BadgeListVendor',
+    'procurement_method': 'competitive',
+    'location': None,
+    'action_type': 'contract_award',
+    'next_steps': {},
+    'parcels_affected': None,
+    'acres_affected': None,
+}
+
+
+@contextmanager
+def _extracted_item(*, badge: str | None = None):
+    """One extracted item with Stage 1 facts on `test_batches_muni`, with
+    `badge` enabled for that city when given. Yields an object with `item_id`,
+    `city_id`, `dates` (a range holding the meeting) and `batch_id` (the id a
+    mocked submit returns). Everything is deleted on the way out."""
+    seed = SimpleNamespace(batch_id=f'msgbatch_badges_{uuid.uuid4().hex}')
+    meeting_id = seed.item_id = seed.city_id = None
+    try:
+        with db() as conn, conn.cursor() as cur:
+            meeting_id, seed.item_id = _insert_meeting_and_item(cur, "Badge list item")
+            cur.execute(
+                "UPDATE agenda_items SET processing_status = 'extracted', "
+                "extracted_facts = %s::jsonb WHERE id = %s",
+                [json.dumps(_BADGE_FACTS), seed.item_id],
+            )
+            cur.execute(
+                "SELECT municipality_id, meeting_date FROM meetings WHERE id = %s",
+                [meeting_id],
+            )
+            seed.city_id, day = cur.fetchone()
+            if badge is not None:
+                cur.execute(
+                    "INSERT INTO priority_badges_config (city_id, template_slug, enabled) "
+                    "VALUES (%s, %s, TRUE)",
+                    [seed.city_id, badge],
+                )
+        cache_clear_for_city(seed.city_id)
+        seed.dates = (day - dt.timedelta(days=1), day + dt.timedelta(days=1))
+        yield seed
+    finally:
+        with db() as conn, conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM priority_badges_config WHERE city_id = %s", [seed.city_id])
+            cur.execute(
+                "DELETE FROM ai_batches WHERE anthropic_batch_id = %s", [seed.batch_id])
+            cur.execute("DELETE FROM agenda_items WHERE id = %s", [seed.item_id])
+            cur.execute("DELETE FROM meetings WHERE id = %s", [meeting_id])
+            cur.execute("DELETE FROM municipalities WHERE slug = 'test_batches_muni'")
+        cache_clear_for_city(seed.city_id)
+
+
+def _yielded_item(seed):
+    chunks = iterate_pending_items(seed.dates, stage='stage2')
+    (item,) = [it for chunk in chunks for it in chunk if it.id == seed.item_id]
+    return item
+
+
+@contextmanager
+def _mocked_anthropic(batch_id: str):
+    """Yields the mocked `messages.batches.create`."""
+    with patch('docket.ai.batches.anthropic.Anthropic') as mock_cls, \
+         patch('docket.config.ANTHROPIC_API_KEY', 'test-key'):
+        create = mock_cls.return_value.messages.batches.create
+        create.return_value.id = batch_id
+        yield create
+
+
+def _badge_line(create) -> str:
+    """The badge line of the one request passed to `create`."""
+    (request,) = create.call_args.kwargs['requests']
+    content = request['params']['messages'][0]['content']
+    (line,) = [ln for ln in content.split("\n")
+               if ln.startswith("Available policy badge slugs:")]
+    return line
+
+
+class TestStage2BadgeList:
+    def test_a_yielded_stage2_item_carries_its_city_id(self):
+        with _extracted_item() as seed:
+            assert _yielded_item(seed).city_id == seed.city_id
+
+    def test_stage2_batch_request_lists_the_citys_enabled_policy_badges(self):
+        with _extracted_item(badge='housing_stability') as seed:
+            item = _yielded_item(seed)
+            with _mocked_anthropic(seed.batch_id) as create:
+                submit_batch([item], 'stage2', 'wave2')
+            line = _badge_line(create)
+            assert line == "Available policy badge slugs: housing_stability"
+            assert line == "Available policy badge slugs: " + ", ".join(
+                get_enabled_policy_slugs(item.city_id))
+
+    def test_stage2_batch_request_for_a_city_with_no_enabled_badge_reads_none(self):
+        with _extracted_item() as seed:
+            with _mocked_anthropic(seed.batch_id) as create:
+                submit_batch([_yielded_item(seed)], 'stage2', 'wave2')
+            assert _badge_line(create) == "Available policy badge slugs: (none)"
+
+    @pytest.mark.parametrize('city_id', ['missing', 'none'])
+    def test_stage2_submit_refuses_an_item_with_no_city_id(self, city_id):
+        with _extracted_item() as seed:
+            item = make_item(id=seed.item_id, city_id=None)
+            if city_id == 'missing':
+                del type(item).city_id
+                assert not hasattr(item, 'city_id')
+            with _mocked_anthropic(seed.batch_id) as create:
+                with pytest.raises(ValueError, match="has no city_id"):
+                    submit_batch([item], 'stage2', 'wave2')
+            create.assert_not_called()
 
 
 # ---------------------------------------------------------------------------

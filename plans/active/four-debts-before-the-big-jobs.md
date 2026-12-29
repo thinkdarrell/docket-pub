@@ -368,6 +368,18 @@ M1 evidence (milestone session of 2026-12-29 UTC, in `/home/user/docket-pub/.cla
           verify: all 7 checks passed in 352s.
         For later milestones: the numbers spent here are decision 0172 and debt row D283.
 
+M2 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
+
+        Start, at efdd936, tree clean, before any edit: ./tools/verify
+          verify: 327s of the 480 s budget (AGENTS.md Commands).
+          verify: all 7 checks passed in 327s.
+        Failing tests, the by-hand run of Concrete Steps with tests/unit/test_batches.py, before any change under src/:
+          FAILED ...::test_a_yielded_stage2_item_carries_its_city_id
+          FAILED ...::test_stage2_batch_request_lists_the_citys_enabled_policy_badges
+          FAILED ...::test_stage2_submit_refuses_an_item_with_no_city_id[missing]
+          FAILED ...::test_stage2_submit_refuses_an_item_with_no_city_id[none]
+          4 failed, 27 passed, 1 warning in 2.14s   (pytest exit 1)
+
 ## Interfaces and Dependencies
 
 No new library, table, column, setting or migration. Signatures at the end of each milestone:
