@@ -2307,6 +2307,13 @@ def test_the_sample_of_links_takes_thirty_of_each_method_and_twenty_votes_with_n
         "drawn": {"consent_section": 3, "amount": 3, "case_number": 0, "cited_number": 0, "text": 30,
                   "amount+order": 0, "case_number+order": 0, "cited_number+order": 0, "text+order": 0, "text+series": 0},
         "unlinked": {"2010": 28, "2016": 4}, "unlinked_drawn": {"2010": 20, "2016": 4},
+        "other_years": 0, "passed_over": 0,
+        "sizes": {"consent_section": 30, "amount": 30, "case_number": 30, "cited_number": 30, "text": 30,
+                  "amount+order": 30, "case_number+order": 30, "cited_number+order": 30, "text+order": 30,
+                  "text+series": 30},
+        "consent_votes": 1, "consent_votes_drawn": 1, "consent_most": 3,
+        "no_item": 2, "no_item_drawn": sum(1 for row in rows if row["proposal"] == "no_item"),
+        "meetings": {"tuning": {"meetings": 2, "with_a_row": 2}},
     }
 
 
@@ -2345,7 +2352,7 @@ def test_a_keyed_row_holds_the_proposal_and_a_blind_row_does_not(m5):
     rows = {row["vote_id"]: row for row in sample["rows"]}
     blind = {(row["vote_id"], row["asks"]): row for row in sample["blind"]}
     assert all(tuple(row) == LINK_COLUMNS for row in sample["rows"])
-    assert all(tuple(row) == (*BLIND_LINK_COLUMNS, "words", "asked") for row in sample["blind"])
+    assert all(tuple(row) == (*BLIND_LINK_COLUMNS, "words", "asked", "at") for row in sample["blind"])
     text_row = next(row for row in sample["rows"] if row["stratum"] == "text")
     assert {k: text_row[k] for k in LINK_COLUMNS[3:]} == {
         "clip": "448", "meeting_date": "2010-02-16", "proposal": "link", "method": "text", "reason": None,
@@ -2470,7 +2477,7 @@ def _m5_draw(m5: dict, capsys) -> tuple[Path, Path, Path]:
 def test_script_sample_links_writes_the_blind_pair_and_the_keyed_file(m5, capsys):
     sheet, blind, keyed = _m5_draw(m5, capsys)
     assert capsys.readouterr().out.splitlines() == [
-        "lines=76 of clips left out=0",
+        "lines=76 of clips left out=0 of years not named=0 of votes passed over=0",
         "consent_section: links=3 drawn=3 short of 30=27",
         "amount: links=3 drawn=3 short of 30=27",
         "case_number: links=0 drawn=0 short of 30=30",
@@ -2481,8 +2488,10 @@ def test_script_sample_links_writes_the_blind_pair_and_the_keyed_file(m5, capsys
         "cited_number+order: links=0 drawn=0 short of 30=30",
         "text+order: links=0 drawn=0 short of 30=30",
         "text+series: links=0 drawn=0 short of 30=30",
+        "consent_section: votes=1 with a link drawn=1 most links drawn of one vote=3",
         "2010: votes with no link=28 drawn=20 short of 20=0",
         "2016: votes with no link=4 drawn=4 short of 20=16",
+        "tuning: meetings=2 with a row=2",
         "rows=60 links=36 votes with no link=24",
         f"wrote: {sheet} rows=60", f"wrote: {blind} rows=60", f"wrote: {keyed} rows=60",
     ]
@@ -2556,10 +2565,12 @@ def test_script_sample_links_takes_its_limits_and_the_clips_to_leave_out(m5, cap
                    "--class", "tuning", "--key", "k", "--per-method", "2", "--unlinked-per-year", "3",
                    "--leave-out", "936", "--out", m5["prefix"]) == 0
     printed = capsys.readouterr().out.splitlines()
-    assert printed[0] == "lines=76 of clips left out=4"
+    assert printed[0] == "lines=76 of clips left out=4 of years not named=0 of votes passed over=0"
     assert printed[5] == "text: links=40 drawn=2 short of 2=0"
     assert printed[10] == "text+series: links=0 drawn=0 short of 2=2"
-    assert printed[11:13] == ["2010: votes with no link=28 drawn=3 short of 3=0", "rows=9 links=6 votes with no link=3"]
+    assert printed[11:15] == ["consent_section: votes=1 with a link drawn=1 most links drawn of one vote=2",
+                              "2010: votes with no link=28 drawn=3 short of 3=0",
+                              "tuning: meetings=1 with a row=1", "rows=9 links=6 votes with no link=3"]
 
 
 # The comparison.
@@ -2665,3 +2676,705 @@ def test_script_compare_links_writes_the_verdicts_into_the_keyed_file(m5, capsys
     assert "is not a blind file" in capsys.readouterr().err
     assert _script("compare-links", "--blind", blind, "--keyed", blind) == 2
     assert "is not a keyed file" in capsys.readouterr().err and keyed.read_bytes() == written
+
+
+# --- Plan `birmingham-vote-linking-fixes`, M6: a sample over several classes, a size for each method, a
+# cap for each consent vote, every vote proposed no item, votes and years passed over, a sheet that shows
+# the head and the foot of long words; and `merge-readings`, one blind table from two readings and a third.
+# The lines are built here or are the proposals of two tuning meetings of the old years (clips 944 and
+# 1602, whose minutes and item lines the matcher's tests keep). No line of a held meeting is read.
+
+def _m6_consent_items(count: int = 10) -> list[dict]:
+    return [_m5_item("448", "2010-02-16", 900 + n, 20 + n, f"A Resolution fixing assessment number {n}.", consent=True)
+            for n in range(count)]
+
+
+def _m6_consent_lines() -> list[dict]:
+    """Three consent agenda votes of five, four and one links, at the consent vote of clip 448."""
+    base = next(line for line in _m5_proposed() if line["vote_id"] == 2000)
+    return [{**base, "vote_id": 2000, "item_ids": [900, 901, 902, 903, 904]},
+            {**base, "vote_id": 2001, "item_ids": [905, 906, 907, 908]},
+            {**base, "vote_id": 2002, "item_ids": [909]}]
+
+
+def _m6_strata(sample: dict) -> dict:
+    strata = [row["stratum"] for row in sample["rows"]]
+    return {stratum: strata.count(stratum) for stratum in sorted(set(strata))}
+
+
+def test_one_sample_is_drawn_over_the_two_held_classes_together(m5):
+    from docket.services.vote_pilot import sample_links
+
+    lines = [*_m5_rematch(m5, "held_out")["lines"], *_m5_rematch(m5, "reserve")["lines"]]
+    sample = sample_links(lines, M5_ITEMS, ("held_out", "reserve"), m5["cache"], "fixes-final")
+    assert sorted((row["clip"], row["vote_id"], row["stratum"]) for row in sample["rows"]) == [
+        ("441", 4410, "text"), ("441", 4411, "2010"), ("443", 4430, "text")]
+    assert sample["counts"]["meetings"] == {"held_out": {"meetings": 1, "with_a_row": 1},
+                                            "reserve": {"meetings": 1, "with_a_row": 1}}
+    assert sample["counts"]["lines"] == 3
+    # One class given as a list is the class given by its name.
+    assert sample_links(lines[:1], M5_ITEMS, ["held_out"], m5["cache"], "k")["rows"] == sample_links(
+        lines[:1], M5_ITEMS, "held_out", m5["cache"], "k")["rows"]
+    # A class named that holds no line is counted as holding none.
+    only = sample_links(lines[:1], M5_ITEMS, ("held_out", "reserve"), m5["cache"], "k")["counts"]["meetings"]
+    assert only == {"held_out": {"meetings": 1, "with_a_row": 1}, "reserve": {"meetings": 0, "with_a_row": 0}}
+
+
+def test_a_sample_of_several_classes_refuses_what_is_not_of_them(m5):
+    from docket.services.vote_pilot import sample_links
+
+    held = _m5_rematch(m5, "held_out")["lines"]
+    reserve = _m5_rematch(m5, "reserve")["lines"]
+    tuning = _m5_proposed()[:1]
+    with pytest.raises(ValueError, match="a line of a reserve meeting in a sample of class held_out"):
+        sample_links([*held, *reserve], M5_ITEMS, ("held_out",), m5["cache"], "k")
+    with pytest.raises(ValueError, match="a line of a tuning meeting in a sample of classes held_out, reserve"):
+        sample_links([*held, *reserve, *tuning], M5_ITEMS, ("held_out", "reserve"), m5["cache"], "k")
+    # Tuning meetings and held meetings are never one sample, whatever the lines.
+    for classes in (("tuning", "held_out"), ("reserve", "tuning"), ("held_out", "reserve", "tuning")):
+        with pytest.raises(ValueError, match="class tuning with a held class"):
+            sample_links(held, M5_ITEMS, classes, m5["cache"], "k")
+    with pytest.raises(ValueError, match="class held: a class is one of"):
+        sample_links(held, M5_ITEMS, ("held_out", "held"), m5["cache"], "k")
+    with pytest.raises(ValueError, match="no class named"):
+        sample_links(held, M5_ITEMS, (), m5["cache"], "k")
+    with pytest.raises(ValueError, match="a line of clip 952, which shares its minutes"):
+        sample_links([*held, *reserve, {**held[0], "vote_id": 1, "clip": "952"}], M5_ITEMS, ("held_out", "reserve"),
+                     m5["cache"], "k")
+    # A twin of the second class named is refused as one of the first is.
+    with pytest.raises(ValueError, match="a line of clip 953, which shares its minutes"):
+        sample_links([*held, {**reserve[0], "vote_id": 1, "clip": "953"}], M5_ITEMS, ("held_out", "reserve"),
+                     m5["cache"], "k")
+
+
+def test_a_vote_that_stands_on_two_lines_is_refused(m5):
+    lines = _m5_proposed()
+    with pytest.raises(ValueError, match="vote 1003 stands on two lines"):
+        _m5_sample(m5, lines=[*lines, lines[3]])
+
+
+def test_a_method_takes_its_own_size_where_one_is_given(m5):
+    sample = _m5_sample(m5, per_method=2, method_sizes={"text": 5, "amount": 1}, unlinked_per_year=0)
+    assert _m6_strata(sample) == {"amount": 1, "consent_section": 2, "text": 5}
+    lowest = sorted(range(1000, 1040), key=lambda vote: _m5_link_key("tuning-links-1", vote, 804))[:5]
+    assert sorted(row["vote_id"] for row in sample["rows"] if row["stratum"] == "text") == sorted(lowest)
+    sizes = sample["counts"]["sizes"]
+    assert (sizes["text"], sizes["amount"], sizes["consent_section"], sizes["text+series"]) == (5, 1, 2, 2)
+    # A size over what there is draws all there is; a size of none draws none.
+    sample = _m5_sample(m5, per_method=2, method_sizes={"text": 100, "consent_section": 0}, unlinked_per_year=0)
+    assert _m6_strata(sample) == {"amount": 2, "text": 40}
+    with pytest.raises(ValueError, match="method words: a method is one of consent_section, amount"):
+        _m5_sample(m5, method_sizes={"words": 5})
+
+
+def test_no_consent_vote_gives_more_links_than_the_cap(m5):
+    from docket.services.vote_pilot import sample_links
+
+    lines, items = _m6_consent_lines(), [*M5_ITEMS, *_m6_consent_items()]
+    links = sorted(((vote["vote_id"], item) for vote in lines for item in vote["item_ids"]),
+                   key=lambda link: _m5_link_key("k", *link))
+
+    def drawn(**more) -> list[tuple]:
+        sample = sample_links(lines, items, "tuning", m5["cache"], "k", **more)
+        return sorted(((row["vote_id"], row["item_id"]) for row in sample["rows"]),
+                      key=lambda link: _m5_link_key("k", *link))
+
+    assert drawn() == links                                          # no cap: all ten
+    capped = drawn(consent_per_vote=2)
+    assert [vote for vote, _item in capped].count(2000) == 2 and [vote for vote, _item in capped].count(2001) == 2
+    assert len(capped) == 5 and (2002, 909) in capped
+    # The links a vote gives are its own with the lowest md5, and a link passed over for the cap gives its
+    # place to the next of another vote: three are drawn where the size is three.
+    expected, taken = [], {}
+    for vote, item in links:
+        if taken.get(vote, 0) < 1 and len(expected) < 3:
+            expected.append((vote, item))
+            taken[vote] = taken.get(vote, 0) + 1
+    assert drawn(consent_per_vote=1, method_sizes={"consent_section": 3}) == expected and len(expected) == 3
+    assert drawn(consent_per_vote=1, method_sizes={"consent_section": 2}) == expected[:2]
+    counts = sample_links(lines, items, "tuning", m5["cache"], "k", consent_per_vote=2)["counts"]
+    assert (counts["consent_votes"], counts["consent_votes_drawn"], counts["consent_most"]) == (3, 3, 2)
+    assert (counts["links"]["consent_section"], counts["drawn"]["consent_section"]) == (10, 5)
+    counts = sample_links(lines, items, "tuning", m5["cache"], "k", consent_per_vote=4,
+                          method_sizes={"consent_section": 1})["counts"]
+    assert (counts["consent_votes"], counts["consent_votes_drawn"], counts["consent_most"]) == (3, 1, 1)
+    # The cap is the consent agenda's alone: forty votes of one item by `text` are not held to it.
+    assert _m6_strata(_m5_sample(m5, consent_per_vote=1))["text"] == 30
+    with pytest.raises(ValueError, match="at most 0 links of a consent vote"):
+        drawn(consent_per_vote=0)
+
+
+def test_every_vote_proposed_no_item_is_drawn_beside_the_unlinked_of_each_year(m5):
+    sample = _m5_sample(m5, unlinked_per_year=3, all_no_item=True, per_method=1)
+    assert _m6_strata(sample) == {"2010": 3, "2016": 3, "amount": 1, "consent_section": 1, "no_item": 2, "text": 1}
+    rows = sample["rows"]
+    assert sorted(row["vote_id"] for row in rows if row["stratum"] == "no_item") == [5000, 5001]
+    assert all(row["proposal"] == "no_item" and row["item_id"] is None for row in rows if row["stratum"] == "no_item")
+    # The votes of a year are then drawn from those proposed `unlinked` alone.
+    unlinked = [*range(4000, 4025), 7000]
+    lowest = sorted(unlinked, key=lambda vote: _m5_link_key("tuning-links-1", vote, ""))[:3]
+    assert sorted(row["vote_id"] for row in rows if row["stratum"] == "2010") == sorted(lowest)
+    assert all(row["proposal"] == "unlinked" for row in rows if row["stratum"] in ("2010", "2016"))
+    counts = sample["counts"]
+    assert (counts["unlinked"], counts["unlinked_drawn"]) == ({"2010": 26, "2016": 4}, {"2010": 3, "2016": 3})
+    assert (counts["no_item"], counts["no_item_drawn"]) == (2, 2)
+    # With no unlinked vote asked for, every vote proposed no item is still drawn.
+    assert _m6_strata(_m5_sample(m5, unlinked_per_year=0, all_no_item=True, per_method=0)) == {"no_item": 2}
+    # Without it a vote proposed no item is one of its year's votes with no link, as before.
+    plain = _m5_sample(m5, unlinked_per_year=28, per_method=0)
+    assert _m6_strata(plain) == {"2010": 28, "2016": 4} and plain["counts"]["no_item_drawn"] == 2
+    # The rows stand in the order of the md5 all the same.
+    keys = [_m5_link_key("tuning-links-1", row["vote_id"], row["item_id"] if row["item_id"] is not None else "")
+            for row in rows]
+    assert keys == sorted(keys)
+
+
+def test_the_votes_named_are_passed_over(m5):
+    passed = {*range(1000, 1010), 2000, 5000, 4001}
+    sample = _m5_sample(m5, exclude_votes=passed, all_no_item=True)
+    assert not passed & {row["vote_id"] for row in sample["rows"]}
+    counts = sample["counts"]
+    assert (counts["passed_over"], counts["left_out"], counts["other_years"]) == (13, 0, 0)
+    assert (counts["links"]["text"], counts["links"]["consent_section"], counts["no_item"]) == (30, 0, 1)
+    assert counts["unlinked"]["2010"] == 25
+    assert _m6_strata(sample) == {"2010": 20, "2016": 4, "amount": 3, "no_item": 1, "text": 30}
+    # An id as a string names the same vote; a vote that is on no line is passed over without a word.
+    again = _m5_sample(m5, exclude_votes=[str(vote) for vote in sorted(passed)] + ["99"], all_no_item=True)
+    assert again["rows"] == sample["rows"]
+
+
+def test_a_draw_of_the_years_named_holds_no_line_of_another_year(m5):
+    # The years of the measurement and two years left out whole (2009 and 2014), whose lines stand in the same file.
+    lines = []
+    for n, year in enumerate(("2009", "2013", "2014", "2018", "2021")):
+        for line in _m5_proposed():
+            lines.append({**line, "vote_id": line["vote_id"] + 10_000 * (n + 1),
+                          "meeting_date": year + line["meeting_date"][4:]})
+    named = ("2013", "2018", "2021")
+    sample = _m5_sample(m5, lines=lines, years=named, all_no_item=True, consent_per_vote=2)
+    assert {row["meeting_date"][:4] for row in sample["rows"]} == set(named)
+    assert {row["meeting_date"][:4] for row in sample["blind"]} == set(named)
+    counts = sample["counts"]
+    assert (counts["lines"], counts["other_years"], counts["left_out"], counts["passed_over"]) == (380, 152, 0, 0)
+    assert sorted(counts["unlinked"]) == sorted(counts["unlinked_drawn"]) == list(named)
+    # What there is to draw is counted over the years named alone: three years of forty links by `text`.
+    assert (counts["links"]["text"], counts["links"]["consent_section"], counts["no_item"]) == (120, 9, 6)
+    assert counts["consent_votes"] == 3 and counts["meetings"] == {"tuning": {"meetings": 2, "with_a_row": 2}}
+    # The draw of three years is not the draw of five cut down: it is drawn from the lines of the three.
+    lowest = sorted((line["vote_id"] for line in lines if line["method"] == "text" and line["meeting_date"][:4] in named),
+                    key=lambda vote: _m5_link_key("tuning-links-1", vote, 804))[:30]
+    assert sorted(row["vote_id"] for row in sample["rows"] if row["stratum"] == "text") == sorted(lowest)
+    # A year as a number is the year; with no year named every year is drawn from.
+    assert _m5_sample(m5, lines=lines, years=(2013, 2018, 2021), all_no_item=True, consent_per_vote=2)["rows"] == sample["rows"]
+    every = _m5_sample(m5, lines=lines)
+    assert {row["meeting_date"][:4] for row in every["rows"]} == {"2009", "2013", "2014", "2018", "2021"}
+    assert every["counts"]["other_years"] == 0
+    # A clip left out and a year not named are counted apart.
+    counts = _m5_sample(m5, lines=lines, years=named, leave_out=("936",))["counts"]
+    assert (counts["left_out"], counts["other_years"]) == (20, 144)
+    with pytest.raises(ValueError, match="year 21: a year is four digits"):
+        _m5_sample(m5, lines=lines, years=("2013", "21"))
+
+
+def test_a_blind_row_says_where_its_words_begin_in_the_minutes(m5):
+    sample = _m5_sample(m5, all_no_item=True)
+    text = M5_MINUTES["448"]
+    blind = {(row["vote_id"], row["asks"]): row for row in sample["blind"] if row["clip"] == "448"}
+    for row in blind.values():
+        first = row["words"].split("\n\n")[0][:80]
+        assert text[row["at"]:].startswith(first), row["vote_id"]
+    text_vote = next(row["vote_id"] for row in sample["rows"] if row["stratum"] == "text")
+    assert blind[(text_vote, "")]["at"] == text.index("The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 2-10")
+    assert text[blind[(2000, "1")]["at"]:].rstrip("\n").startswith(blind[(2000, "1")]["words"])
+    assert text[blind[(5000, "")]["at"]:].startswith("\nCouncilmember Abbott made a motion to go into recess")
+
+
+def _m6_old_years() -> tuple[list[dict], list[dict]]:
+    """The passages lines and the item lines of clips 944 (2016) and 1602 (2022), two tuning meetings."""
+    from docket.analysis.minutes_parser import parse_minutes
+    from docket.services.pilot_snapshot import meeting_class
+
+    lines, items = [], []
+    for clip, day in (("944", "2016-02-23"), ("1602", "2022-10-25")):
+        assert meeting_class(clip) == "tuning"
+        text = (PILOT_MINUTES / f"minutes-{clip}.txt").read_text(encoding="utf-8")
+        for index, vote in enumerate(parse_minutes(text).votes):
+            lines.append({"vote_id": int(clip) * 100 + index, "clip": clip, "meeting_date": day, "class": "tuning",
+                          "index": index, "tally": text[vote.tally_start:vote.block_end].strip(), "item_ids": []})
+        path = PILOT_MINUTES.parents[1] / "items" / "pilot" / f"items-{clip}.jsonl"
+        items += [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    return lines, items
+
+
+def test_the_rehearsals_arguments_on_the_tuning_lines_of_two_old_years():
+    from docket.services.vote_pilot import rematch, sample_links
+
+    lines, items = _m6_old_years()
+    proposed = rematch(lines, items, "tuning", PILOT_MINUTES)["lines"]
+    assert {(line["meeting_date"][:4], line["method"]) for line in proposed if line["method"] == "consent_section"} == {
+        ("2016", "consent_section"), ("2022", "consent_section")}
+    more = {"per_method": 20, "method_sizes": {"consent_section": 30}, "consent_per_vote": 2, "unlinked_per_year": 10,
+            "all_no_item": True}
+    both = sample_links(proposed, items, "tuning", PILOT_MINUTES, "fixes-rehearsal-1", **more)
+    # Two consent votes of 24 and 21 links give two rows each, where thirty were asked.
+    assert both["counts"]["links"]["consent_section"] == 45 and both["counts"]["drawn"]["consent_section"] == 4
+    assert (both["counts"]["consent_votes"], both["counts"]["consent_votes_drawn"], both["counts"]["consent_most"]) == (2, 2, 2)
+    assert both["counts"]["drawn"]["text"] == 16 and both["counts"]["drawn"]["amount"] == 7
+    assert both["counts"]["meetings"] == {"tuning": {"meetings": 2, "with_a_row": 2}}
+    one = sample_links(proposed, items, "tuning", PILOT_MINUTES, "fixes-rehearsal-1", years=("2022",), **more)
+    assert {row["clip"] for row in one["rows"]} == {"1602"} and list(one["agendas"]) == ["1602"]
+    assert one["counts"]["other_years"] == 22 and one["counts"]["drawn"]["consent_section"] == 2
+    assert one["counts"]["drawn"] == {**{method: 0 for method in one["counts"]["drawn"]}, "consent_section": 2,
+                                      "amount": 4, "case_number": 2, "cited_number": 2, "text": 1}
+    assert one["counts"]["unlinked"] == {"2022": 4} and one["counts"]["no_item"] == 0
+    assert one["counts"]["meetings"] == {"tuning": {"meetings": 1, "with_a_row": 1}}
+    text = (PILOT_MINUTES / "minutes-1602.txt").read_text(encoding="utf-8")
+    assert all(text[row["at"]:].startswith(row["words"][:200]) for row in one["blind"])
+    assert sample_links(list(reversed(proposed)), items, "tuning", PILOT_MINUTES, "fixes-rehearsal-1", years=("2022",),
+                        **more)["rows"] == one["rows"]
+
+
+def _m6_proposed_file(m5: dict, lines=None, name: str = "proposed-by-hand.jsonl") -> Path:
+    path = m5["out"].parent / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(line) + "\n" for line in (_m5_proposed() if lines is None else lines)),
+                    encoding="utf-8")
+    return path
+
+
+def test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years(m5, capsys):
+    lines = [*_m5_proposed(), *[{**line, "vote_id": line["vote_id"] + 10_000, "meeting_date": "2014" + line["meeting_date"][4:]}
+                               for line in _m5_proposed()]]
+    proposed = _m6_proposed_file(m5, lines)
+    passed = m5["out"].parent / "passed.txt"
+    passed.write_text("1000\n1001\n\n1002\n", encoding="utf-8")
+    argv = ("sample-links", "--proposed", proposed, "--items", m5["items"], "--cache", m5["cache"], "--class", "tuning",
+            "--key", "fixes-rehearsal-1", "--per-method", "4", "--method-size", "consent_section=2", "--method-size",
+            "text=6", "--consent-per-vote", "1", "--unlinked-per-year", "5", "--all-no-item", "--exclude-votes", passed,
+            "--year", "2010", "--year", "2016", "--out", m5["prefix"])
+    assert _script(*argv) == 0
+    sheet, blind, keyed = Path(f"{m5['prefix']}-blind.md"), Path(f"{m5['prefix']}-blind.tsv"), Path(f"{m5['prefix']}.tsv")
+    assert capsys.readouterr().out.splitlines() == [
+        "lines=152 of clips left out=0 of years not named=76 of votes passed over=3",
+        "consent_section: links=3 drawn=1 short of 2=1",
+        "amount: links=3 drawn=3 short of 4=1",
+        "case_number: links=0 drawn=0 short of 4=4",
+        "cited_number: links=0 drawn=0 short of 4=4",
+        "text: links=37 drawn=6 short of 6=0",
+        "amount+order: links=0 drawn=0 short of 4=4",
+        "case_number+order: links=0 drawn=0 short of 4=4",
+        "cited_number+order: links=0 drawn=0 short of 4=4",
+        "text+order: links=0 drawn=0 short of 4=4",
+        "text+series: links=0 drawn=0 short of 4=4",
+        "consent_section: votes=1 with a link drawn=1 most links drawn of one vote=1 (at most 1)",
+        "2010: votes left unlinked=26 drawn=5 short of 5=0",
+        "2016: votes left unlinked=4 drawn=4 short of 5=1",
+        "no_item: votes=2 drawn=2",
+        "tuning: meetings=2 with a row=2",
+        "rows=21 links=10 votes with no link=11",
+        f"wrote: {sheet} rows=21", f"wrote: {blind} rows=21", f"wrote: {keyed} rows=21",
+    ]
+    keyed_table = _table(keyed)
+    assert {cells[4][:4] for cells in keyed_table[1:]} == {"2010", "2016"}
+    assert not {"1000", "1001", "1002"} & {cells[2] for cells in keyed_table[1:]}
+    assert sorted(cells[1] for cells in keyed_table[1:]).count("no_item") == 2
+    # The blind pair says of no row that it was proposed no item.
+    for body in (sheet.read_text(encoding="utf-8"), blind.read_text(encoding="utf-8")):
+        assert "no_item" not in body and "MARKER" not in body
+    # A second run writes the same bytes.
+    before = [path.read_bytes() for path in (sheet, blind, keyed)]
+    assert _script(*argv) == 0
+    assert [path.read_bytes() for path in (sheet, blind, keyed)] == before
+
+
+def test_script_sample_links_reads_the_votes_to_pass_over_from_a_table_with_a_vote_id_column(m5, capsys):
+    proposed = _m6_proposed_file(m5)
+    assert _script("sample-links", "--proposed", proposed, "--items", m5["items"], "--cache", m5["cache"], "--class",
+                   "tuning", "--key", "fixes-rehearsal-1", "--out", m5["prefix"]) == 0
+    first = _table(Path(f"{m5['prefix']}.tsv"))
+    votes = {cells[2] for cells in first[1:]}
+    capsys.readouterr()
+    # The first sample's keyed file or its blind table names the votes of a second draw to pass over.
+    for table in (Path(f"{m5['prefix']}.tsv"), Path(f"{m5['prefix']}-blind.tsv")):
+        second = m5["out"].parent / "second"
+        assert _script("sample-links", "--proposed", proposed, "--items", m5["items"], "--cache", m5["cache"], "--class",
+                       "tuning", "--key", "fixes-rehearsal-2", "--exclude-votes", table, "--out", second) == 0
+        printed = capsys.readouterr().out.splitlines()
+        assert printed[0] == f"lines=76 of clips left out=0 of years not named=0 of votes passed over={len(votes)}"
+        assert not votes & {cells[2] for cells in _table(Path(f"{second}.tsv"))[1:]}
+    bad = m5["out"].parent / "bad.txt"
+    bad.write_text("1000\nvote 7\n", encoding="utf-8")
+    assert _script("sample-links", "--proposed", proposed, "--items", m5["items"], "--cache", m5["cache"], "--class",
+                   "tuning", "--key", "k", "--exclude-votes", bad, "--out", m5["out"].parent / "third") == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "line 2 is no vote id" in captured.err
+    assert not Path(f"{m5['out'].parent / 'third'}.tsv").exists()
+
+
+def test_script_sample_links_draws_one_sample_from_two_files_of_two_classes(m5, capsys):
+    held, reserve = m5["out"].parent / "held.jsonl", m5["out"].parent / "reserve.jsonl"
+    for klass, path in (("held_out", held), ("reserve", reserve)):
+        assert _script("rematch", "--passages", m5["passages"], "--items", m5["items"], "--cache", m5["cache"],
+                       "--class", klass, "--out", path) == 0
+    capsys.readouterr()
+    argv = ("sample-links", "--proposed", held, "--proposed", reserve, "--items", m5["items"], "--cache", m5["cache"],
+            "--class", "held_out", "--class", "reserve", "--key", "fixes-final", "--out", m5["prefix"])
+    assert _script(*argv) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0] == "lines=3 of clips left out=0 of years not named=0 of votes passed over=0"
+    assert printed[11:16] == ["consent_section: votes=0 with a link drawn=0 most links drawn of one vote=0",
+                              "2010: votes with no link=1 drawn=1 short of 20=19",
+                              "held_out: meetings=1 with a row=1", "reserve: meetings=1 with a row=1",
+                              "rows=3 links=2 votes with no link=1"]
+    assert {cells[3] for cells in _table(Path(f"{m5['prefix']}.tsv"))[1:]} == {"441", "443"}
+    # The two files with one of their classes named, and a tuning file beside a held class, are refused whole.
+    assert _script(*argv[:11], "--key", "k", "--out", m5["out"].parent / "no") == 2
+    assert "a line of a reserve meeting in a sample of class held_out" in capsys.readouterr().err
+    assert _script("sample-links", "--proposed", held, "--items", m5["items"], "--cache", m5["cache"], "--class",
+                   "held_out", "--class", "tuning", "--key", "k", "--out", m5["out"].parent / "no") == 2
+    assert "class tuning with a held class" in capsys.readouterr().err
+    assert _script("sample-links", "--proposed", held, "--items", m5["items"], "--cache", m5["cache"], "--class",
+                   "held_out", "--method-size", "text", "--key", "k", "--out", m5["out"].parent / "no") == 2
+    assert "--method-size text: METHOD=N" in capsys.readouterr().err
+    assert not Path(f"{m5['out'].parent / 'no'}.tsv").exists()
+
+
+def test_the_sheet_shows_the_head_and_the_foot_of_long_words_where_a_length_is_given(m5, capsys):
+    proposed = _m6_proposed_file(m5)
+    argv = ("sample-links", "--proposed", proposed, "--items", m5["items"], "--cache", m5["cache"], "--class", "tuning",
+            "--key", "tuning-links-1", "--out", m5["prefix"])
+    assert _script(*argv) == 0
+    whole = Path(f"{m5['prefix']}-blind.md").read_text(encoding="utf-8")
+    tables = [Path(f"{m5['prefix']}-blind.tsv").read_bytes(), Path(f"{m5['prefix']}.tsv").read_bytes()]
+    assert "not shown" not in whole and "offset" not in whole
+    assert _script(*argv, "--words-shown", "120") == 0
+    cut = Path(f"{m5['prefix']}-blind.md").read_text(encoding="utf-8")
+    # The tables are the same; only the sheet is shorter.
+    assert [Path(f"{m5['prefix']}-blind.tsv").read_bytes(), Path(f"{m5['prefix']}.tsv").read_bytes()] == tables
+    assert len(cut) < len(whole)
+    sample = _m5_sample(m5)
+    row = next(row for row in sample["blind"] if not row["asks"] and len(row["words"]) > 240)
+    section = cut.split(f"## {row['n']}. vote {row['vote_id']}, ")[1].split("\n## ")[0]
+    words, at = row["words"], row["at"]
+    assert (f"The minutes' words for the vote's unit ({len(words)} characters, from offset {at} of "
+            f"`minutes-448.txt`; the first and the last 120 are shown):") in section
+    assert f"    [... {len(words) - 240} characters not shown ...]\n" in section
+    shown = "\n".join(line[4:] for line in section.split("\n") if line.startswith("    "))
+    assert shown.startswith(words[:120].strip("\n").split("\n")[0]) and shown.rstrip("\n").endswith(words[-120:].split("\n")[-1])
+    assert words[120:-120].strip().split("\n")[2] not in section
+    # Words no longer than twice the length are whole, with the offset they begin at: at exactly twice, whole.
+    assert _script(*argv, "--words-shown", str((len(words) + 1) // 2)) == 0
+    longer = Path(f"{m5['prefix']}-blind.md").read_text(encoding="utf-8")
+    section = longer.split(f"## {row['n']}. vote {row['vote_id']}, ")[1].split("\n## ")[0]
+    assert (f"The minutes' words for the vote's unit ({len(words)} characters, from offset {at} of "
+            f"`minutes-448.txt`):") in section and "not shown" not in section
+    assert section.split("`minutes-448.txt`):\n\n")[1] == whole.split(
+        f"## {row['n']}. vote {row['vote_id']}, ")[1].split("\n## ")[0].split(" characters):\n\n")[1]
+    assert _script(*argv, "--words-shown", str((len(words) + 1) // 2 - 1)) == 0
+    assert "not shown" in Path(f"{m5['prefix']}-blind.md").read_text(encoding="utf-8").split(
+        f"## {row['n']}. vote {row['vote_id']}, ")[1].split("\n## ")[0]
+    consent = next(row for row in sample["blind"] if row["asks"])
+    assert _script(*argv, "--words-shown", "5000") == 0
+    longer = Path(f"{m5['prefix']}-blind.md").read_text(encoding="utf-8")
+    assert "not shown" not in longer and len(longer) > len(whole)
+    section = longer.split(f"## {consent['n']}. vote {consent['vote_id']}, ")[1].split("\n## ")[0]
+    assert (f"The minutes' words around the vote's tally ({len(consent['words'])} characters, from offset "
+            f"{consent['at']} of `minutes-448.txt`):") in section
+    # The item a consent row asks about is cut the same way, and the items of each meeting stand as they did.
+    long_item = {**M5_ITEMS[0], "description": "A Resolution " + "fixing " * 80 + "the END."}
+    m5["items"].write_text("".join(json.dumps(item) + "\n" for item in [long_item, *M5_ITEMS[1:]]), encoding="utf-8")
+    assert _script(*argv, "--words-shown", "120") == 0
+    cut = Path(f"{m5['prefix']}-blind.md").read_text(encoding="utf-8")
+    assert f"Item 1 ({len(long_item['description'])} characters; the first and the last 120 are shown):" in cut
+    assert f"    [... {len(long_item['description']) - 240} characters not shown ...]\n" in cut
+    assert cut.split("## Items of clip 448")[1] == whole.replace(
+        "A Resolution fixing a special assessment against 12 Elm Street.", " ".join(long_item["description"].split())[:300]
+    ).split("## Items of clip 448")[1]
+    assert _script(*argv, "--words-shown", "0") == 2
+    assert "--words-shown 0: a length of at least 1" in capsys.readouterr().err
+
+
+# merge-readings. A reading is a table of the blind columns, filled by one reader for the rows of its batch.
+
+def _m6_reading(rows: list[dict], answers: dict, quote: str = "upon the roll being called", note: str = "") -> list[dict]:
+    """The blind rows named by `answers` (by `n`), as cells, each with its answer."""
+    from docket.services.vote_pilot import BLIND_LINK_COLUMNS
+
+    out = []
+    for row in rows:
+        if row["n"] in answers:
+            cells = {column: "" if row[column] is None else str(row[column]) for column in BLIND_LINK_COLUMNS}
+            out.append({**cells, "item": answers[row["n"]], "quote": quote, "note": note})
+    return out
+
+
+def _m6_blind(m5: dict) -> list[dict]:
+    """Six rows of clip 448: a consent row for each of items 1 to 3, then three rows that ask which item."""
+    sample = _m5_sample(m5, per_method=3, unlinked_per_year=0, method_sizes={"amount": 0})
+    rows = sorted(sample["blind"], key=lambda row: (not row["asks"], row["asks"], row["n"]))
+    assert [bool(row["asks"]) for row in rows] == [True, True, True, False, False, False]
+    return [{**row, "n": n} for n, row in enumerate(rows, start=1)]
+
+
+def _m6_cells(rows: list[dict]) -> list[dict]:
+    from docket.services.vote_pilot import BLIND_LINK_COLUMNS
+
+    return [{column: "" if row[column] is None else str(row[column]) for column in BLIND_LINK_COLUMNS} for row in rows]
+
+
+def test_merge_takes_the_answer_two_readings_share(m5):
+    from docket.services.vote_pilot import BLIND_LINK_COLUMNS, merge_readings
+
+    blind = _m6_blind(m5)
+    a = _m6_reading(blind, {1: "yes", 2: "no", 3: "yes", 4: "4", 5: "none", 6: "4"}, quote="words A read", note="A's note")
+    b = _m6_reading(blind, {1: "YES", 2: " no ", 3: "yes", 4: "4", 5: "-", 6: " 4"}, quote="words B read")
+    merged = merge_readings(a, b)
+    assert merged["unsettled"] == [] and merged["differing"] == []
+    rows = merged["rows"]
+    assert [tuple(row) for row in rows] == [BLIND_LINK_COLUMNS] * 6
+    assert [row["n"] for row in rows] == ["1", "2", "3", "4", "5", "6"]
+    # The answer, the quotation and the note are A's, as A wrote them less the space about them.
+    assert [row["item"] for row in rows] == ["yes", "no", "yes", "4", "none", "4"]
+    assert {row["quote"] for row in rows} == {"words A read"} and {row["note"] for row in rows} == {"A's note"}
+    assert [(row["vote_id"], row["clip"], row["meeting_date"], row["index"], row["asks"]) for row in rows] == [
+        (row["vote_id"], row["clip"], row["meeting_date"], row["index"], row["asks"]) for row in _m6_cells(blind)]
+    assert merged["counts"] == {
+        "rows": 6, "same": 6, "differed": 0,
+        "kinds": {"which item": {"rows": 3, "same": 3, "differed": 0}, "one item": {"rows": 3, "same": 3, "differed": 0}},
+        "third": {"with_a": 0, "with_b": 0, "with_neither": 0}}
+    # B's note stands beside A's where it says something else; the rows of a reading may come in any order.
+    b_noted = [{**row, "note": "unsure: two items alike"} if row["n"] == "4" else row for row in b]
+    rows = merge_readings(list(reversed(a)), b_noted)["rows"]
+    assert [row["n"] for row in rows] == ["1", "2", "3", "4", "5", "6"]
+    assert rows[3]["note"] == "A's note | unsure: two items alike" and rows[4]["note"] == "A's note"
+    a_bare = [{**row, "note": ""} for row in a]
+    assert merge_readings(a_bare, b_noted)["rows"][3]["note"] == "unsure: two items alike"
+    assert merge_readings(a_bare, [{**row, "note": ""} for row in b])["rows"][3]["note"] == ""
+
+
+def test_merge_takes_the_third_readings_answer_where_two_differ_and_says_so(m5):
+    from docket.services.vote_pilot import DIFFERING_COLUMNS, merge_readings
+
+    blind = _m6_blind(m5)
+    a = _m6_reading(blind, {1: "yes", 2: "no", 3: "yes", 4: "4", 5: "none", 6: "4"}, quote="words A read", note="A's note")
+    b = _m6_reading(blind, {1: "yes", 2: "yes", 3: "yes", 4: "3", 5: "2", 6: "04"}, quote="words B read", note="B's note")
+    c = _m6_reading(blind, {2: "yes", 4: "4", 5: "1", 6: "4"}, quote="words C read", note="C's note")
+    merged = merge_readings(a, b, c)
+    rows = merged["rows"]
+    assert [row["item"] for row in rows] == ["yes", "yes", "yes", "4", "1", "4"]
+    assert [row["quote"] for row in rows] == ["words A read", "words C read", "words A read", "words C read",
+                                              "words C read", "words C read"]
+    assert rows[1]["note"] == "readers differed: A no, B yes; C's note"
+    assert rows[4]["note"] == "readers differed: A none, B 2; C's note"
+    assert rows[5]["note"] == "readers differed: A 4, B 04; C's note"
+    assert rows[0]["note"] == "A's note | B's note"
+    assert merged["unsettled"] == []
+    assert merged["counts"] == {
+        "rows": 6, "same": 2, "differed": 4,
+        "kinds": {"which item": {"rows": 3, "same": 0, "differed": 3}, "one item": {"rows": 3, "same": 2, "differed": 1}},
+        "third": {"with_a": 2, "with_b": 1, "with_neither": 1}}
+    # The rows that differ, with both answers, quotations and notes, for the third reader.
+    assert [tuple(row) for row in merged["differing"]] == [DIFFERING_COLUMNS] * 4
+    assert DIFFERING_COLUMNS == ("n", "vote_id", "clip", "meeting_date", "index", "asks", "a_item", "a_quote", "a_note",
+                                 "b_item", "b_quote", "b_note")
+    second = merged["differing"][0]
+    assert (second["n"], second["asks"], second["a_item"], second["a_quote"], second["a_note"], second["b_item"],
+            second["b_quote"], second["b_note"]) == ("2", blind[1]["asks"], "no", "words A read", "A's note", "yes",
+                                                      "words B read", "B's note")
+    assert [row["n"] for row in merged["differing"]] == ["2", "4", "5", "6"]
+    # A third reading with no note of its own.
+    bare = merge_readings(a, b, [{**row, "note": ""} for row in c])["rows"]
+    assert bare[1]["note"] == "readers differed: A no, B yes"
+
+
+def test_merge_gives_no_table_while_a_differing_row_has_no_third_reading(m5):
+    from docket.services.vote_pilot import merge_readings
+
+    blind = _m6_blind(m5)
+    a = _m6_reading(blind, {1: "yes", 2: "no", 3: "yes", 4: "4", 5: "none", 6: "4"})
+    b = _m6_reading(blind, {1: "yes", 2: "yes", 3: "yes", 4: "3", 5: "none", 6: "4"})
+    merged = merge_readings(a, b)
+    assert merged["rows"] is None and merged["unsettled"] == ["2", "4"]
+    assert [row["n"] for row in merged["differing"]] == ["2", "4"]
+    assert (merged["counts"]["same"], merged["counts"]["differed"]) == (4, 2)
+    partly = merge_readings(a, b, _m6_reading(blind, {4: "4"}))
+    assert partly["rows"] is None and partly["unsettled"] == ["2"]
+    assert merge_readings(a, b, _m6_reading(blind, {2: "no", 4: "4"}))["rows"] is not None
+
+
+def test_merge_refuses_readings_that_are_not_two_readings_of_the_same_rows(m5):
+    from docket.services.vote_pilot import merge_readings
+
+    blind = _m6_blind(m5)
+    answers = {1: "yes", 2: "no", 3: "yes", 4: "4", 5: "none", 6: "4"}
+    a, b = _m6_reading(blind, answers), _m6_reading(blind, answers)
+    with pytest.raises(ValueError, match="rows 3, 5 are in A and not in B"):
+        merge_readings(a, [row for row in b if row["n"] not in ("3", "5")])
+    with pytest.raises(ValueError, match="rows 6 are in B and not in A"):
+        merge_readings(a[:-1], b)
+    with pytest.raises(ValueError, match="row 2 is read twice in B"):
+        merge_readings(a, [*b, b[1]])
+    with pytest.raises(ValueError, match="no item on rows 1, 4 of A"):
+        merge_readings([{**row, "item": " "} if row["n"] in ("1", "4") else row for row in a], b)
+    with pytest.raises(ValueError, match="row 2 of B asks about one item and is answered 4: yes or no"):
+        merge_readings(a, [{**row, "item": "4"} if row["n"] == "2" else row for row in b])
+    with pytest.raises(ValueError, match="row 5 of A asks which item and is answered yes: a printed number or none"):
+        merge_readings([{**row, "item": "yes"} if row["n"] == "5" else row for row in a], b)
+    for column in ("vote_id", "clip", "meeting_date", "index", "asks"):
+        other = [{**row, column: "1"} if row["n"] == "3" else row for row in b]
+        with pytest.raises(ValueError, match="row 3 is not the same row in A and in B"):
+            merge_readings(a, other)
+    differs = [{**row, "item": "3"} if row["n"] == "4" else row for row in b]
+    with pytest.raises(ValueError, match="row 5 of C: A and B do not differ on it"):
+        merge_readings(a, differs, _m6_reading(blind, {4: "4", 5: "none"}))
+    with pytest.raises(ValueError, match="row 4 is not the same row in A and in C"):
+        merge_readings(a, differs, [{**row, "clip": "936"} for row in _m6_reading(blind, {4: "4"})])
+    with pytest.raises(ValueError, match="row 4 is read twice in C"):
+        merge_readings(a, differs, _m6_reading(blind, {4: "4"}) * 2)
+    with pytest.raises(ValueError, match="no item on rows 4 of C"):
+        merge_readings(a, differs, _m6_reading(blind, {4: ""}))
+
+
+def test_merge_holds_the_readings_to_the_table_as_drawn_where_it_is_given(m5):
+    from docket.services.vote_pilot import merge_readings
+
+    blind = _m6_blind(m5)
+    table = _m6_cells(blind)
+    answers = {1: "yes", 2: "no", 3: "yes", 4: "4", 5: "none", 6: "4"}
+    a, b = _m6_reading(blind, answers), _m6_reading(blind, answers)
+    # The merged rows stand in the table's order, whatever the order of their numbers.
+    turned = [table[5], *table[:5]]
+    assert [row["n"] for row in merge_readings(a, b, blind=turned)["rows"]] == ["6", "1", "2", "3", "4", "5"]
+    assert [row["n"] for row in merge_readings(a, b)["rows"]] == ["1", "2", "3", "4", "5", "6"]
+    seventh = {**table[5], "n": "7", "vote_id": "77"}
+    with pytest.raises(ValueError, match="rows 7 of the table are in neither reading"):
+        merge_readings(a, b, blind=[*table, seventh])
+    with pytest.raises(ValueError, match="rows 6 of the readings are not in the table"):
+        merge_readings(a, b, blind=table[:5])
+    with pytest.raises(ValueError, match="row 2 of the readings is not the table's row 2"):
+        merge_readings(a, b, blind=[{**row, "vote_id": "5"} if row["n"] == "2" else row for row in table])
+
+
+def test_merge_checks_each_quotation_against_the_minutes_where_a_cache_is_given(m5):
+    from docket.services.vote_pilot import merge_readings
+
+    blind = _m6_blind(m5)
+    answers = {1: "yes", 2: "no", 3: "yes", 4: "4", 5: "none", 6: "4"}
+    stands = "which motion was seconded by Councilmember Austin, and upon the roll being called"
+    a, b = _m6_reading(blind, answers, quote=stands), _m6_reading(blind, answers, quote="Ayes: Abbott, Austin, Hoyt Nays: None")
+    assert merge_readings(a, b, cache_dir=m5["cache"])["rows"] is not None       # a line end is a space
+    for quote, why in (("words that stand nowhere", "does not stand in the minutes of clip 448"),
+                       ("", "is empty"), ("Ayes: Abbott, " * 15, "is over 200 characters")):
+        wrong = [{**row, "quote": quote} if row["n"] == "5" else row for row in b]
+        with pytest.raises(ValueError, match=f"the quotation of row 5 of B {why}"):
+            merge_readings(a, wrong, cache_dir=m5["cache"])
+        assert merge_readings(a, wrong)["rows"] is not None                         # with no cache nothing is checked
+    differs = [{**row, "item": "3"} if row["n"] == "4" else row for row in b]
+    with pytest.raises(ValueError, match="the quotation of row 4 of C does not stand in the minutes of clip 448"):
+        merge_readings(a, differs, _m6_reading(blind, {4: "4"}, quote="not there"), cache_dir=m5["cache"])
+    (m5["cache"] / "minutes-448.txt").unlink()
+    with pytest.raises(ValueError, match="no minutes text of clip 448"):
+        merge_readings(a, b, cache_dir=m5["cache"])
+
+
+def _m6_write(path: Path, rows: list[dict], columns=None) -> Path:
+    from docket.services.vote_pilot import BLIND_LINK_COLUMNS
+
+    columns = columns or BLIND_LINK_COLUMNS
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join("\t".join(line) + "\n" for line in [list(columns), *[[row[c] for c in columns] for row in rows]]),
+                    encoding="utf-8")
+    return path
+
+
+def test_script_merge_readings_writes_the_blind_table_from_each_readers_own_file(m5, capsys):
+    from docket.services.vote_pilot import BLIND_LINK_COLUMNS, DIFFERING_COLUMNS
+
+    blind = _m6_blind(m5)
+    d = m5["out"].parent
+    table = _m6_write(d / "drawn-blind.tsv", _m6_cells(blind))
+    quote = "upon the roll being called"
+    # Set A is two readers' files, set B one; they differ on rows 2 and 4.
+    a1 = _m6_write(d / "a-1.tsv", _m6_reading(blind, {1: "yes", 2: "no", 3: "yes"}))
+    a2 = _m6_write(d / "a-2.tsv", _m6_reading(blind, {4: "4", 5: "none", 6: "4"}))
+    b1 = _m6_write(d / "b-1.tsv", _m6_reading(blind, {1: "yes", 2: "yes", 3: "yes", 4: "none", 5: "none", 6: "4"}))
+    out, differing = d / "merged-blind.tsv", d / "differing.tsv"
+    argv = ("merge-readings", "--a", a1, "--a", a2, "--b", b1, "--blind", table, "--cache", m5["cache"], "--out", out)
+    assert _script(*argv, "--differing", differing) == 2
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == [
+        "A: files=2 rows=6 | B: files=1 rows=6 | C: files=0 rows=0",
+        "rows=6 the same=4 differed=2",
+        "which item: rows=3 the same=2 differed=1",
+        "one item: rows=3 the same=2 differed=1",
+        "differed: 2 4",
+        f"wrote: {differing} rows=2",
+    ]
+    assert "rows 2, 4 differ between A and B and have no third reading: no table is written" in captured.err
+    assert not out.exists()
+    rows = _table(differing)
+    assert tuple(rows[0]) == DIFFERING_COLUMNS and [cells[0] for cells in rows[1:]] == ["2", "4"]
+    assert rows[1][6:] == ["no", quote, "", "yes", quote, ""]
+    # Without a file for them the rows that differ are named all the same, and nothing is written.
+    assert _script(*argv) == 2
+    assert "differed: 2 4" in capsys.readouterr().out and not out.exists()
+    # The third reader's file settles them.
+    c1 = _m6_write(d / "c-1.tsv", _m6_reading(blind, {2: "no", 4: "3"}, note="read the agenda"))
+    assert _script(*argv, "--c", c1) == 0
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == [
+        "A: files=2 rows=6 | B: files=1 rows=6 | C: files=1 rows=2",
+        "rows=6 the same=4 differed=2",
+        "which item: rows=3 the same=2 differed=1",
+        "one item: rows=3 the same=2 differed=1",
+        "differed: 2 4",
+        "the third reading: with A=1 with B=0 with neither=1",
+        f"wrote: {out} rows=6",
+    ]
+    merged = _table(out)
+    assert tuple(merged[0]) == BLIND_LINK_COLUMNS and len(merged) == 7
+    assert [cells[6] for cells in merged[1:]] == ["yes", "no", "yes", "3", "none", "4"]
+    assert merged[2][8] == "readers differed: A no, B yes; read the agenda"
+    assert [cells[:6] for cells in merged[1:]] == [cells[:6] for cells in _table(table)[1:]]
+    written = out.read_bytes()
+    assert _script(*argv, "--c", c1) == 0 and out.read_bytes() == written
+    capsys.readouterr()
+    # What it refuses leaves the table as it was and prints nothing.
+    _m6_write(b1, _m6_reading(blind, {1: "yes", 2: "yes", 3: "yes", 4: "none", 5: "none"}))
+    assert _script(*argv, "--c", c1) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "rows 6 are in A and not in B" in captured.err and out.read_bytes() == written
+    assert _script("merge-readings", "--a", out.with_name("differing.tsv"), "--b", b1, "--out", out) == 2
+    assert "is not a reading file" in capsys.readouterr().err
+
+
+def test_a_merged_table_is_one_compare_links_takes(m5, capsys):
+    proposed = _m6_proposed_file(m5)
+    assert _script("sample-links", "--proposed", proposed, "--items", m5["items"], "--cache", m5["cache"], "--class",
+                   "tuning", "--key", "fixes-rehearsal-1", "--per-method", "3", "--unlinked-per-year", "2", "--out",
+                   m5["prefix"]) == 0
+    from docket.services.vote_pilot import BLIND_LINK_COLUMNS
+
+    blind, keyed = Path(f"{m5['prefix']}-blind.tsv"), Path(f"{m5['prefix']}.tsv")
+    drawn = [dict(zip(BLIND_LINK_COLUMNS, cells)) for cells in _table(blind)[1:]]
+    by_n = {cells[0]: cells for cells in _table(keyed)[1:]}
+
+    def reading(wrong: set) -> list[dict]:
+        rows = []
+        for row in drawn:
+            key = by_n[row["n"]]
+            answer = ("yes" if row["asks"] else key[9]) if key[5] == "link" else "none"
+            if row["n"] in wrong:
+                answer = "no" if row["asks"] else "77"
+            rows.append({**row, "item": answer, "quote": "upon the roll being called"})
+        return rows
+
+    d = m5["out"].parent
+    a, b = _m6_write(d / "a.tsv", reading(set())), _m6_write(d / "b.tsv", reading({"1", "2"}))
+    c = _m6_write(d / "c.tsv", [row for row in reading({"2"}) if row["n"] in ("1", "2")])
+    merged = d / "read-blind.tsv"
+    assert _script("merge-readings", "--a", a, "--b", b, "--c", c, "--blind", blind, "--out", merged) == 0
+    capsys.readouterr()
+    assert _script("compare-links", "--blind", merged, "--keyed", keyed) == 0
+    assert capsys.readouterr().out.splitlines()[0] in ("rows=13 right=12 differs=1 should link=0",
+                                                      "rows=13 right=12 differs=0 should link=1")
