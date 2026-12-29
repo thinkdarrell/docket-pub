@@ -6,8 +6,9 @@ pilot's item files: `item_id`, `printed_number`, `marker`, `is_consent`, `title`
 `description`, `position`), and returns one `Proposal` for each passage, in order: a link to
 an item with the method that found it, no item, or unlinked with the reason. Pure: no
 database, no network, and it writes nothing. It is a pilot's tool (plan
-`birmingham-vote-linking-pilot-rematch`, M5); nothing in the daily path calls it, and the
-daily matcher (`docket.analysis.vote_matcher`) is not changed by it.
+`birmingham-vote-linking-pilot-rematch`, M5; the rule for like items of one series is of plan
+`birmingham-vote-linking-fixes`, M2); nothing in the daily path calls it, and the daily
+matcher (`docket.analysis.vote_matcher`) is not changed by it.
 
 What is matched is the unit, not the vote. A unit is the votes that name one opening vote as
 their `unit`: a motion for unanimous consent and the adoption after it, an amendment, a
@@ -70,13 +71,28 @@ that names exactly one item gives the link:
   among the items order chooses from. A token may still name it (an item withdrawn from the
   consent agenda and adopted by itself later in the meeting).
 
-Where a method names two or more items (for `text`: the items with a score of at least the
-floor and within the lead of the highest), agenda order may choose among them, after every
-unit has been tried: when exactly one of them stands, in the agenda, between the item of the
-nearest unit before it in the minutes that has one and the item of the nearest unit after,
-that item is taken and the method is named with `+order`. A unit at either end of the
-minutes has no two neighbours and gets nothing from order. A unit no method names an item
-for is `unlinked`: `two_or_more` when some method named several, else `no_candidate`.
+Where `text` leaves two or more items (those with a score of at least the floor and within
+the lead of the highest: the near items) and no token named one, the unit may be of a series
+of like items (nine quit deeds that differ by an account number, the budgets of sixteen
+funds), and the words in which the near items differ may tell which: `text+series`. The
+common words are the words every near item's text holds; an item's telling words are its
+words less the common words. If a near item has no telling word (two items of one text, an
+item whose every word another holds) the texts cannot be told apart and nothing is taken.
+Otherwise each near item's share is the fraction of its telling words that the unit's text
+holds, and the item with the highest share is taken when that share is at least
+`SERIES_SHARE` and exceeds every other near item's by at least `SERIES_LEAD`; the evidence is
+the two highest shares. So a document that names every member of its series (a capital
+budget that lists the other funds) is given none of them, and neither is one that names
+none. The words are unweighted and are the unit's whole text, not its caption.
+
+Where a method names two or more items (for `text`: the near items) and the series rule took
+none, agenda order may choose among them, after every unit has been tried: when exactly one
+of them stands, in the agenda, between the item of the nearest unit before it in the minutes
+that has one and the item of the nearest unit after, that item is taken and the method is
+named with `+order`. A unit at either end of the minutes has no two neighbours and gets
+nothing from order. A neighbour is a unit a token or `text` alone gave its item: a unit
+placed by order or by the series rule is none. A unit no method names an item for is
+`unlinked`: `two_or_more` when some method named several, else `no_candidate`.
 
 The consent agenda's vote takes every consent item of the meeting, less each item another
 unit took (an item voted on by itself was pulled from the consent agenda) and less each
@@ -91,6 +107,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 
 from docket.analysis.agenda_match import is_heading
 from docket.analysis.vote_passage import VotePassage
@@ -105,8 +122,9 @@ CASE_NUMBER = "case_number"
 CITED_NUMBER = "cited_number"
 TEXT = "text"
 ORDER = "+order"
+SERIES = "+series"
 ANCHORS = (AMOUNT, CASE_NUMBER, CITED_NUMBER)
-METHODS = (CONSENT_SECTION, *ANCHORS, TEXT, *(name + ORDER for name in (*ANCHORS, TEXT)))
+METHODS = (CONSENT_SECTION, *ANCHORS, TEXT, *(name + ORDER for name in (*ANCHORS, TEXT)), TEXT + SERIES)
 
 PROCEDURAL = "procedural"
 ROLE_UNKNOWN = "role_unknown"
@@ -120,6 +138,8 @@ REASONS = (PROCEDURAL, ROLE_UNKNOWN, NO_UNIT, NO_ITEMS, NO_CANDIDATE, TWO_OR_MOR
 
 TEXT_FLOOR = 0.5
 TEXT_LEAD = 0.15
+SERIES_SHARE = 0.6
+SERIES_LEAD = 0.3
 
 
 @dataclass(frozen=True)
@@ -228,6 +248,20 @@ def _scores(unit_words: set[str], item_words: Sequence[set[str]], weight: Mappin
     return scores
 
 
+def _series(near: Sequence[int], item_words: Sequence[set[str]], unit_words: set[str]) -> tuple[int, str] | None:
+    """Of the near items of one series, the one whose telling words the unit holds: its place, and the two highest shares."""
+    common = set.intersection(*(item_words[place] for place in near))
+    telling = [item_words[place] - common for place in near]
+    if not all(telling):
+        return None
+    shares = sorted(((Fraction(len(words & unit_words), len(words)), place) for words, place in zip(telling, near)),
+                    key=lambda found: (-found[0], found[1]))
+    (first, place), (second, _other) = shares[:2]
+    if first >= SERIES_SHARE and first - second >= SERIES_LEAD:
+        return place, f"{float(first):.3f} over {float(second):.3f}"
+    return None
+
+
 def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Mapping]) -> list[Proposal]:
     """One `Proposal` for each passage, in order. The module's docstring states the rules."""
     agenda = _items(items)
@@ -265,12 +299,14 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
 
     taken: dict[int, tuple[_Item, str, str]] = {}                 # unit -> its item, the method, the evidence
     several: dict[int, list[tuple[str, list[int], str]]] = {}     # unit -> each method that named two or more
+    series: dict[int, tuple[_Item, str, str]] = {}                # unit -> the item its telling words name
     consent_units = [unit for unit in members if opening[unit].role == "consent_block"]
     for unit in sorted(members):
         if unit in consent_units:
             continue
         words = unit_text(passages, text, unit)
-        held_words = _scores(_words(words), item_words, weight)
+        unit_words = _words(words)
+        held_words = _scores(unit_words, item_words, weight)
         scores = [0.0 if item.withdrawn else score for item, score in zip(agenda, held_words)]
         ranked = sorted(range(len(agenda)), key=lambda place: (-scores[place], place))
         top = ranked[0]
@@ -302,12 +338,16 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
                     near = [place for place in ranked
                             if scores[place] >= TEXT_FLOOR and scores[top] - scores[place] < TEXT_LEAD]
                     several.setdefault(unit, []).append((TEXT, near, evidence))
+                    found = _series(near, item_words, unit_words)
+                    if found:
+                        series[unit] = (agenda[found[0]], TEXT + SERIES, found[1])
 
-    # Agenda order, among the items a method left: between the items of the units on either side.
+    # Agenda order, among the items a method left and the series rule did not settle: between the
+    # items of the units on either side.
     firm = sorted(taken)
-    chosen: dict[int, tuple[_Item, str, str]] = {}
+    chosen: dict[int, tuple[_Item, str, str]] = dict(series)
     for unit, methods in several.items():
-        if unit in taken:
+        if unit in taken or unit in chosen:
             continue
         before = [taken[other][0].place for other in firm if other < unit]
         after = [taken[other][0].place for other in firm if other > unit]

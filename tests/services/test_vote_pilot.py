@@ -2201,9 +2201,9 @@ def test_the_rematch_opens_no_database(m5, monkeypatch):
 M5_PRINTED_ALL = [
     "all: votes=9 link=5 no_item=1 unlinked=3",
     ("all: votes linked by method: consent_section=1 amount=1 case_number=0 cited_number=0 text=3 amount+order=0 "
-     "case_number+order=0 cited_number+order=0 text+order=0"),
+     "case_number+order=0 cited_number+order=0 text+order=0 text+series=0"),
     ("all: links by method: consent_section=2 amount=1 case_number=0 cited_number=0 text=3 amount+order=0 "
-     "case_number+order=0 cited_number+order=0 text+order=0"),
+     "case_number+order=0 cited_number+order=0 text+order=0 text+series=0"),
     ("all: no link by reason: procedural=1 role_unknown=1 no_unit=0 no_items=0 no_candidate=2 two_or_more=0 "
      "no_consent_items=0 consent_unit=0"),
     "all: against the stored active links: proposed links=6 agree=3 differ=2 new=1 | stored links=7 with no proposal=4",
@@ -2303,9 +2303,9 @@ def test_the_sample_of_links_takes_thirty_of_each_method_and_twenty_votes_with_n
     assert sample["counts"] == {
         "lines": 76, "left_out": 0,
         "links": {"consent_section": 3, "amount": 3, "case_number": 0, "cited_number": 0, "text": 40,
-                  "amount+order": 0, "case_number+order": 0, "cited_number+order": 0, "text+order": 0},
+                  "amount+order": 0, "case_number+order": 0, "cited_number+order": 0, "text+order": 0, "text+series": 0},
         "drawn": {"consent_section": 3, "amount": 3, "case_number": 0, "cited_number": 0, "text": 30,
-                  "amount+order": 0, "case_number+order": 0, "cited_number+order": 0, "text+order": 0},
+                  "amount+order": 0, "case_number+order": 0, "cited_number+order": 0, "text+order": 0, "text+series": 0},
         "unlinked": {"2010": 28, "2016": 4}, "unlinked_drawn": {"2010": 20, "2016": 4},
     }
 
@@ -2480,6 +2480,7 @@ def test_script_sample_links_writes_the_blind_pair_and_the_keyed_file(m5, capsys
         "case_number+order: links=0 drawn=0 short of 30=30",
         "cited_number+order: links=0 drawn=0 short of 30=30",
         "text+order: links=0 drawn=0 short of 30=30",
+        "text+series: links=0 drawn=0 short of 30=30",
         "2010: votes with no link=28 drawn=20 short of 20=0",
         "2016: votes with no link=4 drawn=4 short of 20=16",
         "rows=60 links=36 votes with no link=24",
@@ -2557,7 +2558,8 @@ def test_script_sample_links_takes_its_limits_and_the_clips_to_leave_out(m5, cap
     printed = capsys.readouterr().out.splitlines()
     assert printed[0] == "lines=76 of clips left out=4"
     assert printed[5] == "text: links=40 drawn=2 short of 2=0"
-    assert printed[10:12] == ["2010: votes with no link=28 drawn=3 short of 3=0", "rows=9 links=6 votes with no link=3"]
+    assert printed[10] == "text+series: links=0 drawn=0 short of 2=2"
+    assert printed[11:13] == ["2010: votes with no link=28 drawn=3 short of 3=0", "rows=9 links=6 votes with no link=3"]
 
 
 # The comparison.

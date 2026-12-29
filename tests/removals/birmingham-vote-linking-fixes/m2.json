@@ -1,0 +1,187 @@
+{
+ "tests": [
+  "tests/unit/test_vote_item_match.py"
+ ],
+ "removals": [
+  {
+   "label": "the method is one of METHODS",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": ", TEXT + SERIES)\n",
+   "replace": ")\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the share threshold is 0.6 and no higher",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "SERIES_SHARE = 0.6\n",
+   "replace": "SERIES_SHARE = 0.7\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the share threshold is 0.6 and no lower",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "SERIES_SHARE = 0.6\n",
+   "replace": "SERIES_SHARE = 0.4\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the lead is 0.3 and no higher",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "SERIES_LEAD = 0.3\n",
+   "replace": "SERIES_LEAD = 0.4\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the lead is 0.3 and no lower",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "SERIES_LEAD = 0.3\n",
+   "replace": "SERIES_LEAD = 0.2\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the common words are those every near item holds, not every item of the meeting",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    common = set.intersection(*(item_words[place] for place in near))\n",
+   "replace": "    common = set.intersection(*item_words)\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "an item's telling words are its words less the common words",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    telling = [item_words[place] - common for place in near]\n",
+   "replace": "    telling = [item_words[place] for place in near]\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a near item with no telling word stops the rule",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    if not all(telling):\n        return None\n",
+   "replace": "    telling = [words or {\"\"} for words in telling]\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a share is an exact fraction, so a lead of exactly three tenths is a lead",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "Fraction(len(words & unit_words), len(words))",
+   "replace": "len(words & unit_words) / len(words)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the shares are ranked, highest first",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                    key=lambda found: (-found[0], found[1]))\n",
+   "replace": "                    key=lambda found: found[1])\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the lead is over the second highest share, not the lowest",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    (first, place), (second, _other) = shares[:2]\n",
+   "replace": "    (first, place), (second, _other) = shares[0], shares[-1]\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the highest share must reach the threshold",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    if first >= SERIES_SHARE and first - second >= SERIES_LEAD:\n",
+   "replace": "    if first - second >= SERIES_LEAD:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the highest share must lead the second",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    if first >= SERIES_SHARE and first - second >= SERIES_LEAD:\n",
+   "replace": "    if first >= SERIES_SHARE:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the evidence is the two highest shares",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        return place, f\"{float(first):.3f} over {float(second):.3f}\"\n",
+   "replace": "        return place, f\"{float(first):.3f}\"\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the telling words are read in the unit's whole text, not its caption",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                    found = _series(near, item_words, unit_words)\n",
+   "replace": "                    found = _series(near, item_words, _words(opening[unit].caption or \"\"))\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the link names the method text+series",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                        series[unit] = (agenda[found[0]], TEXT + SERIES, found[1])\n",
+   "replace": "                        series[unit] = (agenda[found[0]], TEXT + ORDER, found[1])\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a unit the series rule placed is no neighbour that order reads",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                        series[unit] = (agenda[found[0]], TEXT + SERIES, found[1])\n",
+   "replace": "                        taken[unit] = (agenda[found[0]], TEXT + SERIES, found[1])\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the series rule's links are proposed",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    chosen: dict[int, tuple[_Item, str, str]] = dict(series)\n",
+   "replace": "    chosen: dict[int, tuple[_Item, str, str]] = {}\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the series rule is asked before agenda order",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if unit in taken or unit in chosen:\n",
+   "replace": "        if unit in taken:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the near items are over the floor: one item over it and one under are not a series",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                            if scores[place] >= TEXT_FLOOR and scores[top] - scores[place] < TEXT_LEAD]\n",
+   "replace": "                            if scores[top] - scores[place] < TEXT_LEAD]\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  }
+ ]
+}
