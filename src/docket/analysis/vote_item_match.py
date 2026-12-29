@@ -6,9 +6,10 @@ pilot's item files: `item_id`, `printed_number`, `marker`, `is_consent`, `title`
 `description`, `position`), and returns one `Proposal` for each passage, in order: a link to
 an item with the method that found it, no item, or unlinked with the reason. Pure: no
 database, no network, and it writes nothing. It is a pilot's tool (plan
-`birmingham-vote-linking-pilot-rematch`, M5; the rule for like items of one series and the
-three refusals of a link by words alone are of plan `birmingham-vote-linking-fixes`, M2 and
-M3); nothing in the daily path calls it, and the daily matcher
+`birmingham-vote-linking-pilot-rematch`, M5; the rule for like items of one series, the
+three refusals of a link by words alone and the consent items the minutes dispose of otherwise
+are of plan `birmingham-vote-linking-fixes`, M2, M3 and M4); nothing in the daily path calls
+it, and the daily matcher
 (`docket.analysis.vote_matcher`) is not changed by it.
 
 What is matched is the unit, not the vote. A unit is the votes that name one opening vote as
@@ -120,11 +121,36 @@ A unit whose link was refused is no neighbour that order reads, order is not ask
 and its item is not taken from the consent agenda's vote.
 
 The consent agenda's vote takes every consent item of the meeting, less each item another
-unit took (an item voted on by itself was pulled from the consent agenda) and less each
-withdrawn item. Method
-`consent_section`. With no consent item left it is `unlinked`, reason `no_consent_items`. A
-vote that is not the consent agenda's own and names it as its unit is `unlinked`, reason
+unit took (an item voted on by itself was pulled from the consent agenda), less each
+withdrawn item, and less each item the minutes dispose of otherwise (`disposed`). Method
+`consent_section`; the evidence is the count of items taken and, when any were left out as
+disposed, `; disposed:` and their ids. With no consent item left it is `unlinked`, reason
+`no_consent_items` (and the evidence `disposed:` and the ids, when that is why). A vote that
+is not the consent agenda's own and names it as its unit is `unlinked`, reason
 `consent_unit`.
+
+An item is disposed of otherwise when the clerk prints it under a heading of disposition and
+not in the consent agenda's stretch. A no-vote stretch is the minutes between the end of one
+vote's declaration and the start of the next vote's passage, and from the last declaration to
+the end of the text. In a no-vote stretch the clerk's headings are the lines in capitals that
+begin `THE FOLLOWING` or `ALL OTHER MATTERS`, and the lines that begin `NOTE:` or read `The
+following matters were withdrawn:`; a page stamp, a line of a legal description and a
+signature line are none. A heading of disposition (`DISPOSITION_HEADINGS`) is one
+that says the matters that follow were deferred (`THE FOLLOWING MATTER(S) WERE DEFERRED:`),
+were referred (`THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:`), were introduced, read and
+deferred or referred (`THE FOLLOWING MATTERS WERE INTRODUCED, READ, AND DEFERRED:`), or were
+withdrawn (`NOTE: The following matters were withdrawn:`, which the clerk prints in mixed
+case at the foot of the minutes, after the signatures). A disposing stretch is what follows
+such a heading up to the next heading of any kind (`ALL OTHER MATTERS WENT OVER`, another
+heading of disposition, `THE FOLLOWING MATTER WAS INTRODUCED, READ, AND HELD OVER:`) or the
+end of the no-vote stretch. A consent item is disposed when its `text` score in some
+disposing stretch is at least `TEXT_FLOOR` and its score in the consent vote's own stretch
+(from the start of its passage to the end of its declaration) is under `TEXT_FLOOR`: an item
+whose words stand in both is kept, since the clerk lists under `withdrawn` the parcels struck
+from a resolution the consent agenda adopted. Not reached, and left to the vote: an item laid
+on the table or deferred by a motion printed under no heading, an item only `read by the City
+Clerk`, a heading printed inside a vote's passage, and an item under a heading whose words the
+consent agenda's long stretch also holds at the floor.
 """
 
 from __future__ import annotations
@@ -208,6 +234,21 @@ _WITHDRAWN_RE = re.compile(r"\bWITHDRAWN\b")
 _UNIT_KIND_RE = re.compile(r"\b(RESOLUTION|ORDINANCE) NO\.")
 _ITEM_KIND_RE = re.compile(r"\b(?:A|An)\s+(Resolution|Ordinance)\b")
 _DESIGNATION_RE = re.compile(r"\b(?:Series|SERIES)\s+(\d{4})\s*-?\s*([A-Z])\b")
+# A heading of any kind in a no-vote stretch, a whole line: it ends the disposing stretch before it. The
+# clerk's are in capitals, but for the notes at the foot.
+_HEADING_RE = re.compile(
+    r"^[ \t]*(?:THE FOLLOWING[^a-z\n]*|ALL OTHER MATTERS[^a-z\n]*|NOTE:.*|The following matters? (?:was|were) withdrawn:)[ \t]*$",
+    re.MULTILINE)
+# The clerk's headings of disposition, each the whole of a heading's line: the matters that follow were
+# deferred, were referred, were introduced, read and deferred or referred, or were withdrawn.
+_MATTERS = r"THE FOLLOWING (?:MATTERS?|MATTER\(S\)|ITEMS) (?:WAS|WERE) "
+DISPOSITION_HEADINGS = (
+    _MATTERS + r"DEFERRED:",
+    _MATTERS + r"REFERRED.*",
+    _MATTERS + r"INTRODUCED,? READ,? AND (?:DEFERRED:|REFERRED.*)",
+    r"(?:NOTE: )?The following matters? (?:was|were) withdrawn:",
+)
+_DISPOSITION_RE = re.compile(r"[ \t]*(?:" + "|".join(DISPOSITION_HEADINGS) + r")[ \t]*")
 
 
 def _amounts(text: str) -> set[str]:
@@ -292,6 +333,21 @@ def unit_text(passages: Sequence[VotePassage], text: str, unit: int) -> str:
     opening vote.
     """
     return "\n".join(text[vote.start:vote.declared_end] for vote in _unit_votes(passages, unit))
+
+
+def disposing_stretches(passages: Sequence[VotePassage], text: str) -> list[str]:
+    """The parts of the minutes' no-vote stretches that follow a heading of disposition, each up to the next heading."""
+    bounds = [(before.declared_end, after.start) for before, after in pairwise(passages)]
+    if passages:
+        bounds.append((passages[-1].declared_end, len(text)))
+    stretches = []
+    for start, end in bounds:
+        stretch = text[start:end]
+        headings = list(_HEADING_RE.finditer(stretch))
+        for heading, following in zip(headings, [*headings[1:], None]):
+            if _DISPOSITION_RE.fullmatch(heading.group(0)):
+                stretches.append(stretch[heading.end():following.start() if following else len(stretch)])
+    return stretches
 
 
 def _named(tokens: set[str], held: Sequence[set[str]]) -> dict[int, list[str]]:
@@ -464,16 +520,25 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
 
     pulled = {item.place for item, _method, _evidence in taken.values()}
     block = [item for item in agenda if item.consent and not item.withdrawn and item.place not in pulled]
+    disposing = [_scores(_words(stretch), item_words, weight) for stretch in disposing_stretches(passages, text)]
     for unit in consent_units:
         for vote in members[unit]:
             if vote.index != unit:
                 settle(vote, UNLINKED, CONSENT_UNIT)
-            elif not block:
-                settle(vote, UNLINKED, NO_CONSENT_ITEMS)
+                continue
+            # Less each item the minutes print under a heading of disposition and not in this vote's own stretch.
+            own = _scores(_words(text[vote.start:vote.declared_end]), item_words, weight)
+            disposed = [item for item in block
+                        if own[item.place] < TEXT_FLOOR and any(scores[item.place] >= TEXT_FLOOR for scores in disposing)]
+            kept = [item for item in block if item not in disposed]
+            why = "disposed: " + " ".join(str(item.ids[0]) for item in disposed) if disposed else None
+            if not kept:
+                settle(vote, UNLINKED, NO_CONSENT_ITEMS, why=why)
             else:
                 proposals[vote.index] = Proposal(
                     index=vote.index, unit=vote.unit, kind=LINK,
-                    item_ids=tuple(item.ids[0] for item in block),
-                    other_rows=tuple(row for item in block for row in item.ids[1:]),
-                    method=CONSENT_SECTION, evidence=f"{len(block)} consent items", reason=None)
+                    item_ids=tuple(item.ids[0] for item in kept),
+                    other_rows=tuple(row for item in kept for row in item.ids[1:]),
+                    method=CONSENT_SECTION, evidence=f"{len(kept)} consent items" + (f"; {why}" if why else ""),
+                    reason=None)
     return [proposals[passage.index] for passage in passages]

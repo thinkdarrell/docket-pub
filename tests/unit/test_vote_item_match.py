@@ -1916,8 +1916,10 @@ def test_a_disposing_stretch_ends_at_the_next_heading_of_another_kind(closing):
     kennel = _deferred("A Resolution revoking the kennel license of Barkley Boarding on Oporto Avenue")
     (block,) = _propose(_foot("THE FOLLOWING MATTERS WERE DEFERRED:\n", kennel, closing, _deferred(SIGNS)), CONSENT_AGENDA)
     assert _shape(block) == ALL_THREE and block.evidence == "3 consent items"
-    # Nothing of the foot's own ends it: a page stamp, a line of a legal description in capitals, a signature line.
-    between = "MAR 29 2016 38\nLOT 8 BLK 1 NORTH BHAM LD COS\nPRESIDENT OF THE COUNCIL\n"
+    # Nothing of the foot's own ends it: a page stamp, a line of a legal description in capitals, a signature
+    # line; nor a sentence that opens with a heading's words and is not in capitals.
+    between = ("MAR 29 2016 38\nLOT 8 BLK 1 NORTH BHAM LD COS\nPRESIDENT OF THE COUNCIL\n"
+               "THE FOLLOWING is a true copy of the motion:\nALL OTHER MATTERS of the day were continued\n")
     (block,) = _propose(_foot("THE FOLLOWING MATTERS WERE DEFERRED:\n", kennel, between, _deferred(SIGNS)), CONSENT_AGENDA)
     assert _shape(block) == LESS_SIGNS
 
@@ -1971,6 +1973,11 @@ def test_a_words_weight_is_the_meetings_under_a_heading_as_in_text():
     text = text.replace("golf hotel\n", "alfa golf\n")
     (block,) = _propose(text, agenda)
     assert block.item_ids == (42,)             # a third and a sixth of item 1: at the floor
+    # And in the consent stretch: `golf hotel` there is a third of item 1, under the floor, so it is disposed.
+    text = ("REGULAR MEETING\n" + _block("BE IT RESOLVED that golf hotel be approved.")
+            + "THE FOLLOWING MATTER WAS DEFERRED:\nalfa bravo\n" + WENT_OVER)
+    (block,) = _propose(text, agenda)
+    assert block.item_ids == (42,)
 
 
 def test_only_a_stretch_that_is_no_votes_disposes():
