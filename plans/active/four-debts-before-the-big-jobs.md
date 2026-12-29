@@ -56,6 +56,9 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
 - Observation (M1): `README.md`, **Cost telemetry**, says the daily budget cap is "enforced before any API call". A batch submit makes no budget check (the second part of `D283`), so the sentence is wider than the code. It was so before M1, the plan names no edit to it, and it was left.
   Evidence: read at `README.md` line 489; `submit_batch` in `src/docket/ai/batches.py` calls no `_today_spend`.
 
+- Observation (M1): the first closing `./tools/verify`, at 2be89e1, failed one check of seven, integration: `test_ai_pipeline_e2e.py::test_end_to_end` raised `column "ingested_at" does not exist` inside `_today_spend`. `test_013_up_down_up_cycle` rolls migration 013 back and re-applies only what `schema_migrations` lacks; 018 stayed recorded, so `ai_batches` came back without its column for every later test on that database. Nothing read the column there before M1. The same holds outside tests: on a database without migration 018, every budget gate now raises instead of answering, and Surprises above records that the authoring machine's development database is such a one (`python -m docket.migrations.runner` there).
+  Evidence: verify printed `1 failed, 1232 passed` for the integration tier. The two tests run alone, in that order, on a fresh throwaway database: `1 failed, 1 passed` before the mend, `2 passed` after it.
+
 ## Decision Log
 
 - Decision: the day's spend counts a batch by `ai_batches.ingested_at`, inside the one function `_today_spend`, with no new `ai_runs` row and no migration.
@@ -92,6 +95,10 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
 
 - Decision (M1 session): the decision record is `0172` and the new debt row is `D283`.
   Rationale: the readings of this session, by `git ls-tree` and `git show <branch>:docs/DEBT.md` over every ref `git branch -a` lists: `origin/main` holds decisions to `0167` and debt ids to `D275`; `origin/plan/birmingham-vote-linking-pilot` holds `0170` and `D279`; no other ref is higher. The branch `plan/birmingham-neighborhood-dates-in-2027`, which Context records as holding `0171` and `D282`, is not among the refs of this checkout. The rule read over visible refs alone gives `0171` and `D280`, both of which that record says are or may be spent, so the numbers above its reading were taken. A gap in the numbering costs nothing; a number used twice does.
+  Date/Author: 2026-12-29 UTC, M1 session (Claude).
+
+- Decision (M1 session): `test_013_up_down_up_cycle` also rolls back migration 18, a test file the plan does not name; row `D38`, which is about that cycle, carries a dated sentence.
+  Rationale: M1's own change made the cycle's leftover schema fail a test, so M1's closing verify cannot pass without it. The alternative, `_today_spend` tolerating a missing column, would bend production code to a test's leftover and could read a batch's cost as zero without saying so. Rolling 033 back as well, `D38`'s fix, is not this milestone's.
   Date/Author: 2026-12-29 UTC, M1 session (Claude).
 
 ## Outcomes & Retrospective
