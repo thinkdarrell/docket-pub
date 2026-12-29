@@ -1,0 +1,40 @@
+batch	rows	unsure	tool_uses	duration_ms	start	end	view	mins	items	put	named
+A-1	17	0	26	201628	15:00:10	15:03:20	6	74	18	18	
+A-2	21	1	25	222302	15:00:12	15:03:41	7	80	20	22	date -u in the same step as the Read of the conventions
+A-3	20	1	18	142407	15:00:14	15:02:22	5	43	13	21	
+A-4	19	0	25	187414	15:00:10	15:03:07	7	60	22	21	
+A-5	25	0	24	203136	15:00:11	15:03:22	6	78	22	26	
+A-6	26	0	23	184961	15:00:12	15:03:04	7	64	23	27	
+A-7	17	0	27	199513	15:00:11	15:03:16	6	84	10	18	for three rows put.py was issued in the same command as a last mins.py --at of that row, so the reading was written before that output was seen; it agreed
+A-8	16	2	19	143044	15:00:13	15:02:23	4	68	14	17	
+A-9	15	0	20	158068	15:00:12	15:02:37	5	65	14	16	first date -u in the same batch as the Read of the conventions; aid commands chained several a shell call
+A-10	16	0	18	123994	15:00:11	15:02:02	4	47	9	17	
+A-11	35	1	30	261574	15:00:11	15:04:21	9	80	37	36	
+A-12	16	0	20	124503	15:00:11	15:02:05	4	53	6	17	
+A-13	20	0	20	163124	15:00:11	15:02:43	5	63	22	21	
+A-14	15	0	16	107711	15:00:12	15:01:45	5	39	6	16	for several rows the minutes about the tally were read from mins.py --tallies and pattern searches, not a separate --at call
+A-15	17	1	20	160859	15:00:12	15:02:41	6	76	7	18	steps not strictly in the order 1 to 5 for some rows; every step done before each reading
+A-16	15	0	17	137330	15:00:13	15:02:16	5	40	13	16	one call passed mins.py output through tr before cut (rewrites line ends, wrote no file)
+A-17	19	0	23	167750	15:00:11	15:02:47	5	64	11	20	first date -u without the cd; for a few rows the minutes read through pattern-search context and a short --at, no --key-lines
+A-18	15	0	28	204948	15:00:12	15:03:23	4	59	20	16	
+A-19	13	0	16	103807	15:00:11	15:01:43	3	44	6	14	
+B-1	16	0	21	164324	15:01:21	15:03:52	7	67	8	17	for the meetings of two clips no mins.py --at on the row's tally (view, --tallies, pattern searches, --key-lines for one); for one clip the items read only through a narrowing filter by words
+B-2	15	2	20	146534	15:01:21	15:03:34	5	66	9	16	
+B-3	15	0	19	152670	15:01:21	15:03:39	5	54	15	16	
+B-4	18	0	23	153532	15:01:20	15:03:39	8	50	13	19	one combined call printed more than the harness shows; the harness saved it to a tool-results file, not opened; searches rerun narrowed
+B-5	25	0	19	165057	15:01:24	15:03:51	5	44	6	26	on one row an item with a marker and no text was named in the note as `item N has no text` without the word unsure
+B-6	20	0	17	136678	15:01:22	15:03:24	5	49	15	21	for some long units the middle was not read with mins.py where the two ends named the matter
+B-7	17	0	22	168461	15:01:21	15:03:57	6	57	23	18	first date -u in the same step as the Read of the conventions
+B-8	15	1	21	157439	15:01:22	15:03:43	5	48	10	16	first date -u without the cd
+B-9	17	0	24	186489	15:01:19	15:04:13	6	65	20	18	
+B-10	15	1	24	183525	15:01:19	15:04:07	5	73	15	17	one reading written twice (the first note held a statement a search in the same command showed wrong; rewritten through put.py); for two other rows put.py ran in the same command as a last --at read, which agreed
+B-11	15	0	19	147314	15:01:22	15:03:35	5	49	13	16	first date -u in the same step as the Read of the conventions
+B-12	28	0	25	192404	15:01:19	15:04:19	7	54	17	29	
+B-13	15	0	19	131474	15:01:20	15:03:19	5	44	10	16	
+B-14	16	1	22	164162	15:01:22	15:03:50	3	65	6	17	
+B-15	16	0	23	174469	15:01:22	15:04:02	4	56	12	17	
+B-16	25	1	27	208403	15:01:22	15:04:36	7	81	23	26	
+B-17	15	0	23	177407	15:01:22	15:04:05	5	65	17	16	items.py by words or through a narrowing filter, whole for two meetings only
+B-18	18	0	21	155271	15:01:22	15:03:43	6	42	22	19	
+B-19	16	0	23	152126	15:01:22	15:03:39	4	46	7	17	
+B-20	20	0	17	149034	15:01:20	15:03:36	5	51	22	21	

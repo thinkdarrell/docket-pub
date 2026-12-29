@@ -545,3 +545,96 @@ Four methods can reach 20 read rows, in either held class alone or in both; thre
 ### The reading aids
 
 Mended in `m6-scripts/`, with the selfcheck at 52 checks, all ok: `mins.py --tallies` numbers a tally by the sheet's index (it ran one ahead in clip 1133, where rows 86 and 98 stand); an option may stand before or after the clip; the shared arguments may come as one word, as zsh hands them over; `view.py` prints whole rows up to 24,000 characters and names the rows it left; a space in a pattern crosses a line end; `items.py` looks for a word at a word's start and says what it searched; `--log FILE` keeps one line a call. `conventions.txt` was not edited; the lines it needs are listed in the plan's Decision Log for the directing session, and each changes its hash.
+
+## The final sample (M9)
+
+The one blind measurement on meetings no session had read: 357 rows from the held meetings (`held_out` and `reserve`) of 2013, 2018 and 2021, drawn after the rules were fixed, read blind by two sets of readers, committed, and only then compared. Everything here is from `m9-figures.txt`, written by `m9-scripts/04-settle.py` from the committed files. Every verdict is the M9 session's proposal for the operator, not a ruling: the `operator` column of `final-sample.tsv` is empty, and each figure below stands beside its threshold without a word on whether the bar is met, which is the operator's to say. The operator's sheet is `final-sample.md`: the rows not proposed right first, by kind; then twenty rows proposed right, chosen by the md5 of `fixes-final-check:<row number>`; then every row. 2009 and 2014 were left out at gate 1 and are in nothing here.
+
+### The rules, and the draw
+
+The rules stood at commit `34a69dd`: `src/docket/analysis/vote_item_match.py` sha256 `627becca9498a41fc97cdc27172a5cf8d7872bf6dd69105a3ff033be19a7ffa8` (last changed in `575f1c4`), `src/docket/analysis/vote_passage.py` `51342220b319ef8da428fac1e99acb79078b766a323e3627dbdb085dc1e2263b` (`b00f575`), `conventions.txt` `b8d7b549c8e3289e9f0aaac567c97b4e912968c4d514c224f80dc9d622e10473` (`34a69dd`). `rematch` of the two held classes, run once more, wrote M8's bytes. The draw (`m9-scripts/01-rematch-and-draw.sh`, `m9-run-01-rematch-and-draw.txt`), key `fixes-final`, the plan's sizes:
+
+| stratum | there are | drawn |
+|---|---|---|
+| `consent_section` links (at most 3 of a consent vote; 73 consent votes, 52 with a link drawn) | 3,258 | 100 |
+| `text` | 253 | 60 |
+| `amount` | 158 | 40 |
+| `case_number` | 78 | 40 |
+| `cited_number` | 14 | 14 |
+| `text+order` | 11 | 11 |
+| `text+series` | 10 | 10 |
+| votes left unlinked, 2013 / 2018 / 2021 | 163 / 127 / 20 | 20 / 20 / 20 |
+| votes proposed `no_item` | 22 | 22 |
+
+357 rows: 275 links, 60 votes left unlinked, 22 proposed `no_item`; 71 meetings (36 of 38 `held_out`, 35 of 37 `reserve`): 27 of 2013 (129 rows), 24 of 2018 (134), 20 of 2021 (94). A second draw gave the same bytes.
+
+### How it was read
+
+Sets A and B each covered all 357 rows in the batches `m6-scripts/batches.py --size 15` lays out: 19 sessions for A (13 to 35 rows) and 20 for B (15 to 28), each a fresh session given one brief (`m9-scripts/reader-brief.txt`), its batch and its rows, an output file and a scratch directory of its own with its `--log` file in it, and nothing of how the matcher works or what it proposed. Each reader's closing report held counts, two times, what failed and what it named of its own conduct, and no answer. By program (`m9-scripts/02-check-readings.py`): each file holds its own batch's rows only, each once, each with an answer and a quotation, and each set holds every row 1 to 357 exactly once. `merge-readings` checked every quotation against the minutes and found A and B the same on all 357 rows (257 that ask which item, 100 that ask about one item), so there was no row for a third reader and none was started. The two readers of a row wrote the same quotation on 127 rows and the same note on none. The readers' files (`final-readings/`) and the one blind table (`final-sample-blind.tsv`) were committed in `708bd1a` before the keyed file was opened or `compare-links` run. `compare-links`, run once: `rows=357 right=325 differs=11 should link=21`. The session then read the minutes of each of those 32 rows and of the 8 rows a reader marked `unsure`, and wrote a verdict with a quotation of the minutes for each.
+
+The readers took 6,465 seconds of session time for 714 row readings, 9.1 seconds a row reading (8.2 at the rehearsal). Their logs, counted after the blind commit, show 3,094 calls of `view.py`, `mins.py` and `items.py`, 4.3 a row reading (the least of a reader 2.2, the most 6.2), of them 2,307 of `mins.py`, 3.2 a row reading; a reader made about 1.2 tool calls a row reading, each chaining several aid calls. Sixteen readers named something of their own conduct (`m9-scripts/readers.tsv`): the first `date -u` out of its place or without the `cd` (six); the fixed sequence of the brief not kept to the letter (aid calls chained; `mins.py --at` not run for every row; the middle of a long unit not read where its two ends named the matter; `items.py` by words and not whole); a reading written in the same command as its last look at the minutes, five rows in two readers, each of whom said the look agreed; one `tr` in a filter; one output the harness saved to a file of its own, which the reader did not open. None named an opening of anything forbidden.
+
+### Right of read, as proposed, beside each threshold
+
+| method | rows | right | wrong | cannot tell | threshold `ceil(0.95 n)` | has 20 rows | right against the threshold |
+|---|---|---|---|---|---|---|---|
+| `consent_section` | 100 | 97 | 2 | 1 | 95 | yes | at or above |
+| `amount` | 40 | 37 | 3 | 0 | 38 | yes | below |
+| `case_number` | 40 | 40 | 0 | 0 | 38 | yes | at or above |
+| `text` | 60 | 59 | 1 | 0 | 57 | yes | at or above |
+| `cited_number` | 14 | 14 | 0 | 0 | 14 | no | fewer than 20 rows |
+| `text+order` | 11 | 7 | 4 | 0 | 11 | no | fewer than 20 rows |
+| `text+series` | 10 | 10 | 0 | 0 | 10 | no | fewer than 20 rows |
+
+`cited_number`, `text+order` and `text+series` have fewer than 20 rows, all there are in the held meetings; by the operator's word at gate 2 they stay off whatever they score.
+
+| the links counted | as drawn: rows | right | threshold `ceil(0.97 n)` | | weighted | threshold | |
+|---|---|---|---|---|---|---|---|
+| the four methods with 20 rows | 240 | 233 (97.08%) | 233 | at or above | 96.96% | 97.0% | below |
+| every method | 275 | 264 (96.00%) | 267 | below | 96.89% | 97.0% | below |
+
+The weighted figure gives each method's share right the weight of its share of the proposed links of the held meetings: `consent_section` 3,258, `amount` 158, `case_number` 78, `text` 253 (3,747 together); with every method `cited_number` 14, `text+order` 11 and `text+series` 10 besides (3,782). `consent_section` is 87% of the weight, so the weighted figure is near that method's 97 of 100; one consent row more or fewer right moves it by 0.87 of a point.
+
+The eleven links not proposed right:
+
+| row | clip | method | verdict | kind | whose |
+|---|---|---|---|---|---|
+| 49 | 1122 | `consent_section` | wrong | a consent item voted by itself after the consent vote; the item is a stub no unit took | the item side's and the consent rule's |
+| 113 | 684 | `consent_section` | wrong | a consent item the minutes list as withdrawn, in a note after the adjournment | the consent rule's |
+| 112 | 654 | `consent_section` | cannot tell | the item's document is not in the minutes' print (Ordinance No. 13-56 is not printed) | the minutes' |
+| 194 | 645 | `amount` | wrong | the unit takes in matters only listed before the motion, and an amount of one names the item | the reader of passages' |
+| 215, 263 | 1096 | `amount` | wrong, wrong | the two votes of one unit: a resolution from the floor whose travel sum, $1,685.70, is another traveller's in a consent item | the matcher's |
+| 261 | 701 | `text` | wrong | a stub item of three words (`ITEM 41 Public Purpose Parker`) scores 0.804 in a long unit | the item side's and the matcher's |
+| 132, 240, 259, 311 | 687 | `text+order` | wrong, each | the fund budgets of one fiscal year, like items; agenda order gave four of them item 49 | the matcher's |
+
+### Votes proposed `no_item` that should have had a link, an error counted apart
+
+Of the 22 votes proposed `no_item`, 14 were read none and 8 should have had a link, by the reading and the session's own look at the minutes:
+
+| row | clip | date | vote | read | kind |
+|---|---|---|---|---|---|
+| 350, 321, 185, 331 | 662 | 2013-04-30 | 7854, 7856, 7857, 7866 | 28 | the votes on appointing a nominee to the vacant District 6 seat, each declared not adopted, under `ELECTION TO FILL COUNCIL DISTRICT 6 VACANCY` |
+| 340, 300, 352 | 663 | 2013-05-07 | 7831, 7832, 7833 | 45 | the same election, printed in the same words the week after |
+| 276 | 715 | 2013-12-17 | 7449 | 1 | a substitute motion to amend the payday and title loans ordinance, declared not adopted |
+
+All eight are the reader of passages' role (`procedural`), not the matcher's choice of item. Seven are one kind in two meetings: whether a failed vote on appointing a nominee takes the appointment's item is the operator's to rule; the conventions say "the vote that makes the appointment takes the appointment's item", and both readers read them so. Two more `no_item` rows (282 and 327) are the motion to reopen nominations, which the conventions do not name; they are proposed right beside the motion to close nominations, with the question put to the operator.
+
+### Votes left unlinked that should have had a link
+
+This is the make-up of the hand-rulings queue. It is not pass or fail and does not decide the bar.
+
+Of the 60 sampled votes left unlinked, 46 were read as acting on no listed item, 13 should have had a link and 1 cannot be told. By year: 2013 2 of 20, 2018 2 of 20 (and the one that cannot be told), 2021 9 of 20. In 2021 only 20 votes were left unlinked in the held meetings at all, and all 20 were drawn; in 2013 there are 163 and in 2018 127.
+
+| kind | rows | 2013 | 2018 | 2021 | whose |
+|---|---|---|---|---|---|
+| the true item under the floor of 0.5 (0.269 to 0.476) | 151, 257, 288, 304, 324, 329, 332 | 1 | 0 | 6 | the matcher's (304 also the minutes': a table printed letter by letter) |
+| a series of like items, none clear of the others | 90, 205, 214, 342 | 1 | 2 | 1 | the matcher's |
+| the true item highest by words, its lead 0.146 under the 0.15 asked | 345 | 0 | 0 | 1 | the matcher's |
+| the item is a stub that names nobody | 326 | 0 | 0 | 1 | the item side's |
+| cannot tell: an addendum item listed with no text | 70 | 0 | 1 | 0 | the item side's |
+
+By the reason the matcher gave: 8 of the 55 `no_candidate` and all 5 `two_or_more`.
+
+### What the sample does not show
+
+The two readers agreed on every row, where the rehearsal's differed on 2 of 155; no third reading tested any row. The agreement is of two readings under one conventions file by sessions of one kind, and a slip both make alike would not show. Whether each reader searched the minutes for every row is counted only per reader, from its log, not per row. Rows 215 and 263 are two votes of one unit and stand as two rows of `amount`'s forty, as the draw gives them.
