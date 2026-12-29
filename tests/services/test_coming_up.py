@@ -1077,7 +1077,7 @@ def test_undated_associations_and_the_schedules_source():
     assert coming_up.schedule_source("birmingham", today=TODAY) == {
         "title": "City of Birmingham Community Resource Services Division Neighborhood Association Meeting Schedule",
         "url": PDF,
-        "revised": date(2026, 2, 3),
+        "revised": date(2026, 2, 18),
         "year": 2026,
         "page": CITY_PAGE,
         "no_later_schedule_on": date(2026, 12, 28),

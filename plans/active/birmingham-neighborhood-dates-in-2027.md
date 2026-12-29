@@ -94,6 +94,18 @@ As authored on 2026-12-28, nothing has been executed. What the author found whil
   Rationale: Surprises & Discoveries: one test of that file needs a git checkout, which the removal check's copy is not. The seven are the tests that build the sheet from the checked-in schedule; each of the three sheet removals failed one of them.
   Date/Author: 2026-12-28, M1 session (Claude).
 
+- Decision: The M2 session did not make the starting run of `./tools/verify`; it read it from the plan, as `skills/plan-execute/SKILL.md` allows.
+  Rationale: The plan names a passing run at commit `8b5fbcc` (M1's closing run, all 7 checks). Before any edit, `git status --short` printed nothing and `git diff --stat 8b5fbcc HEAD -- . ':(exclude)plans'` printed nothing, so nothing but this file differs from the tree that run measured. The closing run is made.
+  Date/Author: 2026-12-28, M2 session (Claude).
+
+- Decision: M2's dates are 2026-12-28, the day in America/Chicago, where the session's clock in UTC read 2026-12-29: the `checked` entry's `on`, and these entries.
+  Rationale: The schedule's other dates (`read`, `no_later_schedule_on`, the reading sheet's day) are days in America/Chicago, and the sheet's own `_today()` is that zone's. Progress ticks stay in UTC, as their format says.
+  Date/Author: 2026-12-28, M2 session (Claude).
+
+- Decision: M2 holds tests the Plan of Work does not name: `test_the_saved_pdf_is_the_one_source_file_beside_the_readme` (the sources directory holds the PDF and the README and nothing else), `test_the_saved_pdf_has_five_pages`, `test_a_row_of_a_shape_the_fold_does_not_know_is_refused` (three shapes), and, in the test of the 184 rows, that the 99 folded names are the file's names in its order.
+  Rationale: Each is a clause of M2's acceptance or of the fold that nothing else would hold: the older PDF's removal, the page count the README states, the fold's refusal, and that a name-only row is joined to the right record.
+  Date/Author: 2026-12-28, M2 session (Claude).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-28, nothing has been executed and there is no outcome to report.
@@ -315,6 +327,14 @@ The removal check, on a clean tree: `tools/removal-check tests/removals/birmingh
 The closing run. `./tools/verify` at commit `8b5fbcc` with `git status --short` printing nothing: exit 0, `verify: all 7 checks passed in 161s.`, `verify: 161s of the 480 s budget`; unit+web+services `5403 passed, 5 skipped, 4 xfailed` (5385 at the start; 18 more tests), integration `1233 passed`, judge fixtures 12 of 12, transcriber `147 passed`, the removal check's fixtures `102 passed`. The commit that follows it changes this file alone. The throwaway database of the by-hand runs was dropped (`tools/test-db --drop --suffix m1`, exit 0).
 
 M1's commits: `3d51474` (the tests, failing), `6ff442e` (the code, the template, the sheet script, the two keys), `a7d11b9` (the sheet regenerated), `2886cff` and `8b5fbcc` (the removals file), and the commit that ticks M1.
+
+### M2, as observed on 2026-12-28
+
+The precondition. `git ls-files content/coming-up/birmingham/sources/` listed `NA_Meeting_Schedule_2026_rev._0.pdf` (commit `66f3668`, committed 2026-12-28 by `git log -1 --format=%cs`), and `sha256sum` printed `d4095019285c1ed619d7787d389591ea3b407ad6ef9c3cafaf821e5713f8ef9a`, the digest the author read. The city has not replaced the file since.
+
+The fold, run by the session on both saved PDFs before any edit, with the rule of Interfaces and Dependencies: the later PDF has 5 pages and 184 table rows of four cells, which fold to 99 records, none without a name; the older has 3 pages and 101 rows, which fold to 99. Compared with the YAML as M1 left it (name, rule and type exactly after collapsing whitespace; place and remote as parts of the fourth cell), the later PDF's records differ in the author's five rows and in no other, beside Highland Park, whose fourth cell the table reading returns empty as before.
+
+The tests before the content. With the five test files edited and nothing under `content/` changed, the by-hand command of Concrete Steps (suffix `m2`) printed `exit=1` and `19 failed, 458 passed, 1 warning in 46.75s`. In `tests/unit/test_neighborhood_schedule.py`, twelve: `test_the_source_block_is_the_citys_document`, `test_the_saved_pdf_has_the_digest_the_yaml_and_the_readme_record`, `test_the_saved_pdf_is_the_one_source_file_beside_the_readme`, `test_the_last_check_is_the_reading_against_the_revision_of_february_18`, `test_misspellings_stay_as_the_city_printed_them`, `test_the_rows_the_revision_of_february_18_changed_are_transcribed_as_it_prints_them`, `test_changing_the_checked_in_digest_by_a_digit_is_refused`, `test_the_saved_pdfs_table_is_184_rows_that_fold_into_99_named_records` (the names' order: the YAML still says "Riley Travelick"), and the four cases of `test_a_changed_rows_date_worked_by_hand`. `tests/unit/test_coming_up_reading_sheet.py::test_the_header_names_the_source_the_digest_the_commit_and_the_day`. In `tests/services/test_coming_up.py`, `test_a_neighborhood_entry_carries_the_schedule_and_what_it_gives` and `test_undated_associations_and_the_schedules_source`. In `tests/web/test_coming_up_page.py`, `test_a_window_inside_the_schedules_year_does_not_say_dates_are_carried`, `test_a_neighborhood_article_carries_the_schedule_pdf_and_the_association_name` and `test_where_these_dates_come_from_names_each_source_and_what_is_not_reflected`. `tests/web/test_coming_up_feed.py::test_a_neighborhood_meeting_carries_where_and_how_to_call_in`. The cross-check itself, `test_every_association_is_one_row_of_the_saved_pdfs_table`, passed in this run, as it should: it now folds, and the YAML still names the older PDF, whose 101 rows fold to the same 99 the YAML transcribes. The fold's own tests on made-up rows passed, the fold being in the test file.
 
 ## Interfaces and Dependencies
 

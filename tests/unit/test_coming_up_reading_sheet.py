@@ -71,9 +71,9 @@ def test_the_header_names_the_source_the_digest_the_commit_and_the_day():
     assert "`scripts/coming_up_reading_sheet.py birmingham`" in head
     assert "from `content/coming-up/birmingham/` as of commit abc1234 2026-11-17, on 2026-11-17." in head
     assert f"- Source: {schedule.title}\n" in head
-    assert "- Revised: 2026-02-03\n" in head
+    assert "- Revised: 2026-02-18\n" in head
     assert f"- Public address: {schedule.url}\n" in head
-    assert f"- Saved copy: `content/coming-up/birmingham/{schedule.file}`, read 2026-11-17\n" in head
+    assert f"- Saved copy: `content/coming-up/birmingham/{schedule.file}`, read 2026-12-28\n" in head
     assert f"- SHA-256 of the saved copy: `{schedule.sha256}`\n" in head
     assert (
         "- Year the rules are expanded over: 2026\n"

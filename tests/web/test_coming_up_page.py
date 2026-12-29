@@ -430,7 +430,7 @@ def test_a_window_inside_the_schedules_year_does_not_say_dates_are_carried(clien
     (section,) = page.select("section.cu-sources")
     text = _text(section)
     assert "from the monthly rule in the city's 2026 schedule" in text
-    assert "revised February 3, 2026" in text
+    assert "revised February 18, 2026" in text
     assert "moved for a holiday is not reflected" in text
     assert "for a later year" not in text
     assert "its neighborhood meetings page" not in text
@@ -708,7 +708,7 @@ def test_where_these_dates_come_from_names_each_source_and_what_is_not_reflected
         # The fixed day's window reaches January 2027, so the paragraph says dates are carried.
         "had published no schedule for a later year",
         "moved for a holiday is not reflected",
-        "revised February 3, 2026",
+        "revised February 18, 2026",
     ):
         assert words in text, words
     (link,) = [a for a in section.select("a") if a["href"] == seed.PDF]
