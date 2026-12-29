@@ -440,3 +440,51 @@ Sums of the held files by `m6-scripts/03-held-counts.py`, no line printed. Links
 ### The removal check
 
 `tests/removals/birmingham-vote-linking-fixes/m6.json`, 120 removals. First run (`m6-removal-check-first.txt`): 115 failed a test, 5 survived; four were given assertions and one a `survives` reason. The closing run is `m6-removal-check.txt`.
+
+## The rehearsal (M7)
+
+The rehearsal sample's 155 rows were read blind and then compared. Everything here is from `m7-figures.txt`, written by `m7-scripts/03-settle.py` from the committed files; the verdicts are the M7 session's proposals and the `operator` column of `rehearsal-sample.tsv` is empty. This comparison is a score: no rule was adjusted on these meetings (the tuning meetings of 2013, 2018 and 2021). It is a rehearsal on 107 links, not the measurement the bar is held by.
+
+### How it was read
+
+Two sets of readers, A and B, each covered all 155 rows in the batches `m6-scripts/batches.py` lays out (five sessions a set, 5 to 39 rows a session), each session a fresh one with its own output file and scratch directory, given the conventions file (sha256 `6f37dc75…`), the aids, the sheet's path and its rows, and nothing of what the sample is. Each reading was written through `put.py`. By program (`m7-scripts/01-check-readings.py`): each file holds its own batch's rows only, each once, and each set holds every row 1 to 155 exactly once. `merge-readings` checked every quotation against the minutes and found A and B the same on 153 rows and different on 2 (rows 86 and 153, both rows that ask which item; the 30 consent rows all the same). One third reader, C, read those two with both answers before it: it sided with B on row 86 and with A on row 153. The readers' files (`rehearsal-readings/`) and the one blind table (`rehearsal-sample-blind.tsv`) were committed in `d7f304e` before the keyed file was opened or `compare-links` run.
+
+### Right of read, as proposed
+
+| method | rows | right | wrong | threshold `ceil(0.95 n)` | |
+|---|---|---|---|---|---|
+| `consent_section` | 30 | 30 | 0 | 29 | meets |
+| `amount` | 20 | 20 | 0 | 19 | meets |
+| `case_number` | 20 | 19 | 1 | 19 | meets |
+| `text` | 20 | 20 | 0 | 19 | meets |
+| `cited_number` | 11 | 10 | 1 | 11 | under 20 rows: too small |
+| `text+series` | 5 | 5 | 0 | 5 | under 20 rows: too small |
+| `text+order` | 1 | 1 | 0 | 1 | under 20 rows: too small |
+| all links | 107 | 105 | 2 | 104 (`ceil(0.97 n)`) | meets, 98.1% |
+| the four methods with 20 rows | 90 | 89 | 1 | 88 | meets, 98.9% |
+
+No row is held `cannot tell`. The two links proposed wrong (rows 120 and 144) are one kind and it is the reader of passages', not the matcher's: two documents in one unit, so a case number or a cited number of the second document names the item for a vote on the first. In clip 1440 the second ordinance is opened by `to pick up the following ordinance from the table:`; in clip 714 the second resolution is printed with no line of introduction, the kind `D277` names. In both, the unit's words alone score the right item highest (0.870 over 0.685; 0.866 over 0.684).
+
+### The votes with no link
+
+Of the 30 sampled votes left unlinked, 25 were read as acting on no listed item and 5 should have linked, all five of 2021 (2013 0 of 10, 2018 0 of 10, 2021 5 of 10), each a different kind:
+
+| row | clip | the matcher's reason | read | kind | whose |
+|---|---|---|---|---|---|
+| 75 | 1458 | `no_candidate` | 84 | the item is a stub (`ITEM 84 TRAVEL ADDEMUM JUNE 17-20 PARKER AND HILLIARD`) | the item side's |
+| 78 | 1434 | `no_consent_items` | 3 | the consent agenda's own vote; the meeting's cached agenda is its minutes, so its 61 inserted items carry no consent mark | the item side's |
+| 79 | 1440 | `no_candidate` | 6 | the true item at 0.499, under the floor of 0.5 | the matcher's |
+| 96 | 1459 | `no_candidate` | 9 | an ordinance laid on the table, picked up and adopted amended, printed as a table letter by letter | the item side's and the minutes' |
+| 103 | 1460 | `two_or_more` | 1 | a deferral whose unit takes in two memoranda only read before the motion | the reader of passages' |
+
+Row 104 is a link the `thin_text` refusal withheld (a $26,317,152.00 bid given a demolition item at 0.554 with none of its three own pairs): both readers read none, so the refusal was right there.
+
+Of the 18 votes proposed `no_item`, all 18 were read none; none should have linked by the reading. Three of them (rows 113, 136 and 153) are a motion to close the nominations of an appointment, which the conventions do not place: every reader but one answered none and wrote `unsure`, naming the appointment's item. That is the operator's to rule. Twelve are the 2021 motion “to affirm the status of the proposed actions contained on the agenda”, which the conventions do not name either and every reader answered none.
+
+### The kinds of miss, for M8
+
+No kind has two rows that a mend of the matcher reaches. Two documents in one unit has two rows (120 and 144), and a unit that begins too early a third (103); all three are the reader of passages', which this plan does not edit (`D277`). The one miss that is the matcher's is row 79, a true item 0.001 under the floor, one row. The rest are the item side's (`D278`): a stub, and a meeting whose agenda link serves its minutes.
+
+### What the rehearsal showed about the protocol
+
+The readers were fast: 310 row readings in 2,543 seconds of session time, 8.2 seconds a row, about one tool call a row, because each reader batched many searches into one command. The pilot's readers took about four seconds a row. Every reader said it searched the minutes for every row but one, which said it had not for three rows (91, 93 and 94, each a motion to affirm the status of the agenda). The readers' closing reports carried their answers, which the session had not meant to see before the commit. What went wrong with the aids and the conventions is listed in the plan's Surprises for M7, with what M9 should do differently.

@@ -1,0 +1,74 @@
+The rehearsal reading (M7), counted from the committed files by m7-scripts/03-settle.py.
+A score: no rule was adjusted on these meetings. Every verdict is the M7 session's proposal; the operator's column is empty.
+
+1. The two readings
+rows=155 | A and B the same=153 differed=2 (86, 153)
+  which item: rows=125 the same=123 differed=2
+  one item: rows=30 the same=30 differed=0
+  row 86 (clip 1133): A=23 B=none C=none (C with B) | proposed: unlinked no_candidate | the proposal as an answer: none: with A=no with B=yes with C=yes
+  row 153 (clip 1136): A=none B=1 C=none (C with A) | proposed: no_item procedural | the proposal as an answer: none: with A=yes with B=no with C=yes
+rows whose merged note says `unsure`: 5 (104, 113, 118, 136, 153)
+
+2. Right of read, per method, as proposed (threshold per method ceil(0.95 n); overall ceil(0.97 n))
+  consent_section: rows=30 right=30 wrong=0 cannot tell=0 | threshold 29 | meets
+  amount: rows=20 right=20 wrong=0 cannot tell=0 | threshold 19 | meets
+  case_number: rows=20 right=19 wrong=1 cannot tell=0 | threshold 19 | meets
+  cited_number: rows=11 right=10 wrong=1 cannot tell=0 | threshold 11 | under 20 rows: too small to show 95%
+  text: rows=20 right=20 wrong=0 cannot tell=0 | threshold 19 | meets
+  text+order: rows=1 right=1 wrong=0 cannot tell=0 | threshold 1 | under 20 rows: too small to show 95%
+  text+series: rows=5 right=5 wrong=0 cannot tell=0 | threshold 5 | under 20 rows: too small to show 95%
+  all links: rows=107 right=105 wrong=2 cannot tell=0 | threshold 104 | meets (98.1%)
+  links of the methods with 20 rows or more: rows=90 right=89 | threshold 88 | meets (98.9%)
+  links proposed wrong: row 120 (case_number, the reader of passages': a unit that holds two documents); row 144 (cited_number, the reader of passages': a unit that holds two documents)
+
+3. Votes with no link (the make-up of the hand-rulings queue; not pass or fail)
+  2013: rows=10 right (no item read)=10 should link=0 cannot tell=0
+  2018: rows=10 right (no item read)=10 should link=0 cannot tell=0
+  2021: rows=10 right (no item read)=5 should link=5 cannot tell=0
+  all: rows=30 right=25 should link=5 cannot tell=0
+  by the reason the matcher gave: no_candidate=27 no_consent_items=1 thin_text=1 two_or_more=1
+  should link, by the reason the matcher gave: no_candidate=3 no_consent_items=1 two_or_more=1
+  row 75 (clip 1458, no_candidate): read 84 | the item is a stub | the item side's
+  row 78 (clip 1434, no_consent_items): read 3 | the meeting's items are not an agenda's | the item side's
+  row 79 (clip 1440, no_candidate): read 6 | the true item under the floor | the matcher's
+  row 96 (clip 1459, no_candidate): read 9 | the minutes print the document as a table, amended | the item side's and the minutes'
+  row 103 (clip 1460, two_or_more): read 1 | the unit takes in matters only read before the motion | the reader of passages'
+
+4. Votes proposed no item (a vote wrongly marked no_item is an error counted apart)
+  rows=18 right (read none)=18 should link=0 cannot tell=0
+  of them a motion to close the nominations of an appointment, which the conventions do not place: 3 (113, 136, 153); each read none with `unsure`, the item of the appointment named
+  of them a motion to affirm the status of the agenda's actions (the virtual meetings of 2021), which the conventions do not name: 12 (58, 91, 93, 94, 107, 131, 133, 135, 137, 146, 150, 151); each read none
+
+5. Every row, by what was proposed and the verdict
+  stratum 2013: unlinked no_candidate: right=10
+  stratum 2018: unlinked no_candidate: right=10
+  stratum 2021: unlinked no_candidate: right=4
+  stratum 2021: unlinked no_candidate: should link=3
+  stratum 2021: unlinked no_consent_items: should link=1
+  stratum 2021: unlinked thin_text: right=1
+  stratum 2021: unlinked two_or_more: should link=1
+  stratum amount: link amount: right=20
+  stratum case_number: link case_number: right=19
+  stratum case_number: link case_number: wrong=1
+  stratum cited_number: link cited_number: right=10
+  stratum cited_number: link cited_number: wrong=1
+  stratum consent_section: link consent_section: right=30
+  stratum no_item: no_item procedural: right=18
+  stratum text: link text: right=20
+  stratum text+order: link text+order: right=1
+  stratum text+series: link text+series: right=5
+  rows=155 | `proposed` filled=155 | `operator` filled=0
+
+6. The readers (tool calls and seconds as the harness reported each; the two times as each reader's `date -u`)
+  A-1: rows=39 tool calls=38 seconds=292 (7.5 a row, 1.0 calls a row) | 06:13:41 to 06:17:58
+  A-2: rows=37 tool calls=25 seconds=216 (5.8 a row, 0.7 calls a row) | 06:13:39 to 06:16:44
+  A-3: rows=38 tool calls=34 seconds=354 (9.3 a row, 0.9 calls a row) | 06:13:41 to 06:19:01
+  A-4: rows=36 tool calls=48 seconds=366 (10.2 a row, 1.3 calls a row) | 06:13:40 to 06:19:16
+  A-5: rows=5 tool calls=9 seconds=67 (13.4 a row, 1.8 calls a row) | 06:13:39 to 06:14:26
+  B-1: rows=35 tool calls=34 seconds=295 (8.4 a row, 1.0 calls a row) | 06:13:39 to 06:18:05
+  B-2: rows=35 tool calls=29 seconds=266 (7.6 a row, 0.8 calls a row) | 06:13:41 to 06:17:35
+  B-3: rows=35 tool calls=31 seconds=249 (7.1 a row, 0.9 calls a row) | 06:13:41 to 06:17:21
+  B-4: rows=35 tool calls=40 seconds=310 (8.9 a row, 1.1 calls a row) | 06:13:41 to 06:18:19
+  B-5: rows=15 tool calls=15 seconds=128 (8.5 a row, 1.0 calls a row) | 06:13:41 to 06:15:25
+  C-1: rows=2 tool calls=11 seconds=69 (34.5 a row, 5.5 calls a row) | 06:20:09 to 06:21:02
+  A and B together: row readings=310 seconds=2543 (8.2 a row reading)
