@@ -68,6 +68,12 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
 - Observation (M4): row id `D283`, which M1 took, is also spent on `origin/plan/birmingham-neighborhood-dates-in-2027` (at `0a25f32`), for another subject. M1 did not see that ref in this checkout; this session saw it after running `git fetch -q`. One of the two rows has to be renumbered before the second of the two branches merges. M4 did not renumber M1's row: it is not this milestone's work.
   Evidence: `git show origin/plan/birmingham-neighborhood-dates-in-2027:docs/DEBT.md` holds a row `| D283 |` about plan `birmingham-vote-links-stop-the-damage` still under `plans/active/`; its commit is dated 2026-12-28 23:21 -0600.
 
+- Observation (M5): the condition Plan of Work gives for the raise, the failed list "as long as `self.archive_urls`", is also true of an adapter configured with no archive page at all (0 of 0), which today returns no meeting. Written as given it would raise there, and a message that names the last error would fail on an empty list. The guard is `if failed and len(failed) == len(self.archive_urls)`.
+  Evidence: read from the code; the removal that drops `failed and` fails `test_list_meetings_with_no_archive_page_configured_returns_no_meeting` (removal 004 of `m5.json`). No seeded city has an empty `archive_urls`; that was not looked for in any database.
+
+- Observation (M5): the first failed page's error object must be kept in the list, not read from the `except` clause's name after the loop: Python unbinds `e` when an `except ... as e` block ends. The list holds `(page, error)` pairs and the message reads the last.
+  Evidence: the language rule; the code was written this way from the start and no failing run shows it.
+
 ## Decision Log
 
 - Decision: the day's spend counts a batch by `ai_batches.ingested_at`, inside the one function `_today_spend`, with no new `ai_runs` row and no migration.
@@ -147,6 +153,18 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
   Rationale: no such row was observed, the next run clears it, and the operator should know which run that is.
   Date/Author: 2026-12-29, plan author (Claude), revision.
 
+- Decision (M5 session): the starting `./tools/verify` was made, though the plan holds a passing run at `0ceaca9` and `git status --short` and `git diff --stat 0ceaca9 HEAD -- . ':(exclude)plans'` both printed nothing.
+  Rationale: that run was made on another machine (a four-core cloud session); this session is on the development machine, whose PostgreSQL is a different server. A run here costs 111 seconds and makes the closing run comparable with it.
+  Date/Author: 2026-12-29 UTC, M5 session (Claude).
+
+- Decision (M5 session): a listing with no archive page configured keeps returning no meeting; one test beyond the five Plan of Work names pins it, and the removals file holds six removals, three beyond the three listed (the empty-configuration guard, the last error in the message, and the `Failed to fetch` warning staying).
+  Rationale: the first Surprise of M5. Leaving the guard out would change what an empty configuration does, by accident and with an `IndexError` as its message; a guard no test fails without is a rule nothing holds. The other two removals are clauses the plan states (the message "with the last error", the warning "which stays") that none of the three listed removals takes out alone.
+  Date/Author: 2026-12-29 UTC, M5 session (Claude).
+
+- Decision (M5 session): the integration test also asserts that eleven pages were asked for.
+  Rationale: it shows the test met Homewood's seeded configuration and not an adapter with one page; the revision's own observation was 11 calls.
+  Date/Author: 2026-12-29 UTC, M5 session (Claude).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-29 UTC, nothing has been executed and there is no outcome to report. The closing entry compares the result with Purpose above and says, for each of the four rows, which test shows it paid; it also says plainly that `D234` (d) and (e), which concern a Stage 2 batch, still stand.
@@ -160,6 +178,8 @@ M3, 2026-12-29 06:42Z: `D61` is paid, the split-vote road included. The five tes
 M4, 2026-12-29 07:04Z: `D177` is paid. The new tests of both tasks in `tests/unit/test_worker_tasks.py` show it (nine of the ten failed before the change). A city that fails beside others that are ingested stays under a green check (`D284`); the operator's checks are `D285`. All four rows of Purpose are now paid; the closing retrospective and the move to `plans/completed/` are the retro stage's. Before the pull request merges, the `D283` collision in Surprises needs a renumbering. No ingest was run against a city's site and nothing was run on production.
 
 Correction, 2026-12-29 (revision, after the review record): the M4 line above says `D177` is paid. The closing review showed it was paid for every adapter but Homewood's: `GenericCMSAdapter.list_meetings` returns an empty list when no archive page can be read, so that city counted as ingested and `ingest_all` pinged success with every city's site down. As revised on 2026-12-29, M5 and M6 are open and nothing of them has been executed.
+
+M5, 2026-12-29: the gap the correction above names is closed. With every archive page of Homewood unread, `ingest_municipality("homewood")` now returns no meeting and the error `Failed to scrape meetings: no archive page could be read (...)`, and `_city_was_ingested` is False for it; `tests/integration/test_ingest_unreadable_listing.py` shows it, and it and the two raising tests of `TestListMeetingsUnreadArchives` failed before the change. Not observed: `ingest_all` itself run with every city's site down, the review's own scenario; M5's tests stop at `_city_was_ingested`, and M4's tests show what `ingest_all` does with a city that fails it. One archive page of eleven unread stays green (`D284`). M6 remains. No request was made to a city's site and nothing was run on production.
 
 ## Context and Orientation
 
@@ -552,6 +572,13 @@ M5 evidence (milestone session of 2026-12-29 UTC, in `/home/thinkdarrell/docket-
           21 passed, 1 warning in 0.80s   (pytest exit 0)
         Before that test and its guard were added, the change alone gave: 20 passed, 1 warning in 0.74s (pytest exit 0).
         The removals file tests/removals/four-debts-before-the-big-jobs/m5.json (six removals) is committed; its run follows.
+        tools/removal-check tests/removals/four-debts-before-the-big-jobs/m5.json, first and last lines (exit 0):
+          removal-check: commit cbd2e7c616de tree clean | removals tests/removals/four-debts-before-the-big-jobs/m5.json sha256 f30bc2f08a65 | 6 removals | 1 test sets | timeout 300s
+          removal-check: 6 tried: 6 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
+        Added after the commit that holds the tests failing (ccc2c37): one test, test_list_meetings_with_no_archive_page_configured_returns_no_meeting, in the code commit 3b9561c. No assertion of the five tests of ccc2c37 was changed.
+        Documents: the Note of docs/runbooks/cron-worker.md and row D284 of docs/DEBT.md.
+          grep -c 'no archive page could be read' docs/runbooks/cron-worker.md    printed 1
+          grep -c 'generic_cms.py' docs/DEBT.md                                   printed 1 (0 at the revision)
 
 ## Interfaces and Dependencies
 
@@ -564,6 +591,8 @@ In `src/docket/ai/backfill_driver.py`: `iterate_pending_items(date_range, stage,
 In `src/docket/services/briefing.py`: no signature changes; three SQL constants gain a guard. In `tests/support/briefing_seed.py`: `add_undated_meeting(conn, ids, *, badge=None, transcript=False, split=False) -> dict`.
 
 In `src/docket/worker/tasks.py`: `_city_was_ingested(result) -> bool`; `_close_ingest(task_name: str, visited: list[str], missed: list[str]) -> None`; `_do_ingest_all() -> None` and `_do_ingest_afternoon() -> None`, each of which may now raise `RuntimeError`; `_safe_run` unchanged.
+
+In `src/docket/adapters/generic_cms.py` (M5): `GenericCMSAdapter.list_meetings(since=None) -> list[RawMeeting]`, unchanged in shape, which now raises `requests.RequestException("no archive page could be read (<k> of <n> failed; last: <error>)")` when at least one page was asked for and none could be read. New files of M5: `tests/integration/test_ingest_unreadable_listing.py` and `tests/removals/four-debts-before-the-big-jobs/m5.json`.
 
 New files: `tests/unit/test_today_spend.py`; `tests/removals/four-debts-before-the-big-jobs/m1.json` to `m4.json`; two decision records under `docs/decisions/`.
 
