@@ -326,6 +326,16 @@ The authoring trial, kept so a session can reproduce the before state of M3. It 
 
 It was run as `DATABASE_URL=$(tools/test-db --suffix author 2>/dev/null) venv/bin/python -m pytest tests/web/test_zz_authoring_trial.py -q -p no:cacheprovider -s`, followed by `tools/test-db --drop --suffix author`.
 
+M1 evidence (milestone session of 2026-12-29 UTC, in `/home/user/docket-pub/.claude/worktrees/four-debts-before-the-big-jobs`, a four-core machine; the path in Concrete Steps is the authoring machine's).
+
+        Start, at 5395534, before any edit: ./tools/verify
+          verify: 371s of the 480 s budget (AGENTS.md Commands).
+          verify: all 7 checks passed in 371s.
+        Failing test, the by-hand run of Concrete Steps with tests/unit/test_today_spend.py (output to the session scratchpad):
+          FAILED tests/unit/test_today_spend.py::test_a_batch_ingested_today_is_in_the_days_spend
+          FAILED tests/unit/test_today_spend.py::test_run_once_refuses_when_a_batch_spent_the_budget
+          2 failed, 3 passed, 1 warning in 1.18s   (pytest exit 1)
+
 ## Interfaces and Dependencies
 
 No new library, table, column, setting or migration. Signatures at the end of each milestone:
