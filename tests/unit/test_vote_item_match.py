@@ -32,7 +32,21 @@ FIXTURES = {
             "79b9cac193a7d37e87df7f6280cf53a4510aa8f7b494a98ebfd1748f8a027cf1"),
     "451": ("042ab0bea6f40d82dfed1ce9efe60472463008df4e3cb53cd6c289678950c372",
             "8a5f52f10c999e7f223b0034e1c280b69dea4dae48c7dea5fb788b3a23e8d09f"),
+    # Plan `birmingham-vote-linking-fixes`, M2: the meetings that hold like items of one series. Clip 470
+    # is a tuning meeting of 2010; clips 945, 993 and 1578 are held_out meetings of 2016 and 2022 that the
+    # pilot's final sample read. The minutes are the pilot's cached texts and the item lines are cut from
+    # the item files that plan's M1 wrote (`items-tuning.jsonl`, `items-held.jsonl`), whole.
+    "470": ("5314255c78186d63f5b39210e534fda6d89d2ad7d2bc5e2103067c7f682f1639",
+            "8e0b36bf63f7f4c04ec8a7a1826e6fe8827e77079aaba575aff7ab41c02bc023"),
+    "945": ("e8922bcac4ec2161e4877df566bb3d52a43ce63e731b95f642b0f716313b678c",
+            "d79abcc4436b5626da20cbb9033125f462bed7ff67bf41d87c5722f302d74bf9"),
+    "993": ("be22c6a46dd5f97162cce147187e7733e5bc22dbbb5e44a5763ff80a2697c390",
+            "0886788c41acf04c88013d7dbfd6ed8c8514e34f190b730714d6bb464ddfd5be"),
+    "1578": ("55449d7804e7370218dc777789ea0ce2416cab24b6ae3162c9552833f0878602",
+             "663d550d8af966962f39eaa25c69f2e813100851051d3c570664d7f412852399"),
 }
+# Of the fixtures M2 of plan `birmingham-vote-linking-fixes` added: the bytes of the minutes and of the item lines.
+BYTES = {"470": (120326, 10822), "945": (103151, 61873), "993": (246277, 114431), "1578": (43101, 31433)}
 
 
 def _fixture(clip: str) -> tuple[str, list[dict]]:
@@ -40,6 +54,7 @@ def _fixture(clip: str) -> tuple[str, list[dict]]:
     items = (ITEMS / f"items-{clip}.jsonl").read_bytes()
     assert hashlib.sha256(minutes).hexdigest() == FIXTURES[clip][0]
     assert hashlib.sha256(items).hexdigest() == FIXTURES[clip][1]
+    assert BYTES.get(clip, (len(minutes), len(items))) == (len(minutes), len(items))
     return minutes.decode("utf-8"), [json.loads(line) for line in items.decode("utf-8").splitlines()]
 
 
@@ -499,7 +514,7 @@ def test_every_method_named_is_one_of_the_methods():
 
     assert vote_item_match.METHODS == (
         "consent_section", "amount", "case_number", "cited_number", "text",
-        "amount+order", "case_number+order", "cited_number+order", "text+order")
+        "amount+order", "case_number+order", "cited_number+order", "text+order", "text+series")
     for clip in FIXTURES:
         for proposal in _propose(*_fixture(clip)):
             if proposal.kind == "link":
@@ -1006,3 +1021,283 @@ def test_the_matters_referred_in_clip_468_take_the_item_of_the_roll_call():
     number = {row["item_id"]: row["printed_number"] for row in items}
     took = [(p.index, p.method, number[p.item_ids[0]], p.evidence) for p in proposals if p.index in (18, 19)]
     assert took == [(18, "amount", "43", "40000.00"), (19, "amount", "55", "234000.00")]
+
+
+# --- Like items of one series (plan `birmingham-vote-linking-fixes`, M2) ----------------------
+#
+# Where `text` leaves two or more items, the words in which those items differ may tell which the
+# unit is: `text+series`. Each test of a link shows beside it what the matcher gave before the
+# rule, `two_or_more`, by switching the rule off: no share of telling words is over one.
+
+def _series_off(monkeypatch) -> None:
+    from docket.analysis import vote_item_match
+
+    monkeypatch.setattr(vote_item_match, "SERIES_SHARE", 2.0)
+
+
+def _took(clip: str, indexes) -> list[tuple]:
+    """Of the votes at `indexes` of a fixture meeting: index, unit, method or reason, the item's printed number, evidence."""
+    text, items = _fixture(clip)
+    number = {row["item_id"]: row["printed_number"] for row in items}
+    proposals = _propose(text, items)
+    return [(p.index, p.unit, p.method or p.reason, number[p.item_ids[0]] if p.item_ids else None, p.evidence)
+            for p in proposals if p.index in indexes]
+
+
+SERIES_AGENDA = [AGENDA[0], _budget_item(61, 2, "Capital"), _budget_item(62, 3, "Grants"), AGENDA[1],
+                 _budget_item(63, 5, "Debt")]
+SERIES_AGENDA = [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(SERIES_AGENDA, start=1)]
+TWO_OR_MORE = ("unlinked", None, (), "two_or_more")
+
+
+def test_the_series_rule_has_its_own_method_and_its_two_thresholds():
+    from docket.analysis import vote_item_match
+
+    assert (vote_item_match.SERIES, vote_item_match.SERIES_SHARE, vote_item_match.SERIES_LEAD) == ("+series", 0.6, 0.3)
+    assert vote_item_match.TEXT + vote_item_match.SERIES == "text+series" in vote_item_match.METHODS
+
+
+def test_three_items_alike_but_for_one_word_are_told_apart_by_that_word(monkeypatch):
+    # Three budgets whose items differ in the fund's name alone, taken in the minutes out of the
+    # agenda's order and with no neighbour on either side, so order has nothing to say.
+    text = _meeting(_budget("Debt"), _budget("Capital"), _budget("Grants"))
+    proposals = _propose(text, SERIES_AGENDA)
+    assert [_shape(p) for p in proposals] == [
+        ("link", "text+series", (63,), None), ("link", "text+series", (61,), None), ("link", "text+series", (62,), None)]
+    # The item's one telling word is held, and neither of the other two items' is.
+    assert [p.evidence for p in proposals] == ["1.000 over 0.000"] * 3
+    _series_off(monkeypatch)
+    assert [_shape(p) for p in _propose(text, SERIES_AGENDA)] == [TWO_OR_MORE] * 3
+
+
+def test_every_vote_of_a_unit_takes_the_item_the_series_rule_names():
+    text = "REGULAR MEETING\n" + document("100-16", _budget("Grants"), moved=UC, declared=UC_DECLARED) + SAID
+    first, second = _propose(text, SERIES_AGENDA)
+    assert _shape(first) == _shape(second) == ("link", "text+series", (62,), None)
+    assert first.evidence == second.evidence == "1.000 over 0.000"
+
+
+def test_two_items_of_one_text_cannot_be_told_apart():
+    # The same budget on the agenda twice: neither has a word the other lacks.
+    twice = [_budget_item(61, 1, "Capital"), _budget_item(62, 2, "Capital")]
+    assert _shape(_one(_budget("Capital"), twice)) == TWO_OR_MORE
+    # With a third item beside them that the unit's words do name, the two of one text still stop the rule.
+    assert _shape(_one(_budget("Capital"), [*twice, _budget_item(63, 3, "Debt")])) == TWO_OR_MORE
+
+
+def test_an_item_whose_every_word_another_holds_cannot_be_told_from_it():
+    # `Capital` and `Capital Improvement`: the first has no word the second lacks. The second's
+    # telling word is held whole and the rule still takes nothing.
+    nested = [_budget_item(61, 1, "Capital"), _budget_item(62, 2, "Capital Improvement")]
+    assert _shape(_one(_budget("Capital Improvement"), nested)) == TWO_OR_MORE
+    assert _shape(_one(_budget("Capital"), nested)) == TWO_OR_MORE
+
+
+def test_a_document_that_names_every_member_of_the_series_is_given_none():
+    # A capital budget that lists the other funds: each item's telling word is held, and none leads.
+    body = _budget("Capital") + " with transfers to the Grants Fund and the Debt Fund"
+    assert _shape(_one(body, SERIES_AGENDA)) == TWO_OR_MORE
+
+
+def test_a_document_that_names_no_member_of_the_series_is_given_none():
+    assert _shape(_one(SAME_BUDGET, SERIES_AGENDA)) == TWO_OR_MORE
+
+
+# Two items of one long text that differ in the words given: the telling words of each are those words.
+LIKE = ("An Ordinance authorizing the Mayor, upon receipt of payment, to execute a Quit Deed to the Salvation Army "
+        "for the sale of property legally described as Lots 1 thru 12, Block 290, according to the Survey of North "
+        "Birmingham, recorded in Map Book 1, Page 111, which was acquired by the City upon foreclosure of municipal "
+        "improvement liens, in accordance with Section 3-1-4 of the General Code")
+TEN_A = NATO + " sierra"
+TEN_B = RADIO + " tango"
+
+
+def _like(own_a: str, own_b: str) -> list[dict]:
+    return [item(81, 1, f"{LIKE}, {own_a}."), item(82, 2, f"{LIKE}, {own_b}.")]
+
+
+def _held(*words: str) -> str:
+    return "BE IT ORDAINED as follows: " + LIKE + ", " + " ".join(words)
+
+
+def test_the_share_is_of_the_telling_words_and_must_reach_the_threshold():
+    items = _like("alfa bravo charlie delta echo", "juliet kilo lima mike november")
+    # Three of the five telling words of the first item, none of the second's: 0.6, the threshold itself.
+    proposal = _one(_held("alfa bravo charlie"), items)
+    assert (_shape(proposal), proposal.evidence) == (("link", "text+series", (81,), None), "0.600 over 0.000")
+    # Two of the five: 0.4, which leads by more than the lead asks and is still too little.
+    assert _shape(_one(_held("alfa bravo"), items)) == TWO_OR_MORE
+
+
+def test_the_share_must_lead_every_other_near_items_by_the_lead():
+    items = _like(TEN_A, TEN_B)
+    seven = TEN_A.split()[:7]
+    # Seven of ten against four of ten: a lead of three tenths, the lead itself.
+    proposal = _one(_held(*seven, *TEN_B.split()[:4]), items)
+    assert (_shape(proposal), proposal.evidence) == (("link", "text+series", (81,), None), "0.700 over 0.400")
+    # Seven of ten against five of ten.
+    assert _shape(_one(_held(*seven, *TEN_B.split()[:5]), items)) == TWO_OR_MORE
+    # The lead is over the second highest share, wherever its item stands: a third item held whole
+    # in its telling words beside one held whole stops the rule, though the first leads the second by all.
+    three = [*_like("alfa bravo", "juliet kilo"), item(83, 3, f"{LIKE}, oscar papa.")]
+    assert _shape(_one(_held("alfa bravo oscar papa"), three)) == TWO_OR_MORE
+    assert _shape(_one(_held("oscar papa"), three)) == ("link", "text+series", (83,), None)
+
+
+def test_the_telling_words_are_read_in_the_units_whole_text_and_not_in_its_caption():
+    from docket.analysis.vote_passage import read_passages
+
+    # The fund is named only after more than the caption's 400 characters of the document.
+    preamble = ("WHEREAS, the Mayor presented the proposed operating budgets of the several funds of the City to the "
+                "Council on May 18, 2010, and the Council has held the public hearings that the law requires; and "
+                "WHEREAS, the Budget and Finance Committee has reviewed each of the said proposed budgets with the "
+                "Director of Finance and has recommended to the Council that each of them be adopted as presented, "
+                "subject to the availability of funds in each of the several funds of the City; NOW, THEREFORE, ")
+    text = "REGULAR MEETING\n" + document("100-16", preamble + _budget("Grants"))
+    (passage,) = read_passages(text)
+    assert "Grants" not in passage.caption and "Fund Budget" not in passage.caption
+    (proposal,) = _propose(text, SERIES_AGENDA)
+    assert (_shape(proposal), proposal.evidence) == (("link", "text+series", (62,), None), "1.000 over 0.000")
+
+
+def test_the_common_words_are_those_of_the_near_items_and_not_of_the_whole_agenda():
+    # The paving and library items of the same agenda share few words with the budgets. Were the
+    # common words those every item of the meeting holds, nearly every word of a budget would be
+    # telling, each budget would be held almost whole, and none would lead.
+    proposal = _one(_budget("Capital"), SERIES_AGENDA)
+    assert (_shape(proposal), proposal.evidence) == (("link", "text+series", (61,), None), "1.000 over 0.000")
+
+
+def test_a_token_names_the_item_before_the_series_rule_is_asked():
+    # The Grants budget's document cites a case number that stands in the Capital budget's item alone.
+    cited = [{**row, "description": row["description"] + " (Case No. ZAC2016-00012)"} if row["item_id"] == 61 else row
+             for row in SERIES_AGENDA]
+    proposal = _one(_budget("Grants") + " Case No. ZAC2016-00012", cited)
+    assert _shape(proposal) == ("link", "case_number", (61,), None)
+
+
+def test_the_series_rule_is_asked_before_agenda_order(monkeypatch):
+    # Between the paving item (place 1) and the library item (place 4) stand the Capital and Grants
+    # budgets; with the Grants budget's item taken out of between them, order would take Capital.
+    agenda = [SERIES_AGENDA[0], SERIES_AGENDA[1], SERIES_AGENDA[3], SERIES_AGENDA[2], SERIES_AGENDA[4]]
+    agenda = [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(agenda, start=1)]
+    text = _meeting(PAVING, _budget("Grants"), LIBRARY)
+    paving, budget, library = _propose(text, agenda)
+    assert (_shape(paving), _shape(library)) == (("link", "text", (11,), None), ("link", "text", (12,), None))
+    assert _shape(budget) == ("link", "text+series", (62,), None)
+    _series_off(monkeypatch)
+    assert _shape(_propose(text, agenda)[1]) == ("link", "text+order", (61,), None)
+
+
+def test_a_unit_the_series_rule_placed_is_no_neighbour_of_another():
+    # Paving (place 1), Capital (2), Grants (3), library (4), Debt (5). The second document is the
+    # Capital budget and the third names no fund. Order reads the paving and library items as the
+    # third's neighbours and finds two budgets between them; were the Capital budget's unit a
+    # neighbour, the Grants budget alone would stand between and be taken.
+    proposals = _propose(_meeting(PAVING, _budget("Capital"), SAME_BUDGET, LIBRARY), SERIES_AGENDA)
+    assert [_shape(p) for p in proposals] == [
+        ("link", "text", (11,), None), ("link", "text+series", (61,), None), TWO_OR_MORE, ("link", "text", (12,), None)]
+
+
+def test_the_consent_agendas_vote_does_not_take_an_item_the_series_rule_gave_another_unit():
+    # Two like consent items; one is pulled and adopted by a roll call of its own.
+    agenda = [{**_budget_item(61, 1, "Capital"), "is_consent": True}, {**_budget_item(62, 2, "Grants"), "is_consent": True},
+              CONSENT_AGENDA[2]]
+    text = ("REGULAR MEETING\n" + _block("BE IT RESOLVED that the bid of Magic City Mowers be accepted.")
+            + document("300-16", _budget("Grants"), kind="ordinance"))
+    block, pulled = _propose(text, agenda)
+    assert _shape(pulled) == ("link", "text+series", (62,), None)
+    assert (_shape(block), block.evidence) == (("link", "consent_section", (61, 23), None), "2 consent items")
+
+
+def test_an_item_the_agenda_prints_withdrawn_is_no_member_of_a_series():
+    # The Capital budget withdrawn: the Grants budget's document then has one near item less, and
+    # the Capital budget's own document is given nothing by its words.
+    agenda = [_withdrawn(row) if row["item_id"] == 61 else row for row in SERIES_AGENDA]
+    assert _shape(_one(_budget("Grants"), agenda)) == ("link", "text+series", (62,), None)
+    assert _one(_budget("Capital"), agenda).item_ids != (61,)
+
+
+# The worked cases of the plan, on the minutes of two tuning meetings of 2010.
+
+def test_the_license_of_clip_468_is_told_from_the_dance_permit_beside_it(monkeypatch):
+    # Index 1 (stored vote 9559). `text` scores items 2 and 1 at 0.641 and 0.632. Item 2 (a dance
+    # permit) has eight telling words of which the unit holds two; item 1 (a special retail liquor
+    # license) six, of which it holds four. The pilot's first tuning sample read item 1 (row 49).
+    assert _took("468", {1}) == [(1, 1, "text+series", "1", "0.667 over 0.250")]
+    _series_off(monkeypatch)
+    assert _took("468", {1}) == [(1, 1, "two_or_more", None, None)]
+
+
+def test_the_corrections_fund_budget_of_clip_470_is_told_from_the_capital_improvement_funds(monkeypatch):
+    # Index 15 (stored vote 9554): `AN ORDINANCE TO ADOPT THE CORRECTIONS FUND BUDGET ... with
+    # amendments`. `text` scores items 8 and 9 at 0.966 and 0.821. Item 8's three telling words
+    # (`amendments`, `corrections`, `with`) are all held; item 9's two (`capital`, `improvement`) are not.
+    assert _took("470", {15}) == [(15, 15, "text+series", "8", "1.000 over 0.000")]
+    _series_off(monkeypatch)
+    assert _took("470", {15}) == [(15, 15, "two_or_more", None, None)]
+
+
+def test_the_capital_budget_of_clip_470_names_every_fund_and_is_given_none(monkeypatch):
+    # Indexes 10 and 11 (stored votes 9549 and 9550): the ordinance names the other funds, so the
+    # telling words of all three near items (6, 8 and 9) are held whole. The blind reading says item
+    # 6 (the pilot's first tuning sample, row 101); the rule cannot say so and the unit stays in the queue.
+    assert _took("470", {10, 11}) == [(10, 10, "two_or_more", None, None), (11, 10, "two_or_more", None, None)]
+    _series_off(monkeypatch)
+    assert _took("470", {10, 11}) == [(10, 10, "two_or_more", None, None), (11, 10, "two_or_more", None, None)]
+    # What agenda order gave the meeting's other budgets is what it gave before the rule.
+    assert _took("470", {12, 13, 14, 17}) == [
+        (12, 12, "text+order", "9", "0.898 over 0.876"), (13, 12, "text+order", "9", "0.898 over 0.876"),
+        (14, 14, "text+order", "7", "0.918 over 0.898"), (17, 17, "text+order", "11", "0.898 over 0.876")]
+
+
+# The twelve rows of the pilot's final sample that were like items of one series left `two_or_more`
+# (clips 945, 993 and 1578, held_out meetings read by that sample). The item beside each row is the
+# printed number its blind reading gave (`final-sample-blind.tsv`); the operator's column of
+# `final-sample.tsv` holds `should link` on all twelve.
+
+def test_the_quit_deeds_of_clip_945_are_told_apart_by_the_city_account(monkeypatch):
+    # Nine ordinances, Nos. 16-37 to 16-45, each a quit deed to the Salvation Army for one City
+    # Account, 5783 to 5791: items 8 to 16. The first is named by its amount; items 9 to 16 differ
+    # by the account number alone, each ordinance prints one account, and each is voted on twice.
+    # Rows 55 and 70 (indexes 5 and 6, item 9), 60 and 75 (13 and 14, item 13), 52 (15, item 14).
+    series = "1.000 over 0.000"
+    assert _took("945", {5, 6, 13, 14, 15}) == [
+        (5, 5, "text+series", "9", series), (6, 5, "text+series", "9", series),
+        (13, 13, "text+series", "13", series), (14, 13, "text+series", "13", series),
+        (15, 15, "text+series", "14", series)]
+    # The votes of the series the sample did not draw, each read against the minutes for this test.
+    assert [(index, number) for index, _unit, method, number, _evidence in _took("945", set(range(3, 21)))
+            if method == "text+series"] == [
+        (5, "9"), (6, "9"), (7, "10"), (8, "10"), (9, "11"), (10, "11"), (11, "12"), (12, "12"),
+        (13, "13"), (14, "13"), (15, "14"), (16, "14"), (17, "15"), (18, "15"), (19, "16"), (20, "16")]
+    assert _took("945", {3, 4}) == [(3, 3, "amount", "8", "2248.34"), (4, 3, "amount", "8", "2248.34")]
+    _series_off(monkeypatch)
+    assert [took[2] for took in _took("945", set(range(5, 21)))] == ["two_or_more"] * 16
+
+
+def test_the_birmingham_fund_budget_of_clip_993_is_told_from_the_general_funds(monkeypatch):
+    # Row 16 (index 13, item 23): `AN ORDINANCE TO ADOPT THE BIRMINGHAM FUND BUDGET`. Its near items
+    # are 23 and 11 (the General Fund budget, with amendments), of whose three telling words
+    # (`amendments`, `general`, `with`) the unit holds one.
+    assert _took("993", {13}) == [(13, 13, "text+series", "23", "1.000 over 0.333")]
+    _series_off(monkeypatch)
+    assert _took("993", {13}) == [(13, 13, "two_or_more", None, None)]
+
+
+def test_the_other_fund_budgets_of_clip_993_stay_in_the_queue():
+    # Rows 67, 103, 78 and 56 (indexes 5, 8, 10 and 15; items 15, 18, 20 and 25 by the blind
+    # reading). Beside each fund's own item stands item 23, the Birmingham Fund budget, whose one
+    # telling word is the city's name, which every ordinance holds: both shares are 1.0 and none
+    # leads. The rule cannot link these rows and they stay `two_or_more`.
+    assert _took("993", {5, 8, 10, 15}) == [(index, index, "two_or_more", None, None) for index in (5, 8, 10, 15)]
+    # So do the rest of the meeting's budgets: of indexes 2 to 16 and 19 the rule settles index 13 alone.
+    assert [took[2] for took in _took("993", {*range(2, 17), 19})] == ["two_or_more"] * 11 + ["text+series"] + \
+        ["two_or_more"] * 4
+
+
+def test_the_urban_renewal_plans_of_clip_1578_stay_in_the_queue():
+    # Rows 59 and 165 (indexes 1 and 2; items 1 and 2 by the blind reading). `text` scores each
+    # resolution's own item over the floor (0.536, 0.559) and the other plan's item under it (0.441,
+    # 0.460), within the lead: one near item, not two, and the rule is for two or more.
+    assert _took("1578", {1, 2}) == [(1, 1, "two_or_more", None, None), (2, 2, "two_or_more", None, None)]
