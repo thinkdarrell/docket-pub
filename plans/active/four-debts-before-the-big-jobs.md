@@ -379,6 +379,9 @@ M2 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
           FAILED ...::test_stage2_submit_refuses_an_item_with_no_city_id[missing]
           FAILED ...::test_stage2_submit_refuses_an_item_with_no_city_id[none]
           4 failed, 27 passed, 1 warning in 2.14s   (pytest exit 1)
+        After the change to backfill_driver.py and batches.py, the same run:
+          31 passed, 1 warning in 1.91s   (pytest exit 0)
+        With tests/unit/test_backfill_driver.py beside it: 46 passed (pytest exit 0).
 
 ## Interfaces and Dependencies
 
