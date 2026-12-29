@@ -1,0 +1,85 @@
+HEAD 34a69ddcb67c578e2a1d1719fccb3489e4c4baf0
+git status --short -- src scripts tests: 0 lines
+the commit at which each rule file last changed:
+  src/docket/analysis/vote_passage.py: b00f575 2026-12-28 12:54:08 -0600 sha256=51342220b319ef8da428fac1e99acb79078b766a323e3627dbdb085dc1e2263b
+  src/docket/analysis/vote_item_match.py: 575f1c4 2026-12-29 00:49:06 -0600 sha256=627becca9498a41fc97cdc27172a5cf8d7872bf6dd69105a3ff033be19a7ffa8
+  docs/research/2026-12-29-vote-linking-fixes/conventions.txt: 34a69dd 2026-12-29 08:54:35 -0600 sha256=b8d7b549c8e3289e9f0aaac567c97b4e912968c4d514c224f80dc9d622e10473
+the aids (docs/research/2026-12-29-vote-linking-fixes/m6-scripts/*.py), sha256:
+ffd87b6e3557ddc91122864255c03a0e34b0f1aeb25aec105b4d7a42b2913bad  02-check.py
+8ba36849144a0d18035a8f340839489da11c5f143c779822313d7b5e5006c1dd  03-held-counts.py
+bf295031917031cdab335b8b6d2d5725b25519eb8feb39123b7ca0a65abd3135  batches.py
+c9aa1fe865298f0f73c482e0788f416b1cf39d705f4db9193ce50f2a98df048f  common.py
+26e9c93be1717a81e86852cc9c8ac498e1faa4d933f403df67f05690b0fabf0c  items.py
+b45cab2b0a7bd09f9993a87afb1c9a3503e6a9d94208f8f89b6a5b135d3a5c11  mins.py
+050f5affebe82582bda7ed2b4348669179e879e6b4bfd4c647aaee8d86fa0428  put.py
+b2a0e4c178700e11578941f66d4610b94dd0a3ca532a66a39455fc6d2acb579d  selfcheck.py
+f649df36ed98d9b9eebd9a349952186c665aaf61d85b04e89b779ac7e2b9350f  view.py
+==== inputs (sha256, lines)
+$NEW/out/passages-held.jsonl: lines=1755 sha256=6dc37b56c749ff8e6c5b7462f9261d9264cb2e5f767efae28a8488a60c12f001
+$NEW/out/items-held.jsonl: lines=7595 sha256=3ac2ff10dbb5cd1efba971ec20389990c29e1a07d532bd85a75a6312b5c53b1c
+== rematch --class held_out
+exit=0 | stderr: 0 bytes | lines printed=69
+2013: votes=163 link=91 no_item=1 unlinked=71
+2013: votes linked by method: consent_section=13 amount=24 case_number=9 cited_number=3 text=42 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2013: links by method: consent_section=572 amount=24 case_number=9 cited_number=3 text=42 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2013: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=67 two_or_more=4 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2018: votes=252 link=162 no_item=1 unlinked=89
+2018: votes linked by method: consent_section=17 amount=59 case_number=18 cited_number=4 text=57 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=5
+2018: links by method: consent_section=721 amount=59 case_number=18 cited_number=4 text=57 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=5
+2018: no link by reason: procedural=1 role_unknown=0 no_unit=1 no_items=0 no_candidate=86 two_or_more=2 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2021: votes=48 link=36 no_item=3 unlinked=9
+2021: votes linked by method: consent_section=7 amount=4 case_number=9 cited_number=1 text=14 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: links by method: consent_section=297 amount=4 case_number=9 cited_number=1 text=14 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: no link by reason: procedural=3 role_unknown=0 no_unit=0 no_items=0 no_candidate=8 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+lines of other years or of all years together, not shown=35
+proposed-links-held_out.jsonl: m9 sha256=5201bcf3634f5b32dfc810772dbd974b7bc9bf9c37f8eaf922c68b3ac2d46bc5 lines=905
+proposed-links-held_out.jsonl: m8 sha256=5201bcf3634f5b32dfc810772dbd974b7bc9bf9c37f8eaf922c68b3ac2d46bc5
+proposed-links-held_out.jsonl: byte for byte M8's
+== rematch --class reserve
+exit=0 | stderr: 0 bytes | lines printed=67
+2013: votes=218 link=114 no_item=12 unlinked=92
+2013: votes linked by method: consent_section=13 amount=22 case_number=17 cited_number=5 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=5 text+series=4
+2013: links by method: consent_section=550 amount=22 case_number=17 cited_number=5 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=5 text+series=4
+2013: no link by reason: procedural=12 role_unknown=1 no_unit=0 no_items=0 no_candidate=84 two_or_more=7 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2018: votes=98 link=59 no_item=1 unlinked=38
+2018: votes linked by method: consent_section=9 amount=8 case_number=11 cited_number=0 text=27 amount+order=0 case_number+order=0 cited_number+order=0 text+order=4 text+series=0
+2018: links by method: consent_section=578 amount=8 case_number=11 cited_number=0 text=27 amount+order=0 case_number+order=0 cited_number+order=0 text+order=4 text+series=0
+2018: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=25 two_or_more=13 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2021: votes=150 link=135 no_item=4 unlinked=11
+2021: votes linked by method: consent_section=14 amount=41 case_number=14 cited_number=1 text=65 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2021: links by method: consent_section=540 amount=41 case_number=14 cited_number=1 text=65 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2021: no link by reason: procedural=4 role_unknown=0 no_unit=0 no_items=0 no_candidate=10 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+lines of other years or of all years together, not shown=34
+proposed-links-reserve.jsonl: m9 sha256=a854bc8370c35f0107d73e4625874234a02d71d84d28555374f7111ebd3e1aab lines=850
+proposed-links-reserve.jsonl: m8 sha256=a854bc8370c35f0107d73e4625874234a02d71d84d28555374f7111ebd3e1aab
+proposed-links-reserve.jsonl: byte for byte M8's
+--- the draw: sample-links --class held_out --class reserve --key fixes-final --per-method 40 --method-size consent_section=100 --method-size text=60 --consent-per-vote 3 --unlinked-per-year 20 --all-no-item --year 2013 --year 2018 --year 2021 --words-shown 1500 --out $NEW/out/final-sample
+lines=1755 of clips left out=0 of years not named=826 of votes passed over=0
+consent_section: links=3258 drawn=100 short of 100=0
+amount: links=158 drawn=40 short of 40=0
+case_number: links=78 drawn=40 short of 40=0
+cited_number: links=14 drawn=14 short of 40=26
+text: links=253 drawn=60 short of 60=0
+amount+order: links=0 drawn=0 short of 40=40
+case_number+order: links=0 drawn=0 short of 40=40
+cited_number+order: links=0 drawn=0 short of 40=40
+text+order: links=11 drawn=11 short of 40=29
+text+series: links=10 drawn=10 short of 40=30
+consent_section: votes=73 with a link drawn=52 most links drawn of one vote=3 (at most 3)
+2013: votes left unlinked=163 drawn=20 short of 20=0
+2018: votes left unlinked=127 drawn=20 short of 20=0
+2021: votes left unlinked=20 drawn=20 short of 20=0
+no_item: votes=22 drawn=22
+held_out: meetings=38 with a row=36
+reserve: meetings=37 with a row=35
+rows=357 links=275 votes with no link=82
+wrote: $NEW/out/final-sample-blind.md rows=357
+wrote: $NEW/out/final-sample-blind.tsv rows=357
+wrote: $NEW/out/final-sample.tsv rows=357
+exit=0
+second run: final-sample-blind.md is byte for byte the first
+second run: final-sample-blind.tsv is byte for byte the first
+second run: final-sample.tsv is byte for byte the first
+wrote $NEW/out/final-sample-blind.md: bytes=2121210 lines=18329 sha256=892fc2379d1dafedcb429d6919f93e918afa85bc0392f71f1ea9b8fc9b76b419
+wrote $NEW/out/final-sample-blind.tsv: bytes=11163 lines=358 sha256=29b1c357eaeb5114d6729b495da52b64dc1996926e18edfc413ed8e48a89d2bd
+wrote $NEW/out/final-sample.tsv: bytes=27473 lines=358 sha256=2cc2c3fc4de788f2e30e5f8e8b0eeff551336eedc6787179a09ed34dbb7e7cc6
