@@ -638,3 +638,132 @@ By the reason the matcher gave: 8 of the 55 `no_candidate` and all 5 `two_or_mor
 ### What the sample does not show
 
 The two readers agreed on every row, where the rehearsal's differed on 2 of 155; no third reading tested any row. The agreement is of two readings under one conventions file by sessions of one kind, and a slip both make alike would not show. Whether each reader searched the minutes for every row is counted only per reader, from its log, not per row. Rows 215 and 263 are two votes of one unit and stand as two rows of `amount`'s forty, as the draw gives them.
+
+## What this plan found (M10)
+
+Written at the close, from the records. Nothing was measured, read or judged again to write it: every figure below is one that a figures file of this directory, a section above, or the plan (`plans/active/birmingham-vote-linking-fixes.md`: an "Observed" paragraph, a Surprises entry, an Outcomes entry or an entry of the Decision Log) already holds, and its source stands beside it. The operator is quoted only in words the plan's Decision Log holds. Nothing here was run on production.
+
+### In short
+
+The plan built the three things the operator asked for and a rule for the consent agenda's vote, and measured the mended matcher once, blind, on meetings no session had read: 357 rows of the held meetings of 2013, 2018 and 2021, each read by two readers ("The final sample (M9)").
+
+The operator ruled on it at gate 3 (the plan's Decision Log, "gate 3, the ruling on the bar"). The directing session recommended four things and the operator's answer, whole, was "all of your recs make sense". By that entry:
+
+- The verdicts of the final sample stand as proposed.
+- `consent_section`, `case_number` and `text` may be switched on in step 4.
+- `amount`, `cited_number`, `text+order` and `text+series` stay off, their votes going to the rulings queue with the suggestion beside them.
+- No vote is marked `no_item` on the matcher's proposal alone: those proposals go to the queue as suggestions.
+- A failed vote on appointing a nominee takes the appointment's item, and a motion to reopen nominations is procedural.
+
+The three methods switched on together were right on 196 of 200 sampled links as drawn (98.0%; `ceil(0.97 x 200)` is 194) and 97.16% weighted by each method's proposed links in the held meetings (3,258, 78 and 253), the weighted figure computed by the directing session; both at or above 97% (the same entry).
+
+Five fresh years were planned and three were measured. 2009 and 2014 were left out at gate 1 because their agenda-text dry runs were over the command's 5% stop line, which is a finding for step 2 (below).
+
+### The years
+
+The fresh years of the measurement are 2013, 2018 and 2021. The plan named five: 2009 and 2014 besides. M5's agenda-text dry run stopped for 2009 at 190 of 2,219 marker rows unmatched (8.56%) and for 2014 at 135 of 2,589 (5.21%), over the line of 5% (`UNMATCHED_STOP_SHARE`), so nothing was applied for either year ("The agenda text, per year", from `m5-figures.txt`). Gate 1 was taken at the plan's default, the operator not having answered: both years left out whole (the plan's Decision Log, "gate 1 taken at the plan's default"). Their held meetings were not read and are not spent (the same entry).
+
+What this says to step 2, from the tuning meetings only ("Which years are doubtful, by the plan's test", from `m5-unmatched-by-class.txt`): what fails to match is mostly addendum items, which the stored rows hold and the printed agenda does not (2014, tuning: 77 unmatched rows, 71 of them `not_in_pdf`, 68 of those 71 with `ADDENDUM` in the stored title); in 2009 also the clerk's note of what was done, stored in place of the item's words (15 `text_differs` rows of tuning), and stored titles that are bare markers, so that 1,991 of 2,029 matched rows (98.1%) are matched on the number alone (`D272`; "The agenda text, per year"). 2014 is over the line by six rows and 2021 under it by five (the plan's Outcomes, M5). The stop line is a constant of the operator's command and this plan did not move it (gate 1's entry).
+
+### The three fixes and the consent rule, each on the old years and on the fresh years
+
+A figure on the old years (2010, 2016, 2022) is "adjusted on": the rules were built on those meetings, so it is a record and not a score. The scores are the rehearsal's first comparison (M7, 107 links of the tuning meetings of 2013, 2018 and 2021, before any mend from it) and the final sample (M9).
+
+Stored items for the meetings that have none (`--insert-empty`, M1). What it does: with the flag, `scripts/match_agenda_text.py dry-run` and `apply` give a council meeting that has no stored item, and whose cached agenda parses, every item the agenda prints; without it nothing changes. On the old years: five meetings were given 354 items; the votes `no_items` fell from 36 to 0, 27 of the 36 proposed a link and 9 left `no_candidate`; on the 18 rows of the pilot's final sample in clips 954 and 1541, which no rule was adjusted on, all 11 rows a blind reader answered with a number are linked to that number and the 6 resolutions from the floor get no link ("Items for the meetings that had none (M1)", from `m1-figures.txt`). On the fresh years: nine meetings of 2013, 2018 and 2021 were given 339 items and after the applies no vote of the three years is `no_items` ("The agenda text, per year"). The final sample has no stratum of its own for such meetings, so it shows nothing of them apart. What went wrong: one of the nine (clip 1434, tuning, 2021) was given its items from its minutes, because the city's agenda link for it serves the minutes (the two cached files are the same 37,000 bytes); its 61 inserted items carry no consent mark and its consent vote was left unlinked (rehearsal row 78; "The votes with no link" of M7, and the plan's Decision Log, the M8 session's entry on the guard). The guard against that is not built and is owed before the flag is used on production (`D287`).
+
+The rule for like items of one series (`text+series`, M2). What it does: where the words leave two or more near items and no token names one, the item whose telling words the unit holds is taken, at a share of 0.6 and a lead of 0.3. On the old years, adjusted on: it links 27 votes of 17 units; `two_or_more` falls from 65 votes to 41; six of the twelve final-sample rows of the pilot link, not the eight the plan hoped ("The rule for like items of one series (M2)", from `m2-figures.txt`). On the fresh years: 5 of 5 right at the rehearsal and 10 of 10 on the final sample (`m7-figures.txt`, `m9-figures.txt`). Ten links are all the held meetings of the three years hold, fewer than the 20 rows that show 95%, so the method stays off. Series are still where the matcher fails: of the 13 sampled votes left unlinked that should have had a link, 4 are a series of like items with none clear of the others, and all 5 sampled `two_or_more` votes should have linked; and the four wrong links of `text+order` are one meeting's fund budgets, where agenda order gave four of them item 49 (clip 687; `m9-figures.txt` sections 3 and 5).
+
+The stricter test for links by words alone (`thin_text`, `series_differs`; M3). What it does: a link by `text`, `text+order` or `text+series` is not proposed when its score is under 0.60 and the unit shares fewer than three of the item's own pairs, or when the two sides print series designations that share none; `kind_differs` is built and not in force. On the old years, adjusted on: `thin_text` takes 9 votes of 5 units and `series_differs` 2 votes of 1 unit; none of the eleven was right by the operator's column or the session's reading, and no link the samples hold right is lost; votes proposed a link fall from 1,037 to 1,026 (the plan's Outcomes, M3; `m3-figures.txt`). On the fresh years: `text` was 20 of 20 at the rehearsal, where `thin_text` withheld one sampled link (row 104) and both readers read none, and 59 of 60 on the final sample (`m7-figures.txt`, `m9-figures.txt`). The one wrong link of `text` (row 261) is a stub item of three words that scores 0.804 in a long unit, which `thin_text`, asked only under 0.60, does not refuse (`m9-figures.txt` section 3; the M9 section's table). In the held meetings of the three years `thin_text` refused no vote and `series_differs` none ("The rematch, per year and class": `thin_text` 0 for "held (both), 2013+2018+2021"; `series_differs` 0 in every class and year), so the final sample holds no row either refusal made and says nothing of them.
+
+The consent agenda's vote and what the minutes dispose of otherwise (M4). What it does: the consent vote leaves out a consent item the minutes print under one of the clerk's four headings of disposition (deferred; referred; introduced, read and deferred or referred; the note of the matters withdrawn) and not in the consent vote's own stretch. On the old years, adjusted on: it removes 38 consent links of 29 meetings; by the session's own reading, made before the rule and not blind, 37 were not adopted by the consent vote and 1 was (the plan's Outcomes, M4; `m4-figures.txt`). On the fresh years: `consent_section` was 30 of 30 at the rehearsal and 97 of 100 on the final sample, 2 wrong and 1 that cannot be told (`m7-figures.txt`, `m9-figures.txt`). Both wrong rows are kinds the rule does not reach: a consent item voted by itself after the consent vote, the item a stub that no unit took (row 49), and a consent item the minutes list as withdrawn only in a note after the adjournment (row 113) (`m9-figures.txt` section 3).
+
+The mend the rehearsal asked for (`token_after_vote`, M8). A link a number made is not proposed for a vote taken before the second document whose number named the unit's item. It was fitted to the two wrong links of the rehearsal (rows 120 and 144), changes three votes, all in the two tuning meetings it was fitted on, and none in the old years or in any held meeting, whose proposals files are byte for byte M5's ("The mends the rehearsal asked for (M8)"; the plan's Outcomes, M8). So the final sample says nothing of it either.
+
+The old years by all the mended rules, a record and not a measurement: votes proposed a link 986 to 1,026 of 1,470, unlinked 473 to 433, links 5,599 to 5,751 ("The old years by the mended rules (M4)", from `m4-figures.txt`); M8 changed no vote of them ("The rematch after it").
+
+### The bar, per method
+
+The bar: of proposed links at least 97% right overall and at least 95% right for each automated method, a method needing 20 read rows to show 95% (the plan, "The operator's standing rules, restated"; gate 2's entry). Right of read, with the threshold `ceil(0.95 n)` in brackets:
+
+| method | the rehearsal (M7), as proposed | the final sample (M9), by the operator's column | 20 rows on the final sample | by the ruling of gate 3 |
+|---|---|---|---|---|
+| `consent_section` | 30 of 30 (29) | 97 of 100 (95) | yes | on |
+| `case_number` | 19 of 20 (19) | 40 of 40 (38) | yes | on |
+| `text` | 20 of 20 (19) | 59 of 60 (57) | yes | on |
+| `amount` | 20 of 20 (19) | 37 of 40 (38) | yes | off: below its threshold |
+| `cited_number` | 10 of 11 | 14 of 14 | no | off |
+| `text+order` | 1 of 1 | 7 of 11 | no | off |
+| `text+series` | 5 of 5 | 10 of 10 | no | off |
+
+Sources: the rehearsal column is `m7-figures.txt` ("Right of read, as proposed" of M7); its verdicts stand as proposed by the operator's word at gate 2. The final sample's column is `m9-figures.txt` section 2; the directing session filled the `operator` column of `final-sample.tsv` from `proposed` on all 357 rows, and gate 3's entry restates the four methods with 20 rows over that column. The three small methods stay off by the operator's word at gate 2 ("4 yes", to the question whether they stay off whatever they score) and again at gate 3.
+
+Overall. The three methods switched on: 196 of 200 as drawn, 98.0%, against 194; 97.16% weighted, against 97.0% (gate 3's entry). With `amount` counted the four methods were 233 of 240 as drawn, at the threshold of 233, and 96.96% weighted, below 97.0%, "which is why it stays off" (gate 3's entry; `m9-figures.txt` section 3). Every method together: 264 of 275 as drawn against 267, and 96.89% weighted (`m9-figures.txt` section 3). The weights are links, so `consent_section`, with 3,258 of the links, carries most of any weighted figure: 87% of the weight over the four methods (the plan's Decision Log, the M9 session's entry on the weights).
+
+The rehearsal as a whole, as proposed: 105 of 107 links right (98.1%, the line is 104) (`m7-figures.txt`).
+
+### Which methods may be switched on in step 4
+
+By the operator's entry at gate 3 and no other source: `consent_section`, `case_number` and `text` may be switched on. `amount`, `cited_number`, `text+order` and `text+series` stay off: a method not switched on proposes no link, and its votes go to the rulings queue with its suggestion beside them. A vote the matcher proposes `no_item` is not marked so without a ruling: of the 22 such votes sampled, 8 should have had a link (seven failed votes on appointing a nominee, by the ruling, and one substitute motion to amend), "which is why no such proposal is applied without a ruling" (gate 3's entry). All eight are the role the reader of passages gave (`procedural`), not the matcher's choice of an item (`m9-figures.txt` section 4).
+
+Nothing is switched on by this plan. `propose_links` still proposes by every method and writes no stored link; the switch, the queue and the suggestions are step 4's to build.
+
+### The rulings queue: its size and its make-up
+
+The votes left unlinked are the make-up of the hand-rulings queue. The figure is not pass or fail and decided nothing (the operator's standing rule; gate 3's entry).
+
+Its size, in the held meetings of 2013, 2018 and 2021, where it was counted: of 929 paired votes, 597 are proposed a link, 310 are left unlinked and 22 are proposed `no_item` (463 and 466 votes, 289 and 308 links, 169 and 141 unlinked: the plan's "Observed" of M8; 22: the draw of M9). The 597 votes linked are, by method, `consent_section` 73, `text` 253, `amount` 158, `case_number` 78, `cited_number` 14, `text+order` 11 and `text+series` 10 ("The rematch, per year and class", the row "held (both), 2013+2018+2021"). By the ruling the queue takes the 310, the 22, and the votes of the four methods that stay off (158, 14, 11 and 10). Added up here from those figures, and printed by no session as one figure: 525 of the 929 votes go to the queue, and 404 (73, 78 and 253) are linked by a method switched on. The 73 consent votes carry 3,258 links.
+
+By the reason the matcher gave, the same meetings: `no_candidate` 280, `two_or_more` 28, `role_unknown` 1, `no_unit` 1, and the 22 `procedural` ("The rematch, per year and class").
+
+Its make-up, by the final sample (`m9-figures.txt` sections 4 and 5):
+
+- Of 60 sampled votes left unlinked, 46 acted on no listed item, 13 should have had a link and 1 cannot be told. By year: 2013 2 of 20, 2018 2 of 20 and the one that cannot be told, 2021 9 of 20. In 2021 only 20 votes were left unlinked in the held meetings and all were drawn; in 2013 there are 163 and in 2018 127.
+- The 13 by kind: the true item under the floor of 0.5, 7 (6 of them 2021); a series of like items, none clear of the others, 4; the true item highest by words with its lead under 0.15, 1; the item a stub, 1.
+- Of 22 votes proposed `no_item`, 14 were read none and 8 should have had a link.
+- The suggestions of the methods that stay off were right, on the sample, 37 of 40 (`amount`), 14 of 14 (`cited_number`), 7 of 11 (`text+order`) and 10 of 10 (`text+series`).
+
+The size of the queue on production was not measured: nothing here was run on production, and no year but 2013, 2018 and 2021 is in these figures.
+
+### The reader's health, per year
+
+From `passages`, every class together ("The reader's health, per year", from `m5-figures.txt`). The reader (`read_passages`) was not edited by this plan.
+
+| | 2009 | 2013 | 2014 | 2018 | 2021 | all five | the plan's line |
+|---|---|---|---|---|---|---|---|
+| stored minutes votes | 764 | 595 | 754 | 544 | 416 | 3,073 | |
+| paired with a passage | 762 | 593 | 754 | 543 | 416 | 3,068 | |
+| paired, of the votes of minutes read | 99.7% | 99.7% | 100.0% | 99.8% | 100.0% | 99.8% | at least 97 |
+| with a declaration, of the paired | 99.2% | 99.8% | 100.0% | 100.0% | 100.0% | 99.8% | at least 98 |
+| role `unknown`, of the paired | 1.3% | 0.2% | 0.0% | 0.4% | 0.0% | 0.4% | at most 3 |
+| declared result differs from the stored | 23 | 23 | 3 | 4 | 6 | 59 | |
+
+All five years are inside the pilot's ranges and no meeting shares its minutes with another (the plan's Outcomes, M5). These are counts of what the reader gave, not of whether it was right. Where the samples show it wrong: two documents in one unit (the rehearsal's rows 120 and 144), a unit that begins too early and takes in matters only read or listed (the rehearsal's row 103, the final sample's row 194), and the role `procedural` given to a failed vote on appointing a nominee (seven rows) and to a substitute motion to amend (row 276) (`m7-figures.txt`; `m9-figures.txt` sections 3 and 4). Each is `D277`. The 59 stored results that differ from the declaration are `D270`'s.
+
+### What was not measured, and what the measurement does not show
+
+- The two readers of a row, A and B, agreed on all 357 rows, and no third reading tested any (gate 3's entry; `m9-figures.txt` section 1). The agreement is of two readings under one conventions file by sessions of one kind, and a slip both make alike would not show ("What the sample does not show").
+- The readers took about 9 seconds a row reading: 6,465 seconds of session time for 714 row readings, 9.1 a row reading (`m9-figures.txt` section 7). Whether each reader searched the minutes for every row is counted per reader, from its log, not per row.
+- The verdicts are the M9 session's proposals, which the operator let stand: the `operator` column was filled from `proposed` on all 357 rows (gate 3's entry).
+- The figure on the votes left unlinked (13 of 60 should have linked, one cannot be told) is the queue's make-up and is not a pass (gate 3's entry).
+- 2009 and 2014 were not measured, and no year but 2013, 2018 and 2021 was measured blind by these rules.
+- `cited_number`, `text+order` and `text+series` have 14, 11 and 10 rows, all there are in the held meetings; none can show 95% ("Right of read, as proposed, beside each threshold").
+- `thin_text`, `series_differs` and `token_after_vote` refused no vote of the held meetings, so the final sample holds no row any of them made (above).
+- Of the 3,258 consent links of the held meetings 100 were read, at most 3 of one consent vote ("The rules, and the draw").
+- The conventions file changed between the rehearsal and the final sample: four rules for an answer were added, two by the operator's ruling at gate 2 and two that are the directing session's calls (the plan's Decision Log, "`conventions.txt` changed once more").
+- Rows 215 and 263 are two votes of one unit and stand as two of `amount`'s forty rows ("What the sample does not show").
+- Nothing was run on production, and no command of this plan writes a stored link.
+
+### What is owed before any rematch on production
+
+Each is a row of `docs/DEBT.md`, or a dated line on one, written by M10:
+
+- `D276`, rewritten: what step 4 must build from the ruling (the three methods on, the four off with their suggestions, no `no_item` on a proposal alone) and the matcher's kinds of miss the final sample showed and nothing mends: `thin_text` not refusing a stub item in a long unit (row 261); the consent vote handed a stub item whose resolution had its own roll call (row 49) and an item withdrawn only in a note after the adjournment (row 113); `amount` taking a sum that also stands in another item (rows 215 and 263) or in a unit that begins too early (row 194); `text+order` giving four like budgets one item (clip 687).
+- `D287`, new: a guard against an agenda file that is the meeting's minutes (clip 1434), before `--insert-empty` is used on production.
+- `D288`, new: the readers of `agenda_items` that a production run of `--insert-empty` must trace; this plan traced none.
+- `D289`, new: the years now spent and the years left unread, for whoever measures next.
+- `D277`, a dated line: the reader of passages' unmended kinds, now with the role `procedural` given to a failed appointment vote and to a substitute motion to amend, and the unit that begins too early.
+- `D278`, a dated line: the item side's gaps, with the finding of 2009 and 2014 and the stub and no-text items of the two samples.
+- `D270`, still due: the stored results that differ from the declaration.
+- `D263` (the twins), `D272` (text given on the number alone), `D273` and `D275` stand as they were, each with a dated line.
+
+The decisions that record the outcome are `0175` (the matcher's rules and the ruling) and `0176` (how a measurement of this effort is read).
