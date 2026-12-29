@@ -916,7 +916,7 @@ These two figures are not like for like with tuning's (7 of 60 and 3 of 30). M8'
 Said plainly, so that nothing above is read for more than it holds.
 
 - Nothing on production, and no year but 2010, 2016 and 2022. The local copy is production as exported on 2026-12-28 with part one's changes.
-- The bar at the size the outline states it. `docs/research/2026-12-27-unlinked-votes-diagnosis/plan-outline.md` ("Done when") speaks of "a held-out sample of 300 links, not used for tuning, spread across years and methods" and "a sample of 100 \"no item\" and unlinked votes"; the pilot's final sample is 122 links and 59 votes of three years, with the thresholds scaled to what was read.
+- The bar at the size the outline states it. `docs/research/2026-12-27-unlinked-votes-diagnosis/plan-outline.md` ("Done when") speaks of "a held-out sample of 300 links, not used for tuning, spread across years and methods" and of a sample of 100 "no item" and unlinked votes; the pilot's final sample is 122 links and 59 votes of three years, with the thresholds scaled to what was read.
 - 95% for `case_number`, `cited_number` and `text+order`: the final sample holds all of held_out's links of each (14, 6 and 12), with no miss, and fewer than 20 rows cannot show 95%.
 - `amount+order`, `case_number+order` and `cited_number+order`: no link of any of the three exists in any class, so none was ever read.
 - The `role_unknown` safeguard on real minutes: it fired on 2 reserve votes, and no session read those two proposals. The reserve proposals file (235 votes linked, 1,655 links) was never opened by eye: reserve was spent on the reader, and its proposed links are unread. Whether the two votes are rows 103 and 104 of the reader's sample was not checked.
