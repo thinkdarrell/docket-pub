@@ -15,6 +15,7 @@ docket.pub files each Birmingham City Council vote under the agenda item it was 
 - For M3: `agenda-dry-run-2016-with-the-mend.txt`, `agenda-apply-2016.txt` and `agenda-apply-2016-second.txt`, `m3-figures.txt` (everything the M3 scripts printed, and the removal check's lines), and `m3-scripts/`. Under `$RUN/out/`: the dump `copy-before-m3.dump`, the plan file `agenda-plan-2016-with-the-mend.jsonl` and the applied file `agenda-applied-2016.jsonl`, the compared plan files `m3-compare/`, and the item files `items-tuning.jsonl` and `items-held.jsonl`. The held file and the plan files hold held meetings' rows and are not opened.
 - For M5: `m5-figures.txt` (everything the M5 scripts printed, and the removal check's lines) and `m5-scripts/`. Under `$RUN/out/`: `passages-tuning.jsonl` (741 lines) and `passages-held.jsonl` (729 lines, not opened by any session), `passage-sample.tsv` and `passage-sample.md` (the reading sample of 120 votes, for M6, which copies them here once read), `m5-detect.txt` (the whole listing of `detect`, which names votes of held meetings and is counted, not read) and `m5-0<n>-*.txt`, each script's output.
 - For M6 and M7: `passage-sample.tsv` (the 120 rows, with the M6 session's proposals and, since commit `c72c491`, the operator's ruling on every row), `passage-sample.md` (the sheet), `passage-sample-own-readings.tsv`, `m6-scripts/`, `operator-rulings-2026-12-28.md` (the operator's own document, the only source of the operator's words quoted below), and `m7-scripts/` with `m7-figures.txt` (the counts the three closing sections add; no database).
+- For part two (plan `birmingham-vote-linking-pilot-rematch`): everything under `part-two/`, a figures file and a scripts directory for each milestone (`m1-figures.txt` to `m8-figures.txt`; M4 has scripts only), the three samples as blind pair, keyed file and sheet (`reserve-sample*`, `tuning-sample*`, `final-sample*`), and under `$RUN/out2/` the mended reader's passages files and the three `proposed-links-<class>.jsonl`. The sections from "The reader's second sample (part two, M4)" down are part two's; the close is "What the pilot found, part two (M9)" and "What steps 2, 3 and 4 inherit".
 
 ## The item side
 
@@ -781,3 +782,215 @@ On no differing row was the blind reading wrong about the minutes. On row 133 th
 ### What this does and does not show
 
 It shows that a link the matcher proposes on unread meetings is nearly always the right item (118 of 122, or 120 by the ruling on one bond ordinance), that both wrong links are of kinds the tuning reading did not mend (a consent item deferred after the consent vote; a floor resolution drawn to a short item by its words), and that the votes left without a link are far more often linkable than on tuning: nearly half of them, mostly series of like items in 2016 and two meetings whose agendas have no item rows. It does not show 95% for `case_number`, `cited_number` or `text+order`, which have 14, 6 and 12 rows. The 30 consent rows come from 17 consent votes and the weighted figure leans on them. The two meetings with no items were read against the agenda's text, a convention M6 did not use, so the unlinked figure is not like for like with M6's. Nothing was mended after this reading, and nothing can be measured blind on held_out again.
+
+## What the pilot found, part two (M9)
+
+Written by the M9 session of plan `birmingham-vote-linking-pilot-rematch` on 2026-12-28, from that plan's records and the files of `part-two/`. The session measured nothing and opened no row of a held meeting: every figure below is one that a milestone's "Observed" paragraph in the plan's Validation and Acceptance, a figures file of `part-two/`, a Surprises entry of the plan or an operator entry of its Decision Log already holds, and the source is named in brackets beside it. Every figure is the local copy's, for 2010, 2016 and 2022; none is production's, and nothing here was run on production. The operator's words are quoted as the plan's Decision Log records them, and nowhere else from memory.
+
+### The outcome
+
+**The bar is not met.** On the final sample, drawn from meetings no one had read, by the operator's column: proposed links 118 of 122 right, against the 119 the bar asks (`ceil(0.97 x 122)`); 2 wrong and 2 `cannot tell`, which count as not right. Per method: `consent_section` 29 of 30 and `amount` 30 of 30, each at or over the 29 asked; `text` 27 of 30, under 29; `case_number` 14 of 14, `cited_number` 6 of 6 and `text+order` 12 of 12, each with no miss and each too few rows to show 95%. The shortfall is one row overall and two for `text`. Of the 59 votes proposed no link, 27 should have had one. [Decision Log, the operator's entry after M8; `part-two/m8-figures.txt`.]
+
+The directing session reported those proposals to the operator and asked whether they stand, with rows 40 and 73 counted as not right, and whether the pilot be closed on a bar that is missed and the next plan written around three fixes; the question is quoted whole in the Decision Log. The operator answered: "yes". The pilot closes on that outcome. By the plan ("If a measurement fails", after M8): no method is retuned against the final sample, both held classes are spent, and steps 2 to 4 do not start on this matcher without the operator's word. Nothing in the daily path calls the reader or the matcher, and no stored link was written by either.
+
+### The mend of the reader (M1, M2)
+
+Part one's reader scored 83 of 90 where 86 were asked, and the operator ruled that it be mended and measured again before the rematch. Two milestones mended it, tests first, on tuning minutes only.
+
+- M1, the two kinds that state something false: a vote takes its role from its motion where the declaration says only that a document was adopted or not and the motion was something else; a vote with no document introduced before it is tied to the matter its motion names, to its own when no earlier vote holds that matter, and to the current matter when it names none. After M1 alone 17 of the 741 tuning readings changed in the five judged fields (unit 14, opens a document 9, role 5). [Plan, Surprises, M1; `part-two/m1-figures.txt`.]
+- M2, the other kinds: the role is the motion's where the declaration names no kind; a motion to reconsider, and one to override a veto, is `reconsider`; `The following Resolution was introduced` and `The following item was picked up from the table:` open a document; a heading number followed by an underscore is read; a number printed after `as amended as follows:` is taken. With both mends 41 of the 741 tuning readings differ from part one's file: unit 21, number 18, opens a document 16, role 16; 15 of 2010, 23 of 2016, 3 of 2022. Roles over the 741, part one's file to the mended reader: `unknown` 9 to 0, `reconsider` 0 to 2, `amend` 9 to 13, `defer` 8 to 11, `procedural` 6 to 5, `unanimous_consent` 168 to 169, `adoption` 481 and `consent_block` 60 unchanged. [Plan, Surprises, M2; `part-two/m2-figures.txt`.]
+- Against part one's sample of 120: the 103 rows the operator ruled right are unchanged (103 of 103); the 17 ruled wrong read as the M6 session of part one read them in every field they were ruled wrong for (17 of 17) and in all five fields for 16 of 17. The one is row 117, the override of a veto, which this plan's rule reads `reconsider` where the own reading says `procedural`; the role vocabulary has no value for an override. [`part-two/m2-figures.txt`; plan, Surprises, M2.]
+- Over the held meetings, by count only: 17 readings of held_out changed and 6 of reserve. The plan's author had expected 14 for held_out; the difference of three was recorded and not pursued, because finding the votes would have meant opening a held line. [Plan, Surprises and Decision Log, M2.]
+- The two test files held 299 cases after M2 (138 before M1), and the removal checks on `m1.json` and `m2.json` ended with every removal failing a test (104 of 104, 26 of 26). [Plan, "Observed by the M1 session", "Observed by the M2 session".]
+
+The reader's rules were last changed at `b00f575` (M2) and fixed at `bdc3211` with sha256 `51342220b319...`. [Plan, Decision Log, M7.]
+
+### The reader's second score, and the ruling (M3, M4)
+
+The sample is 107 rows of the reserve class: 30 votes of each year and all 17 votes of reserve that are rare by part one's rule, from 27 of reserve's 31 meetings. By the draw's chance none of the 17 rare votes is among the 90: the reader gives those 90 the roles `adoption` 60, `unanimous_consent` 21 and `consent_block` 9 and nothing else, so the figure the gate is counted on is of easy votes, and the rare rows are reported beside it. [`part-two/m3-figures.txt`; plan, Surprises, M3 and M4.]
+
+A session that had seen no value of the reader read all 107 rows against the minutes, committed its readings (`4a1f39d`), and only then compared: 102 rows the same in all five fields, 5 differing. As settled: the year stratum 89 of 90 right (2010 29 of 30, 2016 and 2022 30 of 30), the rare rows 14 of 17; four rows wrong (71, 90, 103, 104), by field `role` 3, `unit` 2, `number` 1, `opens_document` 0, `declared_result` 0. No declared result was read wrong in 107 rows. [Plan, "Observed by the M4 session"; "The reader's second sample (part two, M4)" above.]
+
+The ruling. The directing session reported those proposals and recommended that they stand and the reader go forward unchanged, with one safeguard in the rematch: a vote whose role the reader leaves `unknown` gets no proposed link. It asked "Do the proposals stand, and may the reader go forward to the rematch with that safeguard?" The operator answered: "yes, continue with your rec". The directing session filled the `operator` column of `part-two/reserve-sample.tsv` from `proposed` on all 107 rows: 103 `right`, 4 `wrong`. The gate: 89 of the 90 rows of the year stratum are right in the operator's column, against 86. The reader was not changed after this measurement, and the reserve class is spent. [Decision Log, the operator's entry after M4.]
+
+The kinds of miss the reader still has, none of them mended:
+
+1. A floor-management motion in words the reader does not know (`to cut off debate`, `to challenge the ruling of the chair`) is left `unknown` and kept in the unit of the document under debate (rows 103 and 104, clip 989). [M4 section above.]
+2. A heading whose number is printed between underscores (`ORDINANCE NO. _1896-G__`) gives no number (row 90, clip 493); it states nothing false. [M4 section above.]
+3. A single roll call "for unanimous consent" on a motion worded as adoption is read `adoption`, `failed`, where the ordinance was held over for want of unanimous consent (row 71, clip 990). The motion's own words are on the reader's side, and the row was proposed wrong with that said. [M4 section above; plan, Decision Log, M4.]
+4. A document printed straight after the declaration before, with no introduction line, is not seen to open: the vote stays in the earlier unit (clip 1008, `RESOLUTION NO. 2813-16`; row 196 of the first tuning sample, where it gave a wrong link). Found by M6, in the matcher's sample, not in the reader's. [Plan, Surprises, M6.]
+
+### The matcher, and the rematch on the tuning meetings (M5, M6)
+
+`propose_links` in `src/docket/analysis/vote_item_match.py` sets each unit's own words against the whole text of its meeting's items that are not headings, and proposes a link by a dollar amount with cents (`amount`), a planning case number (`case_number`), a cited resolution or ordinance number (`cited_number`) or the words (`text`), with agenda order choosing only among items a method left (`+order`); the consent agenda's vote takes the consent items no other unit took (`consent_section`); a procedural vote takes none; a vote of role `unknown` is left unlinked (`role_unknown`). It writes a file and opens no database. `docs/specs/votes.md`, "The passage-to-item matcher", states the rules.
+
+The operator's line that binds it, of 2026-12-28, ruling on six votes of step 1's no-item file: "Deferrals and amendments directly change the ordinance—either its text or its timeline. They belong on the item's page. Speaking time and cutting off debate ... only govern how the meeting is run", and "floor-management motions shouldn't live alongside an ordinance's actual legislative history." [Decision Log, the operator's entry before M4.]
+
+Over the 741 tuning votes, the matcher as M5 wrote it and as M6 mended it [plan, "Observed by the M5 session", "Observed by the M6 session"; `part-two/m5-figures.txt`, `m6-figures.txt`]:
+
+                                  M5        after M6's mend
+    proposed a link               493       490
+    no item (procedural)          5         5
+    unlinked                      243       246
+    votes linked by method
+      consent_section             58        58   (2,091 links, then 2,062)
+      amount                      174       175
+      case_number                 59        59
+      cited_number                12        12
+      text                        182       178
+      text+order                  8         8
+      the three other +order      0         0
+
+M6 mended three rules, each with a test committed failing first: an item the agenda prints `WITHDRAWN` is not the consent vote's and has no score by words (29 of M5's consent links went to such items); an amount names an item whose words are over the floor, not only the item that leads; of the items a unit's amounts name, the one named last is taken. [Plan, Decision Log, M6.]
+
+Two samples were read blind by reading sessions and committed before their keyed files. The first, 200 rows (140 links, 60 votes with no link), scored before and after the mend by program; the second, 88 rows drawn after the mend, shares 37 questions with the first, so it is a figure of 51 new rows more than of 88. As the operator's column now holds them [Decision Log, the operator's entry after M6; "The rematch on the tuning meetings (part two, M6)" above]:
+
+                                              first sample,    first sample,    second
+                                              before the mend  after the mend   sample
+    all rows right                            188 of 200       191 of 200       83 of 88
+      the bar asks                            194              194              86
+    proposed links right                      136 of 140       138 of 140       56 of 58
+    votes with no link that acted on an item  8 of 60          7 of 60          3 of 30
+
+The tuning figures are under the bar as written, and the shortfall is on the side of the votes left without a link. The kinds of miss left on tuning: the true item's agenda words are not the document's, so it stays under the floor (six votes); two or three like items within the lead (three); a text link to a short item of common words at 0.520 (one); a consent item the minutes print only as read later (one); and the reader's own (one, kind 4 above). No floor from 0.30 to 0.45 and no lead of 0.10 or 0.05 gained more right links than the wrong ones it added on the 212 votes the two samples read; a floor above 0.5 was not tried. [Plan, Surprises, M6; `m6-figures.txt` under `05-thresholds.py`.]
+
+The ruling. The directing session reported those figures and recommended going on to the final measurement "with the unlinked figure treated as the size of the hand-rulings queue, not as pass or fail". It asked: "Do the proposed verdicts on the tuning sample stand?" and "May I fix the rules as they are and spend the held-out quarter on the final measurement, with links held to 97% overall and 95% per method, and the unlinked figure reported as the rulings queue?" The operator answered: "with your rec". So for the final sample the thresholds on proposed links stood, and the count of unlinked rows that should have had a link is recorded beside its threshold and does not decide the bar; a `no_item` row that should have had a link is counted apart. [Decision Log, the operator's entry after M6.]
+
+### The three years, by the fixed rules (M7)
+
+The rules were fixed at `bdc3211` (`vote_item_match.py` sha256 `6dddd0c20f61...`) and `rematch` was run over every paired vote of the three years; for held_out and reserve the session read counts only. [Plan, "Observed by the M7 session"; `part-two/m7-figures.txt`.]
+
+                     votes    proposed a link   no item   unlinked
+    tuning           741      490               5         246
+    held_out         396      261               2         133
+    reserve          333      235               4         94
+    all              1,470    986               11        473
+    2010             367      197               2         168
+    2016             663      451               5         207
+    2022             440      338               4         98
+
+The 986 votes carry 5,599 proposed links: `consent_section` 4,731, `amount` 337, `case_number` 96, `cited_number` 26, `text` 386, `text+order` 23; `amount+order`, `case_number+order` and `cited_number+order` none in any class. The 11 `no_item` votes are all `procedural`.
+
+The 473 votes left unlinked are what the three years would leave for hand rulings, and why, by the matcher's reason: `no_candidate` 369, `two_or_more` 65, `no_items` (the meeting has no item line in the copy) 36, `role_unknown` 2, `no_consent_items` 1. By year: 2010 `no_candidate` 155, `two_or_more` 12, `no_consent_items` 1; 2016 `no_candidate` 140, `two_or_more` 44, `no_items` 21, `role_unknown` 2; 2022 `no_candidate` 74, `no_items` 15, `two_or_more` 9. The `role_unknown` safeguard fired on 2 votes, both of reserve and of 2016, the only time it acted on minutes not built for a test; tuning and held_out have no vote of role `unknown`.
+
+Against the stored active links of the copy (after step 1's hide): of the 5,599 proposed links 5,016 agree with a stored link, 145 differ and 438 are new; 960 of the 6,095 stored links are ones the rematch would not propose (233, 323 and 404 by year). Of the 615 votes with a stored active link 67 are proposed none; of the 855 with none, 438 are proposed one. [Plan, Surprises, M7.]
+
+The 81 stored votes of the three years that are not paired with a passage (the 78 of the four twin meetings and 3 not found in their minutes) are in none of these figures. [Plan, Surprises, the author's count.]
+
+### The final sample, and the ruling on the bar (M8)
+
+181 rows of the held_out class, clip 1572 left out: 122 proposed links and 59 votes proposed no link, from all 30 meetings. Six reading sessions that had seen no proposal read every row once, blind; the blind pair was committed (`585037e`) before `compare-links` was run (`8219801`); the M8 session then read the 28 differing rows and the four whose blind note says `unsure` against the minutes. [Plan, "Observed by the M8 session".]
+
+By the operator's column, which the directing session filled from `proposed` on all 181 rows after the operator's "yes" [Decision Log, the operator's entry after M8; `part-two/m8-figures.txt`]:
+
+| method | rows | right | wrong | cannot tell | asked | |
+|---|---|---|---|---|---|---|
+| `consent_section` | 30 | 29 | 1 | 0 | 29 | at the threshold |
+| `amount` | 30 | 30 | 0 | 0 | 29 | over |
+| `text` | 30 | 27 | 1 | 2 | 29 | under |
+| `case_number` | 14 | 14 | 0 | 0 | | too few rows to show 95%; no miss |
+| `cited_number` | 6 | 6 | 0 | 0 | | too few rows to show 95%; no miss |
+| `text+order` | 12 | 12 | 0 | 0 | | too few rows to show 95%; no miss |
+| all links, as drawn | 122 | 118 | 2 | 2 | 119 | under |
+
+Weighted by each method's share of the 1,415 held_out links the sample was drawn from, the figure is 96.46% with the consent agenda's links and 95.37% without them, each under 97%; the consent agenda's links are 1,188 of the 1,415, so one miss in the 30 sampled puts the whole under 97% whatever the other methods score. [`m8-figures.txt`; plan, Surprises, M8.]
+
+The four links that are not right:
+
+- Row 5 (clip 474), `consent_section`, wrong: an item marked `CONSENT(ph)` that the minutes defer by a motion of its own after the last tally, with no roll call, is given to the consent agenda's vote. M6's mend took out items the agenda prints `WITHDRAWN`; a deferral is printed only in the minutes.
+- Row 84 (clip 1003), `text`, wrong: Resolution No. 2433-16, a resolution from the floor that no item of the agenda holds, is given item 23, a demolition, at a score of 0.510 over 0.351, just over the floor of 0.5.
+- Rows 40 and 73 (clip 949), `text`, `cannot tell`: the adoption and the motion for unanimous consent of one ordinance, so one link counted twice. The minutes adopt Ordinance No. 16-61, "$42,735,000 General Obligation Refunding Bonds, Series 2016-B"; the proposed item 57 prints "$23,990,000.00 General Obligation Refunding Bonds, Series 2016A". It is the only bond ordinance of the minutes and the only bond item of the agenda, and the minutes do not say the two are one matter. The operator's entry: "a row that cannot be settled is not right, as the plan has it for every sample."
+
+[`part-two/final-sample.md`; "The final sample (part two, M8)" above.]
+
+The votes proposed no link: of 59, 32 are right and 27 should have had a link (2 of 20 for 2010, 13 of 20 for 2016, 12 of 19 for 2022), beside a threshold of 2 that, by the operator's word after M6, does not decide the bar. The one vote proposed `no_item` is right. By kind, the 27 [`m8-figures.txt`, `by kind` and `by reason`]:
+
+- 12 are like items of one series, which the matcher leaves `two_or_more`: sixteen fund budget ordinances of clip 993 that differ in the fund's name alone, nine quit deeds of clip 945 that differ by the City Account alone, two urban renewal plans of clip 1578. The minutes print the word that tells them apart. 13 of the 14 sampled `two_or_more` rows should have linked (the thirteenth is a stub, below).
+- 12 are votes of the two sampled meetings whose agendas have no item row in the copy (`no_items`; clips 954 and 1541), 12 of the 18 such rows. The readers found each matter in the agenda's own text. No program could link them until those meetings have stored items.
+- 3 are items whose text in the item file is a stub (`WITH 1 & 21`, `GMB Basketball`).
+
+These two figures are not like for like with tuning's (7 of 60 and 3 of 30). M8's convention answered the rows of a meeting with no item rows from the agenda's text; M6's answered such rows `none`. Leaving out the 18 rows of the two meetings, 15 of 41 should have had a link. [Plan, Decision Log, M8, the conventions; `m8-figures.txt`.]
+
+### What was not measured
+
+Said plainly, so that nothing above is read for more than it holds.
+
+- Nothing on production, and no year but 2010, 2016 and 2022. The local copy is production as exported on 2026-12-28 with part one's changes.
+- 95% for `case_number`, `cited_number` and `text+order`: the final sample holds all of held_out's links of each (14, 6 and 12), with no miss, and fewer than 20 rows cannot show 95%.
+- `amount+order`, `case_number+order` and `cited_number+order`: no link of any of the three exists in any class, so none was ever read.
+- The `role_unknown` safeguard on real minutes: it fired on 2 reserve votes, and no session read those two proposals. The reserve proposals file (235 votes linked, 1,655 links) was never opened by eye: reserve was spent on the reader, and its proposed links are unread. Whether the two votes are rows 103 and 104 of the reader's sample was not checked.
+- The agreement the final figure rests on. The 153 rows that `compare-links` read the same were each read by one blind reading session, and only the four of them with `unsure` in their note were read again; a blind reader's slip that agrees with the matcher's would not show. No single reader saw all 181 rows, so a convention read differently by two batches would not show either. The tuning samples have the same weakness. [Plan, Decision Log, M6 and M8.]
+- The operator's own reading of the rows of part two. The three rulings were given in words on the directing session's reports, and the `operator` column of each keyed file was filled from `proposed` by the directing session; no `operator_note` differs from a proposal. [Decision Log, the three operator entries.]
+- A reader mended after its second measurement. The four kinds of miss above stand unmended, and with reserve and held_out both spent nothing can be measured blind on the three years again.
+- The three votes by which the committed reader and the author's trial differ over held_out (17 changed readings against 14).
+- Whether the 960 stored links the rematch would not propose, or the 145 where it names another item, are right or wrong; only the rows that fell in a sample were read.
+- How many of the 473 unlinked votes hand rulings would link: the share was read on samples of tuning and of held_out under two conventions, and never on reserve.
+- A stricter test for `text`, a rule for like items of one series, or a floor above 0.5: none was built, so none was measured. M6 tried a second look among like items on a scratch copy, which settled one row and lost two right links; that trial was not kept and is no evidence.
+- Clip 1572 (held_out, left out of the sample because part one's author had seen its agenda's head): its 30 consent links and 5 text links were not sampled.
+- The four twin meetings (78 votes) and the 3 stored votes not found in their minutes: read by no command.
+- 2010's number-only item text (`D272`): not verified by this plan.
+
+## What steps 2, 3 and 4 inherit
+
+Written by the same session from the same records. The steps are those of `docs/research/2026-12-27-unlinked-votes-diagnosis/plan-outline.md`: 2, every agenda item its full text; 3, every vote its own passage and reading; 4, the rematch; 5, hand rulings for what is left. None is planned, and by the plan none starts on this matcher without the operator's word.
+
+### Before any rematch on production: three things, measured on years not yet read
+
+The directing session recommended, in the words the Decision Log records, that the next plan "hold three things before any rematch on production: a rule for like items of one series, stored items for the meetings that have none, and a stricter test for links by words alone, measured on years not yet read". The operator answered "yes" on 2026-12-28. The three, with what the pilot measured of each:
+
+1. **A rule for like items of one series.** The matcher leaves a unit `two_or_more` when two or more items are within the lead; in held_out's final sample 12 of the 27 unlinked votes that should have linked are of this kind, series the minutes tell apart by one word (the fund's name, the City Account, the plan's name). Over the three years 65 votes are `two_or_more` (18 tuning, 40 held_out, 7 reserve; 44 of them in 2016). On tuning the kind showed three times and a lead of 0.10 or 0.05 lost more than it gained. [`m8-figures.txt`; `m7-figures.txt`; `m6-figures.txt`.]
+2. **Stored items for the meetings that have none.** 12 of the 27 are votes of two meetings with no item row in the copy (clips 954 and 1541), found by the readers in the agenda's own text. Over the three years 36 votes are `no_items` (8 tuning, 28 held_out, none in reserve). Part one names the five council meetings of the three years with no stored item (clips 460; 954, 985, 988; 1541) and that the existing script skips such a meeting. The 12 were counted by M8's convention (answered from the agenda's text) and M6's convention answered such rows `none`, so held_out's 27 of 59 and tuning's 7 of 60 are not like for like. This one is step 2's. [`m8-figures.txt`; plan, Decision Log, M8; "Meetings skipped, and why" above.]
+3. **A stricter test for links by words alone.** `text` is the one method that fell under its threshold, 27 of 30. Row 84 is a resolution from the floor linked at 0.510 where the floor is 0.5; the first tuning sample's row 74 is the same kind at 0.520. Rows 40 and 73 are the bond ordinance, where the words and the uniqueness speak for the link and the amount and the series against it. M6 measured floors below 0.5 and found none that gained; nothing above 0.5, and no second sign for a text link (an amount that must not contradict, a floor resolution recognised as such), was tried. [`final-sample.md`; `tuning-sample.md`; `m6-figures.txt`.]
+
+"Years not yet read" binds the measurement: 2010, 2016 and 2022 have no unread class left for the matcher (held_out is spent on the final sample, reserve on the reader, and reserve's passages have been read though its proposals have not), so a new measurement draws its held classes from other years, by the class rule of decision `0165`.
+
+What that measurement should not repeat: each agreed row resting on one blind reader; three methods with too few rows to show 95%; and two conventions for the rows of a meeting with no stored items.
+
+### For step 2 (the item side)
+
+- What the methods that worked read from an item: the whole description (never the title's first line), in which `amount` wants dollar amounts with cents and `case_number` the planning case numbers (`ZAC2016-00012`, `SUB2010-00031`); `cited_number` the earlier resolution or ordinance an item cites. The agenda prints no item's own number. [Plan, Surprises, the author's and M5's; `src/docket/analysis/vote_item_match.py`.]
+- Merge groups: rows of one printed number are one item, and the matcher joins their texts and names the first row. The item files carry `printed_number` for it. Whatever step 2 stores must let a reader of the rows do the same, or merge them first.
+- The consent mark is not in the section. The item file's `section` never says consent; a consent item is one whose marker prints `CONSENT` or whose `is_consent` is true, and the matcher takes both, because they disagree on 14 of the 3,641 tuning rows (9 with the flag alone, 5 with the marker alone). [Plan, Surprises and Decision Log, M5; `m5-figures.txt`.]
+- What the agenda prints and the minutes undo. An item printed `WITHDRAWN` is left out of the consent vote (M6). An item marked consent that the minutes defer by its own motion, or print only as read later, is not known from the item side at all (final sample row 5; second tuning sample row 8). Items marked consent that the minutes vote by a roll call of their own are common; the matcher lets such a unit take the item and the consent vote then does not (of the 355 tuning units linked by a method other than `consent_section`, 56 are linked to an item the agenda marks consent). [Plan, Surprises, M5, M6, M8.]
+- Rows that hold no text the matcher can use: a clerk's note in place of the item (`WITH 1 & 21`), an addendum item stored by a name alone (`GMB Basketball`), items the item file holds and the agenda's text does not (addenda of clips 993, 996, 998, 1519, 1523, 1542; clip 986, whose file lists the same advance accounts as items 50 and 63). Three of the 27 are of this kind; on tuning the "true item under the floor" kind (six votes) is partly garbled or tabular agenda text. [Plan, Surprises, M6 and M8.]
+- Meetings with no stored items: item 2 of the three things above.
+- **Still owed, the operator's 2010 verification.** In 2010 nine rows in ten were given their text on the marker's number alone, and the operator asked that this be verified before step 2 runs on the early years (`D272`; "How far 2010's `matched_number_only` rows can be trusted" above). This plan did not verify it. What part two adds is only this, and it is not a verification: 2010 is the year with the largest share of its votes left unlinked, 168 of 367, against 207 of 663 for 2016 and 98 of 440 for 2022, and nobody read why by year. [`m7-figures.txt`.]
+
+### For step 3 (the vote side)
+
+- The reader's rules as mended are `docs/specs/votes.md`, "The reader of a vote's own passage", and decisions `0166` and `0168`; the module's docstring states each in the order applied. Its second measurement: 89 of 90 by the operator's column on easy votes, 14 of 17 on the rare ones.
+- The four kinds of miss left, listed under "The reader's second score" above: a floor motion in words it does not know; a number between underscores; a single roll call for unanimous consent on a motion worded as adoption; a document printed with no introduction line. The first is closed in the matcher by the `role_unknown` safeguard and not in the reader. They are row `D277`.
+- The role vocabulary's gap: migration 053's `votes.vote_role` has no value for a motion to override a veto, and the reader says `reconsider` (the plan's Open question 2, on which the operator did not rule; the default stands). A new value is a migration and is step 3's to weigh.
+- A procedural vote that stands between a document's introduction and its vote is read `opens` yes and carries the document's number though it acts on no document (reserve sample rows 93 and 101). A step that stores `number` must not give such a vote the document's number. [M4 section above.]
+- The recovered numbers (`D273`): each line of the proposed-links files carries the vote's `number` as the reader gives it, so they came through part two; nothing stores them.
+- The 32 stored results that are not the declared ones (`D270`): its trigger, the reader passing its second measurement, was met on 2026-12-28. The declared result was read right in all 107 rows of the second sample, as in all 120 of the first. The correction is a plan of its own, by the operator's word, and not this pilot's.
+- The operator's line on which votes take an item (decision `0169`) binds what a reading means downstream: `procedural` takes none; `amend`, `defer` and `reconsider` take their document's item.
+- Unchanged from part one and still owed: the three services that find a vote by its stored `raw_text`, the bytes, the eleven rows the votes re-read has not rewritten ("For steps 2 and 3" above).
+
+### For step 4 (the rematch)
+
+- The methods and what was measured of each. Only the last column is on meetings no one had read.
+
+  | method | tuning, first sample after the mend | tuning, second sample | held_out, final sample |
+  |---|---|---|---|
+  | `consent_section` | 30 of 30 | 9 of 10 | 29 of 30 |
+  | `amount` | 31 of 31 | 10 of 10 | 30 of 30 |
+  | `case_number` | 30 of 30 | 10 of 10 | 14 of 14 |
+  | `cited_number` | 11 of 12 | 9 of 10 | 6 of 6 |
+  | `text` | 28 of 29 | 10 of 10 | 27 of 30 |
+  | `text+order` | 8 of 8 | 8 of 8 | 12 of 12 |
+  | all links | 138 of 140 | 56 of 58 | 118 of 122 |
+
+  [`m6-figures.txt`; `m8-figures.txt`; Decision Log, the operator's entries after M6 and M8.]
+- Which stay off. `text` was under 95% on the final sample (27 of 30). `case_number`, `cited_number` and `text+order` had no miss in the final sample, on 14, 6 and 12 rows, and could not show 95%; the plan's default (Open question 5, on which the operator did not rule) is that a method too small to show 95% stays off in step 4. `consent_section` (29 of 30) and `amount` (30 of 30) each met 95% alone where the whole did not meet 97%; the plan reports that "for the operator to weigh" and proposes nothing. Nothing is on: the matcher runs nowhere but in the pilot's command.
+- The consent miss: an item deferred by its own motion after the consent vote, with no roll call, is still given to the consent vote. Because `consent_section` is 84 in 100 of all proposed links, its one miss in thirty decides the weighted figure.
+- The `role_unknown` safeguard stays: a vote whose role the reader leaves `unknown` is proposed no link whatever unit it has. It fired on 2 reserve votes.
+- The shape of the proposed-links file (`rematch`, one JSON line per stored paired vote; `PROPOSED_FIELDS` in `src/docket/services/vote_pilot.py`): `vote_id`, `clip`, `meeting_date`, `class`, `index`, `unit`, `unit_vote_id` (the unit's opening vote), `role` and `number` as `rematch` read them, `proposal` (`link`, `no_item`, `unlinked`), `item_ids` (many for a consent vote; the first row of a merge group), `other_rows` (the rest of the group), `method`, `evidence` (the tokens or scores that decided it), `reason` (for `no_item` and `unlinked`) and `stored_item_ids` (the stored active links). The three files are `$RUN/out2/proposed-links-<class>.jsonl` (741, 396 and 333 lines), outside the repository. [Plan, Plan of Work M5 and "Observed by the M7 session".]
+- The unlinked votes are the hand-rulings queue of step 5: 473 of 1,470 on the three years. The operator had said of the bar "more rulings in 5 should be fine" (Decision Log, the entry after M6, Rationale).
+- Stored links. The rematch agrees with 5,016 stored links, differs on 145 and would not propose 960; what step 4 does with a stored link it would not propose is not decided anywhere, and the text tiers that made many of them are off before 2024 (`D275`).
+- **The twins first.** The four twin meetings of the three years were left out of every file. The operator's ruling of 2026-12-28 on that, from `operator-rulings-2026-12-28.md`: "a deduplication and cleanup plan is required before Steps 4–5 run in production" (`D263`).
+- The standing rows: `D270` (the 32 stored results), `D272` (2010's number-only text), `D273` (the recovered numbers), and the new `D276` (the three things), `D277` (the reader's misses), `D278` (the item side) and `D279` (three stale removals of `m1.json`).
+
+### The copy, the run directory and the plan
+
+The copy `docket_pilot_votes` and the run directory `/home/thinkdarrell/docket-pub-runs/vote-pilot` are as M8 left them; M9 opened neither. They are dropped or kept at the operator's word, by the directing session and not by a milestone session (`D269`). The plan file stays in `plans/active/` and its closing retrospective is the directing session's.
