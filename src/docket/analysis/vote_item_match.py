@@ -6,9 +6,10 @@ pilot's item files: `item_id`, `printed_number`, `marker`, `is_consent`, `title`
 `description`, `position`), and returns one `Proposal` for each passage, in order: a link to
 an item with the method that found it, no item, or unlinked with the reason. Pure: no
 database, no network, and it writes nothing. It is a pilot's tool (plan
-`birmingham-vote-linking-pilot-rematch`, M5; the rule for like items of one series is of plan
-`birmingham-vote-linking-fixes`, M2); nothing in the daily path calls it, and the daily
-matcher (`docket.analysis.vote_matcher`) is not changed by it.
+`birmingham-vote-linking-pilot-rematch`, M5; the rule for like items of one series and the
+three refusals of a link by words alone are of plan `birmingham-vote-linking-fixes`, M2 and
+M3); nothing in the daily path calls it, and the daily matcher
+(`docket.analysis.vote_matcher`) is not changed by it.
 
 What is matched is the unit, not the vote. A unit is the votes that name one opening vote as
 their `unit`: a motion for unanimous consent and the adoption after it, an amendment, a
@@ -94,6 +95,30 @@ nothing from order. A neighbour is a unit a token or `text` alone gave its item:
 placed by order or by the series rule is none. A unit no method names an item for is
 `unlinked`: `two_or_more` when some method named several, else `no_candidate`.
 
+A link by words alone (`text`, `text+order`, `text+series`) is not proposed when one of the
+refusals named in `REFUSALS` takes it; they are asked in this order, and the unit is then
+`unlinked` with the refusal's name as its reason and, as its evidence, the item and what
+showed it. A link a token made is never refused.
+
+- `thin_text`: the score of the item the link is to is under `THIN_SCORE` and the unit's text
+  holds fewer than `THIN_PAIRS` of the item's own pairs. A pair is two words side by side in a
+  text, the words as `text` cuts them; an item's own pairs are those of its text that stand in
+  no other item of the meeting, withdrawn or not. A resolution from the floor shares the
+  clerk's stock words with some item (`resolution no`, `city clerk`, `adopted by`) and no
+  phrase of its own;
+- `kind_differs`: the first `RESOLUTION NO.` or `ORDINANCE NO.` within the first 400
+  characters of the unit's text is the one and the item's text opens, within its first 200
+  characters, `An Ordinance` or `A Resolution`, the other. Where either side shows no kind it
+  says nothing. It is built and is not in `REFUSALS`: the agenda calls a resolution what the
+  minutes adopt as an ordinance, and on the pilot's years the rule took one such right link
+  and no link not right that `thin_text` had left;
+- `series_differs`: the unit's text and the item's text each print a designation of a series
+  (`Series`, a year, a hyphen or none, a capital letter: `Series 2016-B`, `SERIES 2016A`) and
+  they share none.
+
+A unit whose link was refused is no neighbour that order reads, order is not asked about it,
+and its item is not taken from the consent agenda's vote.
+
 The consent agenda's vote takes every consent item of the meeting, less each item another
 unit took (an item voted on by itself was pulled from the consent agenda) and less each
 withdrawn item. Method
@@ -108,6 +133,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import pairwise
 
 from docket.analysis.agenda_match import is_heading
 from docket.analysis.vote_passage import VotePassage
@@ -134,12 +160,20 @@ NO_CANDIDATE = "no_candidate"
 TWO_OR_MORE = "two_or_more"
 NO_CONSENT_ITEMS = "no_consent_items"
 CONSENT_UNIT = "consent_unit"
-REASONS = (PROCEDURAL, ROLE_UNKNOWN, NO_UNIT, NO_ITEMS, NO_CANDIDATE, TWO_OR_MORE, NO_CONSENT_ITEMS, CONSENT_UNIT)
+THIN_TEXT = "thin_text"
+KIND_DIFFERS = "kind_differs"
+SERIES_DIFFERS = "series_differs"
+REASONS = (PROCEDURAL, ROLE_UNKNOWN, NO_UNIT, NO_ITEMS, NO_CANDIDATE, TWO_OR_MORE, NO_CONSENT_ITEMS, CONSENT_UNIT,
+           THIN_TEXT, KIND_DIFFERS, SERIES_DIFFERS)
 
 TEXT_FLOOR = 0.5
 TEXT_LEAD = 0.15
 SERIES_SHARE = 0.6
 SERIES_LEAD = 0.3
+THIN_SCORE = 0.60
+THIN_PAIRS = 3
+# The refusals of a link by words alone that are in force; the module's docstring says why `kind_differs` is not.
+REFUSALS = (THIN_TEXT, SERIES_DIFFERS)
 
 
 @dataclass(frozen=True)
@@ -152,7 +186,7 @@ class Proposal:
     item_ids: tuple[int, ...]      # of a link: the item, by the first row of its merge group; many for a consent vote
     other_rows: tuple[int, ...]    # the other rows of the merge groups of `item_ids`
     method: str | None             # a value of METHODS for a link, else None
-    evidence: str | None           # the tokens, or the scores, that decided a link
+    evidence: str | None           # the tokens, or the scores, that decided a link; of a link refused, the item and why
     reason: str | None             # a value of REASONS for `no_item` and `unlinked`, else None
 
 
@@ -171,6 +205,9 @@ _CITED_RE = re.compile(r"\b(?:Resolution|Ordinance)\s+No\.?\s*(\d+-[\dA-Z]+)\b",
 _WORD_RE = re.compile(r"[a-z0-9]+")
 _CONSENT_RE = re.compile(r"CONSENT")
 _WITHDRAWN_RE = re.compile(r"\bWITHDRAWN\b")
+_UNIT_KIND_RE = re.compile(r"\b(RESOLUTION|ORDINANCE) NO\.")
+_ITEM_KIND_RE = re.compile(r"\b(?:A|An)\s+(Resolution|Ordinance)\b")
+_DESIGNATION_RE = re.compile(r"\b(?:Series|SERIES)\s+(\d{4})\s*-?\s*([A-Z])\b")
 
 
 def _amounts(text: str) -> set[str]:
@@ -190,6 +227,34 @@ _TOKENS = {AMOUNT: _amounts, CASE_NUMBER: _cases, CITED_NUMBER: _cited}
 
 def _words(text: str) -> set[str]:
     return set(_WORD_RE.findall(text.lower()))
+
+
+def _pairs(text: str) -> set[tuple[str, str]]:
+    """The pairs of adjacent words of a text, the words as `_words` cuts them."""
+    words = _WORD_RE.findall(text.lower())
+    return set(pairwise(words))
+
+
+def _designations(text: str) -> set[str]:
+    """The series designations a text prints (`Series 2016-B`, `SERIES 2016A`), as the year and the letter."""
+    return {year + letter for year, letter in _DESIGNATION_RE.findall(text)}
+
+
+def _refused(score: float, words: str, item: _Item, own: set[tuple[str, str]]) -> tuple[str, str] | None:
+    """Why a link by words alone of a unit's text (`words`) to `item` is not proposed, and what shows it; or None."""
+    if THIN_TEXT in REFUSALS and score < THIN_SCORE:
+        shared = len(own & _pairs(words))
+        if shared < THIN_PAIRS:
+            return THIN_TEXT, f"item {item.ids[0]} at {score:.3f}, {shared} of its {len(own)} own pairs"
+    if KIND_DIFFERS in REFUSALS:
+        of_unit, of_item = _UNIT_KIND_RE.search(words[:400]), _ITEM_KIND_RE.search(item.text[:200])
+        if of_unit and of_item and of_unit.group(1) != of_item.group(1).upper():
+            return KIND_DIFFERS, f"item {item.ids[0]}: {of_unit.group(0)} against {of_item.group(0)}"
+    if SERIES_DIFFERS in REFUSALS:
+        of_unit, of_item = _designations(words), _designations(item.text)
+        if of_unit and of_item and not of_unit & of_item:
+            return SERIES_DIFFERS, f"item {item.ids[0]}: {' '.join(sorted(of_unit))} against {' '.join(sorted(of_item))}"
+    return None
 
 
 def _row_text(row: Mapping) -> str:
@@ -268,8 +333,9 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
     indexes = {passage.index for passage in passages}
     proposals: dict[int, Proposal] = {}
 
-    def settle(vote: VotePassage, kind: str, reason: str | None = None, found: tuple | None = None) -> None:
-        item, method, evidence = found or (None, None, None)
+    def settle(vote: VotePassage, kind: str, reason: str | None = None, found: tuple | None = None,
+               why: str | None = None) -> None:
+        item, method, evidence = found or (None, None, why)
         proposals[vote.index] = Proposal(
             index=vote.index, unit=vote.unit, kind=kind,
             item_ids=(item.ids[0],) if item else (), other_rows=item.ids[1:] if item else (),
@@ -295,11 +361,28 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
         for word in words:
             counts[word] = counts.get(word, 0) + 1
     weight = {word: 1 / count for word, count in counts.items()}
+    item_pairs = [_pairs(item.text) for item in agenda]
+    holders: dict[tuple[str, str], int] = {}
+    for pairs in item_pairs:
+        for pair in pairs:
+            holders[pair] = holders.get(pair, 0) + 1
+    own_pairs = [{pair for pair in pairs if holders[pair] == 1} for pairs in item_pairs]
     opening = {vote.index: vote for vote in passages}
 
     taken: dict[int, tuple[_Item, str, str]] = {}                 # unit -> its item, the method, the evidence
     several: dict[int, list[tuple[str, list[int], str]]] = {}     # unit -> each method that named two or more
     series: dict[int, tuple[_Item, str, str]] = {}                # unit -> the item its telling words name
+    refused: dict[int, tuple[str, str]] = {}                      # unit -> why its link by words is not proposed
+    by_words: dict[int, tuple[str, list[float]]] = {}             # unit -> its text and each item's score
+
+    def by_words_alone(unit: int, place: int, method: str, evidence: str) -> tuple[_Item, str, str] | None:
+        """The link by words of `unit` to the item at `place`, or None when a refusal takes it (and `refused` says why)."""
+        words, scores = by_words[unit]
+        found = _refused(scores[place], words, agenda[place], own_pairs[place])
+        if found:
+            refused[unit] = found
+            return None
+        return agenda[place], method, evidence
     consent_units = [unit for unit in members if opening[unit].role == "consent_block"]
     for unit in sorted(members):
         if unit in consent_units:
@@ -332,22 +415,26 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             second = scores[ranked[1]] if len(ranked) > 1 else 0.0
             if scores[top] >= TEXT_FLOOR:
                 evidence = f"{scores[top]:.3f} over {second:.3f}"
+                by_words[unit] = (words, scores)
                 if scores[top] - second >= TEXT_LEAD:
-                    taken[unit] = (agenda[top], TEXT, evidence)
+                    link = by_words_alone(unit, top, TEXT, evidence)
+                    if link:
+                        taken[unit] = link
                 else:
                     near = [place for place in ranked
                             if scores[place] >= TEXT_FLOOR and scores[top] - scores[place] < TEXT_LEAD]
                     several.setdefault(unit, []).append((TEXT, near, evidence))
                     found = _series(near, item_words, unit_words)
-                    if found:
-                        series[unit] = (agenda[found[0]], TEXT + SERIES, found[1])
+                    link = found and by_words_alone(unit, found[0], TEXT + SERIES, found[1])
+                    if link:
+                        series[unit] = link
 
     # Agenda order, among the items a method left and the series rule did not settle: between the
     # items of the units on either side.
     firm = sorted(taken)
     chosen: dict[int, tuple[_Item, str, str]] = dict(series)
     for unit, methods in several.items():
-        if unit in taken or unit in chosen:
+        if unit in taken or unit in chosen or unit in refused:
             continue
         before = [taken[other][0].place for other in firm if other < unit]
         after = [taken[other][0].place for other in firm if other > unit]
@@ -357,7 +444,10 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
         for name, places, evidence in methods:
             between = [place for place in places if low < place < high]
             if len(between) == 1:
-                chosen[unit] = (agenda[between[0]], name + ORDER, evidence)
+                link = (by_words_alone(unit, between[0], name + ORDER, evidence) if name == TEXT
+                        else (agenda[between[0]], name + ORDER, evidence))
+                if link:
+                    chosen[unit] = link
                 break
     taken.update(chosen)
 
@@ -367,6 +457,8 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
         for vote in votes:
             if unit in taken:
                 settle(vote, LINK, found=taken[unit])
+            elif unit in refused:
+                settle(vote, UNLINKED, refused[unit][0], why=refused[unit][1])
             else:
                 settle(vote, UNLINKED, TWO_OR_MORE if unit in several else NO_CANDIDATE)
 
