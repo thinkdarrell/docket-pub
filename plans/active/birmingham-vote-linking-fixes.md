@@ -221,6 +221,10 @@ As authored on 2026-12-29 (UTC), nothing has been executed. The entries below ar
   Rationale: the acceptance is the run on the tree the milestone ends with. The whole output is `docs/research/2026-12-29-vote-linking-fixes/m3-removal-check.txt`; the first run's is `m3-removal-check-first.txt`. Not taken out by any removal, and said here so that nobody reads the 33 as every clause: the order in which the three refusals are asked is pinned by a test (`test_the_refusals_are_asked_in_their_order_and_each_is_switched_off_apart`) and by no removal, since swapping two blocks is not one replacement of one text.
   Date/Author: 2026-12-29, the M3 session.
 
+- Decision (directing session): the operator's look at the 18 votes of clips 954 and 985 that were in no final sample is kept as a record and is not a ruling. After M1 the operator asked for the text of those votes' proposals; the directing session wrote a sheet (each vote's motion and the start of its passage beside the proposed item's text, from `$OLD/out3/` and `$OLD/out2/`) and the operator pasted back a table: each of the 13 one-to-one links "Yes", the two consent votes "Unverifiable (likely yes)" because the sheet gave item numbers without text, and the three unlinked votes "No item shown". The findings are in `docs/research/2026-12-29-vote-linking-fixes/operator-look-18-votes.md`. The directing session searched the item lines of the two meetings (150 lines) for the names, amount and number of the three unlinked votes' documents and found none.
+  Rationale: it is the only reading of those proposals by someone who did not build the rule, but it was made with the proposal in view, so it is not a blind reading and no figure of the bar rests on it.
+  Date/Author: 2026-12-29 (UTC), the directing session.
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-29 (UTC), nothing has been executed and there is no outcome to record. Each milestone adds a dated paragraph here when it lands. The closing entry is written by the directing session, not by M10.
