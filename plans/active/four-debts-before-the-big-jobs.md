@@ -28,7 +28,7 @@ How to see it working: in this checkout, `./tools/verify` passes; the named test
 - [x] (2026-12-29 07:04Z) M4 (`D177`): `ingest_all` and `ingest_afternoon` ping failure when no city was ingested and ping success, with one warning line naming the cities missed, when some were (`_do_ingest_all` and `_do_ingest_afternoon` in `src/docket/worker/tasks.py`); an empty `AFTERNOON_INGEST_SLUGS` still turns the afternoon task off and pings success; the new tests in `tests/unit/test_worker_tasks.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m4.json`, the runbook and the spec say so, a decision record holds the rule, row `D177` is deleted from `docs/DEBT.md`, and `docs/DEBT.md` carries a row listing the operator's read-only checks after the merge.
 
 - [x] (2026-12-29 15:15Z) M5 (`D177`, the review's severe finding): a Homewood listing of which no archive page could be read is a failed listing and not an empty one, so a city whose site is unreachable counts as not ingested and a total outage pings failure (`GenericCMSAdapter.list_meetings` in `src/docket/adapters/generic_cms.py`); the new tests in `tests/unit/test_generic_cms.py` and `tests/integration/test_ingest_unreadable_listing.py` fail before the change and pass after, `tools/removal-check` exits 0 on `tests/removals/four-debts-before-the-big-jobs/m5.json`, the runbook says so, and the partial-failure debt row says what a listing with some archive pages unread does.
-- [ ] M6 (the review's two important findings): the debt row this plan numbered `D283` carries a number no other branch holds, in the register and in every document that cites it, and the Budget bullet of `docs/birmingham/04-ai-summaries.md` says what `/admin/ai` shows and does not show; the operator's debt row names the `briefing_facts` run that follows the deploy.
+- [x] (2026-12-29 15:21Z) M6 (the review's two important findings): the debt row this plan numbered `D283` carries a number no other branch holds, in the register and in every document that cites it, and the Budget bullet of `docs/birmingham/04-ai-summaries.md` says what `/admin/ai` shows and does not show; the operator's debt row names the `briefing_facts` run that follows the deploy.
 
 ## Surprises & Discoveries
 
@@ -188,6 +188,8 @@ M4, 2026-12-29 07:04Z: `D177` is paid. The new tests of both tasks in `tests/uni
 Correction, 2026-12-29 (revision, after the review record): the M4 line above says `D177` is paid. The closing review showed it was paid for every adapter but Homewood's: `GenericCMSAdapter.list_meetings` returns an empty list when no archive page can be read, so that city counted as ingested and `ingest_all` pinged success with every city's site down. As revised on 2026-12-29, M5 and M6 are open and nothing of them has been executed.
 
 M5, 2026-12-29: the gap the correction above names is closed. With every archive page of Homewood unread, `ingest_municipality("homewood")` now returns no meeting and the error `Failed to scrape meetings: no archive page could be read (...)`, and `_city_was_ingested` is False for it; `tests/integration/test_ingest_unreadable_listing.py` shows it, and it and the two raising tests of `TestListMeetingsUnreadArchives` failed before the change. Not observed: `ingest_all` itself run with every city's site down, the review's own scenario; M5's tests stop at `_city_was_ingested`, and M4's tests show what `ingest_all` does with a city that fails it. One archive page of eleven unread stays green (`D284`). M6 remains. No request was made to a city's site and nothing was run on production.
+
+M6, 2026-12-29 15:21Z: the review's two important findings are answered. The row about what the budget does not see of a batch is `D286`, a number no ref read held, in the register and in the two documents that cite it; the Budget bullet of `docs/birmingham/04-ai-summaries.md` says `/admin/ai` shows seven days and the budget from `ai_runs` only, with no day figure and no batch cost; the operator's row `D285` names the `briefing_facts` run. Not observed: the page itself was not rendered (the two labels, `7-day cost` and `Daily budget`, were read in `src/docket/web/templates/admin/ai_panel.html`); and the numbers are free only as of this session's fetch, so a branch pushed later can take `D286` again. No milestone is open. What remains is the closing sequence of `cycle-run` (a second review record), then the retro stage's closing entry and the move to `plans/completed/`. Nothing was run on production.
 
 ## Context and Orientation
 
@@ -591,6 +593,26 @@ M5 evidence (milestone session of 2026-12-29 UTC, in `/home/thinkdarrell/docket-
           verify: 118s of the 480 s budget (AGENTS.md Commands).
           verify: all 7 checks passed in 118s.
 
+M6 evidence (milestone session of 2026-12-29 UTC, same worktree and machine as M5).
+
+        Start, at 2d908e5: ./tools/verify not made; M5's closing run at b5291c9 read in its place (Decision Log).
+          git status --short                                        printed nothing
+          git diff --stat b5291c9 HEAD -- . ':(exclude)plans'       printed nothing
+        Before the edits:
+          git grep -n D283 -- docs src README.md    printed three lines: docs/DEBT.md 192 and 194, docs/specs/item-summaries.md 82
+          grep -c 'shows the day' docs/birmingham/04-ai-summaries.md    printed 1
+          grep -c 'briefing_facts' docs/DEBT.md                         printed 5
+        The refs read and what each printed are in the Decision Log; the number given is D286.
+        After the edits, at ca7dd47, tree clean:
+          git grep -n D283 -- docs src README.md    printed nothing (exit 1)
+          grep -c '^| D286 |' docs/DEBT.md                              printed 1
+          grep -c 'shows the day' docs/birmingham/04-ai-summaries.md    printed 0
+          grep -c 'briefing_facts' docs/DEBT.md                         printed 6
+        The edit changed three files, 4 lines in and 4 out: docs/DEBT.md (the row renumbered and moved below D285; D285's citation and its new clause), docs/specs/item-summaries.md, docs/birmingham/04-ai-summaries.md. No file under src/ or tests/ changed, and there is no removals file.
+        Closing ./tools/verify, at ca7dd47, tree clean:
+          verify: 112s of the 480 s budget (AGENTS.md Commands).
+          verify: all 7 checks passed in 112s.
+
 ## Interfaces and Dependencies
 
 No new library, table, column, setting or migration. Signatures at the end of each milestone:
@@ -626,3 +648,5 @@ Where the plan differs from the brief, and why: the brief said the split-vote qu
 2026-12-29, revision by the plan author (Claude, under `skills/plan-author/SKILL.md`, at the operator's request in an interactive session; the operator's decision is the first of the four Decision Log entries this revision adds). `cycle-run` in a cloud session executed M1 to M4 and halted at its review gate: 1 severe, 2 important, 1 minor (the review record in the Decision Log). This revision adds M5 for the severe finding and M6 for the two important ones: two Progress entries, four Decision Log entries, a dated correction in Outcomes beside the M4 line it corrects (which is not reworded), a Context subsection, two Plan of Work subsections, the M5 paths in Concrete Steps, and the M5 and M6 clauses in Validation and Acceptance. Validation clauses re-read against the change: M4's stands as written (its tests patch `ingest_municipality` and do not meet the adapter); the operator's check 5 stands, and M5 adds no new line to search for beyond `ingest read nothing for`, which a Homewood outage now prints. Left out on purpose: any change to the other adapters, to `ingest_municipality` or to `tasks.py`; a check per city or per archive page (the partial-failure row); telling a redesigned archive page from an empty one; the minor finding beyond one clause for the operator. After M6 the closing sequence of `cycle-run` runs again and appends a second review record, as `docs/specs/operations.md` says a rerun does.
 
 2026-12-29 15:15Z, M5 session: added the M5 evidence block in Artifacts and Notes, two Surprises, three Decision Log entries, the M5 outcome beneath the correction, the M5 signature in Interfaces and Dependencies, and the tick. Reason: the living sections of `plans/PLANS.md`. The departures from Plan of Work are one more test and three more removals (Decision Log); no file under `src/` but `src/docket/adapters/generic_cms.py` changed.
+
+2026-12-29 15:21Z, M6 session: added the M6 evidence block in Artifacts and Notes, two Decision Log entries (the starting run read from the plan; `D283` became `D286`), the M6 outcome and the tick. Reason: the living sections of `plans/PLANS.md`. The one step beyond Plan of Work is that the renumbered row was moved below `D285` to keep the register in number order.
