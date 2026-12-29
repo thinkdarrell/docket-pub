@@ -10,14 +10,30 @@ has a row in the blind table beside the sheet; any other is refused.
                                                                               a tally, an amount or a case number, each with its offset
     mins.py --run DIR --sheet FILE --class CLASS 957 --agenda 'Lyric Theatre' each place in the agenda's text (agendas/957.txt)
     mins.py --run DIR --sheet FILE --class CLASS 957 --agenda-at 0 3000       3,000 characters of the agenda's text from offset 0
+
+A tally's number is the index the sheet gives a row (`Its tally is index N`): its place among the
+tallies the minutes parser reads, `docket.analysis.minutes_parser.parse_minutes`, which the sheet
+counts by. An `Ayes:` label the parser reads no tally at (one with no `Nays:` line after it) has no
+number: `--tallies` shows it where it stands, marked `no tally of the index`. (M8 of the plan: the
+aid numbered every `Ayes:` label, and in a meeting that prints such a label it ran one ahead of the
+sheet, which led a reader of the rehearsal to the vote before its row's.) A space in a pattern
+stands for any white space, a line end included, so that a name the minutes break over two lines
+is found.
 """
 import re
 import sys
 
-from common import Given, parser
+from common import Given, parser, shared
+
+from docket.analysis.minutes_parser import parse_minutes
 
 KEEP = re.compile(r"The following|THE FOLLOWING|RESOLUTION NO|ORDINANCE NO|made a |moved|motion|Ayes:|Nays:|declared|"
                   r"Case No|\$[\d,]+\.\d\d|unanimous consent|ITEM|Item No|NOTE:", re.I)
+
+
+def pattern_of(words):
+    """The reader's pattern, a space standing for any white space."""
+    return re.compile(re.sub(r" +", r"\\s+", words), re.I)
 
 
 def main(argv):
@@ -29,8 +45,9 @@ def main(argv):
     p.add_argument("--key-lines", nargs=2, type=int, metavar=("FROM", "TO"))
     p.add_argument("--agenda", metavar="PATTERN")
     p.add_argument("--agenda-at", nargs=2, type=int, metavar=("OFFSET", "CHARACTERS"))
-    args = p.parse_args(argv)
-    given = Given(args)
+    argv = shared(argv)
+    args = p.parse_intermixed_args(argv)
+    given = Given(args, argv)
     clip = args.clip
     if args.agenda is not None or args.agenda_at:
         text = given.agenda(clip)
@@ -39,22 +56,32 @@ def main(argv):
             at, n = args.agenda_at
             print("--- %d\n%s" % (at, text[at:at + n]))
             return 0
-        hits = list(re.finditer(args.agenda, text, re.I))
+        hits = list(pattern_of(args.agenda).finditer(text))
         print("%d places" % len(hits))
         for m in hits[:12]:
             print("--- at %d\n%s" % (m.start(), text[max(0, m.start() - 300):m.end() + 300]))
         return 0
     text = given.minutes(clip)
     ayes = [m.start() for m in re.finditer(r"Ayes\s*:", text)]
-    print("minutes-%s.txt: %d characters, %d `Ayes:` labels" % (clip, len(text), len(ayes)))
+    tallies = [vote.tally_start for vote in parse_minutes(text).votes]
+    unread = [o for o in ayes if o not in tallies]
+    print("minutes-%s.txt: %d characters, %d tallies of the index, %d `Ayes:` labels that are no tally of the index"
+          % (clip, len(text), len(tallies), len(unread)))
 
     def where(at):
-        before = sum(1 for o in ayes if o <= at)
-        return "after tally %d, before tally %d" % (before - 1, before) if before else "before tally 0"
+        before = sum(1 for o in tallies if o <= at)
+        if not before:
+            return "before tally 0"
+        if before == len(tallies):
+            return "after tally %d, the last" % (before - 1)
+        return "after tally %d, before tally %d" % (before - 1, before)
 
     if args.tallies:
-        for i, o in enumerate(ayes):
-            print("--- tally %d at %d\n%s" % (i, o, text[max(0, o - 300):o + 120]))
+        index = {o: i for i, o in enumerate(tallies)}
+        for o in sorted({*tallies, *unread}):
+            head = "--- tally %d at %d" % (index[o], o) if o in index else \
+                "--- no tally of the index: an `Ayes:` label at %d the minutes parser reads no tally at" % o
+            print("%s\n%s" % (head, text[max(0, o - 300):o + 120]))
         return 0
     if args.at:
         at, n = args.at
@@ -70,7 +97,7 @@ def main(argv):
         return 0
     if args.pattern is None:
         p.error("a pattern, or one of --tallies, --at, --key-lines, --agenda, --agenda-at")
-    hits = list(re.finditer(args.pattern, text, re.I))
+    hits = list(pattern_of(args.pattern).finditer(text))
     print("%d places" % len(hits))
     for m in hits[:12]:
         print("--- at %d (%s)\n%s" % (m.start(), where(m.start()), text[max(0, m.start() - 200):m.end() + 200]))

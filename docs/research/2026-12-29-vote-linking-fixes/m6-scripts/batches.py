@@ -11,7 +11,7 @@ for each batch its rows as `put.py --rows` takes them; it names no clip and writ
 import hashlib
 import sys
 
-from common import Given, parser
+from common import Given, parser, shared
 
 
 def batches(order, rows_of, size):
@@ -29,8 +29,9 @@ def batches(order, rows_of, size):
 def main(argv):
     p = parser(__doc__)
     p.add_argument("--size", type=int, default=35)
+    argv = shared(argv)
     args = p.parse_args(argv)
-    given = Given(args)
+    given = Given(args, argv)
     rows_of = {}
     for row in given.rows:
         rows_of.setdefault(row["clip"], []).append(int(row["n"]))

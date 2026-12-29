@@ -18,7 +18,7 @@ the minutes only.
 import re
 import sys
 
-from common import COLUMNS, Given, flat, parser, row_numbers, stop
+from common import COLUMNS, Given, flat, parser, row_numbers, shared, stop
 
 LONGEST = 200
 
@@ -29,8 +29,9 @@ def main(argv):
     p.add_argument("--out", required=True)
     p.add_argument("--list", action="store_true")
     p.add_argument("reading", nargs="*")
+    argv = shared(argv)
     args = p.parse_args(argv)
-    given = Given(args)
+    given = Given(args, argv)
     from pathlib import Path
 
     out = Path(args.out)
