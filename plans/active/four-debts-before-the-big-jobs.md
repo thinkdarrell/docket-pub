@@ -165,6 +165,14 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
   Rationale: it shows the test met Homewood's seeded configuration and not an adapter with one page; the revision's own observation was 11 calls.
   Date/Author: 2026-12-29 UTC, M5 session (Claude).
 
+- Decision (M6 session): the starting `./tools/verify` was not made; the plan's passing run at `b5291c9` (M5's closing run, made on this machine) is read in its place.
+  Rationale: `skills/plan-execute/SKILL.md` allows it when nothing but the plan differs from the tree that run measured. At `2d908e5`, `git status --short` printed nothing and `git diff --stat b5291c9 HEAD -- . ':(exclude)plans'` printed nothing. The closing run is made.
+  Date/Author: 2026-12-29 UTC, M6 session (Claude).
+
+- Decision (M6 session): the debt row this plan numbered `D283` is now `D286`. Every earlier entry of this file that says `D283` of this branch (the M1 decision and evidence, the M1 and M4 outcomes, the M4 Surprise, the review record, the revision's Context) means the row that is now `D286`; `D283` is left to the row of `origin/plan/birmingham-neighborhood-dates-in-2027`. The row was also moved below `D285` so the register stays in number order.
+  Rationale: the rule of Plan of Work M6, one above the highest number printed. After `git fetch -q origin` (exit 0), `gh pr list --state open --json headRefName,number` named five branches: `docs/heading-links-record` (#240), `plan/four-debts-before-the-big-jobs` (#239), `plan/birmingham-neighborhood-dates-in-2027` (#238), `plan/birmingham-vote-linking-pilot` (#237), `docs/reread-runbook-record` (#235). The highest row number per ref, by the command Plan of Work gives: `origin/main` (`c0a2772`) 275; `origin/docs/heading-links-record` (`4ced344`) 275; `origin/docs/reread-runbook-record` (`b41e087`) 265; `origin/plan/birmingham-neighborhood-dates-in-2027` (`0a25f32`) 283; `origin/plan/birmingham-vote-linking-pilot` (`195ec2e`) 279; this branch (`2d908e5`) 285, and `origin/plan/four-debts-before-the-big-jobs` (`268c93a`, behind the local branch) 285. The same command over every other local and `origin` branch printed nothing above 279. The highest is 285, this branch's own, so the number is 286. `git grep -n D286` printed nothing before the edit.
+  Date/Author: 2026-12-29 UTC, M6 session (Claude).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-29 UTC, nothing has been executed and there is no outcome to report. The closing entry compares the result with Purpose above and says, for each of the four rows, which test shows it paid; it also says plainly that `D234` (d) and (e), which concern a Stage 2 batch, still stand.
