@@ -18,7 +18,7 @@ With both mends 41 of the 741 readings of the pilot's tuning meetings changed, n
 
 ## Date
 
-2026-12-28, the author of plan `birmingham-vote-linking-pilot-rematch` (Claude), built by M1 and M2 of the plan and measured by M3 and M4; the ruling that the reader be mended and measured again, and the ruling on the second sample ("yes, continue with your rec", to the directing session's report and recommendation, in the plan's Decision Log), are the operator's, of the same day.
+2026-12-28, the author of plan `birmingham-vote-linking-pilot-rematch` (Claude), built by M1 and M2 of the plan and measured by M3 and M4; the ruling that the reader be mended and measured again, and the ruling on the second sample ("yes, continue with your rec", to the directing session's report and recommendation, in the plan's Decision Log), are the operator's, of the same day. Graduated to this record on 2026-12-29 (UTC) by M9 of the plan.
 
 ## Status
 

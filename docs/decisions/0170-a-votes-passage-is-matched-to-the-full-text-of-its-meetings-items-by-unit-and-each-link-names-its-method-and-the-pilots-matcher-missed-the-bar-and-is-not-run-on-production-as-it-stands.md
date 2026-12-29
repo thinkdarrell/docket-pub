@@ -18,7 +18,7 @@ What the measurement does not carry is in `docs/research/2026-12-28-vote-linking
 
 ## Date
 
-2026-12-28, the author of plan `birmingham-vote-linking-pilot-rematch` (Claude) for the design, built by M5 and M6 and measured by M7 and M8; the bar and the three rulings are the operator's (`docs/research/2026-12-28-vote-linking-pilot/operator-rulings-2026-12-28.md` and the plan's Decision Log).
+2026-12-28, the author of plan `birmingham-vote-linking-pilot-rematch` (Claude) for the design, built by M5 and M6 and measured by M7 and M8; the bar and the three rulings are the operator's (`docs/research/2026-12-28-vote-linking-pilot/operator-rulings-2026-12-28.md` and the plan's Decision Log). Graduated to this record on 2026-12-29 (UTC) by M9 of the plan.
 
 ## Status
 

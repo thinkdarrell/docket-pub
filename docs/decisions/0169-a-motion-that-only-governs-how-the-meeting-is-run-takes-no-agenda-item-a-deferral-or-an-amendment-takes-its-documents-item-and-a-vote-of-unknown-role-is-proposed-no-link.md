@@ -14,7 +14,7 @@ The third sentence is a safeguard the operator agreed to on the same day. The se
 
 ## Date
 
-2026-12-28, the operator, in the words the Decision Log of plan `birmingham-vote-linking-pilot-rematch` records; written into the matcher by M5 of that plan.
+2026-12-28, the operator, in the words the Decision Log of plan `birmingham-vote-linking-pilot-rematch` records; written into the matcher by M5 of that plan, and graduated to this record on 2026-12-29 (UTC) by its M9.
 
 ## Status
 
