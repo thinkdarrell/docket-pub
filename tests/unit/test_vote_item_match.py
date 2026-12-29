@@ -2050,7 +2050,7 @@ def _consent_vote(clip: str):
     return block, number
 
 
-# The candidates the M4 session read (docs/research/2026-12-29-vote-linking-fixes/m4-candidates-read.md):
+# The candidates the M4 session read (docs/research/2026-12-29-vote-linking-fixes/m4-candidates.txt):
 # of each meeting, the consent items whose document the clerk prints under a heading of disposition and not
 # among the consent agenda's resolutions, with the heading, and the evidence of the consent agenda's vote.
 # None of the 37 was adopted by the consent agenda's vote, by the session's reading of the minutes.

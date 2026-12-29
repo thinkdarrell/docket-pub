@@ -1,0 +1,255 @@
+# Plan birmingham-vote-linking-fixes, M4: figures. Written by m4-scripts/04-figures.py; files only, no database.
+# The old years (2010, 2016, 2022) are the years every rule of M1 to M4 was built and adjusted on.
+# Every figure here is 'adjusted on': a record of where the matcher stands on them, not a measurement.
+
+== the files read
+6a996835f008a6f0    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/proposed-links-tuning.jsonl
+3b4e932da422c60f    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/proposed-links-held_out.jsonl
+0cf10db0d4d8424a    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/proposed-links-reserve.jsonl
+6b52f0ba4eddc07e    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/proposed-links-tuning.jsonl
+5a011fd7b3fb5d90    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/proposed-links-held_out.jsonl
+0cf10db0d4d8424a    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/proposed-links-reserve.jsonl
+d3214d7089d8d8c4    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m2/proposed-links-tuning.jsonl
+d6d891225239ddb0    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m2/proposed-links-held_out.jsonl
+44900cdd4160fac8    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m2/proposed-links-reserve.jsonl
+1aaffe60ad3522d1    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m3/proposed-links-tuning.jsonl
+16c1b1c3dc082fdc    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m3/proposed-links-held_out.jsonl
+2caf551243fe1755    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m3/proposed-links-reserve.jsonl
+c969f595b1966985    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m4/proposed-links-tuning.jsonl
+e725100c3baa0986    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m4/proposed-links-held_out.jsonl
+2541a4237693733d    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m4/proposed-links-reserve.jsonl
+38842ca5a353d568   3793 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/items-tuning.jsonl
+49868695c6dd9c00   4392 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/items-held.jsonl
+dc056e220059a934    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-tuning.jsonl
+03bf8f247788f6fb    729 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-held.jsonl
+5886417cf118929f    201 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-after.tsv
+d23eee33f450ccfb     89 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-2.tsv
+fc1e2f54d0634410    182 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample.tsv
+a47a80cb459e8a1b    201 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-blind.tsv
+d3c5124e8d130d35     89 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/tuning-sample-2-blind.tsv
+6e206727e6438c4e    182 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample-blind.tsv
+51342220b319ef8d    499 lines  src/docket/analysis/vote_passage.py
+57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f  src/docket/analysis/vote_item_match.py (sha256, whole)
+REFUSALS=('thin_text', 'series_differs') THIN_SCORE=0.6 THIN_PAIRS=3 TEXT_FLOOR=0.5 TEXT_LEAD=0.15 SERIES_SHARE=0.6 SERIES_LEAD=0.3
+DISPOSITION_HEADINGS:
+  THE FOLLOWING (?:MATTERS?|MATTER\(S\)|ITEMS) (?:WAS|WERE) DEFERRED:
+  THE FOLLOWING (?:MATTERS?|MATTER\(S\)|ITEMS) (?:WAS|WERE) REFERRED.*
+  THE FOLLOWING (?:MATTERS?|MATTER\(S\)|ITEMS) (?:WAS|WERE) INTRODUCED,? READ,? AND (?:DEFERRED:|REFERRED.*)
+  (?:NOTE: )?The following matters? (?:was|were) withdrawn:
+votes whose proposal by the module as it stands is not M4's rematch file's: 0
+
+== the consent rule (M4): before is M3's rematch, after is M4's  [adjusted on]
+votes whose proposal differs: 29; of them the consent agenda's vote before and after: 29; of them a vote that gains an item: 0
+consent links before=4884 after=4846 removed=38; consent votes before=121 after=121
+each consent item the rule leaves out: class, clip, consent vote, item; its score in the consent vote's own stretch, the best
+score of any window of that stretch (is its document printed there?), its score under the heading; the heading; the reading.
+  tuning clip 448 vote 9704 item 12 (id 52212): consent stretch 0.354, best window of it 0.144, under the heading 0.992 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. at the foot, after the signatures: `NOTE: The following matters were withdrawn:` ... `An Ordinance authorizing the Mayor to execute a Redevelopment Agreement with Independent Living Resources of Greater Birmingham, Inc.`
+  tuning clip 451 vote 9669 item 32 (id 52018): consent stretch 0.425, best window of it 0.199, under the heading 0.978 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution finding that providing assistance to senior citizens for lawncare services through Franklin Outreach Ministries constitutes a public purpose`
+  tuning clip 483 vote 9406 item 3 (id 50419): consent stretch 0.485, best window of it 0.371, under the heading 0.989 | THE FOLLOWING MATTERS WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTERS WERE DEFERRED:` `“A Resolution revoking the Certificates of Public Necessity and Convenience issued to Avia Valet and Parking Services ...,” be deferred to the regular meeting Tuesday, October 5, 2010`
+  tuning clip 485 vote 9382 item 35 (id 50309): consent stretch 0.411, best window of it 0.378, under the heading 0.751 | THE FOLLOWING MATTER WAS REFERRED TO PUBLIC SAFTEY COMMITTEE:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO PUBLIC SAFTEY COMMITTEE:` `“A Resolution accepting and approving the bid of Duncan Parking Technologies, Inc. ... be referred to the Public Safety Committee.`
+  tuning clip 937 vote 5867 item 24 (id 32945): consent stretch 0.255, best window of it 0.108, under the heading 0.996 | THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:` `An Ordinance “TO FURTHER AMEND THE GRANTS FUND BUDGET” ... by appropriating $146,135.00 to Crossplex/NCAA D1 ... be referred to the Economic Development and Budget and Finance Committee`
+  tuning clip 950 vote 5717 item 10 (id 32342): consent stretch 0.237, best window of it 0.091, under the heading 0.871 | THE FOLLOWING MATTER(S) WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `a resolution relative to the application of Charles Smith Jr. and Eddie Campbell Jr. for a Towing and Vehicle Immobilization Service License ... be deferred to the regular meeting on Tuesday, April 12, 2016`
+  tuning clip 950 vote 5717 item 17 (id 32344): consent stretch 0.366, best window of it 0.134, under the heading 0.710 | THE FOLLOWING MATTER(S) WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `A Resolution approving the agreement with the Birmingham Business Alliance ... be deferred to the regular meeting on Tuesday, April 5, 2016`
+  tuning clip 997 vote 5337 item 34 (id 30457): consent stretch 0.333, best window of it 0.102, under the heading 0.982 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution to authorize the Mayor to execute a Purchase Agreement by and between the City of Birmingham, Alabama, a municipal corporation and Kronos Incorporated`
+  tuning clip 997 vote 5337 item 88 (id 30461): consent stretch 0.432, best window of it 0.120, under the heading 0.757 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution approving the lump sum bid of NelBran Glass LLC ... for Lobby Protection Upgrades for the East Precinct Police Department`
+  tuning clip 1009 vote 5216 item 4 (id 29358): consent stretch 0.381, best window of it 0.181, under the heading 0.947 | THE FOLLOWING MATTER(S) WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `a resolution relative to the application of Veronica Armstrong Jenkins for a Lounge Retail Liquor Class I License ... be deferred to the regular meeting on Tuesday, December 20, 2016`
+  tuning clip 1602 vote 2331 item 12 (id 8528): consent stretch 0.205, best window of it 0.082, under the heading 0.990 | THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:` `a resolution authorizing the Mayor to execute an Event Sponsorship Agreement with ESPN Productions Inc. ... be deferred to the regular`
+  held_out clip 450 vote 9684 item 4 (id 52099): consent stretch 0.489, best window of it 0.116, under the heading 0.754 | THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:` `“A Resolution relative to the application of Wesley Williams, 2948 Avenue Z, Birmingham, for an Itinerant Junk Dealer’s Permit ...” be referred to the Public Safety Committee.`
+  held_out clip 474 vote 9503 item 4 (id 50821): consent stretch 0.494, best window of it 0.293, under the heading 0.988 | THE FOLLOWING MATTERS WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. row 5 of the pilot's final sample. `THE FOLLOWING MATTERS WERE DEFERRED:` `Councilmember Hoyt made a motion ... “A Resolution revoking the Certificates of Public Necessity and Convenience issued to Avia Valet and Parking Services ...”, be deferred to the regular meeting on Tuesday, August 10, 2010`
+  held_out clip 479 vote 9464 item 32 (id 50637): consent stretch 0.234, best window of it 0.092, under the heading 0.984 | THE FOLLOWING MATTER WAS REFERRED TO THE TRANSPORTATION AND
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO THE TRANSPORTATION AND COMMUNICATION COMMITTEE` `A Resolution rescinding Resolution No. 1387-06 ... issued to HTRC, Inc, d/b/a Camelot Bus Charters and Tours`
+  held_out clip 487 vote 9372 item 7 (id 50200): consent stretch 0.249, best window of it 0.081, under the heading 0.982 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution revoking the Certificates of Public Necessity and Convenience issued to Fancy Traveling Carriage, Vinemont, Alabama`
+  held_out clip 487 vote 9372 item 48 (id 50205): consent stretch 0.414, best window of it 0.211, under the heading 0.784 | THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:` `adopted to defer, “A Resolution accepting the lump sum bid of Titan Electric, Inc. ... for Wiggins Park Ballfield Lighting ...,” to the regular meeting Tuesday, November 2, 2010`
+  held_out clip 949 vote 5731 item 8 (id 32411): consent stretch 0.345, best window of it 0.139, under the heading 0.971 | THE FOLLOWING MATTER(S) WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `An Ordinance “TO FURTHER AMEND THE CAPITAL FUND BUDGET” ... appropriating $445,512.94 to Morris Avenue Streetscape.” be deferred to the regular meeting on Tuesday, April 5, 2016`
+  held_out clip 987 vote 5473 item 8 (id 31410): consent stretch 0.337, best window of it 0.100, under the heading 0.992 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution authorizing the Mayor to expend funds in an amount not to exceed $2,000.00 to purchase a 50 inch or greater wall mounted television`
+  held_out clip 1003 vote 5284 item 59 (id 29878): consent stretch 0.359, best window of it 0.105, under the heading 0.696 | THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:` `"A Resolution approving the lump sum bid of Chilton Contractors, Clanton, Alabama, in the amount of $3,744,957.24 ..." be referred to the Economic Development and Finance Committee`
+  held_out clip 1536 vote 2596 item 80 (id 10188): consent stretch 0.427, best window of it 0.182, under the heading 0.525 | THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:
+      read: ADOPTED by the consent agenda's vote. the consent agenda adopts item 80 (`transferring $6,000.00 from City Council, Professional Fees-Consulting`) as ORDINANCE NO. 22-44, a table whose figures the text prints letter by letter (`$ ( 6 ,0 0 0 .0`; `I recommend the above appropriation in the amount of $6,000.00`). What stands under `THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:` is another ordinance of the same series, item 81: `transferring $6,525.00 from City Council, Professional Fees-Consulting and appropriating $6,252.00 to Parks and Recreation for Camp at Legion Field.,” be deferred to the regular meeting on Tuesday, April 26, 2022`
+  held_out clip 1541 vote 2575 item 24 (id 52799): consent stretch 0.246, best window of it 0.180, under the heading 1.000 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution authorizing the Mayor to execute and deliver an agreement with ASL Creative in an amount not to exceed $14,999.00`
+  held_out clip 1542 vote 2565 item 12 (id 10071): consent stretch 0.475, best window of it 0.204, under the heading 0.990 | THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:` `A Resolution ... authorizing the Mayor to execute and deliver an Agreement with Jones Valley Urban Farm d/b/a Jones Valley Teaching Farm ... be referred to the Budget and Finance Committee.`
+  held_out clip 1605 vote 2320 item 4 (id 8484): consent stretch 0.212, best window of it 0.104, under the heading 0.917 | THE FOLLOWING MATTER WAS REFERRED TO THE PUBLIC SAFETY
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO THE PUBLIC SAFETY COMMITTEE:` `“A Resolution relative to the application of Derrick Laron Bell for a Towing Service License ...,” be referred to the Public Safety Committee.`
+  held_out clip 1609 vote 2309 item 6 (id 8387): consent stretch 0.435, best window of it 0.227, under the heading 0.975 | THE FOLLOWING MATTER WAS DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS DEFERRED:` `“A Resolution authorizing the Mayor to execute and deliver an agreement with the Birmingham Board of Education, in an amount not to exceed $112,727.00 ...” be deferred to the regular meeting on Tuesday, November 29, 2022`
+  reserve clip 449 vote 9699 item 10 (id 52123): consent stretch 0.305, best window of it 0.121, under the heading 0.983 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution revoking the Outdoor Café Permit issued to Five Points Grill, 1035 South 20th Street`
+  reserve clip 456 vote 9603 item 4 (id 51839): consent stretch 0.481, best window of it 0.236, under the heading 0.959 | THE FOLLOWING MATTER WAS DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS DEFERRED:` `“A Resolution relative to the application of F & M Store Inc. for the transfer of an Off Premise Beer and Wine License ...” be deferred to the regular meeting on Tuesday, April 20, 2010`
+  reserve clip 976 vote 5536 item 36 (id 31704): consent stretch 0.481, best window of it 0.164, under the heading 0.600 | THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:` `A Resolution approving payment to Cumulus-Birmingham, Chicago, Illinois, in the amount of $9,500.00 ... be deferred to the regular meeting on Tuesday, June 21, 2016`
+  reserve clip 995 vote 5380 item 8 (id 30636): consent stretch 0.433, best window of it 0.184, under the heading 0.995 | THE FOLLOWING MATTER(S) WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“An Ordinance ... authorizing the Mayor to execute a Cost Sharing Agreement between the City of Birmingham and the Birmingham 911 Emergency Communications District ... be deferred to the regular meeting on Tuesday, September 20, 2016`
+  reserve clip 995 vote 5380 item 9 (id 30637): consent stretch 0.237, best window of it 0.086, under the heading 0.995 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` `A Resolution authorizing the Mayor to enter into an original Construction Agreement with the State of Alabama ... for Project No. STPBH-UR14(605)`
+  reserve clip 995 vote 5380 item 13 (id 30638): consent stretch 0.361, best window of it 0.135, under the heading 0.966 | THE FOLLOWING MATTER(S) WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“A Resolution approving an agreement with ADAH International, Inc., in an amount not to exceed $150,000.00 ... be deferred to the regular meeting on Tuesday, September 27, 2016`
+  reserve clip 995 vote 5380 item 14 (id 30639): consent stretch 0.317, best window of it 0.077, under the heading 0.963 | THE FOLLOWING MATTER(S) WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“A Resolution appointing Leslie Patton and Associates (“LPA”) to conduct planning and advisory services ... be deferred to the regu[lar meeting]`
+  reserve clip 1521 vote 2704 item 1 (id 10908): consent stretch 0.295, best window of it 0.114, under the heading 0.882 | THE FOLLOWING MATTER(S) WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“A Resolution relative to the application of Montego Temple for the transfer of a Lounge Retail Liquor Class I License ...”, be deferred to the regular meeting on Tuesday, February 1, 2022`
+  reserve clip 1521 vote 2704 item 2 (id 10909): consent stretch 0.338, best window of it 0.186, under the heading 0.842 | THE FOLLOWING MATTER(S) WERE DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“A Resolution relative to the application of Montego Temple for a Division I Dance Permit ...”, be deferred to the regular meeting on Tuesday, February 1, 2022`
+  reserve clip 1581 vote 2409 item 39 (id 9054): consent stretch 0.392, best window of it 0.206, under the heading 0.874 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. printed twice: `THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:` `“A Resolution authorizing the Mayor to execute ... a management agreement with the Jazz Hall of Fame of Alabama, Inc. ...“ deferred to the regular meeting on Tuesday, September 13, 2022`, and again under `NOTE: The following matters were withdrawn:`
+  reserve clip 1597 vote 2372 item 7 (id 8721): consent stretch 0.479, best window of it 0.309, under the heading 0.944 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` `A Resolution relative to the application of Slice, LLC for a Special Events Retail License 140 to be used at Breakin Bread 2022`
+  reserve clip 1599 vote 2352 item 15 (id 8661): consent stretch 0.256, best window of it 0.076, under the heading 0.991 | THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:` `“A Resolution approving and authorizing the Mayor to execute ... a Housing Investment Partnerships Program and Development Agreement ...,” be deferred to the regular meeting on Tuesday, October 25, 2022`
+  reserve clip 1599 vote 2352 item 18 (id 8663): consent stretch 0.281, best window of it 0.095, under the heading 0.993 | THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:
+      read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:` `“A Resolution approving and authorizing the Mayor to execute ... a Community Development Block Grant (CDBG) small business loan in the amount of $30,730.91 ...,” be deferred to the regular meeting on Tuesday, October 25, 2022`
+  reserve clip 1599 vote 2352 item 36 (id 8666): consent stretch 0.336, best window of it 0.130, under the heading 0.836 | NOTE: The following matters were withdrawn:
+      read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution accepting the bid of SHI International Corporation, Philadelphia, Pennsylvania, for SeeClickFix`
+consent items left out: 38, of 29 meetings (tuning: 11 of 9 meetings, held_out: 13 of 12 meetings, reserve: 14 of 8 meetings)
+by the session's reading of the minutes: ADOPTED by the consent agenda's vote: 1; not adopted by the consent agenda's vote: 37; unread: 0
+by the heading: deferred=13 introduced, read and deferred=6 referred=7 the note of the matters withdrawn=12
+the trade (kept at up to five right links lost for each link not right removed): links not right removed=37, right links lost=1: kept
+the right link lost: clip 1536 item 80
+
+== what the rule does not reach  [adjusted on; by program but where a reading is named]
+consent links kept whose item stands at the floor under a heading of disposition and in the consent stretch: 74, in 27 meetings
+of them, held at 0.75 or more under the heading while no window of the consent stretch holds the item at the floor (its document is likely not among the consent agenda's resolutions): 9, in 9 meetings; none read but clip 1536 item 81:
+  held_out clip 443 item 24: consent stretch 0.627, best window of it 0.413, under the heading 0.981 | THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:
+  held_out clip 450 item 21: consent stretch 0.590, best window of it 0.406, under the heading 0.913 | THE FOLLOWING MATTER WAS INTRODUCED, READ AND DEFERRED:
+  held_out clip 479 item 10: consent stretch 0.549, best window of it 0.147, under the heading 0.964 | NOTE: The following matter was withdrawn:
+  tuning clip 480 item 1: consent stretch 0.592, best window of it 0.489, under the heading 0.935 | NOTE: The following matters were withdrawn:
+  tuning clip 971 item 4: consent stretch 0.554, best window of it 0.258, under the heading 0.892 | NOTE: The following matters were withdrawn:
+  tuning clip 1005 item 11: consent stretch 0.627, best window of it 0.356, under the heading 0.994 | THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:
+  reserve clip 1520 item 13: consent stretch 0.535, best window of it 0.169, under the heading 0.993 | THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:
+  held_out clip 1536 item 81: consent stretch 0.538, best window of it 0.214, under the heading 0.798 | THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:
+  reserve clip 1599 item 20: consent stretch 0.639, best window of it 0.208, under the heading 0.861 | NOTE: The following matters were withdrawn:
+the candidates read that stand under no heading, and the known consent misses; each is still the consent vote's:
+  clip 474 item 46: the consent vote 9503 takes it. not right (M3's reading): a stub row whose matter the minutes adopt apart as Resolution No. 1193-10; no heading names it
+  clip 474 item 49: the consent vote 9503 takes it. not right: laid on the table by a motion printed between two votes, under no heading
+  clip 479 item 6: the consent vote 9464 takes it. not right: Ordinance No. 10-114, introduced by itself after the consent vote, under no heading
+  clip 1532 item 27: the consent vote 2630 takes it. not right (second tuning sample, row 8, `wrong`): only `read by the City Clerk`, which is no heading of disposition
+  clip 1536 item 81: the consent vote 2596 takes it. not right: the ordinance the minutes defer under THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED; the consent stretch holds its words at 0.538, over the floor, so the rule keeps it
+  clip 1003 item 23: the consent vote 5284 takes it. right (M3's reading): Resolution No. 2453-16, among the consent agenda's resolutions
+  clip 1520 item 27: the consent vote 2706 takes it. right (M3's reading): Resolution No. 112-22, among the consent agenda's resolutions
+  clip 1531 item 47: the consent vote 2648 takes it. not read
+
+== the old years by the mended rules, each stage beside the pilot  [adjusted on, not a measurement]
+                                    the pilot         M1         M2         M3         M4
+paired votes                             1470       1470       1470       1470       1470
+votes proposed link                       986       1013       1037       1026       1026
+votes proposed no_item                     11         11         11         11         11
+votes proposed unlinked                   473        446        422        433        433
+links, all                               5599       5774       5797       5789       5751
+links by consent_section                 4731       4882       4881       4884       4846
+links by amount                           337        355        355        355        355
+links by case_number                       96         97         97         97         97
+links by cited_number                      26         26         26         26         26
+links by text                             386        391        391        380        380
+links by text+order                        23         23         20         20         20
+links by text+series                        0          0         27         27         27
+votes linked by consent_section           118        121        121        121        121
+votes linked by amount                    337        355        355        355        355
+votes linked by case_number                96         97         97         97         97
+votes linked by cited_number               26         26         26         26         26
+votes linked by text                      386        391        391        380        380
+votes linked by text+order                 23         23         20         20         20
+votes linked by text+series                 0          0         27         27         27
+unlinked: no_candidate                    369        378        378        378        378
+unlinked: two_or_more                      65         65         41         41         41
+unlinked: no_items                         36          0          0          0          0
+unlinked: thin_text                         0          0          0          9          9
+unlinked: series_differs                    0          0          0          2          2
+unlinked: kind_differs                      0          0          0          0          0
+unlinked: role_unknown                      2          2          2          2          2
+unlinked: no_consent_items                  1          1          1          1          1
+unlinked: no_unit                           0          0          0          0          0
+unlinked: consent_unit                      0          0          0          0          0
+no_item: procedural                        11         11         11         11         11
+the pilot's column against the figures the plan gives for it: the same
+M4 beside the pilot: votes proposed a link 986 -> 1026 of 1470 (67.1% -> 69.8%); unlinked 473 -> 433; links 5599 -> 5751; consent links 4731 -> 4846 (84.3% of all links now)
+by class, M4: tuning: votes=741 link=494 no_item=5 unlinked=242; held_out: votes=396 link=295 no_item=2 unlinked=99; reserve: votes=333 link=237 no_item=4 unlinked=92
+votes whose method or reason differs between the pilot and M4: text+order->text+series=3 text->unlinked:series_differs=2 text->unlinked:thin_text=9 unlinked:no_items->amount=18 unlinked:no_items->case_number=1 unlinked:no_items->consent_section=3 unlinked:no_items->text=5 unlinked:no_items->unlinked:no_candidate=9 unlinked:two_or_more->text+series=24
+
+== the pilot's three link samples, scored once more  [adjusted on: every rule was built with these rows in sight]
+tuning-sample, the pilot: rows=200 right=191 differs=2 should link=7  [rescored-tuning-sample-pilot.tsv sha256 9175e3ace4e1df22]
+tuning-sample, M4: rows=200 right=190 differs=4 should link=6  [rescored-tuning-sample-m4.tsv sha256 3c680ac36da4c5e0]
+tuning-sample-2, the pilot: rows=88 right=83 differs=2 should link=3  [rescored-tuning-sample-2-pilot.tsv sha256 b466a98e85c85bb3]
+tuning-sample-2, M4: rows=88 right=82 differs=3 should link=3  [rescored-tuning-sample-2-m4.tsv sha256 188332d716097d82]
+final-sample, the pilot: rows=181 right=153 differs=2 should link=26  [rescored-final-sample-pilot.tsv sha256 92ff4a59c23344d0]
+final-sample, M4: rows=180 right=168 differs=1 should link=11  [rescored-final-sample-m4.tsv sha256 dee42bab3a9fef94]
+set apart, and in no tally below: final-sample row 133 (the consent agenda's own vote of clip 1541, as in M1's to M3's figures).
+consent rows whose link is not proposed by the pilot (left out of compare-links, counted beside it): none
+consent rows whose link is not proposed by M4 (left out of compare-links, counted beside it): final-sample row 5 (clip 474 item 4; blind reading `no`, operator `wrong`)
+
+by `compare-links` against the blind tables (a link is `right` when it is to the item read, or `yes` for a consent row; a vote
+with no link is `right` when none was read, else `should link`):
+  tuning-sample, the pilot: link differs=2 link right=138 no link right=53 no link should link=7 | consent rows no longer proposed=0
+  tuning-sample, M4: link differs=4 link right=139 no link right=51 no link should link=6 | consent rows no longer proposed=0
+  tuning-sample-2, the pilot: link differs=2 link right=56 no link right=27 no link should link=3 | consent rows no longer proposed=0
+  tuning-sample-2, M4: link differs=3 link right=56 no link right=26 no link should link=3 | consent rows no longer proposed=0
+  final-sample, the pilot: link differs=2 link right=120 no link right=32 no link should link=26 | consent rows no longer proposed=0
+  final-sample, M4: link right=135 no link right=33 no link should link=11 | consent rows no longer proposed=1
+  the three samples, the pilot: link right=314 link differs=6 no link right=112 no link should link=36 | links as read 314 of 320 (98.1%) | consent rows no longer proposed=0
+  the three samples, M4: link right=330 link differs=7 no link right=110 no link should link=20 | links as read 330 of 337 (97.9%) | consent rows no longer proposed=1
+  by method, the three samples together, links as read of links (the pilot -> M4):
+    consent_section: 68 of 70 -> 68 of 69
+    amount: 71 of 71 -> 79 of 81
+    case_number: 54 of 54 -> 55 of 55
+    cited_number: 26 of 28 -> 26 of 28
+    text: 67 of 69 -> 67 of 69
+    text+order: 28 of 28 -> 26 of 26
+    text+series: 0 of 0 -> 9 of 9
+
+by the operator's column of the pilot's keyed files (the operator ruled on the pilot's proposal for each row; where M4 proposes
+the same thing the ruling stands, and where it differs the row is set against its blind reading):
+    tuning-sample row 72 clip 985 vote 5508: the pilot's unlinked:no_items, operator `right`, blind reading `none` -> now amount item 6
+    tuning-sample row 74 clip 992 vote 5426: the pilot's text item 107, operator `wrong` -> no longer proposed (thin_text)
+    tuning-sample row 111 clip 985 vote 5514: the pilot's unlinked:no_items, operator `right`, blind reading `none` -> now amount item 13
+    tuning-sample row 155 clip 985 vote 5507: the pilot's unlinked:no_items, operator `right`, blind reading `none` -> now text item 1
+    tuning-sample row 196 clip 1008 vote 5240: the pilot's cited_number item 2, operator `wrong` -> still proposed
+  tuning-sample: link not right: no longer proposed=1; link not right: still proposed=1; link right: still proposed=138; no link, right: now given a link=3; no link, right: still no link=50; should link: now linked to the item read=1; should link: still no link=6
+    tuning-sample-2 row 8 clip 1532 vote 2630: the pilot's consent_section item 27, operator `wrong` -> still proposed
+    tuning-sample-2 row 45 clip 985 vote 5507: the pilot's unlinked:no_items, operator `right`, blind reading `none` -> now text item 1
+    tuning-sample-2 row 75 clip 1008 vote 5240: the pilot's cited_number item 2, operator `wrong` -> still proposed
+  tuning-sample-2: link not right: still proposed=2; link right: still proposed=56; no link, right: now given a link=1; no link, right: still no link=26; should link: still no link=3
+    final-sample row 5 clip 474 vote 9503: the pilot's consent_section item 4, operator `wrong` -> no longer proposed
+    final-sample row 40 clip 949 vote 5738: the pilot's text item 57, operator `cannot tell` -> no longer proposed (series_differs)
+    final-sample row 73 clip 949 vote 5737: the pilot's text item 57, operator `cannot tell` -> no longer proposed (series_differs)
+    final-sample row 84 clip 1003 vote 5282: the pilot's text item 23, operator `wrong` -> no longer proposed (thin_text)
+  final-sample: link not right: no longer proposed=4; link right: still proposed=118; no link, right: still no link=32; should link: now linked to the item read=17; should link: still no link=9
+  the three samples: link not right: no longer proposed=5; link not right: still proposed=3; link right: still proposed=312; no link, right: now given a link=4; no link, right: still no link=108; should link: now linked to the item read=18; should link: still no link=18
+  of the 8 sampled links not right in the operator's column, no longer proposed: 5; still proposed: 3
+  of the 312 sampled links right in the operator's column, lost: 0
+  of the 36 sampled votes that should have linked (final-sample row 133 apart), now linked to the item read: 18; to another item: 0; still no link: 18
+  the rows `no link, right: now given a link` are votes of clip 985, sampled when the meeting had no stored item: the pilot's tuning
+  readings answered such rows `none` by convention (the plan's Surprises, M1), so `compare-links` counts their links `differs`; no
+  blind reading names an item for them. The operator's look at them (the plan's Decision Log; a record, not a ruling) held each `Yes`.
+  the final sample's links of the pilot that M4 still proposes, right of read by the operator's column (the pilot's own figure beside it):
+    consent_section: 29 of 29 (the pilot: 29 of 30)
+    amount: 30 of 30 (the pilot: 30 of 30)
+    case_number: 14 of 14 (the pilot: 14 of 14)
+    cited_number: 6 of 6 (the pilot: 6 of 6)
+    text: 27 of 27 (the pilot: 27 of 30)
+    text+order: 12 of 12 (the pilot: 12 of 12)
+    all: 118 of 118 (the pilot: 118 of 122); the links M4 newly proposes on the sample's rows have no operator's ruling and are in the line of `should link` above
+
+== how much of the consent links has been read
+consent links of M4: 4846, of 121 consent votes; 84.3% of all 5751 proposed links
+consent links the pilot's three samples read blind: 69 (distinct vote and item); still proposed by M4: 68, of them `right` in the operator's column 67
+consent links still proposed that a session read in the minutes without a blind reading (M3's and M4's), beyond those: 6 (clip 474 item 46, clip 474 item 49, clip 479 item 6, clip 1536 item 81, clip 1003 item 23, clip 1520 item 27)
+so of the 4846 consent links M4 proposes, 68 were read blind (1.4%) and 6 more by a session; the other 4772 (98.5%) have been read by nobody
+and of the 38 the rule removed, every one was read by the M4 session, which built the rule: not a blind reading

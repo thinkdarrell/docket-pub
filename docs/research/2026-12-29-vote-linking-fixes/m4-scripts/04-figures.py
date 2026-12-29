@@ -432,8 +432,11 @@ print(f"  of the {not_right_rows} sampled links not right in the operator's colu
       f"{overall['link not right: no longer proposed']}; still proposed: {overall['link not right: still proposed']}")
 print(f"  of the {right_rows} sampled links right in the operator's column, lost: "
       f"{overall['link right: no longer proposed'] + overall['link right: now linked to another item']}")
-print(f"  of the {should} sampled votes that should have linked, now linked to the item read: {overall['should link: now linked to the item read']}; "
+print(f"  of the {should} sampled votes that should have linked (final-sample row 133 apart), now linked to the item read: {overall['should link: now linked to the item read']}; "
       f"to another item: {overall['should link: now linked to another item']}; still no link: {overall['should link: still no link']}")
+print("  the rows `no link, right: now given a link` are votes of clip 985, sampled when the meeting had no stored item: the pilot's tuning")
+print("  readings answered such rows `none` by convention (the plan's Surprises, M1), so `compare-links` counts their links `differs`; no")
+print("  blind reading names an item for them. The operator's look at them (the plan's Decision Log; a record, not a ruling) held each `Yes`.")
 final = Counter()
 for row in keyed_of["final-sample"]:
     n = row["n"]
@@ -469,8 +472,11 @@ print(f"consent links of M4: {len(now_links)}, of {sum(1 for p in after if p['me
       f"{100 * len(now_links) / sum(m4[3].values()):.1f}% of all {sum(m4[3].values())} proposed links")
 print(f"consent links the pilot's three samples read blind: {len(sampled)} (distinct vote and item); still proposed by M4: {len(in_sample)}, "
       f"of them `right` in the operator's column {sum(1 for key in in_sample if sampled[key][2] == 'right')}")
-by_session = [key for key in STILL if key != ("1531", "47")]
-print(f"consent links still proposed that a session read in the minutes without a blind reading (M3's and M4's): {len(by_session)}")
+blind_read = {(by_vote["M4"][vote_id]["clip"], number_of[item_id]) for vote_id, item_id in in_sample}
+by_session = [key for key in STILL if key != ("1531", "47") and key not in blind_read]
+print(f"consent links still proposed that a session read in the minutes without a blind reading (M3's and M4's), beyond those: "
+      f"{len(by_session)} ({', '.join(f'clip {clip} item {number}' for clip, number in by_session)})")
 print(f"so of the {len(now_links)} consent links M4 proposes, {len(in_sample)} were read blind ({100 * len(in_sample) / len(now_links):.1f}%) and "
-      f"about {len(by_session)} more by a session; the other {len(now_links) - len(in_sample) - len(by_session) + 1} have been read by nobody")
+      f"{len(by_session)} more by a session; the other {len(now_links) - len(in_sample) - len(by_session)} "
+      f"({100 * (len(now_links) - len(in_sample) - len(by_session)) / len(now_links):.1f}%) have been read by nobody")
 print(f"and of the {consent_b - consent_a} the rule removed, every one was read by the M4 session, which built the rule: not a blind reading")

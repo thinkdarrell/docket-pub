@@ -146,3 +146,90 @@ What else changed. Three consent votes each take back the consent item that a re
 The pilot's three link samples scored again by `compare-links` against their blind tables (keyed files `$OLD/out3/m3/rescored-<sample>-before.tsv` and `-after.tsv`): links to the item read 332 before and 330 after; links not as read 10 and 8; votes with no link and none read 108 and 110; votes with no link where an item was read 18 and 20. Four sampled rows changed: tuning-sample row 74 and final-sample row 84 from a link not as read to no link and none read; final-sample rows 40 and 73 from a link to the item read to no link where an item was read (the two rows the operator could not settle). By the operator's column: of the sampled links it holds `wrong` or `cannot tell`, four are no longer proposed (rows 74, 84, 40 and 73) and four still are (the cited number of clip 1008, sampled twice; the consent rows of clips 1532 and 474, which are M4's); of the sampled links it holds `right`, none is lost. Final-sample row 133 is in no tally (M1 set it apart).
 
 What is not shown. Every link the refusals take was seen by the session that built them, and three of the seven units any of them takes (clips 474, 980 and 1520) rest on that session's reading alone. `series_differs` has one case. `kind_differs` has one case for and one against and is off on that evidence; the fresh years may show it differently, and switching it on is one name in `REFUSALS`. `thin_text` leaves 20 units under 0.60 that nobody has read. Other thresholds were counted and not tried in the code (`m3-figures.txt`): four own pairs at 0.60 would take four more units, two of them known right; three pairs at 0.65 would take one link known right and at 0.70 two, among them that of clip 971 (0.657, no own pair shared), which the plan names as one that must stay. And of the mechanism M2 asked M3 to watch (a telling word that every document holds): none of the series rule's 17 units was touched by a refusal, and M3 saw nothing new of it.
+
+## The consent agenda's vote and the matters the minutes dispose of otherwise (M4)
+
+The consent agenda's vote took every consent item no other vote had taken. It now leaves out a consent item whose words the minutes print, at the floor (`TEXT_FLOOR`, 0.5), in a disposing stretch, and that the consent vote's own stretch holds under the floor. A no-vote stretch is the minutes between the end of one vote's declaration and the start of the next vote's passage, and from the last declaration to the end. A disposing stretch is the part of a no-vote stretch that follows one of the clerk's headings of disposition, up to the next heading of any kind. The headings of disposition are four patterns (`DISPOSITION_HEADINGS`), each a whole line:
+
+- `THE FOLLOWING MATTER[S] WAS|WERE DEFERRED:` (also `MATTER(S)` and `ITEMS`);
+- `THE FOLLOWING ... REFERRED` and whatever follows on the line (`TO COMMITTEE:`, `TO THE TRANSPORTATION AND`);
+- `THE FOLLOWING ... INTRODUCED, READ[,] AND DEFERRED:` or `... AND REFERRED ...`;
+- `NOTE: The following matter[s] was|were withdrawn:`, with or without `NOTE:`. This one is not in capitals; the plan's wording says "a line in capitals", and the reading showed that twelve of the candidates stand under it.
+
+The consent vote's evidence then reads `<n> consent items; disposed: <item ids>`. There is no new method and no new reason. A consent vote whose every item is disposed is `unlinked` as `no_consent_items` with the evidence `disposed: <ids>`.
+
+Every figure here is on meetings the rule was built or adjusted on. None is a score. Sources: `m4-candidates.txt` (`m4-scripts/01-candidates.py`), `m4-headings.txt` (`02-headings.py`), `m4-run-03-rematch.txt` (`03-rematch.sh`), `m4-figures.txt` (`04-figures.py`), `m4-removal-check.txt` and `m4-removal-check-first.txt`. M4 wrote to no database. Its proposals are under `$OLD/out3/m4/`, so the files of M1 (`$OLD/out3/`), M2 (`out3/m2/`) and M3 (`out3/m3/`) stand as those milestones' figures read them; the plan's text says `$OLD/out3/`.
+
+The reading came before the rule. By program, over every class of the old years, the consent links whose item scores at 0.5 or more in a no-vote stretch and under 0.5 in the consent stretch are 41, in 30 meetings (tuning 11, held_out 15, reserve 15); 38 of them, in 29 meetings, stand under one of the four headings. The M4 session read each against the minutes (`m4-candidates.txt` holds each with its heading, its reading and a quotation). This is the reading of the session that built the rule, with the proposal in view. It is not a blind reading.
+
+What the rule removes: 38 consent links of 29 consent votes in 29 meetings (tuning 11 in 9, held_out 13 in 12, reserve 14 in 8). No other proposal of any vote changes. Consent links go from 4,884 to 4,846.
+
+| heading | links removed |
+|---|---|
+| a `DEFERRED` heading | 13 |
+| the withdrawn note | 12 |
+| a `REFERRED` heading | 7 |
+| `INTRODUCED, READ, AND DEFERRED` | 6 |
+
+By the session's reading, 37 of the 38 were not adopted by the consent vote and 1 was: none is unread. The one right link lost is clip 1536 item 80, a budget transfer of $6,000.00 that the consent agenda adopts as Ordinance No. 22-44. The minutes defer its neighbour of the same series (item 81, $6,525.00) under `THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:`; item 80 scores 0.525 in that stretch and 0.427 in the consent stretch, where its table is printed letter by letter. Item 81, the one the minutes do defer, scores 0.538 in the consent stretch and so stays with the consent vote: in that meeting the rule takes the wrong one of the pair. By the plan's trade (a stricter test is kept at up to five right links lost for each link not right removed) the rule is kept: 1 lost for 37 removed.
+
+The named cases.
+
+- Final-sample row 5 (clip 474 item 4, the revocation of Avia Valet's certificates, deferred by its own motion under `THE FOLLOWING MATTERS WERE DEFERRED:`): no longer the consent vote's. It scores 0.988 under the heading and 0.494 in the consent stretch, so it passes the floor by 0.006. No constant was moved for it.
+- Clip 474 item 46 (M3's finding: a stub row whose matter is adopted by its own roll call): still the consent vote's. No heading names it; it is outside the rule.
+- Clip 474 item 49 (laid on the table by a motion printed between two votes) and clip 479 item 6 (an ordinance introduced by itself): still the consent vote's. Neither stands under a heading.
+- Row 8 of the second tuning sample (clip 1532 item 27, printed only under `The following was read by the City Clerk:`): still the consent vote's. That line is no heading of disposition; the plan names this kind as one the rule may not reach.
+
+What the rule does not reach, counted for M8 and not built. The rule asks the consent vote's whole stretch for the item's words, and a long consent stretch holds half the words of many items it does not adopt. 74 consent links in 27 meetings are kept though their item stands at the floor under a heading of disposition. For 9 of them, in 9 meetings, the item scores 0.75 or more under the heading while no window of the consent stretch the length of the item holds it at the floor (clips 443, 450, 479, 480, 971, 1005, 1520, 1536 and 1599; listed in `m4-figures.txt`). Of those 9 only clip 1536 item 81 was read. They are likely links not right that the rule leaves.
+
+How much of the consent links anyone has read. Consent links are 4,846 of the 5,751 links M4 proposes (84.3%). The pilot's three samples read 69 of them blind, of which 68 are still proposed (67 `right` in the operator's column; the other is clip 1532 item 27). Six more were read by a session without a blind reading. The other 4,772 (98.5%) have been read by nobody. The 38 the rule removed were all read, by the session that built the rule.
+
+## The old years by the mended rules (M4)
+
+Where the matcher stands on 2010, 2016 and 2022 with M1 to M4 in place, beside the pilot. These are the years every rule was built and adjusted on: the table is a record, not a measurement, and no figure in it says how the matcher does on meetings nobody has read. That is what M5 to M9 are for. From `m4-figures.txt`; 1,470 paired votes at every stage.
+
+| | the pilot | M1 | M2 | M3 | M4 |
+|---|---|---|---|---|---|
+| votes proposed a link | 986 | 1,013 | 1,037 | 1,026 | 1,026 |
+| votes proposed no item | 11 | 11 | 11 | 11 | 11 |
+| votes left unlinked | 473 | 446 | 422 | 433 | 433 |
+| links, all | 5,599 | 5,774 | 5,797 | 5,789 | 5,751 |
+| links by `consent_section` | 4,731 | 4,882 | 4,881 | 4,884 | 4,846 |
+| links by `amount` | 337 | 355 | 355 | 355 | 355 |
+| links by `case_number` | 96 | 97 | 97 | 97 | 97 |
+| links by `cited_number` | 26 | 26 | 26 | 26 | 26 |
+| links by `text` | 386 | 391 | 391 | 380 | 380 |
+| links by `text+order` | 23 | 23 | 20 | 20 | 20 |
+| links by `text+series` | 0 | 0 | 27 | 27 | 27 |
+| unlinked: `no_candidate` | 369 | 378 | 378 | 378 | 378 |
+| unlinked: `two_or_more` | 65 | 65 | 41 | 41 | 41 |
+| unlinked: `no_items` | 36 | 0 | 0 | 0 | 0 |
+| unlinked: `thin_text` | 0 | 0 | 0 | 9 | 9 |
+| unlinked: `series_differs` | 0 | 0 | 0 | 2 | 2 |
+| unlinked: `role_unknown` | 2 | 2 | 2 | 2 | 2 |
+| unlinked: `no_consent_items` | 1 | 1 | 1 | 1 | 1 |
+
+The pilot's column is the figures the plan gives for it, counted again from the pilot's files. Votes proposed a link: 986 to 1,026 of 1,470 (67.1% to 69.8%). By class at M4: tuning 494 of 741 linked, held_out 295 of 396, reserve 237 of 333. The votes whose method or reason differs between the pilot and M4 are 74: the 36 that were `no_items` (27 linked, 9 `no_candidate`), 24 from `two_or_more` to `text+series`, 3 from `text+order` to `text+series`, and 11 from `text` to a refusal.
+
+The pilot's three link samples scored once more by program (adjusted on: every rule was built with these rows in sight). Final-sample row 133 is in no tally, as before.
+
+By `compare-links` against the blind tables (keyed files `$OLD/out3/m4/rescored-<sample>-pilot.tsv` and `-m4.tsv`, each with the blind rows beside it):
+
+| | the pilot | M4 |
+|---|---|---|
+| links to the item read | 314 | 330 |
+| links not as read | 6 | 7 |
+| votes with no link, none read | 112 | 110 |
+| votes with no link where an item was read | 36 | 20 |
+| consent rows whose link is no longer proposed | 0 | 1 |
+
+Links as read are 314 of 320 for the pilot and 330 of 337 for M4. The 7 not as read at M4 are the cited number of clip 1008 (sampled twice), the consent row of clip 1532, and four rows of clip 985 whose blind reading says `none` because the meeting had no stored item when it was read (the pilot's tuning readings answered such rows `none` by convention); no blind reading names an item for those four. A consent row asks about one item of the consent vote; when the vote no longer takes that item `compare-links` has no row to score, so final-sample row 5 is counted beside the table.
+
+By the operator's column of the pilot's keyed files:
+
+- Of the 8 sampled links not right (four in the final sample, two in each tuning sample), 5 are no longer proposed: final-sample rows 5 (M4), 84 (`thin_text`), 40 and 73 (`series_differs`), and tuning-sample row 74 (`thin_text`). 3 still are: the cited number of clip 1008, in both tuning samples, and the consent row of clip 1532.
+- Of the 312 sampled links right, none is lost.
+- Of the 36 sampled votes that should have linked, 18 now link to the item read, none links to another item, and 18 still have no link (17 of the 18 gained are in the final sample and 1 in the first tuning sample).
+- Of the final sample's 122 links of the pilot, M4 still proposes 118, all `right` in the operator's column (the pilot: 118 of 122; by words alone 27 of 27 where the pilot had 27 of 30). This is not the bar met: the four were removed by rules built with those four rows in sight.
+
+The sha256 of `src/docket/analysis/vote_item_match.py` at M4 is `57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f`.
