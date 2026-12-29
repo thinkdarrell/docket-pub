@@ -93,6 +93,11 @@ A row that asks "which item"
     vote is procedural or its matter is not on the agenda. The note begins
     `no items in the sheet;` and says where the number was read. This is the one rule for such a
     meeting, in every sample.
+  - A row that asks "which item" whose vote is the consent agenda's own vote (the sheet shows the
+    words about its tally, and the motion is to adopt the matters of the consent agenda): the
+    answer is the printed number of one item that vote adopted, the first the reading finds by
+    the rule for a consent row below, and the note begins `consent vote;`. Answer none only where
+    no listed item is among the matters that vote adopted, and say so in the note.
   The quotation is at most 200 characters of the minutes (of the unit's own words) that show the
   matter: the words that also stand in the item, or for none the motion or the title.
 
@@ -123,4 +128,7 @@ What differs from the pilot's conventions.txt (M8 of plan birmingham-vote-linkin
   4. An item listed with no marker is an item the agenda PDF gave.
   5. "Two readers, each alone" is new: the pilot's rows rested on one reader.
   6. "What the sheet shows" is new: the sheet shows the two ends of long words.
+  7. A "which item" row whose vote is the consent agenda's own has a rule (added by the directing
+     session after M6 and before any row of either sample was read): the pilot's reader answered
+     such a row none, and the comparison could not then count a consent vote left unlinked.
   Nothing else of the pilot's rules for an answer is changed.
