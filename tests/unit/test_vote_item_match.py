@@ -1903,6 +1903,8 @@ def test_a_heading_of_disposition_is_a_whole_line():
     # White space about it is not more on the line.
     (block,) = _propose(_foot("  THE FOLLOWING MATTERS WERE DEFERRED: \t\n", _deferred(SIGNS), WENT_OVER), CONSENT_AGENDA)
     assert _shape(block) == LESS_SIGNS
+    (block,) = _propose(_foot("The following matters were withdrawn: \t\n", SIGNS + ".\n"), CONSENT_AGENDA)
+    assert _shape(block) == LESS_SIGNS
 
 
 @pytest.mark.parametrize("closing", [
