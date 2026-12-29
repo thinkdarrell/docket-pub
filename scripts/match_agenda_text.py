@@ -51,6 +51,19 @@ the two differ.
 above 5%`` when more than 5% of the rows that carry an item marker match no
 PDF item. Both sub-commands exit 2 for an unknown city.
 
+With ``--insert-empty`` (off unless given) a meeting that has no stored item
+is not skipped for that: when its cached agenda parses, the plan gives it
+every item the agenda prints, as rows to insert, and ``dry-run`` and
+``apply`` print, after the lines above,
+
+    meetings with no stored item given the agenda's items=<n> items=<m>
+      clip <clip> <date> items=<k> consent=<c>    (one line per such meeting)
+
+Without the flag neither sub-command does anything it did not do before the
+flag existed. Plan `birmingham-vote-linking-fixes`, M1, built it and ran it
+on local copies only; the readers of ``agenda_items`` on production have not
+been traced for rows made this way.
+
 ``apply`` reads the plan again from the cache and the database, so it writes
 what the database holds now, and prints the dry run's lines. Without
 ``--yes`` it then prints ``nothing written; --yes writes``. With ``--yes`` it
@@ -110,7 +123,7 @@ queue=<n>`` per meeting and ``nothing written; --yes writes``.
     python scripts/match_agenda_text.py fetch --city birmingham --since 2024-01-01 --until 2026-12-31 --seed DIR
     python scripts/match_agenda_text.py dry-run --city birmingham --since 2024-01-01 --until 2026-12-31 --out agenda-text-plan.jsonl
     python scripts/match_agenda_text.py apply --city birmingham --since 2024-01-01 --until 2026-12-31 --applied agenda-text-applied.jsonl --yes
-    python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --list
+    python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --list
     python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --run --max-meetings 5 --yes
 
 Against production the operator sets DATABASE_URL to DATABASE_PUBLIC_URL
@@ -207,9 +220,30 @@ def _stop_line(plan: dict) -> str:
 NOT_WRITTEN = "nothing written; --yes writes"
 
 
+def given_items(plan: dict) -> list[str]:
+    """The lines of ``--insert-empty``: the meetings with no stored item given their agenda's items."""
+    given = [m for m in plan["meetings"] if m.get("whole_agenda")]
+    lines = [f"meetings with no stored item given the agenda's items={len(given)} "
+             f"items={sum(len(m['inserts']) for m in given)}"]
+    lines += [
+        f"  clip {m['clip']} {m['date']} items={len(m['inserts'])} "
+        f"consent={sum(1 for item in m['inserts'] if item['is_consent'])}"
+        for m in given
+    ]
+    return lines
+
+
+def _plan(args) -> dict:
+    # Without --insert-empty the service is called exactly as it was before the flag existed.
+    more = {"insert_empty": True} if args.insert_empty else {}
+    return agenda_text.plan_window(args.city, args.since, args.until, args.cache, **more)
+
+
 def _dry_run(args) -> int:
-    plan = agenda_text.plan_window(args.city, args.since, args.until, args.cache)
+    plan = _plan(args)
     print("\n".join(listing(plan)))
+    if args.insert_empty:
+        print("\n".join(given_items(plan)))
     if args.out is not None:
         write_plan(plan, args.out)
     print("nothing written")
@@ -220,8 +254,10 @@ def _dry_run(args) -> int:
 
 
 def _apply(args) -> int:
-    plan = agenda_text.plan_window(args.city, args.since, args.until, args.cache)
+    plan = _plan(args)
     print("\n".join(listing(plan)))
+    if args.insert_empty:
+        print("\n".join(given_items(plan)))
     if plan["stop"]:
         print("nothing written")
         print(_stop_line(plan))
@@ -299,6 +335,11 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--cache", type=Path, default=DEFAULT_CACHE, metavar="DIR",
                          help=f"the cache directory (default {DEFAULT_CACHE})")
 
+    def insert_empty(sub):
+        sub.add_argument("--insert-empty", action="store_true",
+                         help="give a meeting that has no stored item every item its cached agenda prints "
+                              "(off unless given)")
+
     fetch = commands.add_parser("fetch", help="download the window's agenda PDFs into the cache")
     window(fetch)
     fetch.add_argument("--seed", type=Path, default=None, metavar="DIR",
@@ -311,12 +352,14 @@ def main(argv: list[str] | None = None) -> int:
 
     dry_run = commands.add_parser("dry-run", help="print what would change and write nothing")
     window(dry_run)
+    insert_empty(dry_run)
     dry_run.add_argument("--out", type=Path, default=None, metavar="FILE",
                          help="save the whole plan to this file as JSON lines")
     dry_run.set_defaults(run=_dry_run)
 
     apply = commands.add_parser("apply", help="write the text onto the stored rows (only with --yes)")
     window(apply)
+    insert_empty(apply)
     apply.add_argument("--applied", required=True, type=Path, metavar="FILE",
                        help="append one JSON line per meeting written to this file; requeue reads it")
     apply.add_argument("--yes", action="store_true", help="write; without it, print what would be written")

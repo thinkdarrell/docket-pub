@@ -283,7 +283,7 @@ def _bump(counts: dict, key) -> None:
     counts[key] = counts.get(key, 0) + 1
 
 
-def plan_window(slug: str, since: date, until: date, cache_dir: Path) -> dict:
+def plan_window(slug: str, since: date, until: date, cache_dir: Path, insert_empty: bool = False) -> dict:
     """What writing the cached agendas' text onto the stored rows would change.
 
     Returns `{"slug", "since", "until", "meetings", "totals", "stop"}`.
@@ -303,6 +303,14 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path) -> dict:
     no stored item, no marker in the agenda's text, a number printed twice in
     the PDF, or more than 25% of its marker rows unmatched.
 
+    With `insert_empty` true a meeting with no stored item is not skipped for
+    that: when its agenda's text is cached, holds a marker and prints no
+    number twice, it is `planned` with every item the agenda prints an insert,
+    in agenda order, no change, and `"whole_agenda": True`; and the totals
+    hold `meetings_given_items`, the count of such meetings. Without it (the
+    default) no entry and no total holds either key, and the plan is what it
+    was before the argument existed (plan `birmingham-vote-linking-fixes`, M1).
+
     The totals count rows by outcome and the unmatched share over every
     meeting that was compared (the ones skipped for their share included);
     everything else over planned meetings only. `stop` is true when the
@@ -310,6 +318,8 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path) -> dict:
     """
     cache_dir = Path(cache_dir)
     totals = _new_totals()
+    if insert_empty:
+        totals["meetings_given_items"] = 0
     meetings: list[dict] = []
 
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
@@ -347,7 +357,8 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path) -> dict:
         rows = rows_by_meeting.get(meeting["id"], [])
 
         text, reason = _cached(cache_dir, clip)
-        if reason is None and not rows:
+        whole_agenda = insert_empty and not rows
+        if reason is None and not rows and not insert_empty:
             reason = NO_STORED_ITEMS
         parsed_items = parse_agenda(text) if reason is None else []
         if reason is None and not parsed_items:
@@ -377,6 +388,13 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path) -> dict:
 
         entry["status"] = "planned"
         totals["meetings_planned"] += 1
+        if whole_agenda:
+            # No stored row to compare: the meeting is given the agenda's items, all of them.
+            entry["whole_agenda"] = True
+            entry["inserts"] = [_insert_entry(clip, parsed) for parsed in parsed_items]
+            totals["items_to_insert"] += len(entry["inserts"])
+            totals["meetings_given_items"] += 1
+            continue
         after_since = meeting["meeting_date"] >= AI_RERUN_SINCE
         groups: dict[str, list[int]] = {}
         for match in matched.rows:
@@ -521,7 +539,8 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
     and topic on the rows of that meeting whose stored title and description
     are still the ones the plan read (a row that differs is left alone and
     listed as refused), then one INSERT per item the PDF holds and no row
-    does, `ON CONFLICT (meeting_id, external_id) DO NOTHING`. A fault rolls
+    does (for a meeting planned with `whole_agenda`, every item of its
+    agenda), `ON CONFLICT (meeting_id, external_id) DO NOTHING`. A fault rolls
     that meeting back and the run goes on to the next. After each meeting
     one JSON line, `{"slug", "meeting_id", "clip", "date", "updated",
     "inserted", "refused"}`, is appended to `applied_path`; `requeue` reads it.
