@@ -62,6 +62,9 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
 - Observation (M3): the disagreed door writes `#vote-<id>` only for a split with no linked item; a split with one links the item. The assertion Plan of Work names (no `#vote-<vote_id>` of the undated vote) would therefore hold even if the split were listed. The test keeps it and also asserts that the undated item is not linked, that the seed's split is, and that the door holds one line.
   Evidence: read in `_disagreement_line` (`clause_href`) and `partials/briefing/door_disagreed.html`.
 
+- Observation (M4): row id `D283`, which M1 took, is also spent on `origin/plan/birmingham-neighborhood-dates-in-2027` (at `0a25f32`), for another subject. M1 did not see that ref in this checkout; this session saw it after running `git fetch -q`. One of the two rows has to be renumbered before the second of the two branches merges. M4 did not renumber M1's row: it is not this milestone's work.
+  Evidence: `git show origin/plan/birmingham-neighborhood-dates-in-2027:docs/DEBT.md` holds a row `| D283 |` about plan `birmingham-vote-links-stop-the-damage` still under `plans/active/`; its commit is dated 2026-12-28 23:21 -0600.
+
 ## Decision Log
 
 - Decision: the day's spend counts a batch by `ai_batches.ingested_at`, inside the one function `_today_spend`, with no new `ai_runs` row and no migration.
@@ -107,6 +110,14 @@ As authored on 2026-12-29 UTC (2026-12-28 in Birmingham), no milestone has been 
 - Decision (M2 session): the refusal test is parametrized over the two cases the authoring decision on `submit_batch` names, an item with no `city_id` attribute and one whose `city_id` is None; and the removals file holds two removals beyond the three Plan of Work lists, one for each of those readings (`item.city_id` in place of the `getattr`, and `not city_id` in place of `is None`, which would refuse the tests' city 0).
   Rationale: one case alone would leave either the `getattr` default or the None test free.
   Date/Author: 2026-12-29 UTC, M2 session (Claude).
+
+- Decision (M4 session): the decision record is `0173` and the new debt rows are `D284` (partial failure) and `D285` (the operator's checks).
+  Rationale: the highest numbers over every ref `git branch -a` lists, read after a `git fetch -q`: decision `0172` (this branch; `0171` on `origin/plan/birmingham-neighborhood-dates-in-2027`) and debt id `D283` (this branch and that one). No list of open pull requests was made.
+  Date/Author: 2026-12-29 UTC, M4 session (Claude).
+
+- Decision (M4 session): the removals file holds ten removals, three beyond those Plan of Work lists: the clean-visit half of `_city_was_ingested`, and the append for a city that read nothing in each of the two tasks.
+  Rationale: each is a rule of the milestone that no listed removal takes out alone.
+  Date/Author: 2026-12-29 UTC, M4 session (Claude).
 
 ## Outcomes & Retrospective
 
@@ -443,6 +454,13 @@ M4 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
         After the change to src/docket/worker/tasks.py, the three existing tests restated as Plan of Work says, the same run:
           40 passed, 1 warning in 1.51s   (pytest exit 0)
         The removals file tests/removals/four-debts-before-the-big-jobs/m4.json (ten removals) is committed; its run follows.
+        tools/removal-check tests/removals/four-debts-before-the-big-jobs/m4.json, first and last lines (exit 0):
+          removal-check: commit 3ba544ea7bf2 tree clean | removals tests/removals/four-debts-before-the-big-jobs/m4.json sha256 e821cc9bf040 | 10 removals | 1 test sets | timeout 300s
+          removal-check: 10 tried: 10 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
+        No assertion was added after the commit that holds the tests failing (ce10c89).
+        Documents: docs/runbooks/cron-worker.md, docs/specs/operations.md, decision 0173, and docs/DEBT.md (D177 deleted; a dated sentence on D34 and D46; D284 and D285 added).
+          grep -c '^| D177 |' docs/DEBT.md    printed 0
+          grep -c on the rows D34, D46, D284, D285    printed 1 each
 
 ## Interfaces and Dependencies
 
