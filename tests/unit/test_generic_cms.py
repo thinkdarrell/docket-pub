@@ -141,3 +141,11 @@ class TestListMeetingsUnreadArchives:
         with patch("docket.adapters.generic_cms.requests.get", return_value=page), \
                 patch("docket.adapters.generic_cms.time.sleep"):
             assert adapter.list_meetings() == []
+
+    def test_list_meetings_with_no_archive_page_configured_returns_no_meeting(self):
+        """No page asked for is not a page that failed: nothing raises."""
+        adapter = GenericCMSAdapter("homewood", {"archive_urls": []})
+        with patch("docket.adapters.generic_cms.requests.get") as get, \
+                patch("docket.adapters.generic_cms.time.sleep"):
+            assert adapter.list_meetings() == []
+        get.assert_not_called()

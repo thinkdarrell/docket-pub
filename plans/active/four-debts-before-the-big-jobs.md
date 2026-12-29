@@ -548,6 +548,9 @@ M5 evidence (milestone session of 2026-12-29 UTC, in `/home/thinkdarrell/docket-
           FAILED tests/integration/test_ingest_unreadable_listing.py::test_an_unreachable_homewood_is_not_ingested
           3 failed, 17 passed, 1 warning in 0.89s   (pytest exit 1)
         The one-of-two test and the no-link test are among the 17 that passed.
+        After the change to GenericCMSAdapter.list_meetings, with one test added beside it (test_list_meetings_with_no_archive_page_configured_returns_no_meeting; Decision Log), the same run:
+          21 passed, 1 warning in 0.80s   (pytest exit 0)
+        Before that test and its guard were added, the change alone gave: 20 passed, 1 warning in 0.74s (pytest exit 0).
 
 ## Interfaces and Dependencies
 
