@@ -1151,3 +1151,52 @@ def test_meetings_list_rows_print_the_label_not_the_clip_name(client, seeded):
     assert '<span class="brf-meeting-title">Council work session</span>' in section
     assert briefing_seed.PREFIX + "City Council Meeting" not in section
     assert briefing_seed.PREFIX + "City Council Regular Work Session" not in section
+
+
+# --- a meeting with no date is passed over (D61) ------------------------------
+
+
+def _add_undated(seeded, **kinds) -> dict:
+    """``briefing_seed.add_undated_meeting`` on the seeded city, caches cleared."""
+    with db() as conn:
+        undated = briefing_seed.add_undated_meeting(conn, seeded, **kinds)
+    briefing_seed.clear_caches()
+    return undated
+
+
+def test_topics_door_passes_over_a_badged_item_on_a_meeting_with_no_date(client, seeded):
+    # The undated item is housing_stability's only one, so it has no line.
+    _add_undated(seeded, badge="housing_stability")
+    door = _section(_page(client), "brf-door-topics")
+    assert door is not None
+    assert "/al/birmingham/housing_stability/" not in door
+    at = door.index('href="/al/birmingham/blight_accountability/"')
+    line = door[door.rindex('<li class="brf-door-line">', 0, at):]
+    assert '<span class="brf-key t-mono">1 item</span>' in line[: line.index("</li>")]
+
+
+def test_said_door_quotes_the_newest_dated_meeting_past_an_undated_transcript(client, seeded):
+    undated = _add_undated(seeded, transcript=True)
+    section = _section(_page(client), "brf-door-said")
+    assert section is not None
+    assert f'/al/birmingham/meetings/{seeded["past_meeting_id"]}/transcript/#t-1' in section
+    assert f'/meetings/{undated["meeting_id"]}/' not in section
+
+
+@pytest.mark.parametrize("seeded", [{"transcript": False}], indirect=True)
+def test_said_door_is_absent_when_the_only_transcript_is_on_a_meeting_with_no_date(client, seeded):
+    _add_undated(seeded, transcript=True)
+    assert _section(_page(client), "brf-door-said") is None
+
+
+def test_disagreed_door_passes_over_a_split_vote_on_a_meeting_with_no_date(client, seeded):
+    undated = _add_undated(seeded, split=True)
+    briefing.recompute_city_facts(seeded["municipality_id"])
+    briefing_seed.clear_caches()
+    door = _section(_page(client), "brf-door-disagreed")
+    assert door is not None
+    assert f'#vote-{undated["vote_id"]}"' not in door
+    # A split with an item links the item, so this is what would list it.
+    assert f'/al/birmingham/items/{undated["item_id"]}/' not in door
+    assert f'href="/al/birmingham/items/{seeded["items"]["A"]}/"' in door
+    assert door.count('<li class="brf-door-line">') == 1

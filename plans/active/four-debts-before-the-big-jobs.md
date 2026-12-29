@@ -401,6 +401,20 @@ M2 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
           verify: 346s of the 480 s budget (AGENTS.md Commands).
           verify: all 7 checks passed in 346s.
 
+M3 evidence (milestone session of 2026-12-29 UTC, same worktree and machine).
+
+        Start, at 54edfcb, tree clean, before any edit: ./tools/verify
+          verify: 427s of the 480 s budget (AGENTS.md Commands).
+          verify: all 7 checks passed in 427s.
+        Failing tests, the by-hand run of Concrete Steps with tests/web/test_city_briefing.py and tests/services/test_briefing_facts.py, before any change under src/:
+          FAILED tests/web/test_city_briefing.py::test_topics_door_passes_over_a_badged_item_on_a_meeting_with_no_date
+          FAILED tests/web/test_city_briefing.py::test_said_door_quotes_the_newest_dated_meeting_past_an_undated_transcript
+          FAILED tests/web/test_city_briefing.py::test_said_door_is_absent_when_the_only_transcript_is_on_a_meeting_with_no_date[seeded0]
+          FAILED tests/web/test_city_briefing.py::test_disagreed_door_passes_over_a_split_vote_on_a_meeting_with_no_date
+          FAILED tests/services/test_briefing_facts.py::test_split_votes_payload_leaves_out_a_vote_on_a_meeting_with_no_date
+          5 failed, 83 passed, 1 warning in 30.11s   (pytest exit 1)
+        The four web tests failed with ValueError: Invalid isoformat string: 'None'.
+
 ## Interfaces and Dependencies
 
 No new library, table, column, setting or migration. Signatures at the end of each milestone:
