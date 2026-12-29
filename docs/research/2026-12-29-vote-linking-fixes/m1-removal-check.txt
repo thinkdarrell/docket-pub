@@ -1,0 +1,89 @@
+removal-check: commit 41b218c3f06f tree clean | removals tests/removals/birmingham-vote-linking-fixes/m1.json sha256 1c6953818893 | 27 removals | 2 test sets | timeout 300s
+removal-check: running baseline 1
+removal-check: baseline 1 took 15.6s
+removal-check: baseline 1 ok: 136 passed (tests/services/test_agenda_text.py)
+removal-check: running baseline 2
+removal-check: baseline 2 took 5.0s
+removal-check: baseline 2 ok: 139 passed (tests/services/test_vote_pilot.py)
+removal-check: running 001
+removal-check: 001 took 16.0s
+removal-check: 001 failed: service: off unless asked for (the default is False) [src/docket/services/agenda_text.py] 33 of 136 tests, first tests/services/test_agenda_text.py::test_plan_names_each_meeting_and_why_it_is_skipped
+removal-check: running 002
+removal-check: 002 took 15.6s
+removal-check: 002 failed: service: with the argument a meeting with no stored item is not skipped for that [src/docket/services/agenda_text.py] 7 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 003
+removal-check: 003 took 15.4s
+removal-check: 003 failed: service: without the argument a meeting with no stored item is skipped [src/docket/services/agenda_text.py] 6 of 136 tests, first tests/services/test_agenda_text.py::test_plan_names_each_meeting_and_why_it_is_skipped
+removal-check: running 004
+removal-check: 004 took 15.1s
+removal-check: 004 failed: service: only a meeting with no stored row is planned from its agenda alone [src/docket/services/agenda_text.py] 7 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 005
+removal-check: 005 took 15.3s
+removal-check: 005 failed: service: the totals hold meetings_given_items only when asked [src/docket/services/agenda_text.py] 3 of 136 tests, first tests/services/test_agenda_text.py::test_plan_without_insert_empty_skips_a_meeting_with_no_stored_item
+removal-check: running 006
+removal-check: 006 took 15.0s
+removal-check: 006 failed: service: an agenda with no marker is still skipped [src/docket/services/agenda_text.py] 5 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 007
+removal-check: 007 took 15.2s
+removal-check: 007 failed: service: an agenda that prints a number twice is still skipped [src/docket/services/agenda_text.py] 5 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 008
+removal-check: 008 took 16.3s
+removal-check: 008 failed: service: the entry says it was planned from the agenda alone [src/docket/services/agenda_text.py] 3 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 009
+removal-check: 009 took 15.2s
+removal-check: 009 failed: service: every parsed item is an insert [src/docket/services/agenda_text.py] 5 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 010
+removal-check: 010 took 15.3s
+removal-check: 010 failed: service: the inserts are in agenda order [src/docket/services/agenda_text.py] 2 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 011
+removal-check: 011 took 15.1s
+removal-check: 011 failed: service: the totals count the items to insert [src/docket/services/agenda_text.py] 3 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 012
+removal-check: 012 took 15.4s
+removal-check: 012 failed: service: the totals count the meeting given items [src/docket/services/agenda_text.py] 3 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 013
+removal-check: 013 took 15.1s
+removal-check: 013 failed: service: a meeting planned from its agenda alone goes no further (its inserts are kept) [src/docket/services/agenda_text.py] 4 of 136 tests, first tests/services/test_agenda_text.py::test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints
+removal-check: running 014
+removal-check: 014 took 5.2s
+removal-check: 014 failed: service: the item file's test reads rows the new argument inserted [src/docket/services/agenda_text.py] 1 of 139 tests, first tests/services/test_vote_pilot.py::test_items_inserted_from_the_agenda_alone_are_listed_by_their_agenda_numbers_and_none_is_a_heading
+removal-check: running 015
+removal-check: 015 took 15.1s
+removal-check: 015 failed: script: without the flag the service is called as before [scripts/match_agenda_text.py] 2 of 136 tests, first tests/services/test_agenda_text.py::test_script_apply_exits_1_when_a_meeting_faulted
+removal-check: running 016
+removal-check: 016 took 15.3s
+removal-check: 016 failed: script: with the flag the argument is passed on [scripts/match_agenda_text.py] 3 of 136 tests, first tests/services/test_agenda_text.py::test_script_dry_run_with_insert_empty_prints_each_meeting_given_items
+removal-check: running 017
+removal-check: 017 took 15.6s
+removal-check: 017 failed: script: dry-run prints the lines only with the flag [scripts/match_agenda_text.py] 1 of 136 tests, first tests/services/test_agenda_text.py::test_script_without_insert_empty_does_what_it_did
+removal-check: running 018
+removal-check: 018 took 15.9s
+removal-check: 018 failed: script: dry-run prints the lines with the flag [scripts/match_agenda_text.py] 2 of 136 tests, first tests/services/test_agenda_text.py::test_script_dry_run_with_insert_empty_prints_each_meeting_given_items
+removal-check: running 019
+removal-check: 019 took 15.1s
+removal-check: 019 failed: script: apply prints the lines only with the flag [scripts/match_agenda_text.py] 1 of 136 tests, first tests/services/test_agenda_text.py::test_script_without_insert_empty_does_what_it_did
+removal-check: running 020
+removal-check: 020 took 15.2s
+removal-check: 020 failed: script: apply prints the lines with the flag [scripts/match_agenda_text.py] 1 of 136 tests, first tests/services/test_agenda_text.py::test_script_apply_with_insert_empty_writes_only_with_yes_and_a_second_apply_inserts_nothing
+removal-check: running 021
+removal-check: 021 took 15.7s
+removal-check: 021 failed: script: the first line counts the meetings given items [scripts/match_agenda_text.py] 3 of 136 tests, first tests/services/test_agenda_text.py::test_script_dry_run_with_insert_empty_prints_each_meeting_given_items
+removal-check: running 022
+removal-check: 022 took 15.1s
+removal-check: 022 failed: script: the first line counts the items [scripts/match_agenda_text.py] 2 of 136 tests, first tests/services/test_agenda_text.py::test_script_dry_run_with_insert_empty_prints_each_meeting_given_items
+removal-check: running 023
+removal-check: 023 took 15.2s
+removal-check: 023 failed: script: one line per meeting given items [scripts/match_agenda_text.py] 2 of 136 tests, first tests/services/test_agenda_text.py::test_script_dry_run_with_insert_empty_prints_each_meeting_given_items
+removal-check: running 024
+removal-check: 024 took 15.0s
+removal-check: 024 failed: script: a meeting's line counts its consent items [scripts/match_agenda_text.py] 2 of 136 tests, first tests/services/test_agenda_text.py::test_script_dry_run_with_insert_empty_prints_each_meeting_given_items
+removal-check: running 025
+removal-check: 025 took 15.3s
+removal-check: 025 failed: script: dry-run takes --insert-empty [scripts/match_agenda_text.py] 10 of 136 tests, first tests/services/test_agenda_text.py::test_dry_run_prints_the_totals_and_writes_nothing
+removal-check: running 026
+removal-check: 026 took 15.3s
+removal-check: 026 failed: script: apply takes --insert-empty [scripts/match_agenda_text.py] 11 of 136 tests, first tests/services/test_agenda_text.py::test_script_apply_without_yes_prints_the_totals_and_writes_nothing
+removal-check: running 027
+removal-check: 027 took 15.1s
+removal-check: 027 failed: script: the requeue --list example names the queued file (D246, part b) [scripts/match_agenda_text.py] 1 of 136 tests, first tests/services/test_agenda_text.py::test_script_requeue_example_names_the_queued_file
+removal-check: 27 tried: 27 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
