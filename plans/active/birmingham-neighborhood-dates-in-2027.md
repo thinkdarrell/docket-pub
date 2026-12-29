@@ -272,6 +272,8 @@ The tests after the code (the loader, `occurrences`, `carried`, the detail line,
 
 The paragraph as the page renders it, tags removed and whitespace collapsed, read from the test client with `coming_up._today` replaced. For 2026-10-01: "Neighborhood dates are computed by docket.pub from the monthly rule in the city's 2026 schedule, City of Birmingham Community Resource Services Division Neighborhood Association Meeting Schedule (revised February 3, 2026). A meeting moved for a holiday is not reflected." For 2027-03-01: the same first sentence, then "The city had published no schedule for a later year when docket.pub last checked its neighborhood meetings page, on December 28, 2026, so the dates listed after 2026 are computed from the 2026 schedule's rules and may change when the city publishes a new schedule. A meeting moved for a holiday is not reflected."
 
+The reading sheet, regenerated after commit `6ff442e` with the command of Concrete Steps: exit 0; its second paragraph reads "as of commit 6ff442e 2026-12-28, on 2026-12-28."; the header holds the two new lines (the city's page and "- No later schedule published as of: 2026-12-28"); `grep -c "Next dates: none left" docs/runbooks/coming-up-reading-birmingham.md` printed 0 and `grep -c "^- \[ \]" docs/runbooks/coming-up-reading-birmingham.md` printed 99. The sheet it replaced, generated 2026-11-17, held no ticked box (`git diff` showed no removed `- [x]` line), so no record of a reading was overwritten. Acipco-Finley's last line is now "  - Next dates: Wednesday, January 6, 2027; Wednesday, February 3, 2027; Wednesday, March 3, 2027".
+
 ## Interfaces and Dependencies
 
 No new library. `pdfplumber` and `PyYAML` are already in the venv.
