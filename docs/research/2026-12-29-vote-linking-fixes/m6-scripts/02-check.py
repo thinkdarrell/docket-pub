@@ -15,6 +15,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from batches import batches
+
 from docket.services.pilot_snapshot import meeting_class
 from docket.services.vote_pilot import BLIND_LINK_COLUMNS, LINK_COLUMNS
 
@@ -116,6 +118,21 @@ def main():
     shown = [int(n) for n in re.findall(r"\[\.\.\. (\d+) characters not shown \.\.\.\]", sheet)]
     print("blocks of the sheet cut to their first and last 1500 characters: %d, holding %d characters not shown (the most in one block=%d)" % (
         len(shown), sum(shown), max(shown, default=0)))
+    # What one reader is given to read, by the batches of M7's protocol (batches.py): the rows of its batch as
+    # view.py prints them and the items of its batch's meetings as items.py lists them (170 characters each).
+    rows_of = {}
+    for r in keyed:
+        rows_of.setdefault(r["clip"], []).append(int(r["n"]))
+    row_bytes = {int(re.match(r"(\d+)\.", p).group(1)): len(("## " + p).encode("utf-8")) for p in row_parts}
+    items_short = {re.match(r"Items of clip (\d+)", p).group(1): sum(
+        len(line[:170].encode("utf-8")) + 1 for line in p.split("\n") if line.startswith("- ")) for p in item_parts}
+    for name, order in (("A", sorted(rows_of, key=int)),
+                        ("B", sorted(rows_of, key=lambda clip: hashlib.md5(clip.encode()).hexdigest()))):
+        made = batches(order, rows_of, 35)
+        print("set %s: batches=%d; rows a batch: %s; bytes a batch (its rows + its meetings' items at 170 characters): %s" % (
+            name, len(made), " ".join(str(len(b)) for b in made),
+            " ".join("%d+%d" % (sum(row_bytes[n] for _c, n in b), sum(items_short.get(c, 0) for c in {c for c, _n in b}))
+                     for b in made)))
     for word in ("consent_section", "cited_number", "case_number", "no_candidate", "two_or_more", "role_unknown",
                  "thin_text", "series_differs", "unlinked", "no_item", "stratum", "text+order", "text+series"):
         assert word not in sheet and all(word not in "\t".join(b.values()) for b in blind), word

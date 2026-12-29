@@ -383,3 +383,60 @@ What the two years are as they stand on the copy, since nothing was written for 
 ### What the held meetings give a final sample
 
 Links in the held meetings (held_out and reserve together), all five years and the three not doubtful: `consent_section` 4,543 and 3,258 (117 and 73 consent votes); `amount` 232 and 158; `case_number` 91 and 78; `cited_number` 19 and 14; `text` 401 and 253; `text+order` 41 and 11; `text+series` 100 and 10. With the three years, `cited_number`, `text+order` and `text+series` each have fewer than 20 links in the held meetings; with all five, `cited_number` has 19. The plan expected, by the pilot's rates on five years, about 26 `cited_number` and 23 `text+order` in the held half.
+
+## The sampling commands, the conventions and the rehearsal sample (M6)
+
+No rule of the reader or the matcher changed (`src/docket/analysis/vote_item_match.py` sha256 `57220f5f…104f` before and after). What changed is how a sample is drawn, how it is printed, and how two readings become one table.
+
+### `sample-links`
+
+`scripts/vote_pilot.py sample-links` takes, beside what it took:
+
+- `--proposed` and `--class` more than once: one sample over the held_out and reserve files together. A line of a class not named, a twin clip, and `tuning` beside a held class are refused.
+- `--method-size METHOD=N`: a size for one method in place of `--per-method`.
+- `--consent-per-vote K`: at most K sampled links of one consent vote, taken in the draw's md5 order, the next link taking a passed-over link's place.
+- `--all-no-item`: every vote proposed `no_item` (stratum `no_item`), beside `--unlinked-per-year` votes proposed `unlinked` of each year.
+- `--exclude-votes FILE`: vote ids passed over.
+- `--year YYYY`, more than once: only the lines of those years are counted or drawn. Not in the plan's M6; added because gate 1 left 2009 and 2014 out whole and the files under `$NEW/out/` still hold their lines. Test: `test_a_draw_of_the_years_named_holds_no_line_of_another_year`.
+- `--words-shown N`: on the sheet, words longer than 2N characters are shown as their first and last N with their length and the offset in the minutes where they begin. The two tables are the same bytes with and without it.
+
+The draw is still by the md5 of `<key>:<vote id>:<item id>`; the same input gives the same bytes.
+
+### `merge-readings`
+
+`scripts/vote_pilot.py merge-readings --a FILE --b FILE [--c FILE] --out FILE [--blind TABLE] [--cache DIR] [--differing FILE]` (`--a`, `--b`, `--c` each once or more, one file a reader). Where A and B answer alike the row takes that answer; where they differ, C's, and the note begins `readers differed`. It refuses a row read twice in one set, a row in one set and not the other, an answer the row's question does not allow, a C row that did not differ, and with `--cache` a quotation that is empty, over 200 characters or not in the minutes. While a differing row has no third reading it prints the counts, writes the differing rows where `--differing` says, writes no `--out`, and exits 2.
+
+### The conventions and the aids
+
+`conventions.txt` (sha256 `0f49c7b174192f7297f4f3fc11532d374fccc53d24465eb4f6de84b887616638`) is the one file for the rehearsal and the final sample, written before the rehearsal sample was drawn. It is the pilot's last conventions with the plan's four changes (paths and tools; the operator's ruling word for word; one rule for a meeting with no listed item; an item with no marker is the agenda PDF's) and two sections that are not rules for an answer (two readers each alone; what the cut sheet shows). Its foot lists the differences.
+
+`m6-scripts/`: `view.py`, `items.py`, `mins.py`, `put.py`, `batches.py`, over `common.py`. Each takes `--run DIR --sheet FILE --class CLASS` and names no sample. `mins.py` refuses a meeting with no row in the sample; `put.py --rows ROWS --out FILE` writes only the reader's own file and refuses a row outside the batch and a quotation not in the minutes of the row's meeting. `selfcheck.py` tries all of it on files it builds: `36 checks, 36 ok` (`m6-aids-selfcheck.txt`).
+
+### The rehearsal sample
+
+Drawn by `m6-scripts/01-draw.sh` from the tuning meetings of 2013, 2018 and 2021 (`--class tuning --year 2013 --year 2018 --year 2021 --key fixes-rehearsal-1 --per-method 20 --method-size consent_section=30 --consent-per-vote 2 --unlinked-per-year 10 --all-no-item --words-shown 1500`), to `$NEW/out/rehearsal-sample{-blind.md,-blind.tsv,.tsv}`; a second run to `$NEW/out/m6-second-run/` is byte for byte the same. Everything below is from `m6-figures.txt`; the session opened none of the three files.
+
+| | there are | drawn | short |
+|---|---|---|---|
+| `consent_section` (size 30, at most 2 a vote) | 2,458 links of 58 votes | 30, of 23 votes | 0 |
+| `amount` | 97 | 20 | 0 |
+| `case_number` | 58 | 20 | 0 |
+| `cited_number` | 11 | 11 | 9 |
+| `text` | 204 | 20 | 0 |
+| `text+order` | 1 | 1 | 19 |
+| `text+series` | 5 | 5 | 15 |
+| `amount+order`, `case_number+order`, `cited_number+order` | 0 | 0 | 20 each |
+| votes left unlinked, 2013 / 2018 / 2021 | 71 / 71 / 29 | 10 / 10 / 10 | 0 |
+| votes proposed `no_item` | 18 | 18 | |
+
+155 rows: 107 links and 48 votes with no link; 2013 45 rows, 2018 55, 2021 55; 51 of the 59 tuning meetings that hold a vote; 690 lines of 2009 and 2014 passed over and no row of either year. 30 rows ask about one item, 125 ask which item.
+
+The sheet is 1,256,867 bytes: its 155 rows 379,459 (43 blocks cut, 211,162 characters not shown) and the items of its 51 meetings 876,641. It is not a file to read whole. A reader reads its batch through `view.py` and `items.py`: by `batches.py`'s batches a reader's rows are 76,000 to 101,000 bytes (the short last batch less) and the items of its meetings, listed at 170 characters each, 74,000 to 150,000.
+
+### What the held meetings of the three years give a final sample
+
+Sums of the held files by `m6-scripts/03-held-counts.py`, no line printed. Links in held_out and reserve together: `consent_section` 3,258 of 73 votes (219 under a cap of 3 a vote), `text` 253, `amount` 158, `case_number` 78, `cited_number` 14, `text+order` 11, `text+series` 10, the three other `+order` methods 0. Against M9's sizes: four methods reach their size; `cited_number`, `text+order` and `text+series` cannot reach 20 read rows. Votes left unlinked 310 (2013 163, 2018 127, 2021 20), proposed `no_item` 22.
+
+### The removal check
+
+`tests/removals/birmingham-vote-linking-fixes/m6.json`, 120 removals. First run (`m6-removal-check-first.txt`): 115 failed a test, 5 survived; four were given assertions and one a `survives` reason. The closing run is `m6-removal-check.txt`.
