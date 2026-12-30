@@ -291,3 +291,146 @@ def test_every_unmatched_row_of_a_meeting_gets_one_of_the_four_codes():
     codes = [agenda_checks.row_code(m, parsed) for m in matched.rows]
     assert codes == [None, "clerk_note", "differs", "addendum", "addendum", None]
     assert all((code is not None) == (m.outcome in UNMATCHED) for code, m in zip(codes, matched.rows))
+
+
+# --- the number-only guard: shifted rows (plan `birmingham-item-text-2008-2023`, M3) ------------
+#
+# A bare marker has no word, so nothing on the row confirms its number; the guard reads the
+# meeting's worded rows. A worded row is shifted when it differs from the PDF item of its own
+# number and its words agree with a different item of the same PDF, by the match's own text
+# comparison. Two shifted rows make the meeting `version_mismatch`.
+
+
+def _shifted(*rows: tuple[str, str], items=None) -> list[dict]:
+    from docket.analysis.agenda_checks import shifted_rows
+
+    items = ITEMS if items is None else items
+    matches = []
+    for row_id, (title, outcome) in enumerate(rows, start=1):
+        marker = leading_marker(title)
+        parsed = next((p for p in items if marker is not None and p.item_number == marker.number), None)
+        matches.append(RowMatch({"id": row_id, "title": title, "description": None}, outcome, parsed=parsed,
+                                marker=marker))
+    return shifted_rows(matches, items)
+
+
+def _worded(number: int, matter: int) -> str:
+    """A player row numbered `number` that holds the words of the PDF's item `matter`."""
+    return f"ITEM {number}.\n{TITLE}, matter {matter}"
+
+
+def test_the_text_comparison_has_a_public_form_that_gives_the_matchs_own_outcome():
+    from docket.analysis import agenda_match
+
+    for title, parsed_title in [(_worded(3, 3), f"{TITLE}, matter 3"), (_worded(3, 4), f"{TITLE}, matter 3"),
+                                ("ITEM 3.\nWithdrawn", f"{TITLE}, matter 3"), ("ITEM 3.\nWithdrawn", "")]:
+        marker = leading_marker(title)
+        assert agenda_match.compare_text(title, marker, parsed_title) == \
+            agenda_match._compare(title, marker, parsed_title)[0]
+    assert agenda_match.compare_text(_worded(3, 3), leading_marker(_worded(3, 3)), f"{TITLE}, matter 3") == MATCHED_TEXT
+    assert agenda_match.compare_text(_worded(3, 4), leading_marker(_worded(3, 4)), f"{TITLE}, matter 3") == TAIL_DIFFERS
+
+
+@pytest.mark.parametrize("outcome", [TEXT_DIFFERS, TAIL_DIFFERS])
+def test_a_row_whose_words_fit_another_item_of_the_pdf_is_shifted_and_the_offset_is_the_difference(outcome):
+    # Stored as item 5, the words are the PDF's item 6: the PDF numbers it one higher.
+    assert _shifted((_worded(5, 6), outcome)) == [
+        {"id": 1, "stored_number": 5, "pdf_number": 6, "offset": 1, "fits": [6]}]
+    # And the other way: stored as 9, the PDF prints it as 7.
+    assert _shifted((_worded(9, 7), outcome)) == [
+        {"id": 1, "stored_number": 9, "pdf_number": 7, "offset": -2, "fits": [7]}]
+
+
+def test_a_clerks_note_is_not_shifted_it_agrees_with_nothing():
+    assert _shifted(("ITEM 3.\nWITHDRAWN", TEXT_DIFFERS), ("CONSENT ITEM 4.   1 WEEK DELAY", TEXT_DIFFERS)) == []
+
+
+def test_a_row_that_differs_and_fits_no_other_item_is_not_shifted():
+    assert _shifted(("ITEM 3.\nAn Ordinance of another matter altogether", TEXT_DIFFERS),
+                    (f"ITEM 3.\n{TITLE}, matter 99", TAIL_DIFFERS)) == []
+
+
+def test_a_row_that_fits_its_own_item_is_not_shifted():
+    assert _shifted((_worded(3, 3), MATCHED_TEXT)) == []
+    # Whatever else its words would fit: a cut title fits every item here, and the row matched its own.
+    assert _shifted((f"ITEM 3.\n{TITLE}", MATCHED_TEXT)) == []
+
+
+@pytest.mark.parametrize("title, outcome", [
+    ("ITEM 3.", MATCHED_NUMBER_ONLY), ("ADDENDUM ITEM 3.", ADDENDUM_BARE), ("ROLL CALL", NOT_AN_ITEM),
+    ("A Resolution", PDF_ROW)])
+def test_only_a_worded_row_that_differs_is_asked(title, outcome):
+    assert _shifted((title, outcome)) == []
+
+
+def test_a_row_whose_number_the_pdf_does_not_print_is_not_shifted():
+    # The rule is of a row that differs from the PDF item of its own number; this one has none.
+    assert _shifted((_worded(40, 6), NOT_IN_PDF)) == []
+
+
+def test_the_item_of_the_rows_own_number_is_not_another_item():
+    # Called text_differs by the caller though its words are its own item's: its own number is never the shift.
+    assert _shifted((_worded(3, 3), TEXT_DIFFERS)) == []
+
+
+def test_a_row_that_fits_more_than_one_other_item_is_shifted_to_the_nearest_number():
+    # "matter 1" cut there is the opening of items 1, 10, 11 and 12; the row is numbered 2.
+    assert _shifted((_worded(2, 1), TAIL_DIFFERS)) == [
+        {"id": 1, "stored_number": 2, "pdf_number": 1, "offset": -1, "fits": [1, 10, 11, 12]}]
+    # Numbered 11 it is as near to 10 as to 12: the lower number is named.
+    cut = f"ITEM 11.\n{TITLE}, matter 1"
+    items = [p for p in ITEMS if p.item_number in ("10", "11", "12")]
+    assert _shifted((cut, TAIL_DIFFERS), items=items)[0]["fits"] == [10, 12]
+    assert _shifted((cut, TAIL_DIFFERS), items=items)[0]["pdf_number"] == 10
+
+
+def test_every_shifted_row_of_a_meeting_is_listed_in_the_order_of_its_rows():
+    found = _shifted((_worded(1, 1), MATCHED_TEXT), (_worded(5, 6), TAIL_DIFFERS), ("ITEM 7.", MATCHED_NUMBER_ONLY),
+                     ("ITEM 8.\nWITHDRAWN", TEXT_DIFFERS), (_worded(6, 7), TAIL_DIFFERS))
+    assert [(row["id"], row["stored_number"], row["pdf_number"], row["offset"]) for row in found] == [
+        (2, 5, 6, 1), (5, 6, 7, 1)]
+
+
+def test_two_shifted_rows_make_a_version_mismatch_and_one_does_not():
+    from docket.analysis import agenda_checks
+
+    assert agenda_checks.SHIFTED_ROWS_FOR_MISMATCH == 2
+    one = _shifted((_worded(5, 6), TAIL_DIFFERS))
+    two = _shifted((_worded(5, 6), TAIL_DIFFERS), (_worded(6, 7), TAIL_DIFFERS))
+    assert agenda_checks.is_version_mismatch([]) is False
+    assert agenda_checks.is_version_mismatch(one) is False
+    assert agenda_checks.is_version_mismatch(two) is True
+    assert agenda_checks.is_version_mismatch(two + one) is True
+
+
+@pytest.mark.parametrize("until, applies", [
+    (date(2023, 12, 31), True), (date(2012, 12, 31), True), (date(2024, 1, 1), False), (date(2026, 12, 31), False)])
+def test_the_guard_is_of_a_window_that_ends_before_2024(until, applies):
+    from docket.analysis import agenda_checks
+
+    assert agenda_checks.NUMBER_ONLY_GUARD_BEFORE == date(2024, 1, 1)
+    assert agenda_checks.guard_applies(until) is applies
+
+
+def test_the_parity_of_the_two_numberings_is_counted_for_the_operators_reading():
+    from docket.analysis.agenda_checks import number_parity
+    from docket.analysis.agenda_match import match_rows
+
+    parsed = [p for p in ITEMS if p.item_number in ("1", "2", "4", "5", "9")]
+    rows = [
+        {"id": 1, "title": _worded(1, 1), "description": None, "item_number": "1"},
+        {"id": 2, "title": "ITEM 2.", "description": None, "item_number": "2"},
+        # The PDF prints no 3 though it prints higher numbers; and no 12, which is above its highest.
+        {"id": 3, "title": "ITEM 3.", "description": None, "item_number": "3"},
+        {"id": 4, "title": "ITEM 12.\nA Resolution the council added on the floor", "description": None,
+         "item_number": "4"},
+        # The same number twice is one number.
+        {"id": 5, "title": "ITEM 2.\nWITHDRAWN", "description": None, "item_number": "5"},
+        {"id": 6, "title": "ROLL CALL", "description": None, "item_number": None},
+    ]
+    assert number_parity(match_rows(rows, parsed).rows, parsed) == {
+        "stored_numbers": 4, "pdf_numbers": 5, "stored_not_in_pdf": [3], "pdf_not_stored": [4, 5, 9]}
+    # A PDF row carries its number too.
+    pdf_rows = [{"id": 7, "title": "A Resolution", "description": "A Resolution, whole", "item_number": "4"}]
+    assert number_parity(match_rows(pdf_rows, parsed).rows, parsed) == {
+        "stored_numbers": 1, "pdf_numbers": 5, "stored_not_in_pdf": [], "pdf_not_stored": [1, 2, 5, 9]}

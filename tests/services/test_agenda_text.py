@@ -2954,3 +2954,463 @@ def test_the_sample_of_an_explained_code_is_its_first_20_rows_by_the_hash_of_yea
     assert [row[2] for row in sample[20:]] == first_20("clerk_note", notes)
     # Neither is the first twenty by id.
     assert [row[2] for row in sample[20:]] != [str(i) for i in sorted(notes)[:20]]
+
+
+# --- the number-only guard (plan `birmingham-item-text-2008-2023`, M3) ---------------------
+#
+# A bare marker has no word, so nothing on the row confirms its number. In a window that ends
+# before 2024-01-01 the plan reads each meeting's worded rows: one that differs from the PDF item
+# of its number and whose words are another item's is shifted, and a meeting with two or more
+# shifted rows is `version_mismatch`. Its number-only matches are not written; its text matches
+# are. One shifted row is reported and nothing is withheld. A year of which the guard withholds
+# more than 5% of the rows with a marker is held: `apply` writes nothing without `--allow-withheld`.
+# A window that ends in 2024 or later is planned, saved and printed as it was.
+
+PLAN_BEFORE_M3 = FIXTURES / "seeded-2024-2026-plan-before-m3.jsonl"
+DRY_RUN_BEFORE_M3 = FIXTURES / "seeded-2024-2026-dry-run-before-m3.txt"
+# The keys the guard adds, in a window that ends before 2024 and in no other.
+_M3_TOTALS_KEYS = ["guard"]
+_M3_ENTRY_KEYS = ["shifted_rows", "version_mismatch", "withheld", "parity"]
+_M3_YEAR_KEYS = ["version_mismatch_meetings", "one_shifted_meetings", "withheld_rows", "withheld_share"]
+_M3_PLAN_KEYS = ["hold", "withheld_allowed"]
+_PLAN_KEYS = ["slug", "since", "until", "meetings", "totals", "stop", "explained_allowed"]
+SINCE_2012, UNTIL_2012 = date(2012, 1, 1), date(2012, 12, 31)
+
+
+def _saved_plan_named(path, s: dict) -> str:
+    """A saved plan of the seeded city, whole, its ids replaced by the fixture's names."""
+    names = _item_names(s)
+    lines = [json.loads(line) for line in path.read_text().splitlines()]
+    for value in lines[0]["totals"]["values_to_become_empty"]:
+        value["id"] = names[value["id"]]
+    for line in lines[1:]:
+        line["meeting_id"] = f"meeting of clip {line['clip']}"
+        for row in line["changes"] + line["unmatched"]:
+            row["id"] = names[row["id"]]
+        line["merge_groups"] = [[names[i] for i in group] for group in line["merge_groups"]]
+    return "".join(json.dumps(line) + "\n" for line in lines)
+
+
+def _guard_meeting(cur, city: int, cache, clip: str, day: date, rows: int, *, shifted=(), bare=(), notes=(),
+                   twice=()) -> dict:
+    """A meeting of player rows 1 to `rows` against a PDF that prints the same numbers.
+
+    A `shifted` row holds the words the PDF prints under the next number, a `bare` row is a marker
+    and nothing else, a `notes` row holds a clerk's note, and each number of `twice` gets a second
+    row, a bare marker (its id under `(n, "again")`). The ids are returned by number.
+    """
+    meeting = _meeting(cur, city, clip, day)
+    ids: dict = {"meeting": meeting}
+    for n in range(1, rows + 1):
+        if n in shifted:
+            ids[n] = _player(cur, meeting, f"ITEM {n}.", _title(n + 1))
+        elif n in bare:
+            ids[n] = _row(cur, meeting, f"ITEM {n}.")
+        elif n in notes:
+            ids[n] = _player(cur, meeting, f"ITEM {n}.", NOTE)
+        else:
+            ids[n] = _player(cur, meeting, f"ITEM {n}.", _title(n))
+    for n in twice:
+        ids[(n, "again")] = _row(cur, meeting, f"ITEM {n}.")
+    (cache / f"{clip}.txt").write_text(_agenda([(str(n), "", _title(n), MAYOR) for n in range(1, rows + 1)]))
+    return ids
+
+
+def _guarded(tmp_path, *, day: date = date(2012, 3, 6), shifted=(2, 3), others: int = 60, slug: str = SLUG,
+             other_day: date | None = None, **more) -> dict:
+    """G (clip 600): 12 rows, `shifted` of them shifted, 7 to 9 bare markers. H (clip 601): `others` rows, all matched."""
+    cache = tmp_path / "cache"
+    cache.mkdir(exist_ok=True)
+    s: dict = {"cache": cache}
+    with db_cursor() as cur:
+        city = _city(cur, slug)
+        s["g"] = _guard_meeting(cur, city, cache, "600", day, 12, shifted=set(shifted), bare={7, 8, 9}, **more)
+        if others:
+            s["h"] = _guard_meeting(cur, city, cache, "601", other_day or day.replace(day=13), others)
+    return s
+
+
+@pytest.fixture
+def guarded(clean, tmp_path):
+    return _guarded(tmp_path)
+
+
+def _plan_2012(s: dict, **more) -> dict:
+    from docket.services.agenda_text import plan_window
+
+    return plan_window(SLUG, SINCE_2012, UNTIL_2012, s["cache"], **more)
+
+
+def test_a_meeting_before_2024_with_two_shifted_rows_is_version_mismatch_and_its_number_only_rows_are_withheld(guarded):
+    ids = guarded["g"]
+    plan = _plan_2012(guarded)
+    g = _by_clip(plan)["600"]
+    assert (g["status"], g["reason"]) == ("planned", None)
+    assert g["version_mismatch"] is True
+    assert g["shifted_rows"] == [
+        {"id": ids[2], "stored_number": 2, "pdf_number": 3, "offset": 1, "fits": [3]},
+        {"id": ids[3], "stored_number": 3, "pdf_number": 4, "offset": 1, "fits": [4]}]
+    # Its three number-only rows are listed as withheld and planned no change; its text matches are changes.
+    assert g["withheld"] == [ids[7], ids[8], ids[9]]
+    assert g["rows_by_outcome"]["matched_number_only"] == 3
+    assert sorted(c["id"] for c in g["changes"]) == sorted(ids[n] for n in (1, 4, 5, 6, 10, 11, 12))
+    assert {c["outcome"] for c in g["changes"]} == {"matched_text"}
+    # The shifted rows are unmatched rows as they were: they keep what they hold.
+    assert sorted(u["id"] for u in g["unmatched"]) == [ids[2], ids[3]]
+    # The other meeting has no shifted row and is planned whole.
+    h = _by_clip(plan)["601"]
+    assert (h["version_mismatch"], h["shifted_rows"], h["withheld"], len(h["changes"])) == (False, [], [], 60)
+    assert plan["totals"]["rows_to_change"] == 67
+    assert (plan["stop"], plan["hold"], plan["withheld_allowed"]) == (False, False, False)
+
+
+def test_apply_leaves_the_withheld_rows_of_a_version_mismatch_meeting_as_stored(guarded, tmp_path):
+    ids = guarded["g"]
+    before = _city_rows()
+    said: list[str] = []
+    result = _apply(_plan_2012(guarded), tmp_path / "applied.jsonl", said)
+    assert (result["refused"], result["updated"], result["guard_refused"]) == (None, 67, 0)
+    after = _city_rows()
+    for n in (7, 8, 9, 2, 3):
+        assert after[ids[n]] == before[ids[n]], n
+    assert after[ids[7]]["title"] == "ITEM 7." and after[ids[7]]["description"] is None
+    for n in (1, 4, 5, 6, 10, 11, 12):
+        assert after[ids[n]]["description"] == _title(n) + MAYOR, n
+    line = next(line for line in _lines(tmp_path / "applied.jsonl") if line["clip"] == "600")
+    assert line["updated"] == sorted(ids[n] for n in (1, 4, 5, 6, 10, 11, 12)) and line["refused"] == []
+    # A second plan still withholds them: nothing the apply wrote changed the meeting's worded rows.
+    again = _by_clip(_plan_2012(guarded))["600"]
+    assert again["withheld"] == [ids[7], ids[8], ids[9]] and again["changes"] == []
+
+
+def test_one_shifted_row_is_reported_and_the_meeting_is_planned_whole(clean, tmp_path):
+    s = _guarded(tmp_path, shifted=(2,))
+    ids = s["g"]
+    plan = _plan_2012(s)
+    g = _by_clip(plan)["600"]
+    assert g["version_mismatch"] is False and g["withheld"] == []
+    assert g["shifted_rows"] == [{"id": ids[2], "stored_number": 2, "pdf_number": 3, "offset": 1, "fits": [3]}]
+    assert sorted(c["id"] for c in g["changes"]) == sorted(ids[n] for n in range(1, 13) if n != 2)
+    assert sorted(c["id"] for c in g["changes"] if c["outcome"] == "matched_number_only") == [ids[7], ids[8], ids[9]]
+    guard = plan["totals"]["guard"]
+    assert (guard["version_mismatch_meetings"], guard["one_shifted_meetings"], guard["withheld_rows"]) == ([], ["600"], 0)
+
+
+def test_clerks_notes_do_not_make_a_version_mismatch(clean, tmp_path):
+    s = _guarded(tmp_path, shifted=(), notes={2, 3})
+    g = _by_clip(_plan_2012(s))["600"]
+    assert (g["version_mismatch"], g["shifted_rows"], g["withheld"]) == (False, [], [])
+    assert len(g["changes"]) == 10 and len(g["unmatched"]) == 2
+
+
+def test_the_same_meeting_dated_2024_in_a_window_that_ends_in_2024_is_planned_as_it_was(clean, tmp_path):
+    from docket.services.agenda_text import plan_window
+
+    s = _guarded(tmp_path, day=date(2024, 3, 5))
+    ids = s["g"]
+    plan = plan_window(SLUG, date(2024, 1, 1), date(2024, 12, 31), s["cache"])
+    assert list(plan) == _PLAN_KEYS
+    assert list(plan["totals"]) == _TOTALS_KEYS + _M2_TOTALS_KEYS
+    g = _by_clip(plan)["600"]
+    assert list(g) == _ENTRY_KEYS + _M2_ENTRY_KEYS
+    # Its number-only rows are planned, as they were before the guard existed.
+    assert sorted(c["id"] for c in g["changes"]) == sorted(ids[n] for n in range(1, 13) if n not in (2, 3))
+    assert sorted(c["id"] for c in g["changes"] if c["outcome"] == "matched_number_only") == [ids[7], ids[8], ids[9]]
+    assert list(plan["totals"]["by_year"][2024]) == [
+        "marker_rows", "unmatched_rows", "unmatched_share", "unexplained_rows", "unexplained_share", "rows_by_code",
+        "consent_flips"]
+    # Told to allow what the guard withholds, it has nothing to allow and says nothing more.
+    assert plan_window(SLUG, date(2024, 1, 1), date(2024, 12, 31), s["cache"], allow_withheld=True) == plan
+
+
+@pytest.mark.parametrize("until, is_guarded", [(date(2023, 12, 31), True), (date(2024, 1, 1), False)])
+def test_the_guard_is_of_the_window_and_a_window_that_ends_on_2024_01_01_has_none(guarded, until, is_guarded):
+    from docket.services.agenda_text import plan_window
+
+    # The meetings are of 2012 either way: it is the window's last day that is asked.
+    ids = guarded["g"]
+    plan = plan_window(SLUG, SINCE_2012, until, guarded["cache"])
+    g = _by_clip(plan)["600"]
+    assert ("guard" in plan["totals"], "version_mismatch" in g, "hold" in plan) == (is_guarded,) * 3
+    planned = {c["id"] for c in g["changes"]}
+    assert ({ids[7], ids[8], ids[9]} <= planned) is (not is_guarded)
+    assert len(g["changes"]) == (7 if is_guarded else 10)
+
+
+def test_the_saved_plan_and_the_printed_lines_of_a_2024_window_are_byte_for_byte_what_they_were(
+        seeded, tmp_path, capsys):
+    """2024 to 2026 are applied on production. The two files were written by the code at the commit
+    before the guard's, over the same seeded rows."""
+    out = tmp_path / "plan.jsonl"
+    assert _script_main()(["dry-run", *_window_args(seeded), "--out", str(out)]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert _saved_plan_named(out, seeded) == PLAN_BEFORE_M3.read_text()
+    assert _dry_run_before_m2(printed, seeded) == DRY_RUN_BEFORE_M3.read_text()
+    # With the guard's own flag: the same bytes and the same lines.
+    assert _script_main()(["dry-run", *_window_args(seeded), "--out", str(out), "--allow-withheld"]) == 0
+    assert _saved_plan_named(out, seeded) == PLAN_BEFORE_M3.read_text()
+    assert _dry_run_before_m2(capsys.readouterr().out.splitlines(), seeded) == DRY_RUN_BEFORE_M3.read_text()
+    # And `apply` without --yes prints the dry run's lines but the one that says nothing was written.
+    assert _script_main()(_apply_args(seeded, tmp_path / "applied.jsonl")) == 0
+    applied = capsys.readouterr().out.splitlines()
+    at = printed.index("nothing written")
+    assert applied == printed[:at] + ["nothing written; --yes writes"] + printed[at + 1:]
+
+
+def test_the_guard_counts_what_it_withholds_per_meeting_per_year_and_over_the_window(guarded):
+    with db_cursor() as cur:
+        _meeting(cur, _city(cur, SLUG), "602", date(2012, 3, 20))  # not fetched: never compared
+    plan = _plan_2012(guarded)
+    assert list(plan) == _PLAN_KEYS + _M3_PLAN_KEYS
+    totals = plan["totals"]
+    assert list(totals) == _TOTALS_KEYS + _M2_TOTALS_KEYS + _M3_TOTALS_KEYS
+    assert totals["guard"] == {
+        "version_mismatch_meetings": ["600"], "one_shifted_meetings": [], "withheld_rows": 3,
+        "withheld_share": pytest.approx(3 / 72), "hold_years": []}
+    assert list(totals["by_year"][2012])[-4:] == _M3_YEAR_KEYS
+    year = totals["by_year"][2012]
+    assert (year["version_mismatch_meetings"], year["one_shifted_meetings"], year["withheld_rows"],
+            year["withheld_share"]) == (1, 0, 3, pytest.approx(3 / 72))
+    meetings = _by_clip(plan)
+    for clip in ("600", "601", "602"):
+        assert list(meetings[clip]) == _ENTRY_KEYS + _M2_ENTRY_KEYS + _M3_ENTRY_KEYS, clip
+    # The report-only signals: the two numberings side by side.
+    assert meetings["600"]["parity"] == {
+        "stored_numbers": 12, "pdf_numbers": 12, "stored_not_in_pdf": [], "pdf_not_stored": []}
+    # A meeting that was not compared holds the keys empty.
+    assert [meetings["602"][key] for key in _M3_ENTRY_KEYS] == [[], False, [], None]
+
+
+def test_the_parity_of_a_meeting_names_the_numbers_each_side_lacks(clean, tmp_path):
+    s = _guarded(tmp_path, others=0)
+    cache = s["cache"]
+    with db_cursor() as cur:
+        # The PDF prints 1 to 10 less 4; the player holds 1 to 8.
+        meeting = _meeting(cur, _city(cur, SLUG), "603", date(2012, 4, 3))
+        for n in range(1, 9):
+            _player(cur, meeting, f"ITEM {n}.", _title(n))
+    (cache / "603.txt").write_text(_agenda([(str(n), "", _title(n), MAYOR) for n in range(1, 11) if n != 4]))
+    entry = _by_clip(_plan_2012(s))["603"]
+    assert entry["parity"] == {"stored_numbers": 8, "pdf_numbers": 9, "stored_not_in_pdf": [4], "pdf_not_stored": [9, 10]}
+    # They are for reading: the meeting is planned, and its one gap is what it was.
+    assert entry["status"] == "planned" and entry["rows_by_code"]["gap"] == 1 and entry["version_mismatch"] is False
+
+
+def test_a_version_mismatch_meeting_skipped_for_its_share_is_listed_and_withholds_nothing(clean, tmp_path):
+    s = _guarded(tmp_path)
+    with db_cursor() as cur:
+        # 6 rows, two of them shifted: a third unmatched, so the meeting is skipped whole as it always was.
+        w = _guard_meeting(cur, _city(cur, SLUG), s["cache"], "604", date(2012, 4, 10), 6, shifted={2, 3}, bare={5})
+    plan = _plan_2012(s)
+    entry = _by_clip(plan)["604"]
+    assert (entry["status"], entry["reason"]) == ("skipped", "unmatched share above 25%")
+    assert entry["version_mismatch"] is True and [row["id"] for row in entry["shifted_rows"]] == [w[2], w[3]]
+    assert entry["withheld"] == [] and entry["changes"] == []
+    guard = plan["totals"]["guard"]
+    # In the plan's order of meetings, newest first.
+    assert guard["version_mismatch_meetings"] == ["604", "600"] and guard["withheld_rows"] == 3
+    assert plan["totals"]["by_year"][2012]["version_mismatch_meetings"] == 2
+
+
+def test_a_withheld_row_is_in_no_merge_group(clean, tmp_path):
+    # Item 6 has a worded row and a bare marker: one PDF item matched by two rows.
+    one = _guarded(tmp_path, shifted=(2,), twice=(6,))
+    g = _by_clip(_plan_2012(one))["600"]
+    assert g["merge_groups"] == [[one["g"][6], one["g"][(6, "again")]]]
+    _delete_cities()
+    two = _guarded(tmp_path, shifted=(2, 3), twice=(6,))
+    g = _by_clip(_plan_2012(two))["600"]
+    assert g["merge_groups"] == [] and two["g"][(6, "again")] in g["withheld"]
+
+
+@pytest.mark.parametrize("others, hold", [(48, False), (47, True)])
+def test_a_year_of_which_the_guard_withholds_more_than_five_percent_is_held(clean, tmp_path, others, hold):
+    # 3 rows withheld of 60 is 5.00%, at the line; of 59 it is 5.08%.
+    s = _guarded(tmp_path, others=others)
+    plan = _plan_2012(s)
+    assert plan["hold"] is hold and plan["withheld_allowed"] is False
+    assert plan["totals"]["guard"]["hold_years"] == ([2012] if hold else [])
+    assert plan["totals"]["guard"]["withheld_share"] == pytest.approx(3 / (12 + others))
+    assert plan["stop"] is False
+
+
+def test_the_hold_is_of_a_year_not_of_the_window(clean, tmp_path):
+    from docket.services.agenda_text import plan_window
+
+    # 2012 holds meeting G alone (3 of 12 withheld); 2013 holds 60 rows. Over the window, 3 of 72.
+    s = _guarded(tmp_path, other_day=date(2013, 3, 5))
+    plan = plan_window(SLUG, SINCE_2012, date(2013, 12, 31), s["cache"])
+    guard = plan["totals"]["guard"]
+    assert guard["withheld_share"] == pytest.approx(3 / 72) and guard["hold_years"] == [2012]
+    assert plan["hold"] is True
+    assert plan["totals"]["by_year"][2012]["withheld_share"] == pytest.approx(0.25)
+    assert plan["totals"]["by_year"][2013]["withheld_share"] == 0.0
+
+
+def test_apply_writes_nothing_of_a_held_window_unless_the_plan_was_told_to_allow_it(clean, tmp_path):
+    from docket.services.agenda_text import apply_window
+
+    s = _guarded(tmp_path, others=40)
+    ids = s["g"]
+    before = _city_rows()
+    path = tmp_path / "applied.jsonl"
+
+    plain = _plan_2012(s)
+    assert (plain["stop"], plain["hold"], plain["withheld_allowed"]) == (False, True, False)
+    said: list[str] = []
+    result = apply_window(plain, path, report=said.append)
+    assert (result["refused"], result["updated"]) == ("hold", 0)
+    assert said[1] == ("REFUSED: the guard withholds more than 5% of the rows with a marker of 2012; "
+                       "nothing written")
+    assert _city_rows() == before and not path.exists()
+
+    ruled = _plan_2012(s, allow_withheld=True)
+    # The ruling changes what may be written and nothing the plan says of a row.
+    assert (ruled["hold"], ruled["withheld_allowed"]) == (True, True)
+    assert ruled["meetings"] == plain["meetings"] and ruled["totals"] == plain["totals"]
+    # A plan that does not say it was allowed is not: the key's absence is no ruling.
+    unsaid = {key: value for key, value in ruled.items() if key != "withheld_allowed"}
+    assert apply_window(unsaid, path, report=lambda line: None)["refused"] == "hold"
+    said = []
+    result = apply_window(ruled, path, report=said.append)
+    assert (result["refused"], result["updated"]) == (None, 47)
+    assert said[1] == "ALLOWED: the guard withholds more than 5% of the rows with a marker of 2012"
+    after = _city_rows()
+    # The quarantined rows keep their stored text even so.
+    for n in (7, 8, 9):
+        assert after[ids[n]] == before[ids[n]]
+    assert after[ids[1]]["description"] == _title(1) + MAYOR
+
+
+def test_a_window_the_guard_does_not_hold_needs_no_ruling_and_is_given_none(guarded, tmp_path):
+    plan = _plan_2012(guarded, allow_withheld=True)
+    assert (plan["hold"], plan["withheld_allowed"]) == (False, False)
+    said: list[str] = []
+    assert _apply(plan, tmp_path / "applied.jsonl", said)["updated"] == 67
+    assert not any(line.startswith("ALLOWED") for line in said)
+
+
+# --- the guard's flag and lines ---
+
+
+def _args_2012(s: dict, *more: str) -> list[str]:
+    return ["--city", SLUG, "--since", "2012-01-01", "--until", "2012-12-31", "--cache", str(s["cache"]), *more]
+
+
+@pytest.mark.parametrize("command", ["dry-run", "apply"])
+def test_script_help_names_allow_withheld(capsys, command):
+    with pytest.raises(SystemExit) as exit_:
+        _script_main()([command, "--help"])
+    assert exit_.value.code == 0
+    assert "--allow-withheld" in capsys.readouterr().out
+
+
+def test_script_prints_the_guards_lines_after_every_other(clean, tmp_path, capsys):
+    s = _guarded(tmp_path)
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+        _guard_meeting(cur, city, s["cache"], "605", date(2012, 5, 1), 12, shifted={5})
+        # The PDF prints 1 to 10 less 4; the player holds 1 to 8.
+        meeting = _meeting(cur, city, "603", date(2012, 4, 3))
+        for n in range(1, 9):
+            _player(cur, meeting, f"ITEM {n}.", _title(n))
+    (s["cache"] / "603.txt").write_text(_agenda([(str(n), "", _title(n), MAYOR) for n in range(1, 11) if n != 4]))
+    assert _script_main()(["dry-run", *_args_2012(s), "--lists", str(tmp_path / "lists")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    at = lines.index(f"lists written to {tmp_path / 'lists'}: 4 files")
+    assert lines[at - 1] == "agenda-file flags: same_as_minutes=0 reads_as_minutes=0 little_text=0 date_differs=0"
+    assert lines[at + 1:] == [
+        "number-only guard: version_mismatch meetings=1 number-only rows withheld=3 of 92 rows with a marker (3.26%) "
+        "meetings with one shifted row=1",
+        "guard year 2012: version_mismatch meetings=1 number-only rows withheld=3 of 92 rows with a marker (3.26%) "
+        "meetings with one shifted row=1",
+        "version_mismatch 2012-03-06 clip 600 planned: shifted rows=2 number-only rows withheld=3: "
+        "item 2 reads as item 3 (+1), item 3 reads as item 4 (+1)",
+        "one shifted row 2012-05-01 clip 605 planned: item 5 reads as item 6 (+1); nothing withheld",
+        "parity 2012-04-03 clip 603: stored numbers=8 PDF numbers=9 stored numbers the PDF lacks at or below its "
+        "highest=1 (4) PDF numbers no stored row carries=2 (9, 10)",
+    ]
+    # The lines printed before the guard's are the ones a window with no guard prints: none of them is the guard's.
+    assert not [line for line in lines[:at + 1]
+                if line.startswith(("number-only guard", "guard year", "version_mismatch", "one shifted", "parity", "HOLD"))]
+
+
+def test_script_dry_run_of_a_held_window_exits_4_after_the_hold_line(clean, tmp_path, capsys):
+    s = _guarded(tmp_path, others=40)
+    before = _checksum()
+    hold = "HOLD: the guard withholds 5.77% of 2012's rows with a marker, above 5%"
+    assert _script_main()(["dry-run", *_args_2012(s)]) == 4
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[-1] == hold and "nothing written" in lines
+    assert not [line for line in lines if line.startswith("STOP")]
+    # Told of the ruling, the dry run still holds and says what an apply would do.
+    assert _script_main()(["dry-run", *_args_2012(s), "--allow-withheld"]) == 4
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[-2:] == [hold, "--allow-withheld: an apply writes this window though the guard holds 2012"]
+    assert _checksum() == before
+    # A window the guard does not hold has nothing to rule on: neither sub-command prints the line.
+    _delete_cities()
+    s = _guarded(tmp_path)
+    assert _script_main()(["dry-run", *_args_2012(s), "--allow-withheld"]) == 0
+    assert _script_main()(["apply", *_args_2012(s), "--allow-withheld", "--applied", str(tmp_path / "a.jsonl")]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert not [line for line in printed if line.startswith(("--allow-withheld", "HOLD"))]
+
+
+def test_script_apply_of_a_held_window_writes_only_with_allow_withheld_and_yes(clean, tmp_path, capsys):
+    s = _guarded(tmp_path, others=40)
+    path = tmp_path / "applied.jsonl"
+    before = _checksum()
+    hold = "HOLD: the guard withholds 5.77% of 2012's rows with a marker, above 5%"
+    # Without the ruling: nothing written, with or without --yes.
+    for yes in ([], ["--yes"]):
+        assert _script_main()(["apply", *_args_2012(s), "--applied", str(path), *yes]) == 4
+        lines = capsys.readouterr().out.splitlines()
+        assert lines[-1] == hold and "nothing written" in lines and "nothing written; --yes writes" not in lines
+        assert _checksum() == before and not path.exists()
+    # With it and without --yes: nothing written, and the line that says the ruling would be used.
+    assert _script_main()(["apply", *_args_2012(s), "--applied", str(path), "--allow-withheld"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "nothing written; --yes writes" in lines
+    assert lines[-2:] == [hold, "--allow-withheld: an apply writes this window though the guard holds 2012"]
+    assert _checksum() == before and not path.exists()
+    # With both: written, the withheld rows left as stored.
+    assert _script_main()(["apply", *_args_2012(s), "--applied", str(path), "--allow-withheld", "--yes"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "ALLOWED: the guard withholds more than 5% of the rows with a marker of 2012" in lines
+    assert "meetings applied=2 faulted=0 rows updated=47 items inserted=0 rows left alone by the guard=0" in lines
+    rows = _city_rows()
+    assert rows[s["g"][7]]["title"] == "ITEM 7." and rows[s["g"][7]]["description"] is None
+
+
+def test_script_passes_allow_withheld_on_only_when_given(guarded, tmp_path, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    calls: list[tuple] = []
+    real = agenda_text.plan_window
+
+    def recording(*args, **kwargs):
+        calls.append((len(args), kwargs))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(agenda_text, "plan_window", recording)
+    path = tmp_path / "applied.jsonl"
+    assert _script_main()(["dry-run", *_args_2012(guarded)]) == 0
+    assert _script_main()(["apply", *_args_2012(guarded), "--applied", str(path)]) == 0
+    assert _script_main()(["dry-run", *_args_2012(guarded), "--allow-withheld"]) == 0
+    assert _script_main()(["apply", *_args_2012(guarded), "--applied", str(path), "--allow-withheld"]) == 0
+    assert calls == [(4, {}), (4, {}), (4, {"allow_withheld": True}), (4, {"allow_withheld": True})]
+    capsys.readouterr()
+
+
+def test_the_saved_plan_of_a_window_before_2024_holds_the_guards_keys_and_its_first_line_keeps_its_six(
+        guarded, tmp_path, capsys):
+    out = tmp_path / "plan.jsonl"
+    assert _script_main()(["dry-run", *_args_2012(guarded), "--out", str(out)]) == 0
+    saved = [json.loads(line) for line in out.read_text().splitlines()]
+    assert list(saved[0]) == ["kind", "slug", "since", "until", "stop", "totals"]
+    assert saved[0]["totals"]["guard"]["version_mismatch_meetings"] == ["600"]
+    g = next(line for line in saved[1:] if line["clip"] == "600")
+    assert list(g) == ["kind", *_ENTRY_KEYS, *_M2_ENTRY_KEYS, *_M3_ENTRY_KEYS]
+    assert g["withheld"] == [guarded["g"][n] for n in (7, 8, 9)]
+    capsys.readouterr()
