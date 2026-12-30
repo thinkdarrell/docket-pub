@@ -60,6 +60,10 @@ As authored on 2026-12-30, nothing has been executed, so no milestone has a disc
   Rationale: without a record a later agent could take the date on each entry for a repeat of the heading and remove it, or "correct" the clock to AM and PM. Numbers go stale while a plan waits (`D70` in `docs/DEBT.md`), so Plan of Work gives the commands that find the next free ones and no figure.
   Date/Author: 2026-12-30, Claude (authoring).
 
+- Decision: the M1 session made the starting `./tools/verify` run and did not read it from the plan.
+  Rationale: `skills/plan-execute/SKILL.md` allows the starting run to be read from the plan only when the plan names the commit a passing run was made on; the authoring baseline under Artifacts and Notes names no commit. Run on `a70b17ae` with `git status --short` printing nothing, before any edit, it ended `verify: 113s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 113s.`, exit 0 (fast tiers 50 s, integration 29 s).
+  Date/Author: 2026-12-30, Claude (M1 session).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-30, nothing has been executed and there is no outcome to report. The milestone session writes its entry beneath this sentence.
@@ -268,6 +272,13 @@ Baseline `./tools/verify`, observed at authoring on the unchanged tree with this
     verify: all 7 checks passed in 125s.
 
 In that run the fast tiers (unit, web, services) printed `5445 passed, 5 skipped, 4 xfailed`, the integration tier `1234 passed`, and the producer suite `147 passed`. Expected after M1, not yet observed, if nothing else has merged into the branch: the fast tiers at 5449 passed, the four more being the cases of the new parametrized test, and the other two totals unchanged.
+
+M1, the tests before the template change (observed 2026-12-30, on the commit that holds the test file restated and the template as it was). The by-hand line under Concrete Steps, with `OUT` in the session's scratchpad, printed:
+
+    exit 1
+    11 failed, 109 passed, 1 warning in 24.58s
+
+The eleven `FAILED` lines named the four cases of `test_every_article_prints_the_short_date_of_its_own_day_and_then_its_time` (the page, `?kind=meeting`, `?kind=hearing`, `?kind=neighborhood`), `test_a_2027_day_lists_neighborhood_meetings_and_says_which_schedule_they_come_from`, `test_a_timed_meeting_prints_its_time_its_title_and_its_links_in_order`, `test_a_meeting_with_a_start_and_no_end_prints_the_start_alone`, `test_an_afternoon_time_reads_p_m`, `test_an_entry_with_no_time_prints_its_date_alone`, `test_a_meeting_the_calendar_calls_cancelled_is_one_article_marked_cancelled_with_the_source_named` and `test_a_neighborhood_article_carries_the_schedule_pdf_and_the_association_name`: the eleven the plan names, and every one in the page's file.
 
 ## Interfaces and Dependencies
 

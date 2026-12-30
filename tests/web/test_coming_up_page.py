@@ -15,7 +15,8 @@ Markup is read with BeautifulSoup, so an assertion is about structure and
 not about how Jinja escaped an apostrophe.
 
 Plan `birmingham-coming-up`, M7; the carried dates and what the page says of
-them are plan `birmingham-neighborhood-dates-in-2027`, M1.
+them are plan `birmingham-neighborhood-dates-in-2027`, M1; the short date in
+each entry's ``<time>`` is plan `coming-up-entries-show-their-date`, M1.
 """
 
 from __future__ import annotations
@@ -105,6 +106,11 @@ def _text(node) -> str:
 
 def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
+
+
+def _short(day: date) -> str:
+    """A day as an entry's head line prints it: "Tue, Nov 17", no leading zero and no year."""
+    return f"{day:%a}, {day:%b} {day.day}"
 
 
 def _listed(today: date = seed.TODAY):
@@ -332,6 +338,53 @@ def test_an_entry_sits_in_the_section_of_its_own_date(client, seeded):
             assert heading == f"{day:%A}, {day:%B} {day.day}, {day.year}"
 
 
+@pytest.mark.parametrize("path", [PAGE, PAGE + "?kind=meeting", PAGE + "?kind=hearing", PAGE + "?kind=neighborhood"])
+def test_every_article_prints_the_short_date_of_its_own_day_and_then_its_time(client, seeded, path):
+    """Each entry says its own day, so a reader past the day's heading still knows it."""
+
+    def clock(moment) -> str:
+        return f"{moment.hour % 12 or 12}:{moment.minute:02d} {'a.m.' if moment.hour < 12 else 'p.m.'}"
+
+    page = _page(client, path)
+    by_uid = {entry.uid: entry for entry in _listed()}
+    read = folded = unfolded = 0
+
+    for section in page.select("section.cu-day"):
+        heading = _text(section.select_one("h2"))
+        for article in section.select("article[data-entry-uid]"):
+            entry = by_uid[article["data-entry-uid"]]
+            uid = entry.uid
+            # the short date is checked against the day the article sits under
+            assert heading == f"{entry.on:%A}, {entry.on:%B} {entry.on.day}, {entry.on.year}", uid
+            (when,) = article.select("time")
+            (head,) = article.select("p.cu-entry-head")
+            assert when.parent is head, uid
+
+            if entry.starts_at is None:
+                expected = _short(entry.on)
+                stamp = entry.on.isoformat()
+            else:
+                expected = f"{_short(entry.on)} · {clock(entry.starts_at)}"
+                if entry.ends_at is not None:
+                    expected += f" to {clock(entry.ends_at)}"
+                stamp = entry.starts_at.isoformat()
+            assert _text(when) == expected, uid
+            assert when["datetime"] == stamp, uid
+            assert when["datetime"].startswith(entry.on.isoformat()), uid
+
+            read += 1
+            if article.find_parent("details") is None:
+                unfolded += 1
+            else:
+                folded += 1
+
+    assert read >= 1
+    if path in (PAGE, PAGE + "?kind=neighborhood"):
+        assert read > 100
+    if path == PAGE:
+        assert folded >= 1 and unfolded >= 1
+
+
 def test_a_days_neighborhood_meetings_sit_together_under_one_summary_after_the_rest(client, seeded):
     page = _page(client)
     listed = _listed()
@@ -398,6 +451,9 @@ def test_a_2027_day_lists_neighborhood_meetings_and_says_which_schedule_they_com
 
     article = _article(page, "na-acipco-finley-20270303@docket.pub")
     assert article["id"] == "na-acipco-finley-20270303"
+    (when,) = article.select("time")
+    assert _text(when) == "Wed, Mar 3 · 5:30 p.m."  # a date in a second year, and still no year
+    assert when["datetime"] == "2027-03-03T17:30:00-06:00"
     assert [_text(p) for p in article.select("p.cu-detail")] == ["In-Person", CARRIED]
     assert "Nothing is listed" not in _text(page)
     (section,) = page.select("section.cu-sources")
@@ -465,7 +521,7 @@ def test_a_timed_meeting_prints_its_time_its_title_and_its_links_in_order(client
     article = _article(_page(client), seeded.council)
 
     (when,) = article.select("time")
-    assert _text(when) == "9:30 a.m. to 12:00 p.m."
+    assert _text(when) == "Tue, Nov 17 · 9:30 a.m. to 12:00 p.m."
     assert when["datetime"] == "2026-11-17T09:30:00-06:00"
     assert _text(article.select_one(".cu-entry-title")) == "City Council meeting"
     links = [(_text(a), a["href"]) for a in article.select(".cu-links a")]
@@ -480,7 +536,7 @@ def test_a_meeting_with_a_start_and_no_end_prints_the_start_alone(client, seeded
     article = _article(_page(client), seeded.off)
 
     (when,) = article.select("time")
-    assert _text(when) == "9:30 a.m."
+    assert _text(when) == "Tue, Dec 1 · 9:30 a.m."
 
 
 def test_an_afternoon_time_reads_p_m(client):
@@ -488,20 +544,26 @@ def test_an_afternoon_time_reads_p_m(client):
 
     article = _article(_page(client), f"calendar-{event}@docket.pub")
 
-    assert _text(article.select_one("time")) == "3:30 p.m."
+    assert _text(article.select_one("time")) == "Mon, Nov 23 · 3:30 p.m."
     assert _text(article.select_one(".cu-entry-title")) == "Budget and Finance"
 
 
-def test_an_entry_with_no_time_has_no_time_element(client, seeded):
+def test_an_entry_with_no_time_prints_its_date_alone(client, seeded):
     page = _page(client)
 
-    for uid in (seeded.untimed, seeded.zoning, seeded.weeds):
-        assert _article(page, uid).select("time") == []
-        assert "<time" not in str(_article(page, uid))
-    # and every article that has one is an entry that has a start
-    by_uid = {entry.uid: entry for entry in _listed()}
+    for uid, text, stamp in (
+        (seeded.untimed, "Tue, Dec 8", "2026-12-08"),
+        (seeded.zoning, "Tue, Nov 24", "2026-11-24"),
+        (seeded.weeds, "Tue, Nov 17", "2026-11-17"),
+    ):
+        (when,) = _article(page, uid).select("time")
+        assert _text(when) == text
+        assert when["datetime"] == stamp
+        for absent in ("·", "a.m.", "p.m."):
+            assert absent not in _text(when)
+    # and every article has exactly one, timed or not
     for article in page.select("article[data-entry-uid]"):
-        assert bool(article.select("time")) == (by_uid[article["data-entry-uid"]].starts_at is not None)
+        assert len(article.select("time")) == 1, article["data-entry-uid"]
 
 
 def test_a_link_to_a_city_document_is_marked_external_and_one_to_docket_pub_is_not(client, seeded):
@@ -591,7 +653,7 @@ def test_a_meeting_the_calendar_calls_cancelled_is_one_article_marked_cancelled_
     assert f"meeting-{seeded.off_row}@docket.pub" not in uids
     # its title and time are what they would have been
     assert _text(article.select_one(".cu-entry-title")) == "City Council meeting"
-    assert _text(article.select_one("time")) == "9:30 a.m."
+    assert _text(article.select_one("time")) == "Tue, Dec 1 · 9:30 a.m."
 
 
 def test_no_other_article_is_marked_cancelled(client, seeded):
@@ -678,7 +740,7 @@ def test_a_neighborhood_article_carries_the_schedule_pdf_and_the_association_nam
 
     assert [(_text(a), a["href"]) for a in article.select(".cu-links a")] == [("City schedule (PDF)", seed.PDF)]
     assert _text(article.select_one(".cu-entry-title")) == "Acipco-Finley Neighborhood Association"
-    assert _text(article.select_one("time")) == "5:30 p.m."
+    assert _text(article.select_one("time")) == "Wed, Dec 2 · 5:30 p.m."
     assert _text(article.select_one("span.cu-badge")) == "Neighborhood"
     assert [_text(p) for p in article.select(".cu-detail")] == ["In-Person"]
 
