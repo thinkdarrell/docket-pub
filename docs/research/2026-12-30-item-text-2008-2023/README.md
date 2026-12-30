@@ -8,6 +8,8 @@ What is here:
 - `m0-figures.txt`: the figures of the read-only audit below, written by `m0-scripts/run.sh`. Counts, clip ids and row ids only.
 - `m2-figures.txt`: the codes, the two shares, the agenda-file flags and the consent flips of the eight local-copy years, written by `m2-scripts/run.sh`. Counts and clip ids only.
 - `m2-scripts/`: `run.sh` runs the command itself on 2009 and 2014 (the second copy, read-only) and `figures.py` over the plan saved before each year's apply and the cached texts; a second run writes the same bytes.
+- `m3-figures.txt`: the number-only guard on the eight local-copy years, before and after (the `version_mismatch` meetings, the rows withheld and their share, the meetings with one shifted row, the offsets), and the count of read rows the number-only measurement can use, written by `m3-scripts/run.sh`. Counts, dates, clip ids, row ids and item numbers only.
+- `m3-scripts/`: `run.sh` runs the command itself on 2009 and 2014 (the second copy, read-only), `figures.py` over the plan saved before each year's apply and the cached texts, and `usable_rows.py` over the existing blind readings; a second run writes the same bytes.
 - `m0-scripts/`: the programs behind the figures. `run.sh` runs them all from the worktree root and writes `m0-figures.txt`; a second run writes the same bytes. `consent_votes.py`, `section_figures.py`, `plan_figures.py` and `copy_counts.sql` read the two local copies and their run directories. `waiting_votes_listing.py` is for the directing session to run read-only on production (section 6).
 
 ## M0: the read-only audit (2026-12-30)
@@ -202,3 +204,65 @@ What the session read by eye, for the years it may (stored titles and PDF titles
 - `differs`, 29 rows read. Most are the clerk's longer notes that quote the item (`SHOULD READ ...`, `PROPOSED AMENDMENT: ...`, `ITEMS 10 AND 11 TAKEN AT THE SAME TIME` at nine words) or a title the clerk retyped with a word changed; three of 2010 are a case number alone (`P ITEM 49- ZAC2010-00064`), which the item holds, so the rule calls them `differs` and not a note; one (2010, clip 469, item 1) holds another item's text, which is M3's subject. The rule errs toward unexplained, which is the safe side.
 - `gap`, 4 rows: each is a full item text under a number the PDF does not print though it prints higher ones.
 - `addendum`: the rows read say ADDENDUM or carry a number above the PDF's last.
+
+## M3: the number-only guard on the eight local-copy years (2026-12-30)
+
+Made by the M3 session from the code at commit `71483f88`. The rule is `docket.analysis.agenda_checks`'s (`shifted_rows`, `is_version_mismatch`): a worded row is shifted when it differs from the PDF item of its own number and the match's own text comparison, asked of every other item of the same PDF, says its words are that item's; a meeting with two or more shifted rows is `version_mismatch` and its number-only rows are withheld. Six of the eight years are applied on their copy, so their figures are worked out by `m3-scripts/figures.py` from the plan saved before the apply and the cached agenda texts, with the functions the command calls. 2009 and 2014 were run through the command itself on the second copy, read-only; the script's figures for those two years equal the command's on all 11 lines compared, and every line M2's run of the same window printed is printed again unchanged (`m3-figures.txt`, section 1). For 2009 and 2014 the session printed and opened no title, PDF text or minutes line; the plans and lists of those years are under `/home/thinkdarrell/docket-pub-runs/vote-fixes/out/item-text-m3/` and were not opened. No minutes of any year were opened.
+
+| Year | Rows with a marker | Number-only rows planned, before | Meetings `version_mismatch` | Number-only rows withheld (share of rows with a marker) | Over the 5% limit | Number-only rows planned, after | Meetings with exactly one shifted row |
+|---|---|---|---|---|---|---|---|
+| 2009 | 2,219 | 1,981 | 0 | 0 (0.00%) | no | 1,981 | 0 |
+| 2010 | 2,103 | 1,819 | 1 (clip 488) | 41 (1.95%) | no | 1,778 | 1 (clip 495) |
+| 2013 | 2,724 | 46 | 0 | 0 (0.00%) | no | 46 | 2 (clips 669, 645) |
+| 2014 | 2,589 | 98 | 0 | 0 (0.00%) | no | 98 | 0 |
+| 2016 | 3,310 | 42 | 0 | 0 (0.00%) | no | 42 | 2 (clips 994, 944) |
+| 2018 | 3,062 | 6 | 0 | 0 (0.00%) | no | 6 | 0 |
+| 2021 | 2,357 | 57 | 0 | 0 (0.00%) | no | 57 | 0 |
+| 2022 | 2,418 | 133 | 0 | 0 (0.00%) | no | 133 | 2 (clips 1616, 1569) |
+
+No year is over the outline's limit of 5% of its rows with a marker, so no local year would print `HOLD:`. 2009's 1,981 are the number-only rows of its planned meetings; the command's line counts 1,991 over every meeting compared, the one skipped above 25% included.
+
+The one `version_mismatch` meeting, and the offsets of every shifted row found (the PDF's number less the stored one):
+
+| Year | Clip, date | Kind | Shifted rows | Number-only rows of the meeting |
+|---|---|---|---|---|
+| 2010 | 488, 2010-11-02 | `version_mismatch` | rows 50136 and 50137: item 36 reads as item 37 (+1), twice | 41, all withheld |
+| 2010 | 495, 2010-12-14 | one shifted row | row 49790: item 7 reads as item 6 (-1) | 1 |
+| 2013 | 669, 2013-06-11 | one shifted row | row 42047: item 18 reads as item 17 (-1) | 0 |
+| 2013 | 645, 2013-03-05 | one shifted row | row 43077: item 42 reads as item 43 (+1) | 0 |
+| 2016 | 994, 2016-09-06 | one shifted row | row 30741: item 75 reads as item 77 (+2) | 0 |
+| 2016 | 944, 2016-02-23 | one shifted row | row 32652: item 22 reads as item 17 (-5) | 0 |
+| 2022 | 1616, 2022-12-13 | one shifted row | row 8151: item 6 reads as item 5 (-1) | 0 |
+| 2022 | 1569, 2022-07-19 | one shifted row | row 9347: item 59 reads as item 58 (-1) | 0 |
+
+Nine shifted rows in eight years, none in 2009, 2014, 2018 or 2021, and none that fits more than one other item.
+
+What the session read by eye (stored titles and the cached agenda text only; no minutes), for the years it may:
+
+- Clip 488 (2010), the one `version_mismatch` meeting: **not a renumbering.** Its two shifted rows are one chapter of the video stored twice, with the same title: `ITEM 36 AFTER RECONSIDERATION` followed by the words of the agenda's item 37 (the $10,000,000.00 budget ordinance; item 36 is the $918,000.00 one). Another row of the meeting reads `CONSENT ITEM 36. ALONG WITH 37`: the two items were taken together and the clerk labelled the reconsideration with the first number and the second's text. The numberings agree everywhere else that can be checked: the stored rows carry 1 to 42 and the PDF prints 1 to 42, and the meeting's two rows matched by text are items 1 and 41, on both sides of 36. So the guard withholds 41 number-only rows whose numbers there is no reason to doubt.
+- Clip 495 (2010), one shifted row: the row labelled item 7 holds the words of item 6 (two newspaper agreements, one after the other); the 33 other worded rows match their own numbers. A clerk's slip on one row.
+- Clips 669 and 645 (2013), 1616 and 1569 (2022): each is one row holding the words of the item next to it, in a meeting whose other 32 to 79 worded rows match their own numbers. A slip on one row.
+- Clip 944 (2016): the title is a clerk's line naming two items (`ITEM 22 APPROVED PRIOR TO ITEM 17 ...` and then `P ITEM 17.` with item 17's words); the marker read is 22. Not a renumbering.
+- Clip 994 (2016): boilerplate. The PDF's item 77 is the one line `A Resolution approving the following Expense Accounts:` and the stored row 75 opens with the same words; the PDF's own item 75 is `... the following Advanced Expense Accounts:`. Cannot be told from the titles which item the row is.
+
+So on the six years that may be read the guard finds no renumbering at all, and its one firing is a false positive. 2009 and 2014 have no shifted row to read.
+
+What the figures say about the threshold, for the operator's reading (the rule is built as the outline has it and none of this changes it):
+
+- **Two shifted rows are counted by row, not by item.** Clip 488 trips the guard because one chapter is stored twice. Counted by different stored numbers, or by different PDF items, it would be one shifted row and the guard would withhold nothing in any local year.
+- **In the two years that matter the guard has almost nothing to read.** A shifted row has to be a worded row, and 2009 and 2010 are the years of bare markers. Of the 48 meetings of 2009 that hold a number-only row, 12 hold no worded row at all (425 number-only rows) and 30 hold one to four (1,231 rows); of 2010's 49, 15 hold none (546 rows) and 22 hold one to four (911 rows). In those meetings 2009 has 38 worded rows that match their own item and 51 that differ (none shifted; M2 coded 39 of the year's differing rows as clerk's notes), and 2010 has 170 that match and 59 that differ (3 shifted). The guard therefore cannot be what makes the number-only rows of 2009 and 2010 safe: it says nothing about 971 number-only rows that stand in meetings with no worded row, and its silence elsewhere rests on a handful of rows a meeting. What can speak to those rows is the measurement of section 3.3 (below) and, weakly, the worded rows that do match: where a meeting of 2009 or 2010 has a worded row, it agrees with the item of its own number far more often than it is shifted (38 against 0, and 170 against 3).
+- **The comparison, asked of other items, is fooled by boilerplate.** It needs only the first 40 letters and digits of the PDF title, and all of the title when it is shorter, and then agreement to the end of the shorter text. A PDF item whose whole title is one stock line (`A Resolution approving the advanced expense accounts of city employees.`) fits any row that opens with that line. That is clip 994's shifted row, and it is every one of the rows read whose number the PDF does not print and whose words fit another item (2010, clip 449, two rows; 2016, clips 1009, 998, 996 and 936, read by eye: expense-account resolutions added on the floor, each fitting one to three stock items). Those rows are not asked by the rule (they do not differ from an item of their own number; they have none) and are counted in `m3-figures.txt` per year: 7, 2, 2, 15, 17, 5, 4 and 1. A rule that counted them as shifted would mostly count boilerplate.
+- **The report-only parity lines are where a renumbering would show, if anywhere.** In 2009 the PDF prints a number no stored row carries in 17 meetings (119 numbers) and 139 stored rows are numbered above the PDF's highest (M2's `addendum` rows); in 2014, 8 meetings (177 numbers) and 125 rows. Whether a stored run that ends above the PDF's last number is items added on the floor or an agenda one version on cannot be told from numbers alone; that is the operator's reading at M6, from the dry run's `parity` lines.
+
+The read rows the number-only measurement can use (`m3-scripts/usable_rows.py`; a count only, the measurement is M5's). A blind reading names a true item either as a printed number (the row asked which item the vote acted on) or as `yes` to "did the consent agenda's vote adopt item N"; it counts when the sample row carries the operator's ruling other than `cannot tell`, the meeting is not a twin, and the saved plan shows a row of that meeting and number that was matched by number alone. `reserve-sample.tsv` is a sample of how votes were read and names no item.
+
+| Year | Blind rows | Name a true item, ruled, counted once | True item is a number-only row | of them "which item" | of them consent "yes" |
+|---|---|---|---|---|---|
+| 2010 | 79 | 47 | 39 | 26 | 13 |
+| 2013 | 45 | 35 | 0 | 0 | 0 |
+| 2016 | 143 | 119 | 2 | 0 | 2 |
+| 2018 | 55 | 41 | 0 | 0 | 0 |
+| 2021 | 55 | 36 | 0 | 0 | 0 |
+| 2022 | 108 | 85 | 4 | 2 | 2 |
+
+2010 has 39 usable readings, naming 38 different number-only items in 20 meetings; none is in clip 488, so the rate M5 measures will be the same with and without the guard. The outline asks for a new two-reader sample "if fewer than 30 such rows exist for 2010": 39 is over 30. Of the 39, 13 are consent readings, where the vote is the consent agenda's and its passage may hold no amount, case number or party of the one item; if M5 finds those cannot be compared by the program's three signs, the rows it can use are the 26 "which item" readings, which is under 30. The directing session should settle which count governs before M5 starts.
