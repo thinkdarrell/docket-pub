@@ -1,0 +1,174 @@
+{
+ "tests": [
+  "tests/unit/test_vote_matcher.py",
+  "tests/services/test_heading_links.py",
+  "tests/services/test_vote_number_recovery.py",
+  "tests/services/test_minutes_reread.py"
+ ],
+ "removals": [
+  {
+   "label": "matcher: the number tier is not asked where the pause holds",
+   "file": "src/docket/analysis/vote_matcher.py",
+   "find": "        (None if number_tier_paused(city_slug, meeting_date) else _try_resolution_match(vote, items))\n",
+   "replace": "        _try_resolution_match(vote, items)\n",
+   "tests": [
+    "tests/unit/test_vote_matcher.py"
+   ]
+  },
+  {
+   "label": "matcher: the pause is for the cities named, not for every city",
+   "file": "src/docket/analysis/vote_matcher.py",
+   "find": "        city_slug in NUMBER_TIER_PAUSED_CITIES\n",
+   "replace": "        True\n",
+   "tests": [
+    "tests/unit/test_vote_matcher.py",
+    "tests/services/test_vote_number_recovery.py"
+   ]
+  },
+  {
+   "label": "matcher: a meeting with no date is not paused",
+   "file": "src/docket/analysis/vote_matcher.py",
+   "find": "        and meeting_date is not None\n        and meeting_date < NUMBER_TIER_PAUSED_BEFORE\n",
+   "replace": "        and (meeting_date is None or meeting_date < NUMBER_TIER_PAUSED_BEFORE)\n",
+   "tests": [
+    "tests/unit/test_vote_matcher.py"
+   ]
+  },
+  {
+   "label": "matcher: a meeting of the day or later is not paused",
+   "file": "src/docket/analysis/vote_matcher.py",
+   "find": "        and meeting_date is not None\n        and meeting_date < NUMBER_TIER_PAUSED_BEFORE\n",
+   "replace": "        and meeting_date is not None\n",
+   "tests": [
+    "tests/unit/test_vote_matcher.py"
+   ]
+  },
+  {
+   "label": "matcher: the day is 2024-01-01, not a day earlier",
+   "file": "src/docket/analysis/vote_matcher.py",
+   "find": "NUMBER_TIER_PAUSED_BEFORE = date(2024, 1, 1)\n",
+   "replace": "NUMBER_TIER_PAUSED_BEFORE = date(2023, 12, 31)\n",
+   "tests": [
+    "tests/unit/test_vote_matcher.py"
+   ]
+  },
+  {
+   "label": "matcher: the day is 2024-01-01, not a day later",
+   "file": "src/docket/analysis/vote_matcher.py",
+   "find": "NUMBER_TIER_PAUSED_BEFORE = date(2024, 1, 1)\n",
+   "replace": "NUMBER_TIER_PAUSED_BEFORE = date(2024, 1, 2)\n",
+   "tests": [
+    "tests/unit/test_vote_matcher.py"
+   ]
+  },
+  {
+   "label": "matcher: the set of paused cities holds birmingham",
+   "file": "src/docket/analysis/vote_matcher.py",
+   "find": "NUMBER_TIER_PAUSED_CITIES = frozenset({\"birmingham\"})\n",
+   "replace": "NUMBER_TIER_PAUSED_CITIES = frozenset()\n",
+   "tests": [
+    "tests/unit/test_vote_matcher.py"
+   ]
+  },
+  {
+   "label": "matcher: _match_substantive gives the slug of the meeting's city",
+   "file": "src/docket/analysis/vote_matcher.py",
+   "find": "meeting_date=meeting[\"meeting_date\"], city_slug=meeting[\"city_slug\"],\n",
+   "replace": "meeting_date=meeting[\"meeting_date\"], city_slug=None,\n",
+   "tests": [
+    "tests/unit/test_vote_matcher.py"
+   ]
+  },
+  {
+   "label": "matcher: city_slug is a keyword with no default",
+   "file": "src/docket/analysis/vote_matcher.py",
+   "find": "    city_slug: str | None,\n) -> tuple[int, float, str] | None:\n",
+   "replace": "    city_slug: str | None = None,\n) -> tuple[int, float, str] | None:\n",
+   "tests": [
+    "tests/unit/test_vote_matcher.py"
+   ]
+  },
+  {
+   "label": "heading listing: next_match is asked with the city's slug",
+   "file": "src/docket/services/heading_links.py",
+   "find": "meeting_date=vote[\"meeting_date\"], city_slug=vote[\"city_slug\"])\n",
+   "replace": "meeting_date=vote[\"meeting_date\"], city_slug=None)\n",
+   "tests": [
+    "tests/services/test_heading_links.py"
+   ]
+  },
+  {
+   "label": "recovery: would_link counts no vote the pause covers",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "            if number_tier_paused(slug, vote[\"meeting_date\"]):\n                continue\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_number_recovery.py"
+   ]
+  },
+  {
+   "label": "recovery: would_link is withheld only in a city the pause names",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "            if number_tier_paused(slug, vote[\"meeting_date\"]):\n                continue\n",
+   "replace": "            if vote[\"meeting_date\"] is not None and vote[\"meeting_date\"] < date(2024, 1, 1):\n                continue\n",
+   "tests": [
+    "tests/services/test_vote_number_recovery.py"
+   ]
+  },
+  {
+   "label": "recovery: _next_match hands the owner of the tier order the city's slug",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "                              meeting_date=meeting_date, city_slug=city_slug)\n",
+   "replace": "                              meeting_date=meeting_date, city_slug=None)\n",
+   "tests": [
+    "tests/services/test_vote_number_recovery.py",
+    "tests/services/test_minutes_reread.py"
+   ]
+  },
+  {
+   "label": "recovery: the link listing gives _next_match the city's slug",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "            city_slug=slug)\n",
+   "replace": "            city_slug=None)\n",
+   "tests": [
+    "tests/services/test_vote_number_recovery.py"
+   ]
+  },
+  {
+   "label": "recovery: _next_match's city_slug has no default",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "                city_slug: str | None):\n",
+   "replace": "                city_slug: str | None = None):\n",
+   "tests": [
+    "tests/services/test_vote_number_recovery.py"
+   ]
+  },
+  {
+   "label": "recovery: found_again is asked of the number tier itself, pause or no pause",
+   "file": "src/docket/services/vote_number_recovery.py",
+   "find": "        record[\"found_again\"] = again is not None and again[0] == item_id\n",
+   "replace": "        record[\"found_again\"] = (again is not None and again[0] == item_id\n                                 and not number_tier_paused(slug, vote[\"meeting_date\"]))\n",
+   "tests": [
+    "tests/services/test_vote_number_recovery.py"
+   ]
+  },
+  {
+   "label": "re-read: the link rule is asked without the meeting's date, so the pause hides no link",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "                            archived=archived[vote[\"meeting_id\"]], meeting_date=None, city_slug=slug)\n",
+   "replace": "                            archived=archived[vote[\"meeting_id\"]],\n                            meeting_date=held_on[vote[\"meeting_id\"]], city_slug=slug)\n",
+   "tests": [
+    "tests/services/test_minutes_reread.py"
+   ]
+  },
+  {
+   "label": "re-read: the next match of a vote left with no link is asked with the city's slug",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "                            meeting_date=held_on[vote[\"meeting_id\"]], city_slug=slug)\n",
+   "replace": "                            meeting_date=held_on[vote[\"meeting_id\"]], city_slug=None)\n",
+   "tests": [
+    "tests/services/test_minutes_reread.py"
+   ]
+  }
+ ]
+}

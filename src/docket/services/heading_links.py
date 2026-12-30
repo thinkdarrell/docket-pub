@@ -40,7 +40,11 @@ answers, the one owner of the matcher's tiers and their order, over the rows
 of the vote's meeting that are not headings and, for a clip, without the
 item-number tier, and, for a meeting held before 2024-01-01 (`TEXT_TIERS_FROM`
 of that module, given the meeting's date), without the shared-facts and
-title's-words tiers: the item, with the method; or `consent block` for a vote the
+title's-words tiers, and, for a meeting before 2024-01-01 of a city the pause
+of the number tier names (`number_tier_paused` of that module, given the
+city's slug and the meeting's date; Birmingham, decision `0178`), without the
+resolution-number tier either, so that a vote of such a clip gets None from
+every tier: the item, with the method; or `consent block` for a vote the
 consent matcher would take up, which is not predicted further; or None. None
 also for a vote that has another active link the hide leaves
 (`other_active_links`, the vote's active links that are not themselves
@@ -216,7 +220,7 @@ def _next_match(vote: dict, items: list[dict], surnames: set[str]):
     if _classify_vote(vote) != "substantive":
         return CONSENT_BLOCK
     result = first_tier_match(vote, items, council_surnames=surnames, archived=is_archived_meeting(vote["clip"]),
-                              meeting_date=vote["meeting_date"])
+                              meeting_date=vote["meeting_date"], city_slug=vote["city_slug"])
     if not result:
         return None
     chosen = next(item for item in items if item["id"] == result[0])
@@ -326,7 +330,8 @@ def _read_listing(cur, slug: str) -> dict:
             link["proposed"] = link["heading_sign"] and link["text_sign"]
             if not row["other_active_links"]:
                 link["next_match"] = _next_match(
-                    {**vote, "clip": row["clip"], "meeting_date": row["meeting_date"]}, items_by_meeting.get(row["meeting_id"], []),
+                    {**vote, "clip": row["clip"], "meeting_date": row["meeting_date"], "city_slug": slug},
+                    items_by_meeting.get(row["meeting_id"], []),
                     surnames.get(row["meeting_id"], set()))
         links.append(link)
     return {"slug": slug, "links": links, "groups": _groups(links)}

@@ -718,7 +718,7 @@ def _plan_meeting(meeting: dict, rows: list[dict], text: str, roster, withheld: 
     return [entry for _, entry in placed], not rest
 
 
-def _plan_links(planned: list[dict]) -> None:
+def _plan_links(planned: list[dict], slug: str) -> None:
     """The links of each tally-corrected vote, and the next match of a vote left with no active link.
 
     Asked of the matcher's own tiers (`_next_match` of the recovery) with
@@ -735,6 +735,13 @@ def _plan_links(planned: list[dict]) -> None:
     docket.analysis.vote_matcher): that cut is on what the daily matching
     files, and hides no link here. The `next_match` of a vote left with no
     active link foretells the daily matching and is asked with the date.
+
+    Both asks give `slug`, the city's. The matcher does not ask the
+    resolution-number tier of a meeting before 2024 of a city its pause
+    names (`number_tier_paused` in docket.analysis.vote_matcher; Birmingham,
+    decision `0178`), and that pause needs the date: the link rule, asked
+    without it, still asks the number tier in a meeting of any year, and
+    the `next_match`, asked with it, does not.
     """
     looked = [vote for meeting in planned for vote in meeting["votes"] if vote["kind"] in (TALLY_CORRECTED, NEW)]
     if not looked:
@@ -787,7 +794,7 @@ def _plan_links(planned: list[dict]) -> None:
         # What the matcher's tiers, every one, name for the vote had it no link at all.
         match = _next_match(asked, items.get(vote["meeting_id"], []),
                             surnames.get(vote["meeting_id"], set()), None, [],
-                            archived=archived[vote["meeting_id"]], meeting_date=None)
+                            archived=archived[vote["meeting_id"]], meeting_date=None, city_slug=slug)
         own = links.get(vote["id"], []) if vote["kind"] == TALLY_CORRECTED else []
         for link in own:
             if link["is_manual"]:
@@ -808,7 +815,7 @@ def _plan_links(planned: list[dict]) -> None:
         match = _next_match(asked, items.get(vote["meeting_id"], []),
                             surnames.get(vote["meeting_id"], set()), None, [],
                             archived=archived[vote["meeting_id"]],
-                            meeting_date=held_on[vote["meeting_id"]])
+                            meeting_date=held_on[vote["meeting_id"]], city_slug=slug)
         if match is None:
             vote["next_match"] = NO_MATCH
         elif match == CONSENT_BLOCK:
@@ -935,7 +942,7 @@ def plan_reread(slug: str, cache_dir: Path, clips: list[str] | None = None,
             entry["votes"], entry["write"] = _plan_meeting(meeting, rows, text, roster, withheld)
             entry["state"] = MINUTES_READ if entry["write"] else NOT_WRITTEN
             entry["stored_votes"] = len(rows)
-    _plan_links(planned)
+    _plan_links(planned, slug)
 
     for meeting in planned:
         counts["meetings"] += 1
