@@ -14,7 +14,9 @@ names docket_test_*).
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
+from pathlib import Path
 
 import pytest
 import requests
@@ -800,11 +802,21 @@ def _window_args(s: dict | None = None, slug: str = SLUG) -> list[str]:
     return args + (["--cache", str(s["cache"])] if s else [])
 
 
+def _lines_before_m2(capsys) -> list[str]:
+    """The lines `dry-run` and `apply` printed before the agenda-file check and the explained
+    share existed: everything up to the line that opens what plan `birmingham-item-text-2008-2023`,
+    M2, added after them. The tests of that milestone, at the end of this file, pin that the lines
+    cut off here come last and that nothing before them changed."""
+    lines = capsys.readouterr().out.splitlines()
+    opening = [n for n, line in enumerate(lines) if line.startswith("unexplained=")]
+    return lines[:opening[0]] if opening else lines
+
+
 def test_dry_run_prints_the_totals_and_writes_nothing(seeded, capsys):
     before = _checksum()
     assert _script_main()(["dry-run", *_window_args(seeded)]) == 0
     assert _checksum() == before
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert lines[0] == f"city={SLUG} window=2024-01-01..2026-12-31 meetings=9"
     assert lines[1] == "planned=3 skipped=6"
     assert "skipped, no agenda=1" in lines and "skipped, number twice in PDF=1" in lines
@@ -850,7 +862,7 @@ def test_dry_run_above_the_threshold_exits_4_with_the_stop_line(seeded, tmp_path
     before = _checksum()
     out = tmp_path / "plan.jsonl"
     assert _script_main()(["dry-run", *_window_args(seeded), "--out", str(out)]) == 4
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert lines[-1] == "STOP: unmatched share 9.38% is above 5%"
     assert lines[-2] == "nothing written"
     assert "skipped: 2025-03-04 clip 1800 unmatched share above 25%" in lines
@@ -863,7 +875,7 @@ def test_dry_run_of_a_window_with_no_meeting_prints_zero(clean, tmp_path, capsys
     with db_cursor() as cur:
         _city(cur, EDGE_SLUG)
     assert _script_main()(["dry-run", *_window_args(slug=EDGE_SLUG), "--cache", str(tmp_path / "none")]) == 0
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert lines[0] == f"city={EDGE_SLUG} window=2024-01-01..2026-12-31 meetings=0"
     assert "unmatched=0 of 0 rows with a marker (0.00%)" in lines
     assert lines[-1] == "nothing written"
@@ -1809,7 +1821,7 @@ def test_script_apply_without_yes_prints_the_totals_and_writes_nothing(written_b
     path = tmp_path / "applied.jsonl"
     assert _script_main()(_apply_args(s, path)) == 0
     assert _checksum() == before and not path.exists()
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert lines[0] == f"city={SLUG} window=2024-01-01..2026-12-31 meetings=9"
     assert "rows that would change=28 (2024=2, 2025=25, 2026=1)" in lines and "items to insert=1" in lines
     assert lines[-1] == "nothing written; --yes writes"
@@ -1819,7 +1831,7 @@ def test_script_apply_with_yes_writes_and_prints_each_meeting(written_by_ai, tmp
     s = written_by_ai
     path = tmp_path / "applied.jsonl"
     assert _script_main()([*_apply_args(s, path), "--yes"]) == 0
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     # The dry run's totals first, then the apply's own lines.
     assert lines[0] == f"city={SLUG} window=2024-01-01..2026-12-31 meetings=9"
     assert "rows that would change=28 (2024=2, 2025=25, 2026=1)" in lines
@@ -1832,7 +1844,7 @@ def test_script_apply_with_yes_writes_and_prints_each_meeting(written_by_ai, tmp
 
     # Again: the plan is read from the database as it now stands, and nothing is left to write.
     assert _script_main()([*_apply_args(s, path), "--yes"]) == 0
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert "rows that would change=0 ()" in lines
     assert "meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0" in lines
 
@@ -1844,7 +1856,7 @@ def test_script_apply_exits_4_when_the_plan_says_stop(written_by_ai, tmp_path, c
     path = tmp_path / "applied.jsonl"
     for yes in ([], ["--yes"]):
         assert _script_main()([*_apply_args(s, path), *yes]) == 4
-        lines = capsys.readouterr().out.splitlines()
+        lines = _lines_before_m2(capsys)
         assert lines[-1] == "STOP: unmatched share 9.38% is above 5%"
         assert _checksum() == before and not path.exists()
 
@@ -2006,6 +2018,10 @@ _TOTALS_KEYS = [
 ]
 _ENTRY_KEYS = ["meeting_id", "clip", "date", "status", "reason", "rows_by_outcome", "changes", "unmatched",
                "inserts", "merge_groups"]
+# The keys plan `birmingham-item-text-2008-2023`, M2, added after them, whatever arguments are given.
+_M2_TOTALS_KEYS = ["rows_by_code", "unexplained_rows", "unexplained_share", "by_year", "agenda_flags"]
+_M2_ENTRY_KEYS = ["agenda_flags", "marker_rows", "rows_by_code", "unmatched_share", "unexplained_share"]
+_M2_UNMATCHED_KEYS = ["code", "pdf_body"]
 
 
 @pytest.fixture
@@ -2061,9 +2077,9 @@ def test_plan_without_insert_empty_skips_a_meeting_with_no_stored_item(empty):
         "1714": "not fetched", "1715": "fetch failed"}
     assert plan["totals"]["meetings_skipped"] == {"no stored items": 3, "not fetched": 1, "fetch failed": 1}
     assert (plan["totals"]["meetings_planned"], plan["totals"]["items_to_insert"]) == (1, 0)
-    # The plan is the one the code gave before the argument existed: no new key anywhere.
-    assert list(plan["totals"]) == _TOTALS_KEYS
-    assert all(list(m) == _ENTRY_KEYS for m in plan["meetings"])
+    # The plan is the one the code gave before the argument existed: no key of the argument's anywhere.
+    assert list(plan["totals"]) == _TOTALS_KEYS + _M2_TOTALS_KEYS
+    assert all(list(m) == _ENTRY_KEYS + _M2_ENTRY_KEYS for m in plan["meetings"])
     # And the argument given as False is the argument not given.
     assert _plan_empty(empty, insert_empty=False) == plan
 
@@ -2140,7 +2156,7 @@ def test_a_meeting_that_has_stored_rows_is_planned_the_same_with_and_without_ins
     with_, without = _plan_empty(empty, insert_empty=True), _plan_empty(empty)
     assert _by_clip(with_)["1712"] == _by_clip(without)["1712"]
     assert _by_clip(with_)["1712"]["status"] == "planned" and len(_by_clip(with_)["1712"]["changes"]) == 2
-    assert list(_by_clip(with_)["1712"]) == _ENTRY_KEYS
+    assert list(_by_clip(with_)["1712"]) == _ENTRY_KEYS + _M2_ENTRY_KEYS
 
 
 def test_every_meeting_of_the_seeded_city_but_the_one_with_no_stored_item_is_planned_the_same(seeded):
@@ -2189,7 +2205,7 @@ def test_script_dry_run_with_insert_empty_prints_each_meeting_given_items(empty,
     out = tmp_path / "plan.jsonl"
     assert _script_main()(["dry-run", *_window_args(empty), "--insert-empty", "--out", str(out)]) == 0
     assert _checksum() == before
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert "planned=2 skipped=4" in lines and "items to insert=3" in lines
     at = lines.index("meetings with no stored item given the agenda's items=1 items=3")
     assert lines[at + 1] == "  clip 1710 2024-04-02 items=3 consent=1"
@@ -2205,7 +2221,7 @@ def test_script_dry_run_with_insert_empty_and_no_such_meeting_prints_zero(seeded
     with db_cursor() as cur:
         cur.execute("DELETE FROM meetings WHERE id = %s", (seeded["no_items"],))
     assert _script_main()(["dry-run", *_window_args(seeded), "--insert-empty"]) == 0
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert lines[-2:] == ["meetings with no stored item given the agenda's items=0 items=0", "nothing written"]
 
 
@@ -2230,8 +2246,8 @@ def test_script_without_insert_empty_does_what_it_did(empty, tmp_path, capsys, m
     assert "meetings with no stored item" not in printed
     # The saved plan holds the keys it held, and no other.
     saved = [json.loads(line) for line in out.read_text().splitlines()]
-    assert list(saved[0]["totals"]) == _TOTALS_KEYS
-    assert all(list(line) == ["kind", *_ENTRY_KEYS] for line in saved[1:])
+    assert list(saved[0]["totals"]) == _TOTALS_KEYS + _M2_TOTALS_KEYS
+    assert all(list(line) == ["kind", *_ENTRY_KEYS, *_M2_ENTRY_KEYS] for line in saved[1:])
 
     assert _script_main()([*_apply_args(s, path), "--yes"]) == 0
     printed = capsys.readouterr().out
@@ -2264,12 +2280,12 @@ def test_script_apply_with_insert_empty_writes_only_with_yes_and_a_second_apply_
     before = _checksum()
     assert _script_main()([*_apply_args(s, path), "--insert-empty"]) == 0
     assert _checksum() == before and not path.exists()
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert lines[-3:] == ["meetings with no stored item given the agenda's items=1 items=3",
                           "  clip 1710 2024-04-02 items=3 consent=1", "nothing written; --yes writes"]
 
     assert _script_main()([*_apply_args(s, path), "--insert-empty", "--yes"]) == 0
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert "meetings with no stored item given the agenda's items=1 items=3" in lines
     assert "2024-04-02 clip 1710 updated=0 inserted=3 left alone by the guard=0" in lines
     assert "meetings applied=2 faulted=0 rows updated=2 items inserted=3 rows left alone by the guard=0" in lines
@@ -2277,7 +2293,7 @@ def test_script_apply_with_insert_empty_writes_only_with_yes_and_a_second_apply_
     after = _checksum()
 
     assert _script_main()([*_apply_args(s, tmp_path / "applied-2.jsonl"), "--insert-empty", "--yes"]) == 0
-    lines = capsys.readouterr().out.splitlines()
+    lines = _lines_before_m2(capsys)
     assert "meetings with no stored item given the agenda's items=0 items=0" in lines
     assert "meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0" in lines
     assert _checksum() == after and not (tmp_path / "applied-2.jsonl").exists()
@@ -2289,3 +2305,643 @@ def test_script_requeue_example_names_the_queued_file():
     examples = [line.strip() for line in script.__doc__.splitlines()
                 if line.strip().startswith("python scripts/match_agenda_text.py requeue")]
     assert len(examples) == 2 and all("--queued agenda-text-queued.jsonl" in line for line in examples)
+
+
+# --- the agenda-file check and the explained share (plan `birmingham-item-text-2008-2023`, M2) ---
+#
+# `plan_window` asks of each cached agenda text whether it is an agenda, gives
+# every unmatched row one of four codes, and counts the share of rows with a
+# marker that is unmatched (the raw share, as before) and the share that is
+# unmatched and unexplained. Without a new argument no meeting is skipped that
+# was not skipped before and no row is planned differently: the plan gains keys
+# and the two sub-commands print more lines after the ones they printed.
+
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "agenda_text"
+# What the seeded city's saved plan and dry run were at the commit before the milestone's code,
+# ids replaced by the fixture's names. Written by the old code; see `_saved_plan_before_m2`.
+PLAN_BEFORE_M2 = FIXTURES / "seeded-2024-2026-plan-before-m2.jsonl"
+DRY_RUN_BEFORE_M2 = FIXTURES / "seeded-2024-2026-dry-run-before-m2.txt"
+_SEEDED_MEETINGS = ("a", "b", "c", "no_agenda", "fetch_failed", "not_fetched", "no_marker", "no_items", "number_twice")
+
+NOTE = "WITHDRAWN"
+ANOTHER = "An Ordinance of another matter altogether, which is number %d"
+ON_THE_FLOOR = "A Resolution the council added on the floor"
+
+
+def _item_names(s: dict) -> dict:
+    return {value: name for name, value in s.items() if name != "cache" and name not in _SEEDED_MEETINGS}
+
+
+def _saved_plan_before_m2(path, s: dict) -> str:
+    """A saved plan of the seeded city less the keys M2 added, its ids replaced by the fixture's names."""
+    names = _item_names(s)
+    lines = [json.loads(line) for line in path.read_text().splitlines()]
+    for key in _M2_TOTALS_KEYS:
+        lines[0]["totals"].pop(key, None)
+    for value in lines[0]["totals"]["values_to_become_empty"]:
+        value["id"] = names[value["id"]]
+    for line in lines[1:]:
+        for key in _M2_ENTRY_KEYS:
+            line.pop(key, None)
+        line["meeting_id"] = f"meeting of clip {line['clip']}"
+        for row in line["changes"] + line["unmatched"]:
+            row["id"] = names[row["id"]]
+        for row in line["unmatched"]:
+            for key in _M2_UNMATCHED_KEYS:
+                row.pop(key, None)
+        line["merge_groups"] = [[names[i] for i in group] for group in line["merge_groups"]]
+    return "".join(json.dumps(line) + "\n" for line in lines)
+
+
+def _dry_run_before_m2(lines: list[str], s: dict) -> str:
+    names = _item_names(s)
+    return "".join(re.sub(r"item (\d+) ", lambda found: f"item {names[int(found.group(1))]} ", line) + "\n"
+                   for line in lines)
+
+
+def test_a_window_of_2024_to_2026_is_planned_as_it_was_before_the_checks(seeded, tmp_path, capsys):
+    """2024 to 2026 are applied on production: the plan of such a window may gain keys and nothing else."""
+    out = tmp_path / "plan.jsonl"
+    assert _script_main()(["dry-run", *_window_args(seeded), "--out", str(out)]) == 0
+    assert _saved_plan_before_m2(out, seeded) == PLAN_BEFORE_M2.read_text()
+    # No meeting is skipped for a new reason, and the plan itself says the same of every row.
+    plan = _plan(seeded)
+    assert {m["clip"]: (m["status"], m["reason"]) for m in plan["meetings"]} == {
+        "1931": ("planned", None), "1993": ("planned", None), "1700": ("planned", None),
+        "1650": ("skipped", "no agenda"), "1651": ("skipped", "fetch failed"), "1652": ("skipped", "not fetched"),
+        "1653": ("skipped", "no marker found in the text"), "1654": ("skipped", "no stored items"),
+        "1655": ("skipped", "number twice in PDF")}
+    assert plan["stop"] is False
+
+
+def test_the_saved_plan_differs_from_what_it_was_only_by_the_added_keys(seeded, tmp_path, capsys):
+    out = tmp_path / "plan.jsonl"
+    assert _script_main()(["dry-run", *_window_args(seeded), "--out", str(out)]) == 0
+    saved = [json.loads(line) for line in out.read_text().splitlines()]
+    before = [json.loads(line) for line in PLAN_BEFORE_M2.read_text().splitlines()]
+    assert list(saved[0]) == list(before[0]) == ["kind", "slug", "since", "until", "stop", "totals"]
+    assert list(saved[0]["totals"]) == list(before[0]["totals"]) + _M2_TOTALS_KEYS
+    for now, then in zip(saved[1:], before[1:], strict=True):
+        assert list(now) == list(then) + _M2_ENTRY_KEYS
+        for row, row_then in zip(now["unmatched"], then["unmatched"], strict=True):
+            assert list(row) == list(row_then) + _M2_UNMATCHED_KEYS
+        for row, row_then in zip(now["changes"], then["changes"], strict=True):
+            assert list(row) == list(row_then) and list(row["new"]) == list(row_then["new"])
+
+
+def test_the_lines_printed_before_the_checks_are_printed_first_and_unchanged(seeded, tmp_path, capsys):
+    assert _script_main()(["dry-run", *_window_args(seeded)]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    before = DRY_RUN_BEFORE_M2.read_text().splitlines()
+    assert _dry_run_before_m2(printed[:len(before)], seeded) == DRY_RUN_BEFORE_M2.read_text()
+    # What follows them is new, and opens with the window's unexplained share.
+    assert printed[len(before)] == "unexplained=0 of 28 rows with a marker (0.00%)"
+    assert len(printed) > len(before) + 1
+
+    # `apply` without --yes: the same lines, its own last line in place of the dry run's, then the new ones.
+    assert _script_main()(_apply_args(seeded, tmp_path / "applied.jsonl")) == 0
+    applied = capsys.readouterr().out.splitlines()
+    assert applied[:len(before)] == printed[:len(before) - 1] + ["nothing written; --yes writes"]
+    assert applied[len(before):] == printed[len(before):]
+
+
+def test_apply_with_yes_prints_the_new_lines_after_its_own(seeded, tmp_path, capsys):
+    assert _script_main()(["dry-run", *_window_args(seeded)]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    new = printed[printed.index("nothing written") + 1:]
+    assert _script_main()([*_apply_args(seeded, tmp_path / "applied.jsonl"), "--yes"]) == 0
+    applied = capsys.readouterr().out.splitlines()
+    last_of_its_own = max(n for n, line in enumerate(applied) if line.startswith("database size before="))
+    assert applied[last_of_its_own + 1:] == new
+    assert "meetings applied=3 faulted=0 rows updated=28 items inserted=1 rows left alone by the guard=0" \
+        in applied[:last_of_its_own]
+    assert not any(line.startswith("unexplained=") for line in applied[:last_of_its_own])
+
+
+def _dated(text: str, day_line: str) -> str:
+    """An agenda whose header prints a date."""
+    return text.replace("MINUTES NOT READY", f"{day_line}\nMINUTES NOT READY", 1)
+
+
+def _coded_meeting(cur, city: int, cache, clip: str, day: date, rows: int, *, notes=(), differs=(), gaps=(),
+                   bare_addenda=(), on_the_floor: int = 0) -> dict:
+    """A meeting of player rows 1 to `rows` against a PDF that prints the same numbers less `gaps`.
+
+    `notes` hold a clerk's note in place of the text, `differs` another item's text, `bare_addenda`
+    are bare markers that say ADDENDUM, and `on_the_floor` more rows follow numbered above the PDF's
+    highest. The ids are returned by number.
+    """
+    meeting = _meeting(cur, city, clip, day)
+    ids = {"meeting": meeting}
+    for n in range(1, rows + 1):
+        if n in notes:
+            ids[n] = _player(cur, meeting, f"ITEM {n}.", NOTE)
+        elif n in differs:
+            ids[n] = _player(cur, meeting, f"ITEM {n}.", ANOTHER % n)
+        elif n in bare_addenda:
+            ids[n] = _row(cur, meeting, f"ADDENDUM ITEM {n}.")
+        else:
+            ids[n] = _player(cur, meeting, f"ITEM {n}.", _title(n))
+    for n in range(rows + 1, rows + 1 + on_the_floor):
+        ids[n] = _player(cur, meeting, f"ITEM {n}.", ON_THE_FLOOR)
+    (cache / f"{clip}.txt").write_text(
+        _agenda([(str(n), "", _title(n), MAYOR) for n in range(1, rows + 1) if n not in gaps]))
+    return ids
+
+
+@pytest.fixture
+def coded(clean, tmp_path):
+    """Two meetings of 2025 and one of 2024 whose unmatched rows are of every code.
+
+    X (clip 1810, 2025): 21 rows with a marker; item 15 is not printed (gap), 17 holds a clerk's
+    note, 18 another item's text (differs), 19 is a bare addendum marker, 21 was added on the floor
+    (addendum): 5 unmatched, 2 of them unexplained. Y (clip 1811, 2025): 10 rows, all matched.
+    Z (clip 1750, 2024): 10 rows, one clerk's note.
+    """
+    cache, minutes = tmp_path / "cache", tmp_path / "minutes"
+    cache.mkdir()
+    minutes.mkdir()
+    s: dict = {"cache": cache, "minutes": minutes}
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+        s["x"] = _coded_meeting(cur, city, cache, "1810", date(2025, 3, 4), 20, notes={17}, differs={18}, gaps={15},
+                                bare_addenda={19}, on_the_floor=1)
+        s["y"] = _coded_meeting(cur, city, cache, "1811", date(2025, 3, 11), 10)
+        s["z"] = _coded_meeting(cur, city, cache, "1750", date(2024, 6, 4), 10, notes={4})
+    return s
+
+
+def _plan_coded(s: dict, **more) -> dict:
+    from docket.services.agenda_text import plan_window
+
+    return plan_window(SLUG, SINCE, UNTIL, s["cache"], **more)
+
+
+def test_plan_gives_each_unmatched_row_its_code(coded):
+    plan = _plan_coded(coded)
+    x = _by_clip(plan)["1810"]
+    ids = coded["x"]
+    assert {(u["id"], u["outcome"], u["code"]) for u in x["unmatched"]} == {
+        (ids[15], "not_in_pdf", "gap"), (ids[17], "text_differs", "clerk_note"), (ids[18], "text_differs", "differs"),
+        (ids[19], "addendum_bare", "addendum"), (ids[21], "not_in_pdf", "addendum")}
+    by_id = {u["id"]: u for u in x["unmatched"]}
+    # The PDF item a worded row was compared with, whole: the title and what follows it.
+    assert by_id[ids[17]]["pdf_title"] == _title(17) and by_id[ids[17]]["pdf_body"] == _title(17) + MAYOR
+    assert by_id[ids[15]]["pdf_title"] is None and by_id[ids[15]]["pdf_body"] is None
+    # A row with a code is planned no change: it keeps what it holds.
+    assert not {c["id"] for c in x["changes"]} & set(by_id)
+    assert len(x["changes"]) == 16
+
+
+def test_plan_counts_the_codes_and_both_shares_per_meeting_per_year_and_over_the_window(coded):
+    plan = _plan_coded(coded)
+    meetings = _by_clip(plan)
+    x, y, z = meetings["1810"], meetings["1811"], meetings["1750"]
+    assert x["rows_by_code"] == {"addendum": 2, "clerk_note": 1, "gap": 1, "differs": 1}
+    assert (x["marker_rows"], x["unmatched_share"], x["unexplained_share"]) == (
+        21, pytest.approx(5 / 21), pytest.approx(2 / 21))
+    assert y["rows_by_code"] == {"addendum": 0, "clerk_note": 0, "gap": 0, "differs": 0}
+    assert (y["marker_rows"], y["unmatched_share"], y["unexplained_share"]) == (10, 0.0, 0.0)
+    assert z["rows_by_code"] == {"addendum": 0, "clerk_note": 1, "gap": 0, "differs": 0}
+    assert (z["marker_rows"], z["unmatched_share"], z["unexplained_share"]) == (10, pytest.approx(0.1), 0.0)
+
+    totals = plan["totals"]
+    assert totals["rows_by_code"] == {"addendum": 2, "clerk_note": 2, "gap": 1, "differs": 1}
+    assert (totals["unmatched_rows"], totals["unexplained_rows"], totals["marker_rows"]) == (6, 2, 41)
+    assert totals["unmatched_share"] == pytest.approx(6 / 41)
+    assert totals["unexplained_share"] == pytest.approx(2 / 41)
+    assert list(totals["by_year"]) == [2024, 2025]
+    assert totals["by_year"][2025] == {
+        "marker_rows": 31, "unmatched_rows": 5, "unmatched_share": pytest.approx(5 / 31), "unexplained_rows": 2,
+        "unexplained_share": pytest.approx(2 / 31),
+        "rows_by_code": {"addendum": 2, "clerk_note": 1, "gap": 1, "differs": 1}, "consent_flips": 0}
+    assert totals["by_year"][2024] == {
+        "marker_rows": 10, "unmatched_rows": 1, "unmatched_share": pytest.approx(0.1), "unexplained_rows": 0,
+        "unexplained_share": 0.0,
+        "rows_by_code": {"addendum": 0, "clerk_note": 1, "gap": 0, "differs": 0}, "consent_flips": 0}
+    # The stop line is the raw share's, as before.
+    assert plan["stop"] is True and plan["explained_allowed"] is False
+
+
+def test_the_shares_count_a_meeting_skipped_for_its_share_and_the_flips_only_planned_meetings(coded):
+    with db_cursor() as cur:
+        # W: 4 rows, 2 of them another item's text: skipped above 25%. V: one row stored as consent the PDF does not mark.
+        w = _coded_meeting(cur, _city(cur, SLUG), coded["cache"], "1812", date(2025, 4, 1), 4, differs={1, 2})
+        cur.execute("UPDATE agenda_items SET is_consent = TRUE WHERE id = ANY(%s)", ([w[3], coded["y"][2]],))
+    plan = _plan_coded(coded)
+    entry = _by_clip(plan)["1812"]
+    assert (entry["status"], entry["reason"]) == ("skipped", "unmatched share above 25%")
+    assert entry["rows_by_code"]["differs"] == 2 and entry["unexplained_share"] == pytest.approx(0.5)
+    year = plan["totals"]["by_year"][2025]
+    assert (year["marker_rows"], year["unmatched_rows"], year["unexplained_rows"]) == (35, 7, 4)
+    assert plan["totals"]["rows_by_code"]["differs"] == 3
+    # The flip in the skipped meeting is not planned and not counted; the one in a planned meeting is.
+    assert year["consent_flips"] == 1 and plan["totals"]["columns_to_change"]["is_consent"] == 1
+
+
+def test_a_meeting_not_compared_holds_the_new_keys_empty(seeded):
+    plan = _plan(seeded)
+    for clip in ("1650", "1651", "1652", "1653", "1654", "1655"):
+        entry = _by_clip(plan)[clip]
+        assert entry["rows_by_code"] == {"addendum": 0, "clerk_note": 0, "gap": 0, "differs": 0}, clip
+        assert (entry["marker_rows"], entry["unmatched_share"], entry["unexplained_share"]) == (0, 0.0, 0.0), clip
+    assert _by_clip(plan)["1931"]["rows_by_code"] == {"addendum": 1, "clerk_note": 0, "gap": 0, "differs": 0}
+    assert plan["totals"]["unexplained_rows"] == 0 and plan["totals"]["unexplained_share"] == 0.0
+
+
+def test_plan_lists_each_agenda_files_flags_and_skips_for_none_of_the_three(coded):
+    s = coded
+    (s["cache"] / "1811.txt").write_text(_dated((s["cache"] / "1811.txt").read_text(), "March 20, 2025"))
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+        little = _meeting(cur, city, "1813", date(2025, 5, 6))
+        _player(cur, little, "ITEM 1.", _title(1))
+        (s["cache"] / "1813.txt").write_text("REGULAR MEETING OF THE COUNCIL\nMINUTES NOT READY\n")
+        reads = _coded_meeting(cur, city, s["cache"], "1814", date(2025, 5, 13), 3)
+        (s["cache"] / "1814.txt").write_text(
+            (s["cache"] / "1814.txt").read_text() + "Ayes: Abbott, Hoyt\nNays: None\n")
+        s["not_fetched"] = _meeting(cur, city, "1815", date(2025, 5, 20))
+    plan = _plan_coded(s)
+    meetings = _by_clip(plan)
+    assert {clip: m["agenda_flags"] for clip, m in meetings.items()} == {
+        "1810": [], "1811": ["date_differs"], "1750": [], "1813": ["little_text"], "1814": ["reads_as_minutes"],
+        "1815": []}
+    assert plan["totals"]["agenda_flags"] == {
+        "same_as_minutes": [], "reads_as_minutes": ["1814"], "little_text": ["1813"], "date_differs": ["1811"]}
+    # Report-only: each is planned or skipped as it was before the check existed.
+    assert (meetings["1811"]["status"], len(meetings["1811"]["changes"])) == ("planned", 10)
+    assert (meetings["1814"]["status"], len(meetings["1814"]["changes"])) == ("planned", 3)
+    assert meetings["1813"]["reason"] == "no marker found in the text"
+    assert set(reads) == {"meeting", 1, 2, 3}
+
+
+@pytest.mark.parametrize("flag, clip", [("date_differs", "1811"), ("reads_as_minutes", "1814"), ("little_text", "1813")])
+def test_a_flag_is_a_skip_only_when_the_plan_is_told_so(coded, flag, clip):
+    s = coded
+    (s["cache"] / "1811.txt").write_text(_dated((s["cache"] / "1811.txt").read_text(), "March 20, 2025"))
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+        _player(cur, _meeting(cur, city, "1813", date(2025, 5, 6)), "ITEM 1.", _title(1))
+        (s["cache"] / "1813.txt").write_text("REGULAR MEETING OF THE COUNCIL\nMINUTES NOT READY\n")
+        _coded_meeting(cur, city, s["cache"], "1814", date(2025, 5, 13), 3)
+        (s["cache"] / "1814.txt").write_text(
+            (s["cache"] / "1814.txt").read_text() + "Ayes: Abbott, Hoyt\nNays: None\n")
+    without = _plan_coded(s)
+    told = _plan_coded(s, skip_agenda_flags=(flag,))
+    entry = _by_clip(told)[clip]
+    assert (entry["status"], entry["reason"]) == ("skipped", f"agenda file flagged: {flag}")
+    assert entry["changes"] == [] and entry["unmatched"] == [] and entry["marker_rows"] == 0
+    assert entry["agenda_flags"] == [flag]
+    assert told["totals"]["meetings_skipped"][f"agenda file flagged: {flag}"] == 1
+    # Every other meeting is planned as it was, the two that carry another flag among them.
+    for other, was in _by_clip(without).items():
+        if other != clip:
+            assert _by_clip(told)[other] == was, other
+    # Its rows leave the shares.
+    gone = _by_clip(without)[clip]["marker_rows"]
+    assert told["totals"]["marker_rows"] == without["totals"]["marker_rows"] - gone
+    # No flag given is the argument not given.
+    assert _plan_coded(s, skip_agenda_flags=()) == without
+
+
+def test_a_flag_the_check_does_not_name_or_that_always_skips_is_refused(coded):
+    for flag in ("same_as_minutes", "bad_pdf"):
+        with pytest.raises(ValueError, match="skip_agenda_flags"):
+            _plan_coded(coded, skip_agenda_flags=(flag,))
+
+
+def test_a_meeting_whose_agenda_file_is_its_minutes_is_skipped_when_the_minutes_cache_is_given(coded):
+    s = coded
+    (s["minutes"] / "minutes-1811.txt").write_text((s["cache"] / "1811.txt").read_text())
+    (s["minutes"] / "minutes-1750.txt").write_text("The Council met, and upon the roll being called\n")
+    without = _plan_coded(s)
+    assert (_by_clip(without)["1811"]["status"], len(_by_clip(without)["1811"]["changes"])) == ("planned", 10)
+    assert without["totals"]["agenda_flags"]["same_as_minutes"] == []
+
+    given = _plan_coded(s, minutes_cache_dir=s["minutes"])
+    entry = _by_clip(given)["1811"]
+    assert (entry["status"], entry["reason"]) == ("skipped", "agenda file is the minutes")
+    assert entry["changes"] == [] and entry["inserts"] == [] and entry["agenda_flags"] == ["same_as_minutes"]
+    assert given["totals"]["agenda_flags"]["same_as_minutes"] == ["1811"]
+    assert given["totals"]["meetings_skipped"] == {"agenda file is the minutes": 1}
+    assert given["totals"]["marker_rows"] == without["totals"]["marker_rows"] - 10
+    # A meeting whose minutes are another text, and one whose minutes are not cached, are planned as before.
+    assert _by_clip(given)["1750"] == _by_clip(without)["1750"]
+    assert _by_clip(given)["1810"] == _by_clip(without)["1810"]
+    # None is the argument not given.
+    assert _plan_coded(s, minutes_cache_dir=None) == without
+
+
+def test_the_minutes_file_is_skipped_before_its_stored_items_are_asked_for(empty):
+    s = empty
+    minutes = s["cache"].parent / "minutes"
+    minutes.mkdir()
+    (minutes / "minutes-1710.txt").write_text((s["cache"] / "1710.txt").read_text())
+    for more in ({}, {"insert_empty": True}):
+        entry = _by_clip(_plan_empty(s, minutes_cache_dir=minutes, **more))["1710"]
+        assert (entry["status"], entry["reason"], entry["inserts"]) == ("skipped", "agenda file is the minutes", [])
+
+
+@pytest.mark.parametrize("flagged, text", [
+    ("date_differs", lambda text: _dated(text, "April 16, 2024")),
+    ("reads_as_minutes", lambda text: text + "Ayes: Abbott, Hoyt\nNays: None\n"),
+])
+def test_under_insert_empty_any_flag_blocks_the_insert(empty, flagged, text):
+    s = empty
+    (s["cache"] / "1710.txt").write_text(text((s["cache"] / "1710.txt").read_text()))
+    (s["cache"] / "1712.txt").write_text(text((s["cache"] / "1712.txt").read_text()))
+    plan = _plan_empty(s, insert_empty=True)
+    entry = _by_clip(plan)["1710"]
+    assert (entry["status"], entry["reason"]) == ("skipped", f"agenda file flagged: {flagged}")
+    assert entry["inserts"] == [] and "whole_agenda" not in entry
+    assert (plan["totals"]["items_to_insert"], plan["totals"]["meetings_given_items"]) == (0, 0)
+    # A flagged meeting that has stored rows is not an insert: it is planned as it is without the argument.
+    assert _by_clip(plan)["1712"]["status"] == "planned" and len(_by_clip(plan)["1712"]["changes"]) == 2
+    # Without the argument the meeting is skipped for what it was skipped for.
+    assert _by_clip(_plan_empty(s))["1710"]["reason"] == "no stored items"
+
+
+def test_under_insert_empty_an_agenda_with_no_flag_is_still_given_its_items(empty):
+    plan = _plan_empty(empty, insert_empty=True)
+    assert _by_clip(plan)["1710"]["agenda_flags"] == [] and len(_by_clip(plan)["1710"]["inserts"]) == 3
+
+
+# rows, clerk's notes, rows of another item's text; whether a ruling may allow the window.
+_OVER_THE_LINE = [
+    (40, {1, 2, 3}, set(), True),        # 7.5% raw, nothing unexplained
+    (40, {1}, {2, 3}, True),             # 7.5% raw, 5.0% unexplained: at the line is allowed
+    (40, set(), {1, 2, 3}, False),       # 7.5% unexplained
+    (39, {1}, {2, 3}, False),            # 2 of 39 is 5.13%
+]
+
+
+@pytest.mark.parametrize("rows, notes, differs, allowed", _OVER_THE_LINE)
+def test_a_window_over_the_stop_line_is_applied_only_by_ruling_and_only_when_what_is_unexplained_is_under_it(
+        clean, tmp_path, rows, notes, differs, allowed):
+    from docket.services.agenda_text import apply_window, plan_window
+
+    with db_cursor() as cur:
+        ids = _coded_meeting(cur, _city(cur, EDGE_SLUG), tmp_path, "1800", date(2025, 3, 4), rows,
+                             notes=notes, differs=differs)
+    before = _city_rows(EDGE_SLUG)
+
+    plain = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)
+    assert plain["stop"] is True and plain["explained_allowed"] is False
+    said: list[str] = []
+    result = apply_window(plain, tmp_path / "applied.jsonl", report=said.append)
+    assert (result["refused"], result["updated"]) == ("stop", 0)
+    assert said[1] == "REFUSED: unmatched share %.2f%% is above 5%%; nothing written" % (300 / rows)
+    assert _city_rows(EDGE_SLUG) == before and not (tmp_path / "applied.jsonl").exists()
+
+    ruled = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path, allow_explained=True)
+    # The ruling changes what may be written and nothing the plan says of a row.
+    assert ruled["stop"] is True and ruled["explained_allowed"] is allowed
+    assert ruled["meetings"] == plain["meetings"] and ruled["totals"] == plain["totals"]
+    said = []
+    result = apply_window(ruled, tmp_path / "applied.jsonl", report=said.append)
+    after = _city_rows(EDGE_SLUG)
+    if not allowed:
+        assert (result["refused"], result["updated"]) == ("stop", 0)
+        assert after == before and not (tmp_path / "applied.jsonl").exists()
+        return
+    assert (result["refused"], result["updated"], result["guard_refused"]) == (None, rows - 3, 0)
+    assert said[1] == ("ALLOWED: unmatched share 7.50%% is above 5%%; unexplained share %.2f%% is not"
+                       % (100 * len(differs) / rows))
+    # Every row with a code keeps all six columns as stored; every other row holds the PDF's text.
+    for n in notes | differs:
+        assert after[ids[n]] == before[ids[n]]
+    assert all(after[ids[n]]["description"] == _title(n) + MAYOR for n in range(4, rows + 1))
+
+
+def test_a_window_under_the_stop_line_needs_no_ruling_and_is_given_none(coded, tmp_path):
+    from docket.services.agenda_text import apply_window, plan_window
+
+    plan = plan_window(SLUG, date(2025, 3, 11), date(2025, 3, 11), coded["cache"], allow_explained=True)
+    assert (plan["stop"], plan["explained_allowed"]) == (False, False)
+    said: list[str] = []
+    assert apply_window(plan, tmp_path / "applied.jsonl", report=said.append)["updated"] == 10
+    assert not any(line.startswith("ALLOWED") for line in said)
+
+
+def test_apply_reads_a_plan_made_before_the_ruling_existed_as_not_allowed(clean, tmp_path):
+    from docket.services.agenda_text import apply_window, plan_window
+
+    with db_cursor() as cur:
+        _coded_meeting(cur, _city(cur, EDGE_SLUG), tmp_path, "1800", date(2025, 3, 4), 40, notes={1, 2, 3})
+    plan = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path, allow_explained=True)
+    del plan["explained_allowed"]
+    assert apply_window(plan, tmp_path / "applied.jsonl", report=lambda line: None)["refused"] == "stop"
+
+
+# --- the script's new arguments and lines ---
+
+
+def _coded_args(s: dict, *more: str) -> list[str]:
+    return [*_window_args(s), *more]
+
+
+@pytest.mark.parametrize("command", ["dry-run", "apply"])
+@pytest.mark.parametrize("flag", ["--minutes-cache", "--skip-agenda-flag", "--allow-explained", "--lists"])
+def test_script_help_names_the_checks_arguments(capsys, command, flag):
+    with pytest.raises(SystemExit) as exit_:
+        _script_main()([command, "--help"])
+    assert exit_.value.code == 0
+    assert flag in capsys.readouterr().out
+
+
+def test_script_prints_the_shares_the_codes_the_meetings_and_the_flags_after_its_old_lines(coded, capsys):
+    s = coded
+    (s["cache"] / "1811.txt").write_text(_dated((s["cache"] / "1811.txt").read_text(), "March 20, 2025"))
+    assert _script_main()(["dry-run", *_coded_args(s)]) == 4
+    lines = capsys.readouterr().out.splitlines()
+    at = lines.index("STOP: unmatched share 14.63% is above 5%")
+    assert lines[at - 1] == "nothing written"
+    assert lines[at + 1:] == [
+        "unexplained=2 of 41 rows with a marker (4.88%)",
+        "year 2024: unmatched=1 of 10 rows with a marker (10.00%) unexplained=0 (0.00%)",
+        "year 2024: rows by code: addendum=0 clerk_note=1 gap=0 differs=0",
+        "year 2024: is_consent flips=0",
+        "year 2025: unmatched=5 of 31 rows with a marker (16.13%) unexplained=2 (6.45%)",
+        "year 2025: rows by code: addendum=2 clerk_note=1 gap=1 differs=1",
+        "year 2025: is_consent flips=0",
+        "meeting 2025-03-04 clip 1810 planned: unmatched=5 of 21 (23.81%) unexplained=2 (9.52%)",
+        "meeting 2024-06-04 clip 1750 planned: unmatched=1 of 10 (10.00%) unexplained=0 (0.00%)",
+        "agenda-file flags: same_as_minutes=0 reads_as_minutes=0 little_text=0 date_differs=1",
+        "agenda-file flag date_differs: clip 1811",
+    ]
+
+
+def test_script_passes_the_checks_arguments_on_only_when_given(coded, tmp_path, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    calls: list[tuple] = []
+    real = agenda_text.plan_window
+
+    def recording(*args, **kwargs):
+        calls.append((len(args), kwargs))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(agenda_text, "plan_window", recording)
+    s = coded
+    path = tmp_path / "applied.jsonl"
+    # Without one of them the service is called as it always was: four values and no name.
+    assert _script_main()(["dry-run", *_coded_args(s)]) == 4
+    assert _script_main()(["apply", *_coded_args(s), "--applied", str(path)]) == 4
+    assert calls == [(4, {}), (4, {})]
+    calls.clear()
+    assert _script_main()(["dry-run", *_coded_args(s), "--minutes-cache", str(s["minutes"])]) == 4
+    assert _script_main()(["dry-run", *_coded_args(s), "--skip-agenda-flag", "date_differs",
+                           "--skip-agenda-flag", "little_text"]) == 4
+    assert _script_main()(["apply", *_coded_args(s), "--applied", str(path), "--allow-explained"]) == 0
+    # --lists is the script's own: the service's plan is not told of it.
+    assert _script_main()(["dry-run", *_coded_args(s), "--lists", str(tmp_path / "lists")]) == 4
+    assert calls == [
+        (4, {"minutes_cache_dir": s["minutes"]}),
+        (4, {"skip_agenda_flags": ("date_differs", "little_text")}),
+        (4, {"allow_explained": True}),
+        (4, {}),
+    ]
+    capsys.readouterr()
+
+
+def test_script_refuses_a_flag_that_is_not_one_of_the_three(coded, capsys):
+    for flag in ("same_as_minutes", "bad_pdf"):
+        with pytest.raises(SystemExit) as exit_:
+            _script_main()(["dry-run", *_coded_args(coded), "--skip-agenda-flag", flag])
+        assert exit_.value.code == 2
+    capsys.readouterr()
+
+
+def test_script_apply_of_a_window_over_the_line_writes_only_with_allow_explained_and_yes(coded, tmp_path, capsys):
+    s = coded
+    path = tmp_path / "applied.jsonl"
+    before = _checksum()
+    stop = "STOP: unmatched share 14.63% is above 5%"
+    # Without the ruling: refused, with or without --yes, as before.
+    for yes in ([], ["--yes"]):
+        assert _script_main()(["apply", *_coded_args(s), "--applied", str(path), *yes]) == 4
+        lines = capsys.readouterr().out.splitlines()
+        assert lines[lines.index(stop) - 1] == "nothing written" and "unexplained=2 of 41 rows with a marker (4.88%)" in lines
+        assert _checksum() == before and not path.exists()
+    # With it and without --yes: nothing written, and the line that says the ruling would be used.
+    assert _script_main()(["apply", *_coded_args(s), "--applied", str(path), "--allow-explained"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert stop not in lines and "nothing written; --yes writes" in lines
+    assert lines[-1] == "--allow-explained: unmatched share 14.63% is above 5%; unexplained share 4.88% is not"
+    assert _checksum() == before and not path.exists()
+    # With both: written.
+    assert _script_main()(["apply", *_coded_args(s), "--applied", str(path), "--allow-explained", "--yes"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "ALLOWED: unmatched share 14.63% is above 5%; unexplained share 4.88% is not" in lines
+    assert "meetings applied=3 faulted=0 rows updated=35 items inserted=0 rows left alone by the guard=0" in lines
+    assert sorted(line["clip"] for line in _lines(path)) == ["1750", "1810", "1811"]
+    rows = _city_rows()
+    assert rows[s["x"][17]]["title"] == f"ITEM 17.\n{NOTE}" and rows[s["x"][17]]["description"] is None
+    assert rows[s["x"][21]]["description"] is None and rows[s["x"][1]]["description"] == _title(1) + MAYOR
+
+
+def test_script_apply_with_allow_explained_is_still_refused_when_the_unexplained_share_is_over_the_line(
+        coded, tmp_path, capsys):
+    s = coded
+    path = tmp_path / "applied.jsonl"
+    before = _checksum()
+    # 2025 alone: 2 of 31 rows unexplained, 6.45%.
+    args = ["apply", "--city", SLUG, "--since", "2025-01-01", "--until", "2025-12-31", "--cache", str(s["cache"]),
+            "--applied", str(path), "--allow-explained"]
+    for yes in ([], ["--yes"]):
+        assert _script_main()([*args, *yes]) == 4
+        lines = capsys.readouterr().out.splitlines()
+        assert "STOP: unmatched share 16.13% is above 5%" in lines
+        assert lines[-1] == "--allow-explained: refused, unexplained share 6.45% is above 5%"
+        assert _checksum() == before and not path.exists()
+
+
+def test_dry_run_with_allow_explained_still_stops_and_says_what_an_apply_would_do(coded, capsys):
+    assert _script_main()(["dry-run", *_coded_args(coded), "--allow-explained"]) == 4
+    lines = capsys.readouterr().out.splitlines()
+    assert "STOP: unmatched share 14.63% is above 5%" in lines
+    assert lines[-1] == "--allow-explained: unmatched share 14.63% is above 5%; unexplained share 4.88% is not"
+
+
+def _tsv(path) -> list[list[str]]:
+    return [line.split("\t") for line in path.read_text().splitlines()]
+
+
+def test_lists_writes_four_files_for_each_year_of_the_window(coded, tmp_path, capsys):
+    s = coded
+    x, y = s["x"], s["y"]
+    with db_cursor() as cur:
+        # One row the PDF does not mark consent is stored as consent, under a CONSENT marker.
+        cur.execute("UPDATE agenda_items SET is_consent = TRUE, title = replace(title, 'ITEM 2.', 'CONSENT ITEM 2.') "
+                    "WHERE id = %s", (y[2],))
+    (s["cache"] / "1811.txt").write_text(_dated((s["cache"] / "1811.txt").read_text(), "March 20, 2025"))
+    lists = tmp_path / "lists"
+    before = _checksum()
+    assert _script_main()(["dry-run", *_coded_args(s), "--lists", str(lists)]) == 4
+    assert _checksum() == before
+    assert sorted(p.name for p in lists.iterdir()) == sorted(
+        f"{name}-{year}.tsv" for year in (2024, 2025, 2026)
+        for name in ("consent-flips", "explained", "explained-sample", "agenda-flags"))
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[-1] == f"lists written to {lists}: 12 files"
+
+    assert _tsv(lists / "consent-flips-2025.tsv") == [
+        ["clip", "date", "id", "stored", "new", "marker"],
+        ["1811", "2025-03-11", str(y[2]), "true", "false", "CONSENT ITEM 2."]]
+    assert _tsv(lists / "consent-flips-2024.tsv") == [["clip", "date", "id", "stored", "new", "marker"]]
+
+    explained = _tsv(lists / "explained-2025.tsv")
+    assert explained[0] == ["clip", "date", "status", "id", "outcome", "code", "stored_title", "pdf_title"]
+    assert [row[:6] for row in explained[1:]] == [
+        ["1810", "2025-03-04", "planned", str(x[15]), "not_in_pdf", "gap"],
+        ["1810", "2025-03-04", "planned", str(x[17]), "text_differs", "clerk_note"],
+        ["1810", "2025-03-04", "planned", str(x[18]), "text_differs", "differs"],
+        ["1810", "2025-03-04", "planned", str(x[19]), "addendum_bare", "addendum"],
+        ["1810", "2025-03-04", "planned", str(x[21]), "not_in_pdf", "addendum"]]
+    # A line break or a tab inside a title is written as two characters, so a row is one line.
+    assert explained[2][6:] == [f"ITEM 17.\\n{NOTE}", _title(17)]
+    assert explained[1][6:] == [f"ITEM 15.\\n{_title(15)}"[:256], ""]
+
+    sample = _tsv(lists / "explained-sample-2025.tsv")
+    assert sample[0] == ["code", "clip", "id", "stored_title", "pdf_text"]
+    assert sorted(row[:3] for row in sample[1:]) == sorted([
+        ["addendum", "1810", str(x[19])], ["addendum", "1810", str(x[21])], ["clerk_note", "1810", str(x[17])]])
+    by_id = {row[2]: row for row in sample[1:]}
+    assert by_id[str(x[17])][3:] == [f"ITEM 17.\\n{NOTE}", _title(17) + MAYOR]
+    assert by_id[str(x[21])][3:] == [f"ITEM 21.\\n{ON_THE_FLOOR}", ""]
+
+    assert _tsv(lists / "agenda-flags-2025.tsv") == [
+        ["clip", "date", "flag", "status", "reason"], ["1811", "2025-03-11", "date_differs", "planned", ""]]
+    assert _tsv(lists / "agenda-flags-2026.tsv") == [["clip", "date", "flag", "status", "reason"]]
+
+    # A second run writes the same bytes; `apply` writes them too, and nothing to the database without --yes.
+    first = {p.name: p.read_bytes() for p in lists.iterdir()}
+    assert _script_main()(["apply", *_coded_args(s), "--applied", str(tmp_path / "a.jsonl"), "--lists", str(lists)]) == 4
+    assert {p.name: p.read_bytes() for p in lists.iterdir()} == first and _checksum() == before
+    capsys.readouterr()
+
+
+def test_the_sample_of_an_explained_code_is_its_first_20_rows_by_the_hash_of_year_code_and_id(clean, tmp_path):
+    import hashlib
+
+    from docket.services.agenda_text import plan_window, window_lists
+
+    with db_cursor() as cur:
+        city = _city(cur, EDGE_SLUG)
+        a = _coded_meeting(cur, city, tmp_path, "1800", date(2025, 3, 4), 120, notes=set(range(1, 16)), on_the_floor=14)
+        b = _coded_meeting(cur, city, tmp_path, "1801", date(2025, 3, 11), 120, notes=set(range(1, 16)), on_the_floor=14)
+    plan = plan_window(EDGE_SLUG, SINCE, UNTIL, tmp_path)
+    lists = window_lists(plan)
+    assert len(lists["explained-2025.tsv"]) == 1 + 58
+    sample = lists["explained-sample-2025.tsv"][1:]
+    assert [row[0] for row in sample] == ["addendum"] * 20 + ["clerk_note"] * 20
+
+    def first_20(code: str, ids: list[int]) -> list[str]:
+        return [str(i) for i in sorted(ids, key=lambda i: hashlib.md5(f"2025:{code}:{i}".encode()).hexdigest())[:20]]
+
+    notes = [m[n] for m in (a, b) for n in range(1, 16)]
+    floor = [m[n] for m in (a, b) for n in range(121, 135)]
+    assert [row[2] for row in sample[:20]] == first_20("addendum", floor)
+    assert [row[2] for row in sample[20:]] == first_20("clerk_note", notes)
+    # Neither is the first twenty by id.
+    assert [row[2] for row in sample[20:]] != [str(i) for i in sorted(notes)[:20]]
