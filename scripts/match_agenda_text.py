@@ -3,8 +3,8 @@
 For most archived Birmingham council meetings the stored agenda item holds
 the label on the city's video player, cut at about 255 characters, and not the
 text of the agenda PDF the city publishes for the same meeting. This script
-has four sub-commands. ``fetch`` and ``dry-run`` never write to the
-database; ``apply`` and ``requeue`` write only with ``--yes``.
+has six sub-commands. ``fetch``, ``dry-run`` and ``check`` never write to the
+database; ``apply``, ``undo`` and ``requeue`` write only with ``--yes``.
 
 ``fetch`` downloads the agenda PDF of every archived council meeting of the
 window into the cache directory, one request at a time with ``--delay``
@@ -168,6 +168,89 @@ and stops between two meetings when it passes that size. It exits 0; 4 after
 the ``STOP:`` line, having written nothing; 1 when the size refused or
 stopped it or a meeting faulted; 2 for an unknown city.
 
+The record. With ``--record FILE`` (JSON lines; off unless given) ``apply
+--yes`` writes each meeting in four steps, none begun before the one before
+it is done: a ``pending`` line in FILE, flushed and synced to disk, holding
+the run's id, the meeting and, for each row it will write, the six columns
+before and after; the meeting's transaction, whose guard then reads all six
+columns (a row is written only while every one is what the plan read); a
+``committed`` line, flushed and synced, with the ids updated, those the
+guard left alone and those inserted; and the meeting's line in the
+``--applied`` file, in the format it always had. It prints, before the first
+meeting, ``record=<FILE> run=<id>``, and when a file cannot be written:
+
+    REFUSED: the record <FILE> cannot be written: <error>; nothing written
+    STOPPED: the record <FILE> could not be written (<error>); <date> clip <clip> is not written; meetings left=<n>: clip <clip>, ...
+    STOPPED: the record <FILE> could not be written (<error>); <date> clip <clip> is written and its committed line is not in the record; undo reads its pending line; meetings left=<n>: ...
+    STOPPED: the --applied file <FILE> could not be written (<error>); <date> clip <clip> is written and the record names it; meetings left=<n>: ...
+
+and exits 1 after any of them. A run cut short before a meeting's
+transaction leaves a ``pending`` line and rows that hold "before"; one cut
+short after it, a ``pending`` line and rows that hold "after"; ``undo``
+reads the rows to tell which. Without ``--record`` the apply does and prints
+what it did before the record existed, and one FILE may hold many runs. A
+``--record`` that names the ``--applied`` file is refused with exit 2.
+
+``--hold-clips FILE`` (``dry-run``, ``apply`` and ``check``; one clip a
+line, ``#`` opens a comment) is the operator's ruling on single meetings:
+each is skipped as ``held by ruling`` before its agenda is read, so none of
+its rows is compared, counted or written, and the last line printed is
+
+    --hold-clips: clips named=<n> meetings held by ruling=<n>
+
+``undo --record FILE [--meeting-id N]`` puts back what the apply wrote: a
+dry run unless ``--yes`` is given, one transaction per meeting, the meeting
+applied last first. A row is set back to its six "before" values only while
+all six still equal "after"; a row that holds "before" already is counted,
+a row another hand changed since is left and listed, a row the apply's guard
+left alone is never touched, and a row the apply inserted is never deleted
+and is listed. It prints:
+
+    undo record=<FILE> lines=<n> pending=<n> committed=<n> unreadable=<n>
+    <date> clip <clip> meeting <id>: restored=<n> already as before=<n> changed since and left=<n> missing=<n> never written by the apply=<n> inserted and not undone=<n>
+    <date> clip <clip> meeting <id>: run <run> has a pending line and no committed line; resolved by reading its rows
+    left: item <id> of clip <clip> changed since the apply
+    left: item <id> of clip <clip> is missing
+    not undone: item <id> of clip <clip> was inserted by the apply
+    not undone: item <id> of clip <clip> may have been inserted by an interrupted apply (run <run>)
+    <date> clip <clip> meeting <id> FAULT, rolled back: <error>
+    meetings=<n> rows restored=<n> already as before=<n> changed since and left=<n> missing=<n> never written by the apply=<n> inserted and not undone=<n> faulted=<n>
+    database size before=<n> after=<n> bytes
+
+Without ``--yes`` the words are ``would restore=`` and ``rows to
+restore=``, and the last line is ``nothing written; --yes writes``. Run a
+second time it restores nothing more. It exits 0; 1 when a meeting faulted;
+2 when the record does not exist or does not name the meeting. It does not
+touch a row's status or AI columns: rows re-queued since keep what the
+pipeline wrote from the fuller text.
+
+``check --city --since --until [--cache DIR] [--record FILE]`` writes
+nothing and reads in read-only transactions. It plans the window as
+``dry-run`` does (give it the ``--minutes-cache``, ``--skip-agenda-flag``
+and ``--hold-clips`` the apply had) and prints, per year:
+
+    check city=<slug> window=<since>..<until> meetings=<n>
+    year <year>: meetings=<n> rows with a marker=<n> holding agenda text=<n> (<x>%) still to change=<n> withheld by the guard=<n> left by code: addendum=<n> clerk_note=<n> gap=<n> differs=<n> matched with no text to write=<n> in skipped meetings=<n>
+    year <year>: skipped, <reason>: meetings=<n> rows with a marker=<n>     (one line per reason)
+    year <year>: rows without a marker still to change=<n> items to insert=<n>
+
+Every row with a marker is in exactly one of the counts of the first line.
+With ``--record FILE`` it then reads every row the record's ``committed``
+lines of that city and window list as updated (by the last line that names
+it) and prints:
+
+    record=<FILE> lines=<n> pending=<n> committed=<n> unreadable=<n> outside the window=<n>
+    record year <year>: committed rows=<n> hold what the apply wrote=<n> hold what they held before=<n> hold neither=<n> missing=<n>
+    record: item <id> of clip <clip> <date> holds neither what the apply wrote nor what it held before
+    record: item <id> of clip <clip> <date> is missing
+    record: pending with no committed line: <date> clip <clip> run <run> rows=<n> hold what the apply would write=<n> hold what they held before=<n> hold neither=<n> missing=<n> named by a later committed line=<n>
+    record: every committed row holds what the apply wrote
+    record: <n> committed rows do not hold what the apply wrote; <n> pending lines have rows no committed line names
+
+It exits 0, or 1 when a record was given and the last line is not ``every
+committed row holds what the apply wrote`` (after an undo it is 1); 2 for an
+unknown city. Plan `birmingham-item-text-2008-2023`, M4.
+
 ``requeue`` sets rows the apply changed ``pending`` for the item pipeline
 (``processing_status = 'pending'`` and ``ai_rewrite_version = NULL``
 together), only rows whose status is ``completed`` or
@@ -208,6 +291,9 @@ queue=<n>`` per meeting and ``nothing written; --yes writes``.
     python scripts/match_agenda_text.py apply --city birmingham --since 2024-01-01 --until 2026-12-31 --applied agenda-text-applied.jsonl --yes
     python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --list
     python scripts/match_agenda_text.py requeue --applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --run --max-meetings 5 --yes
+    python scripts/match_agenda_text.py apply --city birmingham --since 2012-01-01 --until 2012-12-31 --applied applied-2012.jsonl --record record-2012.jsonl --yes
+    python scripts/match_agenda_text.py check --city birmingham --since 2012-01-01 --until 2012-12-31 --record record-2012.jsonl
+    python scripts/match_agenda_text.py undo --record record-2012.jsonl
 
 Against production the operator sets DATABASE_URL to DATABASE_PUBLIC_URL
 (``docs/specs/operations.md``). Plan `birmingham-items-match-city-documents`, M3 and M4.
@@ -419,6 +505,8 @@ def _plan(args) -> dict:
         more["allow_explained"] = True
     if args.allow_withheld:
         more["allow_withheld"] = True
+    if args.hold_clips is not None:
+        more["hold_clips"] = tuple(agenda_text.read_hold_clips(args.hold_clips))
     return agenda_text.plan_window(args.city, args.since, args.until, args.cache, **more)
 
 
@@ -437,6 +525,10 @@ def _after(args, plan: dict) -> None:
     if args.allow_withheld and plan.get("hold"):
         years = ", ".join(str(year) for year in plan["totals"]["guard"]["hold_years"])
         print(f"--allow-withheld: an apply writes this window though the guard holds {years}")
+    if args.hold_clips is not None:
+        named = len(agenda_text.read_hold_clips(args.hold_clips))
+        held = plan["totals"]["meetings_skipped"].get(agenda_text.HELD_BY_RULING, 0)
+        print(f"--hold-clips: clips named={named} meetings held by ruling={held}")
 
 
 def _dry_run(args) -> int:
@@ -470,9 +562,83 @@ def _apply(args) -> int:
         print(NOT_WRITTEN)
         _after(args, plan)
         return 0
-    result = agenda_text.apply_window(plan, args.applied, report=print)
+    # Without --record the service is called exactly as it was before the record existed.
+    if args.record is None:
+        result = agenda_text.apply_window(plan, args.applied, report=print)
+    else:
+        result = agenda_text.apply_window(plan, args.applied, report=print, record_path=args.record)
     _after(args, plan)
-    return 1 if result["refused"] or result["stopped_for_size"] or result["faulted"] else 0
+    stopped = result["stopped_for_size"] or result.get("stopped_for_file")
+    return 1 if result["refused"] or stopped or result["faulted"] else 0
+
+
+def _undo(args) -> int:
+    result = agenda_text.undo_record(args.record, meeting_id=args.meeting_id, write=args.yes, report=print)
+    return 1 if result["faulted"] else 0
+
+
+def check_listing(found: dict) -> list[str]:
+    """The lines of ``check``: one block a year, then the record's."""
+    lines = [f"check city={found['slug']} window={found['since']}..{found['until']} meetings={found['meetings']}"]
+    for year, n in found["by_year"].items():
+        lines.append(
+            f"year {year}: meetings={n['meetings']} rows with a marker={n['marker_rows']} "
+            f"holding agenda text={n['holding']} ({_percent(n['holding'] / n['marker_rows'] if n['marker_rows'] else 0.0)}) "
+            f"still to change={n['to_change']} withheld by the guard={n['withheld']} left by code: "
+            + " ".join(f"{code}={count}" for code, count in n["rows_by_code"].items())
+            + f" matched with no text to write={n['no_text_to_write']} in skipped meetings={n['in_skipped_meetings']}")
+        lines += [f"year {year}: skipped, {reason}: meetings={s['meetings']} rows with a marker={s['marker_rows']}"
+                  for reason, s in sorted(n["skipped"].items())]
+        lines.append(f"year {year}: rows without a marker still to change={n['other_rows_to_change']} "
+                     f"items to insert={n['items_to_insert']}")
+    return lines
+
+
+def record_listing(record: dict, path: Path) -> list[str]:
+    """The lines of ``check --record``; the last says whether the record is whole."""
+    lines = [f"record={path} lines={record['lines']} pending={record['pending']} committed={record['committed']} "
+             f"unreadable={record['unreadable']} outside the window={record['outside_window']}"]
+    lines += [
+        f"record year {year}: committed rows={n['committed_rows']} hold what the apply wrote={n['hold_after']} "
+        f"hold what they held before={n['hold_before']} hold neither={n['hold_neither']} missing={n['missing']}"
+        for year, n in record["by_year"].items()
+    ]
+    # A row put back by an undo is counted above; a row that holds neither, or is gone, is named.
+    for row in record["not_after"]:
+        where = f"record: item {row['id']} of clip {row['clip']} {row['date']}"
+        if row["holds"] == "neither":
+            lines.append(f"{where} holds neither what the apply wrote nor what it held before")
+        elif row["holds"] == "missing":
+            lines.append(f"{where} is missing")
+    lines += [
+        f"record: pending with no committed line: {p['date']} clip {p['clip']} run {p['run']} rows={p['rows']} "
+        f"hold what the apply would write={p['hold_after']} hold what they held before={p['hold_before']} "
+        f"hold neither={p['hold_neither']} missing={p['missing']} named by a later committed line={p['named_later']}"
+        for p in record["pending_only"]
+    ]
+    if record["whole"]:
+        lines.append("record: every committed row holds what the apply wrote")
+    else:
+        unnamed = sum(1 for p in record["pending_only"] if p["hold_after"] > p["named_later"])
+        lines.append(f"record: {len(record['not_after'])} committed rows do not hold what the apply wrote; "
+                     f"{unnamed} pending lines have rows no committed line names")
+    return lines
+
+
+def _check(args) -> int:
+    more: dict = {}
+    if args.minutes_cache is not None:
+        more["minutes_cache_dir"] = args.minutes_cache
+    if args.skip_agenda_flag:
+        more["skip_agenda_flags"] = tuple(args.skip_agenda_flag)
+    if args.hold_clips is not None:
+        more["hold_clips"] = tuple(agenda_text.read_hold_clips(args.hold_clips))
+    found = agenda_text.check_window(args.city, args.since, args.until, args.cache, record_path=args.record, **more)
+    print("\n".join(check_listing(found)))
+    if found["record"] is None:
+        return 0
+    print("\n".join(record_listing(found["record"], args.record)))
+    return 0 if found["record"]["whole"] else 1
 
 
 def _listed(meeting: dict) -> str:
@@ -564,6 +730,12 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--lists", type=Path, default=None, metavar="DIR",
                          help="write the consent flips, the unmatched rows by code, a sample of each "
                               "explained code and the agenda-file flags, one file a year, into DIR")
+        hold_clips(sub)
+
+    def hold_clips(sub):
+        sub.add_argument("--hold-clips", type=Path, default=None, metavar="FILE",
+                         help="the operator's ruling: skip each meeting FILE names (one clip a line) as "
+                              "held by ruling")
 
     fetch = commands.add_parser("fetch", help="download the window's agenda PDFs into the cache")
     window(fetch)
@@ -589,8 +761,32 @@ def main(argv: list[str] | None = None) -> int:
     checks(apply)
     apply.add_argument("--applied", required=True, type=Path, metavar="FILE",
                        help="append one JSON line per meeting written to this file; requeue reads it")
+    apply.add_argument("--record", type=Path, default=None, metavar="FILE",
+                       help="append to FILE, before each meeting's transaction, the six columns of every row "
+                            "before and after, and after it what was written; undo and check read it")
     apply.add_argument("--yes", action="store_true", help="write; without it, print what would be written")
     apply.set_defaults(run=_apply)
+
+    undo = commands.add_parser(
+        "undo", help="put back what an apply with --record wrote (only with --yes)")
+    undo.add_argument("--record", required=True, type=Path, metavar="FILE", help="the record the apply wrote")
+    undo.add_argument("--meeting-id", type=int, default=None, metavar="N",
+                      help="undo only the meeting with this id (the record's meeting_id)")
+    undo.add_argument("--yes", action="store_true", help="write; without it, print what would be put back")
+    undo.set_defaults(run=_undo)
+
+    check = commands.add_parser(
+        "check", help="print per year what holds agenda text and what was left; writes nothing")
+    window(check)
+    check.add_argument("--record", type=Path, default=None, metavar="FILE",
+                       help="also say whether every row the record lists as updated still holds what was written")
+    check.add_argument("--minutes-cache", type=Path, default=None, metavar="DIR",
+                       help="as for dry-run: the minutes cache the apply was given")
+    check.add_argument("--skip-agenda-flag", action="append", default=[], metavar="KIND",
+                       choices=agenda_text.REPORT_ONLY_AGENDA_FLAGS,
+                       help="as for dry-run: the flags the apply was told to skip; repeatable")
+    hold_clips(check)
+    check.set_defaults(run=_check)
 
     requeue = commands.add_parser(
         "requeue", help="queue rows the apply changed for the item pipeline (only with --yes)")

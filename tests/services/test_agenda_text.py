@@ -4323,21 +4323,22 @@ def test_apply_without_a_record_returns_and_says_what_it_did(year_2012):
 def test_a_meeting_the_ruling_holds_is_skipped_as_held_by_ruling(year_2012):
     s = year_2012
     plain = _plan_2012(s)
-    plan = _plan_2012(s, hold_clips=("611", "999"))
-    q = _by_clip(plan)["611"]
-    assert (q["status"], q["reason"], q["changes"], q["unmatched"], q["marker_rows"]) == (
+    plan = _plan_2012(s, hold_clips=("612", "999"))
+    r = _by_clip(plan)["612"]
+    assert (r["status"], r["reason"], r["changes"], r["unmatched"], r["marker_rows"]) == (
         "skipped", "held by ruling", [], [], 0)
     assert plan["totals"]["meetings_skipped"] == {"held by ruling": 1}
-    # It is left out of the plan whole: no row of it is counted.
-    assert (plan["totals"]["rows_to_change"], plan["totals"]["marker_rows"]) == (15, 16)
+    # It is left out of the plan whole: no row of it is counted, in the shares either.
+    assert (plan["totals"]["rows_to_change"], plan["totals"]["marker_rows"]) == (25, 26)
     assert (plain["totals"]["rows_to_change"], plain["totals"]["marker_rows"]) == (35, 36)
+    assert (plan["totals"]["unmatched_rows"], plan["stop"]) == (1, False)
     # The other meetings are planned as they were.
-    for clip in ("610", "612"):
+    for clip in ("610", "611"):
         assert _by_clip(plan)[clip] == _by_clip(plain)[clip]
     # With no clip named the plan is what it was.
     assert _plan_2012(s, hold_clips=()) == plain
     result = _recorded(s, plan)
-    assert result["updated"] == 15 and _city_rows()[s["q"][1]]["description"] is None
+    assert result["updated"] == 25 and _city_rows()[s["r"][1]]["description"] is None
 
 
 def test_the_file_of_held_clips_is_one_clip_a_line(tmp_path):
@@ -4488,7 +4489,9 @@ def test_check_reads_in_read_only_transactions_and_writes_nothing(year_2012, sta
     monkeypatch.setattr(agenda_text.psycopg2.extras, "RealDictCursor", RecordingDict)
     before = _checksum()
     del statements[:]
+    del made[:]
     _check_2012(s, record_path=s["record"])
+    made = list(made)
     assert _checksum() == before
     # Every connection check opens is declared read-only before anything else and only SELECTs after.
     opened = [o for o in statements if o]
@@ -4567,6 +4570,17 @@ def test_script_apply_exits_1_when_a_file_stops_the_run(year_2012, tmp_path, cap
     s["record"] = tmp_path / "no-such-directory" / "record.jsonl"
     assert _script_main()(_recorded_args(s, "--yes")) == 1
     assert any(line.startswith("REFUSED: the record ") for line in capsys.readouterr().out.splitlines())
+
+
+def test_a_record_that_is_the_applied_file_is_refused_before_anything_is_written(year_2012, capsys):
+    s = year_2012
+    before = _checksum()
+    with pytest.raises(ValueError, match="one file"):
+        _recorded({**s, "record": s["applied"]})
+    args = ["apply", *_args_2012(s), "--applied", str(s["applied"]), "--record", str(s["applied"]), "--yes"]
+    assert _script_main()(args) == 2
+    assert "one file" in capsys.readouterr().err
+    assert _checksum() == before and not s["applied"].exists()
 
 
 def test_script_undo_writes_only_with_yes_and_prints_what_it_did(year_2012, capsys):
@@ -4747,25 +4761,25 @@ def _hold_file(tmp_path, *clips: str):
 
 def test_script_hold_clips_skips_the_meetings_named_and_says_how_many(year_2012, tmp_path, capsys):
     s = year_2012
-    hold = _hold_file(tmp_path, "611", "999")
+    hold = _hold_file(tmp_path, "612", "999")
     assert _script_main()(["dry-run", *_args_2012(s), "--hold-clips", str(hold)]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert "planned=2 skipped=1" in lines and "skipped, held by ruling=1" in lines
-    assert "skipped: 2012-03-13 clip 611 held by ruling" in lines
-    assert "rows that would change=15 (2012=15)" in lines
+    assert "skipped: 2012-04-03 clip 612 held by ruling" in lines
+    assert "rows that would change=25 (2012=25)" in lines
     assert lines[-1] == "--hold-clips: clips named=2 meetings held by ruling=1"
     assert _script_main()([*_recorded_args(s, "--yes"), "--hold-clips", str(hold)]) == 0
-    assert _city_rows()[s["q"][1]]["description"] is None
-    assert [clip for kind, clip in _kinds(s["record"]) if kind == "committed"] == ["612", "610"]
+    assert _city_rows()[s["r"][1]]["description"] is None
+    assert [clip for kind, clip in _kinds(s["record"]) if kind == "committed"] == ["611", "610"]
     capsys.readouterr()
     assert _script_main()(["check", *_args_2012(s), "--hold-clips", str(hold), "--record", str(s["record"])]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[1] == ("year 2012: meetings=3 rows with a marker=36 holding agenda text=15 (41.67%) "
+    assert lines[1] == ("year 2012: meetings=3 rows with a marker=36 holding agenda text=25 (69.44%) "
                         "still to change=0 withheld by the guard=0 left by code: addendum=0 clerk_note=1 gap=0 "
-                        "differs=0 matched with no text to write=0 in skipped meetings=20")
-    assert lines[2] == "year 2012: skipped, held by ruling: meetings=1 rows with a marker=20"
+                        "differs=0 matched with no text to write=0 in skipped meetings=10")
+    assert lines[2] == "year 2012: skipped, held by ruling: meetings=1 rows with a marker=10"
     # A file that does not read as clips: exit 2, before anything is planned.
-    hold.write_text("611\nnot a clip\n")
+    hold.write_text("612\nnot a clip\n")
     assert _script_main()(["dry-run", *_args_2012(s), "--hold-clips", str(hold)]) == 2
     assert "line 2" in capsys.readouterr().err
 
@@ -4782,12 +4796,12 @@ def test_script_passes_hold_clips_on_only_when_given(year_2012, tmp_path, capsys
         return real(*args, **kwargs)
 
     monkeypatch.setattr(agenda_text, "plan_window", recording)
-    hold = _hold_file(tmp_path, "611")
+    hold = _hold_file(tmp_path, "612")
     assert _script_main()(["dry-run", *_args_2012(s)]) == 0
     assert _script_main()(["apply", *_args_2012(s), "--applied", str(s["applied"])]) == 0
     assert _script_main()(["dry-run", *_args_2012(s), "--hold-clips", str(hold)]) == 0
     assert _script_main()(["apply", *_args_2012(s), "--applied", str(s["applied"]), "--hold-clips", str(hold)]) == 0
-    assert calls == [(4, {}), (4, {}), (4, {"hold_clips": ("611",)}), (4, {"hold_clips": ("611",)})]
+    assert calls == [(4, {}), (4, {}), (4, {"hold_clips": ("612",)}), (4, {"hold_clips": ("612",)})]
     lines = capsys.readouterr().out.splitlines()
     # Without the argument its line is not printed.
     assert sum(1 for line in lines if line.startswith("--hold-clips")) == 2

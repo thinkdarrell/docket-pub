@@ -23,17 +23,30 @@ the changed rows of one meeting `pending` for the item pipeline;
 `requeue_and_run` queues one meeting, runs the counted item path on it, and
 only then goes to the next.
 
-Plan `birmingham-items-match-city-documents`, M3 (the reads) and M4 (the writes).
+With a record (`apply_window(..., record_path=FILE)`) the apply also writes,
+for each meeting, a `pending` line before the transaction (the six columns of
+every row before and after) and a `committed` line after it, each flushed
+and synced to disk. `undo_record` reads that file and puts back every row
+that still holds what the apply wrote, one transaction a meeting, and
+`check_window` says per year what holds agenda text and what was left, and
+whether every row a record names still holds what was written. `undo_record`
+writes only when told to; `check_window` never writes.
+
+Plan `birmingham-items-match-city-documents`, M3 (the reads) and M4 (the writes);
+plan `birmingham-item-text-2008-2023`, M4 (the record, the undo and the check).
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
+import secrets
 import shutil
 import time
 from collections.abc import Callable
 from datetime import date, datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import psycopg2.extras
@@ -86,6 +99,8 @@ IS_THE_MINUTES = "agenda file is the minutes"
 # The agenda-file check flagged the file and the flag skips: the caller said so,
 # or the meeting would be given its items whole. The flags follow a colon.
 AGENDA_FLAGGED = "agenda file flagged"
+# The operator's ruling names the meeting: it is left out of the plan whole.
+HELD_BY_RULING = "held by ruling"
 
 # The report-only flags and the unexplained codes, for the command line, which calls
 # this service and not the analysis layer.
@@ -337,6 +352,7 @@ def plan_window(
     skip_agenda_flags: tuple[str, ...] = (),
     allow_explained: bool = False,
     allow_withheld: bool = False,
+    hold_clips: tuple[str, ...] = (),
 ) -> dict:
     """What writing the cached agendas' text onto the stored rows would change.
 
@@ -427,8 +443,15 @@ def plan_window(
     `withheld_share`. The plan holds `hold` (a year is held) and
     `withheld_allowed`, true only when `allow_withheld` is and `hold` is:
     `apply_window` writes nothing of a held plan otherwise.
+
+    `hold_clips` names meetings the operator's ruling holds (plan
+    `birmingham-item-text-2008-2023`, M4): each is skipped as `held by ruling`
+    before its agenda is read, so no row of it is compared, counted in a
+    share or planned. A clip the window does not hold is ignored. With none
+    named the plan is what it was.
     """
     cache_dir = Path(cache_dir)
+    held = frozenset(str(clip) for clip in hold_clips)
     not_report_only = [flag for flag in skip_agenda_flags if flag not in agenda_checks.REPORT_ONLY_FLAGS]
     if not_report_only:
         raise ValueError(
@@ -483,6 +506,10 @@ def plan_window(
         meetings.append(entry)
         totals["meetings"] += 1
         rows = rows_by_meeting.get(meeting["id"], [])
+        if clip in held:
+            entry["reason"] = HELD_BY_RULING
+            _bump(totals["meetings_skipped"], HELD_BY_RULING)
+            continue
 
         text, reason = _cached(cache_dir, clip)
         whole_agenda = insert_empty and not rows
@@ -742,6 +769,26 @@ def write_lists(plan: dict, lists_dir: Path) -> list[Path]:
     return written
 
 
+def read_hold_clips(path: Path) -> list[str]:
+    """The clips a file of held meetings names: one clip a line, in the file's order, each once.
+
+    A blank line and a line that begins `#` are skipped. A line that is not
+    all digits, and a file that does not exist, raise ValueError.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError(f"no file of held clips {path}")
+    clips: list[str] = []
+    for number, line in enumerate(path.read_text().splitlines(), start=1):
+        clip = line.strip()
+        if not clip or clip.startswith("#"):
+            continue
+        if not clip.isdigit():
+            raise ValueError(f"{path}: line {number} is not a clip id: {clip!r}")
+        if clip not in clips:
+            clips.append(clip)
+    return clips
+
 
 # --- the write --------------------------------------------------------------------
 
@@ -764,6 +811,31 @@ _APPLY_SQL = """
 _APPLY_TEMPLATE = ("(%s::integer, %s::integer, %s::text, %s::text, %s::text, %s::text, %s::boolean, "
                    "%s::text, %s::numeric, %s::text)")
 
+# With a record the guard reads all six columns: the record's "before" is then what the row
+# held when it was written over, and not only what the plan read some time earlier.
+_APPLY_RECORDED_SQL = """
+    UPDATE agenda_items a
+       SET title = x.title,
+           description = x.description,
+           is_consent = x.is_consent,
+           sponsor = x.sponsor,
+           dollars_amount = x.dollars_amount,
+           topic = x.topic
+      FROM (VALUES %s) AS x(id, meeting_id, old_title, old_description, title, description,
+                            is_consent, sponsor, dollars_amount, topic,
+                            old_is_consent, old_sponsor, old_dollars_amount, old_topic)
+     WHERE a.id = x.id
+       AND a.meeting_id = x.meeting_id
+       AND a.title = x.old_title
+       AND a.description IS NOT DISTINCT FROM x.old_description
+       AND a.is_consent IS NOT DISTINCT FROM x.old_is_consent
+       AND a.sponsor IS NOT DISTINCT FROM x.old_sponsor
+       AND a.dollars_amount IS NOT DISTINCT FROM x.old_dollars_amount
+       AND a.topic IS NOT DISTINCT FROM x.old_topic
+    RETURNING a.id
+"""
+_APPLY_RECORDED_TEMPLATE = (_APPLY_TEMPLATE[:-1] + ", %s::boolean, %s::text, %s::numeric, %s::text)")
+
 _INSERT_SQL = """
     INSERT INTO agenda_items (
         meeting_id, external_id, item_number, title, description, is_consent, sponsor,
@@ -785,13 +857,97 @@ def _append(path: Path, line: dict) -> None:
         out.write(json.dumps(line, default=str) + "\n")
 
 
-def _apply_meeting(meeting: dict) -> tuple[list[int], list[int]]:
-    """Write one meeting's changes and inserts in one transaction; the ids updated and inserted."""
+# The record keeps `dollars_amount` as text, in the places the column keeps (NUMERIC(15, 2),
+# migration 001): what the row will hold, not the figure the plan computed.
+_DOLLARS_PLACES = Decimal("0.01")
+
+
+def _dollars_text(value) -> str | None:
+    if value is None:
+        return None
+    return str(Decimal(str(value)).quantize(_DOLLARS_PLACES, rounding=ROUND_HALF_UP))
+
+
+def _recorded_six(values: dict) -> dict:
+    """The six columns as a record line holds them: text, a truth value and the figure as text, or null."""
+    return {
+        "title": values["title"],
+        "description": values["description"],
+        "is_consent": values["is_consent"],
+        "sponsor": values["sponsor"],
+        "dollars_amount": _dollars_text(values["dollars_amount"]),
+        "topic": values["topic"],
+    }
+
+
+def _record_ready(path: Path) -> None:
+    """Make the record file ready for a run: it exists, it ends in a line break, and it is on disk.
+
+    A run that died while it wrote a line leaves half a line at the end; the
+    line break keeps it apart from the next line, and a reader skips it. The
+    directory is synced too, so a file made now survives a crash.
+    """
+    path = Path(path)
+    with path.open("ab+") as out:
+        size = out.seek(0, os.SEEK_END)
+        if size:
+            out.seek(size - 1)
+            if out.read(1) != b"\n":
+                out.write(b"\n")
+        out.flush()
+        os.fsync(out.fileno())
+    directory = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def _record_line(path: Path, line: dict) -> None:
+    """Append one line to the record and do not return until it is on disk.
+
+    The line is ASCII (every other sign escaped), so what is read back is
+    what was written whatever the reader's encoding.
+    """
+    data = (json.dumps(line) + "\n").encode("ascii")
+    with Path(path).open("ab") as out:
+        out.write(data)
+        out.flush()
+        os.fsync(out.fileno())
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _apply_meeting(meeting: dict, all_six: bool = False) -> tuple[list[int], list[int]]:
+    """Write one meeting's changes and inserts in one transaction; the ids updated and inserted.
+
+    With `all_six` (the apply has a record) a row is written only while all
+    six columns are the ones the plan read; without it, while its title and
+    description are, as before the record existed.
+    """
     changes, inserts = meeting["changes"], meeting["inserts"]
     updated: list[int] = []
     inserted: list[int] = []
     with db() as conn, conn.cursor() as cur:
-        if changes:
+        if changes and all_six:
+            returned = psycopg2.extras.execute_values(
+                cur,
+                _APPLY_RECORDED_SQL,
+                [
+                    (c["id"], meeting["meeting_id"], c["old"]["title"], c["old"]["description"], c["new"]["title"],
+                     c["new"]["description"], c["new"]["is_consent"], c["new"]["sponsor"],
+                     c["new"]["dollars_amount"], c["new"]["topic"], c["old"]["is_consent"], c["old"]["sponsor"],
+                     c["old"]["dollars_amount"], c["old"]["topic"])
+                    for c in changes
+                ],
+                template=_APPLY_RECORDED_TEMPLATE,
+                page_size=len(changes),
+                fetch=True,
+            )
+            updated = sorted(row[0] for row in returned)
+        elif changes:
             # One statement for the meeting (decision 0026). The last two
             # conditions are the guard: a row another hand changed since the
             # plan was read is left alone. page_size keeps execute_values
@@ -822,7 +978,8 @@ def _apply_meeting(meeting: dict) -> tuple[list[int], list[int]]:
     return updated, inserted
 
 
-def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] = print) -> dict:
+def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] = print,
+                 record_path: Path | None = None) -> dict:
     """Write a plan's text onto the stored rows, meeting by meeting, newest first.
 
     `plan` is what `plan_window` returned. Nothing is written when the plan's
@@ -849,12 +1006,54 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
     lines written), "updated", "inserted", "guard_refused", "faulted" (one
     `{"meeting_id", "clip", "date", "error"}` per meeting rolled back),
     "stopped_for_size", "meetings_left" (clips)}`.
+
+    With `record_path` (plan `birmingham-item-text-2008-2023`, M4) every
+    meeting is written in this order, and a step is not begun until the one
+    before it is done:
+
+      1. one `pending` line is appended to the record, flushed and synced:
+         `{"kind", "run", "slug", "meeting_id", "clip", "date", "time",
+         "rows", "inserts"}`, `rows` holding for each planned row `{"id",
+         "before", "after"}` (the six columns, `dollars_amount` as text in
+         the places the column keeps) and `inserts` the `external_id` of
+         each item to insert;
+      2. the meeting's transaction, whose guard then reads all six columns:
+         a row is written only while every one of them is what the plan
+         read, so that "before" is what the row held when it was written;
+      3. one `committed` line, flushed and synced: `{"kind", "run", "slug",
+         "meeting_id", "clip", "date", "time", "updated", "left_alone",
+         "inserted"}` (ids);
+      4. the meeting's line in `applied_path`, in the format it always had.
+
+    So a run cut short before step 2 leaves a `pending` line and rows that
+    hold "before"; one cut short after it leaves a `pending` line and rows
+    that hold "after", which is how `undo_record` tells the two apart; one
+    cut short after step 3 leaves the record whole and `applied_path`
+    without the meeting, which the record names. A meeting that faults is
+    rolled back and leaves its `pending` line alone. The record is made
+    ready before anything is written (`REFUSED:` and `refused` `record` when
+    it cannot be), and a file that cannot be written at step 1, 3 or 4 stops
+    the run there with a `STOPPED:` line that says what became of the
+    meeting. The result then also holds `run` (the run's id, on every line
+    it wrote) and `stopped_for_file` (None, `record` or `applied`), and a
+    line `record=<file> run=<id>` is reported before the first meeting.
+    A `record_path` that is `applied_path` raises ValueError before anything.
+    Without `record_path` nothing of this paragraph happens: the guard
+    reads title and description, the meeting's line is appended after the
+    transaction and outside any handler, and the result and the lines
+    reported are what they were.
     """
+    recorded = record_path is not None
+    if recorded and Path(record_path).resolve() == Path(applied_path).resolve():
+        # `requeue` reads every line of the applied file as a meeting's line.
+        raise ValueError(f"the record and the applied file are one file, {record_path}")
     result = {
         "refused": None, "bytes_before": _database_bytes(), "bytes_after": None, "meetings": [],
         "updated": 0, "inserted": 0, "guard_refused": 0, "faulted": [],
         "stopped_for_size": False, "meetings_left": [],
     }
+    if recorded:
+        result.update({"run": None, "stopped_for_file": None})
     size = result["bytes_after"] = result["bytes_before"]
     report(f"database size before={size} bytes")
     if plan["stop"] and plan.get("explained_allowed"):
@@ -875,11 +1074,32 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
         report(f"REFUSED: database size {size} bytes is above {MAX_DATABASE_BYTES_TO_START} bytes; nothing written")
         return result
 
+    run = None
+    if recorded:
+        try:
+            _record_ready(record_path)
+        except OSError as exc:
+            result["refused"] = "record"
+            report(f"REFUSED: the record {record_path} cannot be written: {_one_line(exc)}; nothing written")
+            return result
+        # The time the run began and eight hex digits: one id on every line the run writes.
+        run = result["run"] = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{secrets.token_hex(4)}"
+        report(f"record={record_path} run={run}")
+
     todo = sorted(
         (m for m in plan["meetings"] if m["status"] == "planned" and (m["changes"] or m["inserts"])),
         key=lambda m: (str(m["date"]), m["meeting_id"]),
         reverse=True,
     )
+    applied = 0
+
+    def stop_for_file(kind: str, what: str, exc: OSError, became: str, left: list[dict]) -> None:
+        result["stopped_for_file"] = kind
+        result["meetings_left"] = [m["clip"] for m in left]
+        clips = (": " + ", ".join(f"clip {clip}" for clip in result["meetings_left"])) if left else ""
+        report(f"STOPPED: {what} could not be written ({_one_line(exc)}); {became}; "
+               f"meetings left={len(left)}{clips}")
+
     for position, meeting in enumerate(todo):
         size = _database_bytes()
         if size > MAX_DATABASE_BYTES_TO_START:
@@ -890,10 +1110,23 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
                    + ", ".join(f"clip {clip}" for clip in result["meetings_left"]))
             break
         where = f"{meeting['date']} clip {meeting['clip']}"
+        named = {"run": run, "slug": plan["slug"], "meeting_id": meeting["meeting_id"], "clip": meeting["clip"],
+                 "date": str(meeting["date"])}
+        if recorded:
+            # Step 1: the pending line is on disk before the transaction is begun.
+            pending = {"kind": "pending", **named, "time": _now(),
+                       "rows": [{"id": c["id"], "before": _recorded_six(c["old"]), "after": _recorded_six(c["new"])}
+                                for c in meeting["changes"]],
+                       "inserts": [item["external_id"] for item in meeting["inserts"]]}
+            try:
+                _record_line(record_path, pending)
+            except OSError as exc:
+                stop_for_file("record", f"the record {record_path}", exc, f"{where} is not written", todo[position:])
+                break
         try:
-            updated, inserted = _apply_meeting(meeting)
+            updated, inserted = _apply_meeting(meeting, all_six=True) if recorded else _apply_meeting(meeting)
         except Exception as exc:  # the meeting is rolled back; the run goes on
-            error = (str(exc).strip().splitlines() or [type(exc).__name__])[0]
+            error = _one_line(exc)
             result["faulted"].append({"meeting_id": meeting["meeting_id"], "clip": meeting["clip"],
                                       "date": str(meeting["date"]), "error": error})
             report(f"{where} FAULT, rolled back: {error}")
@@ -901,21 +1134,519 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
         refused = sorted({c["id"] for c in meeting["changes"]} - set(updated))
         line = {"slug": plan["slug"], "meeting_id": meeting["meeting_id"], "clip": meeting["clip"],
                 "date": str(meeting["date"]), "updated": updated, "inserted": inserted, "refused": refused}
-        _append(applied_path, line)
-        result["meetings"].append(line)
+        applied += 1
         result["updated"] += len(updated)
         result["inserted"] += len(inserted)
         result["guard_refused"] += len(refused)
-        report(f"{where} updated={len(updated)} inserted={len(inserted)} left alone by the guard={len(refused)}")
+        said = f"{where} updated={len(updated)} inserted={len(inserted)} left alone by the guard={len(refused)}"
+        if not recorded:
+            _append(applied_path, line)
+            result["meetings"].append(line)
+            report(said)
+            continue
+        report(said)
+        # Step 3: the committed line; step 4: the applied line, from the same values.
+        committed = {"kind": "committed", **named, "time": _now(), "updated": updated, "left_alone": refused,
+                     "inserted": inserted}
+        try:
+            _record_line(record_path, committed)
+        except OSError as exc:
+            stop_for_file("record", f"the record {record_path}", exc,
+                          f"{where} is written and its committed line is not in the record; "
+                          "undo reads its pending line", todo[position + 1:])
+            size = _database_bytes()
+            break
+        try:
+            _append(applied_path, line)
+        except OSError as exc:
+            stop_for_file("applied", f"the --applied file {applied_path}", exc,
+                          f"{where} is written and the record names it", todo[position + 1:])
+            size = _database_bytes()
+            break
+        result["meetings"].append(line)
     else:
         size = _database_bytes()
 
     result["bytes_after"] = size
-    report(f"meetings applied={len(result['meetings'])} faulted={len(result['faulted'])} "
+    report(f"meetings applied={applied} faulted={len(result['faulted'])} "
            f"rows updated={result['updated']} items inserted={result['inserted']} "
            f"rows left alone by the guard={result['guard_refused']}")
     report(f"database size before={result['bytes_before']} after={size} bytes")
     return result
+
+
+def _one_line(exc: BaseException) -> str:
+    return (str(exc).strip().splitlines() or [type(exc).__name__])[0]
+
+
+# --- the undo ---------------------------------------------------------------------
+
+_PENDING_KEYS = ("run", "slug", "meeting_id", "clip", "date", "rows")
+_COMMITTED_KEYS = ("run", "slug", "meeting_id", "clip", "date", "updated", "left_alone", "inserted")
+
+_HELD_SQL = """
+    SELECT id, title, description, is_consent, sponsor, dollars_amount, topic
+      FROM agenda_items
+     WHERE id = ANY(%s)
+       AND meeting_id = %s
+     ORDER BY id
+"""
+
+_RESTORE_SQL = """
+    UPDATE agenda_items a
+       SET title = x.title,
+           description = x.description,
+           is_consent = x.is_consent,
+           sponsor = x.sponsor,
+           dollars_amount = x.dollars_amount,
+           topic = x.topic
+      FROM (VALUES %s) AS x(id, meeting_id, title, description, is_consent, sponsor, dollars_amount, topic)
+     WHERE a.id = x.id
+       AND a.meeting_id = x.meeting_id
+    RETURNING a.id
+"""
+_RESTORE_TEMPLATE = "(%s::integer, %s::integer, %s::text, %s::text, %s::boolean, %s::text, %s::numeric, %s::text)"
+
+
+def _read_record(record_path: Path) -> tuple[list[dict], int]:
+    """The lines of a record file in the file's order, and how many of its lines could not be read.
+
+    A line that is not JSON, or is not a `pending` or `committed` line with
+    its keys, is not read: it is counted. Half a line left by a run that died
+    is such a line. Each line read is given `at`, its place in the file. A
+    file that does not exist raises ValueError.
+    """
+    record_path = Path(record_path)
+    if not record_path.is_file():
+        raise ValueError(f"no record file {record_path}")
+    lines: list[dict] = []
+    unreadable = 0
+    for at, raw in enumerate(record_path.read_bytes().split(b"\n")):
+        if not raw.strip():
+            continue
+        try:
+            line = json.loads(raw)
+        except ValueError:
+            unreadable += 1
+            continue
+        keys = {"pending": _PENDING_KEYS, "committed": _COMMITTED_KEYS}.get(
+            line.get("kind") if isinstance(line, dict) else None)
+        if keys is None or any(key not in line for key in keys):
+            unreadable += 1
+            continue
+        lines.append({**line, "at": at})
+    return lines, unreadable
+
+
+def _record_entries(lines: list[dict]) -> tuple[list[dict], int]:
+    """Each `pending` line with the `committed` line of the same run and meeting, or None.
+
+    One `{"pending", "committed", "at"}` per pending line, in the file's
+    order, `at` being the place of its last line; and the count of committed
+    lines that follow no pending line of their run and meeting, which hold
+    no value to put back.
+    """
+    entries: list[dict] = []
+    waiting: dict[tuple, dict] = {}
+    orphans = 0
+    for line in lines:
+        key = (line["run"], line["meeting_id"])
+        if line["kind"] == "pending":
+            entry = {"pending": line, "committed": None, "at": line["at"]}
+            entries.append(entry)
+            waiting[key] = entry
+        else:
+            entry = waiting.pop(key, None)
+            if entry is None:
+                orphans += 1
+            else:
+                entry["committed"], entry["at"] = line, line["at"]
+    return entries, orphans
+
+
+def _held(row) -> dict:
+    return dict(zip(_COLUMNS, row, strict=True))
+
+
+def _same_six(held: dict, recorded: dict) -> bool:
+    """Whether a stored row holds exactly the six values a record line gives.
+
+    Text is compared sign for sign, an empty text is not a missing one, and
+    the figure is compared as a number against the record's text.
+    """
+    for column in _COLUMNS:
+        mine, theirs = held[column], recorded[column]
+        if (mine is None) != (theirs is None):
+            return False
+        if mine is None:
+            continue
+        if column == "dollars_amount":
+            if Decimal(str(mine)) != Decimal(str(theirs)):
+                return False
+        elif type(mine) is not type(theirs) or mine != theirs:
+            return False
+    return True
+
+
+def _restore_rows(cur, meeting_id: int, values: list[tuple[int, dict]]) -> None:
+    """Write the six recorded values onto each row named, in one statement; every row must take it."""
+    returned = psycopg2.extras.execute_values(
+        cur,
+        _RESTORE_SQL,
+        [(row_id, meeting_id, six["title"], six["description"], six["is_consent"], six["sponsor"],
+          six["dollars_amount"], six["topic"]) for row_id, six in values],
+        template=_RESTORE_TEMPLATE,
+        page_size=len(values),
+        fetch=True,
+    )
+    written = sorted(row[0] for row in returned)
+    if written != sorted(row_id for row_id, _ in values):
+        raise RuntimeError(f"the undo of meeting {meeting_id} reached {len(written)} of {len(values)} rows")
+
+
+# What became of one row in an undo, the stronger word winning when two lines of the record name it.
+_UNDO_RANK = {"never_written": 0, "already_before": 1, "changed": 2, "missing": 3, "restored": 4}
+
+
+def _undo_meeting(meeting_id: int, entries: list[dict], write: bool) -> dict:
+    """Put one meeting's rows back, in one transaction; what became of each row.
+
+    `entries` are the meeting's lines, newest first. The rows are read once
+    (locked, when writing), and each line is then asked in turn against what
+    the rows hold after the lines before it: so a row two runs wrote goes
+    back through both, and a dry run counts what the write would do.
+    """
+    ids = sorted({row["id"] for entry in entries for row in entry["pending"]["rows"]})
+    inserted = sorted({i for entry in entries if entry["committed"] for i in entry["committed"]["inserted"]})
+    maybe = {external_id: entry["pending"]["run"] for entry in entries if entry["committed"] is None
+             for external_id in entry["pending"].get("inserts", [])}
+    became: dict[int, str] = {}
+    to_write: dict[int, dict] = {}
+
+    def mark(row_id: int, what: str) -> None:
+        if row_id not in became or _UNDO_RANK[what] > _UNDO_RANK[became[row_id]]:
+            became[row_id] = what
+
+    with db() as conn, conn.cursor() as cur:
+        if write:
+            cur.execute(_HELD_SQL + " FOR UPDATE", (ids, meeting_id))
+        else:
+            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute(_HELD_SQL, (ids, meeting_id))
+        held = {row[0]: _held(row[1:]) for row in cur.fetchall()}
+        for entry in entries:
+            committed = entry["committed"]
+            # With a committed line, only the rows it says were updated are the apply's. With none,
+            # the row says: equal to "after", the commit happened; equal to "before", it did not.
+            written = None if committed is None else set(committed["updated"])
+            for row in entry["pending"]["rows"]:
+                row_id = row["id"]
+                if written is not None and row_id not in written:
+                    mark(row_id, "never_written")
+                elif row_id not in held:
+                    mark(row_id, "missing")
+                elif _same_six(held[row_id], row["after"]):
+                    held[row_id] = dict(row["before"])
+                    to_write[row_id] = row["before"]
+                    mark(row_id, "restored")
+                elif _same_six(held[row_id], row["before"]):
+                    mark(row_id, "already_before")
+                else:
+                    mark(row_id, "changed")
+        not_undone: list[dict] = []
+        if inserted or maybe:
+            # A row the apply inserted is never deleted: it is listed.
+            cur.execute(
+                """SELECT id, external_id FROM agenda_items
+                    WHERE meeting_id = %s AND (id = ANY(%s) OR external_id = ANY(%s))
+                    ORDER BY id""",
+                (meeting_id, inserted, sorted(maybe)))
+            for row_id, external_id in cur.fetchall():
+                not_undone.append({"id": row_id, "run": None if row_id in inserted else maybe[external_id]})
+        if write and to_write:
+            _restore_rows(cur, meeting_id, sorted(to_write.items()))
+
+    found = {what: sorted(i for i, b in became.items() if b == what) for what in _UNDO_RANK}
+    found["inserted_not_undone"] = not_undone
+    found["pending_only"] = [entry["pending"]["run"] for entry in entries if entry["committed"] is None]
+    return found
+
+
+def undo_record(record_path: Path, meeting_id: int | None = None, write: bool = False,
+                report: Callable[[str], None] = print) -> dict:
+    """Put back what an apply with a record wrote. A dry run unless `write` is true.
+
+    The record is read whole, an earlier run's lines included, and each
+    meeting it names (or only `meeting_id`) is one transaction, the meeting
+    applied last first. For each `pending` line, the newest first:
+
+      - with its `committed` line, only the rows that line lists as updated
+        are the apply's; a row the apply's guard left alone is never touched;
+      - with no `committed` line (the run was cut short, or the meeting
+        faulted), every row of the line is read: one that holds "after" was
+        written, one that holds "before" was not.
+
+    A row is restored (its six columns set to "before") only while all six
+    still equal "after". One that holds "before" already is counted and left;
+    one that holds neither was changed by another hand since and is left and
+    listed; one that is gone is listed. A row the apply inserted is never
+    deleted: it is listed as not undone. Nothing else of a row is written:
+    its status and AI columns stay, and the search column follows by the
+    row's own trigger. Running it again restores nothing more, so an undo
+    cut short is made whole by a second run. A dry run reads in a
+    transaction it declares read-only.
+
+    Returns `{"record": {"lines", "pending", "committed", "unreadable",
+    "committed_without_pending"}, "write", "meetings" (one `{"meeting_id",
+    "clip", "date", "restored", "already_before", "changed", "missing",
+    "never_written", "inserted_not_undone", "pending_only"}` per meeting,
+    ids and run ids), "restored", "already_before", "changed", "missing",
+    "never_written", "inserted_not_undone" (counts), "left" (`{"id",
+    "meeting_id", "clip", "why"}` per row changed or missing), "faulted",
+    "bytes_before", "bytes_after"}`. A record file that does not exist, or
+    that does not name `meeting_id`, raises ValueError.
+    """
+    lines, unreadable = _read_record(record_path)
+    entries, orphans = _record_entries(lines)
+    by_meeting: dict[int, list[dict]] = {}
+    for entry in entries:
+        by_meeting.setdefault(entry["pending"]["meeting_id"], []).append(entry)
+    if meeting_id is not None:
+        if meeting_id not in by_meeting:
+            raise ValueError(f"the record {record_path} names no meeting {meeting_id}")
+        by_meeting = {meeting_id: by_meeting[meeting_id]}
+    counts = ("restored", "already_before", "changed", "missing", "never_written", "inserted_not_undone")
+    result: dict = {
+        "record": {"lines": len(lines) + unreadable,
+                   "pending": sum(1 for line in lines if line["kind"] == "pending"),
+                   "committed": sum(1 for line in lines if line["kind"] == "committed"),
+                   "unreadable": unreadable, "committed_without_pending": orphans},
+        "write": write, "meetings": [], **dict.fromkeys(counts, 0), "left": [], "faulted": [],
+        "bytes_before": None, "bytes_after": None,
+    }
+    record = result["record"]
+    report(f"undo record={record_path} lines={record['lines']} pending={record['pending']} "
+           f"committed={record['committed']} unreadable={unreadable}"
+           + (f" committed with no pending line={orphans}" if orphans else ""))
+    if write:
+        result["bytes_before"] = _database_bytes()
+
+    def said(n: dict) -> str:
+        return (f"already as before={n['already_before']} changed since and left={n['changed']} "
+                f"missing={n['missing']} never written by the apply={n['never_written']} "
+                f"inserted and not undone={n['inserted_not_undone']}")
+
+    # The meeting applied last is undone first.
+    for one in sorted(by_meeting, key=lambda m: max(entry["at"] for entry in by_meeting[m]), reverse=True):
+        newest_first = sorted(by_meeting[one], key=lambda entry: entry["at"], reverse=True)
+        head = newest_first[0]["pending"]
+        where = f"{head['date']} clip {head['clip']} meeting {one}"
+        try:
+            found = _undo_meeting(one, newest_first, write)
+        except Exception as exc:  # the meeting is rolled back; the undo goes on
+            error = _one_line(exc)
+            result["faulted"].append({"meeting_id": one, "clip": head["clip"], "date": head["date"], "error": error})
+            report(f"{where} FAULT, rolled back: {error}")
+            continue
+        result["meetings"].append({
+            "meeting_id": one, "clip": head["clip"], "date": head["date"],
+            **{what: found[what] for what in _UNDO_RANK},
+            "inserted_not_undone": [row["id"] for row in found["inserted_not_undone"]],
+            "pending_only": found["pending_only"]})
+        for what in counts:
+            result[what] += len(found[what])
+        report(f"{where}: {'restored' if write else 'would restore'}={len(found['restored'])} "
+               + said({what: len(found[what]) for what in counts}))
+        for run in found["pending_only"]:
+            report(f"{where}: run {run} has a pending line and no committed line; resolved by reading its rows")
+        for why, sentence in (("changed", "changed since the apply"), ("missing", "is missing")):
+            for row_id in found[why]:
+                result["left"].append({"id": row_id, "meeting_id": one, "clip": head["clip"], "why": why})
+                report(f"left: item {row_id} of clip {head['clip']} {sentence}")
+        for row in found["inserted_not_undone"]:
+            report(f"not undone: item {row['id']} of clip {head['clip']} "
+                   + ("was inserted by the apply" if row["run"] is None
+                      else f"may have been inserted by an interrupted apply (run {row['run']})"))
+
+    report(f"meetings={len(by_meeting)} rows {'restored' if write else 'to restore'}={result['restored']} "
+           f"{said(result)} faulted={len(result['faulted'])}")
+    if write:
+        result["bytes_after"] = _database_bytes()
+        report(f"database size before={result['bytes_before']} after={result['bytes_after']} bytes")
+    else:
+        report("nothing written; --yes writes")
+    return result
+
+
+# --- the check --------------------------------------------------------------------
+
+
+def _check_record(cur, record_path: Path, slug: str, since: date, until: date) -> dict:
+    """Whether the rows a record names hold what the apply wrote; `check_window` says what it returns."""
+    lines, unreadable = _read_record(record_path)
+    inside = [line for line in lines
+              if line["slug"] == slug and since <= date.fromisoformat(line["date"]) <= until]
+    entries, _ = _record_entries(inside)
+    # The last committed line that names a row as updated is what the record says the row holds.
+    last: dict[int, tuple[dict, dict]] = {}
+    for entry in entries:
+        if entry["committed"] is not None:
+            updated = set(entry["committed"]["updated"])
+            for row in entry["pending"]["rows"]:
+                if row["id"] in updated:
+                    last[row["id"]] = (row, entry)
+    alone = [entry for entry in entries if entry["committed"] is None]
+    ids = sorted(set(last) | {row["id"] for entry in alone for row in entry["pending"]["rows"]})
+    held: dict[int, tuple[int, dict]] = {}
+    if ids:
+        cur.execute(
+            """SELECT id, meeting_id, title, description, is_consent, sponsor, dollars_amount, topic
+                 FROM agenda_items WHERE id = ANY(%s)""", (ids,))
+        held = {row[0]: (row[1], _held(row[2:])) for row in cur.fetchall()}
+
+    def holds(row: dict, meeting_id: int) -> str:
+        found = held.get(row["id"])
+        if found is None or found[0] != meeting_id:
+            return "missing"
+        if _same_six(found[1], row["after"]):
+            return "after"
+        return "before" if _same_six(found[1], row["before"]) else "neither"
+
+    by_year: dict[int, dict] = {}
+    not_after: list[dict] = []
+    for row_id in sorted(last):
+        row, entry = last[row_id]
+        pending = entry["pending"]
+        year = by_year.setdefault(date.fromisoformat(pending["date"]).year, dict.fromkeys(
+            ("committed_rows", "hold_after", "hold_before", "hold_neither", "missing"), 0))
+        what = holds(row, pending["meeting_id"])
+        year["committed_rows"] += 1
+        year["missing" if what == "missing" else f"hold_{what}"] += 1
+        if what != "after":
+            not_after.append({"id": row_id, "meeting_id": pending["meeting_id"], "clip": pending["clip"],
+                              "date": pending["date"], "holds": what})
+    pending_only: list[dict] = []
+    unnamed = 0
+    for entry in alone:
+        pending = entry["pending"]
+        counted = dict.fromkeys(("hold_after", "hold_before", "hold_neither", "missing", "named_later"), 0)
+        for row in pending["rows"]:
+            what = holds(row, pending["meeting_id"])
+            counted["missing" if what == "missing" else f"hold_{what}"] += 1
+            # A row that holds what this line would write and that a later committed line names
+            # as updated is in the record after all.
+            if what == "after" and row["id"] in last and last[row["id"]][1]["at"] > entry["at"]:
+                counted["named_later"] += 1
+        unnamed += counted["hold_after"] > counted["named_later"]
+        pending_only.append({"meeting_id": pending["meeting_id"], "clip": pending["clip"], "date": pending["date"],
+                             "run": pending["run"], "rows": len(pending["rows"]), **counted})
+    return {
+        "lines": len(lines) + unreadable,
+        "pending": sum(1 for line in lines if line["kind"] == "pending"),
+        "committed": sum(1 for line in lines if line["kind"] == "committed"),
+        "unreadable": unreadable,
+        "outside_window": len(lines) - len(inside),
+        "by_year": dict(sorted(by_year.items())),
+        "not_after": not_after,
+        "pending_only": pending_only,
+        "whole": not not_after and not unnamed,
+    }
+
+
+def check_window(
+    slug: str,
+    since: date,
+    until: date,
+    cache_dir: Path,
+    record_path: Path | None = None,
+    *,
+    minutes_cache_dir: Path | None = None,
+    skip_agenda_flags: tuple[str, ...] = (),
+    hold_clips: tuple[str, ...] = (),
+) -> dict:
+    """Per year, what holds agenda text and what was left; and whether a record's rows hold what was written.
+
+    Writes nothing: the window is planned as `plan_window` plans it (with
+    the same three arguments, when the apply had them), and the stored rows
+    and the record's rows are then read in one transaction declared
+    read-only. The plan and the rows are two readings a moment apart.
+
+    Returns `{"slug", "since", "until", "meetings", "by_year", "record"}`.
+    Each year of a meeting of the window holds `meetings`, `marker_rows`
+    (stored rows whose title begins with a marker) and, each such row in
+    exactly one of them: `holding` (matched to a PDF item, with a
+    description, and nothing left to change), `to_change` (matched, and the
+    plan would still change it), `withheld` (by the number-only guard),
+    `rows_by_code` (unmatched, by `addendum`, `clerk_note`, `gap` and
+    `differs`), `no_text_to_write` (matched to a PDF item that has no text)
+    and `in_skipped_meetings`, with `skipped` giving per reason the meetings
+    and their rows with a marker. `other_rows_to_change` counts planned
+    changes of rows with no marker, and `items_to_insert` the plan's.
+
+    `record` is None without `record_path`. With it, of the record's lines
+    of this city dated in the window: `lines`, `pending`, `committed` and
+    `unreadable` (of the whole file), `outside_window`, `by_year` (for every
+    row a `committed` line lists as updated, by the last such line:
+    `committed_rows`, `hold_after`, `hold_before`, `hold_neither`,
+    `missing`), `not_after` (each such row that does not hold "after":
+    `{"id", "meeting_id", "clip", "date", "holds"}`), `pending_only` (each
+    `pending` line with no `committed` line: its rows counted the same way,
+    and `named_later`, those that hold "after" and that a later committed
+    line lists as updated) and `whole`: every committed row holds "after",
+    and no pending line alone has a row that holds "after" and that no
+    later committed line names. An unknown city raises ValueError.
+    """
+    plan = plan_window(slug, since, until, cache_dir, minutes_cache_dir=minutes_cache_dir,
+                       skip_agenda_flags=skip_agenda_flags, hold_clips=hold_clips)
+    by_year: dict[int, dict] = {}
+    record = None
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SET TRANSACTION READ ONLY")
+        cur.execute(
+            "SELECT id, meeting_id, title, description FROM agenda_items WHERE meeting_id = ANY(%s) ORDER BY id",
+            ([m["meeting_id"] for m in plan["meetings"]],))
+        rows_by_meeting: dict[int, list[tuple]] = {}
+        for row in cur.fetchall():
+            rows_by_meeting.setdefault(row[1], []).append(row)
+        if record_path is not None:
+            record = _check_record(cur, record_path, slug, since, until)
+
+    for meeting in plan["meetings"]:
+        year = by_year.setdefault(meeting["date"].year, {
+            "meetings": 0, "marker_rows": 0, "holding": 0, "to_change": 0, "withheld": 0,
+            "rows_by_code": _no_codes(), "no_text_to_write": 0, "in_skipped_meetings": 0, "skipped": {},
+            "other_rows_to_change": 0, "items_to_insert": 0})
+        rows = rows_by_meeting.get(meeting["meeting_id"], [])
+        described = {row[0]: row[3] not in (None, "") for row in rows
+                     if agenda_match.leading_marker(row[2]) is not None}
+        year["meetings"] += 1
+        year["marker_rows"] += len(described)
+        if meeting["status"] != "planned":
+            year["in_skipped_meetings"] += len(described)
+            skipped = year["skipped"].setdefault(meeting["reason"], {"meetings": 0, "marker_rows": 0})
+            skipped["meetings"] += 1
+            skipped["marker_rows"] += len(described)
+            continue
+        left = set(described)
+        for change in meeting["changes"]:
+            if change["id"] in left:
+                left.discard(change["id"])
+                year["to_change"] += 1
+            else:
+                year["other_rows_to_change"] += 1
+        for row_id in meeting.get("withheld", []):
+            if row_id in left:
+                left.discard(row_id)
+                year["withheld"] += 1
+        for row in meeting["unmatched"]:
+            if row["id"] in left:
+                left.discard(row["id"])
+                year["rows_by_code"][row["code"]] += 1
+        for row_id in left:
+            year["holding" if described[row_id] else "no_text_to_write"] += 1
+        year["items_to_insert"] += len(meeting["inserts"])
+    return {"slug": slug, "since": since, "until": until, "meetings": len(plan["meetings"]),
+            "by_year": dict(sorted(by_year.items())), "record": record}
 
 
 # --- the re-queue -----------------------------------------------------------------
