@@ -295,6 +295,8 @@ The render line under Concrete Steps, with one more `print` counting the element
 
 The added line was `print(sum(1 for t in times if re.search(r'>(Mon|Tue|Wed|Thu|Fri|Sat|Sun), [A-Z][a-z]{2} [1-9][0-9]?( |<)', t)), 'begin with a short date')`.
 
+M1, the removals file. `tests/removals/coming-up-entries-show-their-date/m1.json` holds fifteen removals, every one in `src/docket/web/templates/coming_up.html` and run against `tests/web/test_coming_up_page.py`, in the order Plan of Work lists the rules. It is committed before the tool is run on it; the run is recorded in the entry after this one.
+
 ## Interfaces and Dependencies
 
 No new library, module, function or field. The work uses what exists: Jinja's call of `date.strftime` in the template (as the day heading already does, with the same `%-d`), the `clock` macro, `coming_up.Entry.on`, `.starts_at` and `.ends_at`, BeautifulSoup in the tests, and `tools/removal-check`.
