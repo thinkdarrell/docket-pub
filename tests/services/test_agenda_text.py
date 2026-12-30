@@ -4101,6 +4101,24 @@ def test_undo_interrupted_part_way_and_run_again_restores_the_rest(year_2012, mo
     assert _city_rows() == before
 
 
+def test_undo_says_when_a_committed_line_has_no_pending_line_and_leaves_its_rows(year_2012):
+    s = year_2012
+    _recorded(s)
+    applied = _city_rows()
+    # The pending line of clip 611 is gone from the file: nothing says what its rows held.
+    kept = [line for line in s["record"].read_text().splitlines()
+            if not ('"kind": "pending"' in line and '"clip": "611"' in line)]
+    assert len(kept) == 5
+    s["record"].write_text("".join(line + "\n" for line in kept))
+    said: list[str] = []
+    undone = _undo(s, said, write=True)
+    assert said[0] == (f"undo record={s['record']} lines=5 pending=2 committed=3 unreadable=0 "
+                       "committed with no pending line=1")
+    assert undone["record"]["committed_without_pending"] == 1 and undone["restored"] == 15
+    rows = _city_rows()
+    assert all(rows[s["q"][n]] == applied[s["q"][n]] for n in range(1, 21))
+
+
 def test_undo_of_one_meeting_touches_only_that_meeting(year_2012):
     s = year_2012
     before = _city_rows()

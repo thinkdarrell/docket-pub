@@ -517,6 +517,15 @@
    ]
   },
   {
+   "label": "undo: a committed line with no pending line is counted and said",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if entry is None:\n                orphans += 1",
+   "replace": "            if entry is None:\n                pass",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
    "label": "undo: a meeting that faults is rolled back and the undo goes on",
    "file": "src/docket/services/agenda_text.py",
    "find": "        except Exception as exc:  # the meeting is rolled back; the undo goes on",

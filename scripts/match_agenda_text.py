@@ -218,7 +218,10 @@ and is listed. It prints:
     database size before=<n> after=<n> bytes
 
 Without ``--yes`` the words are ``would restore=`` and ``rows to
-restore=``, and the last line is ``nothing written; --yes writes``. Run a
+restore=``, and the last line is ``nothing written; --yes writes``. A
+``committed`` line whose ``pending`` line is not in the record holds no
+value to put back: its rows are not touched, and the first line then ends
+`` committed with no pending line=<n>``. Run a
 second time it restores nothing more. It exits 0; 1 when a meeting faulted;
 2 when the record does not exist or does not name the meeting. It does not
 touch a row's status or AI columns: rows re-queued since keep what the
