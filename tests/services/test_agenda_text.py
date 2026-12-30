@@ -3160,7 +3160,8 @@ def test_two_different_numbers_shifted_one_of_them_on_two_rows_are_still_version
 
 
 def test_script_prints_one_shifted_number_for_a_meeting_whose_shifted_rows_carry_one_number(clean, tmp_path, capsys):
-    s = _guarded(tmp_path, shifted=(2,), stored_again={2: 1})
+    # 7 of 167 rows with a marker are unmatched, under the stop line.
+    s = _guarded(tmp_path, shifted=(2,), stored_again={2: 1}, others=120)
     with db_cursor() as cur:
         city = _city(cur, SLUG)
         _guard_meeting(cur, city, s["cache"], "605", date(2012, 5, 1), 12, shifted={5})
@@ -3170,9 +3171,9 @@ def test_script_prints_one_shifted_number_for_a_meeting_whose_shifted_rows_carry
     lines = capsys.readouterr().out.splitlines()
     at = lines.index("agenda-file flags: same_as_minutes=0 reads_as_minutes=0 little_text=0 date_differs=0")
     assert lines[at + 1:] == [
-        "number-only guard: version_mismatch meetings=1 number-only rows withheld=3 of 107 rows with a marker (2.80%) "
+        "number-only guard: version_mismatch meetings=1 number-only rows withheld=3 of 167 rows with a marker (1.80%) "
         "meetings with one shifted row=1",
-        "guard year 2012: version_mismatch meetings=1 number-only rows withheld=3 of 107 rows with a marker (2.80%) "
+        "guard year 2012: version_mismatch meetings=1 number-only rows withheld=3 of 167 rows with a marker (1.80%) "
         "meetings with one shifted row=1",
         "version_mismatch 2012-06-05 clip 606 planned: shifted rows=4 number-only rows withheld=3: "
         "item 4 reads as item 5 (+1), item 5 reads as item 6 (+1), item 4 reads as item 5 (+1), "

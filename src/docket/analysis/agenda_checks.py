@@ -45,16 +45,18 @@ number; the guard reads the meeting's worded rows instead:
     agrees with nothing and is not shifted. When the words fit more than one
     other item, the one nearest in number is named, the lower of two equally
     near; the offset is that item's number less the row's.
-  - A meeting with two or more shifted rows is `version_mismatch`: the stored
-    rows and the PDF are of different versions of the agenda, and the numbers
-    of its bare markers cannot be trusted.
+  - A meeting whose shifted rows carry two or more different stored numbers
+    is `version_mismatch`: the stored rows and the PDF are of different
+    versions of the agenda, and the numbers of its bare markers cannot be
+    trusted. The rows are not what is counted: one video chapter stored
+    twice, both rows shifted, is one shifted number (`shifted_numbers`).
   - The guard is of a window that ends before 2024-01-01.
 
 `number_parity` counts the two numberings side by side, for the operator's
 reading and for nothing else.
 
 Plan `birmingham-item-text-2008-2023`, M2 (the check and the codes) and M3
-(the guard).
+(the guard), M3b (the guard counts different stored numbers, not rows).
 """
 
 from __future__ import annotations
@@ -90,8 +92,8 @@ DATE_WITHIN_LINES = 25
 DATE_DAYS_APART = 1
 # A window that ends before this day is under the number-only guard.
 NUMBER_ONLY_GUARD_BEFORE = date(2024, 1, 1)
-# This many shifted rows, or more, make a meeting `version_mismatch`.
-SHIFTED_ROWS_FOR_MISMATCH = 2
+# This many different stored numbers on a meeting's shifted rows, or more, make it `version_mismatch`.
+SHIFTED_NUMBERS_FOR_MISMATCH = 2
 # A clerk's note holds at most this many words after the marker,
 NOTE_WORDS_AT_MOST = 8
 # and none of its words of this many characters or more is in the PDF item.
@@ -224,9 +226,17 @@ def shifted_rows(matches: Sequence[agenda_match.RowMatch], parsed_items: Sequenc
     return found
 
 
+def shifted_numbers(shifted: Sequence) -> list[int]:
+    """The different stored numbers the shifted rows of one meeting carry, in order of number."""
+    return sorted({row["stored_number"] for row in shifted})
+
+
 def is_version_mismatch(shifted: Sequence) -> bool:
-    """True when a meeting's shifted rows are two or more."""
-    return len(shifted) >= SHIFTED_ROWS_FOR_MISMATCH
+    """True when a meeting's shifted rows carry two or more different stored numbers.
+
+    Rows that carry one number count once, whichever PDF item each reads as.
+    """
+    return len(shifted_numbers(shifted)) >= SHIFTED_NUMBERS_FOR_MISMATCH
 
 
 def number_parity(matches: Sequence[agenda_match.RowMatch], parsed_items: Sequence) -> dict:

@@ -117,10 +117,12 @@ The number-only guard, in a window whose ``--until`` is before 2024-01-01
 and in no other. A row that is only a marker is matched by its number alone,
 so ``dry-run`` and ``apply`` read each meeting's worded rows: a row that
 differs from the PDF item of its number and holds the words of another item
-is shifted, and a meeting with two or more shifted rows is
-``version_mismatch``: its number-only matches are withheld (not written, and
-listed), its text matches are written as ever. One shifted row is reported
-and nothing is withheld. After every line above (the lists' line included)
+is shifted, and a meeting whose shifted rows carry two or more different
+stored numbers is ``version_mismatch``: its number-only matches are withheld
+(not written, and listed), its text matches are written as ever. One shifted
+row is reported and nothing is withheld; so is one number shifted on two rows
+or more (one video chapter stored twice), in a line of its own, and such a
+meeting is counted in neither count of meetings. After every line above (the lists' line included)
 both print:
 
     number-only guard: version_mismatch meetings=<n> number-only rows withheld=<n> of <n> rows with a marker (<x>%) meetings with one shifted row=<n>
@@ -128,6 +130,7 @@ both print:
                                                           (once per year)
     version_mismatch <date> clip <clip> <status>: shifted rows=<n> number-only rows withheld=<n>: item <a> reads as item <b> (<b - a>), ...
     one shifted row <date> clip <clip> <status>: item <a> reads as item <b> (<b - a>); nothing withheld
+    one shifted number <date> clip <clip> <status>: shifted rows=<n>: item <a> reads as item <b> (<b - a>), ...; nothing withheld
     parity <date> clip <clip>: stored numbers=<n> PDF numbers=<n> stored numbers the PDF lacks at or below its highest=<n> (<numbers>) PDF numbers no stored row carries=<n> (<numbers>)
                                                           (one line per meeting where either side lacks a number; for reading only)
     HOLD: the guard withholds <x>% of <year>'s rows with a marker, above 5%
@@ -142,7 +145,7 @@ second line of a write being ``ALLOWED: the guard withholds more than 5% of
 the rows with a marker of <years>``. The withheld rows keep what they hold
 either way. A window that ends on 2024-01-01 or later is planned, saved and
 printed as it was before the guard existed, with or without the flag. Plan
-`birmingham-item-text-2008-2023`, M3.
+`birmingham-item-text-2008-2023`, M3 and M3b.
 
 ``apply`` reads the plan again from the cache and the database, so it writes
 what the database holds now, and prints the dry run's lines. Without
@@ -380,7 +383,13 @@ def guard_listing(plan: dict) -> list[str]:
     lines += [
         f"one shifted row {m['date']} clip {m['clip']} {m['status']}: {_reads_as(m['shifted_rows'])}; "
         "nothing withheld"
-        for m in plan["meetings"] if m["shifted_rows"] and not m["version_mismatch"]
+        for m in plan["meetings"] if len(m["shifted_rows"]) == 1 and not m["version_mismatch"]
+    ]
+    # One number shifted on two rows or more (one chapter stored twice): neither of the two above.
+    lines += [
+        f"one shifted number {m['date']} clip {m['clip']} {m['status']}: shifted rows={len(m['shifted_rows'])}: "
+        f"{_reads_as(m['shifted_rows'])}; nothing withheld"
+        for m in plan["meetings"] if len(m["shifted_rows"]) > 1 and not m["version_mismatch"]
     ]
     lines += [
         f"parity {m['date']} clip {m['clip']}: stored numbers={m['parity']['stored_numbers']} "

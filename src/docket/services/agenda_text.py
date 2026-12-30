@@ -402,23 +402,25 @@ def plan_window(
     and the unexplained share is at or under 5%: `apply_window` then writes
     the plan though it says stop. It changes nothing else the plan says.
 
-    The number-only guard (plan `birmingham-item-text-2008-2023`, M3; the
+    The number-only guard (plan `birmingham-item-text-2008-2023`, M3 and M3b; the
     rules are `docket.analysis.agenda_checks`'s). It is asked only of a window
     whose `until` is before 2024-01-01; of any other window the plan holds
     none of the keys below and is what it was. Under the guard every meeting's
     entry also holds `shifted_rows` (its worded rows that differ from the PDF
     item of their number and hold another item's words, each `{"id",
     "stored_number", "pdf_number", "offset", "fits"}`), `version_mismatch`
-    (two or more of them), `withheld` (row ids) and `parity` (the two
+    (they carry two or more different stored numbers), `withheld` (row ids) and `parity` (the two
     numberings side by side, for reading only; None for a meeting that was
     not compared). In a planned `version_mismatch` meeting every row matched
     by its number alone is listed in `withheld`, is planned no change and is
     in no merge group; its rows matched by text are planned as ever. One
-    shifted row is listed and withholds nothing. A meeting skipped for its
+    shifted row is listed and withholds nothing; so is one number shifted on
+    two rows or more, which is in neither list of the totals and in neither
+    count of its year (its entry's `shifted_rows` say it). A meeting skipped for its
     unmatched share is listed as `version_mismatch` and withholds nothing:
     nothing of it is written anyway. The totals hold `guard`:
     `version_mismatch_meetings` and `one_shifted_meetings` (clips, in the
-    plan's order), `withheld_rows`, `withheld_share` (over the rows with a
+    plan's order; the second holds the meetings with exactly one shifted row), `withheld_rows`, `withheld_share` (over the rows with a
     marker of every meeting compared) and `hold_years`, the years of which
     more than 5% of the rows with a marker are withheld; each year of
     `by_year` holds the two counts of meetings, `withheld_rows` and
@@ -550,7 +552,7 @@ def plan_window(
             if entry["version_mismatch"]:
                 totals["guard"]["version_mismatch_meetings"].append(clip)
                 year["version_mismatch_meetings"] += 1
-            elif entry["shifted_rows"]:
+            elif len(entry["shifted_rows"]) == 1:
                 totals["guard"]["one_shifted_meetings"].append(clip)
                 year["one_shifted_meetings"] += 1
         if marker_rows and len(entry["unmatched"]) / marker_rows > MEETING_SKIP_SHARE:
