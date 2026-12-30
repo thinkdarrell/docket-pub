@@ -2992,12 +2992,14 @@ def _saved_plan_named(path, s: dict) -> str:
 
 
 def _guard_meeting(cur, city: int, cache, clip: str, day: date, rows: int, *, shifted=(), bare=(), notes=(),
-                   twice=()) -> dict:
+                   twice=(), stored_again=None) -> dict:
     """A meeting of player rows 1 to `rows` against a PDF that prints the same numbers.
 
     A `shifted` row holds the words the PDF prints under the next number, a `bare` row is a marker
     and nothing else, a `notes` row holds a clerk's note, and each number of `twice` gets a second
-    row, a bare marker (its id under `(n, "again")`). The ids are returned by number.
+    row, a bare marker (its id under `(n, "again")`). `stored_again` maps a shifted number to how
+    many more rows hold the same marker and the same words, one chapter stored more than once (their
+    ids under `(n, "copy", k)`, k from 1). The ids are returned by number.
     """
     meeting = _meeting(cur, city, clip, day)
     ids: dict = {"meeting": meeting}
@@ -3012,6 +3014,9 @@ def _guard_meeting(cur, city: int, cache, clip: str, day: date, rows: int, *, sh
             ids[n] = _player(cur, meeting, f"ITEM {n}.", _title(n))
     for n in twice:
         ids[(n, "again")] = _row(cur, meeting, f"ITEM {n}.")
+    for n, copies in (stored_again or {}).items():
+        for k in range(1, copies + 1):
+            ids[(n, "copy", k)] = _player(cur, meeting, f"ITEM {n}.", _title(n + 1))
     (cache / f"{clip}.txt").write_text(_agenda([(str(n), "", _title(n), MAYOR) for n in range(1, rows + 1)]))
     return ids
 
@@ -3094,6 +3099,88 @@ def test_one_shifted_row_is_reported_and_the_meeting_is_planned_whole(clean, tmp
     assert sorted(c["id"] for c in g["changes"] if c["outcome"] == "matched_number_only") == [ids[7], ids[8], ids[9]]
     guard = plan["totals"]["guard"]
     assert (guard["version_mismatch_meetings"], guard["one_shifted_meetings"], guard["withheld_rows"]) == ([], ["600"], 0)
+
+
+# Plan `birmingham-item-text-2008-2023`, M3b: a meeting is `version_mismatch` when its shifted rows
+# carry two or more different stored numbers. One chapter stored twice, both rows shifted the same
+# way (clip 488 of 2010), is one shifted number: nothing is withheld, and the meeting is listed in
+# a line of its own. The keys and the counts that say "one shifted row" still mean one row.
+
+
+@pytest.mark.parametrize("copies", [1, 2])
+def test_one_number_shifted_on_two_rows_or_three_is_not_version_mismatch_and_nothing_is_withheld(
+        clean, tmp_path, copies):
+    s = _guarded(tmp_path, shifted=(2,), stored_again={2: copies})
+    ids = s["g"]
+    plan = _plan_2012(s)
+    g = _by_clip(plan)["600"]
+    assert (g["status"], g["reason"]) == ("planned", None)
+    shifted = [{"id": ids[2], "stored_number": 2, "pdf_number": 3, "offset": 1, "fits": [3]}] + [
+        {"id": ids[(2, "copy", k)], "stored_number": 2, "pdf_number": 3, "offset": 1, "fits": [3]}
+        for k in range(1, copies + 1)]
+    assert sorted(g["shifted_rows"], key=lambda row: row["id"]) == shifted
+    assert g["version_mismatch"] is False and g["withheld"] == []
+    # The meeting is planned whole: the three bare markers are changes, by their number alone.
+    assert sorted(c["id"] for c in g["changes"]) == sorted(ids[n] for n in range(1, 13) if n != 2)
+    assert sorted(c["id"] for c in g["changes"] if c["outcome"] == "matched_number_only") == [ids[7], ids[8], ids[9]]
+    # It is no version mismatch, and it is not a meeting with one shifted row either.
+    guard = plan["totals"]["guard"]
+    assert guard == {"version_mismatch_meetings": [], "one_shifted_meetings": [], "withheld_rows": 0,
+                     "withheld_share": 0.0, "hold_years": []}
+    year = plan["totals"]["by_year"][2012]
+    assert list(year)[-4:] == _M3_YEAR_KEYS
+    assert (year["version_mismatch_meetings"], year["one_shifted_meetings"], year["withheld_rows"]) == (0, 0, 0)
+    assert list(g) == _ENTRY_KEYS + _M2_ENTRY_KEYS + _M3_ENTRY_KEYS
+    assert (plan["stop"], plan["hold"]) == (False, False)
+
+
+def test_apply_writes_the_number_only_rows_of_a_meeting_with_one_number_shifted_on_two_rows(clean, tmp_path):
+    s = _guarded(tmp_path, shifted=(2,), stored_again={2: 1})
+    ids = s["g"]
+    before = _city_rows()
+    result = _apply(_plan_2012(s), tmp_path / "applied.jsonl", [])
+    assert (result["refused"], result["updated"]) == (None, 71)
+    after = _city_rows()
+    for n in (7, 8, 9):
+        assert after[ids[n]]["description"] == _title(n) + MAYOR, n
+    for key in (2, (2, "copy", 1)):
+        assert after[ids[key]] == before[ids[key]], key
+
+
+def test_two_different_numbers_shifted_one_of_them_on_two_rows_are_still_version_mismatch(clean, tmp_path):
+    s = _guarded(tmp_path, stored_again={2: 1})
+    ids = s["g"]
+    plan = _plan_2012(s)
+    g = _by_clip(plan)["600"]
+    assert g["version_mismatch"] is True
+    assert sorted((row["id"], row["stored_number"]) for row in g["shifted_rows"]) == sorted(
+        [(ids[2], 2), (ids[(2, "copy", 1)], 2), (ids[3], 3)])
+    assert g["withheld"] == [ids[7], ids[8], ids[9]]
+    assert plan["totals"]["guard"]["version_mismatch_meetings"] == ["600"]
+
+
+def test_script_prints_one_shifted_number_for_a_meeting_whose_shifted_rows_carry_one_number(clean, tmp_path, capsys):
+    s = _guarded(tmp_path, shifted=(2,), stored_again={2: 1})
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+        _guard_meeting(cur, city, s["cache"], "605", date(2012, 5, 1), 12, shifted={5})
+        _guard_meeting(cur, city, s["cache"], "606", date(2012, 6, 5), 20, shifted={4, 5}, bare={7, 8, 9},
+                       stored_again={4: 2})
+    assert _script_main()(["dry-run", *_args_2012(s)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    at = lines.index("agenda-file flags: same_as_minutes=0 reads_as_minutes=0 little_text=0 date_differs=0")
+    assert lines[at + 1:] == [
+        "number-only guard: version_mismatch meetings=1 number-only rows withheld=3 of 107 rows with a marker (2.80%) "
+        "meetings with one shifted row=1",
+        "guard year 2012: version_mismatch meetings=1 number-only rows withheld=3 of 107 rows with a marker (2.80%) "
+        "meetings with one shifted row=1",
+        "version_mismatch 2012-06-05 clip 606 planned: shifted rows=4 number-only rows withheld=3: "
+        "item 4 reads as item 5 (+1), item 5 reads as item 6 (+1), item 4 reads as item 5 (+1), "
+        "item 4 reads as item 5 (+1)",
+        "one shifted row 2012-05-01 clip 605 planned: item 5 reads as item 6 (+1); nothing withheld",
+        "one shifted number 2012-03-06 clip 600 planned: shifted rows=2: item 2 reads as item 3 (+1), "
+        "item 2 reads as item 3 (+1); nothing withheld",
+    ]
 
 
 def test_clerks_notes_do_not_make_a_version_mismatch(clean, tmp_path):

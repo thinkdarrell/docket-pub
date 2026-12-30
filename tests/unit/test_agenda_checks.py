@@ -398,13 +398,60 @@ def test_every_shifted_row_of_a_meeting_is_listed_in_the_order_of_its_rows():
 def test_two_shifted_rows_make_a_version_mismatch_and_one_does_not():
     from docket.analysis import agenda_checks
 
-    assert agenda_checks.SHIFTED_ROWS_FOR_MISMATCH == 2
+    assert agenda_checks.SHIFTED_NUMBERS_FOR_MISMATCH == 2
     one = _shifted((_worded(5, 6), TAIL_DIFFERS))
     two = _shifted((_worded(5, 6), TAIL_DIFFERS), (_worded(6, 7), TAIL_DIFFERS))
     assert agenda_checks.is_version_mismatch([]) is False
     assert agenda_checks.is_version_mismatch(one) is False
     assert agenda_checks.is_version_mismatch(two) is True
     assert agenda_checks.is_version_mismatch(two + one) is True
+
+
+# Plan `birmingham-item-text-2008-2023`, M3b: the guard counts the different stored numbers the
+# shifted rows carry, not the rows. One video chapter stored twice (clip 488 of 2010: two rows
+# titled as item 36 that both hold item 37's words) is one shifted number.
+
+
+def test_the_shifted_numbers_of_a_meeting_are_its_different_stored_numbers_in_order():
+    from docket.analysis import agenda_checks
+
+    found = _shifted((_worded(6, 7), TAIL_DIFFERS), (_worded(5, 6), TAIL_DIFFERS), (_worded(6, 7), TEXT_DIFFERS))
+    assert [row["stored_number"] for row in found] == [6, 5, 6]
+    assert agenda_checks.shifted_numbers(found) == [5, 6]
+    assert agenda_checks.shifted_numbers([]) == []
+
+
+@pytest.mark.parametrize("rows", [2, 3])
+def test_one_number_shifted_the_same_way_on_two_rows_or_three_is_one_shifted_number_and_no_version_mismatch(rows):
+    from docket.analysis import agenda_checks
+
+    found = _shifted(*[(_worded(5, 6), TAIL_DIFFERS)] * rows)
+    assert [(row["id"], row["stored_number"], row["pdf_number"], row["offset"]) for row in found] == [
+        (row_id, 5, 6, 1) for row_id in range(1, rows + 1)]
+    assert agenda_checks.shifted_numbers(found) == [5]
+    assert agenda_checks.is_version_mismatch(found) is False
+
+
+def test_two_different_numbers_shifted_are_a_version_mismatch_however_many_rows_carry_each():
+    from docket.analysis import agenda_checks
+
+    two = _shifted((_worded(5, 6), TAIL_DIFFERS), (_worded(6, 7), TAIL_DIFFERS))
+    three = _shifted((_worded(5, 6), TAIL_DIFFERS), (_worded(5, 6), TAIL_DIFFERS), (_worded(6, 7), TAIL_DIFFERS))
+    assert (agenda_checks.shifted_numbers(two), agenda_checks.is_version_mismatch(two)) == ([5, 6], True)
+    assert (agenda_checks.shifted_numbers(three), agenda_checks.is_version_mismatch(three)) == ([5, 6], True)
+
+
+def test_the_number_counted_is_the_stored_one_not_the_pdfs():
+    from docket.analysis import agenda_checks
+
+    # Two stored numbers that hold the words of one PDF item are two shifted numbers,
+    same_item = _shifted((_worded(5, 7), TAIL_DIFFERS), (_worded(6, 7), TAIL_DIFFERS))
+    assert [(row["stored_number"], row["pdf_number"]) for row in same_item] == [(5, 7), (6, 7)]
+    assert agenda_checks.is_version_mismatch(same_item) is True
+    # and one stored number on two rows that hold the words of two PDF items is one.
+    one_number = _shifted((_worded(5, 6), TAIL_DIFFERS), (_worded(5, 7), TAIL_DIFFERS))
+    assert [(row["stored_number"], row["pdf_number"]) for row in one_number] == [(5, 6), (5, 7)]
+    assert agenda_checks.is_version_mismatch(one_number) is False
 
 
 @pytest.mark.parametrize("until, applies", [
