@@ -1,0 +1,170 @@
+{
+ "tests": [
+  "tests/unit/test_agenda_checks.py",
+  "tests/services/test_agenda_text.py"
+ ],
+ "removals": [
+  {
+   "label": "guard: the different numbers are counted, not the rows (clip 488's shape is not guarded)",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    return len(shifted_numbers(shifted)) >= SHIFTED_NUMBERS_FOR_MISMATCH\n",
+   "replace": "    return len(shifted) >= SHIFTED_NUMBERS_FOR_MISMATCH\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: two different numbers shifted are a version mismatch (not more than two)",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    return len(shifted_numbers(shifted)) >= SHIFTED_NUMBERS_FOR_MISMATCH\n",
+   "replace": "    return len(shifted_numbers(shifted)) > SHIFTED_NUMBERS_FOR_MISMATCH\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: one shifted number is not a version mismatch",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "SHIFTED_NUMBERS_FOR_MISMATCH = 2\n",
+   "replace": "SHIFTED_NUMBERS_FOR_MISMATCH = 1\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: the number counted is the stored one, not the PDF's",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "return sorted({row[\"stored_number\"] for row in shifted})",
+   "replace": "return sorted({row[\"pdf_number\"] for row in shifted})",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: a number that two rows carry is one number",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "return sorted({row[\"stored_number\"] for row in shifted})",
+   "replace": "return sorted(row[\"stored_number\"] for row in shifted)",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: the shifted numbers come in order of number",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "return sorted({row[\"stored_number\"] for row in shifted})",
+   "replace": "return sorted({row[\"stored_number\"] for row in shifted}, reverse=True)",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "plan: a meeting's version_mismatch is the rule's (one number on two rows is not guarded)",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            entry[\"version_mismatch\"] = agenda_checks.is_version_mismatch(entry[\"shifted_rows\"])\n",
+   "replace": "            entry[\"version_mismatch\"] = len(entry[\"shifted_rows\"]) >= 2\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: two different numbers shifted, one of them on two rows, are still guarded",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            entry[\"version_mismatch\"] = agenda_checks.is_version_mismatch(entry[\"shifted_rows\"])\n",
+   "replace": "            entry[\"version_mismatch\"] = len(entry[\"shifted_rows\"]) == 2\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: one_shifted_meetings still means exactly one shifted row",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            elif len(entry[\"shifted_rows\"]) == 1:\n",
+   "replace": "            elif entry[\"shifted_rows\"]:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the one-shifted-row line is of a meeting with exactly one shifted row",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        for m in plan[\"meetings\"] if len(m[\"shifted_rows\"]) == 1\n",
+   "replace": "        for m in plan[\"meetings\"] if m[\"shifted_rows\"] and not m[\"version_mismatch\"]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the one-shifted-row line is not printed for a version_mismatch meeting",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        for m in plan[\"meetings\"] if len(m[\"shifted_rows\"]) == 1\n",
+   "replace": "        for m in plan[\"meetings\"] if m[\"shifted_rows\"]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: one number shifted on two rows or more is printed in its own line",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        for m in plan[\"meetings\"] if len(m[\"shifted_rows\"]) > 1 and not m[\"version_mismatch\"]\n",
+   "replace": "        for m in plan[\"meetings\"] if False\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the one-shifted-number line is not printed for a version_mismatch meeting",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        for m in plan[\"meetings\"] if len(m[\"shifted_rows\"]) > 1 and not m[\"version_mismatch\"]\n",
+   "replace": "        for m in plan[\"meetings\"] if len(m[\"shifted_rows\"]) > 1\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the one-shifted-number line is not printed for a meeting with one shifted row",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        for m in plan[\"meetings\"] if len(m[\"shifted_rows\"]) > 1 and not m[\"version_mismatch\"]\n",
+   "replace": "        for m in plan[\"meetings\"] if len(m[\"shifted_rows\"]) >= 1 and not m[\"version_mismatch\"]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the one-shifted-number line says how many rows are shifted",
+   "file": "scripts/match_agenda_text.py",
+   "find": "{m['status']}: shifted rows={len(m['shifted_rows'])}: \"",
+   "replace": "{m['status']}: shifted rows={len(m['shifted_rows']) - 1}: \"",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the one-shifted-number line names every shifted row's two items",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        f\"{_reads_as(m['shifted_rows'])}; nothing withheld\"\n",
+   "replace": "        f\"{_reads_as(m['shifted_rows'][:1])}; nothing withheld\"\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the one-shifted-number lines come after the one-shifted-row lines",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    # One number shifted on two rows or more (one chapter stored twice): neither of the two above.\n    lines += [",
+   "replace": "    # One number shifted on two rows or more (one chapter stored twice): neither of the two above.\n    lines[2:2] = [",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the guard is asked only of a window that ends before 2024 (the 2024 pins)",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    guarded = agenda_checks.guard_applies(until)\n",
+   "replace": "    guarded = True\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  }
+ ]
+}

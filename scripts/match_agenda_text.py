@@ -383,7 +383,7 @@ def guard_listing(plan: dict) -> list[str]:
     lines += [
         f"one shifted row {m['date']} clip {m['clip']} {m['status']}: {_reads_as(m['shifted_rows'])}; "
         "nothing withheld"
-        for m in plan["meetings"] if len(m["shifted_rows"]) == 1 and not m["version_mismatch"]
+        for m in plan["meetings"] if len(m["shifted_rows"]) == 1
     ]
     # One number shifted on two rows or more (one chapter stored twice): neither of the two above.
     lines += [
