@@ -1,0 +1,280 @@
+# Every entry on the coming-up page shows its own date
+
+This ExecPlan is a living document. The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and `Outcomes & Retrospective` must be kept up to date as work proceeds.
+
+This document must be maintained in accordance with `plans/PLANS.md`.
+
+## Purpose / Big Picture
+
+The page at `/al/<slug>/coming-up/` (only Birmingham has one) lists what a city has ahead of it in the next 60 days: meetings, scheduled public hearings, and neighborhood association meetings, grouped under one heading per day. Today the day is printed once, in that heading, and each entry under it prints only its clock time. On production on 2026-12-29 the Birmingham neighborhood view (`?kind=neighborhood`) held 193 entries over 34 days, 14 of them under one heading on the busiest day. The operator, reading it on a phone, said it is hard to know the date with so many on one day: a reader who has scrolled past a day's heading no longer knows which day the entry in front of him is on, and has to scroll back and hope not to miss the heading.
+
+After this work every entry says its own day. The line at the head of each entry, which today holds the label and the time, holds a short date beside the time: "Tue, Jan 5 · 6:00 p.m.", or "Tue, Nov 17 · 9:30 a.m. to 12:00 p.m." when the source gives an end. An entry with no start time (every hearing, a neighborhood meeting whose schedule row gives no time, a meeting whose stored row has no start time), which today prints nothing there at all, prints its date alone: "Tue, Nov 24". This holds for all three kinds of entry, for a cancelled one, inside and outside a day's folded block of neighborhood meetings, and under each of the page's filters. The day headings stay exactly as they are, and so do which entries are listed, their order, and the calendar feed.
+
+How to see it working: the tests in `tests/web/test_coming_up_page.py` that read each entry's `<time>` element fail before the change and pass after it, and a removal check (defined under Context) shows that each rule of the new line is held by a test. After the operator deploys, `curl -s 'https://docket.pub/al/birmingham/coming-up/?kind=neighborhood'` shows in every `<article class="cu-entry">` a `<time>` whose text begins with the entry's short date, and the operator sees it on a phone.
+
+## Progress
+
+- [ ] M1: on `/al/<slug>/coming-up/` the head line of every entry holds one `<time>` element whose text begins with the entry's short date ("Tue, Nov 17"), followed for an entry with a start time by " · " and the clock time it prints today, with `datetime` the start for a timed entry and the date for an untimed one; tests in `tests/web/test_coming_up_page.py` fail without it and a removal check holds each rule; `docs/specs/coming-up.md` and the template's own comment say so; the decision is recorded under `docs/decisions/`; and `docs/DEBT.md` gains the row that lists the operator's steps after the merge.
+
+## Surprises & Discoveries
+
+As authored on 2026-12-30, nothing has been executed, so no milestone has a discovery to record. Two observations from the authoring itself are kept here because a session would otherwise meet them unprepared.
+
+- Observation (authoring, 2026-12-30): the worktree has no `.env`, and `tools/test-db` still builds its throwaway database, so the by-hand test lines under Concrete Steps work as written.
+  Evidence: `ls .env` printed "No such file or directory"; the by-hand line under Concrete Steps, run on the unchanged tree, printed `exit 0` and `116 passed, 1 warning in 24.66s`.
+
+- Observation (authoring, 2026-12-30): rendered through Flask's test client on a throwaway database holding no seeded row, on the real day, the neighborhood view held 193 articles and 193 `<time>` elements, each a clock time with no date, which is the state the operator described.
+  Evidence: the render line under Concrete Steps printed `193 time elements in 193 articles` and, first, `<time class="cu-time t-mono" datetime="2027-01-01T16:00:00-06:00">4:00 p.m.</time>`.
+
+## Decision Log
+
+- Decision: the clock keeps the page's existing wording, "6:00 p.m.", and the goal's "6:00 PM" is read as the shape of the line and not its letters. The line reads "Tue, Jan 5 · 6:00 p.m.".
+  Rationale: the `clock` macro in `src/docket/web/templates/coming_up.html` prints "a.m." and "p.m.", five existing assertions and `docs/specs/coming-up.md` pin that form, and the neighborhood schedule the city prints uses it too. Restyling the clock is a separate choice nobody asked for.
+  Date/Author: 2026-12-30, Claude (authoring), from the scope brief.
+
+- Decision: the short date is the abbreviated weekday, a comma, the abbreviated month and the day of the month with no leading zero, and no year: Python's `strftime('%a, %b %-d')`, "Tue, Jan 5".
+  Rationale: the window is 60 days, so a month and a day name one day in it, and the day heading above carries the year. A year on each of 193 lines would lengthen a line that has to fit a phone.
+  Date/Author: 2026-12-30, Claude (authoring), from the scope brief.
+
+- Decision: one `<time>` element per entry, in the place the time has today (after the labels, before the title), holding the date and then the time as text. For a timed entry its `datetime` attribute stays the start's ISO datetime; for an untimed entry it is the date, `YYYY-MM-DD`. No second element, and no inner element around the date.
+  Rationale: the goal allows "the same `<time>` element or one beside it"; one element keeps the existing order test (`span`, `time`, `h3`, `ul`) true and gives the untimed entry a machine-readable date it lacks today. HTML accepts both a date and a datetime in the attribute. An inner `<span>` would exist only to be styled, and this plan styles nothing (next entry).
+  Date/Author: 2026-12-30, Claude (authoring).
+
+- Decision: `src/docket/web/static/css/coming_up.css` is not changed.
+  Rationale: `.cu-time` (13 pixels, monospaced by the `t-mono` class) already styles the element, and `.cu-entry-head` is a wrapping flex row, so a longer `<time>` wraps under the label when it does not fit beside it. The longest line a neighborhood entry can print, "Wed, Jan 27 · 12:00 p.m.", is 24 characters; the longest any entry prints is the timed range, about 37. A milestone session has no browser, so a rule added for the look would be a rule nobody observed and no test holds. The look on a phone is the operator's step after the deploy; if a line wraps badly there, that is a new, small change with something observed behind it.
+  Date/Author: 2026-12-30, Claude (authoring).
+
+- Decision: the date is printed from `entry.on`, the field the service already computes, for timed and untimed entries alike. Nothing under `src/docket/services/` changes.
+  Rationale: the day heading is built from `entry.on`, so the line and the heading cannot disagree. For every entry the service makes, `entry.on` is the Chicago date of `entry.starts_at` when there is a start (`_meeting_entry`, `_neighborhood_entry` and `_calendar_events` in `src/docket/services/coming_up.py` each derive one from the other), so no test can tell `entry.on` from `entry.starts_at.date()` on a timed entry, and no removal is written for that difference.
+  Date/Author: 2026-12-30, Claude (authoring).
+
+- Decision (operator's, carried in the goal): the calendar feeds do not change, and the day heading is not made sticky.
+  Rationale: the operator chose the date on each entry over a heading that stays on screen, on 2026-12-30 ("yes, i think 1 is the better option"). A calendar program shows an event's date itself.
+  Date/Author: 2026-12-30, Darrell Nance (operator), recorded by Claude.
+
+- Decision: one milestone.
+  Rationale: one template macro, one test file, one spec bullet, one decision record, one debt row and one removals file fit a session, and no part is verifiable without the others: the template change turns six existing tests red until they are restated.
+  Date/Author: 2026-12-30, Claude (authoring).
+
+- Decision: the milestone writes a decision record, and takes its number and the debt row's id by rule at the time, not from this plan.
+  Rationale: without a record a later agent could take the date on each entry for a repeat of the heading and remove it, or "correct" the clock to AM and PM. Numbers go stale while a plan waits (`D70` in `docs/DEBT.md`), so Plan of Work gives the commands that find the next free ones and no figure.
+  Date/Author: 2026-12-30, Claude (authoring).
+
+## Outcomes & Retrospective
+
+As authored on 2026-12-30, nothing has been executed and there is no outcome to report. The milestone session writes its entry beneath this sentence.
+
+## Context and Orientation
+
+docket.pub is a Flask site over PostgreSQL. Routes live in `src/docket/web/`, call functions in `src/docket/services/`, and render Jinja templates from `src/docket/web/templates/`. This work is in one template and its tests and documents.
+
+The page. `public.coming_up_page` in `src/docket/web/public.py` answers `/al/<slug>/coming-up/`. It calls `coming_up.list_entries(municipality)` in `src/docket/services/coming_up.py`, narrows the result by `?kind=meeting`, `?kind=hearing` or `?kind=neighborhood` when the address carries one (these are the page's filters; a fourth link, "All", is the page with no parameter), groups the entries by day, and renders `src/docket/web/templates/coming_up.html`. The same list, unfiltered or narrowed, feeds the calendar file at `/al/<slug>/coming-up.ics`, written by `src/docket/web/ics.py`, and the hearings feed at `/al/<slug>/upcoming-hearings.rss`. Neither feed is touched here.
+
+An entry is a `coming_up.Entry`, a frozen dataclass. The fields that matter here: `kind` (`meeting`, `hearing` or `neighborhood`); `uid`; `on`, a `datetime.date`, the entry's day, always present; `starts_at` and `ends_at`, datetimes in America/Chicago or `None`; `cancelled`. A hearing never has a `starts_at`. A neighborhood meeting has one unless its schedule row gives no time. A meeting has one unless it comes from a stored row whose `start_time` is NULL.
+
+The template. `coming_up.html` holds two macros and the page. `clock(moment)` prints a time as "9:30 a.m." or "3:30 p.m.". `entry_article(entry)` prints one entry as an `<article class="cu-entry">`; the page calls it in two places, once for a day's meetings and hearings and once inside `<details class="cu-neighborhood">` for the day's neighborhood meetings, so one edit to the macro reaches every entry under every filter. Each day is a `<section class="cu-day">` headed by `<h2 class="cu-day-h">` holding `day.on.strftime('%A, %B %-d, %Y')`, "Tuesday, November 17, 2026". The head line of an entry is, as the tree stands:
+
+    <p class="cu-entry-head">
+        <span class="cu-badge cu-badge--{{ entry.badge }}">{{ entry.badge_label }}</span>
+        {%- if entry.cancelled %}
+        <span class="cu-badge cu-badge--cancelled">Cancelled</span>
+        {%- endif %}
+        {%- if entry.starts_at %}
+        <time class="cu-time t-mono" datetime="{{ entry.starts_at.isoformat() }}">{{ clock(entry.starts_at) }}{% if entry.ends_at %} to {{ clock(entry.ends_at) }}{% endif %}</time>
+        {%- endif %}
+    </p>
+
+So a timed entry prints its clock time and an untimed entry prints no `<time>` at all. No other template uses the macro or the classes `cu-time` and `cu-entry-head` (searched across `src`, `docs`, `tests`, `content`, `skills` and `tools` on 2026-12-30: the only hits are this template and two rules of `src/docket/web/static/css/coming_up.css`). The removals files of an earlier plan, under `tests/removals/birmingham-neighborhood-dates-in-2027/`, quote other lines of this template; a removals file is a record of the commit that added it and is not updated to follow the code, so they are left alone.
+
+The tests. `tests/web/test_coming_up_page.py` holds 73 tests of the page's markup, read with BeautifulSoup. An autouse fixture sets the service's day to 2026-11-16 (`seed.TODAY`), and the `seeded` fixture stores, through `tests/support/coming_up_seed.py`: a council meeting on Tuesday 2026-11-17 that both sources list, 9:30 a.m. to 12:00 p.m. (`seeded.council`); one on Tuesday 2026-12-01 the calendar calls cancelled, 9:30 a.m. with no end (`seeded.off`); a meeting row on Tuesday 2026-12-08 with no start time (`seeded.untimed`); a zoning hearing set for Tuesday 2026-11-24 (`seeded.zoning`); and a weed-lot hearing set for Tuesday 2026-11-17 (`seeded.weeds`). Beside them the page holds more than a hundred neighborhood meetings computed from the checked-in schedule under `content/coming-up/birmingham/`, among them Acipco-Finley on Wednesday 2026-12-02 at 5:30 p.m. The helper `_text(node)` returns a node's text with every run of whitespace made one space, `_article(page, uid)` returns the one article with that uid, and `_listed()` returns the service's entries for the fixed day. `tests/web/test_coming_up_feed.py` (43 tests) holds the feed's tests and is not edited; it is run to show the feed is as it was.
+
+Seven existing tests in the page's file assert today's `<time>` and are restated, not left, because the change makes six of them fail and makes the seventh worth a new assertion. Five assert the element's text exactly: `test_a_timed_meeting_prints_its_time_its_title_and_its_links_in_order` ("9:30 a.m. to 12:00 p.m."), `test_a_meeting_with_a_start_and_no_end_prints_the_start_alone` ("9:30 a.m."), `test_an_afternoon_time_reads_p_m` ("3:30 p.m.", a committee event on Monday 2026-11-23), `test_a_meeting_the_calendar_calls_cancelled_is_one_article_marked_cancelled_with_the_source_named` ("9:30 a.m."), and `test_a_neighborhood_article_carries_the_schedule_pdf_and_the_association_name` ("5:30 p.m."). One, `test_an_entry_with_no_time_has_no_time_element`, asserts that an untimed entry has no `<time>`. The seventh, `test_a_2027_day_lists_neighborhood_meetings_and_says_which_schedule_they_come_from`, sets the day to 2027-03-01 and reads Acipco-Finley's meeting of Wednesday 2027-03-03; it does not read the `<time>` today and gains one assertion, so that a date in a second year is shown to print with no year. `test_the_label_comes_first_in_the_article_then_the_time_then_the_title` asserts the order `span`, `time`, `h3`, `ul` on the council meeting and stays true unchanged.
+
+Terms. A removal check is this repository's way of showing that a test holds a rule: `tools/removal-check <file>` reads a JSON file that names tests and lists removals, each an exact piece of a file's text and what replaces it, applies each removal alone to a temporary copy of the tree, runs the tests, and reports for each whether a test `failed` (the rule is held) or every test passed (`survived`: nothing holds it). It never writes the working tree. Its contract is `docs/capabilities/removal-check.md` and the file's keys are in `docs/specs/operations.md` under "The removals file and the lines". The throwaway database is the disposable PostgreSQL database `tools/test-db` builds from the migrations; bare `pytest` is refused by `tests/conftest.py` on any database not named `docket_test_*`, so a test file is run by hand only through the line under Concrete Steps. The operator is the one person who runs this project; he alone deploys.
+
+Principles that bear on this (`docs/PRINCIPLES.md`). "Source or silence": a value the source does not give is absent and never filled in. The date printed here is `entry.on`, which every entry has from its source; an untimed entry still prints no time, and nothing is invented. "One owner per fact": `docs/specs/coming-up.md` owns what the page shows, so the spec is edited and nothing else restates it.
+
+Documents that state the old rule. `docs/specs/coming-up.md`, section "The page", fifth bullet: "the time when there is one ("9:30 a.m.", or "9:30 a.m. to 12:00 p.m." with an end; nothing in its place when there is none)". This is the only prose statement of the rule (the words "the time when there is one" and "nothing in its place" were searched for across `docs/specs`, `docs/birmingham`, `docs/runbooks`, `docs/decisions`, `src`, `tests`, `content`, `AGENTS.md` and `ARCHITECTURE.md` on 2026-12-30). It is an edit. Two other sentences of the spec are true before and after and are left alone: "There is no time." of a hearing entry, and "The time is the date and `time`." of a neighborhood entry; both describe the entry's fields, which do not change. The comment at the top of `coming_up.html` says the page prints "a time ... the source does not give" as absent; it stays true, and one sentence is added to it. `docs/birmingham/06-reader-surfaces.md` describes the page in one table row that names no time or date on an entry; it is left alone.
+
+Debt rows passed by (`docs/DEBT.md`; each file this plan edits was searched for there by path and by bare name on 2026-12-30). For `coming_up.html`: `D156` (no holiday note on a neighborhood entry), not tripped, its trigger being "A city-published holiday list is found, or a reader reports a listed meeting that was not held on a holiday"; `D165` (the feeds do not say the hearing list can be short), not tripped, "The next change to either feed's channel text ... or to stage 3c's log line, or a reader or the operator reports a hearing the page lacks"; `D167` (an unknown calendar status is labelled Cancelled), not tripped, "A calendar event with a status other than `active`, `cancelled` or `canceled` is stored, or `D159`'s trigger". For `docs/specs/coming-up.md`: `D158`, "A reader or the operator reports a missing, stale, or doubled hearing"; `D168`, "The next change to that template or to `ics._description`" (the template is the hearings feed's, not this page's); `D280`, a new schedule, a stale `no_later_schedule_on`, or a reader's report; `D282`, a schedule with a sparse row or "the next change to `scripts/coming_up_reading_sheet.py`"; none tripped. No row names `tests/web/test_coming_up_page.py` or `coming_up.css`. This plan pays no row and trips none. `D70` governs how the new row's id and the decision's number are taken (Plan of Work).
+
+Work in flight. `plans/active/` holds one other file, `birmingham-vote-links-stop-the-damage.md`, a finished plan awaiting its closing retrospective (`D283`); it touches none of these files. Four pull requests were open on 2026-12-30 (#235, #237, #240, #241), all on vote linking or runbook records.
+
+## Plan of Work
+
+The milestone is M1, and it is the whole plan. Its scope: the head line of every entry on the coming-up page carries the entry's short date. At its end the template prints one `<time>` per entry as described below, the page's tests state it, a committed removals file shows each rule held, the spec and the template's comment say what the line holds, a decision record says why, and the debt register lists what the operator does after the merge. The work is in this order, and every commit also changes this plan file (decision `0037`: the milestone judge refuses a session with a commit that does not).
+
+First the tests, committed failing. In `tests/web/test_coming_up_page.py`:
+
+Add one helper beside `_norm`, `_short(day)`, returning `f"{day:%a}, {day:%b} {day.day}"` (the short date, built without the platform's `%-d`).
+
+Add one test function, parametrized over the four addresses of the page (`PAGE`, `PAGE + "?kind=meeting"`, `PAGE + "?kind=hearing"`, `PAGE + "?kind=neighborhood"`), named `test_every_article_prints_the_short_date_of_its_own_day_and_then_its_time`, using the `seeded` fixture. For each `section.cu-day` of the page and each `article[data-entry-uid]` in it, with `entry` the service's entry of that uid (`_listed()`): the article holds exactly one `<time>`, and it is inside the article's `p.cu-entry-head`; the section's `<h2>` text is the long date of `entry.on` (so the short date is checked against the day the article sits under); the element's text, through `_text`, is `_short(entry.on)` alone when `entry.starts_at` is `None`, and otherwise `_short(entry.on)`, then " · ", then the clock of the start, then " to " and the clock of the end when there is one, the clock computed in the test as the hour without a leading zero, a colon, two digits of minutes, a space, and "a.m." before noon or "p.m." from noon; its `datetime` attribute is `entry.starts_at.isoformat()` when there is a start and `entry.on.isoformat()` when there is none, and in both cases begins with `entry.on.isoformat()`. The function also asserts that the page held at least one article, that the unfiltered page and the neighborhood page each held more than 100, and that on the unfiltered page at least one article read was inside a `<details>` and at least one outside. The four cases are four collected tests.
+
+Restate the seven tests named in Context with the literal texts below, each worked by hand from the seeded day (weekdays checked with Python at authoring: 2026-11-17, 2026-11-24, 2026-12-01 and 2026-12-08 are Tuesdays, 2026-11-23 a Monday, 2026-12-02 and 2027-03-03 Wednesdays):
+
+- the timed council meeting: text "Tue, Nov 17 · 9:30 a.m. to 12:00 p.m.", `datetime` "2026-11-17T09:30:00-06:00" (the attribute assertion is there already);
+- the meeting with a start and no end: "Tue, Dec 1 · 9:30 a.m.";
+- the afternoon committee event: "Mon, Nov 23 · 3:30 p.m.";
+- the cancelled meeting: "Tue, Dec 1 · 9:30 a.m.";
+- the Acipco-Finley article of 2026-12-02: "Wed, Dec 2 · 5:30 p.m.";
+- `test_an_entry_with_no_time_has_no_time_element` is renamed `test_an_entry_with_no_time_prints_its_date_alone` and asserts, for `seeded.untimed`, `seeded.zoning` and `seeded.weeds` in turn, exactly one `<time>` whose text is "Tue, Dec 8", "Tue, Nov 24" and "Tue, Nov 17" and whose `datetime` is "2026-12-08", "2026-11-24" and "2026-11-17"; that none of the three texts contains "·", "a.m." or "p.m."; and, in place of its last loop, that every article of the page has exactly one `<time>`;
+- the 2027 test gains, for the article `na-acipco-finley-20270303@docket.pub`: text "Wed, Mar 3 · 5:30 p.m." and `datetime` "2027-03-03T17:30:00-06:00".
+
+Update the module docstring's last paragraph to name this plan by its slug (plan `coming-up-entries-show-their-date`, M1), never by a path. Run the page's file by the line under Concrete Steps and record the result in this plan: expected, eleven tests fail (the four new cases and the seven restated) and 66 pass. Commit the test file and the plan together.
+
+Then the template. In `src/docket/web/templates/coming_up.html`, in the macro `entry_article`, replace the three lines from `{%- if entry.starts_at %}` through the `{%- endif %}` that follows the `<time>` line with this one line, at the same indentation:
+
+    <time class="cu-time t-mono" datetime="{{ entry.starts_at.isoformat() if entry.starts_at else entry.on.isoformat() }}">{{ entry.on.strftime('%a, %b %-d') }}{% if entry.starts_at %} · {{ clock(entry.starts_at) }}{% if entry.ends_at %} to {{ clock(entry.ends_at) }}{% endif %}{% endif %}</time>
+
+The separator is a space, a middle dot (U+00B7, the character the template's subscribe block already uses), and a space. In the comment at the top of the file, after the sentence that ends "(docs/PRINCIPLES.md, source or silence).", add: "Each entry's head line prints the entry's own day in short form before its time, and the day alone when it has no time, so a reader who has scrolled past the day's heading still knows the day (plan coming-up-entries-show-their-date)." Run the page's file and the feed's file; expected, 120 pass. Commit with the plan.
+
+Then the removal check. Write `tests/removals/coming-up-entries-show-their-date/m1.json` with `"tests": ["tests/web/test_coming_up_page.py"]` and one removal for each rule below, every one in `src/docket/web/templates/coming_up.html`, each `find` copied from the file exactly and occurring once in it (several removals may share one `find`; each is applied alone). The rules: the date is dropped from the line (the `{{ entry.on.strftime(...) }}` expression replaced by nothing); the date is dropped for one kind, three removals, the expression wrapped in `{% if entry.kind != 'meeting' %}`, then `'hearing'`, then `'neighborhood'`; the date is dropped for a cancelled entry (wrapped in `{% if not entry.cancelled %}`); the weekday is dropped (`'%b %-d'`); the day gains a leading zero (`'%a, %b %d'`); the month is spelled out (`'%a, %B %-d'`); a year is added (`'%a, %b %-d, %Y'`); the separator is dropped (the " · " after `{% if entry.starts_at %}` made one space); an untimed entry loses its element (the whole `<time ...>...</time>` wrapped in `{% if entry.starts_at %}` and `{% endif %}`); an untimed entry's `datetime` is emptied (`else entry.on.isoformat()` made `else ''`); a timed entry's `datetime` is the date alone (the whole conditional made `entry.on.isoformat()`); the start's clock is dropped; the end is dropped. Commit the file with the plan, then run the tool on the clean tree. A removal that `survived` gets an assertion in one of the tests this plan names, in a later commit, and the tool is run again; a `refused` line is a fault of the removal's text, mended the same way. Record in this plan the command, the tool's first line and its last line, and which assertions were added after the failing commit.
+
+Then the documents.
+
+In `docs/specs/coming-up.md`, section "The page", fifth bullet, replace
+
+    the time when there is one ("9:30 a.m.", or "9:30 a.m. to 12:00 p.m." with an end; nothing in its place when there is none)
+
+with
+
+    one `<time class="cu-time">` holding the entry's day in short form and then its time ("Tue, Nov 17 · 9:30 a.m.", or "Tue, Nov 17 · 9:30 a.m. to 12:00 p.m." with an end; the day alone for an entry with no start, "Tue, Nov 24")
+
+so that the list goes on, as it does today, with "the title, the detail lines, the "How to attend" block, and the links." Then add, at the end of the same bullet, after the sentence about a cancelled entry's second label:
+
+    The `<time>`'s `datetime` attribute is the start for a timed entry and the date (`YYYY-MM-DD`) for an untimed one. The short form is the abbreviated weekday and month and the day with no leading zero, without a year, printed from the entry's `on`; every entry of every kind carries it, cancelled or not, under every filter, so a reader who has scrolled past the day's heading still knows the day. The calendar feed is not changed by it (decision `<number>`).
+
+Put the decision's number where `<number>` stands. In the same file's "Checking" section, after "(the page, with a test that its count of articles is the service's count of entries", add "and one that every article prints the short date of the day it sits under" inside the parenthesis.
+
+Write the decision record `docs/decisions/<number>-every-coming-up-entry-prints-its-own-date.md` in the form `docs/decisions/DECISION_FORMAT.md` gives (read that file first; `0171-...` is a recent example): the decision (every entry prints its own short date beside its time, in one `<time>`; the headings stay; the feeds do not change; the clock keeps "a.m." and "p.m."; no year), the rationale (the operator's observation of 2026-12-29 on a phone, 193 entries over 34 days and 14 under one heading; the sticky heading considered and declined by the operator on 2026-12-30; why no year and why the existing clock wording, from this plan's Decision Log), the date and who decided (the operator, 2026-12-30, built by plan `coming-up-entries-show-their-date`), status accepted. The number is the lowest above every number spent on any ref this checkout knows, found at that moment by:
+
+    git fetch origin
+    for r in $(git for-each-ref --format='%(refname)' refs/heads refs/remotes); do git ls-tree --name-only "$r" docs/decisions/ 2>/dev/null; done | grep -o '/[0-9]\{4\}' | tr -d / | sort -n | tail -1
+
+The command prints the highest number spent; the record takes the next. If `git fetch` is refused in the session, run the loop on the refs as they are and say so in the Decision Log. (At authoring the loop ran over 25 refs and printed a number; the figure is deliberately not written here, because it goes stale.)
+
+Add one row to `docs/DEBT.md`, at the end of the register, for the operator's steps after the merge, with "the pull request of plan `coming-up-entries-show-their-date` merges" as its trigger. The row's Item lists the steps in order: (1) from a clean `main` in the WSL checkout, `scripts/deploy.sh --service docket-web`; (2) `curl -s 'https://docket.pub/al/birmingham/coming-up/?kind=neighborhood' | grep -c '<time class="cu-time'` and the same with `'<article class="cu-entry"'`, the two counts equal; (3) on a phone, open `https://docket.pub/al/birmingham/coming-up/?kind=neighborhood`, scroll into a day with many entries, and confirm each entry shows its date beside its time and the head line does not wrap badly; then open the page with no filter and confirm a hearing shows its date alone; (4) delete the row, or, if a line wraps badly, say so on the row with the phone's width. Where: `src/docket/web/templates/coming_up.html`, `src/docket/web/static/css/coming_up.css`. Why deferred: a factory session cannot deploy and has no browser. The row's id is the lowest above every `Dn` written anywhere in `docs/DEBT.md` on any ref this checkout knows (closed rows are deleted and their numbers never reused, so the search is of every mention, not only of row starts):
+
+    for r in $(git for-each-ref --format='%(refname)' refs/heads refs/remotes); do git show "$r:docs/DEBT.md" 2>/dev/null | grep -o 'D[0-9]\{1,3\}\b'; done | tr -d D | sort -n | tail -1
+
+Commit the documents with the plan. Then run `./tools/verify`, write the evidence into this plan's living sections (Surprises, Decision Log, Outcomes), tick the Progress line by changing `- [ ]` to `- [x] (YYYY-MM-DD HH:MMZ)` and nothing else on it, commit, and stop. Do not move this file to `plans/completed/` and do not write the closing retrospective; the stage after the last milestone does both.
+
+## Concrete Steps
+
+Every command is run from the worktree's root, `.claude/worktrees/coming-up-entries-show-their-date` under the repository, with that checkout's own `venv/`. The session starts and ends with `./tools/verify` (about 106 seconds on the eight-core development machine, budget 480 seconds; a second run in the same checkout while one is running is refused with exit 3).
+
+    ./tools/verify
+
+A passing run prints one `verify: <name> ... ok (Ns)` line per check, seven checks, then the budget line, then last `verify: all 7 checks passed in <S>s.` The baseline observed at authoring, on the unchanged tree with this plan file present, is recorded under Artifacts and Notes.
+
+To run the page's and the feed's tests by hand on a throwaway database of their own (the form `docs/specs/operations.md` gives; the suffix keeps it apart from verify's database):
+
+    OUT="${TMPDIR:-/tmp}/cu-date-tests.txt"
+    DATABASE_URL=$(tools/test-db --suffix cudate) venv/bin/python -m pytest tests/web/test_coming_up_page.py tests/web/test_coming_up_feed.py -q -rfE -p no:cacheprovider > "$OUT" 2>&1; rc=$?; tools/test-db --drop --suffix cudate; echo "exit $rc"; tail -1 "$OUT"
+
+The whole output stays in `$OUT`; when a test fails, read the file for which. Run at authoring on the unchanged tree, this printed:
+
+    exit 0
+    116 passed, 1 warning in 24.66s
+
+(73 tests in the page's file and 43 in the feed's, counted with `--collect-only`.) Expected after the failing-tests commit, not yet observed: `exit 1` and `11 failed, 109 passed`. Expected after the template commit, not yet observed: `exit 0` and `120 passed`.
+
+The removal check:
+
+    tools/removal-check tests/removals/coming-up-entries-show-their-date/m1.json; echo "exit $?"
+
+Run at authoring, before the file exists, it reached the tool's first refusal: `removal-check: refused file: tests/removals/coming-up-entries-show-their-date/m1.json: cannot be read (No such file or directory).` and `exit 2`. Expected once the file is committed and the tree is clean, not yet observed: a first line beginning `removal-check: commit <12 hex> tree clean | removals tests/removals/coming-up-entries-show-their-date/m1.json sha256 <12 hex> | 15 removals | 1 test sets`, one `baseline 1 ok: 77 passed` line, one `failed` line per removal, a last line ending `As the file expects.`, and `exit 0`.
+
+To see the page's own output without a browser, render it through Flask's test client on a throwaway database (the migrations seed Birmingham and its flag; with no seeded row the page holds the schedule's neighborhood meetings for the real day, so the count changes from day to day):
+
+    DATABASE_URL=$(tools/test-db --suffix cudate 2>/dev/null) venv/bin/python -c "
+    import re
+    from docket.web import create_app
+    body = create_app().test_client().get('/al/birmingham/coming-up/?kind=neighborhood').get_data(as_text=True)
+    times = re.findall(r'<time[^>]*>[^<]*</time>', body)
+    print(len(times), 'time elements in', body.count('<article'), 'articles')
+    print(*times[:3], sep='\n')
+    " 2>&1 | tail -6; tools/test-db --drop --suffix cudate
+
+Run at authoring on the unchanged tree, on 2026-12-30, this printed:
+
+    193 time elements in 193 articles
+    <time class="cu-time t-mono" datetime="2027-01-01T16:00:00-06:00">4:00 p.m.</time>
+    <time class="cu-time t-mono" datetime="2027-01-04T15:00:00-06:00">3:00 p.m.</time>
+    <time class="cu-time t-mono" datetime="2027-01-04T17:30:00-06:00">5:30 p.m.</time>
+
+Expected after the template commit, not yet observed: the two counts equal, and each element's text beginning with its date, the first of them `Fri, Jan 1 · 4:00 p.m.` if run while 2027-01-01 is still the first day listed.
+
+That the feed's code and tests, the service and the route are untouched:
+
+    git diff --stat origin/main -- src/docket/web/ics.py src/docket/services/coming_up.py src/docket/web/public.py src/docket/web/static/css/coming_up.css tests/web/test_coming_up_feed.py tests/unit/test_ics.py tests/support/coming_up_seed.py
+
+Expected: no output.
+
+## Validation and Acceptance
+
+M1 is accepted when all of the following have been run in this worktree and their output recorded in this plan.
+
+The by-hand test line under Concrete Steps prints `exit 0` and `120 passed`: the page's file holds 77 tests (the 73 of the base, and the four cases of the new parametrized function; the renamed test replaces one of the same count) and the feed's 43 pass unchanged. The same line at the commit that holds the tests without the template change printed `exit 1` with the eleven named tests failing, and that commit is in the branch's history before the template's.
+
+`tools/removal-check tests/removals/coming-up-entries-show-their-date/m1.json`, on a clean tree, exits 0 with a last line ending `As the file expects.`, every removal `failed` and none carrying a `survives` reason, unless a Surprises entry says why nothing can tell that rule from its absence.
+
+The render line under Concrete Steps prints equal counts of `<time>` elements and articles, and each printed element's text begins with a short date.
+
+The `git diff --stat origin/main -- ...` line under Concrete Steps prints nothing, so the calendar feed, the service, the route and the stylesheet are as they were.
+
+`grep -c 'nothing in its place when there is none' docs/specs/coming-up.md` prints `0`, and `grep -c 'the day alone for an entry with no start' docs/specs/coming-up.md` prints `1`.
+
+`ls docs/decisions/ | grep -c 'every-coming-up-entry-prints-its-own-date'` prints `1`, and `grep -c 'coming-up-entries-show-their-date. merges' docs/DEBT.md` prints `1` (the new row, by its trigger; the `.` stands for the backtick after the slug).
+
+`./tools/verify` ends `verify: all 7 checks passed in <S>s.` and exits 0.
+
+After the merge, the operator's steps, in order, which no session takes and no Progress line claims: deploy `docket-web` from a clean `main` (`scripts/deploy.sh --service docket-web`, in the WSL checkout); compare the two `curl` counts the debt row gives; and look at `https://docket.pub/al/birmingham/coming-up/?kind=neighborhood` on a phone, scrolled into a day with many entries, to confirm each entry shows its date beside its time without the head line wrapping badly, and at the unfiltered page to confirm a hearing shows its date alone. The debt row M1 writes lists them and is deleted when they are done.
+
+## Idempotence and Recovery
+
+Every step is an edit to a tracked file or a read-only command, and each can be repeated. The by-hand test line builds and drops its own database; if it is interrupted, `tools/test-db --drop --suffix cudate` drops what it left. The removal check never writes the working tree; a run killed outright can leave a `removal-check-*` directory under the system's temporary directory and one `docket_test_` database named from it. If the session ends with the template edited and uncommitted, the next session reads the diff against this plan, runs the test line, and commits it; nothing here needs `git stash`, whose stack every worktree shares. If the before state was not committed first, recover it as `skills/plan-execute/SKILL.md` says: save `git diff -- src` to a patch outside the tree, revert `src/`, run the tests, apply the patch back. To undo the whole change, revert the branch's commits; no database, migration or stored value is involved.
+
+## Artifacts and Notes
+
+The line this plan produces, for the seeded council meeting, as the template will print it (expected, not yet observed):
+
+    <time class="cu-time t-mono" datetime="2026-11-17T09:30:00-06:00">Tue, Nov 17 · 9:30 a.m. to 12:00 p.m.</time>
+
+and for the seeded zoning hearing, which prints no `<time>` today:
+
+    <time class="cu-time t-mono" datetime="2026-11-24">Tue, Nov 24</time>
+
+The short dates the restated tests use, as Python printed them at authoring with `strftime('%a, %b %-d')`:
+
+    2026-11-17 Tue, Nov 17
+    2026-12-01 Tue, Dec 1
+    2026-11-23 Mon, Nov 23
+    2026-12-02 Wed, Dec 2
+    2026-12-08 Tue, Dec 8
+    2026-11-24 Tue, Nov 24
+    2027-03-03 Wed, Mar 3
+
+Baseline `./tools/verify`, observed at authoring on the unchanged tree with this plan file present:
+
+    verify: unit+web+services ... ok (60s)
+    verify: integration ... ok (31s)
+    verify: judge-fixtures ... ok (1s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (12s)
+    verify: plans ... ok (0s)
+    verify: removal-check-fixtures ... ok (20s)
+    verify: 125s of the 480 s budget (AGENTS.md Commands).
+    verify: all 7 checks passed in 125s.
+
+In that run the fast tiers (unit, web, services) printed `5445 passed, 5 skipped, 4 xfailed`, the integration tier `1234 passed`, and the producer suite `147 passed`. Expected after M1, not yet observed, if nothing else has merged into the branch: the fast tiers at 5449 passed, the four more being the cases of the new parametrized test, and the other two totals unchanged.
+
+## Interfaces and Dependencies
+
+No new library, module, function or field. The work uses what exists: Jinja's call of `date.strftime` in the template (as the day heading already does, with the same `%-d`), the `clock` macro, `coming_up.Entry.on`, `.starts_at` and `.ends_at`, BeautifulSoup in the tests, and `tools/removal-check`.
+
+At the end of M1 these hold. In `src/docket/web/templates/coming_up.html`, the macro `entry_article(entry)` prints exactly one `<time class="cu-time t-mono">` inside `<p class="cu-entry-head">` for every entry, after the label spans; its text is `entry.on` as `%a, %b %-d`, then, when `entry.starts_at` is set, " · " and `clock(entry.starts_at)`, then, when `entry.ends_at` is set, " to " and `clock(entry.ends_at)`; its `datetime` is `entry.starts_at.isoformat()` when set and `entry.on.isoformat()` otherwise. `src/docket/services/coming_up.py`, `src/docket/web/public.py`, `src/docket/web/ics.py` and `src/docket/web/static/css/coming_up.css` are unchanged. `tests/web/test_coming_up_page.py` holds `_short`, `test_every_article_prints_the_short_date_of_its_own_day_and_then_its_time` and `test_an_entry_with_no_time_prints_its_date_alone`, and no test named `test_an_entry_with_no_time_has_no_time_element`. `tests/removals/coming-up-entries-show-their-date/m1.json` exists.
+
+## Revision notes
+
+2026-12-30, authored (Claude, from the operator's goal and a scope brief written by a read-only agent). Deliberately left out of this plan, each for the reason given: the calendar feed (`/al/<slug>/coming-up.ics`, `src/docket/web/ics.py`) and the upcoming-hearings RSS feed, by the operator's decision that the feeds do not change, with `tests/web/test_coming_up_feed.py` run only to show it stays green; a sticky day heading, which the operator decided against; any change to `src/docket/services/coming_up.py`, so which entries are listed, how dates and order are computed, and the `Entry` dataclass stay as they are; the clock's wording, which stays "a.m." and "p.m." and is not changed to the "AM/PM" of the goal's example; any stylesheet change, the `css-tokens` capability being only specced and the look being something no session can observe; the production deploy of `docket-web` and the look on a phone, which are the operator's steps after the merge and are named in Validation and in the debt row M1 writes; debt rows `D156`, `D162` and `D167`, which cite the template or the page and concern other behaviour, and `D283`, unrelated housekeeping on another plan; every other page that lists dated entries, and every other city; and the open GitHub issues, none of which names this page (#72 and #73 concern the upcoming-meeting notice on item pages). The existing tests that pin today's markup are in scope as a consequence and are named in Context and Plan of Work.
