@@ -28,6 +28,7 @@ Plan `birmingham-items-match-city-documents`, M3 (the reads) and M4 (the writes)
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import time
@@ -38,7 +39,7 @@ from pathlib import Path
 import psycopg2.extras
 import requests
 
-from docket.analysis import agenda_match
+from docket.analysis import agenda_checks, agenda_match
 from docket.analysis.agenda_parser import parse_agenda
 from docket.analysis.minutes_parser import extract_text_from_pdf
 from docket.config import AI_MAX_BATCH_SIZE
@@ -76,6 +77,19 @@ NOT_FETCHED = "not fetched"
 NO_MARKER = "no marker found in the text"
 NO_STORED_ITEMS = "no stored items"
 SHARE_ABOVE = "unmatched share above 25%"
+# The cached agenda file is, byte for byte, the meeting's cached minutes.
+IS_THE_MINUTES = "agenda file is the minutes"
+# The agenda-file check flagged the file and the flag skips: the caller said so,
+# or the meeting would be given its items whole. The flags follow a colon.
+AGENDA_FLAGGED = "agenda file flagged"
+
+# The report-only flags and the unexplained codes, for the command line, which calls
+# this service and not the analysis layer.
+REPORT_ONLY_AGENDA_FLAGS = agenda_checks.REPORT_ONLY_FLAGS
+UNEXPLAINED_CODES = agenda_checks.UNEXPLAINED
+
+# How many rows of each explained code the sample list holds for one year.
+SAMPLE_ROWS = 20
 
 _COLUMNS = ("title", "description", "is_consent", "sponsor", "dollars_amount", "topic")
 _ENRICHED = ("sponsor", "dollars_amount", "topic")
@@ -236,6 +250,26 @@ def _unmatched_entry(match: agenda_match.RowMatch) -> dict:
     }
 
 
+def _cached_minutes(minutes_cache_dir: Path | None, clip: str) -> str | None:
+    """The cached minutes text of a clip, or None when no directory is given or it holds none."""
+    if minutes_cache_dir is None:
+        return None
+    path = Path(minutes_cache_dir) / f"minutes-{clip}.txt"
+    return path.read_text() if path.exists() else None
+
+
+def _no_codes() -> dict:
+    return dict.fromkeys(agenda_checks.CODES, 0)
+
+
+def _unexplained(rows_by_code: dict) -> int:
+    return sum(rows_by_code[code] for code in agenda_checks.UNEXPLAINED)
+
+
+def _share(part: int, whole: int) -> float:
+    return part / whole if whole else 0.0
+
+
 def _insert_entry(clip: str, parsed) -> dict:
     """A swallowed PDF item as ingest would store it, for insertion."""
     enriched = enrich_agenda_item(parsed.title, parsed.body, parsed.is_consent)
@@ -276,6 +310,11 @@ def _new_totals() -> dict:
         "marker_rows": 0,
         "unmatched_rows": 0,
         "unmatched_share": 0.0,
+        "rows_by_code": _no_codes(),
+        "unexplained_rows": 0,
+        "unexplained_share": 0.0,
+        "by_year": {},
+        "agenda_flags": {flag: [] for flag in agenda_checks.AGENDA_FLAGS},
     }
 
 
@@ -283,10 +322,21 @@ def _bump(counts: dict, key) -> None:
     counts[key] = counts.get(key, 0) + 1
 
 
-def plan_window(slug: str, since: date, until: date, cache_dir: Path, insert_empty: bool = False) -> dict:
+def plan_window(
+    slug: str,
+    since: date,
+    until: date,
+    cache_dir: Path,
+    insert_empty: bool = False,
+    *,
+    minutes_cache_dir: Path | None = None,
+    skip_agenda_flags: tuple[str, ...] = (),
+    allow_explained: bool = False,
+) -> dict:
     """What writing the cached agendas' text onto the stored rows would change.
 
-    Returns `{"slug", "since", "until", "meetings", "totals", "stop"}`.
+    Returns `{"slug", "since", "until", "meetings", "totals", "stop",
+    "explained_allowed"}`.
 
     Each meeting holds `meeting_id`, `clip`, `date`, `status` (`planned` or
     `skipped`), `reason`, `rows_by_outcome`, `changes` (one `{"id", "outcome",
@@ -315,8 +365,43 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path, insert_emp
     meeting that was compared (the ones skipped for their share included);
     everything else over planned meetings only. `stop` is true when the
     unmatched share is above 5%.
+
+    The agenda-file check and the explained share (plan
+    `birmingham-item-text-2008-2023`, M2; the rules are
+    `docket.analysis.agenda_checks`'s). Every meeting's entry also holds
+    `agenda_flags` (the flags of its cached agenda text, empty when there is
+    none), `marker_rows`, `rows_by_code` (its unmatched rows by `addendum`,
+    `clerk_note`, `gap` and `differs`), `unmatched_share` and
+    `unexplained_share` (the rows coded `gap` or `differs` over its rows with
+    a marker); each unmatched row holds its `code` and `pdf_body`, the whole
+    PDF item it was compared with. The totals hold `rows_by_code`,
+    `unexplained_rows`, `unexplained_share`, `agenda_flags` (the clips each
+    flag names) and `by_year`, which gives for each year of a compared
+    meeting the rows with a marker, the unmatched and unexplained rows and
+    shares, the rows by code, and `consent_flips` (planned changes of
+    `is_consent`). The codes and both shares are counted over every meeting
+    compared; a row with a code is never given another item's text.
+
+    With the three keyword arguments left as they are, no meeting is skipped
+    that was not skipped before them and no row is planned differently: the
+    flags are listed and nothing more. `minutes_cache_dir` names the
+    directory of `minutes-<clip>.txt` files; a meeting whose agenda text is
+    its minutes text is skipped as `agenda file is the minutes` before
+    anything else is asked of it. `skip_agenda_flags` names report-only flags
+    (`reads_as_minutes`, `little_text`, `date_differs`) that skip the meeting
+    they fit, as `agenda file flagged: <flags>`; any other name raises
+    ValueError. With `insert_empty`, a meeting with no stored item that would
+    be given its agenda's items is, when the text carries any flag, skipped
+    the same way and given none.
+    `explained_allowed` is true only when `allow_explained` is, `stop` is,
+    and the unexplained share is at or under 5%: `apply_window` then writes
+    the plan though it says stop. It changes nothing else the plan says.
     """
     cache_dir = Path(cache_dir)
+    not_report_only = [flag for flag in skip_agenda_flags if flag not in agenda_checks.REPORT_ONLY_FLAGS]
+    if not_report_only:
+        raise ValueError(
+            f"skip_agenda_flags takes {', '.join(agenda_checks.REPORT_ONLY_FLAGS)}; not {', '.join(not_report_only)}")
     totals = _new_totals()
     if insert_empty:
         totals["meetings_given_items"] = 0
@@ -351,6 +436,11 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path, insert_emp
             "unmatched": [],
             "inserts": [],
             "merge_groups": [],
+            "agenda_flags": [],
+            "marker_rows": 0,
+            "rows_by_code": _no_codes(),
+            "unmatched_share": 0.0,
+            "unexplained_share": 0.0,
         }
         meetings.append(entry)
         totals["meetings"] += 1
@@ -358,6 +448,18 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path, insert_emp
 
         text, reason = _cached(cache_dir, clip)
         whole_agenda = insert_empty and not rows
+        if text is not None:
+            entry["agenda_flags"] = agenda_checks.agenda_file_flags(
+                text, _cached_minutes(minutes_cache_dir, clip), meeting["meeting_date"])
+            for flag in entry["agenda_flags"]:
+                totals["agenda_flags"][flag].append(clip)
+            # A file that is the minutes skips from the start, and so does a flag the
+            # caller names. The other flags are listed and skip nothing here.
+            skipping = [flag for flag in entry["agenda_flags"] if flag in skip_agenda_flags]
+            if agenda_checks.SAME_AS_MINUTES in entry["agenda_flags"]:
+                reason = IS_THE_MINUTES
+            elif skipping:
+                reason = f"{AGENDA_FLAGGED}: {', '.join(skipping)}"
         if reason is None and not rows and not insert_empty:
             reason = NO_STORED_ITEMS
         parsed_items = parse_agenda(text) if reason is None else []
@@ -366,6 +468,10 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path, insert_emp
         matched = agenda_match.match_rows(rows, parsed_items) if reason is None else None
         if matched is not None and matched.skip_reason:
             reason = matched.skip_reason
+        if reason is None and whole_agenda and entry["agenda_flags"]:
+            # The meeting would be given its items whole from a file the check flagged:
+            # any flag blocks that insert.
+            reason = f"{AGENDA_FLAGGED}: {', '.join(entry['agenda_flags'])}"
         if reason is not None:
             entry["reason"] = reason
             _bump(totals["meetings_skipped"], reason)
@@ -378,9 +484,26 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path, insert_emp
             if match.marker is not None:
                 marker_rows += 1
             if match.outcome in agenda_match.UNMATCHED:
-                entry["unmatched"].append(_unmatched_entry(match))
+                code = agenda_checks.row_code(match, parsed_items)
+                entry["rows_by_code"][code] += 1
+                entry["unmatched"].append({
+                    **_unmatched_entry(match),
+                    "code": code,
+                    "pdf_body": match.parsed.body if match.parsed is not None else None,
+                })
         totals["marker_rows"] += marker_rows
         totals["unmatched_rows"] += len(entry["unmatched"])
+        entry["marker_rows"] = marker_rows
+        entry["unmatched_share"] = _share(len(entry["unmatched"]), marker_rows)
+        entry["unexplained_share"] = _share(_unexplained(entry["rows_by_code"]), marker_rows)
+        year = totals["by_year"].setdefault(meeting["meeting_date"].year, {
+            "marker_rows": 0, "unmatched_rows": 0, "unmatched_share": 0.0, "unexplained_rows": 0,
+            "unexplained_share": 0.0, "rows_by_code": _no_codes(), "consent_flips": 0})
+        year["marker_rows"] += marker_rows
+        year["unmatched_rows"] += len(entry["unmatched"])
+        for code, count in entry["rows_by_code"].items():
+            year["rows_by_code"][code] += count
+            totals["rows_by_code"][code] += count
         if marker_rows and len(entry["unmatched"]) / marker_rows > MEETING_SKIP_SHARE:
             entry["reason"] = SHARE_ABOVE
             _bump(totals["meetings_skipped"], SHARE_ABOVE)
@@ -417,6 +540,8 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path, insert_emp
             })
             totals["rows_to_change"] += 1
             _bump(totals["rows_to_change_by_year"], meeting["meeting_date"].year)
+            if "is_consent" in differing:
+                year["consent_flips"] += 1
             for column in differing:
                 if column in totals["columns_to_change"]:
                     totals["columns_to_change"][column] += 1
@@ -438,14 +563,108 @@ def plan_window(slug: str, since: date, until: date, cache_dir: Path, insert_emp
 
     if totals["marker_rows"]:
         totals["unmatched_share"] = totals["unmatched_rows"] / totals["marker_rows"]
+    totals["unexplained_rows"] = _unexplained(totals["rows_by_code"])
+    totals["unexplained_share"] = _share(totals["unexplained_rows"], totals["marker_rows"])
+    totals["by_year"] = dict(sorted(totals["by_year"].items()))
+    for year in totals["by_year"].values():
+        year["unmatched_share"] = _share(year["unmatched_rows"], year["marker_rows"])
+        year["unexplained_rows"] = _unexplained(year["rows_by_code"])
+        year["unexplained_share"] = _share(year["unexplained_rows"], year["marker_rows"])
+    stop = totals["unmatched_share"] > UNMATCHED_STOP_SHARE
     return {
         "slug": slug,
         "since": since,
         "until": until,
         "meetings": meetings,
         "totals": totals,
-        "stop": totals["unmatched_share"] > UNMATCHED_STOP_SHARE,
+        "stop": stop,
+        # A window over the stop line may be written only by the operator's ruling, and
+        # only when what is unmatched and unexplained is itself at or under the line.
+        "explained_allowed": allow_explained and stop and totals["unexplained_share"] <= UNMATCHED_STOP_SHARE,
     }
+
+
+def explained_line(plan: dict) -> str:
+    """What a ruling on a plan over the stop line comes to, in one line."""
+    totals = plan["totals"]
+    raw = f"unmatched share {totals['unmatched_share'] * 100:.2f}% is above {UNMATCHED_STOP_SHARE * 100:.0f}%"
+    unexplained = f"unexplained share {totals['unexplained_share'] * 100:.2f}%"
+    if plan.get("explained_allowed"):
+        return f"{raw}; {unexplained} is not"
+    return f"refused, {unexplained} is above {UNMATCHED_STOP_SHARE * 100:.0f}%"
+
+
+def _cell(value) -> str:
+    """One value of a list file: a line break or a tab inside it is written as two characters."""
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value).replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
+
+
+def window_lists(plan: dict) -> dict[str, list[list[str]]]:
+    """The lists the operator reads before a year is approved, by file name.
+
+    Four for each year from the plan's `since` to its `until`, each a header
+    row and then its rows, in the plan's order of meetings:
+
+      - `consent-flips-<year>.tsv`: every planned change of `is_consent`, with
+        the stored value, the new one and the marker the stored title begins
+        with.
+      - `explained-<year>.tsv`: every unmatched row of every meeting compared,
+        with its outcome, its code, its stored title and the PDF title it was
+        compared with.
+      - `explained-sample-<year>.tsv`: for each explained code, the first 20
+        of its rows of that year ordered by the md5 of `<year>:<code>:<row
+        id>`, with the stored title and the whole PDF item.
+      - `agenda-flags-<year>.tsv`: every flag of every agenda file, with what
+        became of its meeting.
+    """
+    lists: dict[str, list[list[str]]] = {}
+    for year in range(plan["since"].year, plan["until"].year + 1):
+        meetings = [m for m in plan["meetings"] if m["date"].year == year]
+        flips = [["clip", "date", "id", "stored", "new", "marker"]]
+        explained = [["clip", "date", "status", "id", "outcome", "code", "stored_title", "pdf_title"]]
+        flags = [["clip", "date", "flag", "status", "reason"]]
+        coded: dict[str, list[tuple[str, dict, dict]]] = {code: [] for code in sorted(agenda_checks.EXPLAINED)}
+        for meeting in meetings:
+            where = [meeting["clip"], str(meeting["date"])]
+            for change in meeting["changes"]:
+                if change["old"]["is_consent"] != change["new"]["is_consent"]:
+                    marker = agenda_match.leading_marker(change["old"]["title"])
+                    flips.append([*where, _cell(change["id"]), _cell(bool(change["old"]["is_consent"])),
+                                  _cell(bool(change["new"]["is_consent"])), _cell(marker.marker if marker else None)])
+            for row in meeting["unmatched"]:
+                explained.append([*where, meeting["status"], _cell(row["id"]), row["outcome"], row["code"],
+                                  _cell(row["stored_title"]), _cell(row["pdf_title"])])
+                if row["code"] in coded:
+                    digest = hashlib.md5(f"{year}:{row['code']}:{row['id']}".encode()).hexdigest()
+                    coded[row["code"]].append((digest, meeting, row))
+            for flag in meeting["agenda_flags"]:
+                flags.append([*where, flag, meeting["status"], _cell(meeting["reason"])])
+        sample = [["code", "clip", "id", "stored_title", "pdf_text"]]
+        for code, drawn in coded.items():
+            for _, meeting, row in sorted(drawn, key=lambda found: found[0])[:SAMPLE_ROWS]:
+                sample.append([code, meeting["clip"], _cell(row["id"]), _cell(row["stored_title"]),
+                               _cell(row["pdf_body"])])
+        lists[f"consent-flips-{year}.tsv"] = flips
+        lists[f"explained-{year}.tsv"] = explained
+        lists[f"explained-sample-{year}.tsv"] = sample
+        lists[f"agenda-flags-{year}.tsv"] = flags
+    return lists
+
+
+def write_lists(plan: dict, lists_dir: Path) -> list[Path]:
+    """Write `window_lists(plan)` into `lists_dir`, one tab-separated file each; the paths written."""
+    lists_dir = Path(lists_dir)
+    lists_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, rows in window_lists(plan).items():
+        path = lists_dir / name
+        path.write_text("".join("\t".join(row) + "\n" for row in rows))
+        written.append(path)
+    return written
 
 
 
@@ -532,7 +751,9 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
     """Write a plan's text onto the stored rows, meeting by meeting, newest first.
 
     `plan` is what `plan_window` returned. Nothing is written when the plan's
-    `stop` is true or the database is larger than 800 MB; the size is read
+    `stop` is true, unless its `explained_allowed` is true too (the operator's
+    ruling on a window whose unexplained share is at or under 5%; an
+    `ALLOWED:` line says so), or the database is larger than 800 MB; the size is read
     again before every meeting, and above 800 MB the run stops there. Each
     planned meeting that has a change or an insert is one transaction: one
     UPDATE that sets title, description, is_consent, sponsor, dollars_amount
@@ -558,7 +779,9 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
     }
     size = result["bytes_after"] = result["bytes_before"]
     report(f"database size before={size} bytes")
-    if plan["stop"]:
+    if plan["stop"] and plan.get("explained_allowed"):
+        report(f"ALLOWED: {explained_line(plan)}")
+    elif plan["stop"]:
         result["refused"] = "stop"
         report(f"REFUSED: unmatched share {plan['totals']['unmatched_share'] * 100:.2f}% is above "
                f"{UNMATCHED_STOP_SHARE * 100:.0f}%; nothing written")

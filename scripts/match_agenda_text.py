@@ -64,6 +64,55 @@ flag existed. Plan `birmingham-vote-linking-fixes`, M1, built it and ran it
 on local copies only; the readers of ``agenda_items`` on production have not
 been traced for rows made this way.
 
+The agenda-file check and the explained share. ``dry-run`` and ``apply`` ask
+of each cached agenda text whether it is an agenda and give every unmatched
+row a code (``docket.analysis.agenda_checks``): ``addendum`` and
+``clerk_note`` are explained, ``gap`` and ``differs`` are not. After every
+line above (and after ``apply``'s own lines below) both print:
+
+    unexplained=<n> of <n> rows with a marker (<x>%)
+    year <year>: unmatched=<n> of <n> rows with a marker (<x>%) unexplained=<n> (<x>%)
+    year <year>: rows by code: addendum=<n> clerk_note=<n> gap=<n> differs=<n>
+    year <year>: is_consent flips=<n>                     (the three lines once per year)
+    meeting <date> clip <clip> <status>: unmatched=<n> of <n> (<x>%) unexplained=<n> (<x>%)
+                                                          (one line per meeting with an unmatched row)
+    agenda-file flags: same_as_minutes=<n> reads_as_minutes=<n> little_text=<n> date_differs=<n>
+    agenda-file flag <flag>: clip <clip>, clip <clip>     (one line per flag that names a meeting)
+    --allow-explained: unmatched share <x>% is above 5%; unexplained share <x>% is not
+    --allow-explained: refused, unexplained share <x>% is above 5%
+    lists written to <DIR>: <n> files
+
+The unexplained share is the rows coded ``gap`` or ``differs`` over the rows
+with a marker, counted as the unmatched share is. Without one of the four
+arguments below, no meeting is skipped that was not skipped before them, no
+row is planned differently, and every line above is printed as it was.
+
+``--minutes-cache DIR`` names a directory of ``minutes-<clip>.txt`` files: a
+meeting whose agenda text is its minutes text, byte for byte, is skipped as
+``agenda file is the minutes``. The other three flags are listed and skip
+nothing, unless ``--skip-agenda-flag KIND`` (``reads_as_minutes``,
+``little_text`` or ``date_differs``; repeatable) names one: a meeting it fits
+is then skipped as ``agenda file flagged: <KIND>``. With ``--insert-empty`` a
+meeting with no stored item whose agenda file carries any flag is skipped
+the same way and given no item.
+
+``--allow-explained`` is the operator's ruling on a window over the stop
+line. ``dry-run`` still prints ``STOP:`` and exits 4. ``apply`` prints one of
+the two ``--allow-explained:`` lines: when the unexplained share is at or
+under 5% it does not stop (without ``--yes`` it exits 0; with it, it writes,
+and the apply's second line is ``ALLOWED: unmatched share <x>% is above 5%;
+unexplained share <x>% is not``); otherwise it stops as it does without the
+argument. The rows with a code keep what they hold either way.
+
+``--lists DIR`` writes four tab-separated files for each year of the window:
+``consent-flips-<year>.tsv`` (clip, date, row id, stored value, new value,
+the marker), ``explained-<year>.tsv`` (every unmatched row with its outcome,
+code, stored title and the PDF title), ``explained-sample-<year>.tsv`` (for
+each explained code its first 20 rows ordered by the md5 of
+``<year>:<code>:<row id>``, with the stored title and the PDF item) and
+``agenda-flags-<year>.tsv``. A line break or a tab inside a title is written
+as ``\\n`` or ``\\t``. Plan `birmingham-item-text-2008-2023`, M2.
+
 ``apply`` reads the plan again from the cache and the database, so it writes
 what the database holds now, and prints the dry run's lines. Without
 ``--yes`` it then prints ``nothing written; --yes writes``. With ``--yes`` it
@@ -233,10 +282,54 @@ def given_items(plan: dict) -> list[str]:
     return lines
 
 
+def checks_listing(plan: dict) -> list[str]:
+    """The lines of the agenda-file check and the explained share, printed after every other."""
+    totals = plan["totals"]
+    lines = [f"unexplained={totals['unexplained_rows']} of {totals['marker_rows']} rows with a marker "
+             f"({_percent(totals['unexplained_share'])})"]
+    for year, counted in totals["by_year"].items():
+        lines += [
+            f"year {year}: unmatched={counted['unmatched_rows']} of {counted['marker_rows']} rows with a marker "
+            f"({_percent(counted['unmatched_share'])}) unexplained={counted['unexplained_rows']} "
+            f"({_percent(counted['unexplained_share'])})",
+            f"year {year}: rows by code: " + " ".join(f"{k}={v}" for k, v in counted["rows_by_code"].items()),
+            f"year {year}: is_consent flips={counted['consent_flips']}",
+        ]
+    for m in plan["meetings"]:
+        if m["unmatched"]:
+            unexplained = sum(1 for row in m["unmatched"] if row["code"] in agenda_text.UNEXPLAINED_CODES)
+            lines.append(
+                f"meeting {m['date']} clip {m['clip']} {m['status']}: unmatched={len(m['unmatched'])} "
+                f"of {m['marker_rows']} ({_percent(m['unmatched_share'])}) unexplained={unexplained} "
+                f"({_percent(m['unexplained_share'])})")
+    flags = totals["agenda_flags"]
+    lines.append("agenda-file flags: " + " ".join(f"{flag}={len(clips)}" for flag, clips in flags.items()))
+    lines += [f"agenda-file flag {flag}: " + ", ".join(f"clip {clip}" for clip in clips)
+              for flag, clips in flags.items() if clips]
+    return lines
+
+
 def _plan(args) -> dict:
-    # Without --insert-empty the service is called exactly as it was before the flag existed.
-    more = {"insert_empty": True} if args.insert_empty else {}
+    # Without --insert-empty, and without the arguments of the agenda-file check and the
+    # explained share, the service is called exactly as it was before each existed.
+    more: dict = {"insert_empty": True} if args.insert_empty else {}
+    if args.minutes_cache is not None:
+        more["minutes_cache_dir"] = args.minutes_cache
+    if args.skip_agenda_flag:
+        more["skip_agenda_flags"] = tuple(args.skip_agenda_flag)
+    if args.allow_explained:
+        more["allow_explained"] = True
     return agenda_text.plan_window(args.city, args.since, args.until, args.cache, **more)
+
+
+def _after(args, plan: dict) -> None:
+    """Everything printed after the lines the sub-command printed before the checks existed."""
+    print("\n".join(checks_listing(plan)))
+    if args.allow_explained and plan["stop"]:
+        print(f"--allow-explained: {agenda_text.explained_line(plan)}")
+    if args.lists is not None:
+        written = agenda_text.write_lists(plan, args.lists)
+        print(f"lists written to {args.lists}: {len(written)} files")
 
 
 def _dry_run(args) -> int:
@@ -249,8 +342,8 @@ def _dry_run(args) -> int:
     print("nothing written")
     if plan["stop"]:
         print(_stop_line(plan))
-        return 4
-    return 0
+    _after(args, plan)
+    return 4 if plan["stop"] else 0
 
 
 def _apply(args) -> int:
@@ -258,14 +351,17 @@ def _apply(args) -> int:
     print("\n".join(listing(plan)))
     if args.insert_empty:
         print("\n".join(given_items(plan)))
-    if plan["stop"]:
+    if plan["stop"] and not plan.get("explained_allowed"):
         print("nothing written")
         print(_stop_line(plan))
+        _after(args, plan)
         return 4
     if not args.yes:
         print(NOT_WRITTEN)
+        _after(args, plan)
         return 0
     result = agenda_text.apply_window(plan, args.applied, report=print)
+    _after(args, plan)
     return 1 if result["refused"] or result["stopped_for_size"] or result["faulted"] else 0
 
 
@@ -340,6 +436,22 @@ def main(argv: list[str] | None = None) -> int:
                          help="give a meeting that has no stored item every item its cached agenda prints "
                               "(off unless given)")
 
+    def checks(sub):
+        sub.add_argument("--minutes-cache", type=Path, default=None, metavar="DIR",
+                         help="a directory of minutes-<clip>.txt files: a meeting whose agenda file is its "
+                              "minutes, byte for byte, is skipped")
+        sub.add_argument("--skip-agenda-flag", action="append", default=[], metavar="KIND",
+                         choices=agenda_text.REPORT_ONLY_AGENDA_FLAGS,
+                         help="skip a meeting whose agenda file carries this flag ("
+                              + ", ".join(agenda_text.REPORT_ONLY_AGENDA_FLAGS) + "); repeatable. "
+                              "Without it the three are listed and skip nothing")
+        sub.add_argument("--allow-explained", action="store_true",
+                         help="the operator's ruling: apply a window over the 5%% stop line when its "
+                              "unexplained share is at or under 5%%")
+        sub.add_argument("--lists", type=Path, default=None, metavar="DIR",
+                         help="write the consent flips, the unmatched rows by code, a sample of each "
+                              "explained code and the agenda-file flags, one file a year, into DIR")
+
     fetch = commands.add_parser("fetch", help="download the window's agenda PDFs into the cache")
     window(fetch)
     fetch.add_argument("--seed", type=Path, default=None, metavar="DIR",
@@ -353,6 +465,7 @@ def main(argv: list[str] | None = None) -> int:
     dry_run = commands.add_parser("dry-run", help="print what would change and write nothing")
     window(dry_run)
     insert_empty(dry_run)
+    checks(dry_run)
     dry_run.add_argument("--out", type=Path, default=None, metavar="FILE",
                          help="save the whole plan to this file as JSON lines")
     dry_run.set_defaults(run=_dry_run)
@@ -360,6 +473,7 @@ def main(argv: list[str] | None = None) -> int:
     apply = commands.add_parser("apply", help="write the text onto the stored rows (only with --yes)")
     window(apply)
     insert_empty(apply)
+    checks(apply)
     apply.add_argument("--applied", required=True, type=Path, metavar="FILE",
                        help="append one JSON line per meeting written to this file; requeue reads it")
     apply.add_argument("--yes", action="store_true", help="write; without it, print what would be written")

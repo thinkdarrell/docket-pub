@@ -339,6 +339,9 @@ def test_plan_lists_each_unmatched_row_with_the_text_it_was_compared_with(seeded
         "differs_at": None,
         "stored_near": None,
         "pdf_near": None,
+        # Added by plan `birmingham-item-text-2008-2023`, M2: why it did not match, and the item compared.
+        "code": "addendum",
+        "pdf_body": None,
     }]
     totals = plan["totals"]
     assert (totals["unmatched_rows"], totals["marker_rows"]) == (1, 28)
