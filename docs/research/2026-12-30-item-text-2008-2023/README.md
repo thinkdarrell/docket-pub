@@ -6,6 +6,8 @@ What is here:
 
 - `operator-approved-outline.md`: the outline the operator approved on 2026-12-30 (revision 3), from which the plan was written.
 - `m0-figures.txt`: the figures of the read-only audit below, written by `m0-scripts/run.sh`. Counts, clip ids and row ids only.
+- `m2-figures.txt`: the codes, the two shares, the agenda-file flags and the consent flips of the eight local-copy years, written by `m2-scripts/run.sh`. Counts and clip ids only.
+- `m2-scripts/`: `run.sh` runs the command itself on 2009 and 2014 (the second copy, read-only) and `figures.py` over the plan saved before each year's apply and the cached texts; a second run writes the same bytes.
 - `m0-scripts/`: the programs behind the figures. `run.sh` runs them all from the worktree root and writes `m0-figures.txt`; a second run writes the same bytes. `consent_votes.py`, `section_figures.py`, `plan_figures.py` and `copy_counts.sql` read the two local copies and their run directories. `waiting_votes_listing.py` is for the directing session to run read-only on production (section 6).
 
 ## M0: the read-only audit (2026-12-30)
@@ -163,3 +165,40 @@ There is no command that runs ingest on one meeting without writing. `ingest_mun
 ### 8. The twin clips
 
 `TWIN_CLIPS` in `src/docket/services/vote_pilot.py` (line 696) names the four in the years whose minutes have been read: 453, 454 (2010), 952, 953 (2016). `D263` names five pairs: 454 and 453 (2010-03-30, 2010-03-23), 953 and 952 (2016-04-19, 2016-04-12), 1329 and 1253 (2020-07-21, 2020-01-21), 605 and 600 (2012-09-11, 2012-08-14), 576 and 511 (2012-03-20, 2011-03-22). They share minutes and votes, not agenda items; the text apply treats them as any meeting, and M5 lists these ten ids.
+
+## M2: the agenda-file check and the explained share on the eight local-copy years (2026-12-30)
+
+Made by the M2 session from the code at commit `62f341c7`. The rules are `docket.analysis.agenda_checks`'s; `docs/specs/item-text.md` states them. Six of the eight years are already applied on their copy, so their figures are worked out by `m2-scripts/figures.py` from the plan saved before the apply and the cached agenda and minutes texts, with the functions the command calls (`row_code`, `agenda_file_flags`). 2009 and 2014 stand unapplied on the second copy and were run through the command itself, read-only; the script's figures for those two years equal the command's on all 15 lines compared (`m2-figures.txt`). For 2009 and 2014 the session printed and opened no title, PDF text or minutes line; their lists (which hold titles) are under `/home/thinkdarrell/docket-pub-runs/vote-fixes/out/item-text-m2/` and were not opened.
+
+| Year | Rows with a marker | Unmatched (raw share) | addendum | clerk_note | gap | differs | Unexplained (share) | `is_consent` flips |
+|---|---|---|---|---|---|---|---|---|
+| 2009 | 2,219 | 190 (8.56%) | 139 | 39 | 0 | 12 | 12 (0.54%) | 9 |
+| 2010 | 2,103 | 85 (4.04%) | 26 | 37 | 0 | 22 | 22 (1.05%) | 6 |
+| 2013 | 2,724 | 82 (3.01%) | 63 | 6 | 0 | 13 | 13 (0.48%) | 3 |
+| 2014 | 2,589 | 135 (5.21%) | 125 | 4 | 0 | 6 | 6 (0.23%) | 4 |
+| 2016 | 3,310 | 141 (4.26%) | 125 | 0 | 0 | 16 | 16 (0.48%) | 5 |
+| 2018 | 3,062 | 50 (1.63%) | 40 | 1 | 3 | 6 | 9 (0.29%) | 2 |
+| 2021 | 2,357 | 112 (4.75%) | 96 | 1 | 1 | 14 | 15 (0.64%) | 40 |
+| 2022 | 2,418 | 58 (2.40%) | 51 | 0 | 0 | 7 | 7 (0.29%) | 12 |
+
+Rows are counted over every meeting compared with its agenda, the ones skipped above 25% included, as the command's own share is; a meeting given its items whole by `--insert-empty` in a saved plan has no stored row and is in no count. The two years over the stop line, 2009 and 2014, are each under 5% unexplained (0.54% and 0.23%): by the default of open question 4 they could be applied with `--allow-explained` once the operator has read the samples. The 81 flips are the 81 M0 counted.
+
+The agenda-file flags, by year (meetings; clips):
+
+| Year | `same_as_minutes` | `reads_as_minutes` | `little_text` | `date_differs` |
+|---|---|---|---|---|
+| 2021 | 1 (1434) | 2 (1434, 1422) | 1 (1456) | 0 |
+| 2022 | 0 | 0 | 2 (1557, 1551) | 0 |
+| 2009, 2010, 2013, 2014, 2016, 2018 | 0 | 0 | 0 | 0 |
+
+- Clip 1434 comes out `same_as_minutes`, as `D287` has it, and is skipped.
+- Clip 1422 (2021-03-09) is new: its cached agenda file holds a roll call (`upon the roll being called`, an `Ayes:` line and a `Nays:` line, read by eye in the cached agenda text) and is not, byte for byte, the cached minutes. The flag is report-only, so the meeting is planned, and it was applied on the second copy from that file. It goes on the operator's list for `--skip-agenda-flag reads_as_minutes`.
+- `date_differs` flags nothing: of the 417 cached agenda texts of the eight years, 415 print a date equal to the meeting's, one (2010) a date one day off, and one (2021, clip 1456, an empty file) none. The check is unproven on these years; it has never fired on a real file.
+- `little_text` names 3 of the 9 files that are skipped as `no marker found in the text`. The other six hold between 262 and 1,005 characters that are not white space (clips 309, 465, 667, 739, 972) and, in one case, 75,707 (clip 782, 2014): none is under 200, so the flag does not count them apart. They are skipped as they always were. Whether the threshold should be higher is the operator's to say at M6; the rule is kept as the outline has it.
+
+What the session read by eye, for the years it may (stored titles and PDF titles only; no minutes): every `clerk_note` row of 2010 (37), 2013 (6), 2018 (1) and 2021 (1); every `differs` row of 2010 (22) and 2022 (7); the four `gap` rows of 2018 and 2021; and eight `addendum` rows of 2010.
+
+- `clerk_note`, 45 rows read. 40 are what the code says: `WITHDRAWN`, `WITH 21 & 46`, `1 WEEK DELAY`, `LAID ON THE TABLE`, `AFTER RECONSIDERATION`. Five are not, all in 2013 (clips 703, 685, 684 twice, 674): they are the short labels of another body's business (`Item 1 Budget`, `Consideration of E911 2013 - 2014 Budget`) standing on a council meeting's player. They agree with nothing in the agenda, so keeping their stored text is right, but they are not a clerk's note on the item of their number: the rule misnames 5 of 6 in 2013, 5 of 45 over the years read. None of the 45 is a parser miss (a row whose own item the PDF holds under that number). The rule is kept as written.
+- `differs`, 29 rows read. Most are the clerk's longer notes that quote the item (`SHOULD READ ...`, `PROPOSED AMENDMENT: ...`, `ITEMS 10 AND 11 TAKEN AT THE SAME TIME` at nine words) or a title the clerk retyped with a word changed; three of 2010 are a case number alone (`P ITEM 49- ZAC2010-00064`), which the item holds, so the rule calls them `differs` and not a note; one (2010, clip 469, item 1) holds another item's text, which is M3's subject. The rule errs toward unexplained, which is the safe side.
+- `gap`, 4 rows: each is a full item text under a number the PDF does not print though it prints higher ones.
+- `addendum`: the rows read say ADDENDUM or carry a number above the PDF's last.

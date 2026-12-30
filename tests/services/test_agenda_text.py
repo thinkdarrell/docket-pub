@@ -2864,6 +2864,12 @@ def test_dry_run_with_allow_explained_still_stops_and_says_what_an_apply_would_d
     lines = capsys.readouterr().out.splitlines()
     assert "STOP: unmatched share 14.63% is above 5%" in lines
     assert lines[-1] == "--allow-explained: unmatched share 14.63% is above 5%; unexplained share 4.88% is not"
+    # A window under the line has nothing to rule on: neither sub-command prints the line.
+    under = ["--city", SLUG, "--since", "2025-03-11", "--until", "2025-03-11", "--cache", str(coded["cache"]),
+             "--allow-explained"]
+    assert _script_main()(["dry-run", *under]) == 0
+    assert _script_main()(["apply", *under, "--applied", str(coded["cache"] / "applied.jsonl")]) == 0
+    assert not [line for line in capsys.readouterr().out.splitlines() if line.startswith("--allow-explained")]
 
 
 def _tsv(path) -> list[list[str]]:
