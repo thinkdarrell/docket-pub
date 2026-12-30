@@ -1,0 +1,763 @@
+{
+ "tests": [
+  "tests/services/test_agenda_text.py"
+ ],
+ "removals": [
+  {
+   "label": "hold: a meeting the ruling names is skipped",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if clip in held:\n            entry[\"reason\"] = HELD_BY_RULING",
+   "replace": "        if False:\n            entry[\"reason\"] = HELD_BY_RULING",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "hold: the reason is 'held by ruling'",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "HELD_BY_RULING = \"held by ruling\"",
+   "replace": "HELD_BY_RULING = \"held\"",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "hold file: a line that begins # is skipped",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "if not clip or clip.startswith(\"#\"):",
+   "replace": "if not clip:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "hold file: a line that is not all digits is refused",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if not clip.isdigit():\n            raise ValueError",
+   "replace": "        if False:\n            raise ValueError",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "hold file: a clip named twice is named once",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if clip not in clips:\n            clips.append(clip)",
+   "replace": "        if True:\n            clips.append(clip)",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "hold file: a file that does not exist is a ValueError",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if not path.is_file():\n        raise ValueError(f\"no file of held clips {path}\")",
+   "replace": "    if False:\n        raise ValueError(f\"no file of held clips {path}\")",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "hold: the script passes the clips on only when given",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.hold_clips is not None:\n        more[\"hold_clips\"] = tuple(agenda_text.read_hold_clips(args.hold_clips))\n    return agenda_text.plan_window(",
+   "replace": "    more[\"hold_clips\"] = tuple(agenda_text.read_hold_clips(args.hold_clips)) if args.hold_clips is not None else ()\n    return agenda_text.plan_window(",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "hold: its line is printed only with the argument",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.hold_clips is not None:\n        named = len(",
+   "replace": "    if True:\n        named = len(",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "hold: check plans with the held clips",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        more[\"hold_clips\"] = tuple(agenda_text.read_hold_clips(args.hold_clips))\n    found = agenda_text.check_window(",
+   "replace": "        pass\n    found = agenda_text.check_window(",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the pending line is written",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                _record_line(record_path, pending)",
+   "replace": "                pass",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: a line is synced when it is written",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        out.write(data)\n        out.flush()\n        os.fsync(out.fileno())",
+   "replace": "        out.write(data)\n        out.flush()",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: a line is flushed before it is synced",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        out.write(data)\n        out.flush()\n        os.fsync(out.fileno())",
+   "replace": "        out.write(data)\n        os.fsync(out.fileno())",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the file is ASCII, every other sign escaped",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "data = (json.dumps(line) + \"\\n\").encode(\"ascii\")",
+   "replace": "data = (json.dumps(line, ensure_ascii=False) + \"\\n\").encode()",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: half a line left by a dead run is closed with a line break",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if out.read(1) != b\"\\n\":",
+   "replace": "            if False:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the directory is synced when the record is made ready",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    try:\n        os.fsync(directory)\n    finally:",
+   "replace": "    try:\n        pass\n    finally:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: a record that cannot be made ready refuses the run",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        try:\n            _record_ready(record_path)\n        except OSError as exc:",
+   "replace": "        try:\n            pass\n        except OSError as exc:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the apply says which record and which run",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        report(f\"record={record_path} run={run}\")",
+   "replace": "        pass",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: with a record the guard reads all six columns",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "_apply_meeting(meeting, all_six=True) if recorded else _apply_meeting(meeting)",
+   "replace": "_apply_meeting(meeting)",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: without a record the guard reads title and description",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if changes and all_six:",
+   "replace": "        if changes:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the guard reads is_consent",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "       AND a.is_consent IS NOT DISTINCT FROM x.old_is_consent\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the guard reads sponsor",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "       AND a.sponsor IS NOT DISTINCT FROM x.old_sponsor\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the guard reads dollars_amount",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "       AND a.dollars_amount IS NOT DISTINCT FROM x.old_dollars_amount\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the guard reads topic",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "       AND a.topic IS NOT DISTINCT FROM x.old_topic\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the figure is kept in the places the column keeps",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "return str(Decimal(str(value)).quantize(_DOLLARS_PLACES, rounding=ROUND_HALF_UP))",
+   "replace": "return str(Decimal(str(value)))",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the figure is rounded as the column rounds",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "quantize(_DOLLARS_PLACES, rounding=ROUND_HALF_UP)",
+   "replace": "quantize(_DOLLARS_PLACES)",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the pending line names the items to insert",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "\"inserts\": [item[\"external_id\"] for item in meeting[\"inserts\"]]}",
+   "replace": "\"inserts\": []}",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the committed line is written",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            _record_line(record_path, committed)",
+   "replace": "            pass",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the committed line lists the rows the guard left alone",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "\"updated\": updated, \"left_alone\": refused,",
+   "replace": "\"updated\": updated, \"left_alone\": [],",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: a pending line that cannot be written stops the run before the meeting is written",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "f\"{where} is not written\", todo[position:])\n                break",
+   "replace": "f\"{where} is not written\", todo[position:])",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: a committed line that cannot be written stops the run",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "\"undo reads its pending line\", todo[position + 1:])\n            size = _database_bytes()\n            break",
+   "replace": "\"undo reads its pending line\", todo[position + 1:])\n            size = _database_bytes()\n            continue",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: an applied file that cannot be written stops the run",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "f\"{where} is written and the record names it\", todo[position + 1:])\n            size = _database_bytes()\n            break",
+   "replace": "f\"{where} is written and the record names it\", todo[position + 1:])\n            size = _database_bytes()\n            continue",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: a failing append to the applied file is caught and the record names the meeting (D246 a)",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        except OSError as exc:\n            stop_for_file(\"applied\",",
+   "replace": "        except ZeroDivisionError as exc:\n            stop_for_file(\"applied\",",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: a record that is the applied file is refused",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if recorded and Path(record_path).resolve() == Path(applied_path).resolve():",
+   "replace": "    if False:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "no record: the result holds the keys it held",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if recorded:\n        result.update({\"run\": None, \"stopped_for_file\": None})",
+   "replace": "    if True:\n        result.update({\"run\": None, \"stopped_for_file\": None})",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "no record: a failing append to the applied file raises as it did",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if not recorded:\n            _append(applied_path, line)\n",
+   "replace": "        if not recorded:\n            try:\n                _append(applied_path, line)\n            except OSError:\n                pass\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the script passes the record on only when given",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.record is None:\n        result = agenda_text.apply_window(plan, args.applied, report=print)",
+   "replace": "    if False:\n        result = agenda_text.apply_window(plan, args.applied, report=print)",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "record: the script exits 1 when a file stopped the run",
+   "file": "scripts/match_agenda_text.py",
+   "find": "stopped = result[\"stopped_for_size\"] or result.get(\"stopped_for_file\")",
+   "replace": "stopped = result[\"stopped_for_size\"]",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a row is restored only when it holds what the apply wrote",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                elif _same_six(held[row_id], row[\"after\"]):",
+   "replace": "                elif True:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: all six columns are compared",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    for column in _COLUMNS:\n        mine, theirs",
+   "replace": "    for column in _COLUMNS[:2]:\n        mine, theirs",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a missing value is not an empty one, nor any other",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if (mine is None) != (theirs is None):\n            return False\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: the figure is compared as a number",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if Decimal(str(mine)) != Decimal(str(theirs)):",
+   "replace": "            if str(mine) != str(theirs):",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: with a committed line only the rows it lists as updated are the apply's",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                if written is not None and row_id not in written:",
+   "replace": "                if False:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a pending line alone is resolved by reading the rows",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "written = None if committed is None else set(committed[\"updated\"])",
+   "replace": "written = set() if committed is None else set(committed[\"updated\"])",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a row that already holds what it held is counted, not listed as changed",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                elif _same_six(held[row_id], row[\"before\"]):",
+   "replace": "                elif False:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a row that is gone is listed",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                elif row_id not in held:\n                    mark(row_id, \"missing\")",
+   "replace": "                elif False:\n                    mark(row_id, \"missing\")",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: the newest line of a meeting is asked first",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "newest_first = sorted(by_meeting[one], key=lambda entry: entry[\"at\"], reverse=True)",
+   "replace": "newest_first = sorted(by_meeting[one], key=lambda entry: entry[\"at\"])",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: the meeting applied last is undone first",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "key=lambda m: max(entry[\"at\"] for entry in by_meeting[m]), reverse=True):",
+   "replace": "key=lambda m: max(entry[\"at\"] for entry in by_meeting[m])):",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a dry run writes nothing",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if write and to_write:",
+   "replace": "        if to_write:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a dry run reads in a transaction declared read-only",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            cur.execute(\"SET TRANSACTION READ ONLY\")\n            cur.execute(_HELD_SQL, (ids, meeting_id))",
+   "replace": "            cur.execute(_HELD_SQL, (ids, meeting_id))",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: the rows are locked as they are read for a write",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "cur.execute(_HELD_SQL + \" FOR UPDATE\", (ids, meeting_id))",
+   "replace": "cur.execute(_HELD_SQL, (ids, meeting_id))",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a statement that does not reach every row rolls the meeting back",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if written != sorted(row_id for row_id, _ in values):",
+   "replace": "    if False:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a row the apply inserted is listed as not undone",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if inserted or maybe:",
+   "replace": "        if False:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: the items a pending line alone planned to insert are listed",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "for external_id in entry[\"pending\"].get(\"inserts\", [])}",
+   "replace": "for external_id in []}",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a meeting the record does not name is a ValueError",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if meeting_id not in by_meeting:\n            raise ValueError",
+   "replace": "        if False:\n            raise ValueError",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: --meeting-id is that meeting only",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        by_meeting = {meeting_id: by_meeting[meeting_id]}",
+   "replace": "        by_meeting = dict(by_meeting)",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a record file that does not exist is a ValueError",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if not record_path.is_file():\n        raise ValueError(f\"no record file {record_path}\")",
+   "replace": "    if False:\n        raise ValueError(f\"no record file {record_path}\")",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a line that cannot be read is counted and skipped",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        except ValueError:\n            unreadable += 1\n            continue",
+   "replace": "        except ValueError:\n            raise",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a meeting that faults is rolled back and the undo goes on",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        except Exception as exc:  # the meeting is rolled back; the undo goes on",
+   "replace": "        except ZeroDivisionError as exc:  # the meeting is rolled back; the undo goes on",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: a dry run says nothing was written",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        report(\"nothing written; --yes writes\")",
+   "replace": "        pass",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: the script writes only with --yes",
+   "file": "scripts/match_agenda_text.py",
+   "find": "write=args.yes, report=print)",
+   "replace": "write=True, report=print)",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: the script passes the meeting on",
+   "file": "scripts/match_agenda_text.py",
+   "find": "meeting_id=args.meeting_id, write=args.yes",
+   "replace": "meeting_id=None, write=args.yes",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "undo: the script exits 1 when a meeting faulted",
+   "file": "scripts/match_agenda_text.py",
+   "find": "write=args.yes, report=print)\n    return 1 if result[\"faulted\"] else 0",
+   "replace": "write=args.yes, report=print)\n    return 0",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: the rows are read in a transaction declared read-only",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        cur.execute(\"SET TRANSACTION READ ONLY\")\n        cur.execute(\n            \"SELECT id, meeting_id, title, description FROM agenda_items",
+   "replace": "        cur.execute(\n            \"SELECT id, meeting_id, title, description FROM agenda_items",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: only rows with a marker are counted",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "\n                     if agenda_match.leading_marker(row[2]) is not None}",
+   "replace": "}",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: the rows of a skipped meeting are counted apart, by reason",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if meeting[\"status\"] != \"planned\":\n            year[\"in_skipped_meetings\"]",
+   "replace": "        if False:\n            year[\"in_skipped_meetings\"]",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: a row the plan would still change is counted as still to change",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                left.discard(change[\"id\"])\n                year[\"to_change\"] += 1",
+   "replace": "                year[\"to_change\"] += 1",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: a row the guard withholds is counted as withheld",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        for row_id in meeting.get(\"withheld\", []):",
+   "replace": "        for row_id in []:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: an unmatched row is counted by its code",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                left.discard(row[\"id\"])\n                year[\"rows_by_code\"][row[\"code\"]] += 1",
+   "replace": "                year[\"rows_by_code\"][row[\"code\"]] += 1",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: a matched row with no description is not counted as holding agenda text",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "year[\"holding\" if described[row_id] else \"no_text_to_write\"] += 1",
+   "replace": "year[\"holding\"] += 1",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: the window is planned with the minutes cache",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "plan = plan_window(slug, since, until, cache_dir, minutes_cache_dir=minutes_cache_dir,",
+   "replace": "plan = plan_window(slug, since, until, cache_dir, minutes_cache_dir=None,",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: the window is planned with the flags that skip",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                       skip_agenda_flags=skip_agenda_flags, hold_clips=hold_clips)",
+   "replace": "                       skip_agenda_flags=(), hold_clips=hold_clips)",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: the window is planned with the held clips",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                       skip_agenda_flags=skip_agenda_flags, hold_clips=hold_clips)",
+   "replace": "                       skip_agenda_flags=skip_agenda_flags, hold_clips=())",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check record: a row is judged by the last committed line that names it",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                    last[row[\"id\"]] = (row, entry)",
+   "replace": "                    last.setdefault(row[\"id\"], (row, entry))",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check record: only rows a committed line lists as updated are judged",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                if row[\"id\"] in updated:\n                    last[row[\"id\"]] = (row, entry)",
+   "replace": "                if True:\n                    last[row[\"id\"]] = (row, entry)",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check record: lines of another city are left out",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "              if line[\"slug\"] == slug and since <= date.fromisoformat(line[\"date\"]) <= until]",
+   "replace": "              if since <= date.fromisoformat(line[\"date\"]) <= until]",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check record: lines dated outside the window are left out",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "              if line[\"slug\"] == slug and since <= date.fromisoformat(line[\"date\"]) <= until]",
+   "replace": "              if line[\"slug\"] == slug]",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check record: whole needs every committed row to hold what was written",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "\"whole\": not not_after and not unnamed,",
+   "replace": "\"whole\": not unnamed,",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check record: whole needs no pending line alone with a written row no committed line names",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "\"whole\": not not_after and not unnamed,",
+   "replace": "\"whole\": not not_after,",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check record: a row a later committed line names is in the record after all",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if what == \"after\" and row[\"id\"] in last and last[row[\"id\"]][1][\"at\"] > entry[\"at\"]:",
+   "replace": "            if False:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: the script passes the minutes cache on",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        more[\"minutes_cache_dir\"] = args.minutes_cache\n    if args.skip_agenda_flag:\n        more[\"skip_agenda_flags\"] = tuple(args.skip_agenda_flag)\n    if args.hold_clips is not None:\n        more[\"hold_clips\"] = tuple(agenda_text.read_hold_clips(args.hold_clips))\n    found",
+   "replace": "        pass\n    if args.skip_agenda_flag:\n        more[\"skip_agenda_flags\"] = tuple(args.skip_agenda_flag)\n    if args.hold_clips is not None:\n        more[\"hold_clips\"] = tuple(agenda_text.read_hold_clips(args.hold_clips))\n    found",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: the script passes the flags that skip on",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        more[\"skip_agenda_flags\"] = tuple(args.skip_agenda_flag)\n    if args.hold_clips is not None:\n        more[\"hold_clips\"] = tuple(agenda_text.read_hold_clips(args.hold_clips))\n    found",
+   "replace": "        pass\n    if args.hold_clips is not None:\n        more[\"hold_clips\"] = tuple(agenda_text.read_hold_clips(args.hold_clips))\n    found",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: the script passes the record on",
+   "file": "scripts/match_agenda_text.py",
+   "find": "record_path=args.record, **more)",
+   "replace": "record_path=None, **more)",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: the script exits 1 when the record is not whole",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    return 0 if found[\"record\"][\"whole\"] else 1",
+   "replace": "    return 0",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "check: a row put back by an undo is counted, not listed",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        elif row[\"holds\"] == \"missing\":\n            lines.append(f\"{where} is missing\")",
+   "replace": "        else:\n            lines.append(f\"{where} is missing\")",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  }
+ ]
+}

@@ -3665,7 +3665,8 @@ def test_each_record_line_is_on_disk_and_synced_before_the_next_step(year_2012, 
     real_fsync, real_apply, real_append = os.fsync, agenda_text._apply_meeting, agenda_text._append
 
     def fsync(fd):
-        synced.append(fd)
+        # What another reader sees of the record at the moment of each sync: the line is flushed before it.
+        synced.append(len(s["record"].read_bytes().splitlines()))
         return real_fsync(fd)
 
     def apply_meeting(meeting, *args, **kwargs):
@@ -3687,8 +3688,11 @@ def test_each_record_line_is_on_disk_and_synced_before_the_next_step(year_2012, 
         ("transaction", "612", ("pending", "612")), ("applied", "612", ("committed", "612")),
         ("transaction", "611", ("pending", "611")), ("applied", "611", ("committed", "611")),
         ("transaction", "610", ("pending", "610")), ("applied", "610", ("committed", "610"))]
-    # One sync more by each step: every line is synced on its own, before what follows it.
-    assert [count - at_start for _, _, _, count in seen] == [0, 1, 2, 3, 4, 5] and at_start >= 1
+    # One sync more by each step: every line is synced on its own, before what follows it. Before the
+    # first line the file and its directory were synced, so a record made by this run survives a crash.
+    assert [count - at_start for _, _, _, count in seen] == [0, 1, 2, 3, 4, 5] and at_start == 3
+    # At each sync the line being synced had already been written through to the file.
+    assert synced == [0, 0, 1, 2, 3, 4, 5, 6]
 
 
 def test_the_record_keeps_empty_null_tab_line_break_and_non_ascii_values_and_the_number_exactly(year_2012):
@@ -3732,6 +3736,48 @@ def test_the_record_keeps_empty_null_tab_line_break_and_non_ascii_values_and_the
     assert undone["restored"] == 35 and undone["changed"] == 0
     assert _city_rows() == before
     assert _dollars_text(s["changed"]) == before_dollars
+
+
+def test_the_figure_of_a_record_is_compared_as_a_number_and_an_empty_text_is_not_a_missing_one():
+    from decimal import Decimal
+
+    from docket.services.agenda_text import _same_six
+
+    held = {"title": "t", "description": "", "is_consent": False, "sponsor": None, "dollars_amount": Decimal("10.00"),
+            "topic": "x"}
+    recorded = {**held, "dollars_amount": "10.00"}
+    assert _same_six(held, recorded)
+    assert _same_six(held, {**recorded, "dollars_amount": "10"}) and _same_six(held, {**recorded, "dollars_amount": "10.0"})
+    assert not _same_six(held, {**recorded, "dollars_amount": "10.01"})
+    assert not _same_six(held, {**recorded, "dollars_amount": None})
+    assert not _same_six({**held, "dollars_amount": None}, recorded)
+    assert not _same_six(held, {**recorded, "description": None})
+    assert not _same_six({**held, "description": None}, recorded)
+    assert not _same_six(held, {**recorded, "sponsor": ""})
+    for column, other in (("title", "T"), ("description", " "), ("is_consent", True), ("sponsor", "s"), ("topic", "y")):
+        assert not _same_six(held, {**recorded, column: other}), column
+
+
+def test_an_undo_statement_that_does_not_reach_every_row_rolls_the_meeting_back(year_2012, monkeypatch):
+    from docket.services import agenda_text
+
+    s = year_2012
+    _recorded(s)
+    applied = _city_rows()
+    real = agenda_text.psycopg2.extras.execute_values
+
+    def one_short(cur, sql, values, **more):
+        returned = real(cur, sql, values, **more)
+        return returned[1:] if len(values) == 20 else returned
+
+    monkeypatch.setattr(agenda_text.psycopg2.extras, "execute_values", one_short)
+    said: list[str] = []
+    undone = _undo(s, said, write=True)
+    assert [f["clip"] for f in undone["faulted"]] == ["611"] and undone["restored"] == 15
+    assert (f"2012-03-13 clip 611 meeting {s['q']['meeting']} FAULT, rolled back: the undo of meeting "
+            f"{s['q']['meeting']} reached 19 of 20 rows") in said
+    rows = _city_rows()
+    assert all(rows[s["q"][n]] == applied[s["q"][n]] for n in range(1, 21))
 
 
 def test_the_drill_apply_apply_again_undo_and_undo_again(year_2012):
@@ -3978,6 +4024,9 @@ def test_undo_never_touches_a_row_the_applys_guard_left_alone(year_2012):
     assert (result["updated"], result["guard_refused"]) == (34, 1)
     committed = next(line for line in _lines(s["record"]) if line["kind"] == "committed" and line["clip"] == "610")
     assert committed["left_alone"] == [p[6]] and p[6] not in committed["updated"]
+    # check reads only the rows the committed lines list as updated: the row the guard left is not one.
+    found = _check_2012(s, record_path=s["record"])["record"]
+    assert (found["whole"], found["by_year"][2012]["committed_rows"]) == (True, 34)
 
     # Even when the row then comes to hold exactly what the apply would have written, it was not the
     # apply that wrote it: it is not in the committed line's updated ids and is never undone.
@@ -4113,6 +4162,10 @@ def test_undo_takes_the_newest_line_first_when_two_runs_wrote_one_row(year_2012)
         "new": {**old, "title": old["title"] + " (second run)", "topic": "second"}})
     assert _recorded(s, plan)["updated"] == 1
     assert _city_rows()[p[6]]["topic"] == "second"
+    # check judges the row by the last line that wrote it: the record is whole.
+    found = _check_2012(s, record_path=s["record"])["record"]
+    assert (found["whole"], found["by_year"][2012]["committed_rows"], found["by_year"][2012]["hold_after"]) == (
+        True, 35, 35)
 
     undone = _undo(s, write=True)
     # The row is one row restored, through both lines, to what it held before the first.
@@ -4405,6 +4458,36 @@ def test_check_counts_the_rows_of_skipped_meetings_and_of_the_guard_apart(clean,
     assert year["skipped"] == {"held by ruling": {"meetings": 1, "marker_rows": 60}}
 
 
+def test_check_counts_a_row_matched_to_an_item_that_has_no_text_apart(year_2012):
+    s = year_2012
+    # The PDF prints item 2 of clip 612 with no text: its bare marker is matched and nothing is written on it.
+    (s["cache"] / "612.txt").write_text(_agenda(
+        [(str(n), "", "" if n == 2 else _title(n), "" if n == 2 else MAYOR) for n in range(1, 11)]))
+    plan = _plan_2012(s)
+    assert _by_clip(plan)["612"]["rows_by_outcome"].get("matched_number_only") == 1
+    assert s["r"][2] not in {c["id"] for c in _by_clip(plan)["612"]["changes"]}
+    _recorded(s, plan)
+    year = _check_2012(s)["by_year"][2012]
+    assert (year["marker_rows"], year["holding"], year["to_change"], year["no_text_to_write"]) == (36, 34, 0, 1)
+
+
+def test_script_check_plans_the_window_with_the_minutes_cache_and_the_flags_the_apply_had(year_2012, capsys):
+    s = year_2012
+    # The agenda file of clip 612 is its minutes; the agenda of clip 611 prints another day.
+    (s["minutes"] / "minutes-612.txt").write_text((s["cache"] / "612.txt").read_text())
+    (s["cache"] / "611.txt").write_text(_dated((s["cache"] / "611.txt").read_text(), "January 5, 1999"))
+    assert _script_main()(["check", *_args_2012(s)]) == 0
+    assert capsys.readouterr().out.splitlines()[1] == _CHECK_BEFORE
+    assert _script_main()(["check", *_args_2012(s), "--minutes-cache", str(s["minutes"]),
+                           "--skip-agenda-flag", "date_differs"]) == 0
+    assert capsys.readouterr().out.splitlines()[1:4] == [
+        "year 2012: meetings=3 rows with a marker=36 holding agenda text=0 (0.00%) still to change=5 "
+        "withheld by the guard=0 left by code: addendum=0 clerk_note=1 gap=0 differs=0 "
+        "matched with no text to write=0 in skipped meetings=30",
+        "year 2012: skipped, agenda file flagged: date_differs: meetings=1 rows with a marker=20",
+        "year 2012: skipped, agenda file is the minutes: meetings=1 rows with a marker=10"]
+
+
 def test_check_with_a_record_says_whether_every_committed_row_still_holds_what_the_apply_wrote(year_2012):
     s = year_2012
     _recorded(s)
@@ -4470,6 +4553,13 @@ def test_check_leaves_out_record_lines_of_another_window_or_city(year_2012):
     assert (found["lines"], found["outside_window"]) == (6, 4)
     assert found["by_year"] == {2012: {"committed_rows": 10, "hold_after": 10, "hold_before": 0, "hold_neither": 0,
                                        "missing": 0}}
+    # Lines of another city are left out too: here clip 612's two lines, rewritten as another city's.
+    text = s["record"].read_text().splitlines()
+    assert all('"clip": "612"' in line for line in text[:2])
+    s["record"].write_text("".join(line.replace(f'"slug": "{SLUG}"', f'"slug": "{OTHER_SLUG}"') + "\n"
+                                   for line in text[:2]) + "".join(line + "\n" for line in text[2:]))
+    found = check_window(SLUG, SINCE_2012, UNTIL_2012, s["cache"], record_path=s["record"])["record"]
+    assert (found["lines"], found["outside_window"], found["by_year"][2012]["committed_rows"]) == (6, 2, 25)
 
 
 def test_check_reads_in_read_only_transactions_and_writes_nothing(year_2012, statements, monkeypatch):

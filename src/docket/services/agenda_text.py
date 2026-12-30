@@ -1283,7 +1283,7 @@ def _same_six(held: dict, recorded: dict) -> bool:
         if column == "dollars_amount":
             if Decimal(str(mine)) != Decimal(str(theirs)):
                 return False
-        elif type(mine) is not type(theirs) or mine != theirs:
+        elif mine != theirs:
             return False
     return True
 
@@ -1497,20 +1497,20 @@ def _check_record(cur, record_path: Path, slug: str, since: date, until: date) -
                     last[row["id"]] = (row, entry)
     alone = [entry for entry in entries if entry["committed"] is None]
     ids = sorted(set(last) | {row["id"] for entry in alone for row in entry["pending"]["rows"]})
-    held: dict[int, tuple[int, dict]] = {}
+    held: dict[int, dict] = {}
     if ids:
         cur.execute(
-            """SELECT id, meeting_id, title, description, is_consent, sponsor, dollars_amount, topic
+            """SELECT id, title, description, is_consent, sponsor, dollars_amount, topic
                  FROM agenda_items WHERE id = ANY(%s)""", (ids,))
-        held = {row[0]: (row[1], _held(row[2:])) for row in cur.fetchall()}
+        held = {row[0]: _held(row[1:]) for row in cur.fetchall()}
 
-    def holds(row: dict, meeting_id: int) -> str:
+    def holds(row: dict) -> str:
         found = held.get(row["id"])
-        if found is None or found[0] != meeting_id:
+        if found is None:
             return "missing"
-        if _same_six(found[1], row["after"]):
+        if _same_six(found, row["after"]):
             return "after"
-        return "before" if _same_six(found[1], row["before"]) else "neither"
+        return "before" if _same_six(found, row["before"]) else "neither"
 
     by_year: dict[int, dict] = {}
     not_after: list[dict] = []
@@ -1519,7 +1519,7 @@ def _check_record(cur, record_path: Path, slug: str, since: date, until: date) -
         pending = entry["pending"]
         year = by_year.setdefault(date.fromisoformat(pending["date"]).year, dict.fromkeys(
             ("committed_rows", "hold_after", "hold_before", "hold_neither", "missing"), 0))
-        what = holds(row, pending["meeting_id"])
+        what = holds(row)
         year["committed_rows"] += 1
         year["missing" if what == "missing" else f"hold_{what}"] += 1
         if what != "after":
@@ -1531,7 +1531,7 @@ def _check_record(cur, record_path: Path, slug: str, since: date, until: date) -
         pending = entry["pending"]
         counted = dict.fromkeys(("hold_after", "hold_before", "hold_neither", "missing", "named_later"), 0)
         for row in pending["rows"]:
-            what = holds(row, pending["meeting_id"])
+            what = holds(row)
             counted["missing" if what == "missing" else f"hold_{what}"] += 1
             # A row that holds what this line would write and that a later committed line names
             # as updated is in the record after all.
