@@ -64,6 +64,14 @@ As authored on 2026-12-30, nothing has been executed, so no milestone has a disc
   Rationale: `skills/plan-execute/SKILL.md` allows the starting run to be read from the plan only when the plan names the commit a passing run was made on; the authoring baseline under Artifacts and Notes names no commit. Run on `a70b17ae` with `git status --short` printing nothing, before any edit, it ended `verify: 113s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 113s.`, exit 0 (fast tiers 50 s, integration 29 s).
   Date/Author: 2026-12-30, Claude (M1 session).
 
+- Decision: the decision record is `0177` and the debt row is `D290`.
+  Rationale: taken by the two commands of Plan of Work on 2026-12-30 after `git fetch origin` (exit 0), over 25 refs: the first printed `0176`, the highest decision number on any ref, and the second `289`, the highest `Dn` mentioned in `docs/DEBT.md` on any ref. This branch's own highest were `0174` and `D286`; the numbers between are spent on other refs and are passed over (`D70`).
+  Date/Author: 2026-12-30, Claude (M1 session).
+
+- Decision: the new parametrized test checks "more than 100 articles" on the unfiltered page and the neighborhood page only, and "at least one inside a `<details>` and one outside" on the unfiltered page only, as Plan of Work words it; the `?kind=meeting` and `?kind=hearing` cases assert at least one article.
+  Rationale: the seeded day gives the meeting and hearing views a handful of articles each, and a filtered view holds one side of the fold alone.
+  Date/Author: 2026-12-30, Claude (M1 session).
+
 ## Outcomes & Retrospective
 
 As authored on 2026-12-30, nothing has been executed and there is no outcome to report. The milestone session writes its entry beneath this sentence.
@@ -296,6 +304,30 @@ The render line under Concrete Steps, with one more `print` counting the element
 The added line was `print(sum(1 for t in times if re.search(r'>(Mon|Tue|Wed|Thu|Fri|Sat|Sun), [A-Z][a-z]{2} [1-9][0-9]?( |<)', t)), 'begin with a short date')`.
 
 M1, the removals file. `tests/removals/coming-up-entries-show-their-date/m1.json` holds fifteen removals, every one in `src/docket/web/templates/coming_up.html` and run against `tests/web/test_coming_up_page.py`, in the order Plan of Work lists the rules. It is committed before the tool is run on it; the run is recorded in the entry after this one.
+
+M1, the removal check (observed 2026-12-30, on a clean tree at the commit that added the file). The command was `tools/removal-check tests/removals/coming-up-entries-show-their-date/m1.json; echo "exit $?"`. Its first line, the baseline, its last line, and the exit:
+
+    removal-check: commit 5dcc437d9258 tree clean | removals tests/removals/coming-up-entries-show-their-date/m1.json sha256 757db53cb6ce | 15 removals | 1 test sets | timeout 300s
+    removal-check: baseline 1 ok: 77 passed (tests/web/test_coming_up_page.py)
+    removal-check: 15 tried: 15 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
+    exit 0
+
+Each of the fifteen removals printed `failed`, and for each the first failing test named was a case of `test_every_article_prints_the_short_date_of_its_own_day_and_then_its_time`. The counts of failing tests, of 77, in the file's order: 11, 7, 3, 4, 4, 11, 8, 11, 11, 9, 4, 4, 5, 9, 3. No removal carries a `survives` reason, and no assertion was added after the commit that holds the tests failing (`7f27fe93`): the test file is the same in that commit and in this one.
+
+M1, the documents (observed 2026-12-30, on the working tree that became the documents' commit):
+
+    $ grep -c 'nothing in its place when there is none' docs/specs/coming-up.md
+    0
+    $ grep -c 'the day alone for an entry with no start' docs/specs/coming-up.md
+    1
+    $ ls docs/decisions/ | grep -c 'every-coming-up-entry-prints-its-own-date'
+    1
+    $ grep -c 'coming-up-entries-show-their-date. merges' docs/DEBT.md
+    1
+
+`git diff --stat origin/main -- src/docket/web/ics.py src/docket/services/coming_up.py src/docket/web/public.py src/docket/web/static/css/coming_up.css tests/web/test_coming_up_feed.py tests/unit/test_ics.py tests/support/coming_up_seed.py` printed nothing.
+
+The two `grep -c` counts row `D290` gives the operator were run by the session on the page rendered through Flask's test client into a file in its scratchpad (the neighborhood view, on a throwaway database, on the real day), in place of the `curl` of production, which is the operator's after the deploy: `grep -c '<time class="cu-time'` printed `193` and `grep -c '<article class="cu-entry"'` printed `193`.
 
 ## Interfaces and Dependencies
 
