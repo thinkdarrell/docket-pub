@@ -113,6 +113,37 @@ each explained code its first 20 rows ordered by the md5 of
 ``agenda-flags-<year>.tsv``. A line break or a tab inside a title is written
 as ``\\n`` or ``\\t``. Plan `birmingham-item-text-2008-2023`, M2.
 
+The number-only guard, in a window whose ``--until`` is before 2024-01-01
+and in no other. A row that is only a marker is matched by its number alone,
+so ``dry-run`` and ``apply`` read each meeting's worded rows: a row that
+differs from the PDF item of its number and holds the words of another item
+is shifted, and a meeting with two or more shifted rows is
+``version_mismatch``: its number-only matches are withheld (not written, and
+listed), its text matches are written as ever. One shifted row is reported
+and nothing is withheld. After every line above (the lists' line included)
+both print:
+
+    number-only guard: version_mismatch meetings=<n> number-only rows withheld=<n> of <n> rows with a marker (<x>%) meetings with one shifted row=<n>
+    guard year <year>: version_mismatch meetings=<n> number-only rows withheld=<n> of <n> rows with a marker (<x>%) meetings with one shifted row=<n>
+                                                          (once per year)
+    version_mismatch <date> clip <clip> <status>: shifted rows=<n> number-only rows withheld=<n>: item <a> reads as item <b> (<b - a>), ...
+    one shifted row <date> clip <clip> <status>: item <a> reads as item <b> (<b - a>); nothing withheld
+    parity <date> clip <clip>: stored numbers=<n> PDF numbers=<n> stored numbers the PDF lacks at or below its highest=<n> (<numbers>) PDF numbers no stored row carries=<n> (<numbers>)
+                                                          (one line per meeting where either side lacks a number; for reading only)
+    HOLD: the guard withholds <x>% of <year>'s rows with a marker, above 5%
+    --allow-withheld: an apply writes this window though the guard holds <years>
+
+A year of which the guard withholds more than 5% of the rows with a marker
+is held: ``dry-run`` prints ``HOLD:`` and exits 4, and ``apply`` prints
+``nothing written`` and the same, having written nothing, unless
+``--allow-withheld`` (the operator's ruling, after the list has been read)
+is given: ``apply`` then goes on as for a window that is not held, its
+second line of a write being ``ALLOWED: the guard withholds more than 5% of
+the rows with a marker of <years>``. The withheld rows keep what they hold
+either way. A window that ends on 2024-01-01 or later is planned, saved and
+printed as it was before the guard existed, with or without the flag. Plan
+`birmingham-item-text-2008-2023`, M3.
+
 ``apply`` reads the plan again from the cache and the database, so it writes
 what the database holds now, and prints the dry run's lines. Without
 ``--yes`` it then prints ``nothing written; --yes writes``. With ``--yes`` it
@@ -309,9 +340,67 @@ def checks_listing(plan: dict) -> list[str]:
     return lines
 
 
+def _signed(offset: int) -> str:
+    return f"{offset:+d}"
+
+
+def _reads_as(shifted: list[dict]) -> str:
+    return ", ".join(f"item {row['stored_number']} reads as item {row['pdf_number']} ({_signed(row['offset'])})"
+                     for row in shifted)
+
+
+def _numbers(numbers: list[int]) -> str:
+    return f"{len(numbers)}" + (f" ({', '.join(str(n) for n in numbers)})" if numbers else "")
+
+
+def guard_listing(plan: dict) -> list[str]:
+    """The lines of the number-only guard, printed after every other; none for a window that has no guard."""
+    guard = plan["totals"].get("guard")
+    if guard is None:
+        return []
+
+    def counted(mismatched: int, withheld: int, marker_rows: int, share: float, one_shifted: int) -> str:
+        return (f"version_mismatch meetings={mismatched} number-only rows withheld={withheld} of {marker_rows} "
+                f"rows with a marker ({_percent(share)}) meetings with one shifted row={one_shifted}")
+
+    totals = plan["totals"]
+    lines = ["number-only guard: " + counted(
+        len(guard["version_mismatch_meetings"]), guard["withheld_rows"], totals["marker_rows"],
+        guard["withheld_share"], len(guard["one_shifted_meetings"]))]
+    lines += [
+        f"guard year {year}: " + counted(c["version_mismatch_meetings"], c["withheld_rows"], c["marker_rows"],
+                                         c["withheld_share"], c["one_shifted_meetings"])
+        for year, c in totals["by_year"].items()
+    ]
+    lines += [
+        f"version_mismatch {m['date']} clip {m['clip']} {m['status']}: shifted rows={len(m['shifted_rows'])} "
+        f"number-only rows withheld={len(m['withheld'])}: {_reads_as(m['shifted_rows'])}"
+        for m in plan["meetings"] if m["version_mismatch"]
+    ]
+    lines += [
+        f"one shifted row {m['date']} clip {m['clip']} {m['status']}: {_reads_as(m['shifted_rows'])}; "
+        "nothing withheld"
+        for m in plan["meetings"] if m["shifted_rows"] and not m["version_mismatch"]
+    ]
+    lines += [
+        f"parity {m['date']} clip {m['clip']}: stored numbers={m['parity']['stored_numbers']} "
+        f"PDF numbers={m['parity']['pdf_numbers']} stored numbers the PDF lacks at or below its highest="
+        f"{_numbers(m['parity']['stored_not_in_pdf'])} PDF numbers no stored row carries="
+        f"{_numbers(m['parity']['pdf_not_stored'])}"
+        for m in plan["meetings"]
+        if m["parity"] is not None and (m["parity"]["stored_not_in_pdf"] or m["parity"]["pdf_not_stored"])
+    ]
+    lines += [
+        f"HOLD: the guard withholds {_percent(totals['by_year'][year]['withheld_share'])} of {year}'s rows "
+        f"with a marker, above {agenda_text.WITHHELD_HOLD_SHARE * 100:.0f}%"
+        for year in guard["hold_years"]
+    ]
+    return lines
+
+
 def _plan(args) -> dict:
-    # Without --insert-empty, and without the arguments of the agenda-file check and the
-    # explained share, the service is called exactly as it was before each existed.
+    # Without --insert-empty, and without the arguments of the agenda-file check, the explained
+    # share and the number-only guard, the service is called exactly as it was before each existed.
     more: dict = {"insert_empty": True} if args.insert_empty else {}
     if args.minutes_cache is not None:
         more["minutes_cache_dir"] = args.minutes_cache
@@ -319,6 +408,8 @@ def _plan(args) -> dict:
         more["skip_agenda_flags"] = tuple(args.skip_agenda_flag)
     if args.allow_explained:
         more["allow_explained"] = True
+    if args.allow_withheld:
+        more["allow_withheld"] = True
     return agenda_text.plan_window(args.city, args.since, args.until, args.cache, **more)
 
 
@@ -330,6 +421,13 @@ def _after(args, plan: dict) -> None:
     if args.lists is not None:
         written = agenda_text.write_lists(plan, args.lists)
         print(f"lists written to {args.lists}: {len(written)} files")
+    # The number-only guard's lines come after every other; a window with no guard has none.
+    guard = guard_listing(plan)
+    if guard:
+        print("\n".join(guard))
+    if args.allow_withheld and plan.get("hold"):
+        years = ", ".join(str(year) for year in plan["totals"]["guard"]["hold_years"])
+        print(f"--allow-withheld: an apply writes this window though the guard holds {years}")
 
 
 def _dry_run(args) -> int:
@@ -343,7 +441,7 @@ def _dry_run(args) -> int:
     if plan["stop"]:
         print(_stop_line(plan))
     _after(args, plan)
-    return 4 if plan["stop"] else 0
+    return 4 if plan["stop"] or plan.get("hold") else 0
 
 
 def _apply(args) -> int:
@@ -351,9 +449,12 @@ def _apply(args) -> int:
     print("\n".join(listing(plan)))
     if args.insert_empty:
         print("\n".join(given_items(plan)))
-    if plan["stop"] and not plan.get("explained_allowed"):
+    stopped = plan["stop"] and not plan.get("explained_allowed")
+    held = plan.get("hold") and not plan.get("withheld_allowed")
+    if stopped or held:
         print("nothing written")
-        print(_stop_line(plan))
+        if stopped:
+            print(_stop_line(plan))
         _after(args, plan)
         return 4
     if not args.yes:
@@ -448,6 +549,9 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--allow-explained", action="store_true",
                          help="the operator's ruling: apply a window over the 5%% stop line when its "
                               "unexplained share is at or under 5%%")
+        sub.add_argument("--allow-withheld", action="store_true",
+                         help="the operator's ruling: apply a window before 2024 though the number-only guard "
+                              "withholds more than 5%% of a year's rows with a marker")
         sub.add_argument("--lists", type=Path, default=None, metavar="DIR",
                          help="write the consent flips, the unmatched rows by code, a sample of each "
                               "explained code and the agenda-file flags, one file a year, into DIR")

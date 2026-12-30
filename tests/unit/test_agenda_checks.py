@@ -347,7 +347,8 @@ def test_a_clerks_note_is_not_shifted_it_agrees_with_nothing():
 
 def test_a_row_that_differs_and_fits_no_other_item_is_not_shifted():
     assert _shifted(("ITEM 3.\nAn Ordinance of another matter altogether", TEXT_DIFFERS),
-                    (f"ITEM 3.\n{TITLE}, matter 99", TAIL_DIFFERS)) == []
+                    (f"ITEM 3.\n{TITLE}, matter 0", TAIL_DIFFERS)) == []
+    # (A row that ends `matter 99` would fit item 9: the comparison runs to the end of the shorter text.)
 
 
 def test_a_row_that_fits_its_own_item_is_not_shifted():

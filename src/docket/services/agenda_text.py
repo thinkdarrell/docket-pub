@@ -55,6 +55,10 @@ UNMATCHED_STOP_SHARE = 0.05
 # not the agenda the stored rows came from.
 MEETING_SKIP_SHARE = 0.25
 
+# In a window under the number-only guard, a year is held when the number-only rows the guard
+# withholds are more than this share of the year's rows with a marker.
+WITHHELD_HOLD_SHARE = 0.05
+
 # Seconds after every request to the city, and the least a caller may ask for.
 MIN_DELAY = 2.0
 
@@ -332,6 +336,7 @@ def plan_window(
     minutes_cache_dir: Path | None = None,
     skip_agenda_flags: tuple[str, ...] = (),
     allow_explained: bool = False,
+    allow_withheld: bool = False,
 ) -> dict:
     """What writing the cached agendas' text onto the stored rows would change.
 
@@ -396,6 +401,30 @@ def plan_window(
     `explained_allowed` is true only when `allow_explained` is, `stop` is,
     and the unexplained share is at or under 5%: `apply_window` then writes
     the plan though it says stop. It changes nothing else the plan says.
+
+    The number-only guard (plan `birmingham-item-text-2008-2023`, M3; the
+    rules are `docket.analysis.agenda_checks`'s). It is asked only of a window
+    whose `until` is before 2024-01-01; of any other window the plan holds
+    none of the keys below and is what it was. Under the guard every meeting's
+    entry also holds `shifted_rows` (its worded rows that differ from the PDF
+    item of their number and hold another item's words, each `{"id",
+    "stored_number", "pdf_number", "offset", "fits"}`), `version_mismatch`
+    (two or more of them), `withheld` (row ids) and `parity` (the two
+    numberings side by side, for reading only; None for a meeting that was
+    not compared). In a planned `version_mismatch` meeting every row matched
+    by its number alone is listed in `withheld`, is planned no change and is
+    in no merge group; its rows matched by text are planned as ever. One
+    shifted row is listed and withholds nothing. A meeting skipped for its
+    unmatched share is listed as `version_mismatch` and withholds nothing:
+    nothing of it is written anyway. The totals hold `guard`:
+    `version_mismatch_meetings` and `one_shifted_meetings` (clips, in the
+    plan's order), `withheld_rows`, `withheld_share` (over the rows with a
+    marker of every meeting compared) and `hold_years`, the years of which
+    more than 5% of the rows with a marker are withheld; each year of
+    `by_year` holds the two counts of meetings, `withheld_rows` and
+    `withheld_share`. The plan holds `hold` (a year is held) and
+    `withheld_allowed`, true only when `allow_withheld` is and `hold` is:
+    `apply_window` writes nothing of a held plan otherwise.
     """
     cache_dir = Path(cache_dir)
     not_report_only = [flag for flag in skip_agenda_flags if flag not in agenda_checks.REPORT_ONLY_FLAGS]
@@ -405,6 +434,11 @@ def plan_window(
     totals = _new_totals()
     if insert_empty:
         totals["meetings_given_items"] = 0
+    # The number-only guard is of a window that ends before 2024; of any other the plan holds no key of it.
+    guarded = agenda_checks.guard_applies(until)
+    if guarded:
+        totals["guard"] = {"version_mismatch_meetings": [], "one_shifted_meetings": [], "withheld_rows": 0,
+                           "withheld_share": 0.0, "hold_years": []}
     meetings: list[dict] = []
 
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
@@ -442,6 +476,8 @@ def plan_window(
             "unmatched_share": 0.0,
             "unexplained_share": 0.0,
         }
+        if guarded:
+            entry.update({"shifted_rows": [], "version_mismatch": False, "withheld": [], "parity": None})
         meetings.append(entry)
         totals["meetings"] += 1
         rows = rows_by_meeting.get(meeting["id"], [])
@@ -504,6 +540,19 @@ def plan_window(
         for code, count in entry["rows_by_code"].items():
             year["rows_by_code"][code] += count
             totals["rows_by_code"][code] += count
+        if guarded:
+            for key in ("version_mismatch_meetings", "one_shifted_meetings", "withheld_rows"):
+                year.setdefault(key, 0)
+            year.setdefault("withheld_share", 0.0)
+            entry["shifted_rows"] = agenda_checks.shifted_rows(matched.rows, parsed_items)
+            entry["version_mismatch"] = agenda_checks.is_version_mismatch(entry["shifted_rows"])
+            entry["parity"] = agenda_checks.number_parity(matched.rows, parsed_items)
+            if entry["version_mismatch"]:
+                totals["guard"]["version_mismatch_meetings"].append(clip)
+                year["version_mismatch_meetings"] += 1
+            elif entry["shifted_rows"]:
+                totals["guard"]["one_shifted_meetings"].append(clip)
+                year["one_shifted_meetings"] += 1
         if marker_rows and len(entry["unmatched"]) / marker_rows > MEETING_SKIP_SHARE:
             entry["reason"] = SHARE_ABOVE
             _bump(totals["meetings_skipped"], SHARE_ABOVE)
@@ -522,6 +571,10 @@ def plan_window(
         groups: dict[str, list[int]] = {}
         for match in matched.rows:
             row = match.row
+            if guarded and entry["version_mismatch"] and match.outcome == agenda_match.MATCHED_NUMBER_ONLY:
+                # The stored rows and the PDF are of different versions: a number alone is not written.
+                entry["withheld"].append(row["id"])
+                continue
             if match.outcome in agenda_match.MATCHED:
                 groups.setdefault(match.parsed.item_number, []).append(row["id"])
             new = agenda_match.new_values(row, match.parsed, match.outcome, enrich_agenda_item)
@@ -560,6 +613,9 @@ def plan_window(
         totals["merge_rows_to_retire"] += sum(len(ids) - 1 for ids in entry["merge_groups"])
         entry["inserts"] = [_insert_entry(clip, parsed) for parsed in matched.missing_items]
         totals["items_to_insert"] += len(entry["inserts"])
+        if guarded:
+            year["withheld_rows"] += len(entry["withheld"])
+            totals["guard"]["withheld_rows"] += len(entry["withheld"])
 
     if totals["marker_rows"]:
         totals["unmatched_share"] = totals["unmatched_rows"] / totals["marker_rows"]
@@ -571,7 +627,7 @@ def plan_window(
         year["unexplained_rows"] = _unexplained(year["rows_by_code"])
         year["unexplained_share"] = _share(year["unexplained_rows"], year["marker_rows"])
     stop = totals["unmatched_share"] > UNMATCHED_STOP_SHARE
-    return {
+    plan = {
         "slug": slug,
         "since": since,
         "until": until,
@@ -582,6 +638,23 @@ def plan_window(
         # only when what is unmatched and unexplained is itself at or under the line.
         "explained_allowed": allow_explained and stop and totals["unexplained_share"] <= UNMATCHED_STOP_SHARE,
     }
+    if guarded:
+        guard = totals["guard"]
+        guard["withheld_share"] = _share(guard["withheld_rows"], totals["marker_rows"])
+        for number, year in totals["by_year"].items():
+            year["withheld_share"] = _share(year["withheld_rows"], year["marker_rows"])
+            if year["withheld_share"] > WITHHELD_HOLD_SHARE:
+                guard["hold_years"].append(number)
+        # A year the guard withholds too much of is the operator's to read before it is written.
+        plan["hold"] = bool(guard["hold_years"])
+        plan["withheld_allowed"] = allow_withheld and plan["hold"]
+    return plan
+
+
+def hold_line(plan: dict) -> str:
+    """Which years of a held plan the guard withholds more than 5% of, in one clause."""
+    years = ", ".join(str(year) for year in plan["totals"]["guard"]["hold_years"])
+    return (f"the guard withholds more than {WITHHELD_HOLD_SHARE * 100:.0f}% of the rows with a marker of {years}")
 
 
 def explained_line(plan: dict) -> str:
@@ -753,7 +826,10 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
     `plan` is what `plan_window` returned. Nothing is written when the plan's
     `stop` is true, unless its `explained_allowed` is true too (the operator's
     ruling on a window whose unexplained share is at or under 5%; an
-    `ALLOWED:` line says so), or the database is larger than 800 MB; the size is read
+    `ALLOWED:` line says so), or when its `hold` is true (the number-only
+    guard withholds more than 5% of a year's rows with a marker), unless its
+    `withheld_allowed` is true too (another `ALLOWED:` line), or the database
+    is larger than 800 MB; the size is read
     again before every meeting, and above 800 MB the run stops there. Each
     planned meeting that has a change or an insert is one transaction: one
     UPDATE that sets title, description, is_consent, sponsor, dollars_amount
@@ -767,7 +843,7 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
     "inserted", "refused"}`, is appended to `applied_path`; `requeue` reads it.
 
     Every line the operator should see goes to `report`. Returns `{"refused"
-    (None, "stop" or "size"), "bytes_before", "bytes_after", "meetings" (the
+    (None, "stop", "hold" or "size"), "bytes_before", "bytes_after", "meetings" (the
     lines written), "updated", "inserted", "guard_refused", "faulted" (one
     `{"meeting_id", "clip", "date", "error"}` per meeting rolled back),
     "stopped_for_size", "meetings_left" (clips)}`.
@@ -785,6 +861,12 @@ def apply_window(plan: dict, applied_path: Path, report: Callable[[str], None] =
         result["refused"] = "stop"
         report(f"REFUSED: unmatched share {plan['totals']['unmatched_share'] * 100:.2f}% is above "
                f"{UNMATCHED_STOP_SHARE * 100:.0f}%; nothing written")
+        return result
+    if plan.get("hold") and plan.get("withheld_allowed"):
+        report(f"ALLOWED: {hold_line(plan)}")
+    elif plan.get("hold"):
+        result["refused"] = "hold"
+        report(f"REFUSED: {hold_line(plan)}; nothing written")
         return result
     if size > MAX_DATABASE_BYTES_TO_START:
         result["refused"] = "size"

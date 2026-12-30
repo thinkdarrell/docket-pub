@@ -34,7 +34,27 @@ The codes (`row_code`) say of each unmatched row which of four things it is:
 Words are runs of letters and digits, compared in lower case; the stored text
 is read with its mis-decoded signs mended, as the match reads it.
 
-Plan `birmingham-item-text-2008-2023`, M2.
+The number-only guard (`shifted_rows`, `is_version_mismatch`, `guard_applies`).
+A row that is only a marker has no word, so nothing on the row confirms its
+number; the guard reads the meeting's worded rows instead:
+
+  - A worded row is shifted when it differs from the PDF item of its own
+    number (`text_differs` or `tail_differs`) and its words agree with a
+    different item of the same PDF, by the match's own text comparison
+    (`agenda_match.compare_text`) asked of every other item. A clerk's note
+    agrees with nothing and is not shifted. When the words fit more than one
+    other item, the one nearest in number is named, the lower of two equally
+    near; the offset is that item's number less the row's.
+  - A meeting with two or more shifted rows is `version_mismatch`: the stored
+    rows and the PDF are of different versions of the agenda, and the numbers
+    of its bare markers cannot be trusted.
+  - The guard is of a window that ends before 2024-01-01.
+
+`number_parity` counts the two numberings side by side, for the operator's
+reading and for nothing else.
+
+Plan `birmingham-item-text-2008-2023`, M2 (the check and the codes) and M3
+(the guard).
 """
 
 from __future__ import annotations
@@ -68,6 +88,10 @@ LITTLE_TEXT_BELOW = 200
 DATE_WITHIN_LINES = 25
 # A printed date this many days from the meeting's, or fewer, is the meeting's.
 DATE_DAYS_APART = 1
+# A window that ends before this day is under the number-only guard.
+NUMBER_ONLY_GUARD_BEFORE = date(2024, 1, 1)
+# This many shifted rows, or more, make a meeting `version_mismatch`.
+SHIFTED_ROWS_FOR_MISMATCH = 2
 # A clerk's note holds at most this many words after the marker,
 NOTE_WORDS_AT_MOST = 8
 # and none of its words of this many characters or more is in the PDF item.
@@ -163,3 +187,68 @@ def row_code(match: agenda_match.RowMatch, parsed_items: Sequence) -> str | None
         highest = max((int(p.item_number) for p in parsed_items), default=0)
         return ADDENDUM if int(match.marker.number) > highest else GAP
     return CLERK_NOTE if is_clerk_note(match.row.get("title") or "", match.marker, match.parsed) else DIFFERS
+
+
+def guard_applies(until: date) -> bool:
+    """True for a window whose last day is before 2024-01-01: the number-only guard is asked of it."""
+    return until < NUMBER_ONLY_GUARD_BEFORE
+
+
+def shifted_rows(matches: Sequence[agenda_match.RowMatch], parsed_items: Sequence) -> list[dict]:
+    """The worded rows of one meeting that differ from their own item and hold another's words.
+
+    `matches` are the `RowMatch`es of `agenda_match.match_rows` and
+    `parsed_items` the items of the same PDF. One `{"id", "stored_number",
+    "pdf_number", "offset", "fits"}` per shifted row, in the order of the rows:
+    the row's id, the number its marker carries, the number of the PDF item its
+    words agree with (the nearest in number when more than one fits, the lower
+    of two equally near), `pdf_number - stored_number`, and every other item's
+    number the words fit. A row that fits no other item is not listed.
+    """
+    found: list[dict] = []
+    for match in matches:
+        if match.outcome not in (agenda_match.TEXT_DIFFERS, agenda_match.TAIL_DIFFERS):
+            continue
+        title = match.row.get("title") or ""
+        own = int(match.marker.number)
+        fits = sorted(
+            int(parsed.item_number) for parsed in parsed_items
+            if parsed.item_number != match.marker.number
+            and agenda_match.compare_text(title, match.marker, parsed.title) == agenda_match.MATCHED_TEXT
+        )
+        if not fits:
+            continue
+        nearest = min(fits, key=lambda number: (abs(number - own), number))
+        found.append({"id": match.row.get("id"), "stored_number": own, "pdf_number": nearest,
+                      "offset": nearest - own, "fits": fits})
+    return found
+
+
+def is_version_mismatch(shifted: Sequence) -> bool:
+    """True when a meeting's shifted rows are two or more."""
+    return len(shifted) >= SHIFTED_ROWS_FOR_MISMATCH
+
+
+def number_parity(matches: Sequence[agenda_match.RowMatch], parsed_items: Sequence) -> dict:
+    """The stored numbers of one meeting beside the numbers its PDF prints. Report only.
+
+    `{"stored_numbers", "pdf_numbers", "stored_not_in_pdf", "pdf_not_stored"}`:
+    how many different numbers the stored rows carry (a marker's number, or a
+    PDF row's `item_number`) and how many the PDF prints; the stored numbers
+    the PDF lacks at or below its highest (a number above it is an addendum);
+    and the PDF numbers no stored row carries.
+    """
+    stored: set[int] = set()
+    for match in matches:
+        if match.marker is not None:
+            stored.add(int(match.marker.number))
+        elif match.outcome == agenda_match.PDF_ROW and str(match.row.get("item_number") or "").isdigit():
+            stored.add(int(match.row["item_number"]))
+    printed = {int(parsed.item_number) for parsed in parsed_items}
+    highest = max(printed, default=0)
+    return {
+        "stored_numbers": len(stored),
+        "pdf_numbers": len(printed),
+        "stored_not_in_pdf": sorted(number for number in stored - printed if number <= highest),
+        "pdf_not_stored": sorted(printed - stored),
+    }
