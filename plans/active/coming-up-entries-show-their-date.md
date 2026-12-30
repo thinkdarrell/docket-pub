@@ -280,6 +280,21 @@ M1, the tests before the template change (observed 2026-12-30, on the commit tha
 
 The eleven `FAILED` lines named the four cases of `test_every_article_prints_the_short_date_of_its_own_day_and_then_its_time` (the page, `?kind=meeting`, `?kind=hearing`, `?kind=neighborhood`), `test_a_2027_day_lists_neighborhood_meetings_and_says_which_schedule_they_come_from`, `test_a_timed_meeting_prints_its_time_its_title_and_its_links_in_order`, `test_a_meeting_with_a_start_and_no_end_prints_the_start_alone`, `test_an_afternoon_time_reads_p_m`, `test_an_entry_with_no_time_prints_its_date_alone`, `test_a_meeting_the_calendar_calls_cancelled_is_one_article_marked_cancelled_with_the_source_named` and `test_a_neighborhood_article_carries_the_schedule_pdf_and_the_association_name`: the eleven the plan names, and every one in the page's file.
 
+M1, after the template change (observed 2026-12-30, on the working tree that became the template's commit). The by-hand line printed:
+
+    exit 0
+    120 passed, 1 warning in 25.44s
+
+The render line under Concrete Steps, with one more `print` counting the elements whose text begins with a weekday, a comma, a month and a day, printed:
+
+    193 time elements in 193 articles
+    <time class="cu-time t-mono" datetime="2027-01-01T16:00:00-06:00">Fri, Jan 1 · 4:00 p.m.</time>
+    <time class="cu-time t-mono" datetime="2027-01-04T15:00:00-06:00">Mon, Jan 4 · 3:00 p.m.</time>
+    <time class="cu-time t-mono" datetime="2027-01-04T17:30:00-06:00">Mon, Jan 4 · 5:30 p.m.</time>
+    193 begin with a short date
+
+The added line was `print(sum(1 for t in times if re.search(r'>(Mon|Tue|Wed|Thu|Fri|Sat|Sun), [A-Z][a-z]{2} [1-9][0-9]?( |<)', t)), 'begin with a short date')`.
+
 ## Interfaces and Dependencies
 
 No new library, module, function or field. The work uses what exists: Jinja's call of `date.strftime` in the template (as the day heading already does, with the same `%-d`), the `clock` macro, `coming_up.Entry.on`, `.starts_at` and `.ends_at`, BeautifulSoup in the tests, and `tools/removal-check`.
