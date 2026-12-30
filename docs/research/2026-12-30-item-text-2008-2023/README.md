@@ -1,0 +1,165 @@
+# Item text, 2008 to 2023: research for plan `birmingham-item-text-2008-2023`
+
+Research saved as plan input. Not current behaviour; the specs under `docs/specs/` own that.
+
+What is here:
+
+- `operator-approved-outline.md`: the outline the operator approved on 2026-12-30 (revision 3), from which the plan was written.
+- `m0-figures.txt`: the figures of the read-only audit below, written by `m0-scripts/run.sh`. Counts, clip ids and row ids only.
+- `m0-scripts/`: the programs behind the figures. `run.sh` runs them all from the worktree root and writes `m0-figures.txt`; a second run writes the same bytes. `consent_votes.py`, `section_figures.py`, `plan_figures.py` and `copy_counts.sql` read the two local copies and their run directories. `waiting_votes_listing.py` is for the directing session to run read-only on production (section 6).
+
+## M0: the read-only audit (2026-12-30)
+
+Made by the M0 session from the code at commit `d4b40680`, from the two local copies (`docket_pilot_votes`: 2010, 2016, 2022; `docket_pilot_fixes`: 2009, 2013, 2014, 2018, 2021), read with `default_transaction_read_only=on`, and from three outputs the directing session saved from production. The session opened no production connection. Nothing of 2009 or 2014 was printed or read by eye; their figures are counts made by program.
+
+Two findings change what the plan and the outline say, and are stated first.
+
+**The consent path links nothing after the text apply.** On the eight local-copy years, of 2,738 waiting votes 14 are consent-agenda votes, and the text apply gives none of their meetings a row the consent path can link to. Twelve of the fourteen wait because their meeting holds no agenda item at all. They would be linked (442 links) only if `--insert-empty` gave those meetings items, which this plan does not do by default. Section 6.
+
+**The count of AI rows that go stale is not 2,846.** On the copies the eight years alone hold 16,220 rows with a `headline`, and the saved plans change 15,552 rows whose status is `completed`. The outline's "2,846 of 49,639" cannot be the rows with AI lines; what it counted is not established. The cost per item stands; the total does not. Section 4.
+
+### 1. The worker's tasks that read `agenda_items` of a meeting before 2024
+
+The registry is `TASKS` in `src/docket/worker/tasks.py` (line 605). "The apply" below is the text apply of this plan: one `UPDATE` per meeting of `title`, `description`, `is_consent`, `sponsor`, `dollars_amount`, `topic` (`_APPLY_SQL`, `src/docket/services/agenda_text.py` line 454), and no insert by default.
+
+| Task | What it reads of an old item | What new text does to it |
+|---|---|---|
+| `vote_matching` (`_do_vote_matching`, line 194, `match_all_unmatched`) | Visits every meeting with a waiting vote, of any year. `_match_substantive` reads `title` and `description` (the resolution-number tier, `_try_resolution_match`, `src/docket/analysis/vote_matcher.py` line 522); `_match_consent_block` reads `is_consent`, `title`, `item_number` (line 418); the timestamp rule reads the video time and whether the row is a heading (line 265). | The resolution-number tier finds numbers in the new descriptions: this is what M1 pauses. The consent path: section 6, nothing on eight years. The timestamp rule: unchanged; the apply never gives a heading a description (`new_values` writes only matched and PDF rows, `src/docket/analysis/agenda_match.py` line 389), and the copies hold no video vote before 2024 (`m0-figures.txt`, section 5 D). The re-parse (`strict_reparse_meeting`) runs only for a meeting with minutes adopted and a provisional link: none on the eight years (section 5 C). |
+| `ingest_all`, `ingest_afternoon` (`_do_ingest_all`, line 68; `ingest_municipality`, `src/docket/services/ingest.py` line 100) | Stage 3: a stored meeting's items are not fetched again; `_backfill_video_timestamps` counts rows with no video time (line 556) and reads `item_number`, `external_id`, the video time. Stage 3c: the hearing reader, meetings of the last 120 days only (`RECENT_DAYS`, `src/docket/services/hearings.py` lines 46 and 334). Stage 5: `sweep_adoptions` reads the `title` of every item of every meeting of the city that has a passed vote, every year (`src/docket/services/minutes_adoption.py` lines 197 to 213). | Items: nothing; ingest inserts `ON CONFLICT (meeting_id, external_id) DO NOTHING` (line 1000) and writes no text on a stored row. Hearings: an old item is never read by the daily step (section 5). The adoption sweep: a title that newly opens with "Approval of ... minutes" would set `minutes_adopted_at` on the meetings it names and send them through the matcher (the end of `sweep_adoptions`, `minutes_adoption.py` line 307). The pattern is anchored at the start of the title (`src/docket/analysis/minutes_approval.py` lines 22 to 28) and a matched row keeps its marker in front; the eight saved plans hold 0 changed rows whose title is read that way before or after (`m0-figures.txt`, section 4). |
+| `ai_items` (`_do_ai_items`, line 122) | Claims rows with `processing_status = 'pending'`, newest meeting first, 200 a run (`claim_items_v3_sql`, `src/docket/ai/worker.py` line 70). | Nothing. The apply does not touch `processing_status`, so no changed row is claimed and its AI lines stay as they were, written from the cut title, until `requeue` (section 4). |
+| `ai_meetings` (`_do_ai_meetings`, line 130) | Claims a meeting that has items, none in flight, and no current summary marker (`meetings_pending_v3_where`, `src/docket/ai/worker.py` line 124); reads its items' text when it runs. | Nothing: no column of the claim changes. A meeting that is claimed for another reason is summarised from the new text. |
+| `process_badges` (`_do_process_badges`, line 222) | Items whose `ai_generated_at` is within 36 hours. | Nothing until a row is re-run by the item pipeline. |
+| `recast_post_meeting_ai` (line 137) | Rows with `ai_rewrite_voice = 'upcoming'`. | Nothing; the apply does not write that column. |
+| `briefing_facts` (line 481) | The label of items linked to split votes of the last 180 days (`SPLIT_WINDOW_DAYS`, `src/docket/services/briefing.py` line 42). | Nothing before 2024. |
+| `transcript_pipeline` (line 464) | Rows with a video time, to assign transcript segments (`src/docket/ai/transcripts/pipeline.py` line 112); item text when a transcript of the meeting is processed. | Nothing unless a transcript of an old meeting is processed, which then reads the new text. |
+| `repair_empty_agendas` (line 218) | Whether a meeting of the last 18 months has any item (`src/docket/services/maintenance.py` line 37). | Nothing before 2024. |
+| `non_meetings`, `youtube_ingest` | Whether a meeting has any item (`src/docket/services/non_meetings.py` line 101, `src/docket/services/youtube_meetings.py` lines 345 and 380). | Nothing: the apply inserts no item. |
+
+Not tasks, and they act on every row the apply writes:
+
+- The search trigger. `agenda_items_search_trigger` is `BEFORE INSERT OR UPDATE ... FOR EACH ROW` (`src/docket/migrations/013_impact_first_refactor.py` lines 93 to 96) and its function rebuilds `search_vector` from `title` (weight A) and `description` (weight B) among others (`src/docket/migrations/041_search_cards.py` lines 84 to 109). Every updated row is re-indexed in the apply's own statement; the old items become findable by the agenda's words. That is part of the size the apply adds.
+- The video link of an item. `is_consent` decides it: the meeting's consent block is built from the rows with `is_consent` and a video time (`src/docket/services/video_links.py` lines 506 to 516), and a consent item inside the block is linked to the block's start (`item_moment`, lines 309 to 326). A row whose `is_consent` flips gets another link, and the block's ends can move. The eight saved plans flip 81 rows: 23 to true, 58 to false, 40 of them in 2021 (`m0-figures.txt`, section 4).
+- The hearing reader by hand. `scripts/backfill_hearings.py --since` reads every title from a date on; the eight saved plans hold 272 rows whose new title newly reads as setting a hearing, none whose date changes (`m0-figures.txt`, section 4, `hearings`). Section 5 says why none can surface.
+
+### 2. The readers of an item with no video time (`D288`)
+
+The row in question is what `--insert-empty` inserts: an item of an archived meeting with `external_id` `agenda-<clip>-<number>`, `video_timestamp_seconds` NULL, the agenda's own item number, and no `processing_status` given (`_insert_entry` and `_INSERT_SQL`, `src/docket/services/agenda_text.py` lines 239 and 473), so the column's default, `pending` (`src/docket/migrations/013_impact_first_refactor.py` line 47). The copies hold 693 such rows in 14 meetings, all `pending`; the saved plans of 2009 and 2014 would add 340 in 6 meetings (`m0-figures.txt`, sections 4 and 5 B). This plan does not insert them by default (open question 2); this section is the trace the follow-on pass needs.
+
+- The meeting page (`meeting_detail`, `src/docket/web/public.py` line 239). `query.list_agenda_items` (`src/docket/services/query.py` line 206) orders by the leading integer of `item_number`, then `item_number` (lines 344 to 351); the row shows in agenda order. `video_links.item_links` (`src/docket/services/video_links.py` line 550) gives every item of a meeting with a video a link; an item with no moment gets the plain link to the recording, not timed. A meeting given all its rows this way has no consent block, since the block needs rows with a video time.
+- The item page (`item_detail`, `src/docket/web/public.py` line 426): the same link rule. The row is a new public page, and a new address in the sitemap (`src/docket/services/sitemap.py` lines 36 and 92: every item of a meeting that is not hidden).
+- Search: the trigger indexes the row on insert (section 1); search filters on the city being active and the meeting not hidden and on nothing of the item (`src/docket/services/query.py` lines 1363 to 1369).
+- The item AI pipeline (`src/docket/ai/worker.py`). The row is `pending`, so `ai_items` claims it, newest meeting first, at most 200 a run at 07:00, under the daily budget of 10 dollars (`AI_DAILY_BUDGET_USD`, `src/docket/config.py` line 46). At the measured 0.0095 dollars an item (section 4) the 1,033 rows of the eight years would cost about 9.81 dollars. A meeting with no item is never claimed for a summary (`worker.py` line 135); once it has items and none is in flight, `ai_meetings` claims it once. The cost of a meeting summary was not measured.
+- Daily ingest (`_ingest_agenda_items`, `src/docket/services/ingest.py` line 925). The meeting is marked scraped, so its items are not fetched again and no stored text is rewritten. But `_backfill_video_timestamps` asks first whether any numbered row lacks a video time (lines 556 to 567), which is now true for good, so the meeting's Granicus player page is requested on every ingest run, twice a day for Birmingham (`D102`). If a point of that page names `ITEM N` for the row's number, the row's video time is filled and its `external_id` may become the chapter id (the one `UPDATE`, lines 683 to 686). The copies hold such rows in 14 meetings and the plans of 2009 and 2014 would add 6, so the eight years would add 20 meetings and 40 requests a day, for as long as no point names the rows.
+- The hearing reader: the daily step reads meetings of the last 120 days only; an inserted row before 2024 is never read by it.
+- The vote matcher: the inserted rows are candidates of every path. The consent path would link 12 waiting votes with 442 links on the eight years (section 6). The resolution-number tier reads their titles and descriptions unless M1's pause is in place. In an adopted meeting the new provisional links bring the re-parse, which downloads the minutes PDF from the city (`src/docket/analysis/vote_matcher.py` lines 955 to 963 and 787 to 788): 7 of the 10 meetings.
+- The adoption sweep reads the inserted titles; of the 679 items the second copy's plans would give whole meetings, 0 read as approving minutes.
+- The transcript pipeline assigns segments by video time and passes a row with none (`src/docket/ai/transcripts/pipeline.py` line 112).
+
+### 3. What the agenda parser yields as a section
+
+`item_sections` (`src/docket/analysis/agenda_parser.py` line 179) gives an item the last line before its marker that is exactly one of five fixed headings (`_SECTION_HEADINGS`, line 89), or none. It cannot give a page artefact: only a whole line equal to a listed heading counts. Figures by `m0-scripts/section_figures.py` over the cached agenda texts (`m0-figures.txt`, section 1):
+
+| Year | Items | With a section | Share | With none |
+|---|---|---|---|---|
+| 2009 | 2,273 | 2,272 | 99.96% | 1 |
+| 2010 | 2,103 | 2,102 | 99.95% | 1 |
+| 2013 | 2,640 | 2,638 | 99.92% | 2 |
+| 2014 | 2,805 | 2,804 | 99.96% | 1 |
+| 2016 | 3,363 | 3,361 | 99.94% | 2 |
+| 2018 | 3,039 | 3,038 | 99.97% | 1 |
+| 2021 | 2,507 | 2,395 | 95.53% | 112 |
+| 2022 | 2,329 | 2,328 | 99.96% | 1 |
+| All | 21,059 | 20,938 | 99.43% | 121 |
+
+The outline's test (at least 95% of items get a section label that is a heading the agenda prints) is met in every year and overall. So by the outline, filling `section` is put to the operator (open question 5).
+
+What the operator should know before ruling. The label is almost always one of two: `INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS` (15,454 items) or `CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE` (5,312); `COMMUNICATIONS FROM THE CITY CLERK` labels 112, and `CONSIDERATION OF CONSENT AGENDA` labels 60, those 60 all in 2013. The consent agenda is not a section: its heading stands in the order of business before the first item, and consent items are spread under both main headings (in 2010, 1,145 of 1,597 first-reading items and 341 of 503 final-passage items carry a CONSENT marker). One agenda of 2010 (clip 470) was checked by printing its headings and markers in order, and the labels follow the agenda's own order. 2021's 112 items with none are in two files where no item gets a section. A heading the parser does not list (`COMMUNICATIONS FROM THE MAYOR`, `COMMUNICATIONS FROM THE DEPUTY CITY CLERK`, a misspelt `COMMUNICATION FROM THE CITY CLERK`) leaves the items under it with the heading before; the check for such lines found at most 7 items a year (0.30%), most of them lot names inside an item's body and not headings.
+
+### 4. 2023 by source, and the cost of re-running the AI rows
+
+From the directing session's saved outputs; the session ran nothing on production.
+
+2023, from `/home/thinkdarrell/docket-pub-runs/item-text/out/p1-2023-meetings-by-source.txt`: 27 council meetings that are Granicus clips, 24 of them with an agenda link; 24 council meetings from YouTube (`yt-` rows) and 107 committee meetings from YouTube, none with an agenda link. The agenda-text command takes council meetings whose id is all digits (`_window`), so 2023 is 27 meetings for this plan, 24 of which have an agenda to fetch; the 24 YouTube council meetings are outside it.
+
+The cost per item, from `/home/thinkdarrell/docket-pub-runs/item-text/out/p2-requeue-cost-per-item.txt`: 54.4135 dollars over 5,708 items of the runs marked `agenda_text_requeue`, 0.0095 dollars an item. For 2,846 rows that is 27.04 dollars.
+
+The count the cost is multiplied by is in doubt. `requeue` sets changed rows whose status is `completed` or `data_quality_skipped` to `pending` (`requeue`, `src/docket/services/agenda_text.py` line 678), and leaves meetings before 2025-01-01 alone unless `--since` says otherwise (`AI_RERUN_SINCE`, line 62). On the copies (`m0-figures.txt`, sections 4 and 5 A):
+
+- The eight years hold 16,220 rows with a `headline` and 16,452 `completed` rows; 424 rows have `ai_generated_at`.
+- The eight saved plans change 19,900 rows; 15,552 of them are `completed` and 4,181 `data_quality_skipped` (3,799 of those in 2009 and 2010, the bare markers). A `requeue --since` over them would queue 19,733 rows.
+- At 0.0095 dollars: 147.74 dollars for the `completed` rows of eight years, 187.46 for all a requeue would queue. Sixteen years would be about twice that.
+
+So the outline's 2,846 is not the number of rows whose AI lines the apply makes stale, unless the copies differ from production in these columns, which the export gives no reason to think. What 2,846 counted is not established; the directing session can settle it with one read-only statement on production (rows before 2024 by year with `headline IS NOT NULL`, with `processing_status = 'completed'`, with `ai_generated_at IS NOT NULL`). The default of open question 3 (no requeue until after step 4) is not touched by this; its price is.
+
+### 5. A hearing dated in the past cannot surface
+
+Two predicates, either of which is enough.
+
+The daily reader does not read old items. `refresh_recent` calls `refresh_hearings(municipality_id, _today() - timedelta(days=RECENT_DAYS))` (`src/docket/services/hearings.py` line 334, `RECENT_DAYS = 120` at line 46), and the items read are those with
+
+    AND mt.meeting_date >= %(since)s
+
+(`_FIND_SQL`, line 80). An item of a meeting before 2024 is read only by `scripts/backfill_hearings.py --since <a date before it>`, which nothing schedules.
+
+A stored hearing dated in the past is not listed. The page `/al/<slug>/coming-up/`, its `.ics` and the hearings feed are each built from `coming_up.list_entries(municipality)` (`src/docket/web/public.py` lines 1380, 1419 and 926), which sets `start = today if today is not None else _today()` (`src/docket/services/coming_up.py` line 407) and takes hearings from `hearings.list_upcoming(city_id, start, end)`, whose statement holds
+
+    AND h.hearing_date >= %s
+    AND h.hearing_date <= %s
+
+(`src/docket/services/hearings.py` lines 357 and 358). No caller passes another `today`. The reader takes a date only with a four-digit year (`docs/specs/coming-up.md`, "Scheduled hearings"), so a title of 2012 gives a date of 2012. No other module reads `public_hearings` (`item_merge` moves a link). For a city without the page, `query.list_upcoming_hearings` requires `m_row.meeting_date >= CURRENT_DATE` (`src/docket/services/query.py` line 3498); Birmingham has the page.
+
+No path was found by which one can surface.
+
+### 6. The waiting consent-agenda votes
+
+When the consent path links, from `_match_consent_block` (`src/docket/analysis/vote_matcher.py` lines 418 to 519). It needs all of:
+
+1. the vote is one the daily matcher reads: source `minutes_text`, no `minutes_reader`, no `no_item_reason`, no active link (lines 441 to 449);
+2. the vote's `raw_text` and `match_context` together hold one of the four `CONSENT_BLOCK_PHRASES` (`_classify_vote`, line 104; the phrases, `src/docket/analysis/minutes_parser.py` line 31);
+3. the vote's meeting holds at least one row with `is_consent` true that is not a heading, a heading being a row with no leading marker and no description (lines 432 to 439; `is_heading`, `src/docket/analysis/agenda_match.py` line 298).
+
+Then the vote is linked to every such row of the meeting: `consent_block_named` where the vote's text names the row's item number or shares enough words with its title, `consent_block_default` for the rest, all provisional. A pair whose link is hidden or manual is left (`_upsert_link`, line 242). Nothing reads the meeting's date or the city. `match_all_unmatched` visits every meeting with a waiting vote every day (line 974).
+
+Why it matters less than feared: a player row is already `is_consent` when its label holds the word "consent" (`is_consent_item`, `src/docket/adapters/_helpers.py` line 173; `fetch_index_points`, `src/docket/adapters/granicus.py` line 340), so the consent votes of a meeting whose labels say `CONSENT ITEM` were linked long ago. What waits is what is left.
+
+The count, by `m0-scripts/consent_votes.py`, which runs the path's rule in memory with the matcher's own helpers (`m0-figures.txt`, section 2):
+
+| Year | Waiting votes | Consent-agenda votes among them | Linked today | Linked after the text apply | Linked if `--insert-empty` also ran |
+|---|---|---|---|---|---|
+| 2009 | 580 | 2 | 0 | 0 | 2 (clips 319, 338; 81 links) |
+| 2010 | 331 | 1 | 0 | 0 | 0 |
+| 2013 | 318 | 0 | 0 | 0 | 0 |
+| 2014 | 455 | 1 | 0 | 0 | 1 (clip 795; 33 links) |
+| 2016 | 364 | 3 | 0 | 0 | 3 (clips 954, 985; 151 links) |
+| 2018 | 292 | 0 | 0 | 0 | 0 |
+| 2021 | 183 | 6 | 0 | 0 | 5 (clips 1410, 1418, 1419, 1424; 126 links) |
+| 2022 | 215 | 1 | 0 | 0 | 1 (clip 1541; 51 links) |
+| All | 2,738 | 14 | 0 | 0 | 12 (10 meetings; 442 links) |
+
+Why the fourteen are not linked today, as the copies show it:
+
+- Twelve are in meetings that hold no agenda item on production (the copies hold items for them only because `--insert-empty` was run there, or would by the saved plan). With no row there is nothing to link, every day.
+- Vote 9541 (2010, clip 470): its meeting's only two `is_consent` rows are headings. Its two links, made in May 2026 to those rows, are hidden, one with the reason `heading`; this is what the hide of heading links left. The text apply flips no row of that meeting to consent.
+- Vote 3056 (2021, clip 1434): the meeting's 61 rows were inserted from the file that is the minutes (`D287`) and none is `is_consent`.
+
+What the count rests on, and what it cannot show:
+
+- It is a simulation, not a run of the matcher. It uses `_classify_vote`, `candidate_items`, `_significant_words` and `_named_callout_threshold` themselves and restates the loop.
+- The copies' votes. Their waiting counts per year equal production's of 2026-12-30 for the same eight years (`/home/thinkdarrell/docket-pub-runs/item-text/out/p3-waiting-votes-by-year.txt`: 580, 331, 318, 455, 364, 292, 183, 215), which is the only check made that the copies' votes are production's.
+- "After the text apply" is, for the six applied years, the copy as it stands less the rows its applies inserted, and for 2009 and 2014 the saved plan's `new` values. Those two years are over the stop line and their plans leave out the meetings skipped for their share; and M3's guard, not yet built, would withhold some number-only rows. Both could only lower a count that is already 0.
+- It says nothing of 2008, 2011, 2012, 2015, 2017, 2019, 2020 and 2023, which hold 2,677 of production's 5,415 waiting votes before 2024. Whether a waiting consent vote there sits in a meeting where the apply flips a row to consent is not known. The plans flip few rows to consent at all: 23 in eight years.
+- It cannot show a production row that differs from the copy's.
+
+For production: `m0-scripts/waiting_votes_listing.py` lists every waiting vote before 2024 with its id, meeting id, clip, date, class, whether its text holds a consent phrase, its hidden links by reason, the meeting's count of items, of `is_consent` rows and of those that are not headings, and whether the minutes are adopted; then one line per year. It prints no text, only SELECTs, makes its session read-only itself and stops unless the server answers `transaction_read_only = on`. A vote it lists as `consent_block` with `consent_rows_not_heading` above 0 and no hidden link would be linked by tonight's run; one with `meeting_items` 0 waits for items; one with `consent_rows_not_heading` 0 in a meeting with items is the kind the text apply could reach, and M5's dry-run plan for its year says whether it does.
+
+    PGOPTIONS='-c default_transaction_read_only=on' venv/bin/python docs/research/2026-12-30-item-text-2008-2023/m0-scripts/waiting_votes_listing.py > "$RUN/out/p3-waiting-votes-listing.tsv"
+
+Run by the M0 session on both copies with exactly that line (and `DATABASE_URL` the copy's): 910 and 1,828 vote lines, the year lines as in `m0-figures.txt`, section 3.
+
+### 7. The ingest check for the canary
+
+There is no command that runs ingest on one meeting without writing. `ingest_municipality(slug, since)` has no dry run and is reached only by the worker's tasks (`python -m docket.worker.scheduler --run-once ingest_all`, which writes). `scripts/correct_agenda_chapter_ids.py --city birmingham --dry-run` runs `_backfill_video_timestamps` with `force` and writes nothing, but it takes up to `--limit` meetings of its own choosing, not a named one, and makes a request to the city for each. So the fallback of the plan's Decision Log stands: read the three meetings' item rows (id, and an md5 over the six columns) before the worker's next run and after it, and compare. What that comparison must show follows from the code: ingest inserts with `ON CONFLICT (meeting_id, external_id) DO NOTHING` and updates only `video_timestamp_seconds` and `external_id` (`src/docket/services/ingest.py` lines 1000 and 683 to 686), so the six columns cannot change by ingest.
+
+### 8. The twin clips
+
+`TWIN_CLIPS` in `src/docket/services/vote_pilot.py` (line 696) names the four in the years whose minutes have been read: 453, 454 (2010), 952, 953 (2016). `D263` names five pairs: 454 and 453 (2010-03-30, 2010-03-23), 953 and 952 (2016-04-19, 2016-04-12), 1329 and 1253 (2020-07-21, 2020-01-21), 605 and 600 (2012-09-11, 2012-08-14), 576 and 511 (2012-03-20, 2011-03-22). They share minutes and votes, not agenda items; the text apply treats them as any meeting, and M5 lists these ten ids.
