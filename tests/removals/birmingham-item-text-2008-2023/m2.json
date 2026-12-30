@@ -1,0 +1,620 @@
+{
+ "tests": [
+  "tests/unit/test_agenda_checks.py",
+  "tests/services/test_agenda_text.py"
+ ],
+ "removals": [
+  {
+   "label": "check: same_as_minutes is the two texts being equal",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    if minutes_text is not None and agenda_text == minutes_text:\n",
+   "replace": "    if minutes_text is not None:\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: a tally is an Ayes line and a Nays line, not either",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    if _AYES_RE.search(text) and _NAYS_RE.search(text):\n",
+   "replace": "    if _AYES_RE.search(text) or _NAYS_RE.search(text):\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: upon the roll being called reads as minutes",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    if _ROLL_RE.search(text):\n        return True\n",
+   "replace": "    if False:\n        return True\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: the adoption line stands after the RESOLUTION NO. heading",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "_ADOPTION_RE.search(text, heading.end()) is not None",
+   "replace": "_ADOPTION_RE.search(text) is not None",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: a RESOLUTION NO. heading alone does not read as minutes",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    return heading is not None and _ADOPTION_RE.search(text, heading.end()) is not None\n",
+   "replace": "    return heading is not None\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: a RESOLUTION NO. heading is a whole line in capitals",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "_RESOLUTION_HEADING_RE = re.compile(r\"^[ \\t]*RESOLUTION NO\\.[ \\t]*\\S+[ \\t]*$\", re.MULTILINE)\n",
+   "replace": "_RESOLUTION_HEADING_RE = re.compile(r\"RESOLUTION NO\\.[ \\t]*\\S+\", re.MULTILINE | re.IGNORECASE)\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: little_text is fewer than 200, and 200 is not",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    if len(\"\".join(agenda_text.split())) < LITTLE_TEXT_BELOW:\n",
+   "replace": "    if len(\"\".join(agenda_text.split())) <= LITTLE_TEXT_BELOW:\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: little_text is under 200, and 199 is",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "LITTLE_TEXT_BELOW = 200\n",
+   "replace": "LITTLE_TEXT_BELOW = 199\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: little_text counts characters that are not white space",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    if len(\"\".join(agenda_text.split())) < LITTLE_TEXT_BELOW:\n",
+   "replace": "    if len(agenda_text) < LITTLE_TEXT_BELOW:\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: a date one day off is not date_differs",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": ".days) > DATE_DAYS_APART:\n",
+   "replace": ".days) >= DATE_DAYS_APART:\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: a date two days off is date_differs",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "DATE_DAYS_APART = 1\n",
+   "replace": "DATE_DAYS_APART = 2\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: the date is looked for in 25 lines, not 26",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "DATE_WITHIN_LINES = 25\n",
+   "replace": "DATE_WITHIN_LINES = 26\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: the date is looked for in 25 lines, not 24",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "DATE_WITHIN_LINES = 25\n",
+   "replace": "DATE_WITHIN_LINES = 24\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: the date is looked for before the first item's marker",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    head = text[: marker.start()] if marker else text\n",
+   "replace": "    head = text\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "check: the first date printed is the one read",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    for line in head.split(\"\\n\")[:DATE_WITHIN_LINES]:\n",
+   "replace": "    for line in reversed(head.split(\"\\n\")[:DATE_WITHIN_LINES]):\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: a bare addendum marker is an addendum",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    if match.outcome == agenda_match.ADDENDUM_BARE:\n        return ADDENDUM\n",
+   "replace": "    if match.outcome == agenda_match.ADDENDUM_BARE:\n        return GAP\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: a number equal to the PDF's highest is a gap",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "        return ADDENDUM if int(match.marker.number) > highest else GAP\n",
+   "replace": "        return ADDENDUM if int(match.marker.number) >= highest else GAP\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: a number above the PDF's highest is an addendum",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "        return ADDENDUM if int(match.marker.number) > highest else GAP\n",
+   "replace": "        return GAP\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: the PDF's highest number is the highest as a number",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "        highest = max((int(p.item_number) for p in parsed_items), default=0)\n",
+   "replace": "        highest = int(max((p.item_number for p in parsed_items), default=\"0\"))\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: a clerk's note is eight words, not nine",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "NOTE_WORDS_AT_MOST = 8\n",
+   "replace": "NOTE_WORDS_AT_MOST = 9\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: a clerk's note may be eight words, not only seven",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "NOTE_WORDS_AT_MOST = 8\n",
+   "replace": "NOTE_WORDS_AT_MOST = 7\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: a word of five letters in the item unmakes a note",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "NOTE_WORD_LENGTH = 5\n",
+   "replace": "NOTE_WORD_LENGTH = 6\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: a word of four letters in the item does not unmake a note",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "NOTE_WORD_LENGTH = 5\n",
+   "replace": "NOTE_WORD_LENGTH = 4\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: the PDF item is its title and its body",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    item_words = set(_words(parsed.title)) | set(_words(parsed.body)) if parsed is not None else set()\n",
+   "replace": "    item_words = set(_words(parsed.title)) if parsed is not None else set()\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: a worded row with a word of the item is not a note",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    return not any(len(word) >= NOTE_WORD_LENGTH and word in item_words for word in words)\n",
+   "replace": "    return True\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: the stored text is mended before its words are taken",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    words = _words(agenda_match.mend_misdecoded(stored_title[marker.end:]))\n",
+   "replace": "    words = _words(stored_title[marker.end:])\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: the words are those after the marker",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    words = _words(agenda_match.mend_misdecoded(stored_title[marker.end:]))\n",
+   "replace": "    words = _words(agenda_match.mend_misdecoded(stored_title))\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: words are compared in lower case",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    return [word.lower() for word in _WORD_RE.findall(text or \"\")]\n",
+   "replace": "    return [word for word in _WORD_RE.findall(text or \"\")]\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: words are runs of letters and digits",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "_WORD_RE = re.compile(r\"[^\\W_]+\")\n",
+   "replace": "_WORD_RE = re.compile(r\"\\S+\")\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "codes: a row that is not unmatched has no code",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    if match.outcome not in agenda_match.UNMATCHED:\n        return None\n",
+   "replace": "    if match.outcome == agenda_match.NOT_AN_ITEM:\n        return None\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "plan: an agenda file that is the minutes is skipped",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                reason = IS_THE_MINUTES\n",
+   "replace": "                reason = None\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a flag the caller names skips its meeting",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            skipping = [flag for flag in entry[\"agenda_flags\"] if flag in skip_agenda_flags]\n",
+   "replace": "            skipping = []\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a flag the caller does not name skips nothing",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            skipping = [flag for flag in entry[\"agenda_flags\"] if flag in skip_agenda_flags]\n",
+   "replace": "            skipping = list(entry[\"agenda_flags\"])\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: under insert_empty any flag blocks the insert",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if reason is None and whole_agenda and entry[\"agenda_flags\"]:\n",
+   "replace": "        if False:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a flag blocks only a meeting that would be given its items whole",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if reason is None and whole_agenda and entry[\"agenda_flags\"]:\n",
+   "replace": "        if reason is None and entry[\"agenda_flags\"]:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a flag that is not report-only is refused",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if not_report_only:\n",
+   "replace": "    if False and not_report_only:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the minutes are read from minutes-<clip>.txt of the directory given",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    path = Path(minutes_cache_dir) / f\"minutes-{clip}.txt\"\n",
+   "replace": "    path = Path(minutes_cache_dir) / f\"{clip}.txt\"\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a meeting's unmatched rows are counted by code",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                entry[\"rows_by_code\"][code] += 1\n",
+   "replace": "                pass\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the unexplained rows are the gaps and the differs",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    return sum(rows_by_code[code] for code in agenda_checks.UNEXPLAINED)\n",
+   "replace": "    return sum(rows_by_code[code] for code in agenda_checks.CODES)\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a consent flip is a planned change of is_consent",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if \"is_consent\" in differing:\n                year[\"consent_flips\"] += 1\n",
+   "replace": "            if differing:\n                year[\"consent_flips\"] += 1\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the years are in order",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    totals[\"by_year\"] = dict(sorted(totals[\"by_year\"].items()))\n",
+   "replace": "    totals[\"by_year\"] = dict(totals[\"by_year\"].items())\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: explained_allowed needs the ruling",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        \"explained_allowed\": allow_explained and stop and totals[\"unexplained_share\"] <= UNMATCHED_STOP_SHARE,\n",
+   "replace": "        \"explained_allowed\": stop and totals[\"unexplained_share\"] <= UNMATCHED_STOP_SHARE,\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: explained_allowed needs the unexplained share at or under 5%",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        \"explained_allowed\": allow_explained and stop and totals[\"unexplained_share\"] <= UNMATCHED_STOP_SHARE,\n",
+   "replace": "        \"explained_allowed\": allow_explained and stop,\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: an unexplained share of exactly 5% is allowed",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        \"explained_allowed\": allow_explained and stop and totals[\"unexplained_share\"] <= UNMATCHED_STOP_SHARE,\n",
+   "replace": "        \"explained_allowed\": allow_explained and stop and totals[\"unexplained_share\"] < UNMATCHED_STOP_SHARE,\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: explained_allowed is false for a plan that does not say stop",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        \"explained_allowed\": allow_explained and stop and totals[\"unexplained_share\"] <= UNMATCHED_STOP_SHARE,\n",
+   "replace": "        \"explained_allowed\": allow_explained and totals[\"unexplained_share\"] <= UNMATCHED_STOP_SHARE,\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "apply: a plan that says stop is written when it is allowed",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if plan[\"stop\"] and plan.get(\"explained_allowed\"):\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "apply: a plan that says stop and is not allowed is refused",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    elif plan[\"stop\"]:\n",
+   "replace": "    elif False:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "apply: a plan with no explained_allowed key is not allowed",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if plan[\"stop\"] and plan.get(\"explained_allowed\"):\n",
+   "replace": "    if plan[\"stop\"] and plan.get(\"explained_allowed\", True):\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "lists: the sample is 20 rows of a code",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "SAMPLE_ROWS = 20\n",
+   "replace": "SAMPLE_ROWS = 21\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "lists: the sample is drawn by the hash",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            for _, meeting, row in sorted(drawn, key=lambda found: found[0])[:SAMPLE_ROWS]:\n",
+   "replace": "            for _, meeting, row in drawn[:SAMPLE_ROWS]:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "lists: the hash is of year, code and row id",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                    digest = hashlib.md5(f\"{year}:{row['code']}:{row['id']}\".encode()).hexdigest()\n",
+   "replace": "                    digest = hashlib.md5(f\"{row['code']}:{row['id']}\".encode()).hexdigest()\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "lists: the sample holds explained codes only",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        coded: dict[str, list[tuple[str, dict, dict]]] = {code: [] for code in sorted(agenda_checks.EXPLAINED)}\n",
+   "replace": "        coded: dict[str, list[tuple[str, dict, dict]]] = {code: [] for code in sorted(agenda_checks.CODES)}\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "lists: the consent flips are the changes of is_consent",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                if change[\"old\"][\"is_consent\"] != change[\"new\"][\"is_consent\"]:\n",
+   "replace": "                if True:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "lists: a line break inside a title is written as two characters",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    return str(value).replace(\"\\\\\", \"\\\\\\\\\").replace(\"\\n\", \"\\\\n\").replace(\"\\r\", \"\\\\r\").replace(\"\\t\", \"\\\\t\")\n",
+   "replace": "    return str(value)\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "lists: one set of files for each year of the window",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    for year in range(plan[\"since\"].year, plan[\"until\"].year + 1):\n",
+   "replace": "    for year in sorted({m[\"date\"].year for m in plan[\"meetings\"]}):\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: --minutes-cache is passed on only when given",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.minutes_cache is not None:\n",
+   "replace": "    if True:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: --skip-agenda-flag is passed on only when given",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.skip_agenda_flag:\n",
+   "replace": "    if True:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: --allow-explained is passed on only when given",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.allow_explained:\n        more[\"allow_explained\"] = True\n",
+   "replace": "    if True:\n        more[\"allow_explained\"] = True\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: dry-run exits 4 over the line whatever the ruling",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    return 4 if plan[\"stop\"] else 0\n",
+   "replace": "    return 4 if plan[\"stop\"] and not plan.get(\"explained_allowed\") else 0\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: apply over the line goes on only when the plan is allowed",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if plan[\"stop\"] and not plan.get(\"explained_allowed\"):\n",
+   "replace": "    if plan[\"stop\"]:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: apply over the line stops when the plan is not allowed",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if plan[\"stop\"] and not plan.get(\"explained_allowed\"):\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: --skip-agenda-flag takes the three report-only flags",
+   "file": "scripts/match_agenda_text.py",
+   "find": "                         choices=agenda_text.REPORT_ONLY_AGENDA_FLAGS,\n",
+   "replace": "                         choices=None,\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: apply prints the new lines after its own",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    result = agenda_text.apply_window(plan, args.applied, report=print)\n    _after(args, plan)\n",
+   "replace": "    _after(args, plan)\n    result = agenda_text.apply_window(plan, args.applied, report=print)\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: dry-run prints the new lines after STOP",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if plan[\"stop\"]:\n        print(_stop_line(plan))\n    _after(args, plan)\n",
+   "replace": "    _after(args, plan)\n    if plan[\"stop\"]:\n        print(_stop_line(plan))\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: apply without --yes prints the new lines after its last",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        print(NOT_WRITTEN)\n        _after(args, plan)\n",
+   "replace": "        _after(args, plan)\n        print(NOT_WRITTEN)\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: a meeting line only for a meeting with an unmatched row",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        if m[\"unmatched\"]:\n",
+   "replace": "        if True:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: a flag line only for a flag that names a meeting",
+   "file": "scripts/match_agenda_text.py",
+   "find": "              for flag, clips in flags.items() if clips]\n",
+   "replace": "              for flag, clips in flags.items()]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the --allow-explained line only for a plan that says stop",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.allow_explained and plan[\"stop\"]:\n",
+   "replace": "    if args.allow_explained:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  }
+ ]
+}
