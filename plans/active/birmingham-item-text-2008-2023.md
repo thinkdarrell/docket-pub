@@ -809,4 +809,4 @@ M3, 2026-12-30 (UTC): Progress ticked; six Surprises entries (the sixth, a slip,
 
 2026-12-30, the directing session, after M3: Progress gains M3b (the guard counts different item numbers), by the Decision Log entry "M3b is added". No other entry is changed.
 
-M3b, 2026-12-30 (UTC): Progress ticked; three Surprises entries, six Decision Log entries, a Validation section `M3b` with its acceptance and the "Observed by the M3b session" paragraph, and an Outcomes paragraph added; Interfaces and Dependencies gains a paragraph on what M3b changed. No milestone's text was changed.
+M3b, 2026-12-30 (UTC): Progress ticked; three Surprises entries, six Decision Log entries, a Validation section `M3b` with its acceptance and the "Observed by the M3b session" paragraph, and an Outcomes paragraph added; Interfaces and Dependencies gains a paragraph on what M3b changed. No milestone's text was changed. Corrected in the commit after: the Decision Log entries of M3b are seven, not six.
