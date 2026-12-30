@@ -1,0 +1,298 @@
+M0 figures, plan birmingham-item-text-2008-2023. Written by docs/research/2026-12-30-item-text-2008-2023/m0-scripts/run.sh.
+Counts, clip ids and row ids only. The old copy is docket_pilot_votes (2010, 2016, 2022); the second copy is docket_pilot_fixes (2009, 2013, 2014, 2018, 2021).
+
+== 1. What item_sections yields (section_figures.py) ==
+database docket_pilot_votes; cache /home/thinkdarrell/docket-pub-runs/vote-pilot/agendas
+
+year 2010: clip meetings 52, with a cached text 52, with an item 51; items 2103; with a section 2102 (99.95%); with none 1; meetings where no item gets a section 0; items under an unlisted line of capitals 3 (0.14%), 3 distinct lines
+  the 95% test (at least 95% of items get a section label): met
+  label INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS: 1597 items, 1145 of them CONSENT by marker
+  label CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE: 503 items, 341 of them CONSENT by marker
+  label COMMUNICATIONS FROM THE CITY CLERK: 2 items, 0 of them CONSENT by marker
+  label (none): 1 items, 0 of them CONSENT by marker
+  unlisted line (1): COMMUNICATIONS FROM THE DEPUTY CITY CLERK
+  unlisted line (1): EAST WOODLAWN
+  unlisted line (1): PLEASANT VALLEY LAND & MFG CO
+
+year 2016: clip meetings 53, with a cached text 53, with an item 52; items 3363; with a section 3361 (99.94%); with none 2; meetings where no item gets a section 0; items under an unlisted line of capitals 5 (0.15%), 5 distinct lines
+  the 95% test (at least 95% of items get a section label): met
+  label INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS: 2842 items, 2158 of them CONSENT by marker
+  label CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE: 513 items, 392 of them CONSENT by marker
+  label COMMUNICATIONS FROM THE CITY CLERK: 6 items, 0 of them CONSENT by marker
+  label (none): 2 items, 0 of them CONSENT by marker
+  unlisted line (1): ADD TO BHAM ENSLEY,
+  unlisted line (1): COLLEGE ESTATES,
+  unlisted line (1): COMMUNICATIONS FROM THE MAYOR
+  unlisted line (1): COMPANYS SECOND ADDITION TO ENSLEY
+  unlisted line (1): MCMILLANS ADD TO NO BHAM
+
+year 2022: clip meetings 53, with a cached text 51, with an item 49; items 2329; with a section 2328 (99.96%); with none 1; meetings where no item gets a section 0; items under an unlisted line of capitals 7 (0.30%), 6 distinct lines
+  the 95% test (at least 95% of items get a section label): met
+  label INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS: 1743 items, 1594 of them CONSENT by marker
+  label CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE: 560 items, 510 of them CONSENT by marker
+  label COMMUNICATIONS FROM THE CITY CLERK: 25 items, 2 of them CONSENT by marker
+  label (none): 1 items, 0 of them CONSENT by marker
+  unlisted line (2): ADD TO HILLMAN,
+  unlisted line (1): COMMUNICATION FROM THE CITY CLERK
+  unlisted line (1): COMMUNICATIONS FOR THE CITY CLERK
+  unlisted line (1): DONALDS ADD TO WESTFIELD,
+  unlisted line (1): LAND & IMPROVEMENT CO,
+  unlisted line (1): TAYLORS SUB,
+
+all years of this copy: items 7795; with a section 7791 (99.95%); under an unlisted line of capitals 15
+database docket_pilot_fixes; cache /home/thinkdarrell/docket-pub-runs/vote-fixes/agendas
+
+year 2009: clip meetings 54, with a cached text 52, with an item 51; items 2273; with a section 2272 (99.96%); with none 1; meetings where no item gets a section 0; items under an unlisted line of capitals 3 (0.13%), 3 distinct lines
+  the 95% test (at least 95% of items get a section label): met
+  label INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS: 1665 items, 1063 of them CONSENT by marker
+  label CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE: 607 items, 141 of them CONSENT by marker
+  label (none): 1 items, 0 of them CONSENT by marker
+
+year 2013: clip meetings 54, with a cached text 53, with an item 52; items 2640; with a section 2638 (99.92%); with none 2; meetings where no item gets a section 0; items under an unlisted line of capitals 4 (0.15%), 4 distinct lines
+  the 95% test (at least 95% of items get a section label): met
+  label INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS: 1788 items, 1262 of them CONSENT by marker
+  label CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE: 786 items, 609 of them CONSENT by marker
+  label CONSIDERATION OF CONSENT AGENDA: 60 items, 49 of them CONSENT by marker
+  label COMMUNICATIONS FROM THE CITY CLERK: 4 items, 0 of them CONSENT by marker
+  label (none): 2 items, 0 of them CONSENT by marker
+  unlisted line (1): EXTENDING IN A SLY DIRECT
+  unlisted line (1): LAND CO'S ADD TO BHAM
+  unlisted line (1): LESS & EXC PT IN RW
+  unlisted line (1): NORTH BHAM
+
+year 2014: clip meetings 55, with a cached text 54, with an item 52; items 2805; with a section 2804 (99.96%); with none 1; meetings where no item gets a section 0; items under an unlisted line of capitals 3 (0.11%), 2 distinct lines
+  the 95% test (at least 95% of items get a section label): met
+  label INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS: 1964 items, 1493 of them CONSENT by marker
+  label CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE: 836 items, 724 of them CONSENT by marker
+  label COMMUNICATIONS FROM THE CITY CLERK: 4 items, 1 of them CONSENT by marker
+  label (none): 1 items, 0 of them CONSENT by marker
+
+year 2018: clip meetings 52, with a cached text 50, with an item 50; items 3039; with a section 3038 (99.97%); with none 1; meetings where no item gets a section 0; items under an unlisted line of capitals 4 (0.13%), 4 distinct lines
+  the 95% test (at least 95% of items get a section label): met
+  label INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS: 2191 items, 1983 of them CONSENT by marker
+  label CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE: 806 items, 728 of them CONSENT by marker
+  label COMMUNICATIONS FROM THE CITY CLERK: 41 items, 0 of them CONSENT by marker
+  label (none): 1 items, 0 of them CONSENT by marker
+  unlisted line (1): ADD TO ENSLEY,
+  unlisted line (1): MARY MARTIN SUR
+  unlisted line (1): RIDGEWAY CORNER,
+  unlisted line (1): TO NO BHAM
+
+year 2021: clip meetings 52, with a cached text 52, with an item 51; items 2507; with a section 2395 (95.53%); with none 112; meetings where no item gets a section 2; items under an unlisted line of capitals 2 (0.08%), 2 distinct lines
+  the 95% test (at least 95% of items get a section label): met
+  label INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS: 1664 items, 1530 of them CONSENT by marker
+  label CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE: 701 items, 585 of them CONSENT by marker
+  label (none): 112 items, 0 of them CONSENT by marker
+  label COMMUNICATIONS FROM THE CITY CLERK: 30 items, 1 of them CONSENT by marker
+  unlisted line (1): ADD TO DOLOMITE,
+  unlisted line (1): COMMUNICATION FROM THE CITY CLERK
+
+all years of this copy: items 13264; with a section 13147 (99.12%); under an unlisted line of capitals 16
+
+== 2. The waiting consent-agenda votes (consent_votes.py) ==
+database docket_pilot_votes; rows inserted by the copy's applies, from the --inserted files: 354
+
+year 2010: waiting votes 331, of them consent_block 1, substantive 330; consent_block votes in 1 meetings
+  waiting consent_block votes holding a hidden link: 1; their hidden links by deactivated_reason: {'heading': 1, 'none': 1}
+  before (plan old values (2018 rows)): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, text only (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, with inserted items (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+
+year 2016: waiting votes 364, of them consent_block 3, substantive 361; consent_block votes in 2 meetings
+  waiting consent_block votes holding a hidden link: 0; their hidden links by deactivated_reason: {}
+  before (plan old values (3169 rows)): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, text only (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, with inserted items (the copy as it stands): votes whose meeting holds a consent row that is not a heading 3; votes the consent path would link 3 in 2 meetings; links written 151 (consent_block_named 63, consent_block_default 88); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 2
+    clips (votes): 954(2) 985(1)
+
+year 2022: waiting votes 215, of them consent_block 1, substantive 214; consent_block votes in 1 meetings
+  waiting consent_block votes holding a hidden link: 0; their hidden links by deactivated_reason: {}
+  before (plan old values (2360 rows)): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, text only (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, with inserted items (the copy as it stands): votes whose meeting holds a consent row that is not a heading 1; votes the consent path would link 1 in 1 meetings; links written 51 (consent_block_named 10, consent_block_default 41); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+    clips (votes): 1541(1)
+database docket_pilot_fixes; rows inserted by the copy's applies, from the --inserted files: 339
+
+year 2009: waiting votes 580, of them consent_block 2, substantive 578; consent_block votes in 2 meetings
+  waiting consent_block votes holding a hidden link: 0; their hidden links by deactivated_reason: {}
+  before (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, text only (plan new values (2018 rows)): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, with inserted items (plan new values (2018 rows)): votes whose meeting holds a consent row that is not a heading 2; votes the consent path would link 2 in 2 meetings; links written 81 (consent_block_named 28, consent_block_default 53); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 2
+    clips (votes): 319(1) 338(1)
+
+year 2013: waiting votes 318, of them consent_block 0, substantive 318; consent_block votes in 0 meetings
+  waiting consent_block votes holding a hidden link: 0; their hidden links by deactivated_reason: {}
+  before (plan old values (2635 rows)): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, text only (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, with inserted items (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+
+year 2014: waiting votes 455, of them consent_block 1, substantive 454; consent_block votes in 1 meetings
+  waiting consent_block votes holding a hidden link: 0; their hidden links by deactivated_reason: {}
+  before (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, text only (plan new values (2443 rows)): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, with inserted items (plan new values (2443 rows)): votes whose meeting holds a consent row that is not a heading 1; votes the consent path would link 1 in 1 meetings; links written 33 (consent_block_named 2, consent_block_default 31); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 1
+    clips (votes): 795(1)
+
+year 2018: waiting votes 292, of them consent_block 0, substantive 292; consent_block votes in 0 meetings
+  waiting consent_block votes holding a hidden link: 0; their hidden links by deactivated_reason: {}
+  before (plan old values (3012 rows)): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, text only (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, with inserted items (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+
+year 2021: waiting votes 183, of them consent_block 6, substantive 177; consent_block votes in 5 meetings
+  waiting consent_block votes holding a hidden link: 0; their hidden links by deactivated_reason: {}
+  before (plan old values (2245 rows)): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, text only (the copy as it stands): votes whose meeting holds a consent row that is not a heading 0; votes the consent path would link 0 in 0 meetings; links written 0 (consent_block_named 0, consent_block_default 0); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 0
+  after, with inserted items (the copy as it stands): votes whose meeting holds a consent row that is not a heading 5; votes the consent path would link 5 in 4 meetings; links written 126 (consent_block_named 61, consent_block_default 65); pairs refused as hidden or manual 0; of those meetings, with minutes adopted and a minutes link (the re-parse would follow) 2
+    clips (votes): 1410(1) 1418(1) 1419(2) 1424(1)
+
+== 3. The waiting votes as the production listing prints them, consent_block lines and year lines only (waiting_votes_listing.py) ==
+# transaction_read_only=on
+# vote_id	meeting_id	clip	meeting_date	class	consent_phrase	hidden_links	hidden_reasons	meeting_items	consent_rows	consent_rows_not_heading	minutes_adopted
+9541	869	470	2010-07-06	consent_block	t	2	heading:1,none:1	28	2	0	t
+5648	541	954	2016-04-26	consent_block	t	0	-	81	50	50	t
+5649	541	954	2016-04-26	consent_block	t	0	-	81	50	50	t
+5506	531	985	2016-06-28	consent_block	t	0	-	69	51	51	t
+2575	210	1541	2022-04-26	consent_block	t	0	-	57	51	51	f
+# 2010: waiting 331; consent_block 1; of them, meeting holds no item 0; meeting holds a consent row that is not a heading 0; holds a hidden link 1
+# 2016: waiting 364; consent_block 3; of them, meeting holds no item 0; meeting holds a consent row that is not a heading 3; holds a hidden link 0
+# 2022: waiting 215; consent_block 1; of them, meeting holds no item 0; meeting holds a consent row that is not a heading 1; holds a hidden link 0
+# transaction_read_only=on
+# vote_id	meeting_id	clip	meeting_date	class	consent_phrase	hidden_links	hidden_reasons	meeting_items	consent_rows	consent_rows_not_heading	minutes_adopted
+10168	926	319	2009-07-14	consent_block	t	0	-	0	0	0	t
+9979	916	338	2009-09-22	consent_block	t	0	-	0	0	0	t
+6899	631	795	2014-09-23	consent_block	t	0	-	0	0	0	t
+3147	278	1410	2021-01-12	consent_block	t	0	-	9	8	8	t
+3138	277	1424	2021-01-19	consent_block	t	0	-	13	13	13	t
+3128	274	1418	2021-02-09	consent_block	t	0	-	55	49	49	f
+3120	273	1419	2021-02-16	consent_block	t	0	-	31	28	28	f
+3121	273	1419	2021-02-16	consent_block	t	0	-	31	28	28	f
+3056	267	1434	2021-03-30	consent_block	t	0	-	61	0	0	t
+# 2009: waiting 580; consent_block 2; of them, meeting holds no item 2; meeting holds a consent row that is not a heading 0; holds a hidden link 0
+# 2013: waiting 318; consent_block 0; of them, meeting holds no item 0; meeting holds a consent row that is not a heading 0; holds a hidden link 0
+# 2014: waiting 455; consent_block 1; of them, meeting holds no item 1; meeting holds a consent row that is not a heading 0; holds a hidden link 0
+# 2018: waiting 292; consent_block 0; of them, meeting holds no item 0; meeting holds a consent row that is not a heading 0; holds a hidden link 0
+# 2021: waiting 183; consent_block 6; of them, meeting holds no item 0; meeting holds a consent row that is not a heading 5; holds a hidden link 0
+
+== 4. The saved dry-run plans made before each apply (plan_figures.py) ==
+year 2009: rows to change 2018; is_consent changes 9 (to true 9, to false 0); hearings {"date_differs": 0, "date_newly_found": 0, "newly_read": 72, "no_longer_read": 0, "same": 1946}; changed rows by processing_status {"completed": 36, "data_quality_skipped": 1981, "withdrawn": 1}; rows a requeue would queue (completed and data_quality_skipped) 2017; changed rows whose title reads as approving minutes: before 0, after 0, newly 0; items to insert in a meeting that has items 0; meetings given a whole agenda 2, items they would be given 130, of them titles read as approving minutes 0
+year 2010: rows to change 2018; is_consent changes 6 (to true 4, to false 2); hearings {"date_differs": 0, "date_newly_found": 0, "newly_read": 57, "no_longer_read": 0, "same": 1961}; changed rows by processing_status {"completed": 198, "data_quality_skipped": 1818, "withdrawn": 2}; rows a requeue would queue (completed and data_quality_skipped) 2016; changed rows whose title reads as approving minutes: before 0, after 0, newly 0; items to insert in a meeting that has items 0; meetings given a whole agenda 0, items they would be given 0, of them titles read as approving minutes 0
+year 2013: rows to change 2635; is_consent changes 3 (to true 1, to false 2); hearings {"date_differs": 0, "date_newly_found": 0, "newly_read": 23, "no_longer_read": 0, "same": 2612}; changed rows by processing_status {"completed": 2556, "data_quality_skipped": 46, "failed_permanent": 1, "withdrawn": 32}; rows a requeue would queue (completed and data_quality_skipped) 2602; changed rows whose title reads as approving minutes: before 0, after 0, newly 0; items to insert in a meeting that has items 0; meetings given a whole agenda 1, items they would be given 37, of them titles read as approving minutes 0
+year 2014: rows to change 2443; is_consent changes 4 (to true 4, to false 0); hearings {"date_differs": 0, "date_newly_found": 0, "newly_read": 24, "no_longer_read": 0, "same": 2419}; changed rows by processing_status {"completed": 2332, "data_quality_skipped": 98, "withdrawn": 13}; rows a requeue would queue (completed and data_quality_skipped) 2430; changed rows whose title reads as approving minutes: before 0, after 0, newly 0; items to insert in a meeting that has items 0; meetings given a whole agenda 4, items they would be given 210, of them titles read as approving minutes 0
+year 2016: rows to change 3169; is_consent changes 5 (to true 1, to false 4); hearings {"date_differs": 0, "date_newly_found": 0, "newly_read": 25, "no_longer_read": 0, "same": 3144}; changed rows by processing_status {"completed": 3077, "data_quality_skipped": 42, "failed_permanent": 1, "withdrawn": 49}; rows a requeue would queue (completed and data_quality_skipped) 3119; changed rows whose title reads as approving minutes: before 0, after 0, newly 0; items to insert in a meeting that has items 0; meetings given a whole agenda 0, items they would be given 0, of them titles read as approving minutes 0
+year 2018: rows to change 3012; is_consent changes 2 (to true 0, to false 2); hearings {"date_differs": 0, "date_newly_found": 0, "newly_read": 24, "no_longer_read": 0, "same": 2988}; changed rows by processing_status {"completed": 2976, "data_quality_skipped": 6, "failed_permanent": 1, "withdrawn": 29}; rows a requeue would queue (completed and data_quality_skipped) 2982; changed rows whose title reads as approving minutes: before 0, after 0, newly 0; items to insert in a meeting that has items 0; meetings given a whole agenda 1, items they would be given 64, of them titles read as approving minutes 0
+year 2021: rows to change 2245; is_consent changes 40 (to true 3, to false 37); hearings {"date_differs": 0, "date_newly_found": 0, "newly_read": 21, "no_longer_read": 0, "same": 2224}; changed rows by processing_status {"completed": 2169, "cross_stage_conflict": 5, "data_quality_skipped": 57, "withdrawn": 14}; rows a requeue would queue (completed and data_quality_skipped) 2226; changed rows whose title reads as approving minutes: before 0, after 0, newly 0; items to insert in a meeting that has items 0; meetings given a whole agenda 7, items they would be given 238, of them titles read as approving minutes 0
+year 2022: rows to change 2360; is_consent changes 12 (to true 1, to false 11); hearings {"date_differs": 0, "date_newly_found": 0, "newly_read": 26, "no_longer_read": 0, "same": 2334}; changed rows by processing_status {"completed": 2208, "cross_stage_conflict": 7, "data_quality_skipped": 133, "withdrawn": 12}; rows a requeue would queue (completed and data_quality_skipped) 2341; changed rows whose title reads as approving minutes: before 0, after 0, newly 0; items to insert in a meeting that has items 0; meetings given a whole agenda 0, items they would be given 0, of them titles read as approving minutes 0
+all plans named: rows to change 19900; changed rows that are completed 15552; rows a requeue would queue 19733; hearings newly_read 272, date_newly_found 0, date_differs 0, no_longer_read 0; titles newly read as approving minutes 0
+
+== 5. Counts on the copies (copy_counts.sql) ==
+database docket_pilot_votes
+-- A. agenda items of clip meetings by year: the columns of the item pipeline
+ year | items | completed | with_headline | with_why_it_matters | with_summary | with_ai_generated_at | with_rewrite_version 
+------+-------+-----------+---------------+---------------------+--------------+----------------------+----------------------
+ 2010 |  2834 |       246 |           231 |                 231 |            0 |                  246 |                  246
+ 2016 |  4206 |      3213 |          3177 |                3177 |            0 |                    0 |                 3213
+ 2022 |  3068 |      2251 |          2216 |                2216 |            0 |                    0 |                 2259
+(3 rows)
+
+-- B. the same items by processing_status, with those that have no video time and an agenda-<clip>-<n> id
+ year |        status        | items | no_video_time | agenda_id 
+------+----------------------+-------+---------------+-----------
+ 2010 | completed            |   246 |             0 |         0
+ 2010 | data_quality_skipped |  1978 |             0 |         0
+ 2010 | pending              |    64 |            64 |        64
+ 2010 | procedural_skipped   |   527 |             0 |         0
+ 2010 | withdrawn            |    19 |             0 |         0
+ 2016 | completed            |  3213 |             0 |         0
+ 2016 | data_quality_skipped |   169 |             0 |         0
+ 2016 | failed_permanent     |     1 |             0 |         0
+ 2016 | pending              |   233 |           233 |       233
+ 2016 | procedural_skipped   |   539 |             0 |         0
+ 2016 | withdrawn            |    51 |             0 |         0
+ 2022 | completed            |  2251 |             0 |         0
+ 2022 | cross_stage_conflict |     8 |             0 |         0
+ 2022 | data_quality_skipped |   268 |             0 |         0
+ 2022 | pending              |    57 |            57 |        57
+ 2022 | procedural_skipped   |   472 |             0 |         0
+ 2022 | withdrawn            |    12 |             0 |         0
+(17 rows)
+
+-- C. meetings by year: visited by the daily matcher (a waiting vote), holding an active provisional link, and re-parsed by it (both, and minutes adopted)
+ year | visited_daily | with_provisional_link | reparsed_daily 
+------+---------------+-----------------------+----------------
+ 2010 |            32 |                    13 |              0
+ 2016 |            49 |                     4 |              0
+ 2022 |            43 |                    20 |              0
+(3 rows)
+
+-- D. votes by year and source (a video vote is what the timestamp rule reads)
+ year |    source    | votes 
+------+--------------+-------
+ 2010 | minutes_text |   405
+ 2016 | minutes_text |   706
+ 2022 | minutes_text |   440
+(3 rows)
+
+database docket_pilot_fixes
+-- A. agenda items of clip meetings by year: the columns of the item pipeline
+ year | items | completed | with_headline | with_why_it_matters | with_summary | with_ai_generated_at | with_rewrite_version 
+------+-------+-----------+---------------+---------------------+--------------+----------------------+----------------------
+ 2009 |  2813 |       178 |           161 |                 161 |            0 |                  178 |                  178
+ 2013 |  3522 |      2706 |          2647 |                2647 |            0 |                    0 |                 2706
+ 2014 |  3263 |      2519 |          2483 |                2483 |            0 |                    0 |                 2519
+ 2018 |  3794 |      3022 |          3007 |                3007 |            0 |                    0 |                 3022
+ 2021 |  3177 |      2317 |          2298 |                2298 |            0 |                    0 |                 2325
+(5 rows)
+
+-- B. the same items by processing_status, with those that have no video time and an agenda-<clip>-<n> id
+ year |        status        | items | no_video_time | agenda_id 
+------+----------------------+-------+---------------+-----------
+ 2009 | completed            |   178 |             0 |         0
+ 2009 | data_quality_skipped |  2163 |             0 |         0
+ 2009 | procedural_skipped   |   451 |             0 |         0
+ 2009 | withdrawn            |    21 |             0 |         0
+ 2013 | completed            |  2706 |             0 |         0
+ 2013 | data_quality_skipped |   183 |             0 |         0
+ 2013 | failed_permanent     |     1 |             0 |         0
+ 2013 | pending              |    37 |            37 |        37
+ 2013 | procedural_skipped   |   559 |             0 |         0
+ 2013 | withdrawn            |    36 |             0 |         0
+ 2014 | completed            |  2519 |             0 |         0
+ 2014 | data_quality_skipped |   225 |             0 |         0
+ 2014 | failed_permanent     |     1 |             0 |         0
+ 2014 | procedural_skipped   |   504 |             0 |         0
+ 2014 | withdrawn            |    14 |             0 |         0
+ 2018 | completed            |  3022 |             0 |         0
+ 2018 | data_quality_skipped |   149 |             0 |         0
+ 2018 | failed_permanent     |     1 |             0 |         0
+ 2018 | pending              |    64 |            64 |        64
+ 2018 | procedural_skipped   |   526 |             0 |         0
+ 2018 | withdrawn            |    32 |             0 |         0
+ 2021 | completed            |  2317 |             0 |         0
+ 2021 | cross_stage_conflict |     8 |             0 |         0
+ 2021 | data_quality_skipped |   196 |             0 |         0
+ 2021 | pending              |   238 |           238 |       238
+ 2021 | procedural_skipped   |   404 |             0 |         0
+ 2021 | withdrawn            |    14 |             0 |         0
+(27 rows)
+
+-- C. meetings by year: visited by the daily matcher (a waiting vote), holding an active provisional link, and re-parsed by it (both, and minutes adopted)
+ year | visited_daily | with_provisional_link | reparsed_daily 
+------+---------------+-----------------------+----------------
+ 2009 |            43 |                     3 |              0
+ 2013 |            42 |                     6 |              0
+ 2014 |            47 |                     4 |              0
+ 2018 |            46 |                     4 |              0
+ 2021 |            37 |                     6 |              0
+(5 rows)
+
+-- D. votes by year and source (a video vote is what the timestamp rule reads)
+ year |    source    | votes 
+------+--------------+-------
+ 2009 | minutes_text |   764
+ 2013 | minutes_text |   595
+ 2014 | minutes_text |   754
+ 2018 | minutes_text |   544
+ 2021 | minutes_text |   416
+(5 rows)
+
