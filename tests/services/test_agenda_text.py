@@ -3504,3 +3504,1448 @@ def test_the_saved_plan_of_a_window_before_2024_holds_the_guards_keys_and_its_fi
     assert list(g) == ["kind", *_ENTRY_KEYS, *_M2_ENTRY_KEYS, *_M3_ENTRY_KEYS]
     assert g["withheld"] == [guarded["g"][n] for n in (7, 8, 9)]
     capsys.readouterr()
+
+
+# --- the record, undo and check (plan `birmingham-item-text-2008-2023`, M4) ----------
+#
+# `apply --record FILE` writes a `pending` line before each meeting's transaction and a
+# `committed` line after it; `undo --record FILE` puts back every row that still holds what the
+# apply wrote; `check` prints per year what holds agenda text and what was left. The window is
+# 2012: P (clip 610, March 6) holds six rows, among them values that are empty, NULL, and that
+# hold a tab, a line break and signs outside ASCII; Q (clip 611, March 13) twenty; R (clip 612,
+# April 3) ten. The apply goes newest first: R, Q, P.
+
+ODD_SPONSOR = "Señor Ñandú\tand\nanother – “hand”"
+ODD_TOPIC = "streets – “old”\n\ttopic"
+
+
+def _year_2012(tmp_path) -> dict:
+    cache, minutes = tmp_path / "cache", tmp_path / "minutes"
+    cache.mkdir(exist_ok=True)
+    minutes.mkdir(exist_ok=True)
+    s: dict = {"cache": cache, "minutes": minutes, "applied": tmp_path / "applied-2012.jsonl",
+               "record": tmp_path / "record-2012.jsonl"}
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+        p = _meeting(cur, city, "610", date(2012, 3, 6))
+        s["p"] = {
+            "meeting": p,
+            # An empty description, and three values with a tab, a line break and signs outside ASCII.
+            1: _player(cur, p, "ITEM 1.", _title(1), description="", sponsor=ODD_SPONSOR, dollars="1234567.89",
+                       topic=ODD_TOPIC),
+            # Stored as not on the consent agenda; the PDF says it is. Every other value NULL.
+            2: _player(cur, p, "CONSENT ITEM 2.", _title(2), consent=False),
+            # A bare marker with tabs in it: matched by its number alone.
+            3: _row(cur, p, "(ph)\t\tITEM 3."),
+            # The PDF item gives no sponsor and no dollar figure: both stored values become NULL.
+            4: _player(cur, p, "ITEM 4.", SHORT, sponsor="the Clerk", dollars=999),
+            # A clerk's note: unmatched, and never written.
+            5: _player(cur, p, "ITEM 5.", NOTE),
+            6: _player(cur, p, "ITEM 6.", _title(6)),
+        }
+        (cache / "610.txt").write_text(_agenda([
+            ("1", "", _title(1), MAYOR), ("2", "CONSENT ", _title(2), MAYOR), ("3", "", _title(3), MAYOR),
+            ("4", "", SHORT, ""), ("5", "", _title(5), MAYOR), ("6", "", _title(6), MAYOR)]))
+        s["q"] = _guard_meeting(cur, city, cache, "611", date(2012, 3, 13), 20)
+        s["r"] = _guard_meeting(cur, city, cache, "612", date(2012, 4, 3), 10, bare={2})
+    s["changed"] = sorted([s["p"][n] for n in (1, 2, 3, 4, 6)] + [s["q"][n] for n in range(1, 21)]
+                          + [s["r"][n] for n in range(1, 11)])
+    return s
+
+
+@pytest.fixture
+def year_2012(clean, tmp_path):
+    return _year_2012(tmp_path)
+
+
+def _recorded(s: dict, plan: dict | None = None, said: list | None = None) -> dict:
+    from docket.services.agenda_text import apply_window
+
+    return apply_window(plan if plan is not None else _plan_2012(s), s["applied"],
+                        report=(said if said is not None else []).append, record_path=s["record"])
+
+
+def _undo(s: dict, said: list | None = None, **more) -> dict:
+    from docket.services.agenda_text import undo_record
+
+    return undo_record(s["record"], report=(said if said is not None else []).append, **more)
+
+
+def _check_2012(s: dict, **more) -> dict:
+    from docket.services.agenda_text import check_window
+
+    return check_window(SLUG, SINCE_2012, UNTIL_2012, s["cache"], **more)
+
+
+def _kinds(path) -> list[tuple]:
+    return [(line["kind"], line["clip"]) for line in _lines(path)]
+
+
+def _dollars_text(ids) -> dict:
+    with db_cursor() as cur:
+        cur.execute("SELECT id, dollars_amount::text AS d FROM agenda_items WHERE id = ANY(%s)", (list(ids),))
+        return {row["id"]: row["d"] for row in cur.fetchall()}
+
+
+class _Killed(BaseException):
+    """The process dying at one moment: nothing in the service catches it."""
+
+
+def test_apply_with_a_record_writes_a_pending_line_before_each_meeting_and_a_committed_line_after_it(year_2012):
+    s = year_2012
+    plan = _plan_2012(s)
+    assert plan["totals"]["rows_to_change"] == 35 and plan["stop"] is False
+    said: list[str] = []
+    result = _recorded(s, plan, said)
+    assert (result["refused"], result["updated"], result["inserted"], result["guard_refused"]) == (None, 35, 0, 0)
+
+    lines = _lines(s["record"])
+    assert _kinds(s["record"]) == [("pending", "612"), ("committed", "612"), ("pending", "611"), ("committed", "611"),
+                                   ("pending", "610"), ("committed", "610")]
+    # One run id for the whole run, on every line.
+    assert {line["run"] for line in lines} == {result["run"]} and result["run"]
+    pending, committed = lines[4], lines[5]
+    assert list(pending) == ["kind", "run", "slug", "meeting_id", "clip", "date", "time", "rows", "inserts"]
+    assert list(committed) == ["kind", "run", "slug", "meeting_id", "clip", "date", "time", "updated", "left_alone",
+                               "inserted"]
+    assert (pending["slug"], pending["meeting_id"], pending["date"]) == (SLUG, s["p"]["meeting"], "2012-03-06")
+    assert (committed["slug"], committed["meeting_id"], committed["date"]) == (SLUG, s["p"]["meeting"], "2012-03-06")
+    # For each row the plan changes: the six columns before and after, and nothing else.
+    planned = {c["id"]: c for c in _by_clip(plan)["610"]["changes"]}
+    assert [row["id"] for row in pending["rows"]] == [c["id"] for c in _by_clip(plan)["610"]["changes"]]
+    for row in pending["rows"]:
+        assert list(row) == ["id", "before", "after"]
+        assert list(row["before"]) == list(_WRITTEN) and list(row["after"]) == list(_WRITTEN)
+        for column in ("title", "description", "is_consent", "sponsor", "topic"):
+            assert row["before"][column] == planned[row["id"]]["old"][column]
+            assert row["after"][column] == planned[row["id"]]["new"][column]
+    assert pending["inserts"] == []
+    assert committed["updated"] == sorted(s["p"][n] for n in (1, 2, 3, 4, 6))
+    assert committed["left_alone"] == [] and committed["inserted"] == []
+    # The clerk's note is in no line: the apply never planned it.
+    assert s["p"][5] not in {row["id"] for line in lines if line["kind"] == "pending" for row in line["rows"]}
+
+    # The apply says which record and which run, and every line it said before the record existed.
+    assert said[1] == f"record={s['record']} run={result['run']}"
+    assert said[2:5] == ["2012-04-03 clip 612 updated=10 inserted=0 left alone by the guard=0",
+                         "2012-03-13 clip 611 updated=20 inserted=0 left alone by the guard=0",
+                         "2012-03-06 clip 610 updated=5 inserted=0 left alone by the guard=0"]
+    assert said[5] == "meetings applied=3 faulted=0 rows updated=35 items inserted=0 rows left alone by the guard=0"
+    assert len(said) == 7
+
+    # A second run has its own id.
+    for row_id in s["changed"][:1]:
+        _set([row_id], description=None, title="ITEM 1.\nput back by hand")
+    again = _recorded(s)
+    assert again["run"] != result["run"]
+
+
+def test_the_applied_file_keeps_its_format_beside_a_record(year_2012):
+    s = year_2012
+    result = _recorded(s)
+    lines = _lines(s["applied"])
+    assert [line["clip"] for line in lines] == ["612", "611", "610"]
+    for line in lines:
+        assert list(line) == ["slug", "meeting_id", "clip", "date", "updated", "inserted", "refused"]
+    assert result["meetings"] == lines
+    committed = [line for line in _lines(s["record"]) if line["kind"] == "committed"]
+    # Written from the same step: what the record says was updated is what the applied file says.
+    assert [(c["meeting_id"], c["updated"], c["left_alone"], c["inserted"]) for c in committed] == [
+        (a["meeting_id"], a["updated"], a["refused"], a["inserted"]) for a in lines]
+
+
+def test_each_record_line_is_on_disk_and_synced_before_the_next_step(year_2012, monkeypatch):
+    import os
+
+    from docket.services import agenda_text
+
+    s = year_2012
+    seen: list[tuple] = []
+    synced: list[int] = []
+    real_fsync, real_apply, real_append = os.fsync, agenda_text._apply_meeting, agenda_text._append
+
+    def fsync(fd):
+        synced.append(fd)
+        return real_fsync(fd)
+
+    def apply_meeting(meeting, *args, **kwargs):
+        # When the transaction starts, the meeting's pending line is whole on disk and has been synced.
+        seen.append(("transaction", meeting["clip"], _kinds(s["record"])[-1], len(synced)))
+        return real_apply(meeting, *args, **kwargs)
+
+    def append(path, line):
+        # When the applied line is written, the committed line is whole on disk and has been synced.
+        seen.append(("applied", line["clip"], _kinds(s["record"])[-1], len(synced)))
+        return real_append(path, line)
+
+    monkeypatch.setattr(agenda_text.os, "fsync", fsync)
+    monkeypatch.setattr(agenda_text, "_apply_meeting", apply_meeting)
+    monkeypatch.setattr(agenda_text, "_append", append)
+    _recorded(s)
+    at_start = seen[0][3]
+    assert [(what, clip, last) for what, clip, last, _ in seen] == [
+        ("transaction", "612", ("pending", "612")), ("applied", "612", ("committed", "612")),
+        ("transaction", "611", ("pending", "611")), ("applied", "611", ("committed", "611")),
+        ("transaction", "610", ("pending", "610")), ("applied", "610", ("committed", "610"))]
+    # One sync more by each step: every line is synced on its own, before what follows it.
+    assert [count - at_start for _, _, _, count in seen] == [0, 1, 2, 3, 4, 5] and at_start >= 1
+
+
+def test_the_record_keeps_empty_null_tab_line_break_and_non_ascii_values_and_the_number_exactly(year_2012):
+    s = year_2012
+    p = s["p"]
+    before = _city_rows()
+    before_dollars = _dollars_text(s["changed"])
+    assert before[p[1]]["description"] == "" and before[p[1]]["sponsor"] == ODD_SPONSOR
+    assert before[p[1]]["topic"] == ODD_TOPIC and before_dollars[p[1]] == "1234567.89"
+    assert before[p[2]]["description"] is None and before[p[2]]["sponsor"] is None and before_dollars[p[2]] is None
+    assert before[p[3]]["title"] == "(ph)\t\tITEM 3."
+    plan = _plan_2012(s)
+    # A planned figure of three decimal places: the column keeps two, and the record holds what the row will.
+    next(c for c in _by_clip(plan)["610"]["changes"] if c["id"] == p[6])["new"]["dollars_amount"] = 10.005
+    _recorded(s, plan)
+    after = _city_rows()
+    after_dollars = _dollars_text(s["changed"])
+
+    # The file is ASCII: every sign outside it is written escaped, so no encoding can alter it.
+    raw = s["record"].read_bytes()
+    assert raw.isascii() and raw.endswith(b"\n")
+    rows = {row["id"]: row for line in _lines(s["record"]) if line["kind"] == "pending" for row in line["rows"]}
+    assert sorted(rows) == s["changed"]
+    for row_id, row in rows.items():
+        for column in ("title", "description", "is_consent", "sponsor", "topic"):
+            assert row["before"][column] == before[row_id][column], (row_id, column)
+            assert row["after"][column] == after[row_id][column], (row_id, column)
+        # The number is kept as text, as the column gives it.
+        assert row["before"]["dollars_amount"] == before_dollars[row_id]
+        assert row["after"]["dollars_amount"] == after_dollars[row_id]
+    assert rows[p[1]]["before"] == {"title": before[p[1]]["title"], "description": "", "is_consent": False,
+                                    "sponsor": ODD_SPONSOR, "dollars_amount": "1234567.89", "topic": ODD_TOPIC}
+    assert rows[p[2]]["before"]["description"] is None and rows[p[2]]["before"]["dollars_amount"] is None
+    assert rows[p[3]]["after"]["title"] == f"(ph)\t\tITEM 3.\n{_title(3)}"
+    assert rows[p[4]]["before"]["dollars_amount"] == "999.00" and rows[p[4]]["after"]["dollars_amount"] is None
+    assert rows[p[4]]["after"]["sponsor"] is None and "–" in rows[p[4]]["after"]["title"]
+    assert rows[p[6]]["after"]["dollars_amount"] == "10.01" and after_dollars[p[6]] == "10.01"
+
+    # And the undo puts every value back as it was, the number in the same digits.
+    undone = _undo(s, write=True)
+    assert undone["restored"] == 35 and undone["changed"] == 0
+    assert _city_rows() == before
+    assert _dollars_text(s["changed"]) == before_dollars
+
+
+def test_the_drill_apply_apply_again_undo_and_undo_again(year_2012):
+    s = year_2012
+    before = _city_rows()
+
+    first = _recorded(s)
+    assert (first["updated"], first["guard_refused"], len(first["faulted"])) == (35, 0, 0)
+    applied = _city_rows()
+    assert applied != before
+
+    # Apply again, as the script does, from a plan read anew: 0 rows, and no line more in the record.
+    again = _recorded(s)
+    assert (again["updated"], again["inserted"], again["meetings"]) == (0, 0, [])
+    assert _city_rows() == applied and len(_lines(s["record"])) == 6
+
+    said: list[str] = []
+    undone = _undo(s, said, write=True)
+    assert (undone["restored"], undone["already_before"], undone["changed"], undone["missing"]) == (35, 0, 0, 0)
+    assert undone["faulted"] == [] and undone["left"] == []
+    # All six columns of every row equal the snapshot taken before, and so does every other column.
+    after = _city_rows()
+    assert after == before
+    for row_id in s["changed"]:
+        assert {c: after[row_id][c] for c in _WRITTEN} == {c: before[row_id][c] for c in _WRITTEN}
+    assert said[0] == f"undo record={s['record']} lines=6 pending=3 committed=3 unreadable=0"
+    assert said[1:4] == [
+        f"2012-03-06 clip 610 meeting {s['p']['meeting']}: restored=5 already as before=0 changed since and left=0 "
+        "missing=0 never written by the apply=0 inserted and not undone=0",
+        f"2012-03-13 clip 611 meeting {s['q']['meeting']}: restored=20 already as before=0 changed since and left=0 "
+        "missing=0 never written by the apply=0 inserted and not undone=0",
+        f"2012-04-03 clip 612 meeting {s['r']['meeting']}: restored=10 already as before=0 changed since and left=0 "
+        "missing=0 never written by the apply=0 inserted and not undone=0"]
+    assert said[4] == ("meetings=3 rows restored=35 already as before=0 changed since and left=0 missing=0 "
+                       "never written by the apply=0 inserted and not undone=0 faulted=0")
+    assert said[5] == f"database size before={undone['bytes_before']} after={undone['bytes_after']} bytes"
+    assert len(said) == 6
+
+    # Undo again: 0 rows.
+    twice = _undo(s, write=True)
+    assert (twice["restored"], twice["already_before"], twice["changed"], twice["missing"]) == (0, 35, 0, 0)
+    assert _city_rows() == before
+    # The record is the apply's: an undo adds no line to it.
+    assert len(_lines(s["record"])) == 6
+
+
+def test_the_search_column_after_an_undo_is_what_it_was_before_the_apply(year_2012):
+    s = year_2012
+    before = {row_id: row["search_vector"] for row_id, row in _city_rows().items()}
+    _recorded(s)
+    applied = {row_id: row["search_vector"] for row_id, row in _city_rows().items()}
+    assert all(applied[row_id] != before[row_id] for row_id in s["changed"])
+    _undo(s, write=True)
+    assert {row_id: row["search_vector"] for row_id, row in _city_rows().items()} == before
+
+
+def test_undo_is_a_dry_run_unless_told_to_write_and_reads_in_a_read_only_transaction(year_2012, statements):
+    s = year_2012
+    _recorded(s)
+    applied = _checksum()
+    del statements[:]
+    said: list[str] = []
+    result = _undo(s, said)
+    assert _checksum() == applied
+    assert (result["write"], result["restored"], result["already_before"]) == (False, 35, 0)
+    assert said[1].startswith(f"2012-03-06 clip 610 meeting {s['p']['meeting']}: would restore=5 already as before=0 ")
+    assert said[4].startswith("meetings=3 rows to restore=35 already as before=0 ")
+    assert said[-1] == "nothing written; --yes writes" and len(said) == 6
+    # One connection a meeting, each declared read-only before anything else, and only SELECTs after.
+    assert len(statements) == 3
+    for made in statements:
+        assert made[0] == "SET TRANSACTION READ ONLY"
+        assert all(statement.startswith("SELECT") for statement in made[1:]) and len(made) > 1
+        assert not any("FOR UPDATE" in statement for statement in made)
+
+
+def test_undo_writes_one_transaction_a_meeting(year_2012, statements):
+    s = year_2012
+    _recorded(s)
+    del statements[:]
+    _undo(s, write=True)
+    writing = [made for made in statements if any(statement.startswith("UPDATE") for statement in made)]
+    assert len(writing) == 3
+    for made in writing:
+        # The rows are locked as they are read, so what was compared is what is written over.
+        assert "FOR UPDATE" in made[0] and made[0].startswith("SELECT")
+        assert sum(1 for statement in made if statement.startswith("UPDATE")) == 1
+
+
+def test_an_apply_interrupted_after_the_commit_and_before_the_committed_line_is_undone_from_its_pending_line(
+        year_2012, monkeypatch):
+    from docket.services import agenda_text
+
+    s = year_2012
+    before = _city_rows()
+    real = agenda_text._record_line
+
+    def dying(path, line):
+        if line["kind"] == "committed" and line["clip"] == "611":
+            raise _Killed()
+        return real(path, line)
+
+    monkeypatch.setattr(agenda_text, "_record_line", dying)
+    with pytest.raises(_Killed):
+        _recorded(s)
+    monkeypatch.setattr(agenda_text, "_record_line", real)
+
+    # R is whole; Q was committed and has only its pending line; P was never reached.
+    assert _kinds(s["record"]) == [("pending", "612"), ("committed", "612"), ("pending", "611")]
+    assert [line["clip"] for line in _lines(s["applied"])] == ["612"]
+    rows = _city_rows()
+    assert all(rows[s["q"][n]]["description"] == _title(n) + MAYOR for n in range(1, 21))
+    assert rows[s["p"][1]] == before[s["p"][1]]
+
+    # The dry run says so, and writes nothing.
+    said: list[str] = []
+    dry = _undo(s, said)
+    assert dry["restored"] == 30 and _city_rows() == rows
+    pending = _lines(s["record"])[2]
+    assert (f"2012-03-13 clip 611 meeting {s['q']['meeting']}: run {pending['run']} has a pending line and no "
+            "committed line; resolved by reading its rows") in said
+
+    # Equal to "after" means the commit happened: the meeting is put back.
+    undone = _undo(s, write=True)
+    assert (undone["restored"], undone["already_before"], undone["changed"]) == (30, 0, 0)
+    assert [m["pending_only"] for m in undone["meetings"]] == [[pending["run"]], []]
+    assert _city_rows() == before
+
+
+def test_an_apply_interrupted_before_the_commit_leaves_a_pending_line_and_undo_changes_nothing(
+        year_2012, monkeypatch):
+    from contextlib import contextmanager
+
+    from docket.services import agenda_text
+
+    s = year_2012
+    before = _city_rows()
+    real_db, real_apply = agenda_text.db, agenda_text._apply_meeting
+
+    @contextmanager
+    def dying():
+        with real_db() as conn:
+            yield conn
+            raise _Killed()  # the statement has run; the commit has not
+
+    def apply_meeting(meeting, *args, **kwargs):
+        if meeting["clip"] == "611":
+            monkeypatch.setattr(agenda_text, "db", dying)
+        return real_apply(meeting, *args, **kwargs)
+
+    monkeypatch.setattr(agenda_text, "_apply_meeting", apply_meeting)
+    with pytest.raises(_Killed):
+        _recorded(s)
+    monkeypatch.setattr(agenda_text, "db", real_db)
+    monkeypatch.setattr(agenda_text, "_apply_meeting", real_apply)
+
+    assert _kinds(s["record"]) == [("pending", "612"), ("committed", "612"), ("pending", "611")]
+    rows = _city_rows()
+    # Q's rows are as they were: equal to "before".
+    assert all(rows[s["q"][n]] == before[s["q"][n]] for n in range(1, 21))
+
+    undone = _undo(s, write=True, meeting_id=s["q"]["meeting"])
+    assert (undone["restored"], undone["already_before"], undone["changed"], undone["missing"]) == (0, 20, 0, 0)
+    assert _city_rows() == rows
+
+    # The run made again writes Q and P; the record then holds two pending lines for Q and one committed.
+    again = _recorded(s)
+    assert again["updated"] == 25
+    assert _kinds(s["record"])[3:] == [("pending", "611"), ("committed", "611"), ("pending", "610"),
+                                       ("committed", "610")]
+    whole = _undo(s, write=True)
+    assert (whole["restored"], whole["changed"]) == (35, 0)
+    assert _city_rows() == before
+
+
+def test_a_meeting_that_faulted_and_rolled_back_leaves_a_pending_line_and_nothing_to_undo(year_2012):
+    s = year_2012
+    before = _city_rows()
+    plan = _plan_2012(s)
+    # A title may not be empty of a value: Q's statement fails and the meeting is rolled back.
+    _by_clip(plan)["611"]["changes"][3]["new"]["title"] = None
+    said: list[str] = []
+    result = _recorded(s, plan, said)
+    assert (result["updated"], [f["clip"] for f in result["faulted"]]) == (15, ["611"])
+    assert any(line.startswith("2012-03-13 clip 611 FAULT, rolled back: ") for line in said)
+    assert _kinds(s["record"]) == [("pending", "612"), ("committed", "612"), ("pending", "611"), ("pending", "610"),
+                                   ("committed", "610")]
+    assert [line["clip"] for line in _lines(s["applied"])] == ["612", "610"]
+    rows = _city_rows()
+    assert all(rows[s["q"][n]] == before[s["q"][n]] for n in range(1, 21))
+
+    one = _undo(s, write=True, meeting_id=s["q"]["meeting"])
+    assert (one["restored"], one["already_before"], one["changed"]) == (0, 20, 0)
+    assert _city_rows() == rows
+    undone = _undo(s, write=True)
+    assert (undone["restored"], undone["already_before"], undone["changed"]) == (15, 20, 0)
+    assert _city_rows() == before
+
+
+@pytest.mark.parametrize("column, value", [
+    ("title", "ITEM 6.\nRetitled by an admin after the apply"), ("description", None), ("is_consent", True),
+    ("sponsor", "another hand"), ("dollars_amount", "125000.01"), ("topic", "a topic set by hand")])
+def test_undo_leaves_and_lists_a_row_another_hand_changed_after_the_apply(year_2012, column, value):
+    s = year_2012
+    before = _city_rows()
+    _recorded(s)
+    row_id = s["p"][6]
+    applied = _city_rows()[row_id]
+    assert applied[column] != value
+    _set([row_id], **{column: value})
+    changed = _city_rows()[row_id]
+
+    said: list[str] = []
+    undone = _undo(s, said, write=True)
+    assert (undone["restored"], undone["changed"], undone["missing"]) == (34, 1, 0)
+    assert undone["left"] == [{"id": row_id, "meeting_id": s["p"]["meeting"], "clip": "610", "why": "changed"}]
+    assert f"left: item {row_id} of clip 610 changed since the apply" in said
+    after = _city_rows()
+    # The row is as the other hand left it, every column of it; every other row is back.
+    assert after[row_id] == changed
+    assert {i: r for i, r in after.items() if i != row_id} == {i: r for i, r in before.items() if i != row_id}
+
+
+def test_undo_lists_a_row_that_is_gone(year_2012):
+    s = year_2012
+    _recorded(s)
+    with db_cursor() as cur:
+        cur.execute("DELETE FROM agenda_items WHERE id = %s", (s["p"][6],))
+    said: list[str] = []
+    undone = _undo(s, said, write=True)
+    assert (undone["restored"], undone["changed"], undone["missing"]) == (34, 0, 1)
+    assert f"left: item {s['p'][6]} of clip 610 is missing" in said
+
+
+def test_undo_never_touches_a_row_the_applys_guard_left_alone(year_2012):
+    s = year_2012
+    p = s["p"]
+    plan = _plan_2012(s)
+    planned = next(c for c in _by_clip(plan)["610"]["changes"] if c["id"] == p[6])
+    # Another hand retitles the row between the plan and the write: the apply's guard leaves it.
+    _set([p[6]], title="ITEM 6.\nRetitled by an admin since the plan was read")
+    before = _city_rows()
+    result = _recorded(s, plan)
+    assert (result["updated"], result["guard_refused"]) == (34, 1)
+    committed = next(line for line in _lines(s["record"]) if line["kind"] == "committed" and line["clip"] == "610")
+    assert committed["left_alone"] == [p[6]] and p[6] not in committed["updated"]
+
+    # Even when the row then comes to hold exactly what the apply would have written, it was not the
+    # apply that wrote it: it is not in the committed line's updated ids and is never undone.
+    _set([p[6]], **planned["new"])
+    held = _city_rows()[p[6]]
+    said: list[str] = []
+    undone = _undo(s, said, write=True)
+    assert (undone["restored"], undone["never_written"], undone["changed"]) == (34, 1, 0)
+    after = _city_rows()
+    assert after[p[6]] == held
+    assert {i: r for i, r in after.items() if i != p[6]} == {i: r for i, r in before.items() if i != p[6]}
+    assert any(line.startswith("2012-03-06 clip 610 ") and "never written by the apply=1" in line for line in said)
+
+
+def test_with_a_record_the_guard_reads_all_six_columns_and_without_one_it_reads_what_it_did(year_2012, tmp_path):
+    """The record's "before" must be what the row held when it was written over: with a record a row
+    whose sponsor, figure, topic or consent mark changed since the plan was read is left alone."""
+    s = year_2012
+    p = s["p"]
+    plan = _plan_2012(s)
+    _set([p[1]], sponsor="set by enrichment since the plan was read")
+    _set([p[2]], is_consent=True)
+    _set([p[4]], dollars_amount="1000.00")
+    _set([p[6]], topic="set since the plan was read")
+    held = _city_rows()
+    result = _recorded(s, plan)
+    assert (result["updated"], result["guard_refused"]) == (31, 4)
+    committed = next(line for line in _lines(s["record"]) if line["kind"] == "committed" and line["clip"] == "610")
+    assert committed["left_alone"] == sorted(p[n] for n in (1, 2, 4, 6)) and committed["updated"] == [p[3]]
+    rows = _city_rows()
+    assert all(rows[p[n]] == held[p[n]] for n in (1, 2, 4, 6))
+    # The applied file names them as refused, as it names any row the guard leaves.
+    assert next(line for line in _lines(s["applied"]) if line["clip"] == "610")["refused"] == committed["left_alone"]
+
+    # Without a record the guard is the one it was: title and description, and the four rows are written.
+    again = _apply(plan, tmp_path / "applied-no-record.jsonl")
+    assert (again["updated"], again["guard_refused"]) == (4, 31)
+    assert _city_rows()[p[1]]["sponsor"] == "the Mayor"
+
+
+def test_undo_interrupted_part_way_and_run_again_restores_the_rest(year_2012, monkeypatch):
+    from docket.services import agenda_text
+
+    s = year_2012
+    before = _city_rows()
+    _recorded(s)
+    applied = _city_rows()
+    real = agenda_text._restore_rows
+    calls: list[int] = []
+
+    def dying(cur, meeting_id, values):
+        calls.append(meeting_id)
+        if len(calls) == 2:
+            # The second meeting's statement has run and its transaction is not yet committed.
+            real(cur, meeting_id, values)
+            raise _Killed()
+        return real(cur, meeting_id, values)
+
+    monkeypatch.setattr(agenda_text, "_restore_rows", dying)
+    with pytest.raises(_Killed):
+        _undo(s, write=True)
+    monkeypatch.setattr(agenda_text, "_restore_rows", real)
+    # The undo goes back through the record: P first, then Q, which was cut short and rolled back.
+    assert calls == [s["p"]["meeting"], s["q"]["meeting"]]
+    rows = _city_rows()
+    assert all(rows[s["p"][n]] == before[s["p"][n]] for n in range(1, 7))
+    assert all(rows[s["q"][n]] == applied[s["q"][n]] for n in range(1, 21))
+    assert all(rows[s["r"][n]] == applied[s["r"][n]] for n in range(1, 11))
+
+    again = _undo(s, write=True)
+    assert (again["restored"], again["already_before"], again["changed"]) == (30, 5, 0)
+    assert _city_rows() == before
+
+
+def test_undo_of_one_meeting_touches_only_that_meeting(year_2012):
+    s = year_2012
+    before = _city_rows()
+    _recorded(s)
+    applied = _city_rows()
+    said: list[str] = []
+    undone = _undo(s, said, write=True, meeting_id=s["q"]["meeting"])
+    assert (undone["restored"], [m["meeting_id"] for m in undone["meetings"]]) == (20, [s["q"]["meeting"]])
+    rows = _city_rows()
+    assert all(rows[s["q"][n]] == before[s["q"][n]] for n in range(1, 21))
+    assert {i: r for i, r in rows.items() if i not in set(s["q"].values())} == {
+        i: r for i, r in applied.items() if i not in set(s["q"].values())}
+    assert len(said) == 4 and said[2].startswith("meetings=1 rows restored=20 ")
+    # A meeting the record does not name is refused, and so is a record that does not exist.
+    with pytest.raises(ValueError, match="names no meeting 999999999"):
+        _undo(s, write=True, meeting_id=999999999)
+    from docket.services.agenda_text import undo_record
+
+    with pytest.raises(ValueError, match="no-such-record.jsonl"):
+        undo_record(s["record"].parent / "no-such-record.jsonl", report=[].append)
+    assert _city_rows() == rows
+
+
+def test_undo_reads_a_record_that_already_holds_an_earlier_run(year_2012):
+    s = year_2012
+    p = s["p"]
+    before = _city_rows()
+    plan = _plan_2012(s)
+    stored_title = before[p[6]]["title"]
+    _set([p[6]], title="ITEM 6.\nRetitled by an admin since the plan was read")
+    first = _recorded(s, plan)
+    assert (first["updated"], first["guard_refused"]) == (34, 1)
+    # The admin puts the title back; a second run, into the same record, writes that one row.
+    _set([p[6]], title=stored_title)
+    second = _recorded(s)
+    assert (second["updated"], second["run"] != first["run"]) == (1, True)
+    assert _kinds(s["record"])[6:] == [("pending", "610"), ("committed", "610")]
+    assert [line["clip"] for line in _lines(s["applied"])] == ["612", "611", "610", "610"]
+
+    said: list[str] = []
+    undone = _undo(s, said, write=True)
+    assert (undone["restored"], undone["never_written"], undone["changed"]) == (35, 0, 0)
+    assert said[0] == f"undo record={s['record']} lines=8 pending=4 committed=4 unreadable=0"
+    assert _city_rows() == before
+
+
+def test_undo_takes_the_newest_line_first_when_two_runs_wrote_one_row(year_2012):
+    s = year_2012
+    p = s["p"]
+    before = _city_rows()
+    _recorded(s)
+    first = _city_rows()[p[6]]
+    # A second run writes the same row again, over what the first wrote.
+    plan = _plan_2012(s)
+    assert plan["totals"]["rows_to_change"] == 0
+    old = {column: first[column] for column in _WRITTEN}
+    _by_clip(plan)["610"]["changes"].append({
+        "id": p[6], "outcome": "matched_text", "processing_status": "completed", "old": old,
+        "new": {**old, "title": old["title"] + " (second run)", "topic": "second"}})
+    assert _recorded(s, plan)["updated"] == 1
+    assert _city_rows()[p[6]]["topic"] == "second"
+
+    undone = _undo(s, write=True)
+    # The row is one row restored, through both lines, to what it held before the first.
+    assert (undone["restored"], undone["changed"], undone["already_before"]) == (35, 0, 0)
+    assert _city_rows() == before
+
+
+def test_an_undo_then_a_second_apply_into_the_same_record_is_undone_once(year_2012):
+    s = year_2012
+    before = _city_rows()
+    _recorded(s)
+    applied = _city_rows()
+    assert _undo(s, write=True)["restored"] == 35
+    assert _recorded(s)["updated"] == 35
+    assert _city_rows() == applied and len(_lines(s["record"])) == 12
+
+    dry = _undo(s)
+    # The dry run counts each row once, as the write does.
+    assert (dry["restored"], dry["already_before"], dry["changed"]) == (35, 0, 0)
+    undone = _undo(s, write=True)
+    assert (undone["restored"], undone["already_before"], undone["changed"]) == (35, 0, 0)
+    assert _city_rows() == before
+
+
+def test_undo_does_not_delete_a_row_the_apply_inserted_and_lists_it(written_by_ai, tmp_path):
+    s = written_by_ai
+    s["applied"], s["record"] = tmp_path / "applied.jsonl", tmp_path / "record.jsonl"
+    before = _city_rows()
+    from docket.services.agenda_text import apply_window, undo_record
+
+    result = apply_window(_plan(s), s["applied"], report=[].append, record_path=s["record"])
+    assert (result["updated"], result["inserted"]) == (28, 1)
+    lines = _lines(s["record"])
+    pending = next(line for line in lines if line["kind"] == "pending" and line["clip"] == "1993")
+    committed = next(line for line in lines if line["kind"] == "committed" and line["clip"] == "1993")
+    assert pending["inserts"] == ["agenda-1993-52"] and len(committed["inserted"]) == 1
+    inserted = committed["inserted"][0]
+
+    said: list[str] = []
+    undone = undo_record(s["record"], write=True, report=said.append)
+    assert (undone["restored"], undone["inserted_not_undone"], undone["changed"]) == (28, 1, 0)
+    assert f"not undone: item {inserted} of clip 1993 was inserted by the apply" in said
+    assert any(line.startswith("2026-06-02 clip 1993 ") and line.endswith("inserted and not undone=1")
+               for line in said)
+    after = _city_rows()
+    # The inserted row stands as inserted; every row that was there is back.
+    assert set(after) == set(before) | {inserted}
+    assert {i: r for i, r in after.items() if i != inserted} == before
+    assert after[inserted]["description"] == _title(52) + MAYOR
+
+
+def test_undo_does_not_delete_the_items_given_to_a_meeting_that_had_none(empty, tmp_path):
+    s = empty
+    applied, record = tmp_path / "applied.jsonl", tmp_path / "record.jsonl"
+    before = _city_rows()
+    from docket.services.agenda_text import apply_window, undo_record
+
+    result = apply_window(_plan_empty(s, insert_empty=True), applied, report=[].append, record_path=record)
+    assert (result["inserted"], result["updated"]) == (3, 2)
+    pending = next(line for line in _lines(record) if line["kind"] == "pending" and line["clip"] == "1710")
+    assert pending["rows"] == [] and pending["inserts"] == ["agenda-1710-1", "agenda-1710-2", "agenda-1710-3"]
+    said: list[str] = []
+    undone = undo_record(record, write=True, report=said.append)
+    assert (undone["restored"], undone["inserted_not_undone"]) == (2, 3)
+    assert len(_meeting_rows(s["none"])) == 3
+    assert sum(1 for line in said if line.startswith("not undone: item ")) == 3
+    after = _city_rows()
+    assert {i: r for i, r in after.items() if i in before} == before
+
+
+def test_undo_lists_the_items_an_interrupted_apply_may_have_inserted(empty, tmp_path, monkeypatch):
+    from docket.services import agenda_text
+
+    s = empty
+    applied, record = tmp_path / "applied.jsonl", tmp_path / "record.jsonl"
+    real = agenda_text._record_line
+
+    def dying(path, line):
+        if line["kind"] == "committed" and line["clip"] == "1710":
+            raise _Killed()
+        return real(path, line)
+
+    monkeypatch.setattr(agenda_text, "_record_line", dying)
+    with pytest.raises(_Killed):
+        agenda_text.apply_window(_plan_empty(s, insert_empty=True), applied, report=[].append, record_path=record)
+    monkeypatch.setattr(agenda_text, "_record_line", real)
+    assert len(_meeting_rows(s["none"])) == 3
+    said: list[str] = []
+    undone = agenda_text.undo_record(record, write=True, report=said.append)
+    assert undone["inserted_not_undone"] == 3 and len(_meeting_rows(s["none"])) == 3
+    run = _lines(record)[-1]["run"]
+    assert sum(1 for line in said if line.startswith("not undone: item ")
+               and line.endswith(f"of clip 1710 may have been inserted by an interrupted apply (run {run})")) == 3
+
+
+def test_a_failing_append_to_the_applied_file_no_longer_loses_the_meeting(year_2012, tmp_path):
+    """`D246` part (a): the text is written, the applied file cannot be, and the record names the meeting."""
+    s = year_2012
+    before = _city_rows()
+    s["applied"] = tmp_path / "no-such-directory" / "applied.jsonl"
+    said: list[str] = []
+    result = _recorded(s, said=said)
+    # R was written and is in the record, whole; the run stops there, with the other two unwritten.
+    assert _kinds(s["record"]) == [("pending", "612"), ("committed", "612")]
+    assert (result["updated"], result["meetings"], result["meetings_left"]) == (10, [], ["611", "610"])
+    assert result["stopped_for_file"] == "applied"
+    stopped = next(line for line in said if line.startswith("STOPPED: "))
+    assert stopped.startswith(f"STOPPED: the --applied file {s['applied']} could not be written (")
+    assert stopped.endswith("); 2012-04-03 clip 612 is written and the record names it; meetings left=2: "
+                            "clip 611, clip 610")
+    assert "2012-04-03 clip 612 updated=10 inserted=0 left alone by the guard=0" in said
+    assert "meetings applied=1 faulted=0 rows updated=10 items inserted=0 rows left alone by the guard=0" in said
+    rows = _city_rows()
+    assert all(rows[s["r"][n]]["description"] is not None for n in range(1, 11))
+    # The committed line holds everything the applied line would have held.
+    committed = _lines(s["record"])[1]
+    assert (committed["slug"], committed["clip"], committed["date"], len(committed["updated"])) == (
+        SLUG, "612", "2012-04-03", 10)
+    assert _undo(s, write=True)["restored"] == 10
+    assert _city_rows() == before
+
+
+def test_without_a_record_a_failing_append_to_the_applied_file_raises_as_it_did(year_2012, tmp_path):
+    s = year_2012
+    with pytest.raises(FileNotFoundError):
+        _apply(_plan_2012(s), tmp_path / "no-such-directory" / "applied.jsonl")
+
+
+def test_a_record_that_cannot_be_written_refuses_the_apply_before_any_row_is_written(year_2012, tmp_path):
+    s = year_2012
+    before = _checksum()
+    s["record"] = tmp_path / "no-such-directory" / "record.jsonl"
+    said: list[str] = []
+    result = _recorded(s, said=said)
+    assert (result["refused"], result["updated"], result["meetings"]) == ("record", 0, [])
+    assert said[-1].startswith(f"REFUSED: the record {s['record']} cannot be written: ")
+    assert said[-1].endswith("; nothing written") and len(said) == 2
+    assert _checksum() == before and not s["applied"].exists()
+
+
+@pytest.mark.parametrize("kind, written, state", [
+    ("pending", 10, "is not written"),
+    ("committed", 30, "is written and its committed line is not in the record; undo reads its pending line")])
+def test_a_record_line_that_cannot_be_written_stops_the_run(year_2012, monkeypatch, kind, written, state):
+    from docket.services import agenda_text
+
+    s = year_2012
+    before = _city_rows()
+    real = agenda_text._record_line
+
+    def full(path, line):
+        if line["kind"] == kind and line["clip"] == "611":
+            raise OSError(28, "No space left on device")
+        return real(path, line)
+
+    monkeypatch.setattr(agenda_text, "_record_line", full)
+    said: list[str] = []
+    result = _recorded(s, said=said)
+    monkeypatch.setattr(agenda_text, "_record_line", real)
+    assert (result["updated"], result["stopped_for_file"]) == (written, "record")
+    stopped = next(line for line in said if line.startswith("STOPPED: "))
+    assert stopped.startswith(f"STOPPED: the record {s['record']} could not be written (")
+    assert f"); 2012-03-13 clip 611 {state}; meetings left=" in stopped
+    assert stopped.endswith("meetings left=2: clip 611, clip 610" if kind == "pending" else "meetings left=1: clip 610")
+    # P is never written, and Q's line is not in the applied file either way.
+    rows = _city_rows()
+    assert rows[s["p"][1]] == before[s["p"][1]]
+    assert [line["clip"] for line in _lines(s["applied"])] == ["612"]
+    assert result["meetings_left"] == (["611", "610"] if kind == "pending" else ["610"])
+    assert _undo(s, write=True)["restored"] == written
+    assert _city_rows() == before
+
+
+def test_a_torn_last_line_of_the_record_is_kept_apart_and_not_read(year_2012):
+    s = year_2012
+    before = _city_rows()
+    # A run that died while it wrote a line: the file ends in half a line.
+    s["record"].write_text('{"kind": "pending", "run": "an earlier run", "slug": "' + SLUG + '", "meeting_i')
+    _recorded(s)
+    text = s["record"].read_text().splitlines()
+    assert len(text) == 7 and text[0].endswith('"meeting_i') and text[1].startswith('{"kind": "pending"')
+    said: list[str] = []
+    undone = _undo(s, said, write=True)
+    assert said[0] == f"undo record={s['record']} lines=7 pending=3 committed=3 unreadable=1"
+    assert undone["restored"] == 35 and undone["record"]["unreadable"] == 1
+    assert _city_rows() == before
+
+
+def test_apply_without_a_record_returns_and_says_what_it_did(year_2012):
+    s = year_2012
+    said: list[str] = []
+    result = _apply(_plan_2012(s), s["applied"], said)
+    assert list(result) == ["refused", "bytes_before", "bytes_after", "meetings", "updated", "inserted",
+                            "guard_refused", "faulted", "stopped_for_size", "meetings_left"]
+    assert said == [
+        f"database size before={result['bytes_before']} bytes",
+        "2012-04-03 clip 612 updated=10 inserted=0 left alone by the guard=0",
+        "2012-03-13 clip 611 updated=20 inserted=0 left alone by the guard=0",
+        "2012-03-06 clip 610 updated=5 inserted=0 left alone by the guard=0",
+        "meetings applied=3 faulted=0 rows updated=35 items inserted=0 rows left alone by the guard=0",
+        f"database size before={result['bytes_before']} after={result['bytes_after']} bytes"]
+    assert not s["record"].exists()
+
+
+# --- held by ruling ------------------------------------------------------------------
+
+
+def test_a_meeting_the_ruling_holds_is_skipped_as_held_by_ruling(year_2012):
+    s = year_2012
+    plain = _plan_2012(s)
+    plan = _plan_2012(s, hold_clips=("611", "999"))
+    q = _by_clip(plan)["611"]
+    assert (q["status"], q["reason"], q["changes"], q["unmatched"], q["marker_rows"]) == (
+        "skipped", "held by ruling", [], [], 0)
+    assert plan["totals"]["meetings_skipped"] == {"held by ruling": 1}
+    # It is left out of the plan whole: no row of it is counted.
+    assert (plan["totals"]["rows_to_change"], plan["totals"]["marker_rows"]) == (15, 16)
+    assert (plain["totals"]["rows_to_change"], plain["totals"]["marker_rows"]) == (35, 36)
+    # The other meetings are planned as they were.
+    for clip in ("610", "612"):
+        assert _by_clip(plan)[clip] == _by_clip(plain)[clip]
+    # With no clip named the plan is what it was.
+    assert _plan_2012(s, hold_clips=()) == plain
+    result = _recorded(s, plan)
+    assert result["updated"] == 15 and _city_rows()[s["q"][1]]["description"] is None
+
+
+def test_the_file_of_held_clips_is_one_clip_a_line(tmp_path):
+    from docket.services.agenda_text import read_hold_clips
+
+    path = tmp_path / "hold.txt"
+    path.write_text("# held by the ruling of 2027-01-04\n611\n\n  488  \n611\n")
+    assert read_hold_clips(path) == ["611", "488"]
+    path.write_text("611\nclip 488\n")
+    with pytest.raises(ValueError, match="line 2"):
+        read_hold_clips(path)
+    with pytest.raises(ValueError, match="no-such-file"):
+        read_hold_clips(tmp_path / "no-such-file")
+
+
+# --- check ---------------------------------------------------------------------------
+
+
+_NOTHING_LEFT = {"addendum": 0, "clerk_note": 1, "gap": 0, "differs": 0}
+
+
+def test_check_counts_per_year_what_holds_agenda_text_and_what_was_left_before_and_after_an_apply(year_2012):
+    s = year_2012
+    before = _check_2012(s)
+    assert (before["slug"], before["since"], before["until"], before["meetings"]) == (
+        SLUG, SINCE_2012, UNTIL_2012, 3)
+    assert before["record"] is None and list(before["by_year"]) == [2012]
+    assert before["by_year"][2012] == {
+        "meetings": 3, "marker_rows": 36, "holding": 0, "to_change": 35, "withheld": 0,
+        "rows_by_code": _NOTHING_LEFT, "no_text_to_write": 0, "in_skipped_meetings": 0, "skipped": {},
+        "other_rows_to_change": 0, "items_to_insert": 0}
+    _recorded(s)
+    after = _check_2012(s)
+    assert after["by_year"][2012] == {**before["by_year"][2012], "holding": 35, "to_change": 0}
+    # Every row with a marker is in one count and one only.
+    year = after["by_year"][2012]
+    assert year["marker_rows"] == (year["holding"] + year["to_change"] + year["withheld"]
+                                   + sum(year["rows_by_code"].values()) + year["no_text_to_write"]
+                                   + year["in_skipped_meetings"])
+
+
+def test_check_counts_the_rows_of_skipped_meetings_and_of_the_guard_apart(clean, tmp_path):
+    s = _guarded(tmp_path)
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+        meeting = _meeting(cur, city, "620", date(2011, 5, 3))
+        for n in range(1, 5):
+            _player(cur, meeting, f"ITEM {n}.", _title(n))
+        _row(cur, meeting, "ROLL CALL")
+    from docket.services.agenda_text import check_window
+
+    found = check_window(SLUG, date(2011, 1, 1), UNTIL_2012, s["cache"], hold_clips=("601",))
+    assert list(found["by_year"]) == [2011, 2012]
+    assert found["by_year"][2011] == {
+        "meetings": 1, "marker_rows": 4, "holding": 0, "to_change": 0, "withheld": 0,
+        "rows_by_code": {"addendum": 0, "clerk_note": 0, "gap": 0, "differs": 0}, "no_text_to_write": 0,
+        "in_skipped_meetings": 4, "skipped": {"not fetched": {"meetings": 1, "marker_rows": 4}},
+        "other_rows_to_change": 0, "items_to_insert": 0}
+    year = found["by_year"][2012]
+    # G: 12 rows, two shifted (differs), three bare markers withheld, seven to change. H is held.
+    assert (year["meetings"], year["marker_rows"], year["to_change"], year["withheld"]) == (2, 72, 7, 3)
+    assert year["rows_by_code"] == {"addendum": 0, "clerk_note": 0, "gap": 0, "differs": 2}
+    assert year["in_skipped_meetings"] == 60
+    assert year["skipped"] == {"held by ruling": {"meetings": 1, "marker_rows": 60}}
+
+
+def test_check_with_a_record_says_whether_every_committed_row_still_holds_what_the_apply_wrote(year_2012):
+    s = year_2012
+    _recorded(s)
+    whole = _check_2012(s, record_path=s["record"])["record"]
+    assert whole == {
+        "lines": 6, "pending": 3, "committed": 3, "unreadable": 0, "outside_window": 0,
+        "by_year": {2012: {"committed_rows": 35, "hold_after": 35, "hold_before": 0, "hold_neither": 0,
+                           "missing": 0}},
+        "not_after": [], "pending_only": [], "whole": True}
+
+    # One row changed by another hand, one put back to what it held, one deleted.
+    p, q = s["p"], s["q"]
+    _set([p[6]], topic="set by another hand after the apply")
+    pending = next(line for line in _lines(s["record"]) if line["kind"] == "pending" and line["clip"] == "611")
+    row = next(row for row in pending["rows"] if row["id"] == q[1])
+    _set([q[1]], **row["before"])
+    with db_cursor() as cur:
+        cur.execute("DELETE FROM agenda_items WHERE id = %s", (q[2],))
+    found = _check_2012(s, record_path=s["record"])["record"]
+    assert found["by_year"] == {2012: {"committed_rows": 35, "hold_after": 32, "hold_before": 1, "hold_neither": 1,
+                                       "missing": 1}}
+    assert found["whole"] is False
+    assert sorted((r["id"], r["clip"], r["date"], r["holds"]) for r in found["not_after"]) == sorted([
+        (p[6], "610", "2012-03-06", "neither"), (q[1], "611", "2012-03-13", "before"),
+        (q[2], "611", "2012-03-13", "missing")])
+
+
+def test_check_reports_a_pending_line_with_no_committed_line(year_2012, monkeypatch):
+    from docket.services import agenda_text
+
+    s = year_2012
+    real = agenda_text._record_line
+
+    def dying(path, line):
+        if line["kind"] == "committed" and line["clip"] == "611":
+            raise _Killed()
+        return real(path, line)
+
+    monkeypatch.setattr(agenda_text, "_record_line", dying)
+    with pytest.raises(_Killed):
+        _recorded(s)
+    monkeypatch.setattr(agenda_text, "_record_line", real)
+    found = _check_2012(s, record_path=s["record"])["record"]
+    run = _lines(s["record"])[0]["run"]
+    assert found["pending_only"] == [{"meeting_id": s["q"]["meeting"], "clip": "611", "date": "2012-03-13",
+                                      "run": run, "rows": 20, "hold_after": 20, "hold_before": 0,
+                                      "hold_neither": 0, "missing": 0, "named_later": 0}]
+    # Rows were written that no committed line names: the record is not whole.
+    assert found["whole"] is False and found["by_year"][2012]["committed_rows"] == 10
+    # Once the undo has put them back the pending line stands, and its rows hold what they held.
+    _undo(s, write=True, meeting_id=s["q"]["meeting"])
+    after = _check_2012(s, record_path=s["record"])["record"]
+    assert (after["pending_only"][0]["hold_after"], after["pending_only"][0]["hold_before"]) == (0, 20)
+    assert after["whole"] is True
+
+
+def test_check_leaves_out_record_lines_of_another_window_or_city(year_2012):
+    s = year_2012
+    _recorded(s)
+    from docket.services.agenda_text import check_window
+
+    found = check_window(SLUG, date(2012, 4, 1), UNTIL_2012, s["cache"], record_path=s["record"])["record"]
+    assert (found["lines"], found["outside_window"]) == (6, 4)
+    assert found["by_year"] == {2012: {"committed_rows": 10, "hold_after": 10, "hold_before": 0, "hold_neither": 0,
+                                       "missing": 0}}
+
+
+def test_check_reads_in_read_only_transactions_and_writes_nothing(year_2012, statements, monkeypatch):
+    from psycopg2.extras import RealDictCursor
+
+    from docket.services import agenda_text
+
+    s = year_2012
+    _recorded(s)
+    made: list[str] = []
+
+    class RecordingDict(RealDictCursor):
+        def execute(self, query, vars=None):
+            made.append(" ".join((query if isinstance(query, str) else query.decode()).split()))
+            return super().execute(query, vars)
+
+    monkeypatch.setattr(agenda_text.psycopg2.extras, "RealDictCursor", RecordingDict)
+    before = _checksum()
+    del statements[:]
+    _check_2012(s, record_path=s["record"])
+    assert _checksum() == before
+    # Every connection check opens is declared read-only before anything else and only SELECTs after.
+    opened = [o for o in statements if o]
+    assert opened and all(o[0] == "SET TRANSACTION READ ONLY" for o in opened)
+    assert all(statement.startswith("SELECT") for o in opened for statement in o[1:])
+    assert made[0] == "SET TRANSACTION READ ONLY" and all(m.startswith(("SELECT", "SET TRANSACTION READ ONLY"))
+                                                           for m in made)
+    with pytest.raises(ValueError, match="no_such_city"):
+        agenda_text.check_window("no_such_city", SINCE_2012, UNTIL_2012, s["cache"])
+
+
+# --- the command line: --record, --hold-clips, undo and check -------------------------
+
+
+def _recorded_args(s: dict, *more: str) -> list[str]:
+    return ["apply", *_args_2012(s), "--applied", str(s["applied"]), "--record", str(s["record"]), *more]
+
+
+@pytest.mark.parametrize("command, flags", [
+    ("apply", ["--record", "--hold-clips"]), ("dry-run", ["--hold-clips"]),
+    ("undo", ["--record", "--meeting-id", "--yes"]),
+    ("check", ["--city", "--since", "--until", "--cache", "--record", "--minutes-cache", "--skip-agenda-flag",
+               "--hold-clips"])])
+def test_script_help_names_the_arguments_of_the_record_undo_and_check(capsys, command, flags):
+    with pytest.raises(SystemExit) as exit_:
+        _script_main()([command, "--help"])
+    assert exit_.value.code == 0
+    printed = capsys.readouterr().out
+    assert all(flag in printed for flag in flags)
+    if command == "dry-run":
+        assert "--record" not in printed
+
+
+def test_script_apply_with_a_record_writes_only_with_yes(year_2012, capsys):
+    s = year_2012
+    before = _checksum()
+    assert _script_main()(_recorded_args(s)) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "nothing written; --yes writes" in lines
+    assert _checksum() == before and not s["record"].exists() and not s["applied"].exists()
+    assert _script_main()(_recorded_args(s, "--yes")) == 0
+    lines = capsys.readouterr().out.splitlines()
+    run = _lines(s["record"])[0]["run"]
+    assert f"record={s['record']} run={run}" in lines
+    assert "meetings applied=3 faulted=0 rows updated=35 items inserted=0 rows left alone by the guard=0" in lines
+    assert len(_lines(s["record"])) == 6 and len(_lines(s["applied"])) == 3
+
+
+def test_script_passes_the_record_on_only_when_given(year_2012, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    s = year_2012
+    calls: list[tuple] = []
+    real = agenda_text.apply_window
+
+    def recording(*args, **kwargs):
+        calls.append((len(args), sorted(kwargs)))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(agenda_text, "apply_window", recording)
+    assert _script_main()(["apply", *_args_2012(s), "--applied", str(s["applied"]), "--yes"]) == 0
+    assert not s["record"].exists()
+    _delete_cities()
+    _year_2012(s["cache"].parent)
+    assert _script_main()(_recorded_args(s, "--yes")) == 0
+    # Without --record the service is called exactly as it was before the record existed.
+    assert calls == [(2, ["report"]), (2, ["record_path", "report"])]
+    capsys.readouterr()
+
+
+def test_script_apply_exits_1_when_a_file_stops_the_run(year_2012, tmp_path, capsys):
+    s = year_2012
+    s["applied"] = tmp_path / "no-such-directory" / "applied.jsonl"
+    assert _script_main()(_recorded_args(s, "--yes")) == 1
+    assert any(line.startswith("STOPPED: the --applied file ") for line in capsys.readouterr().out.splitlines())
+    s["record"] = tmp_path / "no-such-directory" / "record.jsonl"
+    assert _script_main()(_recorded_args(s, "--yes")) == 1
+    assert any(line.startswith("REFUSED: the record ") for line in capsys.readouterr().out.splitlines())
+
+
+def test_script_undo_writes_only_with_yes_and_prints_what_it_did(year_2012, capsys):
+    s = year_2012
+    before = _city_rows()
+    assert _script_main()(_recorded_args(s, "--yes")) == 0
+    applied = _checksum()
+    capsys.readouterr()
+
+    assert _script_main()(["undo", "--record", str(s["record"])]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert _checksum() == applied
+    assert lines[0] == f"undo record={s['record']} lines=6 pending=3 committed=3 unreadable=0"
+    assert lines[-2].startswith("meetings=3 rows to restore=35 ") and lines[-1] == "nothing written; --yes writes"
+
+    assert _script_main()(["undo", "--record", str(s["record"]), "--meeting-id", str(s["q"]["meeting"]), "--yes"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[1].startswith(f"2012-03-13 clip 611 meeting {s['q']['meeting']}: restored=20 ")
+    assert lines[2].startswith("meetings=1 rows restored=20 ") and lines[3].startswith("database size before=")
+    assert len(lines) == 4
+
+    assert _script_main()(["undo", "--record", str(s["record"]), "--yes"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[-2].startswith("meetings=3 rows restored=15 already as before=20 ")
+    assert _city_rows() == before
+
+    # A record that does not exist, and a meeting it does not name: exit 2, nothing written.
+    assert _script_main()(["undo", "--record", str(s["record"]) + ".none", "--yes"]) == 2
+    assert _script_main()(["undo", "--record", str(s["record"]), "--meeting-id", "999999999", "--yes"]) == 2
+    assert "999999999" in capsys.readouterr().err
+
+
+def test_script_undo_exits_1_when_a_meeting_faulted(year_2012, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    s = year_2012
+    assert _script_main()(_recorded_args(s, "--yes")) == 0
+    real = agenda_text._restore_rows
+
+    def failing(cur, meeting_id, values):
+        if meeting_id == s["q"]["meeting"]:
+            raise RuntimeError("the statement failed")
+        return real(cur, meeting_id, values)
+
+    monkeypatch.setattr(agenda_text, "_restore_rows", failing)
+    capsys.readouterr()
+    assert _script_main()(["undo", "--record", str(s["record"]), "--yes"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert f"2012-03-13 clip 611 meeting {s['q']['meeting']} FAULT, rolled back: the statement failed" in lines
+    assert any(line.startswith("meetings=3 rows restored=15 ") and line.endswith(" faulted=1") for line in lines)
+    assert _city_rows()[s["q"][1]]["description"] == _title(1) + MAYOR
+
+
+_CHECK_BEFORE = ("year 2012: meetings=3 rows with a marker=36 holding agenda text=0 (0.00%) still to change=35 "
+                 "withheld by the guard=0 left by code: addendum=0 clerk_note=1 gap=0 differs=0 "
+                 "matched with no text to write=0 in skipped meetings=0")
+_CHECK_AFTER = ("year 2012: meetings=3 rows with a marker=36 holding agenda text=35 (97.22%) still to change=0 "
+                "withheld by the guard=0 left by code: addendum=0 clerk_note=1 gap=0 differs=0 "
+                "matched with no text to write=0 in skipped meetings=0")
+_CHECK_OTHER = "year 2012: rows without a marker still to change=0 items to insert=0"
+
+
+def test_script_check_prints_the_per_year_figures_before_an_apply_and_after(year_2012, capsys):
+    s = year_2012
+    before = _checksum()
+    assert _script_main()(["check", *_args_2012(s)]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        f"check city={SLUG} window=2012-01-01..2012-12-31 meetings=3", _CHECK_BEFORE, _CHECK_OTHER]
+    assert _checksum() == before
+    assert _script_main()(_recorded_args(s, "--yes")) == 0
+    capsys.readouterr()
+    applied = _checksum()
+    assert _script_main()(["check", *_args_2012(s), "--record", str(s["record"])]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        f"check city={SLUG} window=2012-01-01..2012-12-31 meetings=3", _CHECK_AFTER, _CHECK_OTHER,
+        f"record={s['record']} lines=6 pending=3 committed=3 unreadable=0 outside the window=0",
+        "record year 2012: committed rows=35 hold what the apply wrote=35 hold what they held before=0 "
+        "hold neither=0 missing=0",
+        "record: every committed row holds what the apply wrote"]
+    assert _checksum() == applied
+    assert _script_main()(["check", *_window_args(slug="no_such_city")]) == 2
+    assert "no_such_city" in capsys.readouterr().err
+
+
+def test_script_check_reports_a_row_that_no_longer_holds_what_the_apply_wrote_and_exits_1(year_2012, capsys):
+    s = year_2012
+    assert _script_main()(_recorded_args(s, "--yes")) == 0
+    _set([s["p"][6]], topic="set by another hand after the apply")
+    with db_cursor() as cur:
+        cur.execute("DELETE FROM agenda_items WHERE id = %s", (s["q"][2],))
+    capsys.readouterr()
+    assert _script_main()(["check", *_args_2012(s), "--record", str(s["record"])]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[4:] == [
+        "record year 2012: committed rows=35 hold what the apply wrote=33 hold what they held before=0 "
+        "hold neither=1 missing=1",
+        f"record: item {s['p'][6]} of clip 610 2012-03-06 holds neither what the apply wrote nor what it held before",
+        f"record: item {s['q'][2]} of clip 611 2012-03-13 is missing",
+        "record: 2 committed rows do not hold what the apply wrote; 0 pending lines have rows no committed line "
+        "names"]
+
+    # After an undo the rows that were put back are counted, not listed, and the exit status still says so.
+    assert _script_main()(["undo", "--record", str(s["record"]), "--yes"]) == 0
+    capsys.readouterr()
+    assert _script_main()(["check", *_args_2012(s), "--record", str(s["record"])]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[4] == ("record year 2012: committed rows=35 hold what the apply wrote=0 "
+                        "hold what they held before=33 hold neither=1 missing=1")
+    assert lines[-1] == ("record: 35 committed rows do not hold what the apply wrote; 0 pending lines have rows no "
+                         "committed line names")
+    assert len(lines) == 8
+
+
+def test_script_check_prints_a_pending_line_with_no_committed_line(year_2012, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    s = year_2012
+    real = agenda_text._record_line
+
+    def dying(path, line):
+        if line["kind"] == "committed" and line["clip"] == "611":
+            raise _Killed()
+        return real(path, line)
+
+    monkeypatch.setattr(agenda_text, "_record_line", dying)
+    with pytest.raises(_Killed):
+        _script_main()(_recorded_args(s, "--yes"))
+    monkeypatch.setattr(agenda_text, "_record_line", real)
+    capsys.readouterr()
+    run = _lines(s["record"])[0]["run"]
+    assert _script_main()(["check", *_args_2012(s), "--record", str(s["record"])]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[5:] == [
+        f"record: pending with no committed line: 2012-03-13 clip 611 run {run} rows=20 "
+        "hold what the apply would write=20 hold what they held before=0 hold neither=0 missing=0 "
+        "named by a later committed line=0",
+        "record: 0 committed rows do not hold what the apply wrote; 1 pending lines have rows no committed line "
+        "names"]
+    # The undo's dry run names the same line.
+    assert _script_main()(["undo", "--record", str(s["record"])]) == 0
+    assert (f"2012-03-13 clip 611 meeting {s['q']['meeting']}: run {run} has a pending line and no committed line; "
+            "resolved by reading its rows") in capsys.readouterr().out.splitlines()
+
+
+def test_script_requeue_list_reads_an_applied_file_written_beside_a_record_as_before(written_by_ai, tmp_path, capsys):
+    """The steps and the four lines of `test_script_requeue_list_prints_each_meeting_and_the_totals`,
+    on an applied file that was written beside a record."""
+    from docket.services.agenda_text import apply_window
+
+    s = written_by_ai
+    s["applied"], s["queued"] = tmp_path / "applied.jsonl", tmp_path / "queued.jsonl"
+    result = apply_window(_plan(s), s["applied"], report=[].append, record_path=tmp_path / "record.jsonl")
+    assert result["updated"] == 28
+    # The applied file is what it was: one line a meeting, the seven keys, as `json.dumps` writes them.
+    raw = s["applied"].read_text().splitlines()
+    assert len(raw) == 3 and raw == [json.dumps(line) for line in result["meetings"]]
+    for line in result["meetings"]:
+        assert list(line) == ["slug", "meeting_id", "clip", "date", "updated", "inserted", "refused"]
+    lines = {line["clip"]: line for line in _lines(s["applied"])}
+    _set([lines["1993"]["inserted"][0]], processing_status="completed")
+    _requeue(s, date(2025, 12, 2))
+    before = _checksum()
+    assert _script_main()(_requeue_args(s, "--list")) == 0
+    assert _checksum() == before
+    assert capsys.readouterr().out.splitlines() == [
+        "2026-06-02 clip 1993 would queue=1 left alone=0 queued=- still pending=0 not re-run",
+        "2025-12-02 clip 1931 would queue=0 left alone=25 (pending=24, withdrawn=1) queued=24 still pending=24 not re-run",
+        "meetings=2 re-run=0 not re-run=2",
+        "rows to queue in meetings not re-run=1 left alone=25 still pending=24",
+    ]
+
+
+def _hold_file(tmp_path, *clips: str):
+    path = tmp_path / "hold-clips.txt"
+    path.write_text("".join(f"{clip}\n" for clip in clips))
+    return path
+
+
+def test_script_hold_clips_skips_the_meetings_named_and_says_how_many(year_2012, tmp_path, capsys):
+    s = year_2012
+    hold = _hold_file(tmp_path, "611", "999")
+    assert _script_main()(["dry-run", *_args_2012(s), "--hold-clips", str(hold)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "planned=2 skipped=1" in lines and "skipped, held by ruling=1" in lines
+    assert "skipped: 2012-03-13 clip 611 held by ruling" in lines
+    assert "rows that would change=15 (2012=15)" in lines
+    assert lines[-1] == "--hold-clips: clips named=2 meetings held by ruling=1"
+    assert _script_main()([*_recorded_args(s, "--yes"), "--hold-clips", str(hold)]) == 0
+    assert _city_rows()[s["q"][1]]["description"] is None
+    assert [clip for kind, clip in _kinds(s["record"]) if kind == "committed"] == ["612", "610"]
+    capsys.readouterr()
+    assert _script_main()(["check", *_args_2012(s), "--hold-clips", str(hold), "--record", str(s["record"])]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[1] == ("year 2012: meetings=3 rows with a marker=36 holding agenda text=15 (41.67%) "
+                        "still to change=0 withheld by the guard=0 left by code: addendum=0 clerk_note=1 gap=0 "
+                        "differs=0 matched with no text to write=0 in skipped meetings=20")
+    assert lines[2] == "year 2012: skipped, held by ruling: meetings=1 rows with a marker=20"
+    # A file that does not read as clips: exit 2, before anything is planned.
+    hold.write_text("611\nnot a clip\n")
+    assert _script_main()(["dry-run", *_args_2012(s), "--hold-clips", str(hold)]) == 2
+    assert "line 2" in capsys.readouterr().err
+
+
+def test_script_passes_hold_clips_on_only_when_given(year_2012, tmp_path, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    s = year_2012
+    calls: list[tuple] = []
+    real = agenda_text.plan_window
+
+    def recording(*args, **kwargs):
+        calls.append((len(args), kwargs))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(agenda_text, "plan_window", recording)
+    hold = _hold_file(tmp_path, "611")
+    assert _script_main()(["dry-run", *_args_2012(s)]) == 0
+    assert _script_main()(["apply", *_args_2012(s), "--applied", str(s["applied"])]) == 0
+    assert _script_main()(["dry-run", *_args_2012(s), "--hold-clips", str(hold)]) == 0
+    assert _script_main()(["apply", *_args_2012(s), "--applied", str(s["applied"]), "--hold-clips", str(hold)]) == 0
+    assert calls == [(4, {}), (4, {}), (4, {"hold_clips": ("611",)}), (4, {"hold_clips": ("611",)})]
+    lines = capsys.readouterr().out.splitlines()
+    # Without the argument its line is not printed.
+    assert sum(1 for line in lines if line.startswith("--hold-clips")) == 2
+
+
+# --- the runbook's lines for one year ------------------------------------------------
+#
+# The lines `docs/runbooks/birmingham-item-text-2008-2023.md` will print for one year, with its
+# flags, run in order on a seeded year: once as a first run, once resumed after a stop part way.
+# M6 writes the runbook from these.
+
+
+def _runbook_lines(s: dict, tmp_path) -> dict:
+    window = ["--city", SLUG, "--since", "2012-01-01", "--until", "2012-12-31", "--cache", str(s["cache"]),
+              "--minutes-cache", str(s["minutes"])]
+    files = ["--applied", str(s["applied"]), "--record", str(s["record"])]
+    return {
+        "dry-run": ["dry-run", *window, "--lists", str(tmp_path / "lists"), "--out", str(tmp_path / "plan-2012.jsonl")],
+        "apply, dry": ["apply", *window, *files],
+        "apply": ["apply", *window, *files, "--yes"],
+        "check": ["check", *window, "--record", str(s["record"])],
+        "undo, dry": ["undo", "--record", str(s["record"])],
+        "undo": ["undo", "--record", str(s["record"]), "--yes"],
+    }
+
+
+def _run_line(args: list[str], capsys) -> tuple[int, list[str]]:
+    status = _script_main()(args)
+    return status, capsys.readouterr().out.splitlines()
+
+
+def test_the_runbooks_lines_for_one_year_on_a_first_run(year_2012, tmp_path, capsys):
+    s = year_2012
+    line = _runbook_lines(s, tmp_path)
+    stored = _city_rows()
+    before = _checksum()
+
+    status, out = _run_line(line["dry-run"], capsys)
+    assert status == 0 and _checksum() == before
+    assert out[0] == f"city={SLUG} window=2012-01-01..2012-12-31 meetings=3"
+    assert "planned=3 skipped=0" in out and "rows that would change=35 (2012=35)" in out
+    assert "items to insert=0" in out and "unmatched=1 of 36 rows with a marker (2.78%)" in out
+    assert "nothing written" in out and not [o for o in out if o.startswith(("STOP", "HOLD"))]
+    assert ("number-only guard: version_mismatch meetings=0 number-only rows withheld=0 of 36 rows with a marker "
+            "(0.00%) meetings with one shifted row=0") in out
+    assert (tmp_path / "plan-2012.jsonl").exists() and len(list((tmp_path / "lists").iterdir())) == 4
+
+    status, out = _run_line(line["apply, dry"], capsys)
+    assert status == 0 and _checksum() == before
+    assert "rows that would change=35 (2012=35)" in out and "nothing written; --yes writes" in out
+    assert not s["record"].exists() and not s["applied"].exists()
+
+    status, out = _run_line(line["apply"], capsys)
+    assert status == 0
+    run = _lines(s["record"])[0]["run"]
+    at = out.index(f"record={s['record']} run={run}")
+    assert out[at + 1:at + 5] == [
+        "2012-04-03 clip 612 updated=10 inserted=0 left alone by the guard=0",
+        "2012-03-13 clip 611 updated=20 inserted=0 left alone by the guard=0",
+        "2012-03-06 clip 610 updated=5 inserted=0 left alone by the guard=0",
+        "meetings applied=3 faulted=0 rows updated=35 items inserted=0 rows left alone by the guard=0"]
+    assert not [o for o in out if o.startswith(("STOPPED", "REFUSED")) or " FAULT" in o]
+    assert _kinds(s["record"]) == [("pending", "612"), ("committed", "612"), ("pending", "611"), ("committed", "611"),
+                                   ("pending", "610"), ("committed", "610")]
+    assert [a["clip"] for a in _lines(s["applied"])] == ["612", "611", "610"]
+
+    status, out = _run_line(line["check"], capsys)
+    assert status == 0
+    assert out == [
+        f"check city={SLUG} window=2012-01-01..2012-12-31 meetings=3", _CHECK_AFTER, _CHECK_OTHER,
+        f"record={s['record']} lines=6 pending=3 committed=3 unreadable=0 outside the window=0",
+        "record year 2012: committed rows=35 hold what the apply wrote=35 hold what they held before=0 "
+        "hold neither=0 missing=0",
+        "record: every committed row holds what the apply wrote"]
+
+    # The year's undo, should the operator need it: a dry run, the write, and check again.
+    applied = _checksum()
+    status, out = _run_line(line["undo, dry"], capsys)
+    assert status == 0 and _checksum() == applied
+    assert out[-2].startswith("meetings=3 rows to restore=35 already as before=0 changed since and left=0 ")
+    assert out[-1] == "nothing written; --yes writes"
+    status, out = _run_line(line["undo"], capsys)
+    assert status == 0 and _city_rows() == stored
+    assert out[-2].startswith("meetings=3 rows restored=35 already as before=0 changed since and left=0 ")
+    status, out = _run_line(line["check"], capsys)
+    assert status == 1
+    assert out[1] == _CHECK_BEFORE
+    assert out[4:] == [
+        "record year 2012: committed rows=35 hold what the apply wrote=0 hold what they held before=35 "
+        "hold neither=0 missing=0",
+        "record: 35 committed rows do not hold what the apply wrote; 0 pending lines have rows no committed line "
+        "names"]
+
+
+def test_the_runbooks_lines_for_one_year_resumed_after_a_stop_part_way(year_2012, tmp_path, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    s = year_2012
+    line = _runbook_lines(s, tmp_path)
+    assert _run_line(line["dry-run"], capsys)[0] == 0
+    assert _run_line(line["apply, dry"], capsys)[0] == 0
+
+    # The apply is stopped after its first meeting: the process dies before the second is begun.
+    real = agenda_text._apply_meeting
+
+    def dying(meeting, *args, **kwargs):
+        if meeting["clip"] == "611":
+            raise _Killed()
+        return real(meeting, *args, **kwargs)
+
+    monkeypatch.setattr(agenda_text, "_apply_meeting", dying)
+    with pytest.raises(_Killed):
+        _script_main()(line["apply"])
+    monkeypatch.setattr(agenda_text, "_apply_meeting", real)
+    capsys.readouterr()
+    assert _kinds(s["record"]) == [("pending", "612"), ("committed", "612"), ("pending", "611")]
+
+    # check says where the year stands: ten rows hold the text, twenty-five are still to change.
+    status, out = _run_line(line["check"], capsys)
+    assert status == 0
+    assert out[1] == ("year 2012: meetings=3 rows with a marker=36 holding agenda text=10 (27.78%) "
+                      "still to change=25 withheld by the guard=0 left by code: addendum=0 clerk_note=1 gap=0 "
+                      "differs=0 matched with no text to write=0 in skipped meetings=0")
+    assert out[3:] == [
+        f"record={s['record']} lines=3 pending=2 committed=1 unreadable=0 outside the window=0",
+        "record year 2012: committed rows=10 hold what the apply wrote=10 hold what they held before=0 "
+        "hold neither=0 missing=0",
+        f"record: pending with no committed line: 2012-03-13 clip 611 run {_lines(s['record'])[0]['run']} rows=20 "
+        "hold what the apply would write=0 hold what they held before=20 hold neither=0 missing=0 "
+        "named by a later committed line=0",
+        "record: every committed row holds what the apply wrote"]
+
+    # The same line again writes the rest and nothing twice.
+    status, out = _run_line(line["apply"], capsys)
+    assert status == 0
+    assert "rows that would change=25 (2012=25)" in out
+    assert "meetings applied=2 faulted=0 rows updated=25 items inserted=0 rows left alone by the guard=0" in out
+    at = out.index(f"record={s['record']} run={_lines(s['record'])[-1]['run']}")
+    # Only the two meetings that were left are written.
+    assert out[at + 1:at + 3] == ["2012-03-13 clip 611 updated=20 inserted=0 left alone by the guard=0",
+                                  "2012-03-06 clip 610 updated=5 inserted=0 left alone by the guard=0"]
+    committed = [clip for kind, clip in _kinds(s["record"]) if kind == "committed"]
+    # The record holds one committed line a meeting.
+    assert sorted(committed) == ["610", "611", "612"] and len(_lines(s["record"])) == 7
+    assert [a["clip"] for a in _lines(s["applied"])] == ["612", "611", "610"]
+    assert len({line_["run"] for line_ in _lines(s["record"])}) == 2
+
+    # And check is whole.
+    status, out = _run_line(line["check"], capsys)
+    assert status == 0
+    assert out[1] == _CHECK_AFTER
+    assert out[3:5] == [
+        f"record={s['record']} lines=7 pending=4 committed=3 unreadable=0 outside the window=0",
+        "record year 2012: committed rows=35 hold what the apply wrote=35 hold what they held before=0 "
+        "hold neither=0 missing=0"]
+    assert out[-1] == "record: every committed row holds what the apply wrote"
+    # The pending line of the run that was stopped stands, and a later committed line names its rows.
+    assert out[5] == (f"record: pending with no committed line: 2012-03-13 clip 611 run {_lines(s['record'])[0]['run']} "
+                      "rows=20 hold what the apply would write=20 hold what they held before=0 hold neither=0 "
+                      "missing=0 named by a later committed line=20")
+    assert len(out) == 7
