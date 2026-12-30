@@ -14,7 +14,7 @@ How to see it working: the tests in `tests/web/test_coming_up_page.py` that read
 
 ## Progress
 
-- [ ] M1: on `/al/<slug>/coming-up/` the head line of every entry holds one `<time>` element whose text begins with the entry's short date ("Tue, Nov 17"), followed for an entry with a start time by " · " and the clock time it prints today, with `datetime` the start for a timed entry and the date for an untimed one; tests in `tests/web/test_coming_up_page.py` fail without it and a removal check holds each rule; `docs/specs/coming-up.md` and the template's own comment say so; the decision is recorded under `docs/decisions/`; and `docs/DEBT.md` gains the row that lists the operator's steps after the merge.
+- [x] (2026-12-30 19:23Z) M1: on `/al/<slug>/coming-up/` the head line of every entry holds one `<time>` element whose text begins with the entry's short date ("Tue, Nov 17"), followed for an entry with a start time by " · " and the clock time it prints today, with `datetime` the start for a timed entry and the date for an untimed one; tests in `tests/web/test_coming_up_page.py` fail without it and a removal check holds each rule; `docs/specs/coming-up.md` and the template's own comment say so; the decision is recorded under `docs/decisions/`; and `docs/DEBT.md` gains the row that lists the operator's steps after the merge.
 
 ## Surprises & Discoveries
 
@@ -25,6 +25,12 @@ As authored on 2026-12-30, nothing has been executed, so no milestone has a disc
 
 - Observation (authoring, 2026-12-30): rendered through Flask's test client on a throwaway database holding no seeded row, on the real day, the neighborhood view held 193 articles and 193 `<time>` elements, each a clock time with no date, which is the state the operator described.
   Evidence: the render line under Concrete Steps printed `193 time elements in 193 articles` and, first, `<time class="cu-time t-mono" datetime="2027-01-01T16:00:00-06:00">4:00 p.m.</time>`.
+
+- Observation (M1, 2026-12-30): nothing in the milestone went other than the plan expected. Each line Concrete Steps marks "expected, not yet observed" was then observed as written (`11 failed, 109 passed`; `120 passed`; the removal check's header, `77 passed` baseline, fifteen `failed` lines and `As the file expects.`), and no removal survived, so no assertion was added after the failing commit.
+  Evidence: the four "M1," entries under Artifacts and Notes.
+
+- Observation (M1, 2026-12-30): the pass totals of the closing `./tools/verify` were not read, so the plan's expectation that the fast tiers print 5449 passed is neither confirmed nor refuted by this session.
+  Evidence: the session kept the last eleven lines of the run, which hold each check's `ok` line and no pytest total for the fast tiers.
 
 ## Decision Log
 
@@ -75,6 +81,8 @@ As authored on 2026-12-30, nothing has been executed, so no milestone has a disc
 ## Outcomes & Retrospective
 
 As authored on 2026-12-30, nothing has been executed and there is no outcome to report. The milestone session writes its entry beneath this sentence.
+
+M1, 2026-12-30 (Claude, M1 session). Done and observed in the worktree: `entry_article` in `src/docket/web/templates/coming_up.html` prints one `<time class="cu-time t-mono">` for every entry, the short date and then, for a timed entry, " · " and the time, with `datetime` the start or the date; `tests/web/test_coming_up_page.py` states it in 77 tests (eleven of them failing on the commit before the template's, `7f27fe93`, and all passing after, `2f459bd7`); the removal check on `tests/removals/coming-up-entries-show-their-date/m1.json` ended `15 tried: 15 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.`; `docs/specs/coming-up.md`, the template's comment, decision `0177` and debt row `D290` say so (`af6eff5f`). The closing `./tools/verify`, run on `af6eff5f` with a clean tree, printed `verify: 113s of the 480 s budget (AGENTS.md Commands).` and `verify: all 7 checks passed in 113s.`, exit 0; the commit that ticks M1 differs from that tree in this plan file alone. Every clause of Validation and Acceptance for M1 was run and is recorded under Artifacts and Notes; there is no carve-out. Not done, and no session's to do: the deploy of `docket-web` and the look on a phone, which are the operator's steps in `D290`. The service, the route, the feeds and the stylesheet are unchanged. This is the plan's only milestone; what remains is the closing stage (review, retrospective, the move to `plans/completed/`), which this session does not start.
 
 ## Context and Orientation
 
@@ -329,6 +337,20 @@ M1, the documents (observed 2026-12-30, on the working tree that became the docu
 
 The two `grep -c` counts row `D290` gives the operator were run by the session on the page rendered through Flask's test client into a file in its scratchpad (the neighborhood view, on a throwaway database, on the real day), in place of the `curl` of production, which is the operator's after the deploy: `grep -c '<time class="cu-time'` printed `193` and `grep -c '<article class="cu-entry"'` printed `193`.
 
+M1, the closing `./tools/verify` (observed 2026-12-30, on `af6eff5f`, `git status --short` printing nothing):
+
+    verify: unit+web+services ... ok (51s)
+    verify: integration ... ok (29s)
+    verify: judge-fixtures ... ok (0s)
+    verify: workflows ... ok (0s)
+    verify: transcriber ... ok (13s)
+    verify: plans ... ok (0s)
+    verify: removal-check-fixtures ... ok (20s)
+    verify: 113s of the 480 s budget (AGENTS.md Commands).
+    verify: all 7 checks passed in 113s.
+
+The command's exit was 0.
+
 ## Interfaces and Dependencies
 
 No new library, module, function or field. The work uses what exists: Jinja's call of `date.strftime` in the template (as the day heading already does, with the same `%-d`), the `clock` macro, `coming_up.Entry.on`, `.starts_at` and `.ends_at`, BeautifulSoup in the tests, and `tools/removal-check`.
@@ -338,3 +360,5 @@ At the end of M1 these hold. In `src/docket/web/templates/coming_up.html`, the m
 ## Revision notes
 
 2026-12-30, authored (Claude, from the operator's goal and a scope brief written by a read-only agent). Deliberately left out of this plan, each for the reason given: the calendar feed (`/al/<slug>/coming-up.ics`, `src/docket/web/ics.py`) and the upcoming-hearings RSS feed, by the operator's decision that the feeds do not change, with `tests/web/test_coming_up_feed.py` run only to show it stays green; a sticky day heading, which the operator decided against; any change to `src/docket/services/coming_up.py`, so which entries are listed, how dates and order are computed, and the `Entry` dataclass stay as they are; the clock's wording, which stays "a.m." and "p.m." and is not changed to the "AM/PM" of the goal's example; any stylesheet change, the `css-tokens` capability being only specced and the look being something no session can observe; the production deploy of `docket-web` and the look on a phone, which are the operator's steps after the merge and are named in Validation and in the debt row M1 writes; debt rows `D156`, `D162` and `D167`, which cite the template or the page and concern other behaviour, and `D283`, unrelated housekeeping on another plan; every other page that lists dated entries, and every other city; and the open GitHub issues, none of which names this page (#72 and #73 concern the upcoming-meeting notice on item pages). The existing tests that pin today's markup are in scope as a consequence and are named in Context and Plan of Work.
+
+2026-12-30, M1 executed (Claude, M1 session). The living sections gained the session's entries: three Decision Log entries (the starting verify was run; the numbers `0177` and `D290`; where the new test's counts apply), two Surprises entries, the Outcomes entry, and five "M1," entries of observed output under Artifacts and Notes. Nothing of the plan's design, scope or acceptance was changed, and the "expected, not yet observed" lines under Concrete Steps are left as authored, with what was observed recorded beside them under Artifacts and Notes.
