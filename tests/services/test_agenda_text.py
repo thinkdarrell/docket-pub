@@ -3367,6 +3367,8 @@ def test_script_apply_of_a_held_window_writes_only_with_allow_withheld_and_yes(c
         assert _script_main()(["apply", *_args_2012(s), "--applied", str(path), *yes]) == 4
         lines = capsys.readouterr().out.splitlines()
         assert lines[-1] == hold and "nothing written" in lines and "nothing written; --yes writes" not in lines
+        # The window is under the stop line: the hold alone refuses it, and no STOP line is printed.
+        assert not [line for line in lines if line.startswith("STOP")]
         assert _checksum() == before and not path.exists()
     # With it and without --yes: nothing written, and the line that says the ruling would be used.
     assert _script_main()(["apply", *_args_2012(s), "--applied", str(path), "--allow-withheld"]) == 0

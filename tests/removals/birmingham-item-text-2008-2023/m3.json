@@ -1,0 +1,530 @@
+{
+ "tests": [
+  "tests/unit/test_agenda_checks.py",
+  "tests/services/test_agenda_text.py"
+ ],
+ "removals": [
+  {
+   "label": "guard: only a worded row that differs is asked",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "        if match.outcome not in (agenda_match.TEXT_DIFFERS, agenda_match.TAIL_DIFFERS):\n            continue\n        title = match.row.get(\"title\") or \"\"\n",
+   "replace": "        if match.marker is None:\n            continue\n        title = match.row.get(\"title\") or \"\"\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: a row that is tail_differs is asked",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "        if match.outcome not in (agenda_match.TEXT_DIFFERS, agenda_match.TAIL_DIFFERS):\n            continue\n        title = match.row.get(\"title\") or \"\"\n",
+   "replace": "        if match.outcome not in (agenda_match.TEXT_DIFFERS,):\n            continue\n        title = match.row.get(\"title\") or \"\"\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: a row that is text_differs is asked",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "        if match.outcome not in (agenda_match.TEXT_DIFFERS, agenda_match.TAIL_DIFFERS):\n            continue\n        title = match.row.get(\"title\") or \"\"\n",
+   "replace": "        if match.outcome not in (agenda_match.TAIL_DIFFERS,):\n            continue\n        title = match.row.get(\"title\") or \"\"\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: the item of the row's own number is not another item",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "            if parsed.item_number != match.marker.number\n            and agenda_match.compare_text(",
+   "replace": "            if agenda_match.compare_text(",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: a row fits an item only when the comparison says matched_text",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "parsed.title) == agenda_match.MATCHED_TEXT\n",
+   "replace": "parsed.title) != agenda_match.TEXT_DIFFERS\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: the comparison is the match's own (compare_text gives _compare's outcome)",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "    return _compare(title, marker, parsed_title)[0]\n",
+   "replace": "    return MATCHED_TEXT if _compare(title, marker, parsed_title)[0] != TEXT_DIFFERS else TEXT_DIFFERS\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: of several items that fit, the nearest in number is named",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "key=lambda number: (abs(number - own), number))",
+   "replace": "key=lambda number: number)",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: of two items equally near, the lower is named",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "key=lambda number: (abs(number - own), number))",
+   "replace": "key=lambda number: (abs(number - own), -number))",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: the offset is the PDF's number less the stored one",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "\"offset\": nearest - own,",
+   "replace": "\"offset\": own - nearest,",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: every number that fits is kept",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "\"offset\": nearest - own, \"fits\": fits})",
+   "replace": "\"offset\": nearest - own, \"fits\": [nearest]})",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: two shifted rows are a version mismatch (not more than two)",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    return len(shifted) >= SHIFTED_ROWS_FOR_MISMATCH\n",
+   "replace": "    return len(shifted) > SHIFTED_ROWS_FOR_MISMATCH\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: one shifted row is not a version mismatch",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "SHIFTED_ROWS_FOR_MISMATCH = 2\n",
+   "replace": "SHIFTED_ROWS_FOR_MISMATCH = 1\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: a window that ends on 2024-01-01 is not under the guard",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "    return until < NUMBER_ONLY_GUARD_BEFORE\n",
+   "replace": "    return until <= NUMBER_ONLY_GUARD_BEFORE\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "guard: the day is 2024-01-01",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "NUMBER_ONLY_GUARD_BEFORE = date(2024, 1, 1)\n",
+   "replace": "NUMBER_ONLY_GUARD_BEFORE = date(2023, 12, 31)\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "parity: a stored number above the PDF's highest is not a number the PDF lacks",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "sorted(number for number in stored - printed if number <= highest)",
+   "replace": "sorted(number for number in stored - printed)",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "parity: a PDF row carries its number",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "        elif match.outcome == agenda_match.PDF_ROW and str(match.row.get(\"item_number\") or \"\").isdigit():\n            stored.add(int(match.row[\"item_number\"]))\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "parity: the PDF numbers no stored row carries",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "        \"pdf_not_stored\": sorted(printed - stored),\n",
+   "replace": "        \"pdf_not_stored\": [],\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "parity: the same number twice is one stored number",
+   "file": "src/docket/analysis/agenda_checks.py",
+   "find": "        \"stored_numbers\": len(stored),\n",
+   "replace": "        \"stored_numbers\": sum(1 for match in matches if match.marker is not None),\n",
+   "tests": [
+    "tests/unit/test_agenda_checks.py"
+   ]
+  },
+  {
+   "label": "plan: the guard is asked only of a window that ends before 2024 (the 2024 pin)",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    guarded = agenda_checks.guard_applies(until)\n",
+   "replace": "    guarded = True\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the guard is asked of the window's last day, not of each meeting's",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    guarded = agenda_checks.guard_applies(until)\n",
+   "replace": "    guarded = agenda_checks.guard_applies(since)\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the number-only rows of a version_mismatch meeting are withheld",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if guarded and entry[\"version_mismatch\"] and match.outcome == agenda_match.MATCHED_NUMBER_ONLY:\n",
+   "replace": "            if False:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: nothing is withheld in a meeting that is not version_mismatch",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if guarded and entry[\"version_mismatch\"] and match.outcome == agenda_match.MATCHED_NUMBER_ONLY:\n",
+   "replace": "            if guarded and match.outcome == agenda_match.MATCHED_NUMBER_ONLY:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the text matches of a version_mismatch meeting are written",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if guarded and entry[\"version_mismatch\"] and match.outcome == agenda_match.MATCHED_NUMBER_ONLY:\n",
+   "replace": "            if guarded and entry[\"version_mismatch\"] and match.outcome in agenda_match.MATCHED:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a withheld row is planned no change",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                entry[\"withheld\"].append(row[\"id\"])\n                continue\n",
+   "replace": "                entry[\"withheld\"].append(row[\"id\"])\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a withheld row is listed",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                entry[\"withheld\"].append(row[\"id\"])\n                continue\n",
+   "replace": "                continue\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: every shifted row of the meeting is counted",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            entry[\"shifted_rows\"] = agenda_checks.shifted_rows(matched.rows, parsed_items)\n",
+   "replace": "            entry[\"shifted_rows\"] = agenda_checks.shifted_rows(matched.rows, parsed_items)[:1]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a meeting with one shifted row is listed",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            elif entry[\"shifted_rows\"]:\n",
+   "replace": "            elif False:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a version_mismatch meeting is listed in the totals",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                totals[\"guard\"][\"version_mismatch_meetings\"].append(clip)\n",
+   "replace": "                pass\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a version_mismatch meeting is counted in its year",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                year[\"version_mismatch_meetings\"] += 1\n",
+   "replace": "                year[\"version_mismatch_meetings\"] += 0\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a one-shifted meeting is counted in its year",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "                year[\"one_shifted_meetings\"] += 1\n",
+   "replace": "                year[\"one_shifted_meetings\"] += 0\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the parity of a compared meeting is in its entry",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            entry[\"parity\"] = agenda_checks.number_parity(matched.rows, parsed_items)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the withheld rows are counted in their year",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            year[\"withheld_rows\"] += len(entry[\"withheld\"])\n",
+   "replace": "            year[\"withheld_rows\"] += 0\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the withheld rows are counted over the window",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            totals[\"guard\"][\"withheld_rows\"] += len(entry[\"withheld\"])\n",
+   "replace": "            totals[\"guard\"][\"withheld_rows\"] += 0\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the window's withheld share is over its rows with a marker",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        guard[\"withheld_share\"] = _share(guard[\"withheld_rows\"], totals[\"marker_rows\"])\n",
+   "replace": "        guard[\"withheld_share\"] = _share(guard[\"withheld_rows\"], totals[\"rows_to_change\"])\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a year exactly at 5% withheld is not held",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if year[\"withheld_share\"] > WITHHELD_HOLD_SHARE:\n",
+   "replace": "            if year[\"withheld_share\"] >= WITHHELD_HOLD_SHARE:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the hold line is 5%",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "WITHHELD_HOLD_SHARE = 0.05\n",
+   "replace": "WITHHELD_HOLD_SHARE = 0.055\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: the hold is of a year, not of the window",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            if year[\"withheld_share\"] > WITHHELD_HOLD_SHARE:\n",
+   "replace": "            if guard[\"withheld_share\"] > WITHHELD_HOLD_SHARE:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: a year's withheld share is over the year's rows with a marker",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            year[\"withheld_share\"] = _share(year[\"withheld_rows\"], year[\"marker_rows\"])\n",
+   "replace": "            year[\"withheld_share\"] = _share(year[\"withheld_rows\"], totals[\"marker_rows\"])\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: withheld_allowed only when the caller allows it",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        plan[\"withheld_allowed\"] = allow_withheld and plan[\"hold\"]\n",
+   "replace": "        plan[\"withheld_allowed\"] = plan[\"hold\"]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "plan: withheld_allowed only for a plan that is held",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        plan[\"withheld_allowed\"] = allow_withheld and plan[\"hold\"]\n",
+   "replace": "        plan[\"withheld_allowed\"] = allow_withheld\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "apply: a held plan is refused",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    elif plan.get(\"hold\"):\n        result[\"refused\"] = \"hold\"\n",
+   "replace": "    elif False:\n        result[\"refused\"] = \"hold\"\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "apply: a held plan is written only when it says it was allowed",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if plan.get(\"hold\") and plan.get(\"withheld_allowed\"):\n",
+   "replace": "    if plan.get(\"hold\"):\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "apply: a held plan whose key says not allowed is refused",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if plan.get(\"hold\") and plan.get(\"withheld_allowed\"):\n",
+   "replace": "    if plan.get(\"withheld_allowed\") is not None:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: allow_withheld reaches the service only when given",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.allow_withheld:\n        more[\"allow_withheld\"] = True\n",
+   "replace": "    more[\"allow_withheld\"] = bool(args.allow_withheld)\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: --allow-withheld reaches the service",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.allow_withheld:\n        more[\"allow_withheld\"] = True\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: dry-run exits 4 after HOLD",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    return 4 if plan[\"stop\"] or plan.get(\"hold\") else 0\n",
+   "replace": "    return 4 if plan[\"stop\"] else 0\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: apply writes nothing of a held window",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if stopped or held:\n",
+   "replace": "    if stopped:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: apply goes on when the hold was allowed",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    held = plan.get(\"hold\") and not plan.get(\"withheld_allowed\")\n",
+   "replace": "    held = plan.get(\"hold\")\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: no STOP line for a window only the hold refuses",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        if stopped:\n            print(_stop_line(plan))\n",
+   "replace": "        print(_stop_line(plan))\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: a window with no guard prints no line of it (the 2024 pin)",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if guard is None:\n        return []\n",
+   "replace": "    if guard is None:\n        return [\"number-only guard: not asked\"]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the guard's lines come after every other",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    print(\"\\n\".join(checks_listing(plan)))\n",
+   "replace": "    print(\"\\n\".join(guard_listing(plan) + checks_listing(plan)))\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the guard's lines are printed",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if guard:\n        print(\"\\n\".join(guard))\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the --allow-withheld line only for a held window",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.allow_withheld and plan.get(\"hold\"):\n",
+   "replace": "    if args.allow_withheld and \"guard\" in plan[\"totals\"]:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the --allow-withheld line only when the flag is given",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.allow_withheld and plan.get(\"hold\"):\n",
+   "replace": "    if plan.get(\"hold\"):\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: a one-shifted line is not printed for a version_mismatch meeting",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        for m in plan[\"meetings\"] if m[\"shifted_rows\"] and not m[\"version_mismatch\"]\n",
+   "replace": "        for m in plan[\"meetings\"] if m[\"shifted_rows\"]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: a parity line only where a side lacks a number",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        if m[\"parity\"] is not None and (m[\"parity\"][\"stored_not_in_pdf\"] or m[\"parity\"][\"pdf_not_stored\"])\n",
+   "replace": "        if m[\"parity\"] is not None\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: one HOLD line for each held year",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        for year in guard[\"hold_years\"]\n",
+   "replace": "        for year in guard[\"hold_years\"][:0]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the offset is printed with its sign",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    return f\"{offset:+d}\"\n",
+   "replace": "    return f\"{offset:d}\"\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  }
+ ]
+}

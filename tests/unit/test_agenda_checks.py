@@ -378,6 +378,9 @@ def test_a_row_that_fits_more_than_one_other_item_is_shifted_to_the_nearest_numb
     # "matter 1" cut there is the opening of items 1, 10, 11 and 12; the row is numbered 2.
     assert _shifted((_worded(2, 1), TAIL_DIFFERS)) == [
         {"id": 1, "stored_number": 2, "pdf_number": 1, "offset": -1, "fits": [1, 10, 11, 12]}]
+    # Nearest in number, not lowest: numbered 11, the same words fit 1, 10 and 12, and 10 is named.
+    assert _shifted((f"ITEM 11.\n{TITLE}, matter 1", TAIL_DIFFERS))[0]["fits"] == [1, 10, 12]
+    assert _shifted((f"ITEM 11.\n{TITLE}, matter 1", TAIL_DIFFERS))[0]["pdf_number"] == 10
     # Numbered 11 it is as near to 10 as to 12: the lower number is named.
     cut = f"ITEM 11.\n{TITLE}, matter 1"
     items = [p for p in ITEMS if p.item_number in ("10", "11", "12")]
