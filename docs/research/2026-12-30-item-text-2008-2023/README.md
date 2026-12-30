@@ -10,6 +10,8 @@ What is here:
 - `m2-scripts/`: `run.sh` runs the command itself on 2009 and 2014 (the second copy, read-only) and `figures.py` over the plan saved before each year's apply and the cached texts; a second run writes the same bytes.
 - `m3-figures.txt`: the number-only guard on the eight local-copy years, before and after (the `version_mismatch` meetings, the rows withheld and their share, the meetings with one shifted row, the offsets), and the count of read rows the number-only measurement can use, written by `m3-scripts/run.sh`. Counts, dates, clip ids, row ids and item numbers only.
 - `m3-scripts/`: `run.sh` runs the command itself on 2009 and 2014 (the second copy, read-only), `figures.py` over the plan saved before each year's apply and the cached texts, and `usable_rows.py` over the existing blind readings; a second run writes the same bytes.
+- `m3b-figures.txt`: the guard on the eight local-copy years once it counts different stored numbers and not rows, beside what M3's rule gave, written by `m3b-scripts/run.sh`. Counts, dates, clip ids, row ids and item numbers only.
+- `m3b-scripts/`: `run.sh` runs the command itself on 2009 and 2014 (the second copy, read-only) and `figures.py`, M3's script with the count of numbers, over the plan saved before each year's apply and the cached texts; a second run writes the same bytes. `m3-scripts/figures.py` names a constant M3b renamed and runs as it did only at M3's commits.
 - `m0-scripts/`: the programs behind the figures. `run.sh` runs them all from the worktree root and writes `m0-figures.txt`; a second run writes the same bytes. `consent_votes.py`, `section_figures.py`, `plan_figures.py` and `copy_counts.sql` read the two local copies and their run directories. `waiting_votes_listing.py` is for the directing session to run read-only on production (section 6).
 
 ## M0: the read-only audit (2026-12-30)
@@ -266,3 +268,28 @@ The read rows the number-only measurement can use (`m3-scripts/usable_rows.py`; 
 | 2022 | 108 | 85 | 4 | 2 | 2 |
 
 2010 has 39 usable readings, naming 38 different number-only items in 20 meetings; none is in clip 488, so the rate M5 measures will be the same with and without the guard. The outline asks for a new two-reader sample "if fewer than 30 such rows exist for 2010": 39 is over 30. Of the 39, 13 are consent readings, where the vote is the consent agenda's and its passage may hold no amount, case number or party of the one item; if M5 finds those cannot be compared by the program's three signs, the rows it can use are the 26 "which item" readings, which is under 30. The directing session should settle which count governs before M5 starts.
+
+## M3b: the guard counts different stored numbers, on the eight local-copy years (2026-12-30)
+
+Made by the M3b session from the code at commit `f7c2f9bf`. The rule M3 built called a meeting `version_mismatch` when two or more of its worded rows were shifted; M3b's calls it so when its shifted rows carry two or more different stored numbers (`docket.analysis.agenda_checks.shifted_numbers`, `is_version_mismatch`), so one video chapter stored twice counts once. Nothing else of the guard changed. `m3b-figures.txt` is written by `m3b-scripts/run.sh` (run from the worktree root; a second run wrote the same bytes, 232 lines, md5 `8fadade31297d201eb1a8b6903e0ce33`); `m3b-scripts/figures.py` is M3's script with the count of numbers, a line for the meetings with one number shifted on two rows or more, and two lines that count what M3's rule gave. It prints counts, dates, clip ids, row ids and item numbers only. The read rows of M3's third section do not depend on the guard and were not counted again. No title and no text of 2009 or 2014 was printed or opened; the command's own output for those two years is under `$NEW/out/item-text-m3b` and was read by `grep` and `wc` only.
+
+| Year | Rows with a marker | Number-only rows planned | `version_mismatch` meetings, M3's rule | `version_mismatch` meetings, M3b's rule | Number-only rows withheld (share) | Meetings with exactly one shifted row | Meetings with one number shifted on two rows or more |
+|---|---|---|---|---|---|---|---|
+| 2009 | 2,219 | 1,981 | 0 | 0 | 0 (0.00%) | 0 | 0 |
+| 2010 | 2,103 | 1,819 | 1 (clip 488), 41 rows withheld (1.95%) | 0 | 0 (0.00%) | 1 (clip 495) | 1 (clip 488) |
+| 2013 | 2,724 | 46 | 0 | 0 | 0 (0.00%) | 2 (clips 669, 645) | 0 |
+| 2014 | 2,589 | 98 | 0 | 0 | 0 (0.00%) | 0 | 0 |
+| 2016 | 3,310 | 42 | 0 | 0 | 0 (0.00%) | 2 (clips 994, 944) | 0 |
+| 2018 | 3,062 | 6 | 0 | 0 | 0 (0.00%) | 0 | 0 |
+| 2021 | 2,357 | 57 | 0 | 0 | 0 (0.00%) | 0 | 0 |
+| 2022 | 2,418 | 133 | 0 | 0 | 0 (0.00%) | 2 (clips 1616, 1569) | 0 |
+
+What was observed:
+
+- No local year has a `version_mismatch` meeting under M3b's rule, and the guard withholds no row in any of the eight years. No year is held.
+- Clip 488 (2010-11-02) is the one meeting the change moves: its two shifted rows (rows 50136 and 50137) both carry stored number 36 and both read as item 37, one shifted number. Its 41 number-only rows are planned again (1,819 planned in 2010 after the guard, where M3's rule left 1,778).
+- The seven meetings with exactly one shifted row are the seven M3 listed, unchanged.
+- For 2009 and 2014 the command itself was run again, read-only, on the second copy (`docket_pilot_fixes`, `default_transaction_read_only on`): both exit 4 on the stop line of the unmatched share as before (8.56% and 5.21%), both print `version_mismatch meetings=0 number-only rows withheld=0 ... meetings with one shifted row=0`, neither prints `HOLD:` or a `one shifted number` line, and every line M3's run printed is printed as it was (0 lines differ, 0 lines added, the line that names the lists' directory apart). The script's 14 figures equal the command's for each of the two years.
+- What the command prints for a meeting of clip 488's shape, from the tests (no local copy can be run for 2010, which stands applied): `one shifted number <date> clip <clip> <status>: shifted rows=<n>: item <a> reads as item <b> (<b - a>), ...; nothing withheld`. It is in neither count of the totals line.
+
+What this does not change: M3's finding that in 2009 and 2010 most meetings with number-only rows hold too few worded rows for the guard to read anything. With clip 488 no longer guarded, the guard is silent in all eight local years, and that silence vouches for nothing in those two; the number-only measurement of M5 is what speaks to them.
