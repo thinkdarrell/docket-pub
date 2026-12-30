@@ -1,0 +1,97 @@
+{
+  "tests": [
+    "tests/web/test_coming_up_page.py"
+  ],
+  "removals": [
+    {
+      "label": "the date dropped from the line: the time alone, as before",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "{{ entry.on.strftime('%a, %b %-d') }}",
+      "replace": ""
+    },
+    {
+      "label": "the date dropped for a meeting",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "{{ entry.on.strftime('%a, %b %-d') }}",
+      "replace": "{% if entry.kind != 'meeting' %}{{ entry.on.strftime('%a, %b %-d') }}{% endif %}"
+    },
+    {
+      "label": "the date dropped for a hearing",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "{{ entry.on.strftime('%a, %b %-d') }}",
+      "replace": "{% if entry.kind != 'hearing' %}{{ entry.on.strftime('%a, %b %-d') }}{% endif %}"
+    },
+    {
+      "label": "the date dropped for a neighborhood meeting",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "{{ entry.on.strftime('%a, %b %-d') }}",
+      "replace": "{% if entry.kind != 'neighborhood' %}{{ entry.on.strftime('%a, %b %-d') }}{% endif %}"
+    },
+    {
+      "label": "the date dropped for a cancelled entry",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "{{ entry.on.strftime('%a, %b %-d') }}",
+      "replace": "{% if not entry.cancelled %}{{ entry.on.strftime('%a, %b %-d') }}{% endif %}"
+    },
+    {
+      "label": "the weekday dropped from the short date",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "'%a, %b %-d'",
+      "replace": "'%b %-d'"
+    },
+    {
+      "label": "the day of the month gains a leading zero",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "'%a, %b %-d'",
+      "replace": "'%a, %b %d'"
+    },
+    {
+      "label": "the month spelled out",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "'%a, %b %-d'",
+      "replace": "'%a, %B %-d'"
+    },
+    {
+      "label": "a year added to the short date",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "'%a, %b %-d'",
+      "replace": "'%a, %b %-d, %Y'"
+    },
+    {
+      "label": "the separator between the date and the time dropped",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "{% if entry.starts_at %} · ",
+      "replace": "{% if entry.starts_at %} "
+    },
+    {
+      "label": "an untimed entry loses its time element",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "<time class=\"cu-time t-mono\" datetime=\"{{ entry.starts_at.isoformat() if entry.starts_at else entry.on.isoformat() }}\">{{ entry.on.strftime('%a, %b %-d') }}{% if entry.starts_at %} · {{ clock(entry.starts_at) }}{% if entry.ends_at %} to {{ clock(entry.ends_at) }}{% endif %}{% endif %}</time>",
+      "replace": "{% if entry.starts_at %}<time class=\"cu-time t-mono\" datetime=\"{{ entry.starts_at.isoformat() if entry.starts_at else entry.on.isoformat() }}\">{{ entry.on.strftime('%a, %b %-d') }}{% if entry.starts_at %} · {{ clock(entry.starts_at) }}{% if entry.ends_at %} to {{ clock(entry.ends_at) }}{% endif %}{% endif %}</time>{% endif %}"
+    },
+    {
+      "label": "an untimed entry's datetime attribute emptied",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "else entry.on.isoformat()",
+      "replace": "else ''"
+    },
+    {
+      "label": "a timed entry's datetime attribute is the date alone",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "entry.starts_at.isoformat() if entry.starts_at else entry.on.isoformat()",
+      "replace": "entry.on.isoformat()"
+    },
+    {
+      "label": "the start's clock dropped",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "{{ clock(entry.starts_at) }}",
+      "replace": ""
+    },
+    {
+      "label": "the end dropped from a timed range",
+      "file": "src/docket/web/templates/coming_up.html",
+      "find": "{% if entry.ends_at %} to {{ clock(entry.ends_at) }}{% endif %}",
+      "replace": ""
+    }
+  ]
+}

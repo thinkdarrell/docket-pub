@@ -6,6 +6,10 @@
    docket.services.coming_up.Entry and the page prints what it carries and
    nothing else: a time, a place or call-in details the source does not
    give are absent, never filled in (docs/PRINCIPLES.md, source or silence).
+   Each entry's head line prints the entry's own day in short form before
+   its time, and the day alone when it has no time, so a reader who has
+   scrolled past the day's heading still knows the day (plan
+   coming-up-entries-show-their-date).
    The first link of an entry is the city's own document where there is one;
    an entry whose source_url is None says, under its links, that docket.pub
    holds no link to one.
@@ -64,9 +68,7 @@
         {%- if entry.cancelled %}
         <span class="cu-badge cu-badge--cancelled">Cancelled</span>
         {%- endif %}
-        {%- if entry.starts_at %}
-        <time class="cu-time t-mono" datetime="{{ entry.starts_at.isoformat() }}">{{ clock(entry.starts_at) }}{% if entry.ends_at %} to {{ clock(entry.ends_at) }}{% endif %}</time>
-        {%- endif %}
+        <time class="cu-time t-mono" datetime="{{ entry.starts_at.isoformat() if entry.starts_at else entry.on.isoformat() }}">{{ entry.on.strftime('%a, %b %-d') }}{% if entry.starts_at %} · {{ clock(entry.starts_at) }}{% if entry.ends_at %} to {{ clock(entry.ends_at) }}{% endif %}{% endif %}</time>
     </p>
     <h3 class="cu-entry-title">{{ entry.title }}</h3>
     {%- for line in entry.detail %}
