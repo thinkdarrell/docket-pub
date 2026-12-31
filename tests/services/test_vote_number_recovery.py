@@ -2426,3 +2426,90 @@ def test_the_next_match_of_a_meeting_before_2024_is_the_number_tiers_alone(linke
     assert matched() == number_alone
     held_on(date(2024, 1, 1))
     assert matched() == as_before
+
+
+# --- the number tier is paused for a city before 2024 (plan birmingham-item-text-2008-2023, M1) ---
+
+
+def _pause_this_city(monkeypatch) -> None:
+    """The pause names Birmingham; these rows are under a city of this file's own, so the set
+    the matcher reads is given that city's slug. The attribute must exist to be replaced."""
+    from docket.analysis import vote_matcher
+
+    assert "birmingham" in vote_matcher.NUMBER_TIER_PAUSED_CITIES
+    monkeypatch.setattr(vote_matcher, "NUMBER_TIER_PAUSED_CITIES", frozenset({SLUG}))
+
+
+def test_would_link_counts_no_vote_of_a_paused_citys_meeting_before_2024(seeded, capsys, monkeypatch):
+    """`would_link` foretells the daily matching: a recovered number on an unlinked vote is tried
+    by the number tier at the next run. Where that tier is paused (a meeting before 2024-01-01
+    of a city the pause names) the run will not try it, and the forecast counts no such vote;
+    the same vote in a meeting of 2024 is counted as before."""
+    from docket.services.vote_number_recovery import plan_recovery
+
+    _pause_this_city(monkeypatch)
+    with db_cursor() as cur:
+        item = _item(cur, seeded["meeting_id"], "4", "A Resolution amending Resolution No. 1970-25")
+
+    for day in (date(2012, 6, 5), date(2023, 12, 31)):
+        _update("UPDATE meetings SET meeting_date = %s WHERE id = %s", (day, seeded["meeting_id"]))
+        plan = plan_recovery(SLUG, seeded["cache"])
+        # The number is still recovered; only the forecast of a link is withheld.
+        assert (_by_id(plan)[seeded["second"]]["outcome"], _by_id(plan)[seeded["second"]]["number"]) == (
+            "recovered", "1970-25"), day
+        assert _by_id(plan)[seeded["second"]]["would_link_item"] is None, day
+        assert plan["counts"]["would_link"] == 0, day
+    assert _script_main()(["dry-run", "--city", SLUG, "--cache", str(seeded["cache"])]) == 0
+    out = capsys.readouterr().out
+    assert "\nunlinked votes the number tier would newly link=0\n" in out
+    assert f"vote {seeded['second']} 2023-12-31 clip {CLIP}: recovered 1970-25\n" in out
+    assert "would link item" not in out
+
+    _update("UPDATE meetings SET meeting_date = %s WHERE id = %s", (date(2024, 1, 1), seeded["meeting_id"]))
+    plan = plan_recovery(SLUG, seeded["cache"])
+    assert _by_id(plan)[seeded["second"]]["would_link_item"] == item
+    assert plan["counts"]["would_link"] == 1
+
+
+def test_would_link_counts_a_vote_of_a_meeting_before_2024_of_a_city_not_paused(seeded):
+    """The pause names its cities: under the set as it stands this file's city is not one, and
+    a meeting of 2012 is forecast as before."""
+    from docket.services.vote_number_recovery import plan_recovery
+
+    with db_cursor() as cur:
+        item = _item(cur, seeded["meeting_id"], "4", "A Resolution amending Resolution No. 1970-25")
+    _update("UPDATE meetings SET meeting_date = %s WHERE id = %s", (date(2012, 6, 5), seeded["meeting_id"]))
+    plan = plan_recovery(SLUG, seeded["cache"])
+    assert _by_id(plan)[seeded["second"]]["would_link_item"] == item
+    assert plan["counts"]["would_link"] == 1
+
+
+def test_found_again_is_still_asked_of_a_standing_link_of_a_paused_citys_meeting_before_2024(
+        linked, tmp_path, monkeypatch):
+    """`found_again` is not a forecast: it asks whether the number a standing link was made by
+    still names the link's item, and is asked of the number tier itself in a meeting of any
+    year. The `next_match` beside it does foretell the daily matching, so for a meeting before
+    2024-01-01 of a paused city it is None where the number alone would have named the item."""
+    from docket.services.vote_number_recovery import _next_match, list_links
+
+    # The city is the caller's to give, as the date is.
+    with pytest.raises(TypeError):
+        _next_match({"id": 1, "resolution_number": None, "match_context": None, "raw_text": "a motion"},
+                    [], set(), 1, [], archived=True, meeting_date=date(2012, 6, 5))
+
+    _pause_this_city(monkeypatch)
+    s = linked
+    _as_pdf_rows(s["links_meeting"])
+    holder = _linked_vote(s, RULES_TEXT, "A", number="1969-25", n=5)
+    pairs = [(holder, s["A"])]
+    old = {"numbers": {}, "all_numbers": {}, "links": pairs}
+
+    def said(day: date) -> tuple:
+        _update("UPDATE meetings SET meeting_date = %s WHERE id = %s", (day, s["links_meeting"]))
+        record = list_links(SLUG, pairs, s["cache"], old)[0]
+        match = record["next_match"]
+        return record["found_again"], match if match is None else (match["item_id"], match["method"])
+
+    assert said(date(2012, 6, 5)) == (True, None)
+    assert said(date(2023, 12, 31)) == (True, None)
+    assert said(date(2024, 1, 1)) == (True, (s["A"], "resolution_number"))

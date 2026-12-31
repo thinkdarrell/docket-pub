@@ -70,6 +70,7 @@ from docket.analysis.vote_matcher import (
     _classify_vote,
     _try_resolution_match,
     first_tier_match,
+    number_tier_paused,
     is_archived_meeting,
 )
 from docket.analysis.vote_resolution_extractor import (
@@ -423,7 +424,11 @@ def plan_recovery(slug: str, cache_dir: Path, old: dict | None = None,
     `counts["withheld_not_recovered"]` is how many of its keys name no such
     vote. `would_link_item` is the agenda item the matcher's number tier
     would link a recovered vote to, when the vote has no active link and the
-    tier does not already find that item without the number. Nothing is
+    tier does not already find that item without the number; it foretells
+    the daily matching, so it is None, and `counts["would_link"]` does not
+    count the vote, where that matching does not ask the number tier
+    (`number_tier_paused` in docket.analysis.vote_matcher: a Birmingham
+    meeting before 2024-01-01, decision `0178`). Nothing is
     written, to the database or to the cache.
     """
     withheld = withheld or {}
@@ -549,6 +554,9 @@ def plan_recovery(slug: str, cache_dir: Path, old: dict | None = None,
                     items_by_meeting.setdefault(item["meeting_id"], []).append(item)
         for entry in unlinked:
             vote = stored[entry["id"]]
+            # A forecast of the daily matching: where it does not ask the number tier, nothing is foretold.
+            if number_tier_paused(slug, vote["meeting_date"]):
+                continue
             items = items_by_meeting.get(vote["meeting_id"], [])
             asked = {"id": vote["id"], "raw_text": vote["raw_text"]}
             with_number = _try_resolution_match({**asked, "resolution_number": entry["number"]}, items)
@@ -634,7 +642,8 @@ def _link_passage(cache_dir: Path, vote: dict, read: dict) -> tuple[str, str, st
 
 
 def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
-                other_items: list[int], *, archived: bool, meeting_date: date | None):
+                other_items: list[int], *, archived: bool, meeting_date: date | None,
+                city_slug: str | None):
     """What the worker's next daily matching would do with a vote were its link to `item_id` hidden.
 
     What `first_tier_match` in `docket.analysis.vote_matcher` answers, the
@@ -643,7 +652,10 @@ def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
     is a clip, `is_archived_meeting` of its `external_id`), without the
     item-number tier; and, when `meeting_date` (the day the vote's meeting
     was held) is before `TEXT_TIERS_FROM` of that module, without the
-    shared-facts and title's-words tiers. Asked on the vote as it is stored, with the number the vote will
+    shared-facts and title's-words tiers; and, when `number_tier_paused` of
+    that module names the meeting by `city_slug` (the slug of its city) and
+    `meeting_date`, without the resolution-number tier (decision `0178`: a
+    Birmingham meeting before 2024-01-01). Asked on the vote as it is stored, with the number the vote will
     hold once the recovery is applied (the caller sets `resolution_number`
     to it: the recovery is applied before a link is hidden, and the number
     tier is the matcher's first). That matcher takes up only a
@@ -660,7 +672,7 @@ def _next_match(vote: dict, items: list[dict], surnames: set[str], item_id: int,
     if _classify_vote(asked) != "substantive":
         return CONSENT_BLOCK
     result = first_tier_match(asked, items, council_surnames=surnames, archived=archived,
-                              meeting_date=meeting_date)
+                              meeting_date=meeting_date, city_slug=city_slug)
     if not result:
         return None
     chosen = next(item for item in items if item["id"] == result[0])
@@ -686,7 +698,10 @@ def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: di
     `now`, the number the vote holds; `recovered`, the number `plan_recovery`
     would store for it (none for a vote `withheld` names, which is passed to
     it); `found_again`, whether the number tier, given the
-    recovered number or with none the number held, names this item;
+    recovered number or with none the number held, names this item (asked
+    of the tier itself in a meeting of any year and any city: it is a
+    question about a link that stands, not a forecast, and the pause of
+    the tier for Birmingham before 2024 does not reach it);
     `next_match` (see `_next_match`), asked with that same number, the one
     the vote will hold once the recovery is applied; `passage_head`, `passage_tail` and
     `passage_source`, `minutes` or `stored window`; `item`, the item's
@@ -821,7 +836,8 @@ def list_links(slug: str, pairs: list[tuple[int, int]], cache_dir: Path, old: di
         record["next_match"] = _next_match(
             {**vote, "resolution_number": record["recovered"] or vote["resolution_number"]},
             items, surnames.get(vote["meeting_id"], set()), item_id, record["other_items"],
-            archived=is_archived_meeting(vote["clip"]), meeting_date=vote["meeting_date"])
+            archived=is_archived_meeting(vote["clip"]), meeting_date=vote["meeting_date"],
+            city_slug=slug)
         record["passage_head"], record["passage_tail"], record["passage_source"] = _link_passage(
             cache_dir, vote, read)
         for item in items:

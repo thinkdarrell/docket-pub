@@ -48,6 +48,18 @@ asked before, are all a substantive minutes vote of such a meeting is
 matched by. A meeting of that day or later, and a meeting with no stored
 date, is matched as before. The consent paths and the timestamp rule do not
 read the date.
+
+The resolution-number tier is paused for Birmingham before 2024 (plan
+`birmingham-item-text-2008-2023`, M1; decision `0178`). For a meeting of a
+city in `NUMBER_TIER_PAUSED_CITIES` held before `NUMBER_TIER_PAUSED_BEFORE`
+the owner of the tier order does not ask the resolution-number tier either.
+Every Birmingham meeting with minutes is a clip, where the item-number tier
+is not asked, so no text tier is asked of such a meeting and the daily run
+files none of its substantive minutes votes. A meeting of that day or
+later, a meeting with no stored date, and a meeting of any other city is
+asked the tier as before. `number_tier_paused` is the one statement of the
+condition. The consent paths and the timestamp rule read neither the date
+nor the city, and are not paused.
 """
 
 from __future__ import annotations
@@ -141,8 +153,44 @@ date and not a test of the items' text, so that restoring the old text does
 not by itself turn the two tiers back on."""
 
 
+NUMBER_TIER_PAUSED_BEFORE = date(2024, 1, 1)
+"""The first meeting day whose votes the resolution-number tier is asked
+about, for a city in `NUMBER_TIER_PAUSED_CITIES` (decision `0178`). The
+agenda PDF's full text, written onto the stored items of 2008 to 2023 by
+`scripts/match_agenda_text.py`, brings into those items the resolution
+numbers they cite, and this tier links a vote by a number its passage cites:
+the method decision `0175` keeps from writing a link without a ruling. So
+the tier is paused before the text arrives. It is a date and not a test of
+the items' text, as `TEXT_TIERS_FROM` is. The lift: the pause ends, and the
+two constants and `number_tier_paused` go, when the rematch of every vote
+(step 4 of the vote-linking effort) has run for those years; `D291` in
+`docs/DEBT.md` holds the trigger."""
+
+NUMBER_TIER_PAUSED_CITIES = frozenset({"birmingham"})
+"""The slugs of the cities the pause of the resolution-number tier is for:
+the one city whose old items are given the agenda's text. See
+`NUMBER_TIER_PAUSED_BEFORE`."""
+
+
+def number_tier_paused(city_slug: str | None, meeting_date: date | None) -> bool:
+    """Whether the resolution-number tier is not asked about a vote of a
+    meeting of the city `city_slug` held on `meeting_date`: the city is in
+    `NUMBER_TIER_PAUSED_CITIES` and the day is known and before
+    `NUMBER_TIER_PAUSED_BEFORE`. A meeting with no date (None) is not known
+    to be before it and is not paused, nor is a meeting whose city is not
+    given (None). `first_tier_match` asks it, and so does the one forecast
+    that calls the tier directly (`would_link` of `plan_recovery` in
+    docket.services.vote_number_recovery)."""
+    return (
+        city_slug in NUMBER_TIER_PAUSED_CITIES
+        and meeting_date is not None
+        and meeting_date < NUMBER_TIER_PAUSED_BEFORE
+    )
+
+
 def first_tier_match(
-    vote, items, *, council_surnames: set[str], archived: bool, meeting_date: date | None
+    vote, items, *, council_surnames: set[str], archived: bool, meeting_date: date | None,
+    city_slug: str | None,
 ) -> tuple[int, float, str] | None:
     """The first answering tier's (item id, confidence, method) over
     `candidate_items(items)`, or None: the resolution number, then the item
@@ -150,7 +198,10 @@ def first_tier_match(
     tier is not asked when `archived`. The shared-facts and title's-words
     tiers are not asked when `meeting_date`, the day the vote's meeting was
     held, is before `TEXT_TIERS_FROM`; a meeting with no date (None) is not
-    known to be before it and is asked every tier.
+    known to be before it and is asked every tier. The resolution-number
+    tier is not asked when `number_tier_paused(city_slug, meeting_date)`:
+    `city_slug` is the slug of the meeting's city, a keyword with no default
+    as the date is, and None is a city the pause does not name.
 
     The one owner of the tier order. `_match_substantive` writes what it
     answers, and the listings that say what the matcher would do
@@ -158,7 +209,7 @@ def first_tier_match(
     docket.services.heading_links) ask it too."""
     items = candidate_items(items)
     answer = (
-        _try_resolution_match(vote, items)
+        (None if number_tier_paused(city_slug, meeting_date) else _try_resolution_match(vote, items))
         or (None if archived else _try_item_number_match(vote, items))
     )
     if answer or (meeting_date is not None and meeting_date < TEXT_TIERS_FROM):
@@ -343,7 +394,8 @@ def _match_substantive(meeting_id: int) -> int:
     `first_tier_match` to answer, against the rows of the meeting that are
     not headings and, for an archived meeting, without the item-number tier;
     for a meeting held before `TEXT_TIERS_FROM`, without the shared-facts
-    and title's-words tiers.
+    and title's-words tiers; for a meeting `number_tier_paused` names by
+    its city's slug and its date, without the resolution-number tier.
     A vote with a `no_item_reason` is not read. Returns the number of links
     written: a pair whose link is manual or hidden is not written, not
     counted, and not handed to a lower tier."""
@@ -360,7 +412,11 @@ def _match_substantive(meeting_id: int) -> int:
                 return 0
 
             # The meeting has a row: its items, read above, reference it.
-            cur.execute("SELECT external_id, meeting_date FROM meetings WHERE id = %s", (meeting_id,))
+            cur.execute(
+                "SELECT m.external_id, m.meeting_date, mu.slug AS city_slug "
+                "FROM meetings m JOIN municipalities mu ON mu.id = m.municipality_id WHERE m.id = %s",
+                (meeting_id,),
+            )
             meeting = cur.fetchone()
             archived = is_archived_meeting(meeting["external_id"])
 
@@ -396,7 +452,7 @@ def _match_substantive(meeting_id: int) -> int:
                     continue
                 result = first_tier_match(
                     vote, items, council_surnames=council_surnames, archived=archived,
-                    meeting_date=meeting["meeting_date"],
+                    meeting_date=meeting["meeting_date"], city_slug=meeting["city_slug"],
                 )
                 if result:
                     item_id, conf, method = result
