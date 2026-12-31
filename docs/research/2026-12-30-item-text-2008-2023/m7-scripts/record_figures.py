@@ -23,6 +23,7 @@ Sections:
   G  the two pauses, the ten items, the check of all sixteen years
   H  the record's old values against the export made before the first apply
   I  what the runbook names and the directory lacks, and what it holds beyond the runbook
+  J  the rows of the runbook's Record table, written from the figures above
 """
 
 from __future__ import annotations
@@ -160,6 +161,7 @@ def main() -> int:
 
     print("A. Each year's dry run (dry-run-<year>.txt) against the runbook's table, and plan-<year>.jsonl against agenda-plan-<year>.jsonl of 2026-12-31")
     dry = {}
+    summary: dict[int, dict] = {}
     not_as_table = []
     for y in YEARS:
         row = table[y]
@@ -186,6 +188,7 @@ def main() -> int:
         old = meeting_lines(saved / f"agenda-plan-{y}.jsonl")
         new = meeting_lines(out / f"plan-{y}.jsonl")
         moved = [(a, b) for a, b in zip(old, new) if a != b]
+        summary[y] = {"dry_time": utc(out / f"dry-run-{y}.txt"), "dry_ok": not differs, "dry_exits": got["exits"], "moved": moved, "got": got}
         u, e = got["unmatched"], got["unexplained"]
         print(
             f"  {y}: meetings={got['meetings']} planned={got['planned']} skipped={got['skipped']} rows that would change={got['rows']} "
@@ -255,6 +258,7 @@ def main() -> int:
                 new = plan_new.get(row_["id"])
                 if new is None or any(str(new[c]) != str(row_["after"][c]) for c in SIX if c != "dollars_amount"):
                     after_differs += 1
+        summary[y].update(applied=applied, faulted=faulted, updated=updated, left=left, inserted=inserted, t0=times[0], t1=times[-1], allowed_line=allowed_line, apply_exits=exits)
         totals["meetings"] += applied or 0
         totals["rows"] += updated or 0
         print(
@@ -297,6 +301,7 @@ def main() -> int:
         last = [line for line in lines if not line.startswith("exit=")][-1]
         held = first(lines, f"year {y}: skipped, held by ruling:")
         pend = [line for line in lines if line.startswith("record: pending with no committed line")]
+        summary[y].update(marker=marker, holding=holding, share=share, check_last=last, check_exits=exits, held=held)
         print(
             f"  {y}: rows with a marker={marker} holding agenda text={holding} ({share}%) still to change={still} withheld by the guard={withheld} "
             f"addendum={addendum} clerk_note={clerk} gap={gap} differs={differs_} no text to write={notext} in skipped meetings={skipped} | {nomark.split(': ', 1)[-1]}"
@@ -321,6 +326,13 @@ def main() -> int:
         gaps.append(f"{a}->{b}: last line of {a} {end_a}, first line of {b} {start_b}")
     for g in gaps:
         print(f"  {g}")
+    print("  seconds from a record's first line to its last, and from the last writing of dry-run-<year>.txt to the record's first line:")
+    for y in YEARS:
+        begin = datetime.datetime.fromisoformat(min(r["time"] for r in records[y]))
+        end = datetime.datetime.fromisoformat(max(r["time"] for r in records[y]))
+        dry_at = datetime.datetime.fromtimestamp((out / f"dry-run-{y}.txt").stat().st_mtime, datetime.timezone.utc)
+        wait = int((begin - dry_at).total_seconds())
+        print(f"      {y}: apply {(end - begin).total_seconds():.1f} s | dry run to apply {wait // 3600}h{wait % 3600 // 60:02d}m{wait % 60:02d}s")
 
     print()
     print("F. sizes.txt and links.txt, every line")
@@ -338,6 +350,8 @@ def main() -> int:
         end = max(r["time"] for r in records[y])
         stamp = end[:10] + " " + end[11:16]
         after = [s for s in sizes if s[1] >= stamp]
+        summary[y]["size"] = after[0][2] if after else None
+        summary[y]["size_time"] = after[0][1] if after else None
         apply_after = re.search(r"after=(\d+)", first(lines_of(out / f"apply-{y}.txt")[::-1], "database size before=") or "")
         print(f"      {y}: record's last line {end} | size line {after[0][1] if after else None} database={after[0][2] if after else None} agenda_items={after[0][3] if after else None} | the apply's own after={apply_after[1] if apply_after else None}")
     links = lines_of(out / "links.txt")
@@ -422,6 +436,32 @@ def main() -> int:
     print(f"  directories: {sorted(p.name for p in out.iterdir() if p.is_dir())}")
     helper = args.run / "apply-years.sh"
     print(f"  {helper.name} in the run directory: {utc(helper)}" + (f" lines={len(lines_of(helper))}" if helper.exists() else ""))
+
+    print()
+    print("J. The rows of the runbook's Record table (markdown), from sections A, C, D, F and G")
+    for y in YEARS:
+        v = summary[y]
+        if v["moved"]:
+            clips = ", ".join(sorted({a.split()[2] for a, _ in v["moved"]}, key=int, reverse=True))
+            moved = f"the `diff` prints only the held clip{'s' if len(v['moved']) > 1 else ''} {clips}"
+        else:
+            moved = "the `diff` prints nothing"
+        g = v["got"]
+        dry_cell = (
+            f"{'yes' if v['dry_ok'] else 'NO'}: planned {g['planned']}, skipped {g['skipped']}, {g['rows']} rows, unmatched {g['unmatched'][0]} of {g['unmatched'][1]} ({g['unmatched'][2]}%), "
+            f"unexplained {g['unexplained'][0]} ({g['unexplained'][1]}%), `{' '.join(v['dry_exits'])}`; {moved}; file of {v['dry_time'][11:16]}Z"
+        )
+        apply_cell = f"{v['applied']} / {v['updated']} / {v['left']} / {v['faulted']}"
+        check_cell = f"`{v['check_last']}`, `{' '.join(v['check_exits'])}`"
+        holding_cell = f"{v['holding']} of {v['marker']} ({v['share']}%)"
+        ten = out / f"read-ten-{y}.txt"
+        ten_cell = f"ten pages listed at {utc(ten)[11:16]}Z; no file says they were read" if ten.exists() else "no list saved; no file says any was read"
+        notes = [f"`{' '.join(v['apply_exits'])}`", f"items inserted={v['inserted']}"]
+        if v["allowed_line"]:
+            notes.append(f"`{v['allowed_line']}`")
+        if v["held"]:
+            notes.append(f"held by ruling: {v['held'].split(': ', 2)[-1]}")
+        print(f"| {y} | {v['t0'][:10]}, {v['t0'][11:19]}Z to {v['t1'][11:19]}Z | {dry_cell} | {apply_cell} | {check_cell} | {holding_cell} | {v['size']} (the line of {v['size_time'][11:]}Z) | {ten_cell} | {'; '.join(notes)} |")
     return 0
 
 
