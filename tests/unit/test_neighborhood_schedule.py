@@ -4,8 +4,13 @@ Plan `birmingham-coming-up`, M4. Three groups. The first reads the real
 Birmingham file under `content/coming-up/birmingham/`. The second builds a
 three-association schedule in a temporary directory to show what the loader
 refuses. The third opens the saved PDF and holds every transcribed row to
-the row the city printed. A fourth group, at the end of the file, is M5's:
-the dates each rule gives over the schedule's year.
+the row the city printed, after folding the table's split rows into one
+record per association (plan `birmingham-neighborhood-dates-in-2027`, M2: the
+revision printed "Revised 2/18/2026" spreads 37 associations over three table
+rows each). A fourth group, at the end of the file, is M5's:
+the dates each rule gives in the schedule's year, and, since plan
+`birmingham-neighborhood-dates-in-2027` (M1), in every later year a range
+reaches, carried forward from the same printed rules.
 
 `docket.services.neighborhood_schedule` is imported inside each test, not at
 the top of the module, so the file collects before the module exists.
@@ -28,8 +33,13 @@ import yaml
 REPO = Path(__file__).resolve().parents[2]
 BIRMINGHAM = REPO / "content" / "coming-up" / "birmingham"
 SCHEDULE_FILE = "neighborhood-schedule.yaml"
-PDF_NAME = "2026_NA_Meeting_Schedule_rev._2-3-2026.pdf"
-PDF_SHA256 = "f9987d63389a280b5333fb9675d090bcf76c3069ccce7f05ea1052fabda7333e"
+PDF_NAME = "NA_Meeting_Schedule_2026_rev._0.pdf"
+PDF_SHA256 = "d4095019285c1ed619d7787d389591ea3b407ad6ef9c3cafaf821e5713f8ef9a"
+# The city's page that lists the schedule, where a person looks for a later one.
+CITY_PAGE = (
+    "https://www.birminghamal.gov/government/city-departments/"
+    "community-resource-services-division/neighborhood-meetings"
+)
 
 # Rows where pdfplumber's table reading is itself wrong, name to reason. For
 # these the place and the remote are held to the page's text instead of the
@@ -68,14 +78,16 @@ def test_the_source_block_is_the_citys_document():
     assert schedule.title == (
         "City of Birmingham Community Resource Services Division Neighborhood Association Meeting Schedule"
     )
-    assert schedule.revised == date(2026, 2, 3)
+    assert schedule.revised == date(2026, 2, 18)  # printed "Revised 2/18/2026"
     assert schedule.url == (
         "https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/" + PDF_NAME
     )
     assert schedule.file == "sources/" + PDF_NAME
     assert schedule.sha256 == PDF_SHA256
-    assert schedule.read == date(2026, 11, 17)
+    assert schedule.read == date(2026, 12, 28)
     assert schedule.year == 2026
+    assert schedule.page == CITY_PAGE
+    assert schedule.no_later_schedule_on == date(2026, 12, 28)
 
 
 def test_the_saved_pdf_has_the_digest_the_yaml_and_the_readme_record():
@@ -85,6 +97,13 @@ def test_the_saved_pdf_has_the_digest_the_yaml_and_the_readme_record():
     readme = (BIRMINGHAM / "sources" / "README.md").read_text(encoding="utf-8")
     assert digest in readme
     assert PDF_NAME in readme
+    assert 'printed "Revised 2/18/2026"' in readme
+    assert "| 2026-12-28 |" in readme
+
+
+def test_the_saved_pdf_is_the_one_source_file_beside_the_readme():
+    """An older revision left beside the one the loader checks is a copy nobody checks."""
+    assert sorted(path.name for path in (BIRMINGHAM / "sources").iterdir()) == [PDF_NAME, "README.md"]
 
 
 def test_the_first_check_is_the_sessions_own():
@@ -93,6 +112,17 @@ def test_the_first_check_is_the_sessions_own():
     assert first.by == "Claude, plan birmingham-coming-up M4"
     assert first.on == date(2026, 11, 17)
     assert first.how == "each row compared with the saved PDF's page"
+
+
+def test_the_last_check_is_the_reading_against_the_revision_of_february_18():
+    schedule = _load(BIRMINGHAM)
+    assert len(schedule.checked) == 3
+    last = schedule.checked[-1]
+    assert last.by == "Claude, plan birmingham-neighborhood-dates-in-2027 M2"
+    assert last.on == date(2026, 12, 28)
+    assert last.how == (
+        "every row compared with the saved PDF's pages and with its table as the cross-check folds it"
+    )
 
 
 def test_acipco_finley_is_the_row_the_plan_gives():
@@ -149,8 +179,49 @@ def test_misspellings_stay_as_the_city_printed_them():
     by_name = _by_name(_load(BIRMINGHAM))
     assert by_name["Brummit Heights"].type_text == "In-Persopn"
     assert by_name["Maple Grove"].type_text == "Coference Call"
-    assert by_name["Zion City"].type_text == "Teleconfernce"
+    # The revision of 2/18/2026 mends Zion City's and leaves Mason City's.
+    assert by_name["Zion City"].type_text == "Teleconference"
+    assert by_name["Mason City"].type_text == "Teleconfernce"
     assert by_name["Eastwood"].type_text == "Confernce Call/ In Person"
+
+
+def test_the_rows_the_revision_of_february_18_changed_are_transcribed_as_it_prints_them():
+    """Plan `birmingham-neighborhood-dates-in-2027`, M2: five rows differ from the revision of February 3."""
+    by_name = _by_name(_load(BIRMINGHAM))
+
+    north_eastlake = by_name["North Eastlake"]
+    assert north_eastlake.rule_text == "Third Thursday of each month @ 6:00 p.m."
+    assert (north_eastlake.ordinal, north_eastlake.weekday, north_eastlake.time) == ("third", "thursday", "18:00")
+    assert north_eastlake.type_text == "Conference Call/ In-Person"
+    assert north_eastlake.place == "Southern Museum of Flight 4343 73rd Street North, 35206"
+    assert north_eastlake.remote is None
+
+    norwood = by_name["Norwood"]
+    assert norwood.rule_text == "Fourth Tuesday of each month @ 6:00 p.m."
+    assert (norwood.ordinal, norwood.weekday, norwood.time) == ("fourth", "tuesday", "18:00")
+    assert norwood.remote == "Meeting ID: 881 4501 5528 / Access Code: 758080"
+
+    assert "Riley Travelick" not in by_name  # the spelling of the revision of February 3
+    riley = by_name["Riley Travellick"]
+    assert riley.rule_text == "Third Monday of each month @ 6:00 p.m."
+    assert (riley.ordinal, riley.weekday, riley.time) == ("third", "monday", "18:00")
+    assert riley.type_text == "In-Person"
+    assert riley.modes == ("in_person",)
+    assert riley.place == "Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221"
+    assert riley.remote is None
+
+    sherman = by_name["Sherman Heights"]
+    assert sherman.rule_text == "First Monday of each month @ 5:30 p.m."
+    assert (sherman.ordinal, sherman.weekday, sherman.time) == ("first", "monday", "17:30")
+    assert sherman.type_text == "Conference call/ In Person"
+    assert sherman.modes == ("phone", "in_person")
+    assert sherman.place == "Morning Star Baptist Church 100 40th Avenue North, 35207"
+    assert sherman.remote == "Dial: 952-206-4918 / Access Code: 223418"
+
+    zion = by_name["Zion City"]
+    assert zion.rule_text == "First Monday of each month @ 6:30 p.m."
+    assert (zion.ordinal, zion.weekday, zion.time) == ("first", "monday", "18:30")
+    assert zion.modes == ("phone",)
 
 
 def test_modes_follow_the_order_of_the_type_cell():
@@ -254,6 +325,8 @@ def _doc() -> dict:
             "sha256": hashlib.sha256(FAKE_PDF).hexdigest(),
             "read": date(2026, 11, 17),
             "year": 2026,
+            "page": "https://example.org/neighborhood-meetings",
+            "no_later_schedule_on": date(2026, 12, 28),
         },
         "checked": [{"by": "A reader", "on": date(2026, 11, 17), "how": "each row read against the page"}],
         "associations": [
@@ -349,6 +422,8 @@ def test_the_three_association_file_loads(tmp_path):
     assert schedule.sha256 == hashlib.sha256(FAKE_PDF).hexdigest()
     assert schedule.read == date(2026, 11, 17)
     assert schedule.year == 2026
+    assert schedule.page == "https://example.org/neighborhood-meetings"
+    assert schedule.no_later_schedule_on == date(2026, 12, 28)
     assert len(schedule.checked) == 1
     assert (schedule.checked[0].by, schedule.checked[0].on) == ("A reader", date(2026, 11, 17))
     assert schedule.checked[0].how == "each row read against the page"
@@ -488,6 +563,17 @@ REFUSALS = [
     ("read not a date", _source(read="today"), ["source", "read"]),
     ("year not a number", _source(year="2026"), ["source", "year"]),
     ("title empty", _source(title=""), ["source", "title"]),
+    # the city's page and the day no later schedule was found on it (plan
+    # birmingham-neighborhood-dates-in-2027, M1)
+    ("page missing", _drop("source", "page"), ["source", "page"]),
+    ("no_later_schedule_on missing", _drop("source", "no_later_schedule_on"), ["source", "no_later_schedule_on"]),
+    ("page not text", _source(page=5), ["source.page", "must be text"]),
+    ("page empty", _source(page=""), ["source.page", "must be text"]),
+    (
+        "no_later_schedule_on as text",
+        _source(no_later_schedule_on="2026-12-28"),
+        ["source.no_later_schedule_on", "'2026-12-28'", "YYYY-MM-DD"],
+    ),
     # shapes
     ("associations not a list", _set("associations", {"name": "x"}), ["associations"]),
     ("an association not a mapping", _set("associations", ["Alder Park"]), ["associations[0]"]),
@@ -656,6 +742,11 @@ PINNED_REFUSALS = [
     ("file not text", _source(file=5), ["source", "file"]),
     ("year true", _source(year=True), ["source", "year"]),
     ("check how empty", _check(how=""), ["checked", "how"]),
+    (
+        "no_later_schedule_on with a time of day",
+        _source(no_later_schedule_on=datetime(2026, 12, 28, 9, 0)),
+        ["source.no_later_schedule_on", "YYYY-MM-DD"],
+    ),
     ("associations an empty mapping", _set("associations", {}), ["associations", "list"]),
 ]
 
@@ -702,14 +793,54 @@ def _pdf_rows_and_text(pdf_path: Path) -> tuple[list[list], str]:
     return rows, "\n".join(texts)
 
 
-def _is_header(row: list) -> bool:
-    return row[0] is None or _norm(row[0]) == "neighborhoodassociation"
+# What the table's header prints, cell by cell, as `_norm` reads it. The
+# revision of 2/18/2026 spreads the header over eight table rows.
+HEADER_CELLS = {
+    "neighborhood",
+    "association",
+    "neighborhoodassociation",
+    "meetingdateandtime",
+    "meetingtype",
+    "meetinginformation",
+}
+
+
+def _is_header_cell(cell: str) -> bool:
+    n = _norm(cell)
+    return n in HEADER_CELLS or n.startswith("revised")
+
+
+def _fold(rows: list[list]) -> list[list[str]]:
+    """The table's rows as one record per association: name, rule, type, information.
+
+    pdfplumber reads the revision of 2/18/2026 with 37 associations split
+    over three rows (the rule, type and information in a row whose first cell
+    is empty, the name alone in the next, an empty row after it) and two
+    names split over two rows. A row that holds a rule begins a record; a row
+    that holds a first cell alone is the name of the record above it, or the
+    rest of that name; a header fragment or an empty row is dropped; any
+    other shape is refused, so a table this rule does not know fails loudly.
+    """
+    records: list[list[str]] = []
+    for row in rows:
+        cells = [" ".join((c or "").split()) for c in row]
+        filled = [c for c in cells if c]
+        if all(_is_header_cell(c) for c in filled):
+            continue  # a header fragment, or a row with nothing in it
+        if cells[1]:
+            records.append(cells)  # a rule: a new association, named here or just below
+        elif cells[0] and not any(cells[1:]) and records:
+            records[-1][0] = (records[-1][0] + " " + cells[0]).strip()  # a name, or the rest of one
+        else:
+            raise AssertionError(f"a table row of no known shape: {row!r}")
+    return records
 
 
 def cross_check(city_dir: Path) -> list[str]:
     """Every way the transcription in ``city_dir`` disagrees with its saved PDF's table."""
     doc = yaml.safe_load((city_dir / SCHEDULE_FILE).read_text(encoding="utf-8"))
     rows, page_text = _pdf_rows_and_text(city_dir / doc["source"]["file"])
+    rows = _fold(rows)
     page_text = _norm(page_text)
     problems: list[str] = []
     matched: set[int] = set()
@@ -731,7 +862,7 @@ def cross_check(city_dir: Path) -> list[str]:
         if misread and parts and all(_norm(value) in fourth for _, value in parts):
             problems.append(f"{name}: listed as a table misreading, but the table holds its place and remote")
     for i, row in enumerate(rows):
-        if i not in matched and not _is_header(row):
+        if i not in matched:
             problems.append(f"table row {row[0]!r} is transcribed by no association")
     for name in TABLE_MISREADS:
         if name not in {a["name"] for a in doc["associations"]}:
@@ -743,15 +874,81 @@ def test_every_association_is_one_row_of_the_saved_pdfs_table():
     assert cross_check(BIRMINGHAM) == []
 
 
-def test_the_saved_pdfs_table_has_two_header_rows_and_99_associations():
-    rows, _ = _pdf_rows_and_text(BIRMINGHAM / "sources" / PDF_NAME)
-    assert len(rows) == 101
-    assert sum(1 for row in rows if _is_header(row)) == 2
+def test_the_saved_pdfs_table_is_184_rows_that_fold_into_99_named_records():
+    rows, page_text = _pdf_rows_and_text(BIRMINGHAM / "sources" / PDF_NAME)
+    assert len(rows) == 184
+    assert {len(row) for row in rows} == {4}
+    records = _fold(rows)
+    assert len(records) == 99
+    assert [record for record in records if not record[0]] == []
+    assert [record for record in records if not record[1] or not record[2]] == []
+    # In the order the file transcribes them, the two names the table splits joined.
+    assert [record[0] for record in records] == [a.name for a in _load(BIRMINGHAM).associations]
+    assert "Forest Park/South Avondale" in {record[0] for record in records}
+    assert "Roebuck Springs/South Roebuck" in {record[0] for record in records}
+    assert "Revised 2/18/2026" in page_text
+
+
+def test_the_saved_pdf_has_five_pages():
+    import pdfplumber
+
+    with pdfplumber.open(BIRMINGHAM / "sources" / PDF_NAME) as pdf:
+        assert len(pdf.pages) == 5
+
+
+def test_a_split_row_is_folded_into_one_record():
+    """Made-up rows in each shape the revision of 2/18/2026 is read in."""
+    rows = [
+        # the header, spread over rows
+        ["Neighborhood", None, None, None],
+        ["Association", "", "Meeting Type", "Meeting Information"],
+        ["Revised 2/18/2026", "Meeting Date and Time", None, None],
+        ["Neighborhood\nAssociation", "Meeting Date and Time", "Meeting Type", "Meeting Information"],
+        [None, None, None, None],
+        # a row read whole
+        ["Alder Park", "First Wednesday of each month @ 5:30 p.m.", "In-Person", "Alder Park Hall"],
+        # a row split over three: the rule with no name, the name, an empty row
+        ["", "Second Monday of each month @ 6:00 p.m.", "Zoom", "Meeting ID: 1"],
+        ["Birch Hill", None, None, None],
+        ["", "", "", ""],
+        # a name split over two rows, and a cell that wraps
+        [None, "First Tuesday of each month\n@ 6:00 p.m.", "In Person", "Cedar  Hall"],
+        ["Cedar Grove/South", "", "", ""],
+        ["Cedar", "", "", ""],
+        # a name printed whole and continued on the next row
+        ["Dogwood/North", "Third Friday of each month @ 4:00 p.m.", "In-Person", ""],
+        ["Dogwood", None, None, None],
+    ]
+    assert _fold(rows) == [
+        ["Alder Park", "First Wednesday of each month @ 5:30 p.m.", "In-Person", "Alder Park Hall"],
+        ["Birch Hill", "Second Monday of each month @ 6:00 p.m.", "Zoom", "Meeting ID: 1"],
+        ["Cedar Grove/South Cedar", "First Tuesday of each month @ 6:00 p.m.", "In Person", "Cedar Hall"],
+        ["Dogwood/North Dogwood", "Third Friday of each month @ 4:00 p.m.", "In-Person", ""],
+    ]
+    assert _fold([]) == []
+    assert _fold([[None, None, None, None]]) == []
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        # a name with no rule row above it
+        [["Alder Park", None, None, None]],
+        # a type and nothing else
+        [["Alder Park", "First Wednesday of each month @ 5:30 p.m.", "In-Person", "x"], ["", "", "In-Person", ""]],
+        # a name beside information, with no rule
+        [["Alder Park", "First Wednesday of each month @ 5:30 p.m.", "In-Person", "x"], ["Birch Hill", "", "", "y"]],
+    ],
+    ids=["a name before any rule", "a type alone", "a name and information with no rule"],
+)
+def test_a_row_of_a_shape_the_fold_does_not_know_is_refused(rows):
+    with pytest.raises(AssertionError, match="a table row of no known shape"):
+        _fold(rows)
 
 
 def test_highland_park_is_the_one_row_the_table_reading_gets_wrong():
     rows, page_text = _pdf_rows_and_text(BIRMINGHAM / "sources" / PDF_NAME)
-    empty_fourth = [row[0] for row in rows if not _is_header(row) and not (row[3] or "").strip()]
+    empty_fourth = [record[0] for record in _fold(rows) if not record[3]]
     assert empty_fourth == ["Highland Park"]
     assert sorted(TABLE_MISREADS) == ["Highland Park"]
     assert "Visit highland-park.org for in-person meeting location / MI: 819 7094 5731" in page_text
@@ -827,7 +1024,8 @@ def test_a_row_transcribed_twice_under_two_names_fails_the_cross_check(tmp_path)
 
 # ---------------------------------------------------------------------------
 # Dates: each rule expanded over the schedule's year (plan
-# birmingham-coming-up, M5)
+# birmingham-coming-up, M5) and over every later year a range reaches (plan
+# birmingham-neighborhood-dates-in-2027, M1)
 # ---------------------------------------------------------------------------
 
 YEAR_START = date(2026, 1, 1)
@@ -867,6 +1065,23 @@ def test_a_date_worked_by_hand(name, month, day):
     assert in_month == [date(2026, month, day)]
 
 
+# The rows the revision of 2/18/2026 changed, counted on a calendar by the
+# author of plan `birmingham-neighborhood-dates-in-2027`: third Thursday,
+# fourth Tuesday, third Monday, first Monday. January 2027 is a carried date.
+@pytest.mark.parametrize(
+    "name, in_november_2026, in_january_2027",
+    [
+        ("North Eastlake", date(2026, 11, 19), date(2027, 1, 21)),
+        ("Norwood", date(2026, 11, 24), date(2027, 1, 26)),
+        ("Riley Travellick", date(2026, 11, 16), date(2027, 1, 18)),
+        ("Sherman Heights", date(2026, 11, 2), date(2027, 1, 4)),
+    ],
+)
+def test_a_changed_rows_date_worked_by_hand(name, in_november_2026, in_january_2027):
+    assert _dates_of(name, date(2026, 11, 1), date(2026, 11, 30)) == [in_november_2026]
+    assert _dates_of(name, date(2027, 1, 1), date(2027, 1, 31)) == [in_january_2027]
+
+
 def test_overton_meets_in_its_six_months_and_not_in_november():
     dates = _dates_of("Overton")
     assert [d.month for d in dates] == [2, 4, 6, 8, 10, 12]
@@ -899,15 +1114,59 @@ def test_every_date_is_the_rules_weekday_and_its_ordinal_week():
         assert ordinals[(o.on.day - 1) // 7] == o.association.ordinal, o
 
 
-def test_nothing_is_produced_for_another_year():
+def test_a_later_year_is_computed_from_the_same_rules():
+    """The city has published no 2027 schedule, so 2027 is the 2026 rules on a 2027 calendar."""
     schedule = _load(BIRMINGHAM)
-    assert _occurrences(schedule, date(2027, 1, 1), date(2027, 12, 31)) == []
+    found = _occurrences(schedule, date(2027, 1, 1), date(2027, 12, 31))
+    assert len(found) == 1158  # as in 2026: 96 associations x 12 months, and Overton's 6
+    assert {o.on.year for o in found} == {2027}
+    assert _dates_of("Acipco-Finley", date(2027, 1, 1), date(2027, 12, 31))[:3] == [
+        date(2027, 1, 6),
+        date(2027, 2, 3),
+        date(2027, 3, 3),
+    ]
+    assert _dates_of("Jones Valley", date(2027, 1, 1), date(2027, 12, 31))[0] == date(2027, 1, 1)
+    overton = _dates_of("Overton", date(2027, 1, 1), date(2027, 12, 31))
+    assert [d.month for d in overton] == [2, 4, 6, 8, 10, 12]
+    assert overton[0] == date(2027, 2, 2)
+    # No limit of one year: two whole later years are twice one.
+    two_years = _occurrences(schedule, date(2027, 1, 1), date(2028, 12, 31))
+    assert len(two_years) == 2316
+    assert {o.on.year for o in two_years} == {2027, 2028}
+
+
+def test_nothing_is_produced_before_the_schedules_year():
+    """A schedule says nothing about what an association did before it."""
+    schedule = _load(BIRMINGHAM)
     assert _occurrences(schedule, date(2025, 1, 1), date(2025, 12, 31)) == []
-    # A window that runs past the year's end holds the year's dates alone.
-    past_the_end = _occurrences(schedule, date(2026, 12, 20), date(2027, 2, 28))
-    assert past_the_end
-    assert {o.on.year for o in past_the_end} == {2026}
-    assert max(o.on for o in past_the_end) == date(2026, 12, 28)
+    # A range that begins before the year holds the year's dates alone.
+    from_before = _occurrences(schedule, date(2025, 12, 1), date(2026, 1, 31))
+    assert from_before
+    assert {o.on.year for o in from_before} == {2026}
+
+
+def test_a_range_across_the_years_end_holds_both_years():
+    schedule = _load(BIRMINGHAM)
+    across = _occurrences(schedule, date(2026, 12, 20), date(2027, 2, 28))
+    assert {o.on.year for o in across} == {2026, 2027}
+    assert _dates_of("Huffman", date(2026, 12, 20), date(2027, 2, 28)) == [
+        date(2026, 12, 28),
+        date(2027, 1, 25),
+        date(2027, 2, 22),
+    ]
+    # The order is by date across the year's end, as within a year.
+    assert [o.on for o in across] == sorted(o.on for o in across)
+
+
+def test_carried_is_true_for_a_date_after_the_schedules_year_alone():
+    from docket.services.neighborhood_schedule import carried
+
+    schedule = _load(BIRMINGHAM)
+    assert carried(schedule, date(2027, 1, 1)) is True
+    assert carried(schedule, date(2028, 6, 1)) is True
+    assert carried(schedule, date(2026, 12, 31)) is False
+    assert carried(schedule, date(2026, 1, 1)) is False
+    assert carried(schedule, date(2025, 6, 1)) is False
 
 
 def test_the_year_is_the_schedules_own():

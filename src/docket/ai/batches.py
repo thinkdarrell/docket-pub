@@ -190,12 +190,15 @@ def submit_batch(
 
     For stage2, each item must have previously-persisted Stage 1 facts
     (agenda_items.extracted_facts). Items whose facts are missing are
-    skipped with a warning.
+    skipped with a warning. Each stage2 item must also carry ``city_id``,
+    by which the request lists the city's enabled policy badges; an item
+    with facts and no ``city_id`` raises ``ValueError`` and nothing is sent.
     """
     api_key = config.ANTHROPIC_API_KEY
     if api_key is None:
         raise RuntimeError("ANTHROPIC_API_KEY is not set")
     client = anthropic.Anthropic(api_key=api_key)
+    from docket.services.badges import get_enabled_policy_slugs
 
     submitted_items = []
     requests = []
@@ -210,7 +213,14 @@ def submit_batch(
                     getattr(item, 'id', '?'),
                 )
                 continue
-            req = build_stage2_request(item, facts)
+            city_id = getattr(item, 'city_id', None)
+            if city_id is None:
+                raise ValueError(
+                    f"submit_batch: item {item.id} has no city_id; a Stage 2 "
+                    "request lists its city's policy badges"
+                )
+            req = build_stage2_request(
+                item, facts, list(get_enabled_policy_slugs(city_id)))
         requests.append({
             'custom_id': f'item-{item.id}-{stage}',
             'params': req,

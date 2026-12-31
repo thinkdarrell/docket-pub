@@ -7,13 +7,16 @@ article holds, and where. What an entry *is* belongs to
 
 Rows are seeded through ``tests/support/coming_up_seed.py`` under Birmingham
 and deleted before and after every test. Every test replaces
-``coming_up._today`` with 2026-11-16 and seeds on fixed dates after it: the
-checked-in schedule gives no neighborhood meeting after 2026-12-31, and
-these tests must pass whenever they are run. Markup is read with
-BeautifulSoup, so an assertion is about structure and not about how Jinja
-escaped an apostrophe.
+``coming_up._today`` with 2026-11-16 and seeds on fixed dates after it, so
+these tests pass whenever they are run. That day's window ends 2027-01-15,
+past the checked-in schedule's year, so the page holds neighborhood meetings
+of January 2027 carried forward from the 2026 schedule's rules, and says so.
+Markup is read with BeautifulSoup, so an assertion is about structure and
+not about how Jinja escaped an apostrophe.
 
-Plan `birmingham-coming-up`, M7.
+Plan `birmingham-coming-up`, M7; the carried dates and what the page says of
+them are plan `birmingham-neighborhood-dates-in-2027`, M1; the short date in
+each entry's ``<time>`` is plan `coming-up-entries-show-their-date`, M1.
 """
 
 from __future__ import annotations
@@ -35,6 +38,12 @@ DEC_1 = date(2026, 12, 1)
 DEC_8 = date(2026, 12, 8)
 CSS = Path(__file__).parents[2] / "src" / "docket" / "web" / "static" / "css" / "coming_up.css"
 BADGES = ("meeting", "zoning", "weed-lots", "vacation", "budget", "hearing", "neighborhood")
+ACIPCO_DEC_2 = "na-acipco-finley-20261202@docket.pub"
+CITY_PAGE = (
+    "https://www.birminghamal.gov/government/city-departments/"
+    "community-resource-services-division/neighborhood-meetings"
+)
+CARRIED = "Date computed from the city's 2026 schedule; the city had published no later one as of December 28, 2026."
 
 
 @pytest.fixture(autouse=True)
@@ -97,6 +106,11 @@ def _text(node) -> str:
 
 def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
+
+
+def _short(day: date) -> str:
+    """A day as an entry's head line prints it: "Tue, Nov 17", no leading zero and no year."""
+    return f"{day:%a}, {day:%b} {day.day}"
 
 
 def _listed(today: date = seed.TODAY):
@@ -324,6 +338,53 @@ def test_an_entry_sits_in_the_section_of_its_own_date(client, seeded):
             assert heading == f"{day:%A}, {day:%B} {day.day}, {day.year}"
 
 
+@pytest.mark.parametrize("path", [PAGE, PAGE + "?kind=meeting", PAGE + "?kind=hearing", PAGE + "?kind=neighborhood"])
+def test_every_article_prints_the_short_date_of_its_own_day_and_then_its_time(client, seeded, path):
+    """Each entry says its own day, so a reader past the day's heading still knows it."""
+
+    def clock(moment) -> str:
+        return f"{moment.hour % 12 or 12}:{moment.minute:02d} {'a.m.' if moment.hour < 12 else 'p.m.'}"
+
+    page = _page(client, path)
+    by_uid = {entry.uid: entry for entry in _listed()}
+    read = folded = unfolded = 0
+
+    for section in page.select("section.cu-day"):
+        heading = _text(section.select_one("h2"))
+        for article in section.select("article[data-entry-uid]"):
+            entry = by_uid[article["data-entry-uid"]]
+            uid = entry.uid
+            # the short date is checked against the day the article sits under
+            assert heading == f"{entry.on:%A}, {entry.on:%B} {entry.on.day}, {entry.on.year}", uid
+            (when,) = article.select("time")
+            (head,) = article.select("p.cu-entry-head")
+            assert when.parent is head, uid
+
+            if entry.starts_at is None:
+                expected = _short(entry.on)
+                stamp = entry.on.isoformat()
+            else:
+                expected = f"{_short(entry.on)} · {clock(entry.starts_at)}"
+                if entry.ends_at is not None:
+                    expected += f" to {clock(entry.ends_at)}"
+                stamp = entry.starts_at.isoformat()
+            assert _text(when) == expected, uid
+            assert when["datetime"] == stamp, uid
+            assert when["datetime"].startswith(entry.on.isoformat()), uid
+
+            read += 1
+            if article.find_parent("details") is None:
+                unfolded += 1
+            else:
+                folded += 1
+
+    assert read >= 1
+    if path in (PAGE, PAGE + "?kind=neighborhood"):
+        assert read > 100
+    if path == PAGE:
+        assert folded >= 1 and unfolded >= 1
+
+
 def test_a_days_neighborhood_meetings_sit_together_under_one_summary_after_the_rest(client, seeded):
     page = _page(client)
     listed = _listed()
@@ -356,26 +417,97 @@ def test_no_meeting_or_hearing_is_inside_a_summary_block_and_every_neighborhood_
 def test_a_day_with_one_neighborhood_meeting_says_meeting_and_a_day_with_none_has_no_summary(
     client, seeded, monkeypatch
 ):
-    seed.use_schedule(monkeypatch, seed.association("Acipco-Finley"))  # December 2 alone, in the window
+    seed.use_schedule(monkeypatch, seed.association("Acipco-Finley"))  # December 2 and January 6, in the window
     page = _page(client)
     by_heading = {_text(s.select_one("h2")): s for s in page.select("section.cu-day")}
 
     (details,) = by_heading["Wednesday, December 2, 2026"].select("details")
     assert _text(details.select_one("summary")) == "1 neighborhood association meeting"
     assert by_heading["Tuesday, November 17, 2026"].select("details") == []
-    assert len(page.select("section.cu-day details")) == 1  # M8's subscribe block holds one of its own
+    # M8's subscribe block holds a <details> of its own, outside the days.
+    assert [heading for heading, section in by_heading.items() if section.select("details")] == [
+        "Wednesday, December 2, 2026",
+        "Wednesday, January 6, 2027",
+    ]
+    assert len(page.select("section.cu-day details")) == 2
 
 
 def test_a_window_with_nothing_in_it_says_so(client, monkeypatch):
-    """No seeded row, and a day past the schedule's year."""
-    from docket.services import coming_up
-
-    monkeypatch.setattr(coming_up, "_today", lambda: date(2027, 3, 1))
+    """No seeded row, and a schedule with no association in it."""
+    seed.use_schedule(monkeypatch)
     page = _page(client)
 
     assert page.select("article[data-entry-uid]") == []
     assert page.select("section.cu-day") == []
     assert "Nothing is listed for the next 60 days." in _text(page)
+
+
+def test_a_2027_day_lists_neighborhood_meetings_and_says_which_schedule_they_come_from(client, monkeypatch):
+    """No seeded row, and a day past the schedule's year: the 2026 rules give the dates, and the page says so."""
+    from docket.services import coming_up
+
+    monkeypatch.setattr(coming_up, "_today", lambda: date(2027, 3, 1))
+    page = _page(client)
+
+    article = _article(page, "na-acipco-finley-20270303@docket.pub")
+    assert article["id"] == "na-acipco-finley-20270303"
+    (when,) = article.select("time")
+    assert _text(when) == "Wed, Mar 3 · 5:30 p.m."  # a date in a second year, and still no year
+    assert when["datetime"] == "2027-03-03T17:30:00-06:00"
+    assert [_text(p) for p in article.select("p.cu-detail")] == ["In-Person", CARRIED]
+    assert "Nothing is listed" not in _text(page)
+    (section,) = page.select("section.cu-sources")
+    text = _text(section)
+    for words in (
+        "from the monthly rule in the city's 2026 schedule",
+        "had published no schedule for a later year",
+        "on December 28, 2026",
+        "the dates listed after 2026 are computed from the 2026 schedule's rules",
+        "may change when the city publishes a new schedule",
+        "moved for a holiday is not reflected",
+    ):
+        assert words in text, words
+    (link,) = [a for a in section.select("a") if a["href"] == CITY_PAGE]
+    assert _text(link) == "its neighborhood meetings page"
+    assert link.get("rel") == ["external", "noopener"]
+    # Every neighborhood article of a window that lies in 2027 carries the line.
+    articles = page.select('article[data-entry-kind="neighborhood"]')
+    assert articles
+    assert all(CARRIED in [_text(p) for p in a.select("p.cu-detail")] for a in articles)
+
+
+def test_a_window_inside_the_schedules_year_does_not_say_dates_are_carried(client, monkeypatch):
+    """October 1, 2026: the window ends November 30, inside the schedule's year."""
+    from docket.services import coming_up
+
+    monkeypatch.setattr(coming_up, "_today", lambda: date(2026, 10, 1))
+    page = _page(client)
+
+    (section,) = page.select("section.cu-sources")
+    text = _text(section)
+    assert "from the monthly rule in the city's 2026 schedule" in text
+    assert "revised February 18, 2026" in text
+    assert "moved for a holiday is not reflected" in text
+    assert "for a later year" not in text
+    assert "its neighborhood meetings page" not in text
+    assert [a for a in section.select("a") if a["href"] == CITY_PAGE] == []
+    articles = page.select('article[data-entry-kind="neighborhood"]')
+    assert articles
+    assert not any("Date computed from" in _text(a) for a in articles)
+
+
+def test_the_window_that_first_reaches_the_next_year_says_dates_are_carried(client, monkeypatch):
+    """November 1, 2026 ends December 31 and does not say it; November 2 ends January 1, 2027 and does."""
+    from docket.services import coming_up
+
+    monkeypatch.setattr(coming_up, "_today", lambda: date(2026, 11, 1))
+    assert "for a later year" not in _text(_page(client).select_one("section.cu-sources"))
+    monkeypatch.setattr(coming_up, "_today", lambda: date(2026, 11, 2))
+    page = _page(client)
+    assert "had published no schedule for a later year" in _text(page.select_one("section.cu-sources"))
+    # Jones Valley's first Friday is January 1, 2027, the window's last day.
+    jones = _article(page, "na-jones-valley-20270101@docket.pub")
+    assert CARRIED in [_text(p) for p in jones.select("p.cu-detail")]
 
 
 def test_a_window_with_entries_does_not_say_nothing_is_listed(client, seeded):
@@ -389,7 +521,7 @@ def test_a_timed_meeting_prints_its_time_its_title_and_its_links_in_order(client
     article = _article(_page(client), seeded.council)
 
     (when,) = article.select("time")
-    assert _text(when) == "9:30 a.m. to 12:00 p.m."
+    assert _text(when) == "Tue, Nov 17 · 9:30 a.m. to 12:00 p.m."
     assert when["datetime"] == "2026-11-17T09:30:00-06:00"
     assert _text(article.select_one(".cu-entry-title")) == "City Council meeting"
     links = [(_text(a), a["href"]) for a in article.select(".cu-links a")]
@@ -404,7 +536,7 @@ def test_a_meeting_with_a_start_and_no_end_prints_the_start_alone(client, seeded
     article = _article(_page(client), seeded.off)
 
     (when,) = article.select("time")
-    assert _text(when) == "9:30 a.m."
+    assert _text(when) == "Tue, Dec 1 · 9:30 a.m."
 
 
 def test_an_afternoon_time_reads_p_m(client):
@@ -412,20 +544,26 @@ def test_an_afternoon_time_reads_p_m(client):
 
     article = _article(_page(client), f"calendar-{event}@docket.pub")
 
-    assert _text(article.select_one("time")) == "3:30 p.m."
+    assert _text(article.select_one("time")) == "Mon, Nov 23 · 3:30 p.m."
     assert _text(article.select_one(".cu-entry-title")) == "Budget and Finance"
 
 
-def test_an_entry_with_no_time_has_no_time_element(client, seeded):
+def test_an_entry_with_no_time_prints_its_date_alone(client, seeded):
     page = _page(client)
 
-    for uid in (seeded.untimed, seeded.zoning, seeded.weeds):
-        assert _article(page, uid).select("time") == []
-        assert "<time" not in str(_article(page, uid))
-    # and every article that has one is an entry that has a start
-    by_uid = {entry.uid: entry for entry in _listed()}
+    for uid, text, stamp in (
+        (seeded.untimed, "Tue, Dec 8", "2026-12-08"),
+        (seeded.zoning, "Tue, Nov 24", "2026-11-24"),
+        (seeded.weeds, "Tue, Nov 17", "2026-11-17"),
+    ):
+        (when,) = _article(page, uid).select("time")
+        assert _text(when) == text
+        assert when["datetime"] == stamp
+        for absent in ("·", "a.m.", "p.m."):
+            assert absent not in _text(when)
+    # and every article has exactly one, timed or not
     for article in page.select("article[data-entry-uid]"):
-        assert bool(article.select("time")) == (by_uid[article["data-entry-uid"]].starts_at is not None)
+        assert len(article.select("time")) == 1, article["data-entry-uid"]
 
 
 def test_a_link_to_a_city_document_is_marked_external_and_one_to_docket_pub_is_not(client, seeded):
@@ -515,7 +653,7 @@ def test_a_meeting_the_calendar_calls_cancelled_is_one_article_marked_cancelled_
     assert f"meeting-{seeded.off_row}@docket.pub" not in uids
     # its title and time are what they would have been
     assert _text(article.select_one(".cu-entry-title")) == "City Council meeting"
-    assert _text(article.select_one("time")) == "9:30 a.m."
+    assert _text(article.select_one("time")) == "Tue, Dec 1 · 9:30 a.m."
 
 
 def test_no_other_article_is_marked_cancelled(client, seeded):
@@ -558,7 +696,7 @@ def test_the_attend_block_follows_the_detail_lines_and_holds_each_pair_as_label_
         monkeypatch,
         seed.association("Acipco-Finley", place="The hall", remote="Dial: 555 0100", modes=("in_person", "phone")),
     )
-    (article,) = _page(client).select("article[data-entry-uid]")
+    article = _article(_page(client), ACIPCO_DEC_2)
 
     (block,) = article.select("div.cu-attend")
     assert _text(block) == "How to attend Where : The hall Call-in : Dial: 555 0100"
@@ -572,16 +710,14 @@ def test_the_attend_block_follows_the_detail_lines_and_holds_each_pair_as_label_
 
 def test_an_association_with_neither_place_nor_call_in_has_no_attend_block(client, monkeypatch):
     seed.use_schedule(monkeypatch, seed.association("Acipco-Finley", place=None, remote=None))
-    (article,) = _page(client).select("article[data-entry-uid]")
+    article = _article(_page(client), ACIPCO_DEC_2)
 
     assert article.select(".cu-attend") == []
     assert "How to attend" not in _text(article)
 
 
 def test_gate_city_has_where_alone_and_says_call_in_details_are_not_in_the_schedule(client):
-    (article,) = [
-        a for a in _page(client).select("article[data-entry-uid]") if a["data-entry-uid"].startswith("na-gate-city-")
-    ]
+    article = _article(_page(client), "na-gate-city-20261214@docket.pub")
 
     assert [_text(span) for span in article.select(".cu-attend-label")] == ["Where"]
     assert "Call-in details are not in the schedule" in [_text(p) for p in article.select(".cu-detail")]
@@ -604,7 +740,7 @@ def test_a_neighborhood_article_carries_the_schedule_pdf_and_the_association_nam
 
     assert [(_text(a), a["href"]) for a in article.select(".cu-links a")] == [("City schedule (PDF)", seed.PDF)]
     assert _text(article.select_one(".cu-entry-title")) == "Acipco-Finley Neighborhood Association"
-    assert _text(article.select_one("time")) == "5:30 p.m."
+    assert _text(article.select_one("time")) == "Wed, Dec 2 · 5:30 p.m."
     assert _text(article.select_one("span.cu-badge")) == "Neighborhood"
     assert [_text(p) for p in article.select(".cu-detail")] == ["In-Person"]
 
@@ -630,9 +766,11 @@ def test_where_these_dates_come_from_names_each_source_and_what_is_not_reflected
         "A resolution whose hearing date docket.pub could not read from the agenda's text is left out",
         "so are hearings held by city boards and commissions other than the council",
         "computed by docket.pub from the monthly rule",
-        "covers 2026 only",
+        "from the monthly rule in the city's 2026 schedule",
+        # The fixed day's window reaches January 2027, so the paragraph says dates are carried.
+        "had published no schedule for a later year",
         "moved for a holiday is not reflected",
-        "revised February 3, 2026",
+        "revised February 18, 2026",
     ):
         assert words in text, words
     (link,) = [a for a in section.select("a") if a["href"] == seed.PDF]

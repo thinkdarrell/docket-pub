@@ -696,7 +696,7 @@ def _retry_with_feedback(
     )
     # Issue #33: emit the retry's usage. The worker's item path counts it
     # toward the day's spend; batch ingest adds it to ai_batches.cost_usd,
-    # which the daily budget does not read (D232).
+    # which the day's spend reads once the batch is ingested.
     _emit_usage(response, getattr(response, "model", model))
     return _extract_tool_input(response, STAGE2_TOOL["name"])
 

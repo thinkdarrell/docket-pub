@@ -1,0 +1,31 @@
+{
+  "tests": [
+    "tests/unit/test_today_spend.py"
+  ],
+  "removals": [
+    {
+      "label": "the ai_batches term is in the day's spend",
+      "file": "src/docket/ai/worker.py",
+      "find": "\n                 + (SELECT COALESCE(SUM(cost_usd), 0) FROM ai_batches\n                     WHERE ingested_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC'))",
+      "replace": ""
+    },
+    {
+      "label": "a batch counts only when ingested since the day boundary",
+      "file": "src/docket/ai/worker.py",
+      "find": "WHERE ingested_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC'))",
+      "replace": "WHERE TRUE)"
+    },
+    {
+      "label": "the ai_runs term is in the day's spend",
+      "file": "src/docket/ai/worker.py",
+      "find": "(SELECT COALESCE(SUM(cost_usd), 0) FROM ai_runs\n                     WHERE started_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC'))\n                 + ",
+      "replace": ""
+    },
+    {
+      "label": "the ai_batches term reads zero when no batch counts",
+      "file": "src/docket/ai/worker.py",
+      "find": "(SELECT COALESCE(SUM(cost_usd), 0) FROM ai_batches",
+      "replace": "(SELECT SUM(cost_usd) FROM ai_batches"
+    }
+  ]
+}

@@ -41,7 +41,7 @@ GIVEAWAY_EVENT = "DISTRICT 4 200 HAMS GIVEAWAY AT LEGION FIELD"
 AGENDA = "https://bhamal.granicus.com/AgendaViewer.php?view_id=2&event_id=990001"
 PDF = (
     "https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/"
-    "2026_NA_Meeting_Schedule_rev._2-3-2026.pdf"
+    "NA_Meeting_Schedule_2026_rev._0.pdf"
 )
 
 _serial = itertools.count(1)

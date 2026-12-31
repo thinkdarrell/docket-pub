@@ -199,6 +199,7 @@ _SPLIT_ROW_COLUMNS = """
                  WHERE mv.vote_id = c.id AND mv.position IN ('nay', 'no', 'abstain')) AS dissenters
 """
 
+# The splits pass over a meeting with no date.
 _SPLIT_VOTES_SQL = (
     "WITH "
     + chosen_source_cte(
@@ -219,7 +220,7 @@ _SPLIT_VOTES_SQL = (
     + _SPLIT_ROW_COLUMNS
     + """
           FROM chosen c
-         WHERE c.nays > 0 OR c.abstentions > 0
+         WHERE (c.nays > 0 OR c.abstentions > 0) AND c.meeting_date IS NOT NULL
          ORDER BY c.meeting_date DESC, c.id DESC
          LIMIT %s
     )
@@ -1046,6 +1047,7 @@ TOPICS_LINES = 5
 # The newest item carrying a policy badge, under the gates
 # ``query.badge_volume_recent`` counts with (applied, confidence, completed,
 # the city's significance threshold), so the example and the count agree.
+# A meeting with no date is passed over.
 _PRIORITY_LATEST_SQL = """
     SELECT ai.id, COALESCE(ai.headline, ai.title) AS label, mt.meeting_date
       FROM agenda_item_badges aib
@@ -1057,6 +1059,7 @@ _PRIORITY_LATEST_SQL = """
        AND aib.status = 'applied'
        AND ai.processing_status = 'completed'
        AND mt.is_hidden = FALSE
+       AND mt.meeting_date IS NOT NULL
        {significance}
      ORDER BY mt.meeting_date DESC, ai.id DESC
      LIMIT 1
@@ -1302,11 +1305,13 @@ SAID_CLIP_WORDS = 60   # the quote's ceiling, in words
 # a person only when speaker resolution attached a council member or a name.
 _UNNAMED_SPEAKER = re.compile(r"^(Unknown speaker|Speaker \d+)$")
 
+# A meeting with no date is passed over.
 _SAID_MEETING_SQL = f"""
     SELECT m.id, m.meeting_date
       FROM meetings m
       JOIN transcripts t ON t.meeting_id = m.id
      WHERE m.municipality_id = %s AND m.is_hidden = FALSE AND {public_predicate('t')}
+       AND m.meeting_date IS NOT NULL
      ORDER BY m.meeting_date DESC, m.id DESC
      LIMIT 1
 """

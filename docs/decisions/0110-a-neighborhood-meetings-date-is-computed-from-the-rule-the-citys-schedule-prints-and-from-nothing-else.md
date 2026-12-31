@@ -20,4 +20,4 @@ Stopping at the schedule's year is the same rule. The 2026 schedule says nothing
 
 ## Status
 
-accepted
+superseded by 0171

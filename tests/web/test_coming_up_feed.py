@@ -7,12 +7,14 @@ looks like line by line belongs to ``tests/unit/test_ics.py``.
 
 Rows are seeded through ``tests/support/coming_up_seed.py`` under Birmingham
 and deleted before and after every test. Every test replaces
-``coming_up._today`` with 2026-11-16 and seeds on fixed dates after it: the
-checked-in schedule gives no neighborhood meeting after 2026-12-31, and
-these tests must pass whenever they are run. Flask's test client asks as
-host ``localhost`` and the application sets no ``SERVER_NAME``.
+``coming_up._today`` with 2026-11-16 and seeds on fixed dates after it, so
+these tests pass whenever they are run. That day's window ends 2027-01-15,
+past the checked-in schedule's year, so the feed holds neighborhood meetings
+of January 2027 carried forward from the 2026 schedule's rules. Flask's test
+client asks as host ``localhost`` and the application sets no ``SERVER_NAME``.
 
-Plan `birmingham-coming-up`, M8.
+Plan `birmingham-coming-up`, M8; the carried dates are plan
+`birmingham-neighborhood-dates-in-2027`, M1.
 """
 
 from __future__ import annotations
@@ -307,7 +309,9 @@ def test_a_neighborhood_meeting_carries_where_and_how_to_call_in(client, monkeyp
         "Acipco-Finley", place="A Test Hall, 1 Main St", remote="Dial: 205-555-0100"
     )
     seed.use_schedule(monkeypatch, association)
-    (event,) = _events(_feed(client)).values()
+    events = _events(_feed(client))
+    assert sorted(events) == ["na-acipco-finley-20261202@docket.pub", "na-acipco-finley-20270106@docket.pub"]
+    event = events["na-acipco-finley-20261202@docket.pub"]
 
     assert _value(event, "UID") == "na-acipco-finley-20261202@docket.pub"
     assert _unescape(_value(event, "LOCATION")) == "A Test Hall, 1 Main St"
@@ -322,6 +326,21 @@ def test_a_neighborhood_meeting_carries_where_and_how_to_call_in(client, monkeyp
     assert not [
         line for line in event if line.startswith("DTEND")
     ]  # the schedule gives no end
+
+
+def test_a_carried_meeting_says_which_schedule_it_comes_from_in_its_description(client):
+    """A subscriber to the feed never sees the page, so the event itself names the schedule and the day."""
+    carried = (
+        "Date computed from the city's 2026 schedule; the city had published no later one as of December 28, 2026."
+    )
+    events = _events(_feed(client))
+
+    january = _unescape(_value(events["na-acipco-finley-20270106@docket.pub"], "DESCRIPTION")).split("\n")
+    assert carried in january
+    assert january.index("In-Person") < january.index(carried)
+    december = _unescape(_value(events["na-acipco-finley-20261202@docket.pub"], "DESCRIPTION")).split("\n")
+    assert "In-Person" in december
+    assert not [line for line in december if line.startswith("Date computed from")]
 
 
 def test_no_line_of_the_real_feed_is_over_75_bytes_and_every_line_ends_cr_lf(
