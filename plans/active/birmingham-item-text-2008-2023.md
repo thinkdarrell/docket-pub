@@ -456,6 +456,9 @@ As authored on 2026-12-30 (UTC), nothing has been executed. The first entry is t
 - Decision (M5): the shares "were every flagged meeting skipped" are arithmetic over the saved plan's meeting lines; the command was not run with `--skip-agenda-flag`.
   Rationale: the session has no production connection and the runs are the directing session's. The arithmetic removes a flagged meeting's rows from both sides of the share, which is what a skip before the comparison does.
   Date/Author: 2026-12-31 (UTC), the M5 session.
+- Decision (the operator, at the gate, 2026-12-31): the six recommendations of the gate document are accepted as written.
+  Rationale: the directing session put six questions to the operator with a recommendation under each, in `docs/research/2026-12-30-item-text-2008-2023/m6-gate-as-put-to-the-operator.md` (a copy of the file the operator read), and asked "Do you accept the six recommendations as written, or do you want any changed (in particular a new 60-row sample before the number-only rows are applied)?" The operator answered "yes". What that settles, in the gate document's words: (1) all six years over the 5% raw line (2008, 2009, 2011, 2014, 2015, 2020) are allowed; (2) the three meetings whose agenda file is wrong, clips 256 and 243 of 2008 and clip 1422 of 2021, are held; (3) the number-only rows are applied on the measurement of M5 (37 right, 0 another item's, 2 cannot tell, of 39) with no new sample; (4) the consent flips are kept; (5) the meetings with no stored items, the `section` column and the re-run of AI summaries stay out of this plan; (6) newest year first, one record file a year, a pause for the operator to look at the site after 2023 and after 2011. The sample verdicts of M5 stay a session's proposals; the operator did not say the sheets were read.
+  Date/Author: 2026-12-31 (UTC), the directing session, recording the operator's word.
 
 ## Outcomes & Retrospective
 
