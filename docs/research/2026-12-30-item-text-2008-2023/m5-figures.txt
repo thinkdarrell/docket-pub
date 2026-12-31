@@ -1,0 +1,656 @@
+M5 figures, plan birmingham-item-text-2008-2023. Written by docs/research/2026-12-30-item-text-2008-2023/m5-scripts/run.sh.
+From the saved outputs of the directing session's read-only production dry runs ($RUN = /home/thinkdarrell/docket-pub-runs/item-text). Counts, dates, clip ids, row ids and item numbers only.
+
+#### A. The scorecard (scorecard.py) ####
+== 1. The saved files (the directing session's read-only production runs of 2026-12-31) ==
+2008: agenda-dry-run-2008.txt 89 lines, last line exit=4; agenda-plan-2008.jsonl 48 lines, stop=true
+2009: agenda-dry-run-2009.txt 94 lines, last line exit=4; agenda-plan-2009.jsonl 55 lines, stop=true
+2010: agenda-dry-run-2010.txt 69 lines, last line exit=0; agenda-plan-2010.jsonl 53 lines, stop=false
+2011: agenda-dry-run-2011.txt 80 lines, last line exit=4; agenda-plan-2011.jsonl 57 lines, stop=true
+2012: agenda-dry-run-2012.txt 67 lines, last line exit=0; agenda-plan-2012.jsonl 57 lines, stop=false
+2013: agenda-dry-run-2013.txt 69 lines, last line exit=0; agenda-plan-2013.jsonl 55 lines, stop=false
+2014: agenda-dry-run-2014.txt 81 lines, last line exit=4; agenda-plan-2014.jsonl 56 lines, stop=true
+2015: agenda-dry-run-2015.txt 84 lines, last line exit=4; agenda-plan-2015.jsonl 56 lines, stop=true
+2016: agenda-dry-run-2016.txt 68 lines, last line exit=0; agenda-plan-2016.jsonl 54 lines, stop=false
+2017: agenda-dry-run-2017.txt 85 lines, last line exit=0; agenda-plan-2017.jsonl 57 lines, stop=false
+2018: agenda-dry-run-2018.txt 60 lines, last line exit=0; agenda-plan-2018.jsonl 53 lines, stop=false
+2019: agenda-dry-run-2019.txt 59 lines, last line exit=0; agenda-plan-2019.jsonl 55 lines, stop=false
+2020: agenda-dry-run-2020.txt 89 lines, last line exit=4; agenda-plan-2020.jsonl 60 lines, stop=true
+2021: agenda-dry-run-2021.txt 99 lines, last line exit=0; agenda-plan-2021.jsonl 53 lines, stop=false
+2022: agenda-dry-run-2022.txt 75 lines, last line exit=0; agenda-plan-2022.jsonl 54 lines, stop=false
+2023: agenda-dry-run-2023.txt 43 lines, last line exit=0; agenda-plan-2023.jsonl 28 lines, stop=false
+
+== 2. The scorecard, one line a year ==
+Rows are counted over every meeting compared with its agenda (the planned ones and the ones skipped above 25%), as the command's share is; `planned n-o` is the number-only rows of planned meetings, which is what an apply would write.
+year | meetings | planned | skipped | rows with a marker | matched by text | number-only | planned n-o | unmatched | raw | addendum | clerk_note | gap | differs | unexplained | unexpl. share | flips | guard: mismatch meetings | withheld | over the stop line
+2008 | 47 | 36 | 11 | 1625 | 74 | 1347 | 1287 | 204 | 12.55% | 113 | 32 | 19 | 40 | 59 | 3.63% | 35 | 0 | 0 | yes
+2009 | 54 | 48 | 6 | 2219 | 38 | 1991 | 1981 | 190 | 8.56% | 139 | 39 | 0 | 12 | 12 | 0.54% | 9 | 0 | 0 | yes
+2010 | 52 | 50 | 2 | 2103 | 199 | 1819 | 1819 | 85 | 4.04% | 26 | 37 | 0 | 22 | 22 | 1.05% | 6 | 0 | 0 | no
+2011 | 56 | 47 | 9 | 2077 | 1602 | 302 | 279 | 173 | 8.33% | 90 | 10 | 0 | 73 | 73 | 3.51% | 0 | 1 | 0 | yes
+2012 | 56 | 51 | 5 | 2454 | 2393 | 6 | 6 | 55 | 2.24% | 31 | 3 | 0 | 21 | 21 | 0.86% | 1 | 0 | 0 | no
+2013 | 54 | 50 | 4 | 2724 | 2596 | 46 | 46 | 82 | 3.01% | 63 | 6 | 0 | 13 | 13 | 0.48% | 3 | 0 | 0 | no
+2014 | 55 | 47 | 8 | 2589 | 2356 | 98 | 98 | 135 | 5.21% | 125 | 4 | 0 | 6 | 6 | 0.23% | 4 | 0 | 0 | yes
+2015 | 55 | 48 | 7 | 2354 | 2165 | 29 | 29 | 160 | 6.80% | 138 | 3 | 0 | 19 | 19 | 0.81% | 6 | 0 | 0 | yes
+2016 | 53 | 49 | 4 | 3310 | 3127 | 42 | 42 | 141 | 4.26% | 125 | 0 | 0 | 16 | 16 | 0.48% | 5 | 0 | 0 | no
+2017 | 56 | 48 | 8 | 3331 | 3035 | 169 | 169 | 127 | 3.81% | 95 | 1 | 1 | 30 | 31 | 0.93% | 14 | 0 | 0 | no
+2018 | 52 | 49 | 3 | 3062 | 3006 | 6 | 6 | 50 | 1.63% | 40 | 1 | 3 | 6 | 9 | 0.29% | 2 | 0 | 0 | no
+2019 | 54 | 50 | 4 | 3214 | 3139 | 38 | 38 | 37 | 1.15% | 32 | 2 | 1 | 2 | 3 | 0.09% | 2 | 0 | 0 | no
+2020 | 59 | 52 | 7 | 2812 | 2582 | 68 | 67 | 162 | 5.76% | 153 | 0 | 2 | 7 | 9 | 0.32% | 1 | 0 | 0 | yes
+2021 | 52 | 43 | 9 | 2357 | 2188 | 57 | 57 | 112 | 4.75% | 96 | 1 | 1 | 14 | 15 | 0.64% | 40 | 0 | 0 | no
+2022 | 53 | 48 | 5 | 2418 | 2227 | 133 | 133 | 58 | 2.40% | 51 | 0 | 0 | 7 | 7 | 0.29% | 12 | 0 | 0 | no
+2023 | 27 | 16 | 11 | 866 | 857 | 0 | 0 | 9 | 1.04% | 6 | 0 | 0 | 3 | 3 | 0.35% | 0 | 0 | 0 | no
+all | 835 | 732 | 103 | 39515 | 31584 | 6151 | 6057 | 1780 | 4.50% | | | | | 318 | 0.80% | 140 | | 0 |
+rows that would change, all years: 37449; items to insert: 0; merge groups: 771
+
+== 3. The script's figures against the lines the command printed ==
+2008: lines built 18, found as printed 18; STOP printed yes, expected yes; exit=4, as expected
+2009: lines built 18, found as printed 18; STOP printed yes, expected yes; exit=4, as expected
+2010: lines built 14, found as printed 14; STOP printed no, expected no; exit=0, as expected
+2011: lines built 17, found as printed 17; STOP printed yes, expected yes; exit=4, as expected
+2012: lines built 14, found as printed 14; STOP printed no, expected no; exit=0, as expected
+2013: lines built 16, found as printed 16; STOP printed no, expected no; exit=0, as expected
+2014: lines built 17, found as printed 17; STOP printed yes, expected yes; exit=4, as expected
+2015: lines built 16, found as printed 16; STOP printed yes, expected yes; exit=4, as expected
+2016: lines built 14, found as printed 14; STOP printed no, expected no; exit=0, as expected
+2017: lines built 15, found as printed 15; STOP printed no, expected no; exit=0, as expected
+2018: lines built 14, found as printed 14; STOP printed no, expected no; exit=0, as expected
+2019: lines built 14, found as printed 14; STOP printed no, expected no; exit=0, as expected
+2020: lines built 17, found as printed 17; STOP printed yes, expected yes; exit=4, as expected
+2021: lines built 16, found as printed 16; STOP printed no, expected no; exit=0, as expected
+2022: lines built 15, found as printed 15; STOP printed no, expected no; exit=0, as expected
+2023: lines built 14, found as printed 14; STOP printed no, expected no; exit=0, as expected
+years on which every built line was found as printed and the exit status is as expected: 16 of 16
+years on which the plan's own totals line holds the same eight figures: 16 of 16
+
+== 4. The eight local-copy years beside M2's and M3b's figures (README tables) ==
+2009: figures equal 10 of 10
+2010: figures equal 10 of 10
+2013: figures equal 10 of 10
+2014: figures equal 10 of 10
+2016: figures equal 10 of 10
+2018: figures equal 10 of 10
+2021: figures equal 10 of 10
+2022: figures equal 10 of 10
+
+== 5. Per year: skips, flips, inserts, merges, hearings, meetings with no stored items ==
+-- 2008
+skipped by reason: fetch failed=1; no agenda=1; no stored items=4; number twice in PDF=1; unmatched share above 25%=4
+   fetch failed: clips 62 (2008-02-26)
+   no agenda: clips 223 (2008-08-21)
+   no stored items: clips 234 (2008-10-07), 206 (2008-06-24), 177 (2008-06-03), 148 (2008-04-15)
+   number twice in PDF: clips 165 (2008-05-27)
+   unmatched share above 25%: clips 262 (2008-12-30), 216 (2008-07-22), 115 (2008-03-25), 104 (2008-03-18)
+is_consent flips=35 (to true 28, to false 7)
+items to insert=0; merge groups=39, rows a merge would retire=47
+hearings (the totals line): newly read=58 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=63, data_quality_skipped=1287
+meetings with no stored items: 4; items the agenda parser finds in their cached agendas: 143
+   clip 234 (2008-10-07): 19 items parsed
+   clip 206 (2008-06-24): 50 items parsed
+   clip 177 (2008-06-03): 35 items parsed
+   clip 148 (2008-04-15): 39 items parsed
+-- 2009
+skipped by reason: fetch failed=1; no agenda=1; no marker found in the text=1; no stored items=2; unmatched share above 25%=1
+   fetch failed: clips 312 (2009-06-10)
+   no agenda: clips 394 (2009-11-24)
+   no marker found in the text: clips 309 (2009-05-27)
+   no stored items: clips 338 (2009-09-22), 319 (2009-07-14)
+   unmatched share above 25%: clips 263 (2009-01-06)
+is_consent flips=9 (to true 9, to false 0)
+items to insert=0; merge groups=44, rows a merge would retire=50
+hearings (the totals line): newly read=72 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=36, data_quality_skipped=1981, withdrawn=1
+meetings with no stored items: 2; items the agenda parser finds in their cached agendas: 130
+   clip 338 (2009-09-22): 58 items parsed
+   clip 319 (2009-07-14): 72 items parsed
+-- 2010
+skipped by reason: no marker found in the text=1; no stored items=1
+   no marker found in the text: clips 465 (2010-06-02)
+   no stored items: clips 460 (2010-05-10)
+is_consent flips=6 (to true 4, to false 2)
+items to insert=0; merge groups=48, rows a merge would retire=51
+hearings (the totals line): newly read=57 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=198, data_quality_skipped=1818, withdrawn=2
+meetings with no stored items: 1; items the agenda parser finds in their cached agendas: 64
+   clip 460 (2010-05-10): 64 items parsed
+twin clip 454 (2010-03-30): planned, rows to change 44
+twin clip 453 (2010-03-23): planned, rows to change 30
+-- 2011
+skipped by reason: fetch failed=1; no agenda=4; no stored items=1; unmatched share above 25%=3
+   fetch failed: clips 505 (2011-02-08)
+   no agenda: clips 558 (2011-12-13), 546 (2011-10-04), 541 (2011-09-13), 538 (2011-08-30)
+   no stored items: clips 499 (2011-01-11)
+   unmatched share above 25%: clips 547 (2011-10-11), 543 (2011-09-27), 525 (2011-06-21)
+is_consent flips=0 (to true 0, to false 0)
+items to insert=0; merge groups=32, rows a merge would retire=38
+hearings (the totals line): newly read=31 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=1570, data_quality_skipped=279, withdrawn=15
+meetings with no stored items: 1; items the agenda parser finds in their cached agendas: 23
+   clip 499 (2011-01-11): 23 items parsed
+-- 2012
+skipped by reason: no agenda=4; no marker found in the text=1
+   no agenda: clips 611 (2012-10-02), 602 (2012-08-21), 578 (2012-03-27), 567 (2012-01-24)
+   no marker found in the text: clips 589 (2012-05-31)
+is_consent flips=1 (to true 1, to false 0)
+items to insert=0; merge groups=32, rows a merge would retire=35
+hearings (the totals line): newly read=24 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=2363, data_quality_skipped=6, withdrawn=30
+meetings with no stored items: 0; items the agenda parser finds in their cached agendas: 0
+-- 2013
+skipped by reason: no agenda=1; no marker found in the text=1; no stored items=1; unmatched share above 25%=1
+   no agenda: clips 659 (2013-04-16)
+   no marker found in the text: clips 667 (2013-05-30)
+   no stored items: clips 683 (2013-09-10)
+   unmatched share above 25%: clips 677 (2013-08-06)
+is_consent flips=3 (to true 1, to false 2)
+items to insert=0; merge groups=50, rows a merge would retire=55
+hearings (the totals line): newly read=23 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=2556, data_quality_skipped=46, failed_permanent=1, withdrawn=32
+meetings with no stored items: 1; items the agenda parser finds in their cached agendas: 37
+   clip 683 (2013-09-10): 37 items parsed
+-- 2014
+skipped by reason: no agenda=1; no marker found in the text=2; no stored items=4; unmatched share above 25%=1
+   no agenda: clips 811 (2014-11-11)
+   no marker found in the text: clips 782 (2014-07-15), 739 (2014-05-21)
+   no stored items: clips 795 (2014-09-23), 755 (2014-06-17), 727 (2014-03-11), 723 (2014-02-11)
+   unmatched share above 25%: clips 746 (2014-06-10)
+is_consent flips=4 (to true 4, to false 0)
+items to insert=0; merge groups=37, rows a merge would retire=40
+hearings (the totals line): newly read=24 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=2332, data_quality_skipped=98, withdrawn=13
+meetings with no stored items: 4; items the agenda parser finds in their cached agendas: 210
+   clip 795 (2014-09-23): 47 items parsed
+   clip 755 (2014-06-17): 45 items parsed
+   clip 727 (2014-03-11): 71 items parsed
+   clip 723 (2014-02-11): 47 items parsed
+-- 2015
+skipped by reason: no agenda=2; no stored items=3; unmatched share above 25%=2
+   no agenda: clips 871 (2015-05-28), 841 (2015-03-10)
+   no stored items: clips 905 (2015-08-11), 863 (2015-04-14), 823 (2015-01-06)
+   unmatched share above 25%: clips 933 (2015-12-23), 878 (2015-07-07)
+is_consent flips=6 (to true 1, to false 5)
+items to insert=0; merge groups=41, rows a merge would retire=41
+hearings (the totals line): newly read=21 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=2104, data_quality_skipped=29, withdrawn=32
+meetings with no stored items: 3; items the agenda parser finds in their cached agendas: 106
+   clip 905 (2015-08-11): 46 items parsed
+   clip 863 (2015-04-14): 45 items parsed
+   clip 823 (2015-01-06): 15 items parsed
+-- 2016
+skipped by reason: no marker found in the text=1; no stored items=3
+   no marker found in the text: clips 972 (2016-05-25)
+   no stored items: clips 988 (2016-07-26), 985 (2016-06-28), 954 (2016-04-26)
+is_consent flips=5 (to true 1, to false 4)
+items to insert=0; merge groups=40, rows a merge would retire=46
+hearings (the totals line): newly read=25 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=3077, data_quality_skipped=42, failed_permanent=1, withdrawn=49
+meetings with no stored items: 3; items the agenda parser finds in their cached agendas: 233
+   clip 988 (2016-07-26): 83 items parsed
+   clip 985 (2016-06-28): 69 items parsed
+   clip 954 (2016-04-26): 81 items parsed
+twin clip 953 (2016-04-19): planned, rows to change 58
+twin clip 952 (2016-04-12): planned, rows to change 56
+-- 2017
+skipped by reason: no agenda=2; no stored items=5; unmatched share above 25%=1
+   no agenda: clips 1048 (2017-06-14), 1017 (2017-01-17)
+   no stored items: clips 1051 (2017-07-06), 1033 (2017-04-04), 1032 (2017-04-04), 1021 (2017-02-14), 1015 (2017-01-17)
+   unmatched share above 25%: clips 1053 (2017-07-18)
+is_consent flips=14 (to true 5, to false 9)
+items to insert=0; merge groups=86, rows a merge would retire=94
+hearings (the totals line): newly read=23 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=2957, data_quality_skipped=169, failed_permanent=1, withdrawn=37
+meetings with no stored items: 5; items the agenda parser finds in their cached agendas: 296
+   clip 1051 (2017-07-06): 16 items parsed
+   clip 1033 (2017-04-04): 69 items parsed
+   clip 1032 (2017-04-04): 69 items parsed
+   clip 1021 (2017-02-14): 65 items parsed
+   clip 1015 (2017-01-17): 77 items parsed
+-- 2018
+skipped by reason: no agenda=2; no stored items=1
+   no agenda: clips 1146 (2018-12-25), 1098 (2018-03-13)
+   no stored items: clips 1086 (2018-01-16)
+is_consent flips=2 (to true 0, to false 2)
+items to insert=0; merge groups=42, rows a merge would retire=50
+hearings (the totals line): newly read=24 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=2976, data_quality_skipped=6, failed_permanent=1, withdrawn=29
+meetings with no stored items: 1; items the agenda parser finds in their cached agendas: 64
+   clip 1086 (2018-01-16): 64 items parsed
+-- 2019
+skipped by reason: no agenda=3; no stored items=1
+   no agenda: clips 1246 (2019-12-30), 1172 (2019-05-30), 1159 (2019-03-12)
+   no stored items: clips 1153 (2019-01-29)
+is_consent flips=2 (to true 1, to false 1)
+items to insert=0; merge groups=43, rows a merge would retire=49
+hearings (the totals line): newly read=27 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=3052, data_quality_skipped=38, failed_permanent=3, withdrawn=84
+meetings with no stored items: 1; items the agenda parser finds in their cached agendas: 80
+   clip 1153 (2019-01-29): 80 items parsed
+-- 2020
+skipped by reason: no agenda=1; no marker found in the text=1; no stored items=2; unmatched share above 25%=3
+   no agenda: clips 1281 (2020-03-31)
+   no marker found in the text: clips 1365 (2020-08-31)
+   no stored items: clips 1303 (2020-05-12), 1293 (2020-04-21)
+   unmatched share above 25%: clips 1378 (2020-09-29), 1298 (2020-04-28), 1276 (2020-03-24)
+is_consent flips=1 (to true 1, to false 0)
+items to insert=0; merge groups=63, rows a merge would retire=68
+hearings (the totals line): newly read=28 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=2461, cross_stage_conflict=1, data_quality_skipped=67, failed_permanent=1, withdrawn=43
+meetings with no stored items: 2; items the agenda parser finds in their cached agendas: 67
+   clip 1303 (2020-05-12): 50 items parsed
+   clip 1293 (2020-04-21): 17 items parsed
+-- 2021
+skipped by reason: agenda file is the minutes=1; no marker found in the text=1; no stored items=6; number twice in PDF=1
+   agenda file is the minutes: clips 1434 (2021-03-30)
+   no marker found in the text: clips 1456 (2021-06-01)
+   no stored items: clips 1419 (2021-02-16), 1418 (2021-02-09), 1425 (2021-01-26), 1424 (2021-01-19), 1410 (2021-01-12), 1409 (2021-01-05)
+   number twice in PDF: clips 1508 (2021-11-02)
+is_consent flips=40 (to true 3, to false 37)
+items to insert=0; merge groups=47, rows a merge would retire=52
+hearings (the totals line): newly read=21 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=2169, cross_stage_conflict=5, data_quality_skipped=57, withdrawn=14
+meetings with no stored items: 6; items the agenda parser finds in their cached agendas: 177
+   clip 1419 (2021-02-16): 31 items parsed
+   clip 1418 (2021-02-09): 55 items parsed
+   clip 1425 (2021-01-26): 23 items parsed
+   clip 1424 (2021-01-19): 13 items parsed
+   clip 1410 (2021-01-12): 9 items parsed
+   clip 1409 (2021-01-05): 46 items parsed
+-- 2022
+skipped by reason: no agenda=2; no marker found in the text=2; no stored items=1
+   no agenda: clips 1627 (2022-12-27), 1563 (2022-07-12)
+   no marker found in the text: clips 1557 (2022-06-16), 1551 (2022-06-06)
+   no stored items: clips 1541 (2022-04-26)
+is_consent flips=12 (to true 1, to false 11)
+items to insert=0; merge groups=113, rows a merge would retire=134
+hearings (the totals line): newly read=26 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=2208, cross_stage_conflict=7, data_quality_skipped=133, withdrawn=12
+meetings with no stored items: 1; items the agenda parser finds in their cached agendas: 57
+   clip 1541 (2022-04-26): 57 items parsed
+-- 2023
+skipped by reason: no agenda=3; no stored items=8
+   no agenda: clips 1676 (2023-12-27), 1673 (2023-12-26), 1650 (2023-03-28)
+   no stored items: clips 1670 (2023-12-19), 1668 (2023-07-11), 1667 (2023-06-27), 1666 (2023-06-20), 1665 (2023-06-13), 1664 (2023-06-06), 1663 (2023-05-16), 1662 (2023-05-02)
+is_consent flips=0 (to true 0, to false 0)
+items to insert=0; merge groups=14, rows a merge would retire=15
+hearings (the totals line): newly read=9 date newly found=0 no longer read=0 date differs=0
+changed rows whose new title the adoption sweep reads as approving minutes and whose old one it does not: 0
+changed rows by processing_status: completed=843, cross_stage_conflict=3, failed_permanent=1, withdrawn=10
+meetings with no stored items: 8; items the agenda parser finds in their cached agendas: 391
+   clip 1670 (2023-12-19): 67 items parsed
+   clip 1668 (2023-07-11): 35 items parsed
+   clip 1667 (2023-06-27): 81 items parsed
+   clip 1666 (2023-06-20): 35 items parsed
+   clip 1665 (2023-06-13): 48 items parsed
+   clip 1664 (2023-06-06): 21 items parsed
+   clip 1663 (2023-05-16): 32 items parsed
+   clip 1662 (2023-05-02): 72 items parsed
+
+== 6. The years over the stop line: where the unmatched rows are ==
+-- 2008: unmatched 204 of 1625 (12.55%); addendum=113 clerk_note=32 gap=19 differs=40; unexplained 59 (3.63%)
+meetings compared 40, with an unmatched row 34, with an unexplained row 13
+in the 4 meetings skipped above 25%: unmatched 69, unexplained 41, rows with a marker 140; over the planned meetings alone: unmatched 135 of 1485 (9.09%), unexplained 18 (1.21%)
+meetings by their count of addendum rows: 0: 10, 1-3: 17, 4-9: 11, 10+: 2
+the ten meetings with the most unmatched rows (clip date status: rows with a marker; unmatched; by code; stored numbers / PDF numbers; PDF numbers no stored row carries):
+   clip 216 2008-07-22 skipped: 67; 22; addendum=17 clerk_note=4 gap=0 differs=1; 62 / 51; 2
+   clip 115 2008-03-25 skipped: 31; 21; addendum=0 clerk_note=0 gap=0 differs=21; 29 / 29; 0
+   clip 262 2008-12-30 skipped: 19; 19; addendum=0 clerk_note=0 gap=19 differs=0; 19 / 3; 3
+   clip 226 2008-08-26 planned: 92; 18; addendum=11 clerk_note=6 gap=0 differs=1; 89 / 79; 1
+   clip 218 2008-08-05 planned: 39; 9; addendum=7 clerk_note=2 gap=0 differs=0; 39 / 32; 0
+   clip 229 2008-09-16 planned: 49; 8; addendum=7 clerk_note=0 gap=0 differs=1; 40 / 35; 0
+   clip 260 2008-12-16 planned: 40; 7; addendum=5 clerk_note=2 gap=0 differs=0; 40 / 35; 0
+   clip 130 2008-04-08 planned: 35; 7; addendum=5 clerk_note=0 gap=0 differs=2; 30 / 25; 0
+   clip 104 2008-03-18 skipped: 23; 7; addendum=1 clerk_note=6 gap=0 differs=0; 23 / 23; 0
+   clip 240 2008-10-28 planned: 32; 6; addendum=4 clerk_note=1 gap=0 differs=1; 32 / 28; 0
+every meeting with an unexplained row (clip date status: gap, differs; outcomes of its unexplained rows):
+   clip 262 2008-12-30 skipped: gap=19 differs=0; not_in_pdf=19
+   clip 256 2008-12-02 planned: gap=0 differs=3; text_differs=3; flags date_differs
+   clip 243 2008-11-12 planned: gap=0 differs=4; text_differs=4; flags date_differs
+   clip 240 2008-10-28 planned: gap=0 differs=1; text_differs=1
+   clip 229 2008-09-16 planned: gap=0 differs=1; text_differs=1
+   clip 226 2008-08-26 planned: gap=0 differs=1; text_differs=1
+   clip 217 2008-07-29 planned: gap=0 differs=1; text_differs=1
+   clip 216 2008-07-22 skipped: gap=0 differs=1; text_differs=1
+   clip 215 2008-07-15 planned: gap=0 differs=2; tail_differs=2
+   clip 142 2008-04-22 planned: gap=0 differs=1; text_differs=1
+   clip 130 2008-04-08 planned: gap=0 differs=2; text_differs=2
+   clip 115 2008-03-25 skipped: gap=0 differs=21; text_differs=21
+   clip 98 2008-03-11 planned: gap=0 differs=2; text_differs=2
+-- 2009: unmatched 190 of 2219 (8.56%); addendum=139 clerk_note=39 gap=0 differs=12; unexplained 12 (0.54%)
+meetings compared 49, with an unmatched row 42, with an unexplained row 10
+in the 1 meetings skipped above 25%: unmatched 11, unexplained 1, rows with a marker 22; over the planned meetings alone: unmatched 179 of 2197 (8.15%), unexplained 11 (0.50%)
+meetings by their count of addendum rows: 0: 10, 1-3: 25, 4-9: 12, 10+: 2
+the ten meetings with the most unmatched rows (clip date status: rows with a marker; unmatched; by code; stored numbers / PDF numbers; PDF numbers no stored row carries):
+   clip 315 2009-06-16 planned: 57; 12; addendum=12 clerk_note=0 gap=0 differs=0; 54 / 45; 2
+   clip 263 2009-01-06 skipped: 22; 11; addendum=10 clerk_note=0 gap=0 differs=1; 21 / 11; 0
+   clip 322 2009-08-04 planned: 54; 10; addendum=6 clerk_note=4 gap=0 differs=0; 53 / 48; 1
+   clip 323 2009-08-11 planned: 42; 9; addendum=8 clerk_note=1 gap=0 differs=0; 38 / 31; 0
+   clip 320 2009-07-21 planned: 72; 9; addendum=6 clerk_note=3 gap=0 differs=0; 67 / 64; 3
+   clip 285 2009-02-03 planned: 34; 8; addendum=7 clerk_note=1 gap=0 differs=0; 33 / 26; 0
+   clip 288 2009-02-24 planned: 94; 7; addendum=4 clerk_note=2 gap=0 differs=1; 91 / 91; 4
+   clip 383 2009-11-03 planned: 44; 6; addendum=5 clerk_note=1 gap=0 differs=0; 44 / 39; 0
+   clip 379 2009-10-27 planned: 63; 6; addendum=4 clerk_note=2 gap=0 differs=0; 58 / 54; 0
+   clip 378 2009-10-20 planned: 67; 6; addendum=4 clerk_note=2 gap=0 differs=0; 67 / 63; 0
+every meeting with an unexplained row (clip date status: gap, differs; outcomes of its unexplained rows):
+   clip 375 2009-10-06 planned: gap=0 differs=1; text_differs=1
+   clip 321 2009-07-28 planned: gap=0 differs=1; tail_differs=1
+   clip 298 2009-04-14 planned: gap=0 differs=2; tail_differs=2
+   clip 295 2009-03-31 planned: gap=0 differs=1; text_differs=1
+   clip 294 2009-03-24 planned: gap=0 differs=2; text_differs=2
+   clip 292 2009-03-10 planned: gap=0 differs=1; text_differs=1
+   clip 288 2009-02-24 planned: gap=0 differs=1; text_differs=1
+   clip 287 2009-02-17 planned: gap=0 differs=1; text_differs=1
+   clip 284 2009-01-27 planned: gap=0 differs=1; text_differs=1
+   clip 263 2009-01-06 skipped: gap=0 differs=1; text_differs=1
+-- 2011: unmatched 173 of 2077 (8.33%); addendum=90 clerk_note=10 gap=0 differs=73; unexplained 73 (3.51%)
+meetings compared 50, with an unmatched row 32, with an unexplained row 16
+in the 3 meetings skipped above 25%: unmatched 119, unexplained 57, rows with a marker 159; over the planned meetings alone: unmatched 54 of 1918 (2.82%), unexplained 16 (0.83%)
+meetings by their count of addendum rows: 0: 31, 1-3: 16, 4-9: 1, 10+: 2
+the ten meetings with the most unmatched rows (clip date status: rows with a marker; unmatched; by code; stored numbers / PDF numbers; PDF numbers no stored row carries):
+   clip 543 2011-09-27 skipped: 79; 79; addendum=39 clerk_note=0 gap=0 differs=40; 71 / 33; 0
+   clip 525 2011-06-21 skipped: 41; 23; addendum=22 clerk_note=0 gap=0 differs=1; 40 / 18; 0
+   clip 547 2011-10-11 skipped: 39; 17; addendum=1 clerk_note=0 gap=0 differs=16; 39 / 38; 0
+   clip 554 2011-11-22 planned: 74; 6; addendum=5 clerk_note=0 gap=0 differs=1; 70 / 66; 0
+   clip 498 2011-01-04 planned: 41; 5; addendum=1 clerk_note=4 gap=0 differs=0; 41 / 40; 0
+   clip 526 2011-06-28 planned: 56; 3; addendum=3 clerk_note=0 gap=0 differs=0; 56 / 53; 0
+   clip 520 2011-05-24 planned: 58; 3; addendum=3 clerk_note=0 gap=0 differs=0; 55 / 52; 0
+   clip 509 2011-03-08 planned: 71; 3; addendum=1 clerk_note=1 gap=0 differs=1; 70 / 69; 0
+   clip 506 2011-02-15 planned: 40; 3; addendum=0 clerk_note=2 gap=0 differs=1; 40 / 40; 0
+   clip 557 2011-12-13 planned: 59; 2; addendum=0 clerk_note=0 gap=0 differs=2; 55 / 55; 0
+every meeting with an unexplained row (clip date status: gap, differs; outcomes of its unexplained rows):
+   clip 557 2011-12-13 planned: gap=0 differs=2; text_differs=2
+   clip 556 2011-12-06 planned: gap=0 differs=1; text_differs=1
+   clip 554 2011-11-22 planned: gap=0 differs=1; text_differs=1
+   clip 551 2011-11-08 planned: gap=0 differs=1; tail_differs=1
+   clip 547 2011-10-11 skipped: gap=0 differs=16; tail_differs=1, text_differs=15
+   clip 543 2011-09-27 skipped: gap=0 differs=40; tail_differs=2, text_differs=38; flags date_differs
+   clip 537 2011-08-30 planned: gap=0 differs=1; text_differs=1
+   clip 533 2011-08-16 planned: gap=0 differs=1; text_differs=1
+   clip 529 2011-07-19 planned: gap=0 differs=2; text_differs=2
+   clip 525 2011-06-21 skipped: gap=0 differs=1; text_differs=1
+   clip 519 2011-05-17 planned: gap=0 differs=1; text_differs=1
+   clip 516 2011-04-26 planned: gap=0 differs=2; tail_differs=1, text_differs=1
+   clip 510 2011-03-15 planned: gap=0 differs=1; text_differs=1
+   clip 509 2011-03-08 planned: gap=0 differs=1; text_differs=1
+   clip 508 2011-03-01 planned: gap=0 differs=1; tail_differs=1
+   clip 506 2011-02-15 planned: gap=0 differs=1; text_differs=1
+-- 2014: unmatched 135 of 2589 (5.21%); addendum=125 clerk_note=4 gap=0 differs=6; unexplained 6 (0.23%)
+meetings compared 48, with an unmatched row 36, with an unexplained row 3
+in the 1 meetings skipped above 25%: unmatched 13, unexplained 0, rows with a marker 24; over the planned meetings alone: unmatched 122 of 2565 (4.76%), unexplained 6 (0.23%)
+meetings by their count of addendum rows: 0: 14, 1-3: 19, 4-9: 13, 10+: 2
+the ten meetings with the most unmatched rows (clip date status: rows with a marker; unmatched; by code; stored numbers / PDF numbers; PDF numbers no stored row carries):
+   clip 746 2014-06-10 skipped: 24; 13; addendum=13 clerk_note=0 gap=0 differs=0; 23 / 63; 53
+   clip 726 2014-03-04 planned: 67; 11; addendum=11 clerk_note=0 gap=0 differs=0; 66 / 56; 0
+   clip 786 2014-08-12 planned: 62; 8; addendum=8 clerk_note=0 gap=0 differs=0; 59 / 54; 0
+   clip 734 2014-04-29 planned: 58; 7; addendum=7 clerk_note=0 gap=0 differs=0; 49 / 43; 0
+   clip 778 2014-07-01 planned: 70; 6; addendum=2 clerk_note=3 gap=0 differs=1; 65 / 63; 0
+   clip 731 2014-04-08 planned: 71; 6; addendum=6 clerk_note=0 gap=0 differs=0; 71 / 65; 0
+   clip 724 2014-02-18 planned: 71; 6; addendum=6 clerk_note=0 gap=0 differs=0; 70 / 64; 0
+   clip 820 2014-12-23 planned: 67; 5; addendum=5 clerk_note=0 gap=0 differs=0; 66 / 62; 0
+   clip 788 2014-08-26 planned: 57; 5; addendum=4 clerk_note=1 gap=0 differs=0; 56 / 52; 0
+   clip 781 2014-07-08 planned: 29; 5; addendum=5 clerk_note=0 gap=0 differs=0; 27 / 23; 0
+every meeting with an unexplained row (clip date status: gap, differs; outcomes of its unexplained rows):
+   clip 783 2014-07-22 planned: gap=0 differs=3; text_differs=3
+   clip 778 2014-07-01 planned: gap=0 differs=1; text_differs=1
+   clip 745 2014-06-10 planned: gap=0 differs=2; tail_differs=2
+-- 2015: unmatched 160 of 2354 (6.80%); addendum=138 clerk_note=3 gap=0 differs=19; unexplained 19 (0.81%)
+meetings compared 50, with an unmatched row 39, with an unexplained row 10
+in the 2 meetings skipped above 25%: unmatched 11, unexplained 1, rows with a marker 40; over the planned meetings alone: unmatched 149 of 2314 (6.44%), unexplained 18 (0.78%)
+meetings by their count of addendum rows: 0: 13, 1-3: 20, 4-9: 15, 10+: 2
+the ten meetings with the most unmatched rows (clip date status: rows with a marker; unmatched; by code; stored numbers / PDF numbers; PDF numbers no stored row carries):
+   clip 854 2015-03-17 planned: 96; 12; addendum=5 clerk_note=0 gap=0 differs=7; 87 / 84; 1
+   clip 920 2015-09-29 planned: 57; 10; addendum=10 clerk_note=0 gap=0 differs=0; 57 / 47; 0
+   clip 878 2015-07-07 skipped: 37; 10; addendum=9 clerk_note=0 gap=0 differs=1; 34 / 26; 0
+   clip 864 2015-04-21 planned: 75; 10; addendum=10 clerk_note=0 gap=0 differs=0; 74 / 64; 0
+   clip 824 2015-01-13 planned: 56; 9; addendum=9 clerk_note=0 gap=0 differs=0; 56 / 47; 0
+   clip 868 2015-05-12 planned: 40; 7; addendum=7 clerk_note=0 gap=0 differs=0; 40 / 33; 0
+   clip 829 2015-01-27 planned: 33; 7; addendum=6 clerk_note=0 gap=0 differs=1; 31 / 26; 0
+   clip 919 2015-09-22 planned: 47; 6; addendum=6 clerk_note=0 gap=0 differs=0; 46 / 40; 0
+   clip 916 2015-09-08 planned: 50; 6; addendum=6 clerk_note=0 gap=0 differs=0; 49 / 44; 0
+   clip 872 2015-06-02 planned: 40; 6; addendum=4 clerk_note=0 gap=0 differs=2; 39 / 35; 0
+every meeting with an unexplained row (clip date status: gap, differs; outcomes of its unexplained rows):
+   clip 925 2015-11-03 planned: gap=0 differs=1; text_differs=1
+   clip 915 2015-09-01 planned: gap=0 differs=1; text_differs=1
+   clip 911 2015-08-18 planned: gap=0 differs=1; text_differs=1
+   clip 882 2015-07-28 planned: gap=0 differs=3; text_differs=3
+   clip 881 2015-07-21 planned: gap=0 differs=1; tail_differs=1
+   clip 878 2015-07-07 skipped: gap=0 differs=1; text_differs=1
+   clip 872 2015-06-02 planned: gap=0 differs=2; tail_differs=2
+   clip 867 2015-05-05 planned: gap=0 differs=1; text_differs=1
+   clip 854 2015-03-17 planned: gap=0 differs=7; tail_differs=1, text_differs=6
+   clip 829 2015-01-27 planned: gap=0 differs=1; text_differs=1
+-- 2020: unmatched 162 of 2812 (5.76%); addendum=153 clerk_note=0 gap=2 differs=7; unexplained 9 (0.32%)
+meetings compared 55, with an unmatched row 41, with an unexplained row 6
+in the 3 meetings skipped above 25%: unmatched 47, unexplained 3, rows with a marker 124; over the planned meetings alone: unmatched 115 of 2688 (4.28%), unexplained 6 (0.22%)
+meetings by their count of addendum rows: 0: 17, 1-3: 28, 4-9: 7, 10+: 3
+the ten meetings with the most unmatched rows (clip date status: rows with a marker; unmatched; by code; stored numbers / PDF numbers; PDF numbers no stored row carries):
+   clip 1378 2020-09-29 skipped: 75; 29; addendum=29 clerk_note=0 gap=0 differs=0; 73 / 46; 0
+   clip 1298 2020-04-28 skipped: 46; 15; addendum=12 clerk_note=0 gap=0 differs=3; 43 / 34; 0
+   clip 1324 2020-06-30 planned: 107; 11; addendum=11 clerk_note=0 gap=0 differs=0; 104 / 93; 0
+   clip 1334 2020-07-28 planned: 78; 7; addendum=6 clerk_note=0 gap=0 differs=1; 76 / 70; 0
+   clip 1292 2020-04-14 planned: 49; 7; addendum=7 clerk_note=0 gap=0 differs=0; 49 / 42; 0
+   clip 1255 2020-01-28 planned: 48; 7; addendum=7 clerk_note=0 gap=0 differs=0; 42 / 35; 0
+   clip 1396 2020-11-24 planned: 53; 6; addendum=6 clerk_note=0 gap=0 differs=0; 52 / 46; 0
+   clip 1388 2020-10-13 planned: 67; 6; addendum=6 clerk_note=0 gap=0 differs=0; 67 / 61; 0
+   clip 1400 2020-12-22 planned: 70; 5; addendum=5 clerk_note=0 gap=0 differs=0; 70 / 65; 0
+   clip 1336 2020-08-11 planned: 54; 4; addendum=4 clerk_note=0 gap=0 differs=0; 54 / 50; 0
+every meeting with an unexplained row (clip date status: gap, differs; outcomes of its unexplained rows):
+   clip 1374 2020-09-15 planned: gap=0 differs=1; text_differs=1
+   clip 1373 2020-09-08 planned: gap=2 differs=0; not_in_pdf=2
+   clip 1334 2020-07-28 planned: gap=0 differs=1; text_differs=1
+   clip 1301 2020-05-05 planned: gap=0 differs=1; text_differs=1
+   clip 1298 2020-04-28 skipped: gap=0 differs=3; text_differs=3
+   clip 1275 2020-03-24 planned: gap=0 differs=1; tail_differs=1
+
+== 7. The agenda-file flags, sixteen years ==
+same_as_minutes: 1 meetings
+   2021 clip 1434 (2021-03-30): skipped, agenda file is the minutes; rows with a marker 0, unmatched 0, rows to change 0
+reads_as_minutes: 2 meetings
+   2021 clip 1434 (2021-03-30): skipped, agenda file is the minutes; rows with a marker 0, unmatched 0, rows to change 0
+   2021 clip 1422 (2021-03-09): planned; rows with a marker 51, unmatched 8, rows to change 43
+little_text: 3 meetings
+   2021 clip 1456 (2021-06-01): skipped, no marker found in the text; rows with a marker 0, unmatched 0, rows to change 0
+   2022 clip 1557 (2022-06-16): skipped, no marker found in the text; rows with a marker 0, unmatched 0, rows to change 0
+   2022 clip 1551 (2022-06-06): skipped, no marker found in the text; rows with a marker 0, unmatched 0, rows to change 0
+date_differs: 3 meetings
+   2008 clip 256 (2008-12-02): planned; rows with a marker 39, unmatched 3, rows to change 36
+   2008 clip 243 (2008-11-12): planned; rows with a marker 20, unmatched 5, rows to change 15
+   2011 clip 543 (2011-09-27): skipped, unmatched share above 25%; rows with a marker 79, unmatched 79, rows to change 0
+one agenda text cached under more than one clip (the same bytes), with each meeting's date and plan:
+   DIFFERENT DAYS: clip 241 (2008-11-04) planned, rows with a marker 41, unmatched 5, rows to change 36 (number-only 36); clip 243 (2008-11-12) planned, rows with a marker 20, unmatched 5, rows to change 15 (number-only 15), flags date_differs; clip 256 (2008-12-02) planned, rows with a marker 39, unmatched 3, rows to change 36 (number-only 36), flags date_differs
+   DIFFERENT DAYS: clip 460 (2010-05-10) skipped (no stored items), rows with a marker 0, unmatched 0, rows to change 0 (number-only 0); clip 461 (2010-05-11) planned, rows with a marker 65, unmatched 5, rows to change 60 (number-only 59)
+   DIFFERENT DAYS: clip 543 (2011-09-27) skipped (unmatched share above 25%), rows with a marker 79, unmatched 79, rows to change 0 (number-only 0), flags date_differs; clip 544 (2011-10-04) planned, rows with a marker 0, unmatched 0, rows to change 0 (number-only 0)
+   one day: clip 745 (2014-06-10) planned, rows with a marker 55, unmatched 2, rows to change 53 (number-only 0); clip 746 (2014-06-10) skipped (unmatched share above 25%), rows with a marker 24, unmatched 13, rows to change 0 (number-only 0)
+   one day: clip 755 (2014-06-17) skipped (no stored items), rows with a marker 0, unmatched 0, rows to change 0 (number-only 0); clip 756 (2014-06-17) planned, rows with a marker 50, unmatched 2, rows to change 48 (number-only 0)
+   one day: clip 794 (2014-09-23) planned, rows with a marker 48, unmatched 1, rows to change 47 (number-only 0); clip 795 (2014-09-23) skipped (no stored items), rows with a marker 0, unmatched 0, rows to change 0 (number-only 0)
+   one day: clip 822 (2015-01-06) planned, rows with a marker 15, unmatched 0, rows to change 15 (number-only 0); clip 823 (2015-01-06) skipped (no stored items), rows with a marker 0, unmatched 0, rows to change 0 (number-only 0)
+   one day: clip 1021 (2017-02-14) skipped (no stored items), rows with a marker 0, unmatched 0, rows to change 0 (number-only 0); clip 1022 (2017-02-14) planned, rows with a marker 68, unmatched 3, rows to change 65 (number-only 52)
+   one day: clip 1030 (2017-04-04) planned, rows with a marker 77, unmatched 4, rows to change 73 (number-only 0); clip 1032 (2017-04-04) skipped (no stored items), rows with a marker 0, unmatched 0, rows to change 0 (number-only 0); clip 1033 (2017-04-04) skipped (no stored items), rows with a marker 0, unmatched 0, rows to change 0 (number-only 0)
+   one day: clip 1270 (2020-03-17) planned, rows with a marker 103, unmatched 3, rows to change 100 (number-only 0); clip 1271 (2020-03-17) planned, rows with a marker 9, unmatched 0, rows to change 9 (number-only 0)
+   one day: clip 1275 (2020-03-24) planned, rows with a marker 88, unmatched 1, rows to change 87 (number-only 0); clip 1276 (2020-03-24) skipped (unmatched share above 25%), rows with a marker 3, unmatched 3, rows to change 0 (number-only 0)
+   one day: clip 1286 (2020-04-07) planned, rows with a marker 0, unmatched 0, rows to change 0 (number-only 0); clip 1287 (2020-04-07) planned, rows with a marker 14, unmatched 0, rows to change 14 (number-only 11)
+   one day: clip 1303 (2020-05-12) skipped (no stored items), rows with a marker 0, unmatched 0, rows to change 0 (number-only 0); clip 1304 (2020-05-12) planned, rows with a marker 53, unmatched 3, rows to change 50 (number-only 0)
+groups: 13, of them across different meeting days: 3
+the shares of each year that holds a flagged meeting, were every flagged meeting skipped (arithmetic over the plan's meeting lines; the command was not run with --skip-agenda-flag):
+   2008: without clips 256, 243: unmatched 196 of 1566 (12.52%; as planned 12.55%), unexplained 52 (3.32%); rows no longer to change 51; over the stop line
+   2011: without clips 543: unmatched 94 of 1998 (4.70%; as planned 8.33%), unexplained 33 (1.65%); rows no longer to change 0; not over the stop line
+   2021: without clips 1422: unmatched 104 of 2306 (4.51%; as planned 4.75%), unexplained 7 (0.30%); rows no longer to change 43; not over the stop line
+
+== 8. The guard: every meeting with a shifted row ==
+2010 clip 495 (2010-12-14) one shifted row, planned: number-only rows 1, withheld 0; row 49790 item 7 reads as item 6 (-1)
+2010 clip 488 (2010-11-02) one shifted number, planned: number-only rows 41, withheld 0; row 50136 item 36 reads as item 37 (+1), row 50137 item 36 reads as item 37 (+1)
+2011 clip 547 (2011-10-11) version_mismatch, skipped (unmatched share above 25%): number-only rows 22, withheld 0; row 47553 item 2 reads as item 1 (-1), row 47554 item 4 reads as item 3 (-1), row 47555 item 6 reads as item 5 (-1), row 47558 item 12 reads as item 11 (-1), row 47559 item 13 reads as item 12 (-1), row 47560 item 14 reads as item 13 (-1), row 47582 item 3 reads as item 2 (-1), row 47585 item 10 reads as item 9 (-1), row 47591 item 15 reads as item 14 (-1), row 47593 item 1 reads as item 35 (+34)
+2011 clip 509 (2011-03-08) one shifted row, planned: number-only rows 46, withheld 0; row 49263 item 30 reads as item 29 (-1)
+2013 clip 669 (2013-06-11) one shifted row, planned: number-only rows 0, withheld 0; row 42047 item 18 reads as item 17 (-1)
+2013 clip 645 (2013-03-05) one shifted row, planned: number-only rows 0, withheld 0; row 43077 item 42 reads as item 43 (+1)
+2015 clip 854 (2015-03-17) one shifted row, planned: number-only rows 1, withheld 0; row 35600 item 62 reads as item 61 (-1)
+2016 clip 994 (2016-09-06) one shifted row, planned: number-only rows 0, withheld 0; row 30741 item 75 reads as item 77 (+2)
+2016 clip 944 (2016-02-23) one shifted row, planned: number-only rows 0, withheld 0; row 32652 item 22 reads as item 17 (-5)
+2020 clip 1275 (2020-03-24) one shifted row, planned: number-only rows 0, withheld 0; row 16590 item 33 reads as item 32 (-1)
+2022 clip 1616 (2022-12-13) one shifted row, planned: number-only rows 0, withheld 0; row 8151 item 6 reads as item 5 (-1)
+2022 clip 1569 (2022-07-19) one shifted row, planned: number-only rows 0, withheld 0; row 9347 item 59 reads as item 58 (-1)
+version_mismatch meetings, all years: 2011: 547
+number-only rows withheld, all years: 0
+
+== 9. The waiting consent-agenda votes (statement P3 and its listing) ==
+2008: waiting votes P3 560, in the listing 560; consent-agenda votes 3, of them in a meeting that holds an item 0
+2009: waiting votes P3 580, in the listing 580; consent-agenda votes 2, of them in a meeting that holds an item 0
+2010: waiting votes P3 331, in the listing 331; consent-agenda votes 1, of them in a meeting that holds an item 1
+2011: waiting votes P3 420, in the listing 420; consent-agenda votes 3, of them in a meeting that holds an item 2
+2012: waiting votes P3 375, in the listing 375; consent-agenda votes 4, of them in a meeting that holds an item 4
+2013: waiting votes P3 318, in the listing 318; consent-agenda votes 0, of them in a meeting that holds an item 0
+2014: waiting votes P3 455, in the listing 455; consent-agenda votes 1, of them in a meeting that holds an item 0
+2015: waiting votes P3 421, in the listing 421; consent-agenda votes 4, of them in a meeting that holds an item 1
+2016: waiting votes P3 364, in the listing 364; consent-agenda votes 3, of them in a meeting that holds an item 0
+2017: waiting votes P3 306, in the listing 306; consent-agenda votes 3, of them in a meeting that holds an item 0
+2018: waiting votes P3 292, in the listing 292; consent-agenda votes 0, of them in a meeting that holds an item 0
+2019: waiting votes P3 253, in the listing 253; consent-agenda votes 1, of them in a meeting that holds an item 0
+2020: waiting votes P3 280, in the listing 280; consent-agenda votes 2, of them in a meeting that holds an item 1
+2021: waiting votes P3 183, in the listing 183; consent-agenda votes 6, of them in a meeting that holds an item 0
+2022: waiting votes P3 215, in the listing 215; consent-agenda votes 1, of them in a meeting that holds an item 0
+2023: waiting votes P3 62, in the listing 62; consent-agenda votes 3, of them in a meeting that holds an item 0
+the consent-agenda votes whose meeting holds items, each against its meeting's plan:
+   vote 9541 clip 470 (2010-07-06): stored items 28, is_consent rows 2, of them not a heading 0, hidden links 2 (heading:1,none:1); plan: planned, rows with a marker 13, rows to change 11, flipped to is_consent true 0, changed rows that stay is_consent true 0; a consent row that is not a heading after the apply: no
+   vote 8922 clip 538 (2011-08-30): stored items 5, is_consent rows 0, of them not a heading 0, hidden links 0 (-); plan: skipped (no agenda), rows with a marker 0, rows to change 0, flipped to is_consent true 0, changed rows that stay is_consent true 0; a consent row that is not a heading after the apply: no
+   vote 8901 clip 541 (2011-09-13): stored items 11, is_consent rows 0, of them not a heading 0, hidden links 0 (-); plan: skipped (no agenda), rows with a marker 0, rows to change 0, flipped to is_consent true 0, changed rows that stay is_consent true 0; a consent row that is not a heading after the apply: no
+   vote 8619 clip 567 (2012-01-24): stored items 3, is_consent rows 0, of them not a heading 0, hidden links 0 (-); plan: skipped (no agenda), rows with a marker 0, rows to change 0, flipped to is_consent true 0, changed rows that stay is_consent true 0; a consent row that is not a heading after the apply: no
+   vote 8198 clip 611 (2012-10-02): stored items 3, is_consent rows 0, of them not a heading 0, hidden links 0 (-); plan: skipped (no agenda), rows with a marker 0, rows to change 0, flipped to is_consent true 0, changed rows that stay is_consent true 0; a consent row that is not a heading after the apply: no
+   vote 8199 clip 611 (2012-10-02): stored items 3, is_consent rows 0, of them not a heading 0, hidden links 0 (-); plan: skipped (no agenda), rows with a marker 0, rows to change 0, flipped to is_consent true 0, changed rows that stay is_consent true 0; a consent row that is not a heading after the apply: no
+   vote 8104 clip 624 (2012-12-04): stored items 8, is_consent rows 0, of them not a heading 0, hidden links 0 (-); plan: planned, rows with a marker 4, rows to change 3, flipped to is_consent true 0, changed rows that stay is_consent true 0; a consent row that is not a heading after the apply: no
+   vote 6596 clip 833 (2015-02-24): stored items 13, is_consent rows 0, of them not a heading 0, hidden links 0 (-); plan: planned, rows with a marker 6, rows to change 6, flipped to is_consent true 0, changed rows that stay is_consent true 0; a consent row that is not a heading after the apply: no
+   vote 3466 clip 1286 (2020-04-07): stored items 5, is_consent rows 0, of them not a heading 0, hidden links 0 (-); plan: planned, rows with a marker 0, rows to change 0, flipped to is_consent true 0, changed rows that stay is_consent true 0; a consent row that is not a heading after the apply: no
+consent-agenda votes the daily consent path could link after the text apply: 0
+
+#### B. The sheets written under $RUN/out/m5-sheets, and what a program counts on them (sheets.py) ####
+2008: sample rows drawn here 40, in the command's explained-sample-2008.tsv 40, the same rows in the same order: yes
+2008 addendum sample (20 rows): neither says ADDENDUM nor numbered above the highest=0; number above the PDF's highest=20; says ADDENDUM=3; stored words in the agenda text: no=20
+2008 addendum, all rows: number above the PDF's highest=112; rows=113; says ADDENDUM=12; stored words in the agenda text: no=108; stored words in the agenda text: no words=5
+2008 unexplained sheet: differs=40; differs, stored words in the agenda text: no=38; differs, stored words in the agenda text: no words=1; differs, stored words in the agenda text: yes=1; gap=19; gap, stored words in the agenda text: no=3; gap, stored words in the agenda text: no words=16
+2009: sample rows drawn here 40, in the command's explained-sample-2009.tsv 40, the same rows in the same order: yes
+2009 addendum sample (20 rows): neither says ADDENDUM nor numbered above the highest=0; number above the PDF's highest=20; says ADDENDUM=1; stored words in the agenda text: no=17; stored words in the agenda text: no words=2; stored words in the agenda text: yes=1
+2009 addendum, all rows: number above the PDF's highest=139; rows=139; says ADDENDUM=9; stored words in the agenda text: no=116; stored words in the agenda text: no words=20; stored words in the agenda text: yes=3
+2009 unexplained sheet: differs=12; differs, stored words in the agenda text: no=11; differs, stored words in the agenda text: yes=1
+2011: sample rows drawn here 30, in the command's explained-sample-2011.tsv 30, the same rows in the same order: yes
+2011 addendum sample (20 rows): neither says ADDENDUM nor numbered above the highest=0; number above the PDF's highest=20; says ADDENDUM=10; stored words in the agenda text: no=20
+2011 addendum, all rows: number above the PDF's highest=90; rows=90; says ADDENDUM=50; stored words in the agenda text: no=87; stored words in the agenda text: no words=2; stored words in the agenda text: yes=1
+2011 unexplained sheet: differs=73; differs, stored words in the agenda text: no=57; differs, stored words in the agenda text: yes=16
+2014: sample rows drawn here 24, in the command's explained-sample-2014.tsv 24, the same rows in the same order: yes
+2014 addendum sample (20 rows): neither says ADDENDUM nor numbered above the highest=0; number above the PDF's highest=20; says ADDENDUM=16; stored words in the agenda text: no=19; stored words in the agenda text: no words=1
+2014 addendum, all rows: number above the PDF's highest=125; rows=125; says ADDENDUM=108; stored words in the agenda text: no=115; stored words in the agenda text: no words=3; stored words in the agenda text: yes=7
+2014 unexplained sheet: differs=6; differs, stored words in the agenda text: no=4; differs, stored words in the agenda text: yes=2
+2015: sample rows drawn here 23, in the command's explained-sample-2015.tsv 23, the same rows in the same order: yes
+2015 addendum sample (20 rows): neither says ADDENDUM nor numbered above the highest=0; number above the PDF's highest=20; says ADDENDUM=17; stored words in the agenda text: no=18; stored words in the agenda text: yes=2
+2015 addendum, all rows: number above the PDF's highest=138; rows=138; says ADDENDUM=105; stored words in the agenda text: no=125; stored words in the agenda text: no words=2; stored words in the agenda text: yes=11
+2015 unexplained sheet: differs=19; differs, stored words in the agenda text: no=15; differs, stored words in the agenda text: yes=4
+2020: sample rows drawn here 20, in the command's explained-sample-2020.tsv 20, the same rows in the same order: yes
+2020 addendum sample (20 rows): neither says ADDENDUM nor numbered above the highest=0; number above the PDF's highest=20; says ADDENDUM=17; stored words in the agenda text: no=17; stored words in the agenda text: no words=3
+2020 addendum, all rows: number above the PDF's highest=153; rows=153; says ADDENDUM=131; stored words in the agenda text: no=139; stored words in the agenda text: no words=10; stored words in the agenda text: yes=4
+2020 unexplained sheet: differs=7; differs, stored words in the agenda text: no=3; differs, stored words in the agenda text: yes=4; gap=2; gap, stored words in the agenda text: yes=2
+shifted-rows.md: 22 shifted rows
+
+#### C. The differs rows by sign (differs_signs.py) ####
+year | differs rows | wrong file | shifted | article | in the body | item after note | other | of them in planned meetings: article, in the body
+2008 | 40 | 7 | 0 | 1 | 0 | 2 | 30 | 1, 0
+2009 | 12 | 0 | 0 | 1 | 0 | 3 | 8 | 0, 0
+2010 | 22 | 0 | 3 | 0 | 0 | 4 | 15 | 0, 0
+2011 | 73 | 40 | 11 | 7 | 2 | 3 | 10 | 6, 2
+2012 | 21 | 0 | 0 | 4 | 1 | 12 | 4 | 4, 1
+2013 | 13 | 0 | 2 | 5 | 0 | 2 | 4 | 5, 0
+2014 | 6 | 0 | 0 | 0 | 0 | 2 | 4 | 0, 0
+2015 | 19 | 0 | 1 | 2 | 0 | 3 | 13 | 1, 0
+2016 | 16 | 0 | 2 | 1 | 0 | 1 | 12 | 1, 0
+2017 | 30 | 0 | 0 | 1 | 0 | 5 | 24 | 1, 0
+2018 | 6 | 0 | 0 | 1 | 1 | 2 | 2 | 1, 1
+2019 | 2 | 0 | 0 | 1 | 0 | 0 | 1 | 1, 0
+2020 | 7 | 0 | 1 | 2 | 0 | 0 | 4 | 2, 0
+2021 | 14 | 0 | 0 | 2 | 0 | 7 | 5 | 2, 0
+2022 | 7 | 0 | 2 | 2 | 0 | 2 | 1 | 2, 0
+2023 | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0, 0
+all | 291 | 47 | 22 | 30 | 4 | 51 | 137 | 27, 4
+article (year:clip:row id): 2008:98:57454 2009:263:55275 2011:556:47123 2011:533:48033 2011:529:48239 2011:529:48256 2011:525:48442 2011:519:48762 2011:510:49221 2012:626:43794 2012:582:45938 2012:576:46298 2012:568:46711 2013:688:41013 2013:668:42100 2013:663:42426 2013:662:42513 2013:645:43095 2015:915:34238 2015:878:34680 2016:990:31091 2017:1068:25961 2018:1112:23510 2019:1199:18427 2020:1374:14978 2020:1334:15368 2021:1514:11366 2021:1433:13746 2022:1558:9573 2022:1532:10461
+in the body (year:clip:row id): 2011:554:47216 2011:516:48900 2012:568:46713 2018:1105:23978
+
+#### D. The number-only measurement on 2010 (number_only.py) ####
+usable readings of 2010: 39 (26 which item, 13 consent) in 20 meetings
+each meeting, looked up before its minutes file is opened (clip date class twin):
+   437 2010-01-05 tuning not a twin
+   443 2010-01-26 held_out not a twin
+   448 2010-02-16 tuning not a twin
+   450 2010-03-02 held_out not a twin
+   451 2010-03-09 tuning not a twin
+   466 2010-06-08 tuning not a twin
+   468 2010-06-22 tuning not a twin
+   470 2010-07-06 tuning not a twin
+   472 2010-07-20 held_out not a twin
+   473 2010-07-27 held_out not a twin
+   474 2010-08-03 held_out not a twin
+   477 2010-08-17 tuning not a twin
+   478 2010-08-24 tuning not a twin
+   479 2010-08-31 held_out not a twin
+   480 2010-09-07 tuning not a twin
+   481 2010-09-14 tuning not a twin
+   482 2010-09-21 tuning not a twin
+   483 2010-09-28 tuning not a twin
+   485 2010-10-12 tuning not a twin
+   487 2010-10-26 held_out not a twin
+reading | sample n | vote:clip:item | kind | rows of that number matched by number alone | amounts shared | case numbers shared | other words shared | by program
+1 | tuning-sample 17 | 9752:437:35 | consent | 1 | 0 of 0 | 0 of 0 | 0 of 3 | to read
+2 | final-sample 12 | 9735:443:5 | consent | 1 | 0 of 0 | 0 of 0 | 6 of 10 | to read
+3 | final-sample 128 | 9737:443:2 | which item | 1 | 0 of 0 | 0 of 0 | 13 of 21 | to read
+4 | final-sample 72 | 9743:443:1 | which item | 1 | 0 of 0 | 0 of 0 | 17 of 21 | to read
+5 | tuning-sample-2 65 | 9705:448:2 | which item | 1 | 0 of 0 | 0 of 0 | 9 of 13 | to read
+6 | final-sample 110 | 9685:450:1 | which item | 1 | 0 of 0 | 1 of 2 | 27 of 33 | same item
+7 | final-sample 53 | 9691:450:18 | which item | 1 | 1 of 1 | 0 of 0 | 11 of 13 | same item
+8 | tuning-sample 24 | 9676:451:37 | which item | 1 | 0 of 0 | 0 of 0 | 24 of 28 | to read
+9 | tuning-sample 2 | 9584:466:64 | consent | 1 | 1 of 1 | 0 of 0 | 9 of 9 | same item
+10 | tuning-sample 23 | 9584:466:75 | consent | 1 | 0 of 0 | 0 of 0 | 1 of 2 | to read
+11 | tuning-sample-2 68 | 9589:466:1 | which item | 1 | 0 of 0 | 1 of 1 | 13 of 20 | same item
+12 | tuning-sample 49 | 9559:468:1 | which item | 1 | 0 of 0 | 0 of 0 | 10 of 14 | to read
+13 | tuning-sample-2 80 | 9551:470:9 | which item | 1 | 0 of 0 | 0 of 0 | 4 of 5 | to read
+14 | tuning-sample-2 85 | 9552:470:9 | which item | 1 | 0 of 0 | 0 of 0 | 4 of 5 | to read
+15 | tuning-sample-2 79 | 9553:470:7 | which item | 1 | 0 of 0 | 0 of 0 | 3 of 4 | to read
+16 | tuning-sample-2 83 | 9556:470:11 | which item | 1 | 0 of 0 | 0 of 0 | 2 of 3 | to read
+17 | final-sample 38 | 9529:472:4 | consent | 1 | 1 of 1 | 0 of 0 | 13 of 21 | same item
+18 | final-sample 6 | 9529:472:29 | consent | 1 | 1 of 1 | 0 of 0 | 18 of 21 | same item
+19 | final-sample 21 | 9529:472:69 | consent | 1 | 1 of 1 | 0 of 0 | 11 of 18 | same item
+20 | final-sample 147 | 9516:473:1 | which item | 1 | 0 of 0 | 1 of 1 | 14 of 22 | same item
+21 | final-sample 138 | 9521:473:26 | which item | 1 | 0 of 0 | 1 of 1 | 15 of 27 | same item
+22 | final-sample 35 | 9522:473:27 | which item | 1 | 0 of 0 | 1 of 1 | 13 of 28 | same item
+23 | final-sample 31 | 9503:474:41 | consent | 1 | 1 of 1 | 0 of 0 | 13 of 15 | same item
+24 | final-sample 48 | 9509:474:44 | which item | 1 | 0 of 0 | 0 of 0 | 16 of 20 | to read
+25 | tuning-sample-2 4 | 9495:477:25 | which item | 1 | 0 of 0 | 0 of 0 | 4 of 9 | to read
+26 | tuning-sample-2 57 | 9484:478:2 | which item | 1 | 0 of 0 | 1 of 1 | 13 of 23 | same item
+27 | final-sample 109 | 9465:479:1 | which item | 1 | 0 of 0 | 2 of 2 | 13 of 31 | same item
+28 | final-sample 27 | 9474:479:19 | which item | 1 | 1 of 1 | 0 of 0 | 14 of 15 | same item
+29 | final-sample 45 | 9475:479:21 | which item | 1 | 3 of 3 | 0 of 0 | 31 of 39 | same item
+30 | tuning-sample 54 | 9455:480:17 | which item | 1 | 0 of 0 | 0 of 0 | 24 of 25 | to read
+31 | tuning-sample 13 | 9442:481:1 | consent | 1 | 0 of 0 | 0 of 0 | 58 of 222 | to read
+32 | tuning-sample 11 | 9424:482:19 | consent | 1 | 1 of 2 | 0 of 0 | 9 of 16 | same item
+33 | tuning-sample-2 58 | 9436:482:4 | which item | 1 | 0 of 2 | 0 of 0 | 63 of 68 | to read
+34 | tuning-sample-2 5 | 9406:483:5 | consent | 1 | 0 of 0 | 0 of 0 | 55 of 178 | to read
+35 | tuning-sample-2 49 | 9412:483:68 | which item | 1 | 0 of 0 | 0 of 0 | 14 of 17 | to read
+36 | tuning-sample 21 | 9382:485:31 | consent | 1 | 1 of 1 | 0 of 0 | 10 of 10 | same item
+37 | final-sample 32 | 9372:487:34 | consent | 1 | 1 of 1 | 0 of 0 | 10 of 10 | same item
+38 | final-sample 10 | 9374:487:56 | which item | 1 | 0 of 0 | 1 of 1 | 21 of 30 | same item
+39 | final-sample 140 | 9377:487:9 | which item | 1 | 0 of 0 | 0 of 0 | 14 of 18 | to read
+which item: same item by program 11, to read by eye 15
+consent: same item by program 8, to read by eye 5
+the measurement (by program where an amount or a case number is shared, else the session's reading by eye; proposals until the operator rules):
+   which item: readings 26; right item's text 26; another item's text 0; cannot tell 0
+   consent: readings 13; right item's text 11; another item's text 0; cannot tell 2
+   all: readings 39; settled 37; right item's text 37; another item's text 0; cannot tell 2; rate of another item's text 0.00% of the settled, 0.00% of all
+   readings in a meeting the guard withholds: 0; so the rate is the same with and without the guard
