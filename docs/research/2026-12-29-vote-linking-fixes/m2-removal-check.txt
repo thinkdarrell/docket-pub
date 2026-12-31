@@ -1,0 +1,65 @@
+removal-check: commit 0a84ab15adb1 tree clean | removals tests/removals/birmingham-vote-linking-fixes/m2.json sha256 51d5360451c4 | 20 removals | 1 test sets | timeout 300s
+removal-check: running baseline 1
+removal-check: baseline 1 took 3.5s
+removal-check: baseline 1 ok: 112 passed (tests/unit/test_vote_item_match.py)
+removal-check: running 001
+removal-check: 001 took 3.0s
+removal-check: 001 failed: the method is one of METHODS [src/docket/analysis/vote_item_match.py] 2 of 112 tests, first tests/unit/test_vote_item_match.py::test_every_method_named_is_one_of_the_methods
+removal-check: running 002
+removal-check: 002 took 3.2s
+removal-check: 002 failed: the share threshold is 0.6 and no higher [src/docket/analysis/vote_item_match.py] 3 of 112 tests, first tests/unit/test_vote_item_match.py::test_the_series_rule_has_its_own_method_and_its_two_thresholds
+removal-check: running 003
+removal-check: 003 took 3.2s
+removal-check: 003 failed: the share threshold is 0.6 and no lower [src/docket/analysis/vote_item_match.py] 2 of 112 tests, first tests/unit/test_vote_item_match.py::test_the_series_rule_has_its_own_method_and_its_two_thresholds
+removal-check: running 004
+removal-check: 004 took 3.2s
+removal-check: 004 failed: the lead is 0.3 and no higher [src/docket/analysis/vote_item_match.py] 2 of 112 tests, first tests/unit/test_vote_item_match.py::test_the_series_rule_has_its_own_method_and_its_two_thresholds
+removal-check: running 005
+removal-check: 005 took 3.2s
+removal-check: 005 failed: the lead is 0.3 and no lower [src/docket/analysis/vote_item_match.py] 2 of 112 tests, first tests/unit/test_vote_item_match.py::test_the_series_rule_has_its_own_method_and_its_two_thresholds
+removal-check: running 006
+removal-check: 006 took 3.1s
+removal-check: 006 failed: the common words are those every near item holds, not every item of the meeting [src/docket/analysis/vote_item_match.py] 17 of 112 tests, first tests/unit/test_vote_item_match.py::test_every_method_named_is_one_of_the_methods
+removal-check: running 007
+removal-check: 007 took 3.1s
+removal-check: 007 failed: an item's telling words are its words less the common words [src/docket/analysis/vote_item_match.py] 19 of 112 tests, first tests/unit/test_vote_item_match.py::test_every_method_named_is_one_of_the_methods
+removal-check: running 008
+removal-check: 008 took 3.1s
+removal-check: 008 failed: a near item with no telling word stops the rule [src/docket/analysis/vote_item_match.py] 6 of 112 tests, first tests/unit/test_vote_item_match.py::test_every_method_named_is_one_of_the_methods
+removal-check: running 009
+removal-check: 009 took 3.2s
+removal-check: 009 failed: a share is an exact fraction, so a lead of exactly three tenths is a lead [src/docket/analysis/vote_item_match.py] 1 of 112 tests, first tests/unit/test_vote_item_match.py::test_the_share_must_lead_every_other_near_items_by_the_lead
+removal-check: running 010
+removal-check: 010 took 3.2s
+removal-check: 010 failed: the shares are ranked, highest first [src/docket/analysis/vote_item_match.py] 9 of 112 tests, first tests/unit/test_vote_item_match.py::test_three_items_alike_but_for_one_word_are_told_apart_by_that_word
+removal-check: running 011
+removal-check: 011 took 3.2s
+removal-check: 011 failed: the lead is over the second highest share, not the lowest [src/docket/analysis/vote_item_match.py] 2 of 112 tests, first tests/unit/test_vote_item_match.py::test_two_items_of_one_text_cannot_be_told_apart
+removal-check: running 012
+removal-check: 012 took 3.3s
+removal-check: 012 failed: the highest share must reach the threshold [src/docket/analysis/vote_item_match.py] 7 of 112 tests, first tests/unit/test_vote_item_match.py::test_three_items_alike_but_for_one_word_are_told_apart_by_that_word
+removal-check: running 013
+removal-check: 013 took 3.2s
+removal-check: 013 failed: the highest share must lead the second [src/docket/analysis/vote_item_match.py] 9 of 112 tests, first tests/unit/test_vote_item_match.py::test_text_names_no_item_that_does_not_lead_the_second
+removal-check: running 014
+removal-check: 014 took 3.2s
+removal-check: 014 failed: the evidence is the two highest shares [src/docket/analysis/vote_item_match.py] 10 of 112 tests, first tests/unit/test_vote_item_match.py::test_three_items_alike_but_for_one_word_are_told_apart_by_that_word
+removal-check: running 015
+removal-check: 015 took 3.1s
+removal-check: 015 failed: the telling words are read in the unit's whole text, not its caption [src/docket/analysis/vote_item_match.py] 7 of 112 tests, first tests/unit/test_vote_item_match.py::test_the_share_is_of_the_telling_words_and_must_reach_the_threshold
+removal-check: running 016
+removal-check: 016 took 3.2s
+removal-check: 016 failed: the link names the method text+series [src/docket/analysis/vote_item_match.py] 15 of 112 tests, first tests/unit/test_vote_item_match.py::test_three_items_alike_but_for_one_word_are_told_apart_by_that_word
+removal-check: running 017
+removal-check: 017 took 3.1s
+removal-check: 017 failed: a unit the series rule placed is no neighbour that order reads [src/docket/analysis/vote_item_match.py] 3 of 112 tests, first tests/unit/test_vote_item_match.py::test_a_unit_the_series_rule_placed_is_no_neighbour_of_another
+removal-check: running 018
+removal-check: 018 took 3.2s
+removal-check: 018 failed: the series rule's links are proposed [src/docket/analysis/vote_item_match.py] 15 of 112 tests, first tests/unit/test_vote_item_match.py::test_three_items_alike_but_for_one_word_are_told_apart_by_that_word
+removal-check: running 019
+removal-check: 019 took 3.2s
+removal-check: 019 failed: the series rule is asked before agenda order [src/docket/analysis/vote_item_match.py] 1 of 112 tests, first tests/unit/test_vote_item_match.py::test_the_series_rule_is_asked_before_agenda_order
+removal-check: running 020
+removal-check: 020 took 3.2s
+removal-check: 020 failed: the near items are over the floor: one item over it and one under are not a series [src/docket/analysis/vote_item_match.py] 2 of 112 tests, first tests/unit/test_vote_item_match.py::test_order_chooses_among_the_items_over_the_floor_and_no_other
+removal-check: 20 tried: 20 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.

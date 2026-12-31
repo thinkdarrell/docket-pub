@@ -1,0 +1,198 @@
+psql connects to: docket_pilot_fixes
+the commands connect to: docket_pilot_fixes
+HEAD 1d8debac567302af03692f43b7e88774a3eb7a69
+== check --by-year
+city=birmingham votes=3073
+linked=1240 (40.4%)
+no item=5 (procedural=5, off_agenda=0)
+source missing=97
+waiting=1731
+2009: votes=764 linked=181 no item=3 source missing=46 waiting=534
+2013: votes=595 linked=277 no item=0 source missing=0 waiting=318
+2014: votes=754 linked=299 no item=0 source missing=12 waiting=443
+2018: votes=544 linked=252 no item=0 source missing=0 waiting=292
+2021: votes=416 linked=231 no item=2 source missing=39 waiting=144
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+== the copy before
+meetings | 348
+votes | 3073
+vote_agenda_items | 12167
+agenda_items | 16230
+member_votes | 23388
+agenda_items inserted from an agenda PDF (external_id agenda-%) | 0
+agenda_items with a description | 0
+md5 of the id and external_id of every agenda_items row whose external_id is not agenda-% | bc4931679d09193dc6abe7c5667fc4b3
+md5 of every meetings row | 9bda9dc95a23596bedc8a2370cc46476
+md5 of every votes row | 9d7b856caacc7c4eecb54c91f8fdae34
+md5 of every member_votes row | 32affb03b586aa361330dc6b4eaab041
+md5 of every vote_agenda_items row | 9b8273dc677177f9c54940d3b29fc3f8
+year 2009 | agenda_items=2813 from an agenda PDF=0 with a description=0 description bytes=0 title bytes=89524
+year 2013 | agenda_items=3485 from an agenda PDF=0 with a description=0 description bytes=0 title bytes=680606
+year 2014 | agenda_items=3263 from an agenda PDF=0 with a description=0 description bytes=0 title bytes=629815
+year 2018 | agenda_items=3730 from an agenda PDF=0 with a description=0 description bytes=0 title bytes=759383
+year 2021 | agenda_items=2939 from an agenda PDF=0 with a description=0 description bytes=0 title bytes=587209
+year 2009 | council meetings with no stored item=2 their votes=46
+year 2013 | council meetings with no stored item=1 their votes=0
+year 2014 | council meetings with no stored item=5 their votes=12
+year 2018 | council meetings with no stored item=3 their votes=0
+year 2021 | council meetings with no stored item=7 their votes=39
+database bytes | 59561663
+== the dump (PGOPTIONS unset for it, set again after)
+pg_dump exit=0
+757c0cbd0e12878165106417a08f00d607e59bad48a442c08b3989568b2d37eb  copy-as-loaded-m5.dump
+5229382 copy-as-loaded-m5.dump
+== dry-run --insert-empty 2009
+city=birmingham window=2009-01-01..2009-12-31 meetings=54
+planned=50 skipped=4
+skipped, fetch failed=1
+skipped, no agenda=1
+skipped, no marker found in the text=1
+skipped, unmatched share above 25%=1
+rows by outcome: pdf_row=0 not_an_item=581 not_in_pdf=139 addendum_bare=0 matched_number_only=1991 matched_text=38 text_differs=48 tail_differs=3
+rows that would change=2018 (2009=2018)
+items to insert=130
+unmatched=190 of 2219 rows with a marker (8.56%)
+values that would change: is_consent=9 sponsor=1929 dollars_amount=756 topic=1777
+values that would become empty=0
+hearings, old title against new: newly read=72 date newly found=0 no longer read=0 date differs=0 same=1946
+merge groups=44 rows a merge would retire=50
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=2018 (completed=36, data_quality_skipped=1981, withdrawn=1)
+description bytes to add=2475592
+skipped: 2009-06-10 clip 312 fetch failed
+skipped: 2009-05-27 clip 309 no marker found in the text
+meetings with no stored item given the agenda's items=2 items=130
+nothing written
+STOP: unmatched share 8.56% is above 5%
+exit=4
+[held_filter] lines that name a meeting of a held class, counted and not shown=4 (clips named, by class: held_out=2 reserve=2)
+[held_filter]   given the agenda's items=2 | sums: consent=81 items=130
+[held_filter]   skipped: no agenda=1
+[held_filter]   skipped: unmatched share above 25%=1
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+the whole output: 27 lines, sha256 a580e0be228619ed
+the plan file: 55 lines, 4201869 bytes, sha256 dacadb12d0214911
+== dry-run --insert-empty 2013
+city=birmingham window=2013-01-01..2013-12-31 meetings=54
+planned=51 skipped=3
+skipped, no agenda=1
+skipped, no marker found in the text=1
+skipped, unmatched share above 25%=1
+rows by outcome: pdf_row=0 not_an_item=676 not_in_pdf=63 addendum_bare=0 matched_number_only=46 matched_text=2596 text_differs=17 tail_differs=2
+rows that would change=2635 (2013=2635)
+items to insert=37
+unmatched=82 of 2724 rows with a marker (3.01%)
+values that would change: is_consent=3 sponsor=1821 dollars_amount=435 topic=789
+values that would become empty=1
+hearings, old title against new: newly read=23 date newly found=0 no longer read=0 date differs=0 same=2612
+merge groups=50 rows a merge would retire=55
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=2635 (completed=2556, data_quality_skipped=46, failed_permanent=1, withdrawn=32)
+description bytes to add=2725949
+meetings with no stored item given the agenda's items=1 items=37
+nothing written
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=4 (clips named, by class: held_out=2 reserve=2)
+[held_filter]   given the agenda's items=1 | sums: consent=22 items=37
+[held_filter]   skipped: no agenda=1
+[held_filter]   skipped: no marker found in the text=1
+[held_filter]   skipped: unmatched share above 25%=1
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=1
+stderr: 0 bytes
+the whole output: 24 lines, sha256 90fe6a58f79c8eab
+the plan file: 55 lines, 5284673 bytes, sha256 fd75e7dced4d26ed
+== dry-run --insert-empty 2014
+city=birmingham window=2014-01-01..2014-12-31 meetings=55
+planned=51 skipped=4
+skipped, no agenda=1
+skipped, no marker found in the text=2
+skipped, unmatched share above 25%=1
+rows by outcome: pdf_row=0 not_an_item=615 not_in_pdf=125 addendum_bare=0 matched_number_only=98 matched_text=2356 text_differs=8 tail_differs=2
+rows that would change=2443 (2014=2443)
+items to insert=210
+unmatched=135 of 2589 rows with a marker (5.21%)
+values that would change: is_consent=4 sponsor=1706 dollars_amount=498 topic=801
+values that would become empty=1
+hearings, old title against new: newly read=24 date newly found=0 no longer read=0 date differs=0 same=2419
+merge groups=37 rows a merge would retire=40
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=2443 (completed=2332, data_quality_skipped=98, withdrawn=13)
+description bytes to add=2398267
+skipped: 2014-11-11 clip 811 no agenda
+skipped: 2014-07-15 clip 782 no marker found in the text
+meetings with no stored item given the agenda's items=4 items=210
+  clip 755 2014-06-17 items=45 consent=31
+  clip 727 2014-03-11 items=71 consent=71
+nothing written
+STOP: unmatched share 5.21% is above 5%
+exit=4
+[held_filter] lines that name a meeting of a held class, counted and not shown=4 (clips named, by class: held_out=2 reserve=2)
+[held_filter]   given the agenda's items=2 | sums: consent=69 items=94
+[held_filter]   skipped: no marker found in the text=1
+[held_filter]   skipped: unmatched share above 25%=1
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=1
+stderr: 0 bytes
+the whole output: 29 lines, sha256 e5b2e069cc15f30e
+the plan file: 56 lines, 5098904 bytes, sha256 5391b500d0eec54e
+== dry-run --insert-empty 2018
+city=birmingham window=2018-01-01..2018-12-31 meetings=52
+planned=50 skipped=2
+skipped, no agenda=2
+rows by outcome: pdf_row=0 not_an_item=668 not_in_pdf=43 addendum_bare=0 matched_number_only=6 matched_text=3006 text_differs=5 tail_differs=2
+rows that would change=3012 (2018=3012)
+items to insert=64
+unmatched=50 of 3062 rows with a marker (1.63%)
+values that would change: is_consent=2 sponsor=2194 dollars_amount=398 topic=717
+values that would become empty=0
+hearings, old title against new: newly read=24 date newly found=0 no longer read=0 date differs=0 same=2988
+merge groups=42 rows a merge would retire=50
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=3012 (completed=2976, data_quality_skipped=6, failed_permanent=1, withdrawn=29)
+description bytes to add=2945947
+skipped: 2018-12-25 clip 1146 no agenda
+skipped: 2018-03-13 clip 1098 no agenda
+meetings with no stored item given the agenda's items=1 items=64
+nothing written
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=1 (clips named, by class: reserve=1)
+[held_filter]   given the agenda's items=1 | sums: consent=55 items=64
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+the whole output: 20 lines, sha256 3e452ab61d6d1b24
+the plan file: 53 lines, 5855693 bytes, sha256 3994d574c68baba0
+== dry-run --insert-empty 2021
+city=birmingham window=2021-01-01..2021-12-31 meetings=52
+planned=50 skipped=2
+skipped, no marker found in the text=1
+skipped, number twice in PDF=1
+rows by outcome: pdf_row=0 not_an_item=510 not_in_pdf=97 addendum_bare=0 matched_number_only=57 matched_text=2188 text_differs=8 tail_differs=7
+rows that would change=2245 (2021=2245)
+items to insert=238
+unmatched=112 of 2357 rows with a marker (4.75%)
+values that would change: is_consent=40 sponsor=1618 dollars_amount=424 topic=473
+values that would become empty=16
+hearings, old title against new: newly read=21 date newly found=0 no longer read=0 date differs=0 same=2224
+merge groups=47 rows a merge would retire=52
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=2245 (completed=2169, cross_stage_conflict=5, data_quality_skipped=57, withdrawn=14)
+description bytes to add=2319714
+skipped: 2021-06-01 clip 1456 no marker found in the text
+meetings with no stored item given the agenda's items=7 items=238
+  clip 1434 2021-03-30 items=61 consent=0
+  clip 1419 2021-02-16 items=31 consent=28
+  clip 1425 2021-01-26 items=23 consent=15
+  clip 1424 2021-01-19 items=13 consent=13
+nothing written
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=4 (clips named, by class: held_out=2 reserve=2)
+[held_filter]   given the agenda's items=3 | sums: consent=101 items=110
+[held_filter]   skipped: number twice in PDF=1
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=16
+stderr: 0 bytes
+the whole output: 43 lines, sha256 d84e2f03ac5503fb
+the plan file: 53 lines, 4802643 bytes, sha256 096f8a3032d3abd5

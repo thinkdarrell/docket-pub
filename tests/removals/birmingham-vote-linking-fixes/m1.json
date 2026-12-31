@@ -1,0 +1,251 @@
+{
+ "tests": [
+  "tests/services/test_agenda_text.py",
+  "tests/services/test_vote_pilot.py"
+ ],
+ "removals": [
+  {
+   "label": "service: off unless asked for (the default is False)",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "cache_dir: Path, insert_empty: bool = False) -> dict:",
+   "replace": "cache_dir: Path, insert_empty: bool = True) -> dict:",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: with the argument a meeting with no stored item is not skipped for that",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if reason is None and not rows and not insert_empty:\n",
+   "replace": "        if reason is None and not rows:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: without the argument a meeting with no stored item is skipped",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if reason is None and not rows and not insert_empty:\n",
+   "replace": "        if False:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: only a meeting with no stored row is planned from its agenda alone",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        whole_agenda = insert_empty and not rows\n",
+   "replace": "        whole_agenda = insert_empty\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: the totals hold meetings_given_items only when asked",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "    if insert_empty:\n        totals[\"meetings_given_items\"] = 0\n",
+   "replace": "    totals[\"meetings_given_items\"] = 0\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: an agenda with no marker is still skipped",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if reason is None and not parsed_items:\n",
+   "replace": "        if reason is None and not parsed_items and rows:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: an agenda that prints a number twice is still skipped",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "        if matched is not None and matched.skip_reason:\n",
+   "replace": "        if matched is not None and matched.skip_reason and rows:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: the entry says it was planned from the agenda alone",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            entry[\"whole_agenda\"] = True\n",
+   "replace": "            entry[\"whole_agenda\"] = False\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: every parsed item is an insert",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            entry[\"inserts\"] = [_insert_entry(clip, parsed) for parsed in parsed_items]\n",
+   "replace": "            entry[\"inserts\"] = [_insert_entry(clip, parsed) for parsed in parsed_items[1:]]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: the inserts are in agenda order",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            entry[\"inserts\"] = [_insert_entry(clip, parsed) for parsed in parsed_items]\n",
+   "replace": "            entry[\"inserts\"] = [_insert_entry(clip, parsed) for parsed in reversed(parsed_items)]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: the totals count the items to insert",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            totals[\"items_to_insert\"] += len(entry[\"inserts\"])\n            totals[\"meetings_given_items\"] += 1\n",
+   "replace": "            totals[\"meetings_given_items\"] += 1\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: the totals count the meeting given items",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            totals[\"items_to_insert\"] += len(entry[\"inserts\"])\n            totals[\"meetings_given_items\"] += 1\n",
+   "replace": "            totals[\"items_to_insert\"] += len(entry[\"inserts\"])\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: a meeting planned from its agenda alone goes no further (its inserts are kept)",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            totals[\"meetings_given_items\"] += 1\n            continue\n",
+   "replace": "            totals[\"meetings_given_items\"] += 1\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "service: the item file's test reads rows the new argument inserted",
+   "file": "src/docket/services/agenda_text.py",
+   "find": "            entry[\"inserts\"] = [_insert_entry(clip, parsed) for parsed in parsed_items]\n",
+   "replace": "            entry[\"inserts\"] = [_insert_entry(clip, parsed) for parsed in parsed_items[:2]]\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script: without the flag the service is called as before",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    more = {\"insert_empty\": True} if args.insert_empty else {}\n",
+   "replace": "    more = {\"insert_empty\": args.insert_empty}\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: with the flag the argument is passed on",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    more = {\"insert_empty\": True} if args.insert_empty else {}\n",
+   "replace": "    more = {}\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: dry-run prints the lines only with the flag",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.insert_empty:\n        print(\"\\n\".join(given_items(plan)))\n    if args.out is not None:\n",
+   "replace": "    print(\"\\n\".join(given_items(plan)))\n    if args.out is not None:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: dry-run prints the lines with the flag",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.insert_empty:\n        print(\"\\n\".join(given_items(plan)))\n    if args.out is not None:\n",
+   "replace": "    if args.out is not None:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: apply prints the lines only with the flag",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.insert_empty:\n        print(\"\\n\".join(given_items(plan)))\n    if plan[\"stop\"]:\n",
+   "replace": "    print(\"\\n\".join(given_items(plan)))\n    if plan[\"stop\"]:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: apply prints the lines with the flag",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    if args.insert_empty:\n        print(\"\\n\".join(given_items(plan)))\n    if plan[\"stop\"]:\n",
+   "replace": "    if plan[\"stop\"]:\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the first line counts the meetings given items",
+   "file": "scripts/match_agenda_text.py",
+   "find": "items={len(given)} \"",
+   "replace": "items={len(plan['meetings'])} \"",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the first line counts the items",
+   "file": "scripts/match_agenda_text.py",
+   "find": "f\"items={sum(len(m['inserts']) for m in given)}\"]",
+   "replace": "f\"items={len(given)}\"]",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: one line per meeting given items",
+   "file": "scripts/match_agenda_text.py",
+   "find": "        for m in given\n    ]\n",
+   "replace": "        for m in given[:0]\n    ]\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: a meeting's line counts its consent items",
+   "file": "scripts/match_agenda_text.py",
+   "find": "f\"consent={sum(1 for item in m['inserts'] if item['is_consent'])}\"",
+   "replace": "f\"consent={sum(1 for item in m['inserts'])}\"",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: dry-run takes --insert-empty",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    insert_empty(dry_run)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: apply takes --insert-empty",
+   "file": "scripts/match_agenda_text.py",
+   "find": "    insert_empty(apply)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "script: the requeue --list example names the queued file (D246, part b)",
+   "file": "scripts/match_agenda_text.py",
+   "find": "--applied agenda-text-applied.jsonl --queued agenda-text-queued.jsonl --list\n",
+   "replace": "--applied agenda-text-applied.jsonl --list\n",
+   "tests": [
+    "tests/services/test_agenda_text.py"
+   ]
+  }
+ ]
+}

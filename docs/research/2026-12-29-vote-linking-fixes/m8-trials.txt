@@ -1,0 +1,202 @@
+# Plan birmingham-vote-linking-fixes, M8: the mends tried. Written by m8-scripts/01-trials.py; files only, no database.
+# Every figure is adjusted on (rows the rules were built on, or rehearsal rows after their comparison): none is a score.
+the matcher as built before M8: src/docket/analysis/vote_item_match.py at a9b776f, sha256 57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f
+meetings read: old years=122 (votes 1470), tuning meetings of 2013, 2018 and 2021=59 (votes 623), every one of them of class tuning by the clip id
+votes whose proposal by the module as built is not the proposals file's: 0
+read votes that ask which item: 485 (old years 360, rehearsal 125); read consent rows: 100; rows read `none` under the pilot's first convention for a meeting with no stored item, which judge nothing: 4
+as built, the read votes: link right=309 link wrong=3 no link, none read=148 no link, should link=24
+as built, the read consent rows: not taken, read no=1 taken, read no=1 taken, read yes=98
+
+#### 1. The floor of a link by words alone (TEXT_FLOOR is 0.5; row 79's item stands at 0.499)
+== the floor of `text` at 0.499 (the refusals of M3 in force; the amount rule's and the consent rule's floor stay 0.5)
+  votes=2093 link=1460 (as built 1460) | votes whose proposal changes=0: none
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=584 text+order=21 text+series=32
+  read votes whose proposal changes=0: none
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=0 | new links right=0 | new links wrong=0 | a right link moved to a wrong item=0
+== the floor of `text` at 0.495 (the refusals of M3 in force; the amount rule's and the consent rule's floor stay 0.5)
+  votes=2093 link=1460 (as built 1460) | votes whose proposal changes=0: none
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=584 text+order=21 text+series=32
+  read votes whose proposal changes=0: none
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=0 | new links right=0 | new links wrong=0 | a right link moved to a wrong item=0
+== the floor of `text` at 0.49 (the refusals of M3 in force; the amount rule's and the consent rule's floor stay 0.5)
+  votes=2093 link=1466 (as built 1460) | votes whose proposal changes=6: no link -> link=6
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=588 text+order=22 text+series=33
+  read votes whose proposal changes=1: no link, none read -> link wrong=1
+    old clip 974 vote 5551: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | no link, none read -> link wrong | tuning-sample row 55 read none
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=0 | new links right=0 | new links wrong=1 | a right link moved to a wrong item=0
+    unit: new clip 672 unit 9 votes [7751, 7752]: unlinked:no_candidate -> text item 14 (0.493 over 0.267) | unread
+    unit: new clip 1460 unit 2 votes [2971]: unlinked:two_or_more -> text+series item 41 (1.000 over 0.250) | unread
+    unit: old clip 974 unit 5 votes [5550, 5551]: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | read: link wrong
+    unit: old clip 1602 unit 10 votes [2337]: unlinked:no_candidate -> text+order item 19 (0.493 over 0.402) | unread
+== the floor of `text` at 0.48 (the refusals of M3 in force; the amount rule's and the consent rule's floor stay 0.5)
+  votes=2093 link=1467 (as built 1460) | votes whose proposal changes=8: no link -> link=7 the method alone=1
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=589 text+order=21 text+series=34
+  read votes whose proposal changes=1: no link, none read -> link wrong=1
+    old clip 974 vote 5551: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | no link, none read -> link wrong | tuning-sample row 55 read none
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=0 | new links right=0 | new links wrong=1 | a right link moved to a wrong item=0
+    unit: new clip 672 unit 9 votes [7751, 7752]: unlinked:no_candidate -> text item 14 (0.493 over 0.267) | unread
+    unit: new clip 1457 unit 3 votes [2996]: unlinked:no_candidate -> text item 4 (0.484 over 0.229) | unread
+    unit: new clip 1460 unit 2 votes [2971]: unlinked:two_or_more -> text+series item 41 (1.000 over 0.250) | unread
+    unit: old clip 974 unit 5 votes [5550, 5551]: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | read: link wrong
+    unit: old clip 1530 unit 2 votes [2664]: text+order item 2 -> text+series item 2 (0.600 over 0.000) | unread
+    unit: old clip 1602 unit 10 votes [2337]: unlinked:no_candidate -> text+order item 19 (0.493 over 0.402) | unread
+== the floor of `text` at 0.47 (the refusals of M3 in force; the amount rule's and the consent rule's floor stay 0.5)
+  votes=2093 link=1470 (as built 1460) | votes whose proposal changes=11: no link -> link=10 the method alone=1
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=592 text+order=21 text+series=34
+  read votes whose proposal changes=2: no link, none read -> link wrong=2
+    old clip 974 vote 5551: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | no link, none read -> link wrong | tuning-sample row 55 read none
+    new clip 672 vote 7750: unlinked:no_candidate -> text item 14 (0.479 over 0.267) | no link, none read -> link wrong | rehearsal row 72 read none
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=0 | new links right=0 | new links wrong=2 | a right link moved to a wrong item=0
+    unit: new clip 672 unit 7 votes [7749, 7750]: unlinked:no_candidate -> text item 14 (0.479 over 0.267) | read: link wrong
+    unit: new clip 672 unit 9 votes [7751, 7752]: unlinked:no_candidate -> text item 14 (0.493 over 0.267) | unread
+    unit: new clip 1457 unit 3 votes [2996]: unlinked:no_candidate -> text item 4 (0.484 over 0.229) | unread
+    unit: new clip 1460 unit 2 votes [2971]: unlinked:two_or_more -> text+series item 41 (1.000 over 0.250) | unread
+    unit: new clip 1488 unit 11 votes [2941]: unlinked:no_candidate -> text item 25 (0.478 over 0.292) | unread
+    unit: old clip 974 unit 5 votes [5550, 5551]: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | read: link wrong
+    unit: old clip 1530 unit 2 votes [2664]: text+order item 2 -> text+series item 2 (0.600 over 0.000) | unread
+    unit: old clip 1602 unit 10 votes [2337]: unlinked:no_candidate -> text+order item 19 (0.493 over 0.402) | unread
+== the floor of `text` at 0.45 (the refusals of M3 in force; the amount rule's and the consent rule's floor stay 0.5)
+  votes=2093 link=1471 (as built 1460) | votes whose proposal changes=14: link -> no link=1 no link -> link=12 the method alone=1
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=593 text+order=20 text+series=35
+  read votes whose proposal changes=4: link right -> no link, should link=1 no link, none read -> link wrong=2 no link, should link -> link right=1
+    old clip 974 vote 5551: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | no link, none read -> link wrong | tuning-sample row 55 read none
+    old clip 1578 vote 2439: unlinked:two_or_more -> text+series item 2 (1.000 over 0.444) | no link, should link -> link right | final-sample row 165 read 2
+    new clip 669 vote 7770: text+order item 4 -> unlinked:two_or_more | link right -> no link, should link | rehearsal row 127 read 4
+    new clip 672 vote 7750: unlinked:no_candidate -> text item 14 (0.479 over 0.267) | no link, none read -> link wrong | rehearsal row 72 read none
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=1 | links not right removed=0 | new links right=1 | new links wrong=2 | a right link moved to a wrong item=0
+    unit: new clip 646 unit 2 votes [7961]: unlinked:no_candidate -> text item 35 (0.465 over 0.284) | unread
+    unit: new clip 669 unit 3 votes [7770]: text+order item 4 -> unlinked:two_or_more (None) | read: no link, should link
+    unit: new clip 672 unit 7 votes [7749, 7750]: unlinked:no_candidate -> text item 14 (0.479 over 0.267) | read: link wrong
+    unit: new clip 672 unit 9 votes [7751, 7752]: unlinked:no_candidate -> text item 14 (0.493 over 0.267) | unread
+    unit: new clip 1457 unit 3 votes [2996]: unlinked:no_candidate -> text item 4 (0.484 over 0.229) | unread
+    unit: new clip 1460 unit 2 votes [2971]: unlinked:two_or_more -> text+series item 41 (1.000 over 0.250) | unread
+    unit: new clip 1488 unit 11 votes [2941]: unlinked:no_candidate -> text item 25 (0.478 over 0.292) | unread
+    unit: old clip 974 unit 5 votes [5550, 5551]: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | read: link wrong
+    unit: old clip 1530 unit 2 votes [2664]: text+order item 2 -> text+series item 2 (0.600 over 0.000) | unread
+    unit: old clip 1578 unit 2 votes [2439]: unlinked:two_or_more -> text+series item 2 (1.000 over 0.444) | read: link right
+    unit: old clip 1602 unit 10 votes [2337]: unlinked:no_candidate -> text+order item 19 (0.493 over 0.402) | unread
+== the floor of `text` at 0.4 (the refusals of M3 in force; the amount rule's and the consent rule's floor stay 0.5)
+  votes=2093 link=1476 (as built 1460) | votes whose proposal changes=19: link -> no link=1 no link -> link=17 the method alone=1
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=595 text+order=21 text+series=37
+  read votes whose proposal changes=6: link right -> no link, should link=1 no link, none read -> link wrong=2 no link, should link -> link right=3
+    old clip 974 vote 5551: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | no link, none read -> link wrong | tuning-sample row 55 read none
+    old clip 1602 vote 2338: unlinked:no_candidate -> text+order item 20 (0.414 over 0.335) | no link, should link -> link right | tuning-sample row 183 read 20
+    old clip 1578 vote 2438: unlinked:two_or_more -> text+series item 1 (0.667 over 0.000) | no link, should link -> link right | final-sample row 59 read 1
+    old clip 1578 vote 2439: unlinked:two_or_more -> text+series item 2 (1.000 over 0.444) | no link, should link -> link right | final-sample row 165 read 2
+    new clip 669 vote 7770: text+order item 4 -> unlinked:two_or_more | link right -> no link, should link | rehearsal row 127 read 4
+    new clip 672 vote 7750: unlinked:no_candidate -> text item 14 (0.479 over 0.267) | no link, none read -> link wrong | rehearsal row 72 read none
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=1 | links not right removed=0 | new links right=3 | new links wrong=2 | a right link moved to a wrong item=0
+    unit: new clip 646 unit 2 votes [7961]: unlinked:no_candidate -> text item 35 (0.465 over 0.284) | unread
+    unit: new clip 669 unit 3 votes [7770]: text+order item 4 -> unlinked:two_or_more (None) | read: no link, should link
+    unit: new clip 672 unit 7 votes [7749, 7750]: unlinked:no_candidate -> text item 14 (0.479 over 0.267) | read: link wrong
+    unit: new clip 672 unit 9 votes [7751, 7752]: unlinked:no_candidate -> text item 14 (0.493 over 0.267) | unread
+    unit: new clip 1457 unit 3 votes [2996]: unlinked:no_candidate -> text item 4 (0.484 over 0.229) | unread
+    unit: new clip 1460 unit 2 votes [2971]: unlinked:two_or_more -> text+series item 41 (1.000 over 0.250) | unread
+    unit: new clip 1488 unit 11 votes [2941]: unlinked:no_candidate -> text item 25 (0.478 over 0.292) | unread
+    unit: new clip 1510 unit 1 votes [2779]: unlinked:no_candidate -> text item 1 (0.446 over 0.224) | unread
+    unit: old clip 957 unit 26 votes [5601]: unlinked:no_candidate -> text item 45 (0.406 over 0.251) | unread
+    unit: old clip 974 unit 5 votes [5550, 5551]: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | read: link wrong
+    unit: old clip 989 unit 9 votes [5472]: unlinked:no_candidate -> text+order item 143 (0.409 over 0.328) | unread
+    unit: old clip 1530 unit 2 votes [2664]: text+order item 2 -> text+series item 2 (0.600 over 0.000) | unread
+    unit: old clip 1578 unit 1 votes [2438]: unlinked:two_or_more -> text+series item 1 (0.667 over 0.000) | read: link right
+    unit: old clip 1578 unit 2 votes [2439]: unlinked:two_or_more -> text+series item 2 (1.000 over 0.444) | read: link right
+    unit: old clip 1602 unit 10 votes [2337]: unlinked:no_candidate -> text+series item 19 (0.632 over 0.200) | unread
+    unit: old clip 1602 unit 11 votes [2338]: unlinked:no_candidate -> text+order item 20 (0.414 over 0.335) | read: link right
+== TEXT_FLOOR itself at 0.495 (every use of it)
+  votes=2093 link=1460 (as built 1460) | votes whose proposal changes=0: none
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=584 text+order=21 text+series=32
+  read votes whose proposal changes=0: none
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=0 | new links right=0 | new links wrong=0 | a right link moved to a wrong item=0
+== TEXT_FLOOR itself at 0.45 (every use of it)
+  votes=2093 link=1471 (as built 1460) | votes whose proposal changes=21: link -> no link=1 no link -> link=12 the consent agenda's vote, its items=7 the method alone=1
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=593 text+order=20 text+series=35
+  read votes whose proposal changes=4: link right -> no link, should link=1 no link, none read -> link wrong=2 no link, should link -> link right=1
+    old clip 974 vote 5551: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | no link, none read -> link wrong | tuning-sample row 55 read none
+    old clip 1578 vote 2439: unlinked:two_or_more -> text+series item 2 (1.000 over 0.444) | no link, should link -> link right | final-sample row 165 read 2
+    new clip 669 vote 7770: text+order item 4 -> unlinked:two_or_more | link right -> no link, should link | rehearsal row 127 read 4
+    new clip 672 vote 7750: unlinked:no_candidate -> text item 14 (0.479 over 0.267) | no link, none read -> link wrong | rehearsal row 72 read none
+  read consent rows whose item the consent vote takes or gives up: not taken -> taken, read no (final-sample row 5)=1
+  the trade: right links sent to the queue=1 | links not right removed=0 | new links right=1 | new links wrong=2 | a right link moved to a wrong item=0
+    unit: new clip 646 unit 2 votes [7961]: unlinked:no_candidate -> text item 35 (0.465 over 0.284) | unread
+    unit: new clip 669 unit 3 votes [7770]: text+order item 4 -> unlinked:two_or_more (None) | read: no link, should link
+    unit: new clip 672 unit 7 votes [7749, 7750]: unlinked:no_candidate -> text item 14 (0.479 over 0.267) | read: link wrong
+    unit: new clip 672 unit 9 votes [7751, 7752]: unlinked:no_candidate -> text item 14 (0.493 over 0.267) | unread
+    unit: new clip 1457 unit 3 votes [2996]: unlinked:no_candidate -> text item 4 (0.484 over 0.229) | unread
+    unit: new clip 1460 unit 2 votes [2971]: unlinked:two_or_more -> text+series item 41 (1.000 over 0.250) | unread
+    unit: new clip 1488 unit 11 votes [2941]: unlinked:no_candidate -> text item 25 (0.478 over 0.292) | unread
+    unit: old clip 450 unit 0 votes [9684]: consent_section 20 items -> consent_section 21 items (21 consent items) | unread
+    unit: old clip 456 unit 4 votes [9603]: consent_section 20 items -> consent_section 21 items (21 consent items) | unread
+    unit: old clip 474 unit 0 votes [9503]: consent_section 37 items -> consent_section 38 items (38 consent items) | unread
+    unit: old clip 483 unit 4 votes [9406]: consent_section 53 items -> consent_section 54 items (54 consent items) | unread
+    unit: old clip 974 unit 5 votes [5550, 5551]: unlinked:no_candidate -> text item 21 (0.495 over 0.282) | read: link wrong
+    unit: old clip 976 unit 0 votes [5536]: consent_section 32 items -> consent_section 33 items (33 consent items) | unread
+    unit: old clip 1530 unit 2 votes [2664]: text+order item 2 -> text+series item 2 (0.600 over 0.000) | unread
+    unit: old clip 1542 unit 0 votes [2565]: consent_section 34 items -> consent_section 35 items (35 consent items) | unread
+    unit: old clip 1578 unit 2 votes [2439]: unlinked:two_or_more -> text+series item 2 (1.000 over 0.444) | read: link right
+    unit: old clip 1597 unit 0 votes [2372]: consent_section 32 items -> consent_section 33 items (33 consent items) | unread
+    unit: old clip 1602 unit 10 votes [2337]: unlinked:no_candidate -> text+order item 19 (0.493 over 0.402) | unread
+row 79 (new clip 1440 vote 3045) under each floor above: 0.499: unlinked:no_candidate (None); 0.495: unlinked:thin_text (item 13524 at 0.499, 2 of its 2 own pairs); 0.45: unlinked:thin_text (item 13524 at 0.499, 2 of its 2 own pairs)
+== the floor of `text` at 0.495, and `thin_text` asking fewer of an item's own pairs where it has fewer than three (what it would take to link row 79, whose item has two own pairs; a rule for one row)
+  votes=2093 link=1461 (as built 1460) | votes whose proposal changes=1: no link -> link=1
+  votes linked by method: amount=452 case_number=155 cited_number=37 consent_section=179 text=585 text+order=21 text+series=32
+  read votes whose proposal changes=1: no link, should link -> link right=1
+    new clip 1440 vote 3045: unlinked:no_candidate -> text item 6 (0.499 over 0.305) | no link, should link -> link right | rehearsal row 79 read 6
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=0 | new links right=1 | new links wrong=0 | a right link moved to a wrong item=0
+    unit: new clip 1440 unit 6 votes [3045]: unlinked:no_candidate -> text item 6 (0.499 over 0.305) | read: link right
+
+#### 2. A unit the reader of passages joined two documents into (rows 120, 144; the matcher's side only)
+== a vote declared before any token that names its unit's item stands in the unit is left unlinked (the other votes keep the item)
+  votes=2093 link=1457 (as built 1460) | votes whose proposal changes=3: link -> no link=3
+  votes linked by method: amount=452 case_number=153 cited_number=36 consent_section=179 text=584 text+order=21 text+series=32
+  read votes whose proposal changes=2: link wrong -> no link, should link=2
+    new clip 714 vote 7482: cited_number item 53 -> unlinked:token_after_vote (item 40452: 718-13) | link wrong -> no link, should link | rehearsal row 144 read 52
+    new clip 1440 vote 3040: case_number item 1 -> unlinked:token_after_vote (item 13519: ZAC202000026) | link wrong -> no link, should link | rehearsal row 120 read 43
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=2 | new links right=0 | new links wrong=0 | a right link moved to a wrong item=0
+    unit: new clip 714 unit 14 votes [7482]: cited_number item 53 -> unlinked:token_after_vote (item 40452: 718-13) | read: no link, should link
+    unit: new clip 1440 unit 16 votes [3040, 3041]: case_number item 1 -> unlinked:token_after_vote (item 13519: ZAC202000026) | read: no link, should link
+== a unit none of whose naming tokens stands in its opening vote's own stretch is left unlinked, every vote of it
+  votes=2093 link=1454 (as built 1460) | votes whose proposal changes=6: link -> no link=6
+  votes linked by method: amount=452 case_number=151 cited_number=35 consent_section=179 text=584 text+order=21 text+series=32
+  read votes whose proposal changes=3: link right -> no link, should link=1 link wrong -> no link, should link=2
+    new clip 714 vote 7482: cited_number item 53 -> unlinked:token_after_vote (item 40452: 718-13) | link wrong -> no link, should link | rehearsal row 144 read 52
+    new clip 714 vote 7483: cited_number item 53 -> unlinked:token_after_vote (item 40452: 718-13) | link right -> no link, should link | rehearsal row 155 read 53
+    new clip 1440 vote 3040: case_number item 1 -> unlinked:token_after_vote (item 13519: ZAC202000026) | link wrong -> no link, should link | rehearsal row 120 read 43
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=1 | links not right removed=2 | new links right=0 | new links wrong=0 | a right link moved to a wrong item=0
+    unit: new clip 714 unit 14 votes [7482, 7483]: cited_number item 53 -> unlinked:token_after_vote (item 40452: 718-13) | read: no link, should link
+    unit: new clip 1440 unit 16 votes [3040, 3041, 3042, 3043]: case_number item 1 -> unlinked:token_after_vote (item 13519: ZAC202000026) | read: no link, should link
+== a case number or a cited number names one item while the unit's words hold another at the floor and by the lead: left unlinked
+  votes=2093 link=1453 (as built 1460) | votes whose proposal changes=7: link -> no link=7
+  votes linked by method: amount=452 case_number=150 cited_number=35 consent_section=179 text=584 text+order=21 text+series=32
+  read votes whose proposal changes=3: link right -> no link, should link=1 link wrong -> no link, should link=2
+    new clip 714 vote 7482: cited_number item 53 -> unlinked:words_name_another (item 40452 by cited_number; item 40451 at 0.866 over 0.684) | link wrong -> no link, should link | rehearsal row 144 read 52
+    new clip 714 vote 7483: cited_number item 53 -> unlinked:words_name_another (item 40452 by cited_number; item 40451 at 0.866 over 0.684) | link right -> no link, should link | rehearsal row 155 read 53
+    new clip 1440 vote 3040: case_number item 1 -> unlinked:words_name_another (item 13519 by case_number; item 13534 at 0.870 over 0.685) | link wrong -> no link, should link | rehearsal row 120 read 43
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=1 | links not right removed=2 | new links right=0 | new links wrong=0 | a right link moved to a wrong item=0
+    unit: new clip 714 unit 14 votes [7482, 7483]: cited_number item 53 -> unlinked:words_name_another (item 40452 by cited_number; item 40451 at 0.866 over 0.684) | read: no link, should link
+    unit: new clip 1440 unit 16 votes [3040, 3041, 3042, 3043]: case_number item 1 -> unlinked:words_name_another (item 13519 by case_number; item 13534 at 0.870 over 0.685) | read: no link, should link
+    unit: old clip 1005 unit 3 votes [5271]: case_number item 1 -> unlinked:words_name_another (item 29699 by case_number; item 29655 at 0.936 over 0.756) | unread
+
+#### 3. The module as it stands in the tree, beside the matcher as built before M8
+src/docket/analysis/vote_item_match.py sha256 627becca9498a41fc97cdc27172a5cf8d7872bf6dd69105a3ff033be19a7ffa8
+== the module in the tree
+  votes=2093 link=1457 (as built 1460) | votes whose proposal changes=3: link -> no link=3
+  votes linked by method: amount=452 case_number=153 cited_number=36 consent_section=179 text=584 text+order=21 text+series=32
+  read votes whose proposal changes=2: link wrong -> no link, should link=2
+    new clip 714 vote 7482: cited_number item 53 -> unlinked:token_after_vote (item 40452 by cited_number: 718-13) | link wrong -> no link, should link | rehearsal row 144 read 52
+    new clip 1440 vote 3040: case_number item 1 -> unlinked:token_after_vote (item 13519 by case_number: ZAC202000026) | link wrong -> no link, should link | rehearsal row 120 read 43
+  read consent rows whose item the consent vote takes or gives up: none
+  the trade: right links sent to the queue=0 | links not right removed=2 | new links right=0 | new links wrong=0 | a right link moved to a wrong item=0
+    unit: new clip 714 unit 14 votes [7482]: cited_number item 53 -> unlinked:token_after_vote (item 40452 by cited_number: 718-13) | read: no link, should link
+    unit: new clip 1440 unit 16 votes [3040, 3041]: case_number item 1 -> unlinked:token_after_vote (item 13519 by case_number: ZAC202000026) | read: no link, should link

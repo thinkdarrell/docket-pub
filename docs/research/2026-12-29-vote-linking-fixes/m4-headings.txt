@@ -1,0 +1,48 @@
+== capital lines with FOLLOWING or MATTER
+    95 ALL OTHER MATTERS WENT OVER  [('last gap', 95)]
+    18 ALL OTHER MATTERS WENT OVER.  [('last gap', 18)]
+    18 THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:  [('last gap', 17), ('in a passage', 1)]
+    15 THE FOLLOWING MATTER(S) WERE DEFERRED:  [('last gap', 14), ('in a passage', 1)]
+    14 THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:  [('last gap', 14)]
+     9 THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:  [('last gap', 9)]
+     7 THE FOLLOWING MATTERS WERE DEFERRED:  [('in a passage', 1), ('last gap', 6)]
+     6 THE FOLLOWING MATTER WAS DEFERRED:  [('last gap', 6)]
+     6 ALL OTHER MATTERS WENT OVER:  [('last gap', 6)]
+     6 THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:  [('last gap', 6)]
+     4 THE FOLLOWING MATTERS WERE REFERRED TO COMMITTEE:  [('last gap', 3), ('in a passage', 1)]
+     3 THE FOLLOWING MATTER WAS INTRODUCED, READ AND DEFERRED:  [('in a passage', 1), ('last gap', 2)]
+     3 THE FOLLOWING MATTERS WERE INTRODUCED, READ, AND DEFERRED:  [('last gap', 3)]
+     3 WITH THE FOLLOWING “Q” CONDITIONS:  [('in a passage', 3)]
+     3 THE FOLLOWING MATTER(S) WERE REFERRED:  [('last gap', 3)]
+     3 THE FOLLOWING MATTER(S) WERE HELD OVER:  [('last gap', 2), ('in a passage', 1)]
+     2 THE FOLLOWING MATTER WAS REFERRED TO THE TRANSPORTATION AND  [('last gap', 2)]
+     2 THE FOLLOWING MATTER WAS HELD OVER:  [('in a passage', 1), ('last gap', 1)]
+     1 THE FOLLOWING MATTERS WERE REFERRED TO THE COMMITTEE:  [('last gap', 1)]
+     1 THE FOLLOWING ITEMS WERE REFERRED TO COMMITTEE:  [('in a passage', 1)]
+     1 THE FOLLOWING MATTERS WERE INTRODUCED, READ, AND REFERRED TO  [('last gap', 1)]
+     1 THE FOLLOWING MATTER WAS REFERRED TO PUBLIC SAFTEY COMMITTEE:  [('last gap', 1)]
+     1 THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND REFERRED:  [('last gap', 1)]
+     1 THE FOLLOWING MATTERS WERE HELD OVER:  [('last gap', 1)]
+     1 THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND HELD  [('last gap', 1)]
+     1 THE FOLLOWING MATTER WAS INTRODUCED, READ, AND HELD OVER:  [('last gap', 1)]
+     1 THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:  [('last gap', 1)]
+     1 THE FOLLOWING MATTER WAS REFERRED TO THE PUBLIC SAFETY  [('last gap', 1)]
+== NOTE lines [('last gap', 89), ('in a passage', 4)]
+    76 NOTE: The following matters were withdrawn:
+    11 NOTE: The following matter was withdrawn:
+     2 NOTE: The following matters was withdrawn:
+     2 NOTE: The signature on this assignment must correspond with the name of the registered own
+     2 NOTE: The name signed to this
+== mixed-case 'The following ...' lines
+    24 The following ordinance which was introduced and read at the regular meeting on
+     5 The following was read by the City Clerk:
+     4 The following resolution which was introduced and read at the regular meeting on
+     3 The following ordinance which was introduced and read at the regular meeting on Tuesday,
+     2 The following matter was read by the City Clerk:
+     2 The following items were read by the City Clerk:
+     1 The following matters were withdrawn:
+     1 The following ordinance which was first introduced and read at the regular meeting
+     1 The following emergency purchase notice was read by the Deputy City Clerk.
+     1 The following declaration was read by the City Clerk:
+     1 The following items were tabled:
+     1 The following information was read by the City Clerk:

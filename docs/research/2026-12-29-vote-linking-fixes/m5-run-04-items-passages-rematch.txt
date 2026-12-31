@@ -1,0 +1,390 @@
+psql connects to: docket_pilot_fixes
+the commands connect to: docket_pilot_fixes
+HEAD 27e1ceef0ab8ff335eac7899796b049456ed3bab
+git status --short -- src scripts tests: lines=0
+51342220b319ef8da428fac1e99acb79078b766a323e3627dbdb085dc1e2263b  src/docket/analysis/vote_passage.py
+57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f  src/docket/analysis/vote_item_match.py
+== items
+2009: items=2221 headings left out=592 with full text=0 (0.0%) with a section=2079 (93.6%) consent=1114
+2009: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=514
+2009: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=1565
+2009: no section=142
+2009: meetings with no agenda text=1
+2013: items=2829 headings left out=693 with full text=2672 (94.5%) with a section=2695 (95.3%) consent=1992
+2013: section COMMUNICATIONS FROM THE CITY CLERK=4
+2013: section CONSIDERATION OF CONSENT AGENDA=61
+2013: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=800
+2013: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=1830
+2013: no section=134
+2013: meetings with no agenda text=1
+2014: items=2633 headings left out=630 with full text=0 (0.0%) with a section=2464 (93.6%) consent=1957
+2014: section COMMUNICATIONS FROM THE CITY CLERK=3
+2014: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=671
+2014: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=1790
+2014: no section=169
+2014: meetings with no agenda text=0
+2018: items=3126 headings left out=668 with full text=3076 (98.4%) with a section=3082 (98.6%) consent=2737
+2018: section COMMUNICATIONS FROM THE CITY CLERK=40
+2018: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=820
+2018: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=2222
+2018: no section=44
+2018: meetings with no agenda text=0
+2021: items=2646 headings left out=531 with full text=2483 (93.8%) with a section=2434 (92.0%) consent=2186
+2021: section COMMUNICATIONS FROM THE CITY CLERK=31
+2021: section CONSIDERATION OF ORDINANCES AND RESOLUTIONS FOR FINAL PASSAGE=711
+2021: section INTRODUCTION AND FIRST READING OF ORDINANCES AND RESOLUTIONS=1692
+2021: no section=212
+2021: meetings with no agenda text=0
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/items-tuning.jsonl items=5860
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/items-held.jsonl items=7595
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=0 (clips named, by class: )
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+== passages
+2009: meetings=43 minutes read=43 no minutes link=0 minutes not fetched=0 shares its minutes=0
+2009: minutes votes=764 paired=762 (by its text=753, by the first reading=9) not found=2 paired twice=0 not read=0 | printed and not stored=0 | video votes=0
+2009: not read: no minutes link=0 minutes not fetched=0 shares its minutes=0
+2009: declared=756 declared result=718 same as stored=695 differs=23
+2009: opens a document=644 takes an earlier vote's unit=108 no unit=13 two or more introductions=18
+2009: a unit that is a stored vote=749 unanimous consent declared failed though its count passes=1 a tally inside the passage that was not read=2
+2009: with a number=436 stored number the same=276 differs=0 stored and not read=25 read and not stored=160 neither=301 | first and last heading differ=0
+2009: motion=753 caption=515
+2009: roles: adoption=514 amend=14 consent_block=43 defer=90 procedural=12 reconsider=2 substitute=1 unanimous_consent=76 unknown=10
+2009: passage chars under 600=193 600 to 1499=320 1500 to 4999=150 5000 and over=99 median=1017
+2009: bytes: stored raw_text=1377380 passages=1729156 (consent passages cut to 6000)
+2009: shares: paired 99.7% of the votes of minutes read, declared 99.2% of the paired, unknown 1.3% of the paired
+2013: meetings=44 minutes read=44 no minutes link=0 minutes not fetched=0 shares its minutes=0
+2013: minutes votes=595 paired=593 (by its text=591, by the first reading=2) not found=2 paired twice=0 not read=0 | printed and not stored=0 | video votes=0
+2013: not read: no minutes link=0 minutes not fetched=0 shares its minutes=0
+2013: declared=592 declared result=592 same as stored=569 differs=23
+2013: opens a document=435 takes an earlier vote's unit=146 no unit=13 two or more introductions=7
+2013: a unit that is a stored vote=580 unanimous consent declared failed though its count passes=0 a tally inside the passage that was not read=2
+2013: with a number=358 stored number the same=175 differs=0 stored and not read=18 read and not stored=183 neither=217 | first and last heading differ=0
+2013: motion=579 caption=384
+2013: roles: adoption=381 amend=6 consent_block=42 defer=9 procedural=13 reconsider=2 substitute=0 unanimous_consent=139 unknown=1
+2013: passage chars under 600=164 600 to 1499=164 1500 to 4999=172 5000 and over=93 median=1236
+2013: bytes: stored raw_text=1069275 passages=1632884 (consent passages cut to 6000)
+2013: shares: paired 99.7% of the votes of minutes read, declared 99.8% of the paired, unknown 0.2% of the paired
+2014: meetings=48 minutes read=48 no minutes link=0 minutes not fetched=0 shares its minutes=0
+2014: minutes votes=754 paired=754 (by its text=736, by the first reading=18) not found=0 paired twice=0 not read=0 | printed and not stored=0 | video votes=0
+2014: not read: no minutes link=0 minutes not fetched=0 shares its minutes=0
+2014: declared=754 declared result=754 same as stored=751 differs=3
+2014: opens a document=561 takes an earlier vote's unit=192 no unit=2 two or more introductions=3
+2014: a unit that is a stored vote=752 unanimous consent declared failed though its count passes=0 a tally inside the passage that was not read=1
+2014: with a number=497 stored number the same=246 differs=0 stored and not read=20 read and not stored=251 neither=237 | first and last heading differ=2
+2014: motion=739 caption=508
+2014: roles: adoption=514 amend=10 consent_block=48 defer=0 procedural=2 reconsider=0 substitute=0 unanimous_consent=180 unknown=0
+2014: passage chars under 600=206 600 to 1499=228 1500 to 4999=220 5000 and over=100 median=1115
+2014: bytes: stored raw_text=1356885 passages=2183308 (consent passages cut to 6000)
+2014: shares: paired 100.0% of the votes of minutes read, declared 100.0% of the paired, unknown 0.0% of the paired
+2018: meetings=47 minutes read=47 no minutes link=0 minutes not fetched=0 shares its minutes=0
+2018: minutes votes=544 paired=543 (by its text=533, by the first reading=10) not found=1 paired twice=0 not read=0 | printed and not stored=2 | video votes=0
+2018: not read: no minutes link=0 minutes not fetched=0 shares its minutes=0
+2018: declared=543 declared result=542 same as stored=538 differs=4
+2018: opens a document=410 takes an earlier vote's unit=132 no unit=7 two or more introductions=10
+2018: a unit that is a stored vote=536 unanimous consent declared failed though its count passes=0 a tally inside the passage that was not read=1
+2018: with a number=347 stored number the same=158 differs=1 stored and not read=15 read and not stored=188 neither=181 | first and last heading differ=0
+2018: motion=532 caption=361
+2018: roles: adoption=358 amend=4 consent_block=47 defer=0 procedural=6 reconsider=1 substitute=0 unanimous_consent=125 unknown=2
+2018: passage chars under 600=140 600 to 1499=152 1500 to 4999=143 5000 and over=108 median=1321
+2018: bytes: stored raw_text=986644 passages=1559920 (consent passages cut to 6000)
+2018: shares: paired 99.8% of the votes of minutes read, declared 100.0% of the paired, unknown 0.4% of the paired
+2021: meetings=43 minutes read=43 no minutes link=0 minutes not fetched=0 shares its minutes=0
+2021: minutes votes=416 paired=416 (by its text=416, by the first reading=0) not found=0 paired twice=0 not read=0 | printed and not stored=0 | video votes=0
+2021: not read: no minutes link=0 minutes not fetched=0 shares its minutes=0
+2021: declared=416 declared result=415 same as stored=409 differs=6
+2021: opens a document=350 takes an earlier vote's unit=47 no unit=21 two or more introductions=3
+2021: a unit that is a stored vote=395 unanimous consent declared failed though its count passes=1 a tally inside the passage that was not read=0
+2021: with a number=231 stored number the same=93 differs=0 stored and not read=17 read and not stored=138 neither=168 | first and last heading differ=0
+2021: motion=413 caption=301
+2021: roles: adoption=306 amend=2 consent_block=43 defer=1 procedural=21 reconsider=0 substitute=0 unanimous_consent=43 unknown=0
+2021: passage chars under 600=59 600 to 1499=142 1500 to 4999=124 5000 and over=91 median=1624
+2021: bytes: stored raw_text=756232 passages=1272472 (consent passages cut to 6000)
+2021: shares: paired 100.0% of the votes of minutes read, declared 100.0% of the paired, unknown 0.0% of the paired
+all: meetings=225 minutes read=225 no minutes link=0 minutes not fetched=0 shares its minutes=0
+all: minutes votes=3073 paired=3068 (by its text=3029, by the first reading=39) not found=5 paired twice=0 not read=0 | printed and not stored=2 | video votes=0
+all: not read: no minutes link=0 minutes not fetched=0 shares its minutes=0
+all: declared=3061 declared result=3021 same as stored=2962 differs=59
+all: opens a document=2400 takes an earlier vote's unit=625 no unit=56 two or more introductions=41
+all: a unit that is a stored vote=3012 unanimous consent declared failed though its count passes=2 a tally inside the passage that was not read=6
+all: with a number=1869 stored number the same=948 differs=1 stored and not read=95 read and not stored=920 neither=1104 | first and last heading differ=2
+all: motion=3016 caption=2069
+all: roles: adoption=2073 amend=36 consent_block=223 defer=100 procedural=54 reconsider=5 substitute=1 unanimous_consent=563 unknown=13
+all: passage chars under 600=762 600 to 1499=1006 1500 to 4999=809 5000 and over=491 median=1205
+all: bytes: stored raw_text=5546416 passages=8377740 (consent passages cut to 6000)
+all: shares: paired 99.8% of the votes of minutes read, declared 99.8% of the paired, unknown 0.4% of the paired
+result differs: vote 10197 2009-07-07 clip 318 stored failed 0-7 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9886 2009-10-20 clip 378 stored passed 4-2 declared "the ordinance NOT adopted"
+result differs: vote 9887 2009-10-20 clip 378 stored passed 3-3 declared "the ordinance NOT adopted"
+result differs: vote 9800 2009-11-17 clip 387 stored failed 2-3 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9801 2009-11-17 clip 387 stored failed 2-3 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 7990 2013-02-19 clip 643 stored passed 4-4 declared "the motion not adopted"
+result differs: vote 7991 2013-02-19 clip 643 stored passed 4-4 declared "the ordinance NOT adopted"
+result differs: vote 7701 2013-08-13 clip 678 stored passed 5-3 declared "the ordinance NOT adopted"
+result differs: vote 7580 2013-10-08 clip 688 stored failed 0-9 declared "the resolution adopted"
+result differs: vote 7581 2013-10-08 clip 688 stored passed 3-3 declared "the ordinance NOT adopted"
+result differs: vote 7587 2013-10-08 clip 688 stored passed 4-3 declared "the resolution NOT adopted"
+result differs: vote 7447 2013-12-26 clip 716 stored passed 3-3 declared "the resolution NOT adopted"
+result differs: vote 7154 2014-05-27 clip 740 stored passed 3-3 declared "the resolution NOT adopted"
+result differs: vote 6987 2014-08-12 clip 786 stored failed 2-3 declared "the resolution adopted"
+result differs: vote 6988 2014-08-12 clip 786 stored failed 2-3 declared "the resolution adopted"
+result differs: vote 4232 2018-09-11 clip 1128 stored passed 4-0 declared "the ordinance NOT adopted due the ordinance being an appropriations item and requiring five (5) affirmative votes for passage"
+result differs: vote 4215 2018-09-18 clip 1130 stored passed 5-0 declared "the ordinance NOT adopted"
+result differs: vote 3097 2021-03-16 clip 1423 stored passed 7-1 declared "the motion to give unanimous consent for adoption of said ordinance NOT adopted and said ordinance held over until the regular meeting on Tuesday, March 23, 2021 at 9:30 o’clock a.m"
+result differs: vote 3045 2021-04-27 clip 1440 stored failed 0-7 declared "the resolution NOT approving the application adopted"
+result differs: vote 3032 2021-04-27 clip 1440 stored failed 0-7 declared "the resolution NOT approving the application adopted"
+result differs: vote 3044 2021-04-27 clip 1440 stored passed 7-1 declared "the motion for immediate consideration for the adoption of the ordinance NOT adopted and the ordinance held over to the regular meeting on Tuesday, May 4, 2021 at 9:30 o’clock a.m"
+result differs: vote 3011 2021-06-01 clip 1455 stored passed 7-1 declared "the ordinance not adopted and held over to the regular meeting on Tuesday, June 8, 2021 at 9:30 o’clock a.m"
+result differs: vote 2943 2021-07-27 clip 1488 stored passed 8-1 declared "the motion for immediate consideration for the adoption of the ordinance NOT adopted and the ordinance held over to the regular meeting on Tuesday, August 3, 2021 at 9:30 o’clock a.m"
+not found in the minutes: vote 7959 2013-03-12 clip 646
+not found in the minutes: vote 4195 2018-10-09 clip 1133
+held meetings, counted and not listed: result differs=36 not found in the minutes=3 paired twice=0 meetings that share their minutes=0
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/passages-tuning.jsonl votes=1313
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/passages-held.jsonl votes=1755
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=0 (clips named, by class: )
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+== rematch --class tuning
+2009: votes=239 link=128 no_item=3 unlinked=108
+2009: votes linked by method: consent_section=16 amount=12 case_number=0 cited_number=0 text=39 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=60
+2009: links by method: consent_section=351 amount=12 case_number=0 cited_number=0 text=39 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=60
+2009: no link by reason: procedural=3 role_unknown=6 no_unit=0 no_items=0 no_candidate=23 two_or_more=79 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2009: against the stored active links: proposed links=463 agree=331 differ=28 new=104 | stored links=383 with no proposal=51
+2009: against the stored, consent_section: links=351 agree=320 differ=18 new=13
+2009: against the stored, amount: links=12 agree=9 differ=0 new=3
+2009: against the stored, text: links=39 agree=1 differ=6 new=32
+2009: against the stored, text+order: links=1 agree=0 differ=0 new=1
+2009: against the stored, text+series: links=60 agree=1 differ=4 new=55
+2013: votes=212 link=141 no_item=0 unlinked=71
+2013: votes linked by method: consent_section=16 amount=22 case_number=14 cited_number=8 text=78 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+2013: links by method: consent_section=424 amount=22 case_number=14 cited_number=8 text=78 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+2013: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=70 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2013: against the stored active links: proposed links=549 agree=488 differ=13 new=48 | stored links=595 with no proposal=106
+2013: against the stored, consent_section: links=424 agree=421 differ=3 new=0
+2013: against the stored, amount: links=22 agree=19 differ=2 new=1
+2013: against the stored, case_number: links=14 agree=5 differ=2 new=7
+2013: against the stored, cited_number: links=8 agree=3 differ=1 new=4
+2013: against the stored, text: links=78 agree=37 differ=5 new=36
+2013: against the stored, text+order: links=1 agree=1 differ=0 new=0
+2013: against the stored, text+series: links=2 agree=2 differ=0 new=0
+2014: votes=451 link=207 no_item=2 unlinked=242
+2014: votes linked by method: consent_section=26 amount=65 case_number=14 cited_number=10 text=74 amount+order=0 case_number+order=0 cited_number+order=0 text+order=8 text+series=10
+2014: links by method: consent_section=1035 amount=65 case_number=14 cited_number=10 text=74 amount+order=0 case_number+order=0 cited_number+order=0 text+order=8 text+series=10
+2014: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=205 two_or_more=29 no_consent_items=1 consent_unit=1 thin_text=6 kind_differs=0 series_differs=0
+2014: against the stored active links: proposed links=1216 agree=1108 differ=44 new=64 | stored links=1431 with no proposal=314
+2014: against the stored, consent_section: links=1035 agree=1020 differ=15 new=0
+2014: against the stored, amount: links=65 agree=42 differ=12 new=11
+2014: against the stored, case_number: links=14 agree=2 differ=5 new=7
+2014: against the stored, cited_number: links=10 agree=3 differ=0 new=7
+2014: against the stored, text: links=74 agree=41 differ=8 new=25
+2014: against the stored, text+order: links=8 agree=0 differ=1 new=7
+2014: against the stored, text+series: links=10 agree=0 differ=3 new=7
+2018: votes=193 link=118 no_item=4 unlinked=71
+2018: votes linked by method: consent_section=21 amount=33 case_number=20 cited_number=2 text=40 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=2
+2018: links by method: consent_section=1134 amount=33 case_number=20 cited_number=2 text=40 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=2
+2018: no link by reason: procedural=4 role_unknown=2 no_unit=0 no_items=0 no_candidate=65 two_or_more=0 no_consent_items=0 consent_unit=0 thin_text=4 kind_differs=0 series_differs=0
+2018: against the stored active links: proposed links=1231 agree=1187 differ=13 new=31 | stored links=1388 with no proposal=196
+2018: against the stored, consent_section: links=1134 agree=1130 differ=4 new=0
+2018: against the stored, amount: links=33 agree=25 differ=2 new=6
+2018: against the stored, case_number: links=20 agree=7 differ=3 new=10
+2018: against the stored, cited_number: links=2 agree=2 differ=0 new=0
+2018: against the stored, text: links=40 agree=23 differ=4 new=13
+2018: against the stored, text+series: links=2 agree=0 differ=0 new=2
+2021: votes=218 link=175 no_item=14 unlinked=29
+2021: votes linked by method: consent_section=21 amount=42 case_number=24 cited_number=1 text=86 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: links by method: consent_section=900 amount=42 case_number=24 cited_number=1 text=86 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: no link by reason: procedural=14 role_unknown=0 no_unit=0 no_items=0 no_candidate=24 two_or_more=3 no_consent_items=1 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0
+2021: against the stored active links: proposed links=1054 agree=912 differ=30 new=112 | stored links=1058 with no proposal=140
+2021: against the stored, consent_section: links=900 agree=854 differ=12 new=34
+2021: against the stored, amount: links=42 agree=21 differ=9 new=12
+2021: against the stored, case_number: links=24 agree=2 differ=4 new=18
+2021: against the stored, cited_number: links=1 agree=1 differ=0 new=0
+2021: against the stored, text: links=86 agree=33 differ=5 new=48
+2021: against the stored, text+series: links=1 agree=1 differ=0 new=0
+all: votes=1313 link=769 no_item=23 unlinked=521
+all: votes linked by method: consent_section=100 amount=174 case_number=72 cited_number=21 text=317 amount+order=0 case_number+order=0 cited_number+order=0 text+order=10 text+series=75
+all: links by method: consent_section=3844 amount=174 case_number=72 cited_number=21 text=317 amount+order=0 case_number+order=0 cited_number+order=0 text+order=10 text+series=75
+all: no link by reason: procedural=23 role_unknown=8 no_unit=0 no_items=0 no_candidate=387 two_or_more=112 no_consent_items=2 consent_unit=1 thin_text=11 kind_differs=0 series_differs=0
+all: against the stored active links: proposed links=4513 agree=4026 differ=128 new=359 | stored links=4855 with no proposal=807
+all: against the stored, consent_section: links=3844 agree=3745 differ=52 new=47
+all: against the stored, amount: links=174 agree=116 differ=25 new=33
+all: against the stored, case_number: links=72 agree=16 differ=14 new=42
+all: against the stored, cited_number: links=21 agree=9 differ=1 new=11
+all: against the stored, text: links=317 agree=135 differ=28 new=154
+all: against the stored, text+order: links=10 agree=1 differ=1 new=8
+all: against the stored, text+series: links=75 agree=4 differ=7 new=64
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/proposed-links-tuning.jsonl votes=1313
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=0 (clips named, by class: )
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+a second run, to a directory of its own: exit=0
+proposed-links-tuning.jsonl: the second run is byte for byte the first
+== rematch --class held_out
+2009: votes=337 link=159 no_item=6 unlinked=172
+2009: votes linked by method: consent_section=14 amount=15 case_number=1 cited_number=4 text=49 amount+order=0 case_number+order=0 cited_number+order=0 text+order=18 text+series=58
+2009: links by method: consent_section=312 amount=15 case_number=1 cited_number=4 text=49 amount+order=0 case_number+order=0 cited_number+order=0 text+order=18 text+series=58
+2009: no link by reason: procedural=6 role_unknown=1 no_unit=1 no_items=24 no_candidate=23 two_or_more=123 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2009: against the stored active links: proposed links=457 agree=336 differ=29 new=92 | stored links=496 with no proposal=155
+2009: against the stored, consent_section: links=312 agree=312 differ=0 new=0
+2009: against the stored, amount: links=15 agree=11 differ=0 new=4
+2009: against the stored, case_number: links=1 agree=1 differ=0 new=0
+2009: against the stored, cited_number: links=4 agree=1 differ=1 new=2
+2009: against the stored, text: links=49 agree=5 differ=7 new=37
+2009: against the stored, text+order: links=18 agree=0 differ=10 new=8
+2009: against the stored, text+series: links=58 agree=6 differ=11 new=41
+2013: votes=163 link=91 no_item=1 unlinked=71
+2013: votes linked by method: consent_section=13 amount=24 case_number=9 cited_number=3 text=42 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2013: links by method: consent_section=572 amount=24 case_number=9 cited_number=3 text=42 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2013: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=67 two_or_more=4 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2013: against the stored active links: proposed links=650 agree=612 differ=12 new=26 | stored links=728 with no proposal=114
+2013: against the stored, consent_section: links=572 agree=571 differ=1 new=0
+2013: against the stored, amount: links=24 agree=11 differ=4 new=9
+2013: against the stored, case_number: links=9 agree=4 differ=3 new=2
+2013: against the stored, cited_number: links=3 agree=3 differ=0 new=0
+2013: against the stored, text: links=42 agree=23 differ=4 new=15
+2014: votes=105 link=60 no_item=0 unlinked=45
+2014: votes linked by method: consent_section=7 amount=11 case_number=8 cited_number=0 text=32 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=1
+2014: links by method: consent_section=257 amount=11 case_number=8 cited_number=0 text=32 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=1
+2014: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=36 two_or_more=8 no_consent_items=0 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0
+2014: against the stored active links: proposed links=310 agree=228 differ=47 new=35 | stored links=247 with no proposal=18
+2014: against the stored, consent_section: links=257 agree=214 differ=43 new=0
+2014: against the stored, amount: links=11 agree=7 differ=2 new=2
+2014: against the stored, case_number: links=8 agree=0 differ=0 new=8
+2014: against the stored, text: links=32 agree=7 differ=2 new=23
+2014: against the stored, text+order: links=1 agree=0 differ=0 new=1
+2014: against the stored, text+series: links=1 agree=0 differ=0 new=1
+2018: votes=252 link=162 no_item=1 unlinked=89
+2018: votes linked by method: consent_section=17 amount=59 case_number=18 cited_number=4 text=57 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=5
+2018: links by method: consent_section=721 amount=59 case_number=18 cited_number=4 text=57 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=5
+2018: no link by reason: procedural=1 role_unknown=0 no_unit=1 no_items=0 no_candidate=86 two_or_more=2 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2018: against the stored active links: proposed links=866 agree=775 differ=22 new=69 | stored links=975 with no proposal=197
+2018: against the stored, consent_section: links=721 agree=715 differ=6 new=0
+2018: against the stored, amount: links=59 agree=24 differ=5 new=30
+2018: against the stored, case_number: links=18 agree=3 differ=3 new=12
+2018: against the stored, cited_number: links=4 agree=3 differ=0 new=1
+2018: against the stored, text: links=57 agree=28 differ=7 new=22
+2018: against the stored, text+order: links=2 agree=0 differ=0 new=2
+2018: against the stored, text+series: links=5 agree=2 differ=1 new=2
+2021: votes=48 link=36 no_item=3 unlinked=9
+2021: votes linked by method: consent_section=7 amount=4 case_number=9 cited_number=1 text=14 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: links by method: consent_section=297 amount=4 case_number=9 cited_number=1 text=14 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: no link by reason: procedural=3 role_unknown=0 no_unit=0 no_items=0 no_candidate=8 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2021: against the stored active links: proposed links=326 agree=255 differ=6 new=65 | stored links=323 with no proposal=53
+2021: against the stored, consent_section: links=297 agree=247 differ=1 new=49
+2021: against the stored, amount: links=4 agree=3 differ=0 new=1
+2021: against the stored, case_number: links=9 agree=1 differ=2 new=6
+2021: against the stored, cited_number: links=1 agree=1 differ=0 new=0
+2021: against the stored, text: links=14 agree=3 differ=2 new=9
+2021: against the stored, text+series: links=1 agree=0 differ=1 new=0
+all: votes=905 link=508 no_item=11 unlinked=386
+all: votes linked by method: consent_section=58 amount=113 case_number=45 cited_number=12 text=194 amount+order=0 case_number+order=0 cited_number+order=0 text+order=21 text+series=65
+all: links by method: consent_section=2159 amount=113 case_number=45 cited_number=12 text=194 amount+order=0 case_number+order=0 cited_number+order=0 text+order=21 text+series=65
+all: no link by reason: procedural=11 role_unknown=1 no_unit=2 no_items=24 no_candidate=220 two_or_more=138 no_consent_items=0 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0
+all: against the stored active links: proposed links=2609 agree=2206 differ=116 new=287 | stored links=2769 with no proposal=537
+all: against the stored, consent_section: links=2159 agree=2059 differ=51 new=49
+all: against the stored, amount: links=113 agree=56 differ=11 new=46
+all: against the stored, case_number: links=45 agree=9 differ=8 new=28
+all: against the stored, cited_number: links=12 agree=8 differ=1 new=3
+all: against the stored, text: links=194 agree=66 differ=22 new=106
+all: against the stored, text+order: links=21 agree=0 differ=10 new=11
+all: against the stored, text+series: links=65 agree=8 differ=13 new=44
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/proposed-links-held_out.jsonl votes=905
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=0 (clips named, by class: )
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+a second run, to a directory of its own: exit=0
+proposed-links-held_out.jsonl: the second run is byte for byte the first
+== rematch --class reserve
+2009: votes=186 link=89 no_item=3 unlinked=94
+2009: votes linked by method: consent_section=10 amount=10 case_number=0 cited_number=1 text=35 amount+order=0 case_number+order=0 cited_number+order=0 text+order=8 text+series=25
+2009: links by method: consent_section=253 amount=10 case_number=0 cited_number=1 text=35 amount+order=0 case_number+order=0 cited_number+order=0 text+order=8 text+series=25
+2009: no link by reason: procedural=3 role_unknown=3 no_unit=0 no_items=21 no_candidate=9 two_or_more=60 no_consent_items=1 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2009: against the stored active links: proposed links=332 agree=262 differ=8 new=62 | stored links=357 with no proposal=92
+2009: against the stored, consent_section: links=253 agree=252 differ=1 new=0
+2009: against the stored, amount: links=10 agree=7 differ=3 new=0
+2009: against the stored, cited_number: links=1 agree=1 differ=0 new=0
+2009: against the stored, text: links=35 agree=2 differ=3 new=30
+2009: against the stored, text+order: links=8 agree=0 differ=0 new=8
+2009: against the stored, text+series: links=25 agree=0 differ=1 new=24
+2013: votes=218 link=114 no_item=12 unlinked=92
+2013: votes linked by method: consent_section=13 amount=22 case_number=17 cited_number=5 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=5 text+series=4
+2013: links by method: consent_section=550 amount=22 case_number=17 cited_number=5 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=5 text+series=4
+2013: no link by reason: procedural=12 role_unknown=1 no_unit=0 no_items=0 no_candidate=84 two_or_more=7 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2013: against the stored active links: proposed links=651 agree=595 differ=14 new=42 | stored links=696 with no proposal=101
+2013: against the stored, consent_section: links=550 agree=549 differ=1 new=0
+2013: against the stored, amount: links=22 agree=15 differ=0 new=7
+2013: against the stored, case_number: links=17 agree=1 differ=5 new=11
+2013: against the stored, cited_number: links=5 agree=0 differ=1 new=4
+2013: against the stored, text: links=48 agree=28 differ=6 new=14
+2013: against the stored, text+order: links=5 agree=0 differ=1 new=4
+2013: against the stored, text+series: links=4 agree=2 differ=0 new=2
+2014: votes=198 link=96 no_item=0 unlinked=102
+2014: votes linked by method: consent_section=13 amount=38 case_number=4 cited_number=0 text=32 amount+order=0 case_number+order=0 cited_number+order=0 text+order=3 text+series=6
+2014: links by method: consent_section=463 amount=38 case_number=4 cited_number=0 text=32 amount+order=0 case_number+order=0 cited_number+order=0 text+order=3 text+series=6
+2014: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=12 no_candidate=73 two_or_more=16 no_consent_items=0 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0
+2014: against the stored active links: proposed links=546 agree=524 differ=3 new=19 | stored links=628 with no proposal=97
+2014: against the stored, consent_section: links=463 agree=462 differ=1 new=0
+2014: against the stored, amount: links=38 agree=37 differ=1 new=0
+2014: against the stored, case_number: links=4 agree=2 differ=0 new=2
+2014: against the stored, text: links=32 agree=18 differ=1 new=13
+2014: against the stored, text+order: links=3 agree=0 differ=0 new=3
+2014: against the stored, text+series: links=6 agree=5 differ=0 new=1
+2018: votes=98 link=59 no_item=1 unlinked=38
+2018: votes linked by method: consent_section=9 amount=8 case_number=11 cited_number=0 text=27 amount+order=0 case_number+order=0 cited_number+order=0 text+order=4 text+series=0
+2018: links by method: consent_section=578 amount=8 case_number=11 cited_number=0 text=27 amount+order=0 case_number+order=0 cited_number+order=0 text+order=4 text+series=0
+2018: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=25 two_or_more=13 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2018: against the stored active links: proposed links=628 agree=591 differ=5 new=32 | stored links=680 with no proposal=85
+2018: against the stored, consent_section: links=578 agree=576 differ=2 new=0
+2018: against the stored, amount: links=8 agree=3 differ=1 new=4
+2018: against the stored, case_number: links=11 agree=1 differ=0 new=10
+2018: against the stored, text: links=27 agree=10 differ=2 new=15
+2018: against the stored, text+order: links=4 agree=1 differ=0 new=3
+2021: votes=150 link=135 no_item=4 unlinked=11
+2021: votes linked by method: consent_section=14 amount=41 case_number=14 cited_number=1 text=65 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2021: links by method: consent_section=540 amount=41 case_number=14 cited_number=1 text=65 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2021: no link by reason: procedural=4 role_unknown=0 no_unit=0 no_items=0 no_candidate=10 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2021: against the stored active links: proposed links=661 agree=573 differ=47 new=41 | stored links=733 with no proposal=155
+2021: against the stored, consent_section: links=540 agree=515 differ=19 new=6
+2021: against the stored, amount: links=41 agree=19 differ=16 new=6
+2021: against the stored, case_number: links=14 agree=2 differ=4 new=8
+2021: against the stored, cited_number: links=1 agree=1 differ=0 new=0
+2021: against the stored, text: links=65 agree=36 differ=8 new=21
+all: votes=850 link=493 no_item=20 unlinked=337
+all: votes linked by method: consent_section=59 amount=119 case_number=46 cited_number=7 text=207 amount+order=0 case_number+order=0 cited_number+order=0 text+order=20 text+series=35
+all: links by method: consent_section=2384 amount=119 case_number=46 cited_number=7 text=207 amount+order=0 case_number+order=0 cited_number+order=0 text+order=20 text+series=35
+all: no link by reason: procedural=20 role_unknown=4 no_unit=0 no_items=33 no_candidate=201 two_or_more=97 no_consent_items=1 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0
+all: against the stored active links: proposed links=2818 agree=2545 differ=77 new=196 | stored links=3094 with no proposal=530
+all: against the stored, consent_section: links=2384 agree=2354 differ=24 new=6
+all: against the stored, amount: links=119 agree=81 differ=21 new=17
+all: against the stored, case_number: links=46 agree=6 differ=9 new=31
+all: against the stored, cited_number: links=7 agree=2 differ=1 new=4
+all: against the stored, text: links=207 agree=94 differ=20 new=93
+all: against the stored, text+order: links=20 agree=1 differ=1 new=18
+all: against the stored, text+series: links=35 agree=7 differ=1 new=27
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/proposed-links-reserve.jsonl votes=850
+exit=0
+[held_filter] lines that name a meeting of a held class, counted and not shown=0 (clips named, by class: )
+[held_filter] lines that name an item by its id (would become empty), counted and not shown=0
+stderr: 0 bytes
+a second run, to a directory of its own: exit=0
+proposed-links-reserve.jsonl: the second run is byte for byte the first
+== the files (sha256, lines, bytes)
+84332914cdf885d2cd8921e6772af1cb7c48798236f9758943ddd6a7842d1d0a  items-tuning.jsonl
+3ac2ff10dbb5cd1efba971ec20389990c29e1a07d532bd85a75a6312b5c53b1c  items-held.jsonl
+a204dcd6fd5e2529faf87efd3072bd700ce1ce0795b30bb816bf79a9adec1763  passages-tuning.jsonl
+6dc37b56c749ff8e6c5b7462f9261d9264cb2e5f767efae28a8488a60c12f001  passages-held.jsonl
+490099804cf27e8607508d76dbf4c25016f89c3d04d24f8f0ec9d30d995026bd  proposed-links-tuning.jsonl
+5201bcf3634f5b32dfc810772dbd974b7bc9bf9c37f8eaf922c68b3ac2d46bc5  proposed-links-held_out.jsonl
+a854bc8370c35f0107d73e4625874234a02d71d84d28555374f7111ebd3e1aab  proposed-links-reserve.jsonl
+    5860  6767744 items-tuning.jsonl
+    7595  9025339 items-held.jsonl
+    1313  5871451 passages-tuning.jsonl
+    1755  8321239 passages-held.jsonl
+    1313   473486 proposed-links-tuning.jsonl
+     905   320495 proposed-links-held_out.jsonl
+     850   305855 proposed-links-reserve.jsonl
+   19591 31085609 total

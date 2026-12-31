@@ -1,0 +1,13 @@
+rows=357 right=325 differs=11 should link=21
+stratum 2013: rows=20 right=18 differs=0 should link=2
+stratum 2018: rows=20 right=18 differs=0 should link=2
+stratum 2021: rows=20 right=11 differs=0 should link=9
+stratum amount: rows=40 right=37 differs=3 should link=0
+stratum case_number: rows=40 right=40 differs=0 should link=0
+stratum cited_number: rows=14 right=14 differs=0 should link=0
+stratum consent_section: rows=100 right=97 differs=3 should link=0
+stratum no_item: rows=22 right=14 differs=0 should link=8
+stratum text: rows=60 right=59 differs=1 should link=0
+stratum text+order: rows=11 right=7 differs=4 should link=0
+stratum text+series: rows=10 right=10 differs=0 should link=0
+wrote: docs/research/2026-12-29-vote-linking-fixes/final-sample.tsv rows=357

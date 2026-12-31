@@ -1,0 +1,178 @@
+HEAD 7d373e0dced988ee827b45675808d0d39cbf1de6
+git status --short -- src scripts tests: 0 lines
+51342220b319ef8da428fac1e99acb79078b766a323e3627dbdb085dc1e2263b  src/docket/analysis/vote_passage.py
+57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f  src/docket/analysis/vote_item_match.py
+== the passages files are the ones the pilot's M2 wrote; the item files are M1's
+passages-tuning.jsonl: OK
+passages-held.jsonl: OK
+38842ca5a353d568a6d10d8e5f1eb2023f5b9ec3f06c2d94f63562f91093d7e8  items-tuning.jsonl
+49868695c6dd9c003ee828643bf6e143dacfadb8890c3e23d89e98dbab2d5c7f  items-held.jsonl
+== rematch --class tuning
+2010: votes=227 link=114 no_item=2 unlinked=111
+2010: votes linked by method: consent_section=17 amount=26 case_number=17 cited_number=1 text=45 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6 text+series=2
+2010: links by method: consent_section=451 amount=26 case_number=17 cited_number=1 text=45 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6 text+series=2
+2010: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=100 two_or_more=10 no_consent_items=1 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2010: against the stored active links: proposed links=548 agree=461 differ=8 new=79 | stored links=600 with no proposal=132
+2010: against the stored, consent_section: links=451 agree=451 differ=0 new=0
+2010: against the stored, amount: links=26 agree=4 differ=2 new=20
+2010: against the stored, case_number: links=17 agree=1 differ=0 new=16
+2010: against the stored, cited_number: links=1 agree=0 differ=1 new=0
+2010: against the stored, text: links=45 agree=3 differ=4 new=38
+2010: against the stored, text+order: links=6 agree=2 differ=0 new=4
+2010: against the stored, text+series: links=2 agree=0 differ=1 new=1
+2016: votes=313 link=229 no_item=1 unlinked=83
+2016: votes linked by method: consent_section=24 amount=94 case_number=25 cited_number=8 text=77 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2016: links by method: consent_section=1082 amount=94 case_number=25 cited_number=8 text=77 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2016: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=76 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=4 kind_differs=0 series_differs=0
+2016: against the stored active links: proposed links=1287 agree=1079 differ=65 new=143 | stored links=1259 with no proposal=180
+2016: against the stored, consent_section: links=1082 agree=995 differ=36 new=51
+2016: against the stored, amount: links=94 agree=46 differ=8 new=40
+2016: against the stored, case_number: links=25 agree=6 differ=4 new=15
+2016: against the stored, cited_number: links=8 agree=2 differ=3 new=3
+2016: against the stored, text: links=77 agree=29 differ=14 new=34
+2016: against the stored, text+series: links=1 agree=1 differ=0 new=0
+2022: votes=201 link=151 no_item=2 unlinked=48
+2022: votes linked by method: consent_section=18 amount=59 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=0
+2022: links by method: consent_section=569 amount=59 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=0
+2022: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=45 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2022: against the stored active links: proposed links=702 agree=604 differ=32 new=66 | stored links=720 with no proposal=109
+2022: against the stored, consent_section: links=569 agree=548 differ=21 new=0
+2022: against the stored, amount: links=59 agree=24 differ=4 new=31
+2022: against the stored, case_number: links=17 agree=3 differ=3 new=11
+2022: against the stored, cited_number: links=3 agree=3 differ=0 new=0
+2022: against the stored, text: links=53 agree=26 differ=4 new=23
+2022: against the stored, text+order: links=1 agree=0 differ=0 new=1
+all: votes=741 link=494 no_item=5 unlinked=242
+all: votes linked by method: consent_section=59 amount=179 case_number=59 cited_number=12 text=175 amount+order=0 case_number+order=0 cited_number+order=0 text+order=7 text+series=3
+all: links by method: consent_section=2102 amount=179 case_number=59 cited_number=12 text=175 amount+order=0 case_number+order=0 cited_number+order=0 text+order=7 text+series=3
+all: no link by reason: procedural=5 role_unknown=0 no_unit=0 no_items=0 no_candidate=221 two_or_more=16 no_consent_items=1 consent_unit=0 thin_text=4 kind_differs=0 series_differs=0
+all: against the stored active links: proposed links=2537 agree=2144 differ=105 new=288 | stored links=2579 with no proposal=421
+all: against the stored, consent_section: links=2102 agree=1994 differ=57 new=51
+all: against the stored, amount: links=179 agree=74 differ=14 new=91
+all: against the stored, case_number: links=59 agree=10 differ=7 new=42
+all: against the stored, cited_number: links=12 agree=5 differ=4 new=3
+all: against the stored, text: links=175 agree=58 differ=22 new=95
+all: against the stored, text+order: links=7 agree=2 differ=0 new=5
+all: against the stored, text+series: links=3 agree=1 differ=1 new=1
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m4/proposed-links-tuning.jsonl votes=741
+exit=0
+a second run, to a directory of its own: exit=0
+proposed-links-tuning.jsonl: the second run is byte for byte the first
+== rematch --class held_out
+2010: votes=93 link=61 no_item=0 unlinked=32
+2010: votes linked by method: consent_section=8 amount=20 case_number=6 cited_number=1 text=26 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2010: links by method: consent_section=249 amount=20 case_number=6 cited_number=1 text=26 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2010: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=31 two_or_more=0 no_consent_items=0 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0
+2010: against the stored active links: proposed links=302 agree=255 differ=1 new=46 | stored links=347 with no proposal=87
+2010: against the stored, consent_section: links=249 agree=249 differ=0 new=0
+2010: against the stored, amount: links=20 agree=5 differ=0 new=15
+2010: against the stored, case_number: links=6 agree=0 differ=0 new=6
+2010: against the stored, cited_number: links=1 agree=0 differ=0 new=1
+2010: against the stored, text: links=26 agree=1 differ=1 new=24
+2016: votes=195 link=136 no_item=2 unlinked=57
+2016: votes linked by method: consent_section=11 amount=56 case_number=4 cited_number=4 text=31 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+2016: links by method: consent_section=506 amount=56 case_number=4 cited_number=4 text=31 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+2016: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=34 two_or_more=19 no_consent_items=0 consent_unit=0 thin_text=2 kind_differs=0 series_differs=2
+2016: against the stored active links: proposed links=631 agree=508 differ=7 new=116 | stored links=609 with no proposal=100
+2016: against the stored, consent_section: links=506 agree=455 differ=1 new=50
+2016: against the stored, amount: links=56 agree=30 differ=3 new=23
+2016: against the stored, case_number: links=4 agree=2 differ=0 new=2
+2016: against the stored, cited_number: links=4 agree=1 differ=0 new=3
+2016: against the stored, text: links=31 agree=20 differ=3 new=8
+2016: against the stored, text+order: links=12 agree=0 differ=0 new=12
+2016: against the stored, text+series: links=18 agree=0 differ=0 new=18
+2022: votes=108 link=98 no_item=0 unlinked=10
+2022: votes linked by method: consent_section=12 amount=28 case_number=5 cited_number=1 text=52 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2022: links by method: consent_section=551 amount=28 case_number=5 cited_number=1 text=52 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2022: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=7 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2022: against the stored active links: proposed links=637 agree=544 differ=5 new=88 | stored links=687 with no proposal=115
+2022: against the stored, consent_section: links=551 agree=501 differ=1 new=49
+2022: against the stored, amount: links=28 agree=16 differ=1 new=11
+2022: against the stored, case_number: links=5 agree=1 differ=0 new=4
+2022: against the stored, cited_number: links=1 agree=1 differ=0 new=0
+2022: against the stored, text: links=52 agree=25 differ=3 new=24
+all: votes=396 link=295 no_item=2 unlinked=99
+all: votes linked by method: consent_section=31 amount=104 case_number=15 cited_number=6 text=109 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+all: links by method: consent_section=1306 amount=104 case_number=15 cited_number=6 text=109 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+all: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=72 two_or_more=22 no_consent_items=0 consent_unit=0 thin_text=3 kind_differs=0 series_differs=2
+all: against the stored active links: proposed links=1570 agree=1307 differ=13 new=250 | stored links=1643 with no proposal=302
+all: against the stored, consent_section: links=1306 agree=1205 differ=2 new=99
+all: against the stored, amount: links=104 agree=51 differ=4 new=49
+all: against the stored, case_number: links=15 agree=3 differ=0 new=12
+all: against the stored, cited_number: links=6 agree=2 differ=0 new=4
+all: against the stored, text: links=109 agree=46 differ=7 new=56
+all: against the stored, text+order: links=12 agree=0 differ=0 new=12
+all: against the stored, text+series: links=18 agree=0 differ=0 new=18
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m4/proposed-links-held_out.jsonl votes=396
+exit=0
+a second run, to a directory of its own: exit=0
+proposed-links-held_out.jsonl: the second run is byte for byte the first
+== rematch --class reserve
+2010: votes=47 link=23 no_item=0 unlinked=24
+2010: votes linked by method: consent_section=5 amount=5 case_number=4 cited_number=0 text=9 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2010: links by method: consent_section=94 amount=5 case_number=4 cited_number=0 text=9 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2010: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=24 two_or_more=0 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2010: against the stored active links: proposed links=112 agree=95 differ=1 new=16 | stored links=120 with no proposal=24
+2010: against the stored, consent_section: links=94 agree=93 differ=1 new=0
+2010: against the stored, amount: links=5 agree=0 differ=0 new=5
+2010: against the stored, case_number: links=4 agree=1 differ=0 new=3
+2010: against the stored, text: links=9 agree=1 differ=0 new=8
+2016: votes=155 link=116 no_item=2 unlinked=37
+2016: votes linked by method: consent_section=12 amount=39 case_number=7 cited_number=6 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=4
+2016: links by method: consent_section=624 amount=39 case_number=7 cited_number=6 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=4
+2016: no link by reason: procedural=2 role_unknown=2 no_unit=0 no_items=0 no_candidate=33 two_or_more=2 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0
+2016: against the stored active links: proposed links=728 agree=671 differ=15 new=42 | stored links=730 with no proposal=54
+2016: against the stored, consent_section: links=624 agree=620 differ=4 new=0
+2016: against the stored, amount: links=39 agree=27 differ=5 new=7
+2016: against the stored, case_number: links=7 agree=0 differ=1 new=6
+2016: against the stored, cited_number: links=6 agree=5 differ=0 new=1
+2016: against the stored, text: links=48 agree=18 differ=5 new=25
+2016: against the stored, text+series: links=4 agree=1 differ=0 new=3
+2022: votes=131 link=98 no_item=2 unlinked=31
+2022: votes linked by method: consent_section=14 amount=28 case_number=12 cited_number=2 text=39 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+2022: links by method: consent_section=720 amount=28 case_number=12 cited_number=2 text=39 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+2022: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=28 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=2 kind_differs=0 series_differs=0
+2022: against the stored active links: proposed links=804 agree=768 differ=8 new=28 | stored links=1023 with no proposal=193
+2022: against the stored, consent_section: links=720 agree=720 differ=0 new=0
+2022: against the stored, amount: links=28 agree=24 differ=1 new=3
+2022: against the stored, case_number: links=12 agree=3 differ=1 new=8
+2022: against the stored, cited_number: links=2 agree=0 differ=0 new=2
+2022: against the stored, text: links=39 agree=21 differ=5 new=13
+2022: against the stored, text+order: links=1 agree=0 differ=1 new=0
+2022: against the stored, text+series: links=2 agree=0 differ=0 new=2
+all: votes=333 link=237 no_item=4 unlinked=92
+all: votes linked by method: consent_section=31 amount=72 case_number=23 cited_number=8 text=96 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=6
+all: links by method: consent_section=1438 amount=72 case_number=23 cited_number=8 text=96 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=6
+all: no link by reason: procedural=4 role_unknown=2 no_unit=0 no_items=0 no_candidate=85 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=2 kind_differs=0 series_differs=0
+all: against the stored active links: proposed links=1644 agree=1534 differ=24 new=86 | stored links=1873 with no proposal=271
+all: against the stored, consent_section: links=1438 agree=1433 differ=5 new=0
+all: against the stored, amount: links=72 agree=51 differ=6 new=15
+all: against the stored, case_number: links=23 agree=4 differ=2 new=17
+all: against the stored, cited_number: links=8 agree=5 differ=0 new=3
+all: against the stored, text: links=96 agree=40 differ=10 new=46
+all: against the stored, text+order: links=1 agree=0 differ=1 new=0
+all: against the stored, text+series: links=6 agree=1 differ=0 new=5
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m4/proposed-links-reserve.jsonl votes=333
+exit=0
+a second run, to a directory of its own: exit=0
+proposed-links-reserve.jsonl: the second run is byte for byte the first
+== the files
+c969f595b1966985c9d023665bdf9843f8da3179ec8c7b6a4cab42529915bffb  proposed-links-tuning.jsonl
+e725100c3baa09865cbea21356fa9d8d52578ccc3b835ac08cc851209bf47a4a  proposed-links-held_out.jsonl
+2541a4237693733de5364936a7dbae86ae20531a862b48985b0160a0443fc5e5  proposed-links-reserve.jsonl
+   741 proposed-links-tuning.jsonl
+   396 proposed-links-held_out.jsonl
+   333 proposed-links-reserve.jsonl
+  1470 total
+== M1's proposals files under out3/ are as M1 left them
+6b52f0ba4eddc07e7d3de8d51ab21615ee30a0ec2cd4051b4cca69d516a775e6  proposed-links-tuning.jsonl
+5a011fd7b3fb5d906880c91f38b1e3d1ed09eb719a5ab2ec4419e77b9b0d0b4f  proposed-links-held_out.jsonl
+0cf10db0d4d8424a58a3ac2f38e264b5b946799c2c33a3c82bd9dd7116f1b148  proposed-links-reserve.jsonl
+== M2's proposals files under out3/m2/ are as M2 left them
+d3214d7089d8d8c4d89e6eb305d96cc44a176b3266502706c9df149dd411e554  proposed-links-tuning.jsonl
+d6d891225239ddb01cdab105239496088e29282f591738cf64b813c2c44d305b  proposed-links-held_out.jsonl
+44900cdd4160fac829571c4fdceb7cd05885d8fe40311824dc1546cd7bf46b39  proposed-links-reserve.jsonl
+== M3's proposals files under out3/m3/ are as M3 left them
+1aaffe60ad3522d1220a81ba213086bdfef8fb2755824942786f5354a57179de  proposed-links-tuning.jsonl
+16c1b1c3dc082fdcfd7a3d728a322a0ec81d091332fcbdb6c32d6de89322e2e5  proposed-links-held_out.jsonl
+2caf551243fe17557a1dc6edd3b080ee1a9c213eb9a330e802e5d82df8aff5a7  proposed-links-reserve.jsonl

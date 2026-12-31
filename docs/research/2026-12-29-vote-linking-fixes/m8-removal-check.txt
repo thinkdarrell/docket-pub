@@ -1,0 +1,54 @@
+removal-check: commit a71771c2ae84 tree clean | removals tests/removals/birmingham-vote-linking-fixes/m8.json sha256 dfe938f40d6b | 16 removals | 1 test sets | timeout 300s
+removal-check: running baseline 1
+removal-check: baseline 1 took 7.0s
+removal-check: baseline 1 ok: 246 passed (tests/unit/test_vote_item_match.py)
+removal-check: running 001
+removal-check: 001 took 6.7s
+removal-check: 001 failed: token_after_vote is a reason [src/docket/analysis/vote_item_match.py] 3 of 246 tests, first tests/unit/test_vote_item_match.py::test_every_method_named_is_one_of_the_methods
+removal-check: running 002
+removal-check: 002 took 6.8s
+removal-check: 002 failed: the refusal is in force [src/docket/analysis/vote_item_match.py] 13 of 246 tests, first tests/unit/test_vote_item_match.py::test_the_refusal_of_a_token_after_the_vote_has_its_reason_and_its_switch
+removal-check: running 003
+removal-check: 003 took 6.8s
+removal-check: 003 failed: the refusal is switched off by ANCHOR_REFUSALS [src/docket/analysis/vote_item_match.py] 5 of 246 tests, first tests/unit/test_vote_item_match.py::test_a_vote_before_a_second_document_whose_token_names_the_units_item_is_not_given_the_item[cited_number]
+removal-check: running 004
+removal-check: 004 took 7.8s
+removal-check: 004 failed: only a link a token made is asked [src/docket/analysis/vote_item_match.py] 116 of 246 tests, first tests/unit/test_vote_item_match.py::test_every_vote_of_a_unit_takes_the_units_item
+removal-check: running 005
+removal-check: 005 took 6.8s
+removal-check: 005 failed: the tokens asked about are those that named the item [src/docket/analysis/vote_item_match.py] 12 of 246 tests, first tests/unit/test_vote_item_match.py::test_a_vote_before_a_second_document_whose_token_names_the_units_item_is_not_given_the_item[cited_number]
+removal-check: running 006
+removal-check: 006 took 7.6s
+removal-check: 006 failed: a vote whose own stretch holds the token is not before it [src/docket/analysis/vote_item_match.py] 52 of 246 tests, first tests/unit/test_vote_item_match.py::test_the_consent_agendas_vote_does_not_take_an_item_another_unit_took
+removal-check: running 007
+removal-check: 007 took 7.8s
+removal-check: 007 failed: the token's stretch must come after the vote [src/docket/analysis/vote_item_match.py] 52 of 246 tests, first tests/unit/test_vote_item_match.py::test_the_consent_agendas_vote_does_not_take_an_item_another_unit_took
+removal-check: running 008
+removal-check: 008 took 6.7s
+removal-check: 008 failed: the token's stretch must print a document's heading [src/docket/analysis/vote_item_match.py] 2 of 246 tests, first tests/unit/test_vote_item_match.py::test_the_words_before_a_later_vote_of_the_unit_are_the_units
+removal-check: running 009
+removal-check: 009 took 6.8s
+removal-check: 009 failed: the heading is in capitals [src/docket/analysis/vote_item_match.py] 1 of 246 tests, first tests/unit/test_vote_item_match.py::test_a_token_between_two_votes_under_no_heading_names_the_item_for_both
+removal-check: running 010
+removal-check: 010 took 6.6s
+removal-check: 010 failed: the first stretch that holds a token is the token's, not any later one [src/docket/analysis/vote_item_match.py] 1 of 246 tests, first tests/unit/test_vote_item_match.py::test_one_of_the_tokens_that_named_the_item_is_enough
+removal-check: running 011
+removal-check: 011 took 6.6s
+removal-check: 011 failed: a stretch runs to the end of its vote's declaration [src/docket/analysis/vote_item_match.py] 1 of 246 tests, first tests/unit/test_vote_item_match.py::test_a_token_that_first_stands_in_a_votes_own_stretch_names_the_item_for_that_vote
+removal-check: running 012
+removal-check: 012 took 6.7s
+removal-check: 012 failed: the tokens read in a stretch are the method's that named the item [src/docket/analysis/vote_item_match.py] 9 of 246 tests, first tests/unit/test_vote_item_match.py::test_a_vote_before_a_second_document_whose_token_names_the_units_item_is_not_given_the_item[cited_number]
+removal-check: running 013
+removal-check: 013 took 6.8s
+removal-check: 013 failed: with no stretch holding a token nothing is refused [src/docket/analysis/vote_item_match.py] 1 of 246 tests, first tests/unit/test_vote_item_match.py::test_a_token_no_stretch_of_the_unit_holds_refuses_nothing
+removal-check: running 014
+removal-check: 014 took 6.8s
+removal-check: 014 failed: a refused vote is unlinked with the reason token_after_vote [src/docket/analysis/vote_item_match.py] 12 of 246 tests, first tests/unit/test_vote_item_match.py::test_a_vote_before_a_second_document_whose_token_names_the_units_item_is_not_given_the_item[cited_number]
+removal-check: running 015
+removal-check: 015 took 6.6s
+removal-check: 015 failed: a refused vote carries the item, the method and the tokens [src/docket/analysis/vote_item_match.py] 10 of 246 tests, first tests/unit/test_vote_item_match.py::test_a_vote_before_a_second_document_whose_token_names_the_units_item_is_not_given_the_item[cited_number]
+removal-check: running 016
+removal-check: 016 took 6.8s
+removal-check: 016 failed: the other votes of the unit keep the link [src/docket/analysis/vote_item_match.py] 14 of 246 tests, first tests/unit/test_vote_item_match.py::test_every_method_named_is_one_of_the_methods
+removal-check: 16 tried: 16 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
+exit=0

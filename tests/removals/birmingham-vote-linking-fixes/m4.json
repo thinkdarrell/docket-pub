@@ -1,0 +1,466 @@
+{
+ "tests": [
+  "tests/unit/test_vote_item_match.py"
+ ],
+ "removals": [
+  {
+   "label": "a heading that says the matters were deferred is a heading of disposition",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    _MATTERS + r\"DEFERRED:\",\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading that says the matters were referred is a heading of disposition",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    _MATTERS + r\"REFERRED.*\",\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading that says the matters were introduced, read and deferred or referred is a heading of disposition",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    _MATTERS + r\"INTRODUCED,? READ,? AND (?:DEFERRED:|REFERRED.*)\",\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the note of the matters withdrawn is a heading of disposition",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    r\"(?:NOTE: )?The following matters? (?:was|were) withdrawn:\",\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading names one MATTER as well as MATTERS",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(?:MATTERS?|MATTER",
+   "replace": "(?:MATTERS|MATTER",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading names MATTER(S)",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "|MATTER\\(S\\)|ITEMS)",
+   "replace": "|ITEMS)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading names ITEMS",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "|MATTER\\(S\\)|ITEMS)",
+   "replace": "|MATTER\\(S\\))",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading says WAS as well as WERE",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(?:WAS|WERE) \"",
+   "replace": "(?:WERE) \"",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading says WERE as well as WAS",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(?:WAS|WERE) \"",
+   "replace": "(?:WAS) \"",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a referred heading runs on after REFERRED (TO COMMITTEE:, TO THE TRANSPORTATION AND)",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    _MATTERS + r\"REFERRED.*\",\n",
+   "replace": "    _MATTERS + r\"REFERRED:\",\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "INTRODUCED may have no comma after it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "INTRODUCED,? READ,? AND",
+   "replace": "INTRODUCED, READ,? AND",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "READ may have no comma after it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "INTRODUCED,? READ,? AND",
+   "replace": "INTRODUCED,? READ, AND",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "introduced, read and DEFERRED is a heading of disposition",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "AND (?:DEFERRED:|REFERRED.*)\"",
+   "replace": "AND (?:REFERRED.*)\"",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "introduced, read and REFERRED is a heading of disposition",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "AND (?:DEFERRED:|REFERRED.*)\"",
+   "replace": "AND (?:DEFERRED:)\"",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "an introduced, read and referred heading runs on after REFERRED",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "AND (?:DEFERRED:|REFERRED.*)\"",
+   "replace": "AND (?:DEFERRED:|REFERRED:)\"",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the withdrawn note may stand without NOTE:",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "r\"(?:NOTE: )?The following matters? (?:was|were) withdrawn:\",",
+   "replace": "r\"NOTE: The following matters? (?:was|were) withdrawn:\",",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the withdrawn note names one matter as well as matters",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "r\"(?:NOTE: )?The following matters? (?:was|were) withdrawn:\",",
+   "replace": "r\"(?:NOTE: )?The following matters (?:was|were) withdrawn:\",",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the withdrawn note says was as well as were",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "r\"(?:NOTE: )?The following matters? (?:was|were) withdrawn:\",",
+   "replace": "r\"(?:NOTE: )?The following matters? (?:were) withdrawn:\",",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the withdrawn note ends at its colon",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "r\"(?:NOTE: )?The following matters? (?:was|were) withdrawn:\",",
+   "replace": "r\"(?:NOTE: )?The following matters? (?:was|were) withdrawn:.*\",",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading of disposition may have white space before it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "_DISPOSITION_RE = re.compile(r\"[ \\t]*(?:\"",
+   "replace": "_DISPOSITION_RE = re.compile(r\"(?:\"",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading of disposition may have white space after it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": ") + r\")[ \\t]*\")",
+   "replace": ") + r\")\")",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading is a whole line: nothing before it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "r\"^[ \\t]*(?:THE FOLLOWING[^a-z\\n]*",
+   "replace": "r\"(?:THE FOLLOWING[^a-z\\n]*",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading that begins THE FOLLOWING is in capitals",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "r\"^[ \\t]*(?:THE FOLLOWING[^a-z\\n]*|",
+   "replace": "r\"^[ \\t]*(?:THE FOLLOWING.*|",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "ALL OTHER MATTERS WENT OVER is a heading, and ends a disposing stretch",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "|ALL OTHER MATTERS[^a-z\\n]*|NOTE:.*|",
+   "replace": "|NOTE:.*|",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading that begins ALL OTHER MATTERS is in capitals",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "|ALL OTHER MATTERS[^a-z\\n]*|NOTE:.*|",
+   "replace": "|ALL OTHER MATTERS.*|NOTE:.*|",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a line that begins NOTE: is a heading, whatever it notes",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "|NOTE:.*|The following",
+   "replace": "|NOTE: The following matters? (?:was|were) withdrawn:|The following",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the withdrawn note without NOTE: is a heading",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "|NOTE:.*|The following matters? (?:was|were) withdrawn:)[ \\t]*$\",",
+   "replace": "|NOTE:.*)[ \\t]*$\",",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a heading may have white space after it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "withdrawn:)[ \\t]*$\",",
+   "replace": "withdrawn:)$\",",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a stretch between two votes is a no-vote stretch",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    bounds = [(before.declared_end, after.start) for before, after in pairwise(passages)]\n",
+   "replace": "    bounds = []\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a no-vote stretch ends where the next vote's passage starts, not at its tally",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(before.declared_end, after.start) for before",
+   "replace": "(before.declared_end, after.end) for before",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a no-vote stretch ends where the next vote's passage starts, not where the vote before stopped",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(before.declared_end, after.start) for before",
+   "replace": "(before.declared_end, after.span_start) for before",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "what follows the last declaration is a no-vote stretch",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        bounds.append((passages[-1].declared_end, len(text)))\n",
+   "replace": "        pass\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "minutes with no vote have no disposing stretch",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    if passages:\n        bounds.append(",
+   "replace": "    if True:\n        bounds.append(",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "only a heading of disposition opens a disposing stretch",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            if _DISPOSITION_RE.fullmatch(heading.group(0)):\n",
+   "replace": "            if True:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a disposing stretch ends at the next heading",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "stretch[heading.end():following.start() if following else len(stretch)]",
+   "replace": "stretch[heading.end():]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "an item is disposed only when the consent vote's own stretch holds it under the floor",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if own[item.place] < TEXT_FLOOR and any(",
+   "replace": "if own[item.place] < 2 and any(",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "an item at the floor in the consent stretch is kept",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if own[item.place] < TEXT_FLOOR and any(",
+   "replace": "if own[item.place] <= TEXT_FLOOR and any(",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "an item is disposed only when a disposing stretch holds it at the floor",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "any(scores[item.place] >= TEXT_FLOOR for scores in disposing)]",
+   "replace": "any(scores[item.place] >= 0 for scores in disposing)]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "an item at the floor in a disposing stretch is disposed",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "any(scores[item.place] >= TEXT_FLOOR for scores in disposing)]",
+   "replace": "any(scores[item.place] > TEXT_FLOOR for scores in disposing)]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "one disposing stretch that holds the item is enough",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "and any(scores[item.place] >= TEXT_FLOOR for scores in disposing)]",
+   "replace": "and all(scores[item.place] >= TEXT_FLOOR for scores in disposing)]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the consent vote's own stretch is its own, not the whole minutes",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "own = _scores(_words(text[vote.start:vote.declared_end]), item_words, weight)",
+   "replace": "own = _scores(_words(text), item_words, weight)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a word weighs in a disposing stretch as it does in text",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    disposing = [_scores(_words(stretch), item_words, weight) for stretch",
+   "replace": "    disposing = [_scores(_words(stretch), item_words, dict.fromkeys(weight, 1.0)) for stretch",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a word weighs in the consent stretch as it does in text",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "own = _scores(_words(text[vote.start:vote.declared_end]), item_words, weight)",
+   "replace": "own = _scores(_words(text[vote.start:vote.declared_end]), item_words, dict.fromkeys(weight, 1.0))",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "only an item the consent vote would take is disposed",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            disposed = [item for item in block\n",
+   "replace": "            disposed = [item for item in agenda\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a disposed item is not the consent vote's",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                    item_ids=tuple(item.ids[0] for item in kept),",
+   "replace": "                    item_ids=tuple(item.ids[0] for item in block),",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a disposed item's other rows are not the consent vote's",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "other_rows=tuple(row for item in kept for row in item.ids[1:]),",
+   "replace": "other_rows=tuple(row for item in block for row in item.ids[1:]),",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the evidence counts the items taken",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "evidence=f\"{len(kept)} consent items\" + (",
+   "replace": "evidence=f\"{len(block)} consent items\" + (",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the evidence names the items left out as disposed",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "consent items\" + (f\"; {why}\" if why else \"\"),",
+   "replace": "consent items\",",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the evidence names a disposed item by its first row's id",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "\" \".join(str(item.ids[0]) for item in disposed)",
+   "replace": "\" \".join(str(item.ids[-1]) for item in disposed)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a consent vote whose every item is disposed is unlinked",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            if not kept:\n",
+   "replace": "            if not block:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a consent vote whose every item is disposed says why",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "settle(vote, UNLINKED, NO_CONSENT_ITEMS, why=why)",
+   "replace": "settle(vote, UNLINKED, NO_CONSENT_ITEMS)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  }
+ ]
+}

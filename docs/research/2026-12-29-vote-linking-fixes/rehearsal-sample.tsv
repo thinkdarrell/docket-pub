@@ -1,0 +1,156 @@
+n	stratum	vote_id	clip	meeting_date	proposal	method	reason	item_id	printed_number	evidence	proposed	quote	operator	operator_note
+1	consent_section	4082	1145	2018-12-18	link	consent_section		21451	57	73 consent items	right		right	
+2	consent_section	3004	1455	2021-06-01	link	consent_section		13245	15	65 consent items	right		right	
+3	consent_section	3120	1419	2021-02-16	link	consent_section		55482	29	28 consent items	right		right	
+4	consent_section	7989	643	2013-02-19	link	consent_section		43196	31	39 consent items	right		right	
+5	text	2762	1514	2021-12-07	link	text		11411	72	0.610 over 0.290	right		right	
+6	consent_section	4388	1116	2018-06-26	link	consent_section		23257	56	69 consent items; disposed: 23287 23288	right		right	
+7	consent_section	4411	1114	2018-06-12	link	consent_section		23476	68	72 consent items	right		right	
+8	consent_section	2975	1459	2021-06-22	link	consent_section		13068	57	61 consent items	right		right	
+9	consent_section	4388	1116	2018-06-26	link	consent_section		23260	59	69 consent items; disposed: 23287 23288	right		right	
+10	consent_section	4214	1130	2018-09-18	link	consent_section		22318	37	38 consent items	right		right	
+11	consent_section	4187	1134	2018-10-16	link	consent_section		22037	2	61 consent items	right		right	
+12	consent_section	4468	1107	2018-05-08	link	consent_section		23799	26	67 consent items	right		right	
+13	consent_section	4193	1133	2018-10-09	link	consent_section		22158	51	49 consent items	right		right	
+14	consent_section	2975	1459	2021-06-22	link	consent_section		13029	15	61 consent items	right		right	
+15	consent_section	7535	698	2013-11-05	link	consent_section		40752	18	14 consent items	right		right	
+16	2013	7868	660	2013-04-23	unlinked		no_candidate				right		right	
+17	consent_section	4468	1107	2018-05-08	link	consent_section		23835	65	67 consent items	right		right	
+18	amount	7769	669	2013-06-11	link	amount		42074	44	26250.00	right		right	
+19	consent_section	4427	1111	2018-05-29	link	consent_section		23602	62	68 consent items	right		right	
+20	consent_section	7578	688	2013-10-08	link	consent_section		40984	27	39 consent items	right		right	
+21	consent_section	4082	1145	2018-12-18	link	consent_section		21446	50	73 consent items	right		right	
+22	consent_section	3120	1419	2021-02-16	link	consent_section		55465	12	28 consent items	right		right	
+23	consent_section	4228	1128	2018-09-11	link	consent_section		22380	33	55 consent items	right		right	
+24	amount	4180	1135	2018-10-23	link	amount		22023	70	10000.00	right		right	
+25	text	2753	1515	2021-12-14	link	text		11320	37	0.664 over 0.255	right		right	
+26	consent_section	2747	1515	2021-12-14	link	consent_section		11272	2	41 consent items	right		right	
+27	consent_section	4518	1102	2018-04-03	link	consent_section		24278	27	63 consent items	right		right	
+28	consent_section	3048	1437	2021-04-06	link	consent_section		13696	12	37 consent items	right		right	
+29	consent_section	7767	669	2013-06-11	link	consent_section		42045	15	31 consent items	right		right	
+30	amount	7879	660	2013-04-23	link	amount		42603	40	16000.00	right		right	
+31	consent_section	2879	1494	2021-08-24	link	consent_section		12426	54	67 consent items; disposed: 12456	right		right	
+32	consent_section	3016	1441	2021-05-04	link	consent_section		13405	5	69 consent items	right		right	
+33	consent_section	3016	1441	2021-05-04	link	consent_section		13430	33	69 consent items	right		right	
+34	consent_section	4193	1133	2018-10-09	link	consent_section		22143	36	49 consent items	right		right	
+35	2013	7469	714	2013-12-10	unlinked		no_candidate				right		right	
+36	consent_section	4507	1103	2018-04-10	link	consent_section		24197	23	54 consent items	right		right	
+37	consent_section	4568	1093	2018-02-20	link	consent_section		24693	63	64 consent items	right		right	
+38	text	4430	1111	2018-05-29	link	text		23623	9	0.894 over 0.347	right		right	
+39	case_number	7553	696	2013-10-22	link	case_number		40898	6	ZAC201300009	right		right	
+40	2013	7869	660	2013-04-23	unlinked		no_candidate				right		right	
+41	amount	4179	1135	2018-10-23	link	amount		22022	69	14999.00	right		right	
+42	text	7557	696	2013-10-22	link	text		40904	22	0.919 over 0.270	right		right	
+43	case_number	4431	1111	2018-05-29	link	case_number		23625	10	SUB201800027	right		right	
+44	text	4508	1103	2018-04-10	link	text		24234	1	0.953 over 0.267	right		right	
+45	2021	3124	1419	2021-02-16	unlinked		no_candidate				right		right	
+46	text	7568	690	2013-10-15	link	text		40932	27	0.727 over 0.333	right		right	
+47	text	2935	1488	2021-07-27	link	text		12701	5	0.837 over 0.359	right		right	
+48	text	7579	688	2013-10-08	link	text		41005	1	0.793 over 0.223	right		right	
+49	text	4168	1136	2018-10-30	link	text		21940	23	0.908 over 0.199	right		right	
+50	text	7991	643	2013-02-19	link	text		43231	5	0.918 over 0.438	right		right	
+51	case_number	3024	1441	2021-05-04	link	case_number		13480	73	ZAC202000027	right		right	
+52	2013	7871	660	2013-04-23	unlinked		no_candidate				right		right	
+53	amount	7888	656	2013-04-09	link	amount		42804	27	500000.00	right		right	
+54	case_number	7560	696	2013-10-22	link	case_number		40908	48	SUB201300036	right		right	
+55	amount	2997	1457	2021-06-08	link	amount		13213	6	2700.00	right		right	
+56	text	4205	1132	2018-10-02	link	text		22225	14	0.762 over 0.176	right		right	
+57	text+series	4174	1135	2018-10-23	link	text+series		22011	7	1.000 over 0.000	right		right	
+58	no_item	3055	1434	2021-03-30	no_item		procedural				right		right	
+59	text	2854	1499	2021-09-14	link	text		12248	18	0.844 over 0.306	right		right	
+60	text	7744	672	2013-07-02	link	text		41890	15	0.665 over 0.194	right		right	
+61	text	7586	688	2013-10-08	link	text		41007	13	0.854 over 0.294	right		right	
+62	case_number	4428	1111	2018-05-29	link	case_number		23618	1	ZAC201800004	right		right	
+63	text	2754	1515	2021-12-14	link	text		11321	38	0.630 over 0.240	right		right	
+64	case_number	7875	660	2013-04-23	link	case_number		42586	48	ZAC201300003	right		right	
+65	2018	4473	1106	2018-05-01	unlinked		no_candidate				right		right	
+66	text	4517	1103	2018-04-10	link	text		24240	62	0.872 over 0.405	right		right	
+67	text	4429	1111	2018-05-29	link	text		23623	9	0.894 over 0.347	right		right	
+68	text	3033	1440	2021-04-27	link	text		13526	8	0.714 over 0.182	right		right	
+69	case_number	3023	1441	2021-05-04	link	case_number		13479	72	ZAC202000026	right		right	
+70	text	7990	643	2013-02-19	link	text		43231	5	0.918 over 0.438	right		right	
+71	amount	7569	690	2013-10-15	link	amount		40943	6	201358.00 37500.00	right		right	
+72	2013	7750	672	2013-07-02	unlinked		no_candidate				right		right	
+73	text	4376	1116	2018-06-26	link	text		23295	77	0.963 over 0.176	right		right	
+74	2018	4097	1145	2018-12-18	unlinked		no_candidate				right		right	
+75	2021	2991	1458	2021-06-15	unlinked		no_candidate				should link	John Hilliard, Councilor, City Council, Houston, TX, $1,139.56, June 18-20, 2021 to attend	should link	
+76	amount	4434	1111	2018-05-29	link	amount		23627	11	10095.70	right		right	
+77	amount	3054	1437	2021-04-06	link	amount		13734	17	50000.00	right		right	
+78	2021	3056	1434	2021-03-30	unlinked		no_consent_items				should link	A Resolution relative to the application of Pizza Town LLC for the transfer of a Restaurant Retail Liquor License	should link	
+79	2021	3045	1440	2021-04-27	unlinked		no_candidate				should link	Lounge, LLC, for a Club Liquor Class II License to be used at Bosses Private Lounge, 1179 16th	should link	
+80	2013	7975	644	2013-02-26	unlinked		no_candidate				right		right	
+81	2018	4386	1116	2018-06-26	unlinked		no_candidate				right		right	
+82	2013	7907	655	2013-04-02	unlinked		no_candidate				right		right	
+83	amount	2780	1510	2021-11-16	link	amount		11566	30	500000.00	right		right	
+84	case_number	4432	1111	2018-05-29	link	case_number		23625	10	SUB201800027	right		right	
+85	amount	3098	1423	2021-03-16	link	amount		13853	32	750000.00	right		right	
+86	2018	4197	1133	2018-10-09	unlinked		no_candidate				right		right	
+87	case_number	4215	1130	2018-09-18	link	case_number		22332	1	ZAC201800007	right		right	
+88	cited_number	7478	714	2013-12-10	link	cited_number		40448	21	13-146	right		right	
+89	2013	7996	643	2013-02-19	unlinked		no_candidate				right		right	
+90	amount	3086	1423	2021-03-16	link	amount		13850	29	1500000.00	right		right	
+91	no_item	2974	1459	2021-06-22	no_item		procedural				right		right	
+92	2013	7546	698	2013-11-05	unlinked		no_candidate				right		right	
+93	no_item	2969	1460	2021-06-29	no_item		procedural				right		right	
+94	no_item	3125	1419	2021-02-16	no_item		procedural				right		right	
+95	2018	4466	1107	2018-05-08	unlinked		no_candidate				right		right	
+96	2021	2977	1459	2021-06-22	unlinked		no_candidate				should link	The following ordinance was picked up from the table: ORDINANCE NO. 21-70	should link	
+97	case_number	3093	1423	2021-03-16	link	case_number		13857	38	ZAC202000032	right		right	
+98	2018	4198	1133	2018-10-09	unlinked		no_candidate				right		right	
+99	amount	2749	1515	2021-12-14	link	amount		11317	23	2815.89	right		right	
+100	2018	4223	1130	2018-09-18	unlinked		no_candidate				right		right	
+101	2021	3135	1414	2021-02-02	unlinked		no_candidate				right		right	
+102	2013	7706	678	2013-08-13	unlinked		no_candidate				right		right	
+103	2021	2973	1460	2021-06-29	unlinked		two_or_more				should link	ITEM 1, A public show cause hearing to consider the matter of revoking the business licenses issued to Club Euphoria	should link	
+104	2021	2886	1494	2021-08-24	unlinked		thin_text			item 12425 at 0.554, 0 of its 3 own pairs	right		right	
+105	case_number	4170	1135	2018-10-23	link	case_number		22007	3	ZAC201800010	right		right	
+106	2018	4226	1128	2018-09-11	unlinked		no_candidate				right		right	
+107	no_item	3025	1441	2021-05-04	no_item		procedural				right		right	
+108	cited_number	7893	656	2013-04-09	link	cited_number		42808	105	1333-11	right		right	
+109	cited_number	7479	714	2013-12-10	link	cited_number		40448	21	13-146	right		right	
+110	2018	4089	1145	2018-12-18	unlinked		no_candidate				right		right	
+111	amount	7889	656	2013-04-09	link	amount		42805	31	1100000.00	right		right	
+112	amount	7558	696	2013-10-22	link	amount		40906	43	99.00	right		right	
+113	no_item	4101	1145	2018-12-18	no_item		procedural				right		right	
+114	amount	2890	1494	2021-08-24	link	amount		12464	33	159104.00	right		right	
+115	case_number	4171	1135	2018-10-23	link	case_number		22008	4	ZAC201800015	right		right	
+116	2018	4224	1130	2018-09-18	unlinked		no_candidate				right		right	
+117	amount	3019	1441	2021-05-04	link	amount		13476	9	1.00	right		right	
+118	2021	3065	1434	2021-03-30	unlinked		no_candidate				right		right	
+119	amount	7887	656	2013-04-09	link	amount		42787	22	3500.00	right		right	
+120	case_number	3040	1440	2021-04-27	link	case_number		13519	1	ZAC202000026	wrong	and enter into the attached Interlocal Cooperation Agreement with the Jefferson County Department of Health	wrong	
+121	amount	4175	1135	2018-10-23	link	amount		22017	29	1400000.00	right		right	
+122	2021	2782	1510	2021-11-16	unlinked		no_candidate				right		right	
+123	case_number	7536	698	2013-11-05	link	case_number		40773	2	ZAC201300016	right		right	
+124	amount	7555	696	2013-10-22	link	amount		40902	14	1000000.00 2000000.00 260849.00	right		right	
+125	case_number	3057	1434	2021-03-30	link	case_number		55443	2	ZAC202000034	right		right	
+126	case_number	4176	1135	2018-10-23	link	case_number		22018	63	SUB201800033	right		right	
+127	text+order	7770	669	2013-06-11	link	text+order		42075	4	0.576 over 0.450	right		right	
+128	case_number	4358	1119	2018-07-10	link	case_number		23141	47	ZAC201800013	right		right	
+129	case_number	4166	1136	2018-10-30	link	case_number		21937	3	ZAC201800018	right		right	
+130	case_number	7886	656	2013-04-09	link	case_number		42784	1	ZAC201300001	right		right	
+131	no_item	2978	1458	2021-06-15	no_item		procedural				right		right	
+132	case_number	4087	1145	2018-12-18	link	case_number		21482	79	ZAC201800023	right		right	
+133	no_item	3003	1455	2021-06-01	no_item		procedural				right		right	
+134	text+series	7574	690	2013-10-15	link	text+series		40953	2	1.000 over 0.333	right		right	
+135	no_item	3047	1437	2021-04-06	no_item		procedural				right		right	
+136	no_item	4098	1145	2018-12-18	no_item		procedural				right		right	
+137	no_item	3083	1423	2021-03-16	no_item		procedural				right		right	
+138	no_item	4460	1109	2018-05-15	no_item		procedural				right		right	
+139	cited_number	2965	1461	2021-07-06	link	cited_number		12897	1	938-21	right		right	
+140	cited_number	4511	1103	2018-04-10	link	cited_number		24236	30	13-18	right		right	
+141	text+series	7573	690	2013-10-15	link	text+series		40952	1	1.000 over 0.143	right		right	
+142	no_item	3143	1424	2021-01-19	no_item		procedural				right		right	
+143	text+series	4173	1135	2018-10-23	link	text+series		22010	6	1.000 over 0.000	right		right	
+144	cited_number	7482	714	2013-12-10	link	cited_number		40452	53	718-13	wrong	declare the NCAA Championships Announce Party to be held Wednesday, December 11, 2013 at	wrong	
+145	cited_number	7539	698	2013-11-05	link	cited_number		40786	16	97-183	right		right	
+146	no_item	2964	1461	2021-07-06	no_item		procedural				right		right	
+147	cited_number	7481	714	2013-12-10	link	cited_number		40450	50	12-162	right		right	
+148	text+series	2888	1494	2021-08-24	link	text+series		12462	31	1.000 over 0.000	right		right	
+149	no_item	3005	1455	2021-06-01	no_item		procedural				right		right	
+150	no_item	2993	1457	2021-06-08	no_item		procedural				right		right	
+151	no_item	3026	1440	2021-04-27	no_item		procedural				right		right	
+152	cited_number	4510	1103	2018-04-10	link	cited_number		24236	30	13-18	right		right	
+153	no_item	4164	1136	2018-10-30	no_item		procedural				right		right	
+154	cited_number	7540	698	2013-11-05	link	cited_number		40786	16	97-183	right		right	
+155	cited_number	7483	714	2013-12-10	link	cited_number		40452	53	718-13	right		right	

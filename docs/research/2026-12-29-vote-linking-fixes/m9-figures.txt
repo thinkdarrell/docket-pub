@@ -1,0 +1,141 @@
+The final sample (M9), counted from the committed files by m9-scripts/04-settle.py.
+The held meetings (held_out and reserve) of 2013, 2018 and 2021, read blind once; the rules were fixed before the draw.
+Every verdict is the M9 session's proposal, not a ruling; the operator's column is empty. Each figure stands beside
+its threshold; whether the bar is met is the operator's to say.
+
+1. The two readings
+rows=357 | A and B the same=357 differed=0 | rows read by a third reader=0
+  which item: rows=257 the same=257 differed=0
+  one item: rows=100 the same=100 differed=0
+  the two readers of a row wrote the same quotation on 127 rows and the same note on 0
+rows whose note says `unsure`: A 6 (70, 99, 112, 158, 282, 326); B 6 (70, 99, 103, 112, 326, 327); either 8 (70, 99, 103, 112, 158, 282, 326, 327)
+  each read again by the session: row 70 cannot tell; row 99 right; row 103 right; row 112 cannot tell; row 158 right; row 282 right; row 326 should link; row 327 right
+`compare-links`, run once: rows=357 right=325 differs=11 should link=21 (m9-run-04-compare-links.txt); links=275 unlinked=60 no_item=22
+
+2. Right of read, per method, as proposed (threshold per method ceil(0.95 n); a method with fewer than 20 rows is too small to show 95%)
+  consent_section: rows=100 right=97 wrong=2 cannot tell=1 | threshold 95 | 97.0% | 20 rows or more: at or above the threshold
+  amount: rows=40 right=37 wrong=3 cannot tell=0 | threshold 38 | 92.5% | 20 rows or more: below the threshold
+  case_number: rows=40 right=40 wrong=0 cannot tell=0 | threshold 38 | 100.0% | 20 rows or more: at or above the threshold
+  cited_number: rows=14 right=14 wrong=0 cannot tell=0 | threshold 14 | 100.0% | fewer than 20 rows; stays off by the operator's word at gate 2
+  text: rows=60 right=59 wrong=1 cannot tell=0 | threshold 57 | 98.3% | 20 rows or more: at or above the threshold
+  text+order: rows=11 right=7 wrong=4 cannot tell=0 | threshold 11 | 63.6% | fewer than 20 rows; stays off by the operator's word at gate 2
+  text+series: rows=10 right=10 wrong=0 cannot tell=0 | threshold 10 | 100.0% | fewer than 20 rows; stays off by the operator's word at gate 2
+
+3. Overall, as proposed (threshold as drawn ceil(0.97 n); weighted 97.0%)
+  the methods with 20 rows or more (consent_section, amount, case_number, text):
+    as drawn: rows=240 right=233 | threshold 233 | 97.08% | at or above the threshold
+    weighted by each method's share of the 3,747 proposed links of the held meetings: 96.96% | threshold 97.0% | below the threshold
+  every method:
+    as drawn: rows=275 right=264 | threshold 267 | 96.00% | below the threshold
+    weighted by each method's share of the 3,782 proposed links of the held meetings: 96.89% | threshold 97.0% | below the threshold
+  the weights (links proposed in the held meetings of 2013, 2018 and 2021, both classes): consent_section=3258 amount=158 case_number=78 cited_number=14 text=253 text+order=11 text+series=10
+  links not proposed right: row 49 (consent_section, wrong: a consent item voted by itself after the consent vote; the item is a stub no unit took; the item side's and the consent rule's); row 112 (consent_section, cannot tell: the item's document is not in the minutes' print; the minutes'); row 113 (consent_section, wrong: a consent item the minutes list as withdrawn in a note after the adjournment; the consent rule's); row 194 (amount, wrong: the unit takes in matters only listed before the motion; the reader of passages'); row 215 (amount, wrong: an amount that stands in another document too (the same travel sum for another traveller); the matcher's); row 263 (amount, wrong: an amount that stands in another document too (the same travel sum for another traveller); the matcher's); row 261 (text, wrong: a stub item of three words scores high by words; the item side's and the matcher's); row 240 (text+order, wrong: like items of one series, and agenda order chose; the matcher's); row 132 (text+order, wrong: like items of one series, and agenda order chose; the matcher's); row 259 (text+order, wrong: like items of one series, and agenda order chose; the matcher's); row 311 (text+order, wrong: like items of one series, and agenda order chose; the matcher's)
+
+4. Votes proposed no item (a vote wrongly marked no_item is an error counted apart)
+  rows=22 right (read none)=14 should link=8 cannot tell=0
+  should link, a vote on appointing a nominee, read as procedural: 7
+  should link, a substitute motion to amend, read as procedural: 1
+  row 185 (clip 662, 2013-04-30, vote 7857): read 28 | a vote on appointing a nominee, read as procedural | the reader of passages'
+  row 276 (clip 715, 2013-12-17, vote 7449): read 1 | a substitute motion to amend, read as procedural | the reader of passages'
+  row 300 (clip 663, 2013-05-07, vote 7832): read 45 | a vote on appointing a nominee, read as procedural | the reader of passages'
+  row 321 (clip 662, 2013-04-30, vote 7856): read 28 | a vote on appointing a nominee, read as procedural | the reader of passages'
+  row 331 (clip 662, 2013-04-30, vote 7866): read 28 | a vote on appointing a nominee, read as procedural | the reader of passages'
+  row 340 (clip 663, 2013-05-07, vote 7831): read 45 | a vote on appointing a nominee, read as procedural | the reader of passages'
+  row 350 (clip 662, 2013-04-30, vote 7854): read 28 | a vote on appointing a nominee, read as procedural | the reader of passages'
+  row 352 (clip 663, 2013-05-07, vote 7833): read 45 | a vote on appointing a nominee, read as procedural | the reader of passages'
+
+5. Votes left unlinked (the make-up of the hand-rulings queue; this figure does not decide the bar)
+  2013: rows=20 right (no item read)=18 should link=2 cannot tell=0
+  2018: rows=20 right (no item read)=17 should link=2 cannot tell=1
+  2021: rows=20 right (no item read)=11 should link=9 cannot tell=0
+  all: rows=60 right=46 should link=13 cannot tell=1
+  by the reason the matcher gave: no_candidate=55 two_or_more=5
+  should link, by the reason the matcher gave: no_candidate=8 two_or_more=5
+  should link, a series of like items, none clear of the others: 4 (90, 205, 214, 342) | 2013=1 2018=2 2021=1
+  should link, the true item under the floor: 7 (151, 257, 288, 304, 324, 329, 332) | 2013=1 2021=6
+  should link, the item is a stub: 1 (326) | 2021=1
+  should link, the true item highest by words, its lead under 0.15: 1 (345) | 2021=1
+  row 70 (clip 1100, 2018-03-27, no_candidate): read none | cannot tell | an addendum item listed with no text | the item side's
+  row 90 (clip 1115, 2018-06-19, two_or_more): read 16 | should link | a series of like items, none clear of the others | the matcher's
+  row 151 (clip 684, 2013-09-17, no_candidate): read 58 | should link | the true item under the floor | the matcher's
+  row 205 (clip 687, 2013-10-01, two_or_more): read 49 | should link | a series of like items, none clear of the others | the matcher's
+  row 214 (clip 1099, 2018-03-20, two_or_more): read 36 | should link | a series of like items, none clear of the others | the matcher's and the minutes'
+  row 257 (clip 1516, 2021-12-21, no_candidate): read 112 | should link | the true item under the floor | the matcher's
+  row 288 (clip 1498, 2021-09-07, no_candidate): read 3 | should link | the true item under the floor | the matcher's
+  row 304 (clip 1508, 2021-11-02, no_candidate): read 5 | should link | the true item under the floor; the minutes print the document as a table | the matcher's and the minutes'
+  row 324 (clip 1492, 2021-08-17, no_candidate): read 6 | should link | the true item under the floor | the matcher's
+  row 326 (clip 1484, 2021-07-20, no_candidate): read 57 | should link | the item is a stub | the item side's
+  row 329 (clip 1504, 2021-10-12, no_candidate): read 29 | should link | the true item under the floor | the matcher's
+  row 332 (clip 1505, 2021-10-19, no_candidate): read 31 | should link | the true item under the floor | the matcher's
+  row 342 (clip 1516, 2021-12-21, two_or_more): read 51 | should link | a series of like items, none clear of the others | the matcher's
+  row 345 (clip 1498, 2021-09-07, two_or_more): read 2 | should link | the true item highest by words, its lead under 0.15 | the matcher's
+
+6. Every row, by what was proposed and the verdict
+  stratum 2013: unlinked no_candidate: right=18
+  stratum 2013: unlinked no_candidate: should link=1
+  stratum 2013: unlinked two_or_more: should link=1
+  stratum 2018: unlinked no_candidate: cannot tell=1
+  stratum 2018: unlinked no_candidate: right=17
+  stratum 2018: unlinked two_or_more: should link=2
+  stratum 2021: unlinked no_candidate: right=11
+  stratum 2021: unlinked no_candidate: should link=7
+  stratum 2021: unlinked two_or_more: should link=2
+  stratum amount: link amount: right=37
+  stratum amount: link amount: wrong=3
+  stratum case_number: link case_number: right=40
+  stratum cited_number: link cited_number: right=14
+  stratum consent_section: link consent_section: cannot tell=1
+  stratum consent_section: link consent_section: right=97
+  stratum consent_section: link consent_section: wrong=2
+  stratum no_item: no_item procedural: right=14
+  stratum no_item: no_item procedural: should link=8
+  stratum text: link text: right=59
+  stratum text: link text: wrong=1
+  stratum text+order: link text+order: right=7
+  stratum text+order: link text+order: wrong=4
+  stratum text+series: link text+series: right=10
+  rows=357 | `proposed` filled=357 | `operator` filled=0
+  rows by year: 2013=129 (meetings 27) 2018=134 (meetings 24) 2021=94 (meetings 20) | meetings=71
+
+7. The readers (tool calls and seconds as the harness reported each; the two times as each reader's `date -u`;
+   the calls of each aid counted from the reader's own --log file after the blind commit)
+  A-1: rows=17 unsure=0 tool calls=26 seconds=202 (11.9 a row) | 15:00:10 to 15:03:20 | aid calls: view=6 mins=74 items=18 put=18 | view, mins and items a row=5.8 mins a row=4.4
+  A-2: rows=21 unsure=1 tool calls=25 seconds=222 (10.6 a row) | 15:00:12 to 15:03:41 | aid calls: view=7 mins=80 items=20 put=22 | view, mins and items a row=5.1 mins a row=3.8 | named: date -u in the same step as the Read of the conventions
+  A-3: rows=20 unsure=1 tool calls=18 seconds=142 (7.1 a row) | 15:00:14 to 15:02:22 | aid calls: view=5 mins=43 items=13 put=21 | view, mins and items a row=3.0 mins a row=2.1
+  A-4: rows=19 unsure=0 tool calls=25 seconds=187 (9.9 a row) | 15:00:10 to 15:03:07 | aid calls: view=7 mins=60 items=22 put=21 | view, mins and items a row=4.7 mins a row=3.2
+  A-5: rows=25 unsure=0 tool calls=24 seconds=203 (8.1 a row) | 15:00:11 to 15:03:22 | aid calls: view=6 mins=78 items=22 put=26 | view, mins and items a row=4.2 mins a row=3.1
+  A-6: rows=26 unsure=0 tool calls=23 seconds=185 (7.1 a row) | 15:00:12 to 15:03:04 | aid calls: view=7 mins=64 items=23 put=27 | view, mins and items a row=3.6 mins a row=2.5
+  A-7: rows=17 unsure=0 tool calls=27 seconds=200 (11.7 a row) | 15:00:11 to 15:03:16 | aid calls: view=6 mins=84 items=10 put=18 | view, mins and items a row=5.9 mins a row=4.9 | named: for three rows put.py was issued in the same command as a last mins.py --at of that row, so the reading was written before that output was seen; it agreed
+  A-8: rows=16 unsure=2 tool calls=19 seconds=143 (8.9 a row) | 15:00:13 to 15:02:23 | aid calls: view=4 mins=68 items=14 put=17 | view, mins and items a row=5.4 mins a row=4.2
+  A-9: rows=15 unsure=0 tool calls=20 seconds=158 (10.5 a row) | 15:00:12 to 15:02:37 | aid calls: view=5 mins=65 items=14 put=16 | view, mins and items a row=5.6 mins a row=4.3 | named: first date -u in the same batch as the Read of the conventions; aid commands chained several a shell call
+  A-10: rows=16 unsure=0 tool calls=18 seconds=124 (7.7 a row) | 15:00:11 to 15:02:02 | aid calls: view=4 mins=47 items=9 put=17 | view, mins and items a row=3.8 mins a row=2.9
+  A-11: rows=35 unsure=1 tool calls=30 seconds=262 (7.5 a row) | 15:00:11 to 15:04:21 | aid calls: view=9 mins=80 items=37 put=36 | view, mins and items a row=3.6 mins a row=2.3
+  A-12: rows=16 unsure=0 tool calls=20 seconds=125 (7.8 a row) | 15:00:11 to 15:02:05 | aid calls: view=4 mins=53 items=6 put=17 | view, mins and items a row=3.9 mins a row=3.3
+  A-13: rows=20 unsure=0 tool calls=20 seconds=163 (8.2 a row) | 15:00:11 to 15:02:43 | aid calls: view=5 mins=63 items=22 put=21 | view, mins and items a row=4.5 mins a row=3.1
+  A-14: rows=15 unsure=0 tool calls=16 seconds=108 (7.2 a row) | 15:00:12 to 15:01:45 | aid calls: view=5 mins=39 items=6 put=16 | view, mins and items a row=3.3 mins a row=2.6 | named: for several rows the minutes about the tally were read from mins.py --tallies and pattern searches, not a separate --at call
+  A-15: rows=17 unsure=1 tool calls=20 seconds=161 (9.5 a row) | 15:00:12 to 15:02:41 | aid calls: view=6 mins=76 items=7 put=18 | view, mins and items a row=5.2 mins a row=4.5 | named: steps not strictly in the order 1 to 5 for some rows; every step done before each reading
+  A-16: rows=15 unsure=0 tool calls=17 seconds=137 (9.2 a row) | 15:00:13 to 15:02:16 | aid calls: view=5 mins=40 items=13 put=16 | view, mins and items a row=3.9 mins a row=2.7 | named: one call passed mins.py output through tr before cut (rewrites line ends, wrote no file)
+  A-17: rows=19 unsure=0 tool calls=23 seconds=168 (8.8 a row) | 15:00:11 to 15:02:47 | aid calls: view=5 mins=64 items=11 put=20 | view, mins and items a row=4.2 mins a row=3.4 | named: first date -u without the cd; for a few rows the minutes read through pattern-search context and a short --at, no --key-lines
+  A-18: rows=15 unsure=0 tool calls=28 seconds=205 (13.7 a row) | 15:00:12 to 15:03:23 | aid calls: view=4 mins=59 items=20 put=16 | view, mins and items a row=5.5 mins a row=3.9
+  A-19: rows=13 unsure=0 tool calls=16 seconds=104 (8.0 a row) | 15:00:11 to 15:01:43 | aid calls: view=3 mins=44 items=6 put=14 | view, mins and items a row=4.1 mins a row=3.4
+  B-1: rows=16 unsure=0 tool calls=21 seconds=164 (10.3 a row) | 15:01:21 to 15:03:52 | aid calls: view=7 mins=67 items=8 put=17 | view, mins and items a row=5.1 mins a row=4.2 | named: for the meetings of two clips no mins.py --at on the row's tally (view, --tallies, pattern searches, --key-lines for one); for one clip the items read only through a narrowing filter by words
+  B-2: rows=15 unsure=2 tool calls=20 seconds=147 (9.8 a row) | 15:01:21 to 15:03:34 | aid calls: view=5 mins=66 items=9 put=16 | view, mins and items a row=5.3 mins a row=4.4
+  B-3: rows=15 unsure=0 tool calls=19 seconds=153 (10.2 a row) | 15:01:21 to 15:03:39 | aid calls: view=5 mins=54 items=15 put=16 | view, mins and items a row=4.9 mins a row=3.6
+  B-4: rows=18 unsure=0 tool calls=23 seconds=154 (8.5 a row) | 15:01:20 to 15:03:39 | aid calls: view=8 mins=50 items=13 put=19 | view, mins and items a row=3.9 mins a row=2.8 | named: one combined call printed more than the harness shows; the harness saved it to a tool-results file, not opened; searches rerun narrowed
+  B-5: rows=25 unsure=0 tool calls=19 seconds=165 (6.6 a row) | 15:01:24 to 15:03:51 | aid calls: view=5 mins=44 items=6 put=26 | view, mins and items a row=2.2 mins a row=1.8 | named: on one row an item with a marker and no text was named in the note as `item N has no text` without the word unsure
+  B-6: rows=20 unsure=0 tool calls=17 seconds=137 (6.8 a row) | 15:01:22 to 15:03:24 | aid calls: view=5 mins=49 items=15 put=21 | view, mins and items a row=3.5 mins a row=2.5 | named: for some long units the middle was not read with mins.py where the two ends named the matter
+  B-7: rows=17 unsure=0 tool calls=22 seconds=168 (9.9 a row) | 15:01:21 to 15:03:57 | aid calls: view=6 mins=57 items=23 put=18 | view, mins and items a row=5.1 mins a row=3.4 | named: first date -u in the same step as the Read of the conventions
+  B-8: rows=15 unsure=1 tool calls=21 seconds=157 (10.5 a row) | 15:01:22 to 15:03:43 | aid calls: view=5 mins=48 items=10 put=16 | view, mins and items a row=4.2 mins a row=3.2 | named: first date -u without the cd
+  B-9: rows=17 unsure=0 tool calls=24 seconds=186 (11.0 a row) | 15:01:19 to 15:04:13 | aid calls: view=6 mins=65 items=20 put=18 | view, mins and items a row=5.4 mins a row=3.8
+  B-10: rows=15 unsure=1 tool calls=24 seconds=184 (12.2 a row) | 15:01:19 to 15:04:07 | aid calls: view=5 mins=73 items=15 put=17 | view, mins and items a row=6.2 mins a row=4.9 | named: one reading written twice (the first note held a statement a search in the same command showed wrong; rewritten through put.py); for two other rows put.py ran in the same command as a last --at read, which agreed
+  B-11: rows=15 unsure=0 tool calls=19 seconds=147 (9.8 a row) | 15:01:22 to 15:03:35 | aid calls: view=5 mins=49 items=13 put=16 | view, mins and items a row=4.5 mins a row=3.3 | named: first date -u in the same step as the Read of the conventions
+  B-12: rows=28 unsure=0 tool calls=25 seconds=192 (6.9 a row) | 15:01:19 to 15:04:19 | aid calls: view=7 mins=54 items=17 put=29 | view, mins and items a row=2.8 mins a row=1.9
+  B-13: rows=15 unsure=0 tool calls=19 seconds=131 (8.8 a row) | 15:01:20 to 15:03:19 | aid calls: view=5 mins=44 items=10 put=16 | view, mins and items a row=3.9 mins a row=2.9
+  B-14: rows=16 unsure=1 tool calls=22 seconds=164 (10.3 a row) | 15:01:22 to 15:03:50 | aid calls: view=3 mins=65 items=6 put=17 | view, mins and items a row=4.6 mins a row=4.1
+  B-15: rows=16 unsure=0 tool calls=23 seconds=174 (10.9 a row) | 15:01:22 to 15:04:02 | aid calls: view=4 mins=56 items=12 put=17 | view, mins and items a row=4.5 mins a row=3.5
+  B-16: rows=25 unsure=1 tool calls=27 seconds=208 (8.3 a row) | 15:01:22 to 15:04:36 | aid calls: view=7 mins=81 items=23 put=26 | view, mins and items a row=4.4 mins a row=3.2
+  B-17: rows=15 unsure=0 tool calls=23 seconds=177 (11.8 a row) | 15:01:22 to 15:04:05 | aid calls: view=5 mins=65 items=17 put=16 | view, mins and items a row=5.8 mins a row=4.3 | named: items.py by words or through a narrowing filter, whole for two meetings only
+  B-18: rows=18 unsure=0 tool calls=21 seconds=155 (8.6 a row) | 15:01:22 to 15:03:43 | aid calls: view=6 mins=42 items=22 put=19 | view, mins and items a row=3.9 mins a row=2.3
+  B-19: rows=16 unsure=0 tool calls=23 seconds=152 (9.5 a row) | 15:01:22 to 15:03:39 | aid calls: view=4 mins=46 items=7 put=17 | view, mins and items a row=3.6 mins a row=2.9
+  B-20: rows=20 unsure=0 tool calls=17 seconds=149 (7.5 a row) | 15:01:20 to 15:03:36 | aid calls: view=5 mins=51 items=22 put=21 | view, mins and items a row=3.9 mins a row=2.5
+  all 39: row readings=714 seconds=6465 (9.1 a row reading) tool calls=844 | aid calls besides put=3094 (4.3 a row reading; the least of a reader 2.2, the most 6.2) | mins.py calls=2307 (3.2 a row reading)

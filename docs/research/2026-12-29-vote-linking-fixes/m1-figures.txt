@@ -1,0 +1,124 @@
+# Plan birmingham-vote-linking-fixes, M1: figures. Written by m1-scripts/04-figures.py; files only, no database.
+# 'before' is the pilot's rematch ($OLD/out2, item files $OLD/out); 'after' is M1's ($OLD/out3), the matcher unchanged.
+
+== the files read
+6a996835f008a6f0    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/proposed-links-tuning.jsonl
+3b4e932da422c60f    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/proposed-links-held_out.jsonl
+0cf10db0d4d8424a    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/proposed-links-reserve.jsonl
+6b52f0ba4eddc07e    741 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/proposed-links-tuning.jsonl
+5a011fd7b3fb5d90    396 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/proposed-links-held_out.jsonl
+0cf10db0d4d8424a    333 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/proposed-links-reserve.jsonl
+38842ca5a353d568   3793 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/items-tuning.jsonl
+49868695c6dd9c00   4392 lines  /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/items-held.jsonl
+fc1e2f54d0634410    182 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample.tsv
+6e206727e6438c4e    182 lines  docs/research/2026-12-28-vote-linking-pilot/part-two/final-sample-blind.tsv
+6dddd0c20f6138e4    347 lines  src/docket/analysis/vote_item_match.py
+
+== the five meetings given their agenda's items (from the item files of out3; every such row has no marker)
+clip 460 2010-05-10 class=reserve items=64 consent=45 with a marker=0 with full text=64 with a section=64 numbers=1..64 distinct=64 in the pilot's item files before=no
+clip 954 2016-04-26 class=held_out items=81 consent=50 with a marker=0 with full text=81 with a section=81 numbers=1..81 distinct=81 in the pilot's item files before=no
+clip 985 2016-06-28 class=tuning items=69 consent=51 with a marker=0 with full text=69 with a section=69 numbers=1..69 distinct=69 in the pilot's item files before=no
+clip 988 2016-07-26 class=tuning items=83 consent=68 with a marker=0 with full text=83 with a section=83 numbers=1..83 distinct=83 in the pilot's item files before=no
+clip 1541 2022-04-26 class=held_out items=57 consent=51 with a marker=0 with full text=57 with a section=57 numbers=1..57 distinct=57 in the pilot's item files before=no
+all five: items=354 consent=265
+item lines before=7831 after=8185 more=354
+items of every other meeting, the same lines as before: True
+
+== the applies (the record files of out3)
+agenda-applied-2010.jsonl: clip 460 2010-05-10 updated=0 inserted=64 refused=0
+agenda-applied-2016.jsonl: clip 988 2016-07-26 updated=0 inserted=83 refused=0
+agenda-applied-2016.jsonl: clip 985 2016-06-28 updated=0 inserted=69 refused=0
+agenda-applied-2016.jsonl: clip 954 2016-04-26 updated=0 inserted=81 refused=0
+agenda-applied-2022.jsonl: clip 1541 2022-04-26 updated=0 inserted=57 refused=0
+agenda-applied-second-2010.jsonl: no file (an apply that writes nothing writes no line)
+agenda-applied-second-2016.jsonl: no file (an apply that writes nothing writes no line)
+agenda-applied-second-2022.jsonl: no file (an apply that writes nothing writes no line)
+what each apply printed, in the order run (three first applies, then three second), from the saved transcript:
+  == apply --insert-empty --yes 2010, record agenda-applied-2010.jsonl
+  meetings with no stored item given the agenda's items=1 items=64
+    clip 460 2010-05-10 items=64 consent=45
+  meetings applied=1 faulted=0 rows updated=0 items inserted=64 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2016, record agenda-applied-2016.jsonl
+  meetings with no stored item given the agenda's items=3 items=233
+    clip 988 2016-07-26 items=83 consent=68
+    clip 985 2016-06-28 items=69 consent=51
+    clip 954 2016-04-26 items=81 consent=50
+  meetings applied=3 faulted=0 rows updated=0 items inserted=233 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2022, record agenda-applied-2022.jsonl
+  meetings with no stored item given the agenda's items=1 items=57
+    clip 1541 2022-04-26 items=57 consent=51
+  meetings applied=1 faulted=0 rows updated=0 items inserted=57 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2010, record agenda-applied-second-2010.jsonl
+  meetings with no stored item given the agenda's items=0 items=0
+  meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2016, record agenda-applied-second-2016.jsonl
+  meetings with no stored item given the agenda's items=0 items=0
+  meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+  exit=0
+  == apply --insert-empty --yes 2022, record agenda-applied-second-2022.jsonl
+  meetings with no stored item given the agenda's items=0 items=0
+  meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+  exit=0
+
+== the old years' paired votes, before and after
+before: votes=1470 link=986 no_item=11 unlinked=473
+before: votes linked by method: amount=337 case_number=96 cited_number=26 consent_section=118 text=386 text+order=23
+before: links by method: amount=337 case_number=96 cited_number=26 consent_section=4731 text=386 text+order=23 all=5599
+before: no link by reason: no_candidate=369 no_consent_items=1 no_items=36 procedural=11 role_unknown=2 two_or_more=65
+after: votes=1470 link=1013 no_item=11 unlinked=446
+after: votes linked by method: amount=355 case_number=97 cited_number=26 consent_section=121 text=391 text+order=23
+after: links by method: amount=355 case_number=97 cited_number=26 consent_section=4882 text=391 text+order=23 all=5774
+after: no link by reason: no_candidate=378 no_consent_items=1 procedural=11 role_unknown=2 two_or_more=65
+tuning: no_items before=8 after=0
+held_out: no_items before=28 after=0
+reserve: no_items before=0 after=0
+votes of every other meeting whose proposal line differs from the pilot's: 0
+
+== the votes that were no_items, by what they are proposed now
+votes that were no_items=36
+tuning: votes=8 now: amount=4 consent_section=1 text=1 unlinked:no_candidate=2
+held_out: votes=28 now: amount=14 case_number=1 consent_section=2 text=4 unlinked:no_candidate=7
+reserve: votes=0 now: none
+clip 460: votes=0 now: none
+clip 954: votes=13 now: amount=9 consent_section=1 text=2 unlinked:no_candidate=1; the consent vote takes 50 items
+clip 985: votes=8 now: amount=4 consent_section=1 text=1 unlinked:no_candidate=2; the consent vote takes 51 items
+clip 988: votes=0 now: none
+clip 1541: votes=15 now: amount=5 case_number=1 consent_section=1 text=2 unlinked:no_candidate=6; the consent vote takes 50 items
+all: now: amount=18 case_number=1 consent_section=3 text=5 unlinked:no_candidate=9
+two units of one meeting given the same item (a unit is the votes that share `unit`):
+
+== the 18 rows of the pilot's final sample that are votes of clips 954 and 1541, against their blind readings
+# These rows could have failed: no rule was adjusted on them, and the matcher is the pilot's.
+# `read` is the blind table's `item` column (the printed number the reader took from the agenda's text, or none);
+# `keyed` is the keyed file's `operator` column. `now` is the proposal of out3.
+row  clip  vote  read  keyed        now              now's item(s)  evidence
+ 42   954  5653    34  should link  amount           34             329574.05
+ 54  1541  2577    21  should link  amount           21             6525.00
+ 57   954  5657    77  should link  amount           77             1345.00
+ 58  1541  2583    57  should link  text             57             0.717 over 0.209
+ 87   954  5651    39  should link  amount           39             108000.00 112500.00 117000.00 1200000.00 126000.00 135000.00... (25 amounts)
+133  1541  2575  none  should link  consent_section  50 consent items  50 consent items
+141  1541  2584  none  right        unlinked:no_candidate  -              
+142  1541  2585  none  right        unlinked:no_candidate  -              
+145  1541  2586  none  right        unlinked:no_candidate  -              
+150  1541  2578    25  should link  text             25             0.990 over 0.291
+151  1541  2582    23  should link  amount           23             5321.67
+158  1541  2581    23  should link  amount           23             5321.67
+162  1541  2580    22  should link  amount           22             5077.83
+163  1541  2576     1  should link  case_number      1              ZAC202100022
+167  1541  2579    22  should link  amount           22             5077.83
+169  1541  2587  none  right        unlinked:no_candidate  -              
+177  1541  2573  none  right        unlinked:no_candidate  -              
+181  1541  2574  none  right        unlinked:no_candidate  -              
+
+rows=18 read a number=11 read none=7 keyed should link=12 keyed right=6
+read a number, now linked to that number: 11
+read none (the consent agenda's vote), now the consent items: 1
+read none, now no link: 6
+
+the rows that are not as the reading says (the session's reading of each from the minutes is in the README):
+  row 133 (clip 1541, stored vote 2575, unit 2, role consent_block): read none (the consent agenda's vote), now the consent items; read none, now consent_section 50 consent items

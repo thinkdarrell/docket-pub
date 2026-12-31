@@ -1,0 +1,173 @@
+# Plan birmingham-vote-linking-fixes, M8: the rematch with `token_after_vote`, the rehearsal rows after it,
+# and what the held meetings hold. Of the held classes of the fresh years: sums only. 2009 and 2014 are passed
+# over by program in every figure.
+
+sha256 of src/docket/analysis/vote_item_match.py: 627becca9498a41fc97cdc27172a5cf8d7872bf6dd69105a3ff033be19a7ffa8
+sha256 of src/docket/analysis/vote_passage.py: 51342220b319ef8da428fac1e99acb79078b766a323e3627dbdb085dc1e2263b
+
+## 1. The proposals files, before M8 and after (m8-scripts/02-rematch.sh)
+
+old copy, tuning: lines=741 of the years 2010, 2016, 2022=741 | before sha256 c969f595b1966985 | after sha256 c969f595b1966985 | byte for byte the same
+old copy, tuning: votes of those years whose proposal changes=0
+old copy, held_out: lines=396 of the years 2010, 2016, 2022=396 | before sha256 e725100c3baa0986 | after sha256 e725100c3baa0986 | byte for byte the same
+old copy, held_out: votes of those years whose proposal changes=0
+old copy, reserve: lines=333 of the years 2010, 2016, 2022=333 | before sha256 2541a4237693733d | after sha256 2541a4237693733d | byte for byte the same
+old copy, reserve: votes of those years whose proposal changes=0
+new copy, tuning: lines=1313 of the years 2013, 2018, 2021=623 | before sha256 490099804cf27e86 | after sha256 9b69a7d7d9efe4f4 | DIFFERENT
+new copy, tuning: votes of those years whose proposal changes=3
+new copy, held_out: lines=905 of the years 2013, 2018, 2021=463 | before sha256 5201bcf3634f5b32 | after sha256 5201bcf3634f5b32 | byte for byte the same
+new copy, held_out: votes of those years whose proposal changes=0
+new copy, reserve: lines=850 of the years 2013, 2018, 2021=466 | before sha256 a854bc8370c35f01 | after sha256 a854bc8370c35f01 | byte for byte the same
+new copy, reserve: votes of those years whose proposal changes=0
+
+## 2. The votes whose proposal changes (the new copy's tuning meetings and the old copy)
+
+new copy, tuning, 2013-12-10 clip 714 vote 7482 (index 14, unit 14): link cited_number items 40452 -> unlinked token_after_vote (item 40452 by cited_number: 718-13)
+new copy, tuning, 2021-04-27 clip 1440 vote 3040 (index 16, unit 16): link case_number items 13519 -> unlinked token_after_vote (item 13519 by case_number: ZAC202000026)
+new copy, tuning, 2021-04-27 clip 1440 vote 3041 (index 17, unit 16): link case_number items 13519 -> unlinked token_after_vote (item 13519 by case_number: ZAC202000026)
+held classes of the new copy: votes whose proposal changes=0 (a count; none is shown)
+the old copy, the three classes together: votes whose proposal changes=0
+
+## 3. The rematch after M8, by class and year
+
+old copy tuning 2010: votes=227 meetings=18 link=114 no_item=2 unlinked=111
+old copy tuning 2010: votes linked by method: consent_section=17 amount=26 case_number=17 cited_number=1 text=45 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6 text+series=2
+old copy tuning 2010: links by method: consent_section=451 amount=26 case_number=17 cited_number=1 text=45 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6 text+series=2
+old copy tuning 2010: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=100 two_or_more=10 no_consent_items=1 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+old copy tuning 2016: votes=313 meetings=24 link=229 no_item=1 unlinked=83
+old copy tuning 2016: votes linked by method: consent_section=24 amount=94 case_number=25 cited_number=8 text=77 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+old copy tuning 2016: links by method: consent_section=1082 amount=94 case_number=25 cited_number=8 text=77 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+old copy tuning 2016: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=76 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=4 kind_differs=0 series_differs=0 token_after_vote=0
+old copy tuning 2022: votes=201 meetings=18 link=151 no_item=2 unlinked=48
+old copy tuning 2022: votes linked by method: consent_section=18 amount=59 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=0
+old copy tuning 2022: links by method: consent_section=569 amount=59 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=0
+old copy tuning 2022: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=45 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+old copy tuning, the three years: votes=741 meetings=60 link=494 no_item=5 unlinked=242
+old copy tuning, the three years: votes linked by method: consent_section=59 amount=179 case_number=59 cited_number=12 text=175 amount+order=0 case_number+order=0 cited_number+order=0 text+order=7 text+series=3
+old copy tuning, the three years: links by method: consent_section=2102 amount=179 case_number=59 cited_number=12 text=175 amount+order=0 case_number+order=0 cited_number+order=0 text+order=7 text+series=3
+old copy tuning, the three years: no link by reason: procedural=5 role_unknown=0 no_unit=0 no_items=0 no_candidate=221 two_or_more=16 no_consent_items=1 consent_unit=0 thin_text=4 kind_differs=0 series_differs=0 token_after_vote=0
+old copy held_out 2010: votes=93 meetings=8 link=61 no_item=0 unlinked=32
+old copy held_out 2010: votes linked by method: consent_section=8 amount=20 case_number=6 cited_number=1 text=26 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+old copy held_out 2010: links by method: consent_section=249 amount=20 case_number=6 cited_number=1 text=26 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+old copy held_out 2010: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=31 two_or_more=0 no_consent_items=0 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0 token_after_vote=0
+old copy held_out 2016: votes=195 meetings=11 link=136 no_item=2 unlinked=57
+old copy held_out 2016: votes linked by method: consent_section=11 amount=56 case_number=4 cited_number=4 text=31 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+old copy held_out 2016: links by method: consent_section=506 amount=56 case_number=4 cited_number=4 text=31 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+old copy held_out 2016: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=34 two_or_more=19 no_consent_items=0 consent_unit=0 thin_text=2 kind_differs=0 series_differs=2 token_after_vote=0
+old copy held_out 2022: votes=108 meetings=12 link=98 no_item=0 unlinked=10
+old copy held_out 2022: votes linked by method: consent_section=12 amount=28 case_number=5 cited_number=1 text=52 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+old copy held_out 2022: links by method: consent_section=551 amount=28 case_number=5 cited_number=1 text=52 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+old copy held_out 2022: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=7 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+old copy held_out, the three years: votes=396 meetings=31 link=295 no_item=2 unlinked=99
+old copy held_out, the three years: votes linked by method: consent_section=31 amount=104 case_number=15 cited_number=6 text=109 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+old copy held_out, the three years: links by method: consent_section=1306 amount=104 case_number=15 cited_number=6 text=109 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+old copy held_out, the three years: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=72 two_or_more=22 no_consent_items=0 consent_unit=0 thin_text=3 kind_differs=0 series_differs=2 token_after_vote=0
+old copy reserve 2010: votes=47 meetings=5 link=23 no_item=0 unlinked=24
+old copy reserve 2010: votes linked by method: consent_section=5 amount=5 case_number=4 cited_number=0 text=9 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+old copy reserve 2010: links by method: consent_section=94 amount=5 case_number=4 cited_number=0 text=9 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+old copy reserve 2010: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=24 two_or_more=0 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+old copy reserve 2016: votes=155 meetings=12 link=116 no_item=2 unlinked=37
+old copy reserve 2016: votes linked by method: consent_section=12 amount=39 case_number=7 cited_number=6 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=4
+old copy reserve 2016: links by method: consent_section=624 amount=39 case_number=7 cited_number=6 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=4
+old copy reserve 2016: no link by reason: procedural=2 role_unknown=2 no_unit=0 no_items=0 no_candidate=33 two_or_more=2 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+old copy reserve 2022: votes=131 meetings=14 link=98 no_item=2 unlinked=31
+old copy reserve 2022: votes linked by method: consent_section=14 amount=28 case_number=12 cited_number=2 text=39 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+old copy reserve 2022: links by method: consent_section=720 amount=28 case_number=12 cited_number=2 text=39 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+old copy reserve 2022: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=28 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=2 kind_differs=0 series_differs=0 token_after_vote=0
+old copy reserve, the three years: votes=333 meetings=31 link=237 no_item=4 unlinked=92
+old copy reserve, the three years: votes linked by method: consent_section=31 amount=72 case_number=23 cited_number=8 text=96 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=6
+old copy reserve, the three years: links by method: consent_section=1438 amount=72 case_number=23 cited_number=8 text=96 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=6
+old copy reserve, the three years: no link by reason: procedural=4 role_unknown=2 no_unit=0 no_items=0 no_candidate=85 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=2 kind_differs=0 series_differs=0 token_after_vote=0
+old copy, every class: votes=1470 meetings=122 link=1026 no_item=11 unlinked=433
+old copy, every class: votes linked by method: consent_section=121 amount=355 case_number=97 cited_number=26 text=380 amount+order=0 case_number+order=0 cited_number+order=0 text+order=20 text+series=27
+old copy, every class: links by method: consent_section=4846 amount=355 case_number=97 cited_number=26 text=380 amount+order=0 case_number+order=0 cited_number+order=0 text+order=20 text+series=27
+old copy, every class: no link by reason: procedural=11 role_unknown=2 no_unit=0 no_items=0 no_candidate=378 two_or_more=41 no_consent_items=1 consent_unit=0 thin_text=9 kind_differs=0 series_differs=2 token_after_vote=0
+
+new copy tuning 2013: votes=212 meetings=16 link=140 no_item=0 unlinked=72
+new copy tuning 2013: votes linked by method: consent_section=16 amount=22 case_number=14 cited_number=7 text=78 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+new copy tuning 2013: links by method: consent_section=424 amount=22 case_number=14 cited_number=7 text=78 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+new copy tuning 2013: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=70 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=1
+new copy tuning 2018: votes=193 meetings=21 link=118 no_item=4 unlinked=71
+new copy tuning 2018: votes linked by method: consent_section=21 amount=33 case_number=20 cited_number=2 text=40 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=2
+new copy tuning 2018: links by method: consent_section=1134 amount=33 case_number=20 cited_number=2 text=40 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=2
+new copy tuning 2018: no link by reason: procedural=4 role_unknown=2 no_unit=0 no_items=0 no_candidate=65 two_or_more=0 no_consent_items=0 consent_unit=0 thin_text=4 kind_differs=0 series_differs=0 token_after_vote=0
+new copy tuning 2021: votes=218 meetings=22 link=173 no_item=14 unlinked=31
+new copy tuning 2021: votes linked by method: consent_section=21 amount=42 case_number=22 cited_number=1 text=86 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+new copy tuning 2021: links by method: consent_section=900 amount=42 case_number=22 cited_number=1 text=86 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+new copy tuning 2021: no link by reason: procedural=14 role_unknown=0 no_unit=0 no_items=0 no_candidate=24 two_or_more=3 no_consent_items=1 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0 token_after_vote=2
+new copy tuning, the three years: votes=623 meetings=59 link=431 no_item=18 unlinked=174
+new copy tuning, the three years: votes linked by method: consent_section=58 amount=97 case_number=56 cited_number=10 text=204 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=5
+new copy tuning, the three years: links by method: consent_section=2458 amount=97 case_number=56 cited_number=10 text=204 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=5
+new copy tuning, the three years: no link by reason: procedural=18 role_unknown=2 no_unit=0 no_items=0 no_candidate=159 two_or_more=4 no_consent_items=1 consent_unit=0 thin_text=5 kind_differs=0 series_differs=0 token_after_vote=3
+new copy tuning, the three years, before M8: link=434 unlinked=171
+new copy held_out 2013: votes=163 meetings=14 link=91 no_item=1 unlinked=71
+new copy held_out 2013: votes linked by method: consent_section=13 amount=24 case_number=9 cited_number=3 text=42 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+new copy held_out 2013: links by method: consent_section=572 amount=24 case_number=9 cited_number=3 text=42 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+new copy held_out 2013: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=67 two_or_more=4 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+new copy held_out 2018: votes=252 meetings=17 link=162 no_item=1 unlinked=89
+new copy held_out 2018: votes linked by method: consent_section=17 amount=59 case_number=18 cited_number=4 text=57 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=5
+new copy held_out 2018: links by method: consent_section=721 amount=59 case_number=18 cited_number=4 text=57 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=5
+new copy held_out 2018: no link by reason: procedural=1 role_unknown=0 no_unit=1 no_items=0 no_candidate=86 two_or_more=2 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+new copy held_out 2021: votes=48 meetings=7 link=36 no_item=3 unlinked=9
+new copy held_out 2021: votes linked by method: consent_section=7 amount=4 case_number=9 cited_number=1 text=14 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+new copy held_out 2021: links by method: consent_section=297 amount=4 case_number=9 cited_number=1 text=14 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+new copy held_out 2021: no link by reason: procedural=3 role_unknown=0 no_unit=0 no_items=0 no_candidate=8 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+new copy held_out, the three years: votes=463 meetings=38 link=289 no_item=5 unlinked=169
+new copy held_out, the three years: votes linked by method: consent_section=37 amount=87 case_number=36 cited_number=8 text=113 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=6
+new copy held_out, the three years: links by method: consent_section=1590 amount=87 case_number=36 cited_number=8 text=113 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=6
+new copy held_out, the three years: no link by reason: procedural=5 role_unknown=0 no_unit=1 no_items=0 no_candidate=161 two_or_more=7 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+new copy held_out, the three years, before M8: link=289 unlinked=169
+new copy reserve 2013: votes=218 meetings=14 link=114 no_item=12 unlinked=92
+new copy reserve 2013: votes linked by method: consent_section=13 amount=22 case_number=17 cited_number=5 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=5 text+series=4
+new copy reserve 2013: links by method: consent_section=550 amount=22 case_number=17 cited_number=5 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=5 text+series=4
+new copy reserve 2013: no link by reason: procedural=12 role_unknown=1 no_unit=0 no_items=0 no_candidate=84 two_or_more=7 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+new copy reserve 2018: votes=98 meetings=9 link=59 no_item=1 unlinked=38
+new copy reserve 2018: votes linked by method: consent_section=9 amount=8 case_number=11 cited_number=0 text=27 amount+order=0 case_number+order=0 cited_number+order=0 text+order=4 text+series=0
+new copy reserve 2018: links by method: consent_section=578 amount=8 case_number=11 cited_number=0 text=27 amount+order=0 case_number+order=0 cited_number+order=0 text+order=4 text+series=0
+new copy reserve 2018: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=25 two_or_more=13 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+new copy reserve 2021: votes=150 meetings=14 link=135 no_item=4 unlinked=11
+new copy reserve 2021: votes linked by method: consent_section=14 amount=41 case_number=14 cited_number=1 text=65 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+new copy reserve 2021: links by method: consent_section=540 amount=41 case_number=14 cited_number=1 text=65 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+new copy reserve 2021: no link by reason: procedural=4 role_unknown=0 no_unit=0 no_items=0 no_candidate=10 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+new copy reserve, the three years: votes=466 meetings=37 link=308 no_item=17 unlinked=141
+new copy reserve, the three years: votes linked by method: consent_section=36 amount=71 case_number=42 cited_number=6 text=140 amount+order=0 case_number+order=0 cited_number+order=0 text+order=9 text+series=4
+new copy reserve, the three years: links by method: consent_section=1668 amount=71 case_number=42 cited_number=6 text=140 amount+order=0 case_number+order=0 cited_number+order=0 text+order=9 text+series=4
+new copy reserve, the three years: no link by reason: procedural=17 role_unknown=1 no_unit=0 no_items=0 no_candidate=119 two_or_more=21 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+new copy reserve, the three years, before M8: link=308 unlinked=141
+
+## 4. The rehearsal rows after the mend: ADJUSTED ON. `token_after_vote` was fitted to rows 120 and 144 of
+## this very sample, so nothing below is a score; it is what the same 155 rows show with the mend in place.
+
+rows=155 | rows whose proposal changes=2
+  row 120 (clip 1440 vote 3040): link case_number item 1, proposed wrong by M7 -> unlinked token_after_vote (item 13519 by case_number: ZAC202000026) | now a vote with no link that should link
+  row 144 (clip 714 vote 7482): link cited_number item 53, proposed wrong by M7 -> unlinked token_after_vote (item 40452 by cited_number: 718-13) | now a vote with no link that should link
+  consent_section: rows=30 right=30 wrong=0 | threshold 29 | meets
+  amount: rows=20 right=20 wrong=0 | threshold 19 | meets
+  case_number: rows=19 right=19 wrong=0 | threshold 19 | under 20 rows: too small to show 95%
+  cited_number: rows=10 right=10 wrong=0 | threshold 10 | under 20 rows: too small to show 95%
+  text: rows=20 right=20 wrong=0 | threshold 19 | meets
+  text+order: rows=1 right=1 wrong=0 | threshold 1 | under 20 rows: too small to show 95%
+  text+series: rows=5 right=5 wrong=0 | threshold 5 | under 20 rows: too small to show 95%
+  all links: rows=105 right=105 wrong=0 | threshold 102 (97%) | 100.0%
+  before the mend (m7-figures.txt): all links: rows=107 right=105 wrong=2
+  votes with no link: rows=32 right=25 should link=7
+  before the mend (m7-figures.txt): votes with no link: rows=30 right=25 should link=5
+
+## 5. What the held meetings of 2013, 2018 and 2021 hold to draw from (sums only)
+
+held_out: links by method: consent_section=1590 amount=87 case_number=36 cited_number=8 text=113 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=6 | consent links with at most 3 of one consent vote=111
+held_out: votes left `token_after_vote`=0
+reserve: links by method: consent_section=1668 amount=71 case_number=42 cited_number=6 text=140 amount+order=0 case_number+order=0 cited_number+order=0 text+order=9 text+series=4 | consent links with at most 3 of one consent vote=108
+reserve: votes left `token_after_vote`=0
+held_out and reserve together: links by method: consent_section=3258 amount=158 case_number=78 cited_number=14 text=253 amount+order=0 case_number+order=0 cited_number+order=0 text+order=11 text+series=10
+the final sample's sizes (the plan's M9) against what the held meetings of the three years hold:
+  consent_section: asked 100, there are 3258 (219 under the cap of 3 a consent vote): drawn 100; 20 rows or more
+  text: asked 60, there are 253: drawn 60; 20 rows or more
+  amount: asked 40, there are 158: drawn 40; 20 rows or more
+  case_number: asked 40, there are 78: drawn 40; 20 rows or more
+  cited_number: asked 40, there are 14: drawn 14; UNDER 20 rows
+  text+order: asked 40, there are 11: drawn 11; UNDER 20 rows
+  text+series: asked 40, there are 10: drawn 10; UNDER 20 rows
+  other methods: amount+order=0 case_number+order=0 cited_number+order=0
+  held_out alone: consent_section=111 text=113 amount=87 case_number=36 cited_number=8 (under 20) text+order=2 (under 20) text+series=6 (under 20)
+  reserve alone: consent_section=108 text=140 amount=71 case_number=42 cited_number=6 (under 20) text+order=9 (under 20) text+series=4 (under 20)

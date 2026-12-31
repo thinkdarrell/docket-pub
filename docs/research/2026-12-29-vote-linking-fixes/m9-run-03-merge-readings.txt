@@ -1,0 +1,5 @@
+A: files=19 rows=357 | B: files=20 rows=357 | C: files=0 rows=0
+rows=357 the same=357 differed=0
+which item: rows=257 the same=257 differed=0
+one item: rows=100 the same=100 differed=0
+wrote: docs/research/2026-12-29-vote-linking-fixes/final-sample-blind.tsv rows=357

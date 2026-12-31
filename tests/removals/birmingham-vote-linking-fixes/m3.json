@@ -1,0 +1,304 @@
+{
+ "tests": [
+  "tests/unit/test_vote_item_match.py"
+ ],
+ "removals": [
+  {
+   "label": "the three refusals are reasons",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": ",\n           THIN_TEXT, KIND_DIFFERS, SERIES_DIFFERS)\n",
+   "replace": ")\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the thin score is 0.60 and no lower",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "THIN_SCORE = 0.60\n",
+   "replace": "THIN_SCORE = 0.55\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the thin score is 0.60 and no higher",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "THIN_SCORE = 0.60\n",
+   "replace": "THIN_SCORE = 0.70\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the own pairs asked are three and no fewer",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "THIN_PAIRS = 3\n",
+   "replace": "THIN_PAIRS = 2\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the own pairs asked are three and no more",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "THIN_PAIRS = 3\n",
+   "replace": "THIN_PAIRS = 4\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "kind_differs is not in force",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "REFUSALS = (THIN_TEXT, SERIES_DIFFERS)\n",
+   "replace": "REFUSALS = (THIN_TEXT, KIND_DIFFERS, SERIES_DIFFERS)\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "series_differs is in force",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "REFUSALS = (THIN_TEXT, SERIES_DIFFERS)\n",
+   "replace": "REFUSALS = (THIN_TEXT,)\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "thin_text is in force",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "REFUSALS = (THIN_TEXT, SERIES_DIFFERS)\n",
+   "replace": "REFUSALS = (SERIES_DIFFERS,)\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "thin_text is switched off by REFUSALS",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    if THIN_TEXT in REFUSALS and score < THIN_SCORE:\n",
+   "replace": "    if score < THIN_SCORE:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "thin_text asks the score",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    if THIN_TEXT in REFUSALS and score < THIN_SCORE:\n",
+   "replace": "    if THIN_TEXT in REFUSALS:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a score at the thin score is not thin",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "REFUSALS and score < THIN_SCORE:\n",
+   "replace": "REFUSALS and score <= THIN_SCORE:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "thin_text asks the pairs shared",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if shared < THIN_PAIRS:\n",
+   "replace": "        if True:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "three own pairs shared are enough",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if shared < THIN_PAIRS:\n",
+   "replace": "        if shared <= THIN_PAIRS:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the pairs are asked of the unit's text",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        shared = len(own & _pairs(words))\n",
+   "replace": "        shared = len(own)\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a pair is two words side by side",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    return set(pairwise(words))\n",
+   "replace": "    return {(first, second) for first in words for second in words}\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "an own pair stands in no other item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    own_pairs = [{pair for pair in pairs if holders[pair] == 1} for pairs in item_pairs]\n",
+   "replace": "    own_pairs = item_pairs\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "kind_differs is switched off by REFUSALS",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    if KIND_DIFFERS in REFUSALS:\n",
+   "replace": "    if True:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the unit's kind is read in its first 400 characters",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "_UNIT_KIND_RE.search(words[:400])",
+   "replace": "_UNIT_KIND_RE.search(words)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the item's kind is read in its first 200 characters",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "_ITEM_KIND_RE.search(item.text[:200])",
+   "replace": "_ITEM_KIND_RE.search(item.text)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "kind_differs asks that the kinds differ",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "of_unit.group(1) != of_item.group(1).upper():",
+   "replace": "of_unit.group(1) == of_item.group(1).upper():",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "series_differs is switched off by REFUSALS",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "    if SERIES_DIFFERS in REFUSALS:\n",
+   "replace": "    if True:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "series_differs asks a designation on each side",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if of_unit and of_item and not of_unit & of_item:\n",
+   "replace": "        if not of_unit & of_item:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "series_differs asks that none is shared, not that the two sets differ",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if of_unit and of_item and not of_unit & of_item:\n",
+   "replace": "        if of_unit and of_item and of_unit != of_item:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a designation is printed in capitals too",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(?:Series|SERIES)",
+   "replace": "Series",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a designation may hold white space about its hyphen",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "(\\d{4})\\s*-?\\s*([A-Z])",
+   "replace": "(\\d{4})-?([A-Z])",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a designation's letter is a capital",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "\\s*-?\\s*([A-Z])\\b",
+   "replace": "\\s*-?\\s*([A-Za-z])\\b",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a link by text is asked of the refusals",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                    link = by_words_alone(unit, top, TEXT, evidence)\n",
+   "replace": "                    link = (agenda[top], TEXT, evidence)\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a link by the series rule is asked of the refusals",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "link = found and by_words_alone(unit, found[0], TEXT + SERIES, found[1])",
+   "replace": "link = found and (agenda[found[0]], TEXT + SERIES, found[1])",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a link by text and order is asked of the refusals",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "evidence) if name == TEXT\n",
+   "replace": "evidence) if False\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "the score asked is the score of the item the link is to",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        found = _refused(scores[place], words,",
+   "replace": "        found = _refused(max(scores), words,",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "order is not asked about a unit whose link was refused",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "        if unit in taken or unit in chosen or unit in refused:\n",
+   "replace": "        if unit in taken or unit in chosen:\n",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a refused unit's votes carry the refusal as their reason",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "            elif unit in refused:\n                settle(vote, UNLINKED, refused[unit][0], why=refused[unit][1])\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "a refused unit's votes carry the item and what showed it",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "refused[unit][0], why=refused[unit][1])",
+   "replace": "refused[unit][0])",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  }
+ ]
+}

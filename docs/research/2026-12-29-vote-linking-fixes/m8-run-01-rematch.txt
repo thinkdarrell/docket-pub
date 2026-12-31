@@ -1,0 +1,157 @@
+HEAD a71771c2ae84100571ff9eab270d2f31908ae7a8
+git status --short -- src scripts tests: 0 lines
+51342220b319ef8da428fac1e99acb79078b766a323e3627dbdb085dc1e2263b  src/docket/analysis/vote_passage.py
+627becca9498a41fc97cdc27172a5cf8d7872bf6dd69105a3ff033be19a7ffa8  src/docket/analysis/vote_item_match.py
+==== the old copy: passages and items (sha256)
+dc056e220059a934cd47ac6b847e8ba2f9569e97fd18fc806992d9f70624087d  passages-tuning.jsonl
+03bf8f247788f6fbc7a6a3ac4500b469fad451ae9fd88f3f20b317bb52621e5a  passages-held.jsonl
+38842ca5a353d568a6d10d8e5f1eb2023f5b9ec3f06c2d94f63562f91093d7e8  items-tuning.jsonl
+49868695c6dd9c003ee828643bf6e143dacfadb8890c3e23d89e98dbab2d5c7f  items-held.jsonl
+== old: rematch --class tuning
+exit=0 | stderr: 0 bytes | lines printed=47
+2010: votes=227 link=114 no_item=2 unlinked=111
+2010: votes linked by method: consent_section=17 amount=26 case_number=17 cited_number=1 text=45 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6 text+series=2
+2010: links by method: consent_section=451 amount=26 case_number=17 cited_number=1 text=45 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6 text+series=2
+2010: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=100 two_or_more=10 no_consent_items=1 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2016: votes=313 link=229 no_item=1 unlinked=83
+2016: votes linked by method: consent_section=24 amount=94 case_number=25 cited_number=8 text=77 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2016: links by method: consent_section=1082 amount=94 case_number=25 cited_number=8 text=77 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2016: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=76 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=4 kind_differs=0 series_differs=0 token_after_vote=0
+2022: votes=201 link=151 no_item=2 unlinked=48
+2022: votes linked by method: consent_section=18 amount=59 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=0
+2022: links by method: consent_section=569 amount=59 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=0
+2022: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=45 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+all: votes=741 link=494 no_item=5 unlinked=242
+all: votes linked by method: consent_section=59 amount=179 case_number=59 cited_number=12 text=175 amount+order=0 case_number+order=0 cited_number+order=0 text+order=7 text+series=3
+all: links by method: consent_section=2102 amount=179 case_number=59 cited_number=12 text=175 amount+order=0 case_number+order=0 cited_number+order=0 text+order=7 text+series=3
+all: no link by reason: procedural=5 role_unknown=0 no_unit=0 no_items=0 no_candidate=221 two_or_more=16 no_consent_items=1 consent_unit=0 thin_text=4 kind_differs=0 series_differs=0 token_after_vote=0
+lines of other years or of all years together, not shown=0
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m8/proposed-links-tuning.jsonl votes=741
+a second run, to a directory of its own: exit=0
+proposed-links-tuning.jsonl: the second run is byte for byte the first
+== old: rematch --class held_out
+exit=0 | stderr: 0 bytes | lines printed=45
+2010: votes=93 link=61 no_item=0 unlinked=32
+2010: votes linked by method: consent_section=8 amount=20 case_number=6 cited_number=1 text=26 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2010: links by method: consent_section=249 amount=20 case_number=6 cited_number=1 text=26 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2010: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=31 two_or_more=0 no_consent_items=0 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0 token_after_vote=0
+2016: votes=195 link=136 no_item=2 unlinked=57
+2016: votes linked by method: consent_section=11 amount=56 case_number=4 cited_number=4 text=31 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+2016: links by method: consent_section=506 amount=56 case_number=4 cited_number=4 text=31 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+2016: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=34 two_or_more=19 no_consent_items=0 consent_unit=0 thin_text=2 kind_differs=0 series_differs=2 token_after_vote=0
+2022: votes=108 link=98 no_item=0 unlinked=10
+2022: votes linked by method: consent_section=12 amount=28 case_number=5 cited_number=1 text=52 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2022: links by method: consent_section=551 amount=28 case_number=5 cited_number=1 text=52 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2022: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=7 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+all: votes=396 link=295 no_item=2 unlinked=99
+all: votes linked by method: consent_section=31 amount=104 case_number=15 cited_number=6 text=109 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+all: links by method: consent_section=1306 amount=104 case_number=15 cited_number=6 text=109 amount+order=0 case_number+order=0 cited_number+order=0 text+order=12 text+series=18
+all: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=72 two_or_more=22 no_consent_items=0 consent_unit=0 thin_text=3 kind_differs=0 series_differs=2 token_after_vote=0
+lines of other years or of all years together, not shown=0
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m8/proposed-links-held_out.jsonl votes=396
+a second run, to a directory of its own: exit=0
+proposed-links-held_out.jsonl: the second run is byte for byte the first
+== old: rematch --class reserve
+exit=0 | stderr: 0 bytes | lines printed=45
+2010: votes=47 link=23 no_item=0 unlinked=24
+2010: votes linked by method: consent_section=5 amount=5 case_number=4 cited_number=0 text=9 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2010: links by method: consent_section=94 amount=5 case_number=4 cited_number=0 text=9 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2010: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=24 two_or_more=0 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2016: votes=155 link=116 no_item=2 unlinked=37
+2016: votes linked by method: consent_section=12 amount=39 case_number=7 cited_number=6 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=4
+2016: links by method: consent_section=624 amount=39 case_number=7 cited_number=6 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=4
+2016: no link by reason: procedural=2 role_unknown=2 no_unit=0 no_items=0 no_candidate=33 two_or_more=2 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2022: votes=131 link=98 no_item=2 unlinked=31
+2022: votes linked by method: consent_section=14 amount=28 case_number=12 cited_number=2 text=39 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+2022: links by method: consent_section=720 amount=28 case_number=12 cited_number=2 text=39 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+2022: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=28 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=2 kind_differs=0 series_differs=0 token_after_vote=0
+all: votes=333 link=237 no_item=4 unlinked=92
+all: votes linked by method: consent_section=31 amount=72 case_number=23 cited_number=8 text=96 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=6
+all: links by method: consent_section=1438 amount=72 case_number=23 cited_number=8 text=96 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=6
+all: no link by reason: procedural=4 role_unknown=2 no_unit=0 no_items=0 no_candidate=85 two_or_more=3 no_consent_items=0 consent_unit=0 thin_text=2 kind_differs=0 series_differs=0 token_after_vote=0
+lines of other years or of all years together, not shown=0
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out3/m8/proposed-links-reserve.jsonl votes=333
+a second run, to a directory of its own: exit=0
+proposed-links-reserve.jsonl: the second run is byte for byte the first
+== old: the files (sha256, lines)
+c969f595b1966985c9d023665bdf9843f8da3179ec8c7b6a4cab42529915bffb  proposed-links-tuning.jsonl
+e725100c3baa09865cbea21356fa9d8d52578ccc3b835ac08cc851209bf47a4a  proposed-links-held_out.jsonl
+2541a4237693733de5364936a7dbae86ae20531a862b48985b0160a0443fc5e5  proposed-links-reserve.jsonl
+   741 proposed-links-tuning.jsonl
+   396 proposed-links-held_out.jsonl
+   333 proposed-links-reserve.jsonl
+  1470 total
+==== the new copy: passages and items (sha256)
+a204dcd6fd5e2529faf87efd3072bd700ce1ce0795b30bb816bf79a9adec1763  passages-tuning.jsonl
+6dc37b56c749ff8e6c5b7462f9261d9264cb2e5f767efae28a8488a60c12f001  passages-held.jsonl
+84332914cdf885d2cd8921e6772af1cb7c48798236f9758943ddd6a7842d1d0a  items-tuning.jsonl
+3ac2ff10dbb5cd1efba971ec20389990c29e1a07d532bd85a75a6312b5c53b1c  items-held.jsonl
+== new: rematch --class tuning
+exit=0 | stderr: 0 bytes | lines printed=69
+2013: votes=212 link=140 no_item=0 unlinked=72
+2013: votes linked by method: consent_section=16 amount=22 case_number=14 cited_number=7 text=78 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+2013: links by method: consent_section=424 amount=22 case_number=14 cited_number=7 text=78 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=2
+2013: no link by reason: procedural=0 role_unknown=0 no_unit=0 no_items=0 no_candidate=70 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=1
+2018: votes=193 link=118 no_item=4 unlinked=71
+2018: votes linked by method: consent_section=21 amount=33 case_number=20 cited_number=2 text=40 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=2
+2018: links by method: consent_section=1134 amount=33 case_number=20 cited_number=2 text=40 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=2
+2018: no link by reason: procedural=4 role_unknown=2 no_unit=0 no_items=0 no_candidate=65 two_or_more=0 no_consent_items=0 consent_unit=0 thin_text=4 kind_differs=0 series_differs=0 token_after_vote=0
+2021: votes=218 link=173 no_item=14 unlinked=31
+2021: votes linked by method: consent_section=21 amount=42 case_number=22 cited_number=1 text=86 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: links by method: consent_section=900 amount=42 case_number=22 cited_number=1 text=86 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: no link by reason: procedural=14 role_unknown=0 no_unit=0 no_items=0 no_candidate=24 two_or_more=3 no_consent_items=1 consent_unit=0 thin_text=1 kind_differs=0 series_differs=0 token_after_vote=2
+lines of other years or of all years together, not shown=34
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/m8/proposed-links-tuning.jsonl votes=1313
+a second run, to a directory of its own: exit=0
+proposed-links-tuning.jsonl: the second run is byte for byte the first
+== new: rematch --class held_out
+exit=0 | stderr: 0 bytes | lines printed=69
+2013: votes=163 link=91 no_item=1 unlinked=71
+2013: votes linked by method: consent_section=13 amount=24 case_number=9 cited_number=3 text=42 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2013: links by method: consent_section=572 amount=24 case_number=9 cited_number=3 text=42 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2013: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=67 two_or_more=4 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2018: votes=252 link=162 no_item=1 unlinked=89
+2018: votes linked by method: consent_section=17 amount=59 case_number=18 cited_number=4 text=57 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=5
+2018: links by method: consent_section=721 amount=59 case_number=18 cited_number=4 text=57 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=5
+2018: no link by reason: procedural=1 role_unknown=0 no_unit=1 no_items=0 no_candidate=86 two_or_more=2 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2021: votes=48 link=36 no_item=3 unlinked=9
+2021: votes linked by method: consent_section=7 amount=4 case_number=9 cited_number=1 text=14 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: links by method: consent_section=297 amount=4 case_number=9 cited_number=1 text=14 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=1
+2021: no link by reason: procedural=3 role_unknown=0 no_unit=0 no_items=0 no_candidate=8 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+lines of other years or of all years together, not shown=35
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/m8/proposed-links-held_out.jsonl votes=905
+a second run, to a directory of its own: exit=0
+proposed-links-held_out.jsonl: the second run is byte for byte the first
+== new: rematch --class reserve
+exit=0 | stderr: 0 bytes | lines printed=67
+2013: votes=218 link=114 no_item=12 unlinked=92
+2013: votes linked by method: consent_section=13 amount=22 case_number=17 cited_number=5 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=5 text+series=4
+2013: links by method: consent_section=550 amount=22 case_number=17 cited_number=5 text=48 amount+order=0 case_number+order=0 cited_number+order=0 text+order=5 text+series=4
+2013: no link by reason: procedural=12 role_unknown=1 no_unit=0 no_items=0 no_candidate=84 two_or_more=7 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2018: votes=98 link=59 no_item=1 unlinked=38
+2018: votes linked by method: consent_section=9 amount=8 case_number=11 cited_number=0 text=27 amount+order=0 case_number+order=0 cited_number+order=0 text+order=4 text+series=0
+2018: links by method: consent_section=578 amount=8 case_number=11 cited_number=0 text=27 amount+order=0 case_number+order=0 cited_number+order=0 text+order=4 text+series=0
+2018: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=0 no_candidate=25 two_or_more=13 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+2021: votes=150 link=135 no_item=4 unlinked=11
+2021: votes linked by method: consent_section=14 amount=41 case_number=14 cited_number=1 text=65 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2021: links by method: consent_section=540 amount=41 case_number=14 cited_number=1 text=65 amount+order=0 case_number+order=0 cited_number+order=0 text+order=0 text+series=0
+2021: no link by reason: procedural=4 role_unknown=0 no_unit=0 no_items=0 no_candidate=10 two_or_more=1 no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0
+lines of other years or of all years together, not shown=34
+wrote: /home/thinkdarrell/docket-pub-runs/vote-fixes/out/m8/proposed-links-reserve.jsonl votes=850
+a second run, to a directory of its own: exit=0
+proposed-links-reserve.jsonl: the second run is byte for byte the first
+== new: the files (sha256, lines)
+9b69a7d7d9efe4f4a5d5e8c117abab1b51bd378e4cb544ea307b5a4a191f9ff1  proposed-links-tuning.jsonl
+5201bcf3634f5b32dfc810772dbd974b7bc9bf9c37f8eaf922c68b3ac2d46bc5  proposed-links-held_out.jsonl
+a854bc8370c35f0107d73e4625874234a02d71d84d28555374f7111ebd3e1aab  proposed-links-reserve.jsonl
+   1313 proposed-links-tuning.jsonl
+    905 proposed-links-held_out.jsonl
+    850 proposed-links-reserve.jsonl
+   3068 total
+== the proposals files of the milestones before are as they were (sha256)
+c969f595b1966985c9d023665bdf9843f8da3179ec8c7b6a4cab42529915bffb  old out3/m4/proposed-links-tuning.jsonl
+e725100c3baa09865cbea21356fa9d8d52578ccc3b835ac08cc851209bf47a4a  old out3/m4/proposed-links-held_out.jsonl
+2541a4237693733de5364936a7dbae86ae20531a862b48985b0160a0443fc5e5  old out3/m4/proposed-links-reserve.jsonl
+490099804cf27e8607508d76dbf4c25016f89c3d04d24f8f0ec9d30d995026bd  new out/proposed-links-tuning.jsonl
+5201bcf3634f5b32dfc810772dbd974b7bc9bf9c37f8eaf922c68b3ac2d46bc5  new out/proposed-links-held_out.jsonl
+a854bc8370c35f0107d73e4625874234a02d71d84d28555374f7111ebd3e1aab  new out/proposed-links-reserve.jsonl

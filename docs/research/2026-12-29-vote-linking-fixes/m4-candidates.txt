@@ -1,0 +1,197 @@
+Plan birmingham-vote-linking-fixes, M4: the consent links read before the rule was built.
+The old years (2010, 2016, 2022), every class; these are meetings the rule was then built and adjusted on.
+
+tuning:
+  consent links: 2113
+  of them under 0.5 in the consent vote's own stretch: 72
+  of them at 0.5 or more in a no-vote stretch: 57
+  candidates: at 0.5 or more in a no-vote stretch and under 0.5 in the consent stretch: 11
+  candidates whose stretch holds a word of disposition: 11
+
+held_out:
+  consent links: 1319
+  of them under 0.5 in the consent vote's own stretch: 53
+  of them at 0.5 or more in a no-vote stretch: 63
+  candidates: at 0.5 or more in a no-vote stretch and under 0.5 in the consent stretch: 15
+  candidates whose stretch holds a word of disposition: 13
+
+reserve:
+  consent links: 1452
+  of them under 0.5 in the consent vote's own stretch: 66
+  of them at 0.5 or more in a no-vote stretch: 38
+  candidates: at 0.5 or more in a no-vote stretch and under 0.5 in the consent stretch: 15
+  candidates whose stretch holds a word of disposition: 14
+
+all classes: candidates 41, in 30 meetings; with a word of disposition 38, in 29 meetings
+the session's reading of the candidates: ADOPTED by the consent agenda's vote: 1; not adopted by the consent agenda's vote: 39; not read (no disposal is printed): 1
+
+Each candidate: class, clip, stored consent vote, the item's printed number (item id); its score in the consent
+vote's own stretch and in the no-vote stretch; the stretch; the heading its words stand under; the reading.
+
+tuning clip 448 vote 9704 item 12 (id 52212): consent stretch 0.354, no-vote stretch 0.997, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. at the foot, after the signatures: `NOTE: The following matters were withdrawn:` ... `An Ordinance authorizing the Mayor to execute a Redevelopment Agreement with Independent Living Resources of Greater Birmingham, Inc.`
+
+tuning clip 451 vote 9669 item 32 (id 52018): consent stretch 0.425, no-vote stretch 0.996, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution finding that providing assistance to senior citizens for lawncare services through Franklin Outreach Ministries constitutes a public purpose`
+
+tuning clip 483 vote 9406 item 3 (id 50419): consent stretch 0.485, no-vote stretch 0.999, the last stretch (the foot)
+  heading: THE FOLLOWING MATTERS WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTERS WERE DEFERRED:` `“A Resolution revoking the Certificates of Public Necessity and Convenience issued to Avia Valet and Parking Services ...,” be deferred to the regular meeting Tuesday, October 5, 2010`
+
+tuning clip 485 vote 9382 item 35 (id 50309): consent stretch 0.411, no-vote stretch 0.771, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER WAS REFERRED TO PUBLIC SAFTEY COMMITTEE:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO PUBLIC SAFTEY COMMITTEE:` `“A Resolution accepting and approving the bid of Duncan Parking Technologies, Inc. ... be referred to the Public Safety Committee.`
+
+tuning clip 937 vote 5867 item 24 (id 32945): consent stretch 0.255, no-vote stretch 0.996, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:` `An Ordinance “TO FURTHER AMEND THE GRANTS FUND BUDGET” ... by appropriating $146,135.00 to Crossplex/NCAA D1 ... be referred to the Economic Development and Budget and Finance Committee`
+
+tuning clip 950 vote 5717 item 10 (id 32342): consent stretch 0.237, no-vote stretch 0.871, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `a resolution relative to the application of Charles Smith Jr. and Eddie Campbell Jr. for a Towing and Vehicle Immobilization Service License ... be deferred to the regular meeting on Tuesday, April 12, 2016`
+
+tuning clip 950 vote 5717 item 17 (id 32344): consent stretch 0.366, no-vote stretch 0.710, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `A Resolution approving the agreement with the Birmingham Business Alliance ... be deferred to the regular meeting on Tuesday, April 5, 2016`
+
+tuning clip 997 vote 5337 item 34 (id 30457): consent stretch 0.333, no-vote stretch 0.982, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution to authorize the Mayor to execute a Purchase Agreement by and between the City of Birmingham, Alabama, a municipal corporation and Kronos Incorporated`
+
+tuning clip 997 vote 5337 item 88 (id 30461): consent stretch 0.432, no-vote stretch 0.757, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution approving the lump sum bid of NelBran Glass LLC ... for Lobby Protection Upgrades for the East Precinct Police Department`
+
+tuning clip 1009 vote 5216 item 4 (id 29358): consent stretch 0.381, no-vote stretch 0.964, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `a resolution relative to the application of Veronica Armstrong Jenkins for a Lounge Retail Liquor Class I License ... be deferred to the regular meeting on Tuesday, December 20, 2016`
+
+tuning clip 1602 vote 2331 item 12 (id 8528): consent stretch 0.205, no-vote stretch 0.991, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:` `a resolution authorizing the Mayor to execute an Event Sponsorship Agreement with ESPN Productions Inc. ... be deferred to the regular`
+
+held_out clip 450 vote 9684 item 4 (id 52099): consent stretch 0.489, no-vote stretch 0.781, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:` `“A Resolution relative to the application of Wesley Williams, 2948 Avenue Z, Birmingham, for an Itinerant Junk Dealer’s Permit ...” be referred to the Public Safety Committee.`
+
+held_out clip 474 vote 9503 item 4 (id 50821): consent stretch 0.494, no-vote stretch 0.999, the last stretch (the foot)
+  heading: THE FOLLOWING MATTERS WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. row 5 of the pilot's final sample. `THE FOLLOWING MATTERS WERE DEFERRED:` `Councilmember Hoyt made a motion ... “A Resolution revoking the Certificates of Public Necessity and Convenience issued to Avia Valet and Parking Services ...”, be deferred to the regular meeting on Tuesday, August 10, 2010`
+
+held_out clip 474 vote 9503 item 49 (id 50828): consent stretch 0.429, no-vote stretch 0.942, between two votes, no word of disposition
+  heading: (before any heading of the stretch)
+  read: not adopted by the consent agenda's vote. between two votes, under no heading: `Councilmember Rafferty motion which was seconded by Councilmember Royal, and adopted, that "A Resolution approving the itemized expense accounts of city employees." be laid on the table.`
+
+held_out clip 479 vote 9464 item 6 (id 50625): consent stretch 0.406, no-vote stretch 0.891, between two votes, no word of disposition
+  heading: The following ordinance was introduced by Councilmember Parker
+  read: not adopted by the consent agenda's vote. between two votes, under no heading and with no word of disposition: `The following ordinance was introduced by Councilmember Parker ORDINANCE NO. 10-114 AN ORDINANCE TO FURTHER AMEND THE GENERAL FUND BUDGET`, taken up by itself after the consent agenda's vote; the minutes print a motion to suspend the rules after it and no roll call on it
+
+held_out clip 479 vote 9464 item 32 (id 50637): consent stretch 0.234, no-vote stretch 0.999, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER WAS REFERRED TO THE TRANSPORTATION AND
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO THE TRANSPORTATION AND COMMUNICATION COMMITTEE` `A Resolution rescinding Resolution No. 1387-06 ... issued to HTRC, Inc, d/b/a Camelot Bus Charters and Tours`
+
+held_out clip 487 vote 9372 item 7 (id 50200): consent stretch 0.249, no-vote stretch 1.000, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution revoking the Certificates of Public Necessity and Convenience issued to Fancy Traveling Carriage, Vinemont, Alabama`
+
+held_out clip 487 vote 9372 item 48 (id 50205): consent stretch 0.414, no-vote stretch 0.792, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:` `adopted to defer, “A Resolution accepting the lump sum bid of Titan Electric, Inc. ... for Wiggins Park Ballfield Lighting ...,” to the regular meeting Tuesday, November 2, 2010`
+
+held_out clip 949 vote 5731 item 8 (id 32411): consent stretch 0.345, no-vote stretch 0.972, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `An Ordinance “TO FURTHER AMEND THE CAPITAL FUND BUDGET” ... appropriating $445,512.94 to Morris Avenue Streetscape.” be deferred to the regular meeting on Tuesday, April 5, 2016`
+
+held_out clip 987 vote 5473 item 8 (id 31410): consent stretch 0.337, no-vote stretch 1.000, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution authorizing the Mayor to expend funds in an amount not to exceed $2,000.00 to purchase a 50 inch or greater wall mounted television`
+
+held_out clip 1003 vote 5284 item 59 (id 29878): consent stretch 0.359, no-vote stretch 0.720, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:` `"A Resolution approving the lump sum bid of Chilton Contractors, Clanton, Alabama, in the amount of $3,744,957.24 ..." be referred to the Economic Development and Finance Committee`
+
+held_out clip 1536 vote 2596 item 80 (id 10188): consent stretch 0.427, no-vote stretch 0.525, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:
+  read: ADOPTED by the consent agenda's vote. the consent agenda adopts item 80 (`transferring $6,000.00 from City Council, Professional Fees-Consulting`) as ORDINANCE NO. 22-44, a table whose figures the text prints letter by letter (`$ ( 6 ,0 0 0 .0`; `I recommend the above appropriation in the amount of $6,000.00`). What stands under `THE FOLLOWING MATTER WAS INTRODUCED, READ, AND DEFERRED:` is another ordinance of the same series, item 81: `transferring $6,525.00 from City Council, Professional Fees-Consulting and appropriating $6,252.00 to Parks and Recreation for Camp at Legion Field.,” be deferred to the regular meeting on Tuesday, April 26, 2022`
+
+held_out clip 1541 vote 2575 item 24 (id 52799): consent stretch 0.246, no-vote stretch 1.000, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution authorizing the Mayor to execute and deliver an agreement with ASL Creative in an amount not to exceed $14,999.00`
+
+held_out clip 1542 vote 2565 item 12 (id 10071): consent stretch 0.475, no-vote stretch 0.998, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:` `A Resolution ... authorizing the Mayor to execute and deliver an Agreement with Jones Valley Urban Farm d/b/a Jones Valley Teaching Farm ... be referred to the Budget and Finance Committee.`
+
+held_out clip 1605 vote 2320 item 4 (id 8484): consent stretch 0.212, no-vote stretch 0.917, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER WAS REFERRED TO THE PUBLIC SAFETY
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS REFERRED TO THE PUBLIC SAFETY COMMITTEE:` `“A Resolution relative to the application of Derrick Laron Bell for a Towing Service License ...,” be referred to the Public Safety Committee.`
+
+held_out clip 1609 vote 2309 item 6 (id 8387): consent stretch 0.435, no-vote stretch 0.981, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER WAS DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS DEFERRED:` `“A Resolution authorizing the Mayor to execute and deliver an agreement with the Birmingham Board of Education, in an amount not to exceed $112,727.00 ...” be deferred to the regular meeting on Tuesday, November 29, 2022`
+
+reserve clip 449 vote 9699 item 10 (id 52123): consent stretch 0.305, no-vote stretch 0.998, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution revoking the Outdoor Café Permit issued to Five Points Grill, 1035 South 20th Street`
+
+reserve clip 456 vote 9603 item 4 (id 51839): consent stretch 0.481, no-vote stretch 0.959, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER WAS DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER WAS DEFERRED:` `“A Resolution relative to the application of F & M Store Inc. for the transfer of an Off Premise Beer and Wine License ...” be deferred to the regular meeting on Tuesday, April 20, 2010`
+
+reserve clip 976 vote 5536 item 36 (id 31704): consent stretch 0.481, no-vote stretch 0.624, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:` `A Resolution approving payment to Cumulus-Birmingham, Chicago, Illinois, in the amount of $9,500.00 ... be deferred to the regular meeting on Tuesday, June 21, 2016`
+
+reserve clip 995 vote 5380 item 8 (id 30636): consent stretch 0.433, no-vote stretch 0.999, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“An Ordinance ... authorizing the Mayor to execute a Cost Sharing Agreement between the City of Birmingham and the Birmingham 911 Emergency Communications District ... be deferred to the regular meeting on Tuesday, September 20, 2016`
+
+reserve clip 995 vote 5380 item 9 (id 30637): consent stretch 0.237, no-vote stretch 0.996, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` `A Resolution authorizing the Mayor to enter into an original Construction Agreement with the State of Alabama ... for Project No. STPBH-UR14(605)`
+
+reserve clip 995 vote 5380 item 13 (id 30638): consent stretch 0.361, no-vote stretch 0.966, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“A Resolution approving an agreement with ADAH International, Inc., in an amount not to exceed $150,000.00 ... be deferred to the regular meeting on Tuesday, September 27, 2016`
+
+reserve clip 995 vote 5380 item 14 (id 30639): consent stretch 0.317, no-vote stretch 0.963, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“A Resolution appointing Leslie Patton and Associates (“LPA”) to conduct planning and advisory services ... be deferred to the regu[lar meeting]`
+
+reserve clip 1521 vote 2704 item 1 (id 10908): consent stretch 0.295, no-vote stretch 0.885, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“A Resolution relative to the application of Montego Temple for the transfer of a Lounge Retail Liquor Class I License ...”, be deferred to the regular meeting on Tuesday, February 1, 2022`
+
+reserve clip 1521 vote 2704 item 2 (id 10909): consent stretch 0.338, no-vote stretch 0.846, the last stretch (the foot)
+  heading: THE FOLLOWING MATTER(S) WERE DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTER(S) WERE DEFERRED:` `“A Resolution relative to the application of Montego Temple for a Division I Dance Permit ...”, be deferred to the regular meeting on Tuesday, February 1, 2022`
+
+reserve clip 1531 vote 2648 item 47 (id 10559): consent stretch 0.429, no-vote stretch 0.564, between two votes, no word of disposition
+  heading: (before any heading of the stretch)
+  read: not read (no disposal is printed). the stretch between two votes is an emergency-purchase memorandum (`Re: Emergency Request – IMS Tax Tables License`), which holds the stock words of the expense-accounts item at 0.564 and says nothing of it; no word of disposition; whether the consent agenda adopted the expense accounts was not read
+
+reserve clip 1581 vote 2409 item 39 (id 9054): consent stretch 0.392, no-vote stretch 0.877, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. printed twice: `THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND DEFERRED:` `“A Resolution authorizing the Mayor to execute ... a management agreement with the Jazz Hall of Fame of Alabama, Inc. ...“ deferred to the regular meeting on Tuesday, September 13, 2022`, and again under `NOTE: The following matters were withdrawn:`
+
+reserve clip 1597 vote 2372 item 7 (id 8721): consent stretch 0.479, no-vote stretch 0.947, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` `A Resolution relative to the application of Slice, LLC for a Special Events Retail License 140 to be used at Breakin Bread 2022`
+
+reserve clip 1599 vote 2352 item 15 (id 8661): consent stretch 0.256, no-vote stretch 0.998, the last stretch (the foot)
+  heading: THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:` `“A Resolution approving and authorizing the Mayor to execute ... a Housing Investment Partnerships Program and Development Agreement ...,” be deferred to the regular meeting on Tuesday, October 25, 2022`
+
+reserve clip 1599 vote 2352 item 18 (id 8663): consent stretch 0.281, no-vote stretch 0.998, the last stretch (the foot)
+  heading: THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:
+  read: not adopted by the consent agenda's vote. `THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:` `“A Resolution approving and authorizing the Mayor to execute ... a Community Development Block Grant (CDBG) small business loan in the amount of $30,730.91 ...,” be deferred to the regular meeting on Tuesday, October 25, 2022`
+
+reserve clip 1599 vote 2352 item 36 (id 8666): consent stretch 0.336, no-vote stretch 0.838, the last stretch (the foot)
+  heading: NOTE: The following matters were withdrawn:
+  read: not adopted by the consent agenda's vote. `NOTE: The following matters were withdrawn:` ... `A Resolution accepting the bid of SHI International Corporation, Philadelphia, Pennsylvania, for SeeClickFix`
+
+The two consent misses the pilot's samples hold:
+  clip 474 item 4: final sample, row 5 (stored vote 9503), `wrong` in the operator's column: a candidate above, under `THE FOLLOWING MATTERS WERE DEFERRED:`
+  clip 1532 item 27: second tuning sample, row 8: the judgment in favor of Sharon Alexander. The minutes print it only after the last ordinance's declaration, with no vote, under `The following was read by the City Clerk:` (`Pursuant to the provisions of §2-3-27 ... to pay the judgment rendered in favor of the Plaintiff in the lawsuit of Sharon Alexander Et AL v. City of Birmingham`). That line says the matter was read, not what was done with it; it is mixed case and no heading of disposition, and the stretch holds no word of disposition, so the item is no candidate by the list above

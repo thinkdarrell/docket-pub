@@ -1,0 +1,110 @@
+# Plan birmingham-vote-linking-fixes, M6: the rehearsal sample's draw, its check by program, and what the held meetings hold.
+# Counts, classes, years, sizes and hashes only. No row, vote id, clip, item or word of the minutes is printed, and the
+# session opened none of the sample's three files. 2009 and 2014 are left out by program in every figure.
+
+## 1. The draw (m6-scripts/01-draw.sh, run once; what it printed)
+
+HEAD 3585c5a; git status --short -- src scripts tests: 0 lines
+sha256 of src/docket/analysis/vote_item_match.py: 57220f5f2d5b71fa00ae48c97c532af7fcb9ccedfdab39dd634b4d214e05104f
+sha256 of src/docket/analysis/vote_passage.py: 51342220b319ef8da428fac1e99acb79078b766a323e3627dbdb085dc1e2263b
+sha256 of docs/research/2026-12-29-vote-linking-fixes/conventions.txt: 0f49c7b174192f7297f4f3fc11532d374fccc53d24465eb4f6de84b887616638
+input $NEW/out/proposed-links-tuning.jsonl: lines=1313 sha256=490099804cf27e8607508d76dbf4c25016f89c3d04d24f8f0ec9d30d995026bd
+input $NEW/out/items-tuning.jsonl: lines=5860 sha256=84332914cdf885d2cd8921e6772af1cb7c48798236f9758943ddd6a7842d1d0a
+--- the draw: sample-links --class tuning --key fixes-rehearsal-1 --per-method 20 --method-size consent_section=30 --consent-per-vote 2 --unlinked-per-year 10 --all-no-item --year 2013 --year 2018 --year 2021 --words-shown 1500 --out $NEW/out/rehearsal-sample
+lines=1313 of clips left out=0 of years not named=690 of votes passed over=0
+consent_section: links=2458 drawn=30 short of 30=0
+amount: links=97 drawn=20 short of 20=0
+case_number: links=58 drawn=20 short of 20=0
+cited_number: links=11 drawn=11 short of 20=9
+text: links=204 drawn=20 short of 20=0
+amount+order: links=0 drawn=0 short of 20=20
+case_number+order: links=0 drawn=0 short of 20=20
+cited_number+order: links=0 drawn=0 short of 20=20
+text+order: links=1 drawn=1 short of 20=19
+text+series: links=5 drawn=5 short of 20=15
+consent_section: votes=58 with a link drawn=23 most links drawn of one vote=2 (at most 2)
+2013: votes left unlinked=71 drawn=10 short of 10=0
+2018: votes left unlinked=71 drawn=10 short of 10=0
+2021: votes left unlinked=29 drawn=10 short of 10=0
+no_item: votes=18 drawn=18
+tuning: meetings=59 with a row=51
+rows=155 links=107 votes with no link=48
+wrote: $NEW/out/rehearsal-sample-blind.md rows=155
+wrote: $NEW/out/rehearsal-sample-blind.tsv rows=155
+wrote: $NEW/out/rehearsal-sample.tsv rows=155
+exit=0
+second run: rehearsal-sample-blind.md is byte for byte the first
+second run: rehearsal-sample-blind.tsv is byte for byte the first
+second run: rehearsal-sample.tsv is byte for byte the first
+wrote $NEW/out/rehearsal-sample-blind.md: bytes=1256867 lines=9359 sha256=f1d0d846b95f6bdd2d164288c2d05551e90d8646b5864fc1a866deed24c82c14
+wrote $NEW/out/rehearsal-sample-blind.tsv: bytes=4790 lines=156 sha256=2062dc90e6ad82c40ed834ad67d728cd2fea8b22b797c7ed79e326491217f9c8
+wrote $NEW/out/rehearsal-sample.tsv: bytes=11488 lines=156 sha256=1c8ea0f87de45df905e4838794bbeb282d9fbb774700d0a061d3e48632cf6d49
+
+## 2. The sample checked by program (m6-scripts/02-check.py)
+
+rows: keyed=155 blind=155
+the two tables hold the same rows in one order, numbered from 1: yes
+meetings with a row: 51; by class (the arithmetic of the clip id, and meetings.txt agrees): tuning=51
+rows by year: 2013=45 2018=55 2021=55; rows of 2009 or 2014: 0
+meetings with a row by year: 2013=13 2018=18 2021=20
+tuning meetings of the three years in meetings.txt (with or without votes): 2013=20 2018=23 2021=59
+links=107 votes with no link=48 (proposed unlinked=30, proposed no_item=18)
+rows by stratum: 2013=10 2018=10 2021=10 amount=20 case_number=20 cited_number=11 consent_section=30 no_item=18 text=20 text+order=1 text+series=5
+links by method: amount=20 case_number=20 cited_number=11 consent_section=30 text=20 text+order=1 text+series=5
+2013: rows=45 links=35 (amount=8 case_number=5 cited_number=8 consent_section=4 text=7 text+order=1 text+series=2) | proposed unlinked=10 | proposed no_item=0 | meetings=13
+2018: rows=55 links=41 (amount=4 case_number=10 cited_number=2 consent_section=16 text=7 text+series=2) | proposed unlinked=10 | proposed no_item=4 | meetings=18
+2021: rows=55 links=31 (amount=8 case_number=5 cited_number=1 consent_section=10 text=6 text+series=1) | proposed unlinked=10 | proposed no_item=14 | meetings=20
+consent rows=30, of 23 consent votes in 23 meetings; most rows of one consent vote=2; consent votes by year: 2013=4 2018=12 2021=7
+blind rows that ask about one item=30, that ask which item=125
+distinct votes=148; votes with more than one row=7
+rows of one meeting: fewest=1 median=3 most=8
+nothing is filled in: the blind table's item, quote and note and the keyed file's proposed, quote, operator and operator_note are empty on every row
+the sheet: bytes=1256867 | its 155 rows=379459 bytes (longest row=4271, median=2302) | the items of its 51 meetings=876641 bytes (longest=32866)
+meetings with a row and no `Items of clip` section in the sheet: 0
+blocks of the sheet cut to their first and last 1500 characters: 43, holding 211162 characters not shown (the most in one block=37366)
+set A: batches=5; rows a batch: 39 37 38 36 5; bytes a batch (its rows + its meetings' items at 170 characters): 100876+95055 93943+145856 81763+85545 90472+133687 12405+20334
+set B: batches=5; rows a batch: 35 35 35 35 15; bytes a batch (its rows + its meetings' items at 170 characters): 85118+110779 76493+150494 97097+74120 85293+118952 35458+26132
+the blind sheet and the blind table hold no name of a method, a reason, a proposal or a stratum: yes
+$NEW/out/rehearsal-sample-blind.md: bytes=1256867 lines=9359 sha256=f1d0d846b95f6bdd2d164288c2d05551e90d8646b5864fc1a866deed24c82c14
+$NEW/out/rehearsal-sample-blind.tsv: bytes=4790 lines=156 sha256=2062dc90e6ad82c40ed834ad67d728cd2fea8b22b797c7ed79e326491217f9c8
+$NEW/out/rehearsal-sample.tsv: bytes=11488 lines=156 sha256=1c8ea0f87de45df905e4838794bbeb282d9fbb774700d0a061d3e48632cf6d49
+
+## 3. What the meetings of 2013, 2018 and 2021 hold, by class (m6-scripts/03-held-counts.py; sums only)
+
+held_out: lines=905 of 2009 and 2014, passed over=442 | of the three years: votes=463 meetings=38 link=289 no_item=5 unlinked=169
+held_out: links by method: consent_section=1590 amount=87 case_number=36 cited_number=8 text=113 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=6
+held_out: votes linked by method: consent_section=37 amount=87 case_number=36 cited_number=8 text=113 amount+order=0 case_number+order=0 cited_number+order=0 text+order=2 text+series=6
+held_out: consent links with at most 3 of one consent vote=111
+held_out 2013: votes=163 meetings=14 unlinked=71 no_item=1 | links: consent_section=572 amount=24 case_number=9 cited_number=3 text=42
+held_out 2018: votes=252 meetings=17 unlinked=89 no_item=1 | links: consent_section=721 amount=59 case_number=18 cited_number=4 text=57 text+order=2 text+series=5
+held_out 2021: votes=48 meetings=7 unlinked=9 no_item=3 | links: consent_section=297 amount=4 case_number=9 cited_number=1 text=14 text+series=1
+reserve: lines=850 of 2009 and 2014, passed over=384 | of the three years: votes=466 meetings=37 link=308 no_item=17 unlinked=141
+reserve: links by method: consent_section=1668 amount=71 case_number=42 cited_number=6 text=140 amount+order=0 case_number+order=0 cited_number+order=0 text+order=9 text+series=4
+reserve: votes linked by method: consent_section=36 amount=71 case_number=42 cited_number=6 text=140 amount+order=0 case_number+order=0 cited_number+order=0 text+order=9 text+series=4
+reserve: consent links with at most 3 of one consent vote=108
+reserve 2013: votes=218 meetings=14 unlinked=92 no_item=12 | links: consent_section=550 amount=22 case_number=17 cited_number=5 text=48 text+order=5 text+series=4
+reserve 2018: votes=98 meetings=9 unlinked=38 no_item=1 | links: consent_section=578 amount=8 case_number=11 text=27 text+order=4
+reserve 2021: votes=150 meetings=14 unlinked=11 no_item=4 | links: consent_section=540 amount=41 case_number=14 cited_number=1 text=65
+held_out and reserve together: lines=1755 of 2009 and 2014, passed over=826 | of the three years: votes=929 meetings=75 link=597 no_item=22 unlinked=310
+held_out and reserve together: links by method: consent_section=3258 amount=158 case_number=78 cited_number=14 text=253 amount+order=0 case_number+order=0 cited_number+order=0 text+order=11 text+series=10
+held_out and reserve together: votes linked by method: consent_section=73 amount=158 case_number=78 cited_number=14 text=253 amount+order=0 case_number+order=0 cited_number+order=0 text+order=11 text+series=10
+held_out and reserve together: consent links with at most 3 of one consent vote=219
+held_out and reserve together 2013: votes=381 meetings=28 unlinked=163 no_item=13 | links: consent_section=1122 amount=46 case_number=26 cited_number=8 text=90 text+order=5 text+series=4
+held_out and reserve together 2018: votes=350 meetings=26 unlinked=127 no_item=2 | links: consent_section=1299 amount=67 case_number=29 cited_number=4 text=84 text+order=6 text+series=5
+held_out and reserve together 2021: votes=198 meetings=21 unlinked=20 no_item=7 | links: consent_section=837 amount=45 case_number=23 cited_number=2 text=79 text+series=1
+the final sample's sizes (the plan's M9) against what the held meetings of the three years hold:
+  consent_section: asked 100, there are 3258 (219 under the cap of 3 a consent vote): drawn 100; 20 rows or more
+  text: asked 60, there are 253: drawn 60; 20 rows or more
+  amount: asked 40, there are 158: drawn 40; 20 rows or more
+  case_number: asked 40, there are 78: drawn 40; 20 rows or more
+  cited_number: asked 40, there are 14: drawn 14; UNDER 20 rows
+  text+order: asked 40, there are 11: drawn 11; UNDER 20 rows
+  text+series: asked 40, there are 10: drawn 10; UNDER 20 rows
+  other methods: amount+order=0 case_number+order=0 cited_number+order=0
+tuning (what the rehearsal sample was drawn from): lines=1313 of 2009 and 2014, passed over=690 | of the three years: votes=623 meetings=59 link=434 no_item=18 unlinked=171
+tuning (what the rehearsal sample was drawn from): links by method: consent_section=2458 amount=97 case_number=58 cited_number=11 text=204 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=5
+tuning (what the rehearsal sample was drawn from): votes linked by method: consent_section=58 amount=97 case_number=58 cited_number=11 text=204 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1 text+series=5
+tuning (what the rehearsal sample was drawn from): consent links with at most 3 of one consent vote=174
+tuning (what the rehearsal sample was drawn from) 2013: votes=212 meetings=16 unlinked=71 no_item=0 | links: consent_section=424 amount=22 case_number=14 cited_number=8 text=78 text+order=1 text+series=2
+tuning (what the rehearsal sample was drawn from) 2018: votes=193 meetings=21 unlinked=71 no_item=4 | links: consent_section=1134 amount=33 case_number=20 cited_number=2 text=40 text+series=2
+tuning (what the rehearsal sample was drawn from) 2021: votes=218 meetings=22 unlinked=29 no_item=14 | links: consent_section=900 amount=42 case_number=24 cited_number=1 text=86 text+series=1

@@ -1,0 +1,53 @@
+ok: view.py prints the rows asked for and no other
+ok: view.py --rows-of names the rows of a meeting
+ok: items.py lists a meeting's items as the sheet has them
+ok: items.py gives the items that hold every word given
+ok: mins.py shows where a pattern stands and between which tallies
+ok: mins.py --tallies gives each tally
+ok: mins.py --tallies numbers a tally by the sheet's index and gives no number to an `Ayes:` label that is no tally
+ok: mins.py places a pattern by the tallies of the index alone
+ok: mins.py says when a place is after the last tally
+ok: mins.py reads a space in a pattern as any white space, a line end included
+ok: mins.py takes an option before the clip or after it
+ok: mins.py --at gives the minutes from an offset
+ok: items.py takes --full before the clip or after it
+ok: items.py looks for a word at the start of a word, not inside one
+ok: items.py finds a word whatever its capitals and says what it searched
+ok: an aid takes the three shared arguments given as one word
+ok: mins.py takes the three shared arguments given as one word
+ok: the shared arguments given as one word are held to the classes as before
+ok: view.py prints whole rows up to its limit and names the rows not shown
+ok: view.py always prints the first row asked for
+ok: view.py under its limit prints every row and no such line
+ok: --log adds one line a call: the time, the aid, and its own arguments without the shared ones
+ok: --log refuses a file of the sample
+ok: mins.py --key-lines gives the lines with a heading, a motion, a tally or an amount, each with its offset
+ok: mins.py --agenda searches the agenda's text
+ok: mins.py refuses a meeting that has no row in the sample
+ok: an aid refuses a sample that holds a meeting of a class not given
+ok: an aid refuses tuning beside a held class
+ok: an aid refuses a sheet that is not a blind sheet (the keyed file)
+ok: put.py writes a reading whose quotation stands in the minutes, a line end read as a space
+ok: put.py refuses a row outside the reader's batch
+ok: put.py refuses a quotation that does not stand in the minutes of the row's meeting
+ok: put.py refuses a quotation of another meeting's minutes
+ok: put.py refuses an empty quotation
+ok: put.py refuses a quotation over 200 characters
+ok: put.py takes yes or no on a row that asks about one item
+ok: put.py takes a printed number or none on a row that asks which item
+ok: put.py refuses an answer that is no printed number
+ok: put.py writes a second row into the same file
+ok: put.py writes a row again in place of its first reading
+ok: the reader's file holds the nine columns of the blind table and its rows alone
+ok: put.py --list says which rows of the batch are read
+ok: put.py refuses to write into a file that holds another batch's rows
+ok: put.py refuses a batch that names a row the sample does not hold
+ok: put.py refuses to write over sample-blind.tsv
+ok: put.py refuses to write over sample-blind.md
+ok: put.py refuses to write over sample.tsv
+ok: nothing was written to another reader's file or to the sample
+ok: batches.py puts every row in one batch of each set, splits no meeting, and orders the two sets differently
+ok: batches.py fills a batch up to its size
+ok: batches.py names no clip
+ok: merge-readings takes two readers' files as put.py wrote them
+52 checks, 52 ok

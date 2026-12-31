@@ -1989,3 +1989,303 @@ def test_script_requeue_needs_a_queued_file_to_write_and_one_mode(applied, capsy
     # --list needs no queued file.
     assert _script_main()([*base, "--list"]) == 0
     assert "queued=-" in capsys.readouterr().out
+
+
+# --- a meeting with no stored item (plan `birmingham-vote-linking-fixes`, M1) -----
+#
+# `--insert-empty` gives such a meeting every item its agenda prints. It is off
+# unless asked for, and without it the plan, the printed lines and the saved
+# plan file are what they were before the argument existed.
+
+# The keys a plan's totals and a meeting's entry held before `insert_empty` existed.
+_TOTALS_KEYS = [
+    "meetings", "meetings_planned", "meetings_skipped", "rows_by_outcome", "rows_to_change",
+    "rows_to_change_by_year", "items_to_insert", "columns_to_change", "values_to_become_empty", "hearings",
+    "merge_groups", "merge_rows_to_retire", "ai_rerun_rows", "ai_rerun_rows_by_status", "before_ai_rerun_rows",
+    "before_ai_rerun_rows_by_status", "description_bytes_to_add", "marker_rows", "unmatched_rows", "unmatched_share",
+]
+_ENTRY_KEYS = ["meeting_id", "clip", "date", "status", "reason", "rows_by_outcome", "changes", "unmatched",
+               "inserts", "merge_groups"]
+
+
+@pytest.fixture
+def empty(clean, tmp_path):
+    """A council meeting with no stored item whose agenda prints three, one of them consent;
+    four more with none (no marker in the agenda, a number printed twice, no fetch made, a
+    failed fetch); and one that has player rows."""
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    s: dict = {"cache": cache}
+    with db_cursor() as cur:
+        city = _city(cur, SLUG)
+        s["none"] = _meeting(cur, city, "1710", date(2024, 4, 2))
+        (cache / "1710.txt").write_text(_agenda([
+            ("1", "", _title(1), MAYOR), ("2", "CONSENT ", _title(2), MAYOR), ("3", "", _title(3), MAYOR)]))
+        s["no_marker"] = _meeting(cur, city, "1711", date(2024, 4, 9))
+        (cache / "1711.txt").write_text("REGULAR MEETING OF THE COUNCIL\nMINUTES NOT READY\n")
+        stored = s["stored"] = _meeting(cur, city, "1712", date(2024, 4, 16))
+        (cache / "1712.txt").write_text(_agenda([("1", "", _title(1), MAYOR), ("2", "CONSENT ", _title(2), MAYOR)]))
+        s["s1"] = _player(cur, stored, "ITEM 1.", _title(1))
+        s["s2"] = _player(cur, stored, "CONSENT ITEM 2.", _title(2), consent=True)
+        s["twice"] = _meeting(cur, city, "1713", date(2024, 4, 23))
+        (cache / "1713.txt").write_text(_agenda([("1", "", _title(1), MAYOR), ("1", "", _title(2), MAYOR)]))
+        s["not_fetched"] = _meeting(cur, city, "1714", date(2024, 4, 30))
+        s["fetch_failed"] = _meeting(cur, city, "1715", date(2024, 5, 7))
+        (cache / "1715.skip").write_text("fetch failed: 404 Client Error\n")
+    return s
+
+
+def _plan_empty(s: dict, **more) -> dict:
+    from docket.services.agenda_text import plan_window
+
+    return plan_window(SLUG, SINCE, UNTIL, s["cache"], **more)
+
+
+def _meeting_rows(meeting_id: int) -> list[dict]:
+    with db_cursor() as cur:
+        cur.execute(
+            """SELECT external_id, item_number, title, description, is_consent, sponsor,
+                      video_timestamp_seconds, processing_status::text AS status
+                 FROM agenda_items WHERE meeting_id = %s ORDER BY id""", (meeting_id,))
+        return [dict(row) for row in cur.fetchall()]
+
+
+def test_plan_without_insert_empty_skips_a_meeting_with_no_stored_item(empty):
+    plan = _plan_empty(empty)
+    entry = _by_clip(plan)["1710"]
+    assert (entry["status"], entry["reason"], entry["inserts"], entry["changes"]) == (
+        "skipped", "no stored items", [], [])
+    # Every meeting with no stored item whose agenda is cached is skipped for that, before its agenda is parsed.
+    assert {m["clip"]: m["reason"] for m in plan["meetings"]} == {
+        "1710": "no stored items", "1711": "no stored items", "1712": None, "1713": "no stored items",
+        "1714": "not fetched", "1715": "fetch failed"}
+    assert plan["totals"]["meetings_skipped"] == {"no stored items": 3, "not fetched": 1, "fetch failed": 1}
+    assert (plan["totals"]["meetings_planned"], plan["totals"]["items_to_insert"]) == (1, 0)
+    # The plan is the one the code gave before the argument existed: no new key anywhere.
+    assert list(plan["totals"]) == _TOTALS_KEYS
+    assert all(list(m) == _ENTRY_KEYS for m in plan["meetings"])
+    # And the argument given as False is the argument not given.
+    assert _plan_empty(empty, insert_empty=False) == plan
+
+
+def test_plan_with_insert_empty_gives_a_meeting_with_no_stored_item_every_item_its_agenda_prints(empty):
+    plan = _plan_empty(empty, insert_empty=True)
+    entry = _by_clip(plan)["1710"]
+    assert (entry["status"], entry["reason"], entry["whole_agenda"]) == ("planned", None, True)
+    assert entry["changes"] == [] and entry["unmatched"] == [] and entry["merge_groups"] == []
+    assert entry["rows_by_outcome"] == {}
+    assert [(i["external_id"], i["item_number"], i["is_consent"]) for i in entry["inserts"]] == [
+        ("agenda-1710-1", "1", False), ("agenda-1710-2", "2", True), ("agenda-1710-3", "3", False)]
+    # Each insert is the row ingest would store for the parsed item.
+    for n, insert in zip((1, 2, 3), entry["inserts"]):
+        expected = enrich_agenda_item(_title(n), _title(n) + MAYOR, n == 2)
+        assert insert["title"] == (expected["clean_title"] or _title(n))
+        assert insert["description"] == _title(n) + MAYOR
+        assert (insert["dollars_amount"], insert["topic"]) == (expected["dollars_amount"], expected["topic"])
+    totals = plan["totals"]
+    assert (totals["meetings"], totals["meetings_planned"], totals["meetings_given_items"]) == (6, 2, 1)
+    assert totals["items_to_insert"] == 3
+    # No stored row was compared, so the unmatched share has nothing new in it.
+    assert (totals["marker_rows"], totals["unmatched_rows"], plan["stop"]) == (2, 0, False)
+    assert totals["meetings_skipped"] == {
+        "no marker found in the text": 1, "number twice in PDF": 1, "not fetched": 1, "fetch failed": 1}
+
+
+def test_apply_of_a_whole_agenda_inserts_its_items_and_a_second_plan_has_nothing_left(empty, tmp_path):
+    s = empty
+    path = tmp_path / "applied.jsonl"
+    plan = _plan_empty(s, insert_empty=True)
+    said: list[str] = []
+    first = _apply(plan, path, said)
+    # Three for the meeting with none; the meeting of player rows had its two rows' text written.
+    assert (first["inserted"], first["updated"]) == (3, 2)
+    assert "2024-04-02 clip 1710 updated=0 inserted=3 left alone by the guard=0" in said
+    rows = _meeting_rows(s["none"])
+    assert [(r["external_id"], r["item_number"], r["is_consent"]) for r in rows] == [
+        ("agenda-1710-1", "1", False), ("agenda-1710-2", "2", True), ("agenda-1710-3", "3", False)]
+    assert [r["description"] for r in rows] == [_title(n) + MAYOR for n in (1, 2, 3)]
+    # As any item the apply inserts: no video time, and new to the item pipeline.
+    assert {(r["video_timestamp_seconds"], r["status"]) for r in rows} == {(None, "pending")}
+    line = next(line for line in _lines(path) if line["clip"] == "1710")
+    assert len(line["inserted"]) == 3 and line["updated"] == []
+    # The meetings that were skipped were given nothing.
+    for key in ("no_marker", "twice", "not_fetched", "fetch_failed"):
+        assert _meeting_rows(s[key]) == []
+
+    # Read again: the meeting now has rows, and they hold what the agenda prints.
+    again = _plan_empty(s, insert_empty=True)
+    entry = _by_clip(again)["1710"]
+    assert (entry["status"], entry["inserts"], entry["changes"]) == ("planned", [], [])
+    assert "whole_agenda" not in entry
+    assert entry["rows_by_outcome"] == {"pdf_row": 3}
+    assert (again["totals"]["meetings_given_items"], again["totals"]["items_to_insert"],
+            again["totals"]["rows_to_change"]) == (0, 0, 0)
+    second = _apply(again, path)
+    assert (second["inserted"], second["updated"], second["meetings"]) == (0, 0, [])
+    assert _meeting_rows(s["none"]) == rows
+
+    # The first plan again, as it was read before the write: the insert meets the rows and adds none.
+    third = _apply(plan, path)
+    assert third["inserted"] == 0 and _meeting_rows(s["none"]) == rows
+
+
+def test_a_meeting_with_no_stored_item_and_no_marker_in_its_agenda_is_still_skipped(empty):
+    plan = _plan_empty(empty, insert_empty=True)
+    entry = _by_clip(plan)["1711"]
+    assert (entry["status"], entry["reason"], entry["inserts"]) == ("skipped", "no marker found in the text", [])
+    assert "whole_agenda" not in entry
+
+
+def test_a_meeting_that_has_stored_rows_is_planned_the_same_with_and_without_insert_empty(empty):
+    with_, without = _plan_empty(empty, insert_empty=True), _plan_empty(empty)
+    assert _by_clip(with_)["1712"] == _by_clip(without)["1712"]
+    assert _by_clip(with_)["1712"]["status"] == "planned" and len(_by_clip(with_)["1712"]["changes"]) == 2
+    assert list(_by_clip(with_)["1712"]) == _ENTRY_KEYS
+
+
+def test_every_meeting_of_the_seeded_city_but_the_one_with_no_stored_item_is_planned_the_same(seeded):
+    from docket.services.agenda_text import plan_window
+
+    with_ = plan_window(SLUG, SINCE, UNTIL, seeded["cache"], insert_empty=True)
+    without = _plan(seeded)
+    assert [m["clip"] for m in with_["meetings"]] == [m["clip"] for m in without["meetings"]]
+    for clip, entry in _by_clip(with_).items():
+        if clip != "1654":
+            assert entry == _by_clip(without)[clip], clip
+    assert (_by_clip(without)["1654"]["status"], _by_clip(with_)["1654"]["status"]) == ("skipped", "planned")
+    # The totals differ by that meeting alone: one more planned, its one item, and the new count.
+    changed = {k for k in without["totals"] if with_["totals"][k] != without["totals"][k]}
+    assert changed == {"meetings_planned", "meetings_skipped", "items_to_insert"}
+    assert with_["totals"]["meetings_given_items"] == 1 and with_["totals"]["items_to_insert"] == 2
+
+
+def test_with_insert_empty_an_agenda_that_prints_a_number_twice_is_skipped_as_any_other(empty):
+    entry = _by_clip(_plan_empty(empty, insert_empty=True))["1713"]
+    assert (entry["status"], entry["reason"], entry["inserts"]) == ("skipped", "number twice in PDF", [])
+
+
+def test_with_insert_empty_a_meeting_whose_agenda_is_not_cached_keeps_its_reason(empty):
+    by_clip = _by_clip(_plan_empty(empty, insert_empty=True))
+    assert (by_clip["1714"]["reason"], by_clip["1715"]["reason"]) == ("not fetched", "fetch failed")
+    assert by_clip["1714"]["inserts"] == [] and by_clip["1715"]["inserts"] == []
+
+
+def test_plan_with_insert_empty_writes_nothing(empty):
+    before = _checksum()
+    _plan_empty(empty, insert_empty=True)
+    assert _checksum() == before
+
+
+@pytest.mark.parametrize("command", ["dry-run", "apply"])
+def test_script_help_names_insert_empty(capsys, command):
+    with pytest.raises(SystemExit) as exit_:
+        _script_main()([command, "--help"])
+    assert exit_.value.code == 0
+    assert "--insert-empty" in capsys.readouterr().out
+
+
+def test_script_dry_run_with_insert_empty_prints_each_meeting_given_items(empty, tmp_path, capsys):
+    before = _checksum()
+    out = tmp_path / "plan.jsonl"
+    assert _script_main()(["dry-run", *_window_args(empty), "--insert-empty", "--out", str(out)]) == 0
+    assert _checksum() == before
+    lines = capsys.readouterr().out.splitlines()
+    assert "planned=2 skipped=4" in lines and "items to insert=3" in lines
+    at = lines.index("meetings with no stored item given the agenda's items=1 items=3")
+    assert lines[at + 1] == "  clip 1710 2024-04-02 items=3 consent=1"
+    assert lines[at + 2] == "nothing written" and lines[-1] == "nothing written"
+    assert "skipped, no stored items=3" not in lines
+    saved = [json.loads(line) for line in out.read_text().splitlines()]
+    assert saved[0]["totals"]["meetings_given_items"] == 1
+    given = next(line for line in saved[1:] if line["clip"] == "1710")
+    assert given["whole_agenda"] is True and len(given["inserts"]) == 3
+
+
+def test_script_dry_run_with_insert_empty_and_no_such_meeting_prints_zero(seeded, capsys):
+    with db_cursor() as cur:
+        cur.execute("DELETE FROM meetings WHERE id = %s", (seeded["no_items"],))
+    assert _script_main()(["dry-run", *_window_args(seeded), "--insert-empty"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[-2:] == ["meetings with no stored item given the agenda's items=0 items=0", "nothing written"]
+
+
+def test_script_without_insert_empty_does_what_it_did(empty, tmp_path, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    calls: list[tuple] = []
+    real = agenda_text.plan_window
+
+    def recording(*args, **kwargs):
+        calls.append((len(args), kwargs))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(agenda_text, "plan_window", recording)
+    s = empty
+    out, path = tmp_path / "plan.jsonl", tmp_path / "applied.jsonl"
+    assert _script_main()(["dry-run", *_window_args(s), "--out", str(out)]) == 0
+    printed = capsys.readouterr().out
+    assert "skipped, no stored items=3" in printed.splitlines()
+    assert "skipped: 2024-04-02 clip 1710 no stored items" in printed.splitlines()
+    assert "items to insert=0" in printed.splitlines()
+    assert "meetings with no stored item" not in printed
+    # The saved plan holds the keys it held, and no other.
+    saved = [json.loads(line) for line in out.read_text().splitlines()]
+    assert list(saved[0]["totals"]) == _TOTALS_KEYS
+    assert all(list(line) == ["kind", *_ENTRY_KEYS] for line in saved[1:])
+
+    assert _script_main()([*_apply_args(s, path), "--yes"]) == 0
+    printed = capsys.readouterr().out
+    assert "meetings with no stored item" not in printed
+    assert "meetings applied=1 faulted=0 rows updated=2 items inserted=0 rows left alone by the guard=0" in printed
+    assert _meeting_rows(s["none"]) == [] and [line["clip"] for line in _lines(path)] == ["1712"]
+    # The service is called as it was called before the argument existed: four values and no name.
+    assert calls == [(4, {}), (4, {})]
+
+
+def test_script_passes_insert_empty_on_only_when_given(empty, tmp_path, capsys, monkeypatch):
+    from docket.services import agenda_text
+
+    calls: list[tuple] = []
+    real = agenda_text.plan_window
+
+    def recording(*args, **kwargs):
+        calls.append((len(args), kwargs))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(agenda_text, "plan_window", recording)
+    assert _script_main()(["dry-run", *_window_args(empty), "--insert-empty"]) == 0
+    assert _script_main()([*_apply_args(empty, tmp_path / "applied.jsonl"), "--insert-empty"]) == 0
+    assert calls == [(4, {"insert_empty": True}), (4, {"insert_empty": True})]
+
+
+def test_script_apply_with_insert_empty_writes_only_with_yes_and_a_second_apply_inserts_nothing(empty, tmp_path, capsys):
+    s = empty
+    path = tmp_path / "applied.jsonl"
+    before = _checksum()
+    assert _script_main()([*_apply_args(s, path), "--insert-empty"]) == 0
+    assert _checksum() == before and not path.exists()
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[-3:] == ["meetings with no stored item given the agenda's items=1 items=3",
+                          "  clip 1710 2024-04-02 items=3 consent=1", "nothing written; --yes writes"]
+
+    assert _script_main()([*_apply_args(s, path), "--insert-empty", "--yes"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "meetings with no stored item given the agenda's items=1 items=3" in lines
+    assert "2024-04-02 clip 1710 updated=0 inserted=3 left alone by the guard=0" in lines
+    assert "meetings applied=2 faulted=0 rows updated=2 items inserted=3 rows left alone by the guard=0" in lines
+    assert len(_meeting_rows(s["none"])) == 3
+    after = _checksum()
+
+    assert _script_main()([*_apply_args(s, tmp_path / "applied-2.jsonl"), "--insert-empty", "--yes"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert "meetings with no stored item given the agenda's items=0 items=0" in lines
+    assert "meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0" in lines
+    assert _checksum() == after and not (tmp_path / "applied-2.jsonl").exists()
+
+
+def test_script_requeue_example_names_the_queued_file():
+    import scripts.match_agenda_text as script
+
+    examples = [line.strip() for line in script.__doc__.splitlines()
+                if line.strip().startswith("python scripts/match_agenda_text.py requeue")]
+    assert len(examples) == 2 and all("--queued agenda-text-queued.jsonl" in line for line in examples)

@@ -1,0 +1,159 @@
+removal-check: commit f78dee8459fe tree clean | removals tests/removals/birmingham-vote-linking-fixes/m4.json sha256 6252551a5377 | 51 removals | 1 test sets | timeout 300s
+removal-check: running baseline 1
+removal-check: baseline 1 took 6.8s
+removal-check: baseline 1 ok: 228 passed (tests/unit/test_vote_item_match.py)
+removal-check: running 001
+removal-check: 001 took 7.1s
+removal-check: 001 failed: a heading that says the matters were deferred is a heading of disposition [src/docket/analysis/vote_item_match.py] 29 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING MATTERS WERE DEFERRED:]
+removal-check: running 002
+removal-check: 002 took 6.8s
+removal-check: 002 failed: a heading that says the matters were referred is a heading of disposition [src/docket/analysis/vote_item_match.py] 18 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:]
+removal-check: running 003
+removal-check: 003 took 6.9s
+removal-check: 003 failed: a heading that says the matters were introduced, read and deferred or referred is a heading of disposition [src/docket/analysis/vote_item_match.py] 14 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 004
+removal-check: 004 took 7.0s
+removal-check: 004 failed: the note of the matters withdrawn is a heading of disposition [src/docket/analysis/vote_item_match.py] 19 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[NOTE: The following matters were withdrawn:]
+removal-check: running 005
+removal-check: 005 took 7.3s
+removal-check: 005 failed: a heading names one MATTER as well as MATTERS [src/docket/analysis/vote_item_match.py] 24 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 006
+removal-check: 006 took 7.0s
+removal-check: 006 failed: a heading names MATTER(S) [src/docket/analysis/vote_item_match.py] 14 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING MATTER(S) WERE DEFERRED:]
+removal-check: running 007
+removal-check: 007 took 6.8s
+removal-check: 007 failed: a heading names ITEMS [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING ITEMS WERE REFERRED TO COMMITTEE:]
+removal-check: running 008
+removal-check: 008 took 7.2s
+removal-check: 008 failed: a heading says WAS as well as WERE [src/docket/analysis/vote_item_match.py] 24 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 009
+removal-check: 009 took 8.0s
+removal-check: 009 failed: a heading says WERE as well as WAS [src/docket/analysis/vote_item_match.py] 34 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING MATTERS WERE DEFERRED:]
+removal-check: running 010
+removal-check: 010 took 7.6s
+removal-check: 010 failed: a referred heading runs on after REFERRED (TO COMMITTEE:, TO THE TRANSPORTATION AND) [src/docket/analysis/vote_item_match.py] 16 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING MATTER WAS REFERRED TO COMMITTEE:]
+removal-check: running 011
+removal-check: 011 took 7.0s
+removal-check: 011 failed: INTRODUCED may have no comma after it [src/docket/analysis/vote_item_match.py] 2 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING MATTERS WERE INTRODUCED READ AND DEFERRED:]
+removal-check: running 012
+removal-check: 012 took 7.3s
+removal-check: 012 failed: READ may have no comma after it [src/docket/analysis/vote_item_match.py] 3 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING MATTER WAS INTRODUCED, READ AND DEFERRED:]
+removal-check: running 013
+removal-check: 013 took 7.1s
+removal-check: 013 failed: introduced, read and DEFERRED is a heading of disposition [src/docket/analysis/vote_item_match.py] 11 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 014
+removal-check: 014 took 7.2s
+removal-check: 014 failed: introduced, read and REFERRED is a heading of disposition [src/docket/analysis/vote_item_match.py] 2 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING MATTER(S) WERE INTRODUCED, READ, AND REFERRED:]
+removal-check: running 015
+removal-check: 015 took 7.1s
+removal-check: 015 failed: an introduced, read and referred heading runs on after REFERRED [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[THE FOLLOWING MATTERS WERE INTRODUCED, READ, AND REFERRED TO\nTHE BUDGET AND FINANCE COMMITTEE:]
+removal-check: running 016
+removal-check: 016 took 6.8s
+removal-check: 016 failed: the withdrawn note may stand without NOTE: [src/docket/analysis/vote_item_match.py] 2 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[The following matters were withdrawn:]
+removal-check: running 017
+removal-check: 017 took 6.6s
+removal-check: 017 failed: the withdrawn note names one matter as well as matters [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[NOTE: The following matter was withdrawn:]
+removal-check: running 018
+removal-check: 018 took 6.8s
+removal-check: 018 failed: the withdrawn note says was as well as were [src/docket/analysis/vote_item_match.py] 2 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[NOTE: The following matter was withdrawn:]
+removal-check: running 019
+removal-check: 019 took 7.2s
+removal-check: 019 failed: the withdrawn note ends at its colon [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_heading_of_disposition_is_a_whole_line
+removal-check: running 020
+removal-check: 020 took 7.2s
+removal-check: 020 failed: a heading of disposition may have white space before it [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_heading_of_disposition_is_a_whole_line
+removal-check: running 021
+removal-check: 021 took 7.0s
+removal-check: 021 failed: a heading of disposition may have white space after it [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_heading_of_disposition_is_a_whole_line
+removal-check: running 022
+removal-check: 022 took 7.2s
+removal-check: 022 failed: a heading is a whole line: nothing before it [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_heading_of_disposition_is_a_whole_line
+removal-check: running 023
+removal-check: 023 took 6.8s
+removal-check: 023 failed: a heading that begins THE FOLLOWING is in capitals [src/docket/analysis/vote_item_match.py] 4 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_disposing_stretch_ends_at_the_next_heading_of_another_kind[ALL OTHER MATTERS WENT OVER\n]
+removal-check: running 024
+removal-check: 024 took 7.2s
+removal-check: 024 failed: ALL OTHER MATTERS WENT OVER is a heading, and ends a disposing stretch [src/docket/analysis/vote_item_match.py] 3 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_disposing_stretch_ends_at_the_next_heading_of_another_kind[ALL OTHER MATTERS WENT OVER\n]
+removal-check: running 025
+removal-check: 025 took 6.9s
+removal-check: 025 failed: a heading that begins ALL OTHER MATTERS is in capitals [src/docket/analysis/vote_item_match.py] 4 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_disposing_stretch_ends_at_the_next_heading_of_another_kind[ALL OTHER MATTERS WENT OVER\n]
+removal-check: running 026
+removal-check: 026 took 7.1s
+removal-check: 026 failed: a line that begins NOTE: is a heading, whatever it notes [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_disposing_stretch_ends_at_the_next_heading_of_another_kind[NOTE: The following items were deleted from the list:\n]
+removal-check: running 027
+removal-check: 027 took 6.6s
+removal-check: 027 failed: the withdrawn note without NOTE: is a heading [src/docket/analysis/vote_item_match.py] 2 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_item_under_a_heading_of_disposition_is_left_out_of_the_consent_vote[The following matters were withdrawn:]
+removal-check: running 028
+removal-check: 028 took 7.0s
+removal-check: 028 failed: a heading may have white space after it [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_heading_of_disposition_is_a_whole_line
+removal-check: running 029
+removal-check: 029 took 6.7s
+removal-check: 029 failed: a stretch between two votes is a no-vote stretch [src/docket/analysis/vote_item_match.py] 2 of 228 tests, first tests/unit/test_vote_item_match.py::test_only_a_stretch_that_is_no_votes_disposes
+removal-check: running 030
+removal-check: 030 took 7.1s
+removal-check: 030 failed: a no-vote stretch ends where the next vote's passage starts, not at its tally [src/docket/analysis/vote_item_match.py] 2 of 228 tests, first tests/unit/test_vote_item_match.py::test_only_a_stretch_that_is_no_votes_disposes
+removal-check: running 031
+removal-check: 031 took 6.6s
+removal-check: 031 failed: a no-vote stretch ends where the next vote's passage starts, not where the vote before stopped [src/docket/analysis/vote_item_match.py] 2 of 228 tests, first tests/unit/test_vote_item_match.py::test_only_a_stretch_that_is_no_votes_disposes
+removal-check: running 032
+removal-check: 032 took 8.3s
+removal-check: 032 failed: what follows the last declaration is a no-vote stretch [src/docket/analysis/vote_item_match.py] 68 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 033
+removal-check: 033 took 7.0s
+removal-check: 033 failed: minutes with no vote have no disposing stretch [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_disposing_stretches_are_what_follows_each_heading_of_disposition
+removal-check: running 034
+removal-check: 034 took 6.9s
+removal-check: 034 failed: only a heading of disposition opens a disposing stretch [src/docket/analysis/vote_item_match.py] 13 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_line_that_is_no_heading_of_disposition_disposes_of_nothing[ALL OTHER MATTERS WENT OVER]
+removal-check: running 035
+removal-check: 035 took 7.1s
+removal-check: 035 failed: a disposing stretch ends at the next heading [src/docket/analysis/vote_item_match.py] 5 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_disposing_stretch_ends_at_the_next_heading_of_another_kind[ALL OTHER MATTERS WENT OVER\n]
+removal-check: running 036
+removal-check: 036 took 6.9s
+removal-check: 036 failed: an item is disposed only when the consent vote's own stretch holds it under the floor [src/docket/analysis/vote_item_match.py] 16 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_floor_resolution_of_clip_1003_is_not_linked_to_a_demolition
+removal-check: running 037
+removal-check: 037 took 7.0s
+removal-check: 037 failed: an item at the floor in the consent stretch is kept [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_floor_is_asked_under_the_heading_and_in_the_consent_stretch[echo alfa bravo-alfa bravo charlie delta-taken4]
+removal-check: running 038
+removal-check: 038 took 7.3s
+removal-check: 038 failed: an item is disposed only when a disposing stretch holds it at the floor [src/docket/analysis/vote_item_match.py] 35 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 039
+removal-check: 039 took 7.0s
+removal-check: 039 failed: an item at the floor in a disposing stretch is disposed [src/docket/analysis/vote_item_match.py] 2 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_floor_is_asked_under_the_heading_and_in_the_consent_stretch[echo-alfa bravo zulu-taken1]
+removal-check: running 040
+removal-check: 040 took 8.5s
+removal-check: 040 failed: one disposing stretch that holds the item is enough [src/docket/analysis/vote_item_match.py] 73 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_consent_agendas_vote_takes_every_consent_item_and_no_other
+removal-check: running 041
+removal-check: 041 took 8.0s
+removal-check: 041 failed: the consent vote's own stretch is its own, not the whole minutes [src/docket/analysis/vote_item_match.py] 68 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 042
+removal-check: 042 took 7.2s
+removal-check: 042 failed: a word weighs in a disposing stretch as it does in text [src/docket/analysis/vote_item_match.py] 8 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_words_weight_is_the_meetings_under_a_heading_as_in_text
+removal-check: running 043
+removal-check: 043 took 7.9s
+removal-check: 043 failed: a word weighs in the consent stretch as it does in text [src/docket/analysis/vote_item_match.py] 33 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 044
+removal-check: 044 took 7.1s
+removal-check: 044 failed: only an item the consent vote would take is disposed [src/docket/analysis/vote_item_match.py] 14 of 228 tests, first tests/unit/test_vote_item_match.py::test_only_a_consent_item_the_vote_would_take_is_disposed
+removal-check: running 045
+removal-check: 045 took 8.7s
+removal-check: 045 failed: a disposed item is not the consent vote's [src/docket/analysis/vote_item_match.py] 67 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 046
+removal-check: 046 took 6.8s
+removal-check: 046 failed: a disposed item's other rows are not the consent vote's [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_other_rows_of_a_disposed_item_are_not_the_consent_votes
+removal-check: running 047
+removal-check: 047 took 8.4s
+removal-check: 047 failed: the evidence counts the items taken [src/docket/analysis/vote_item_match.py] 57 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 048
+removal-check: 048 took 8.0s
+removal-check: 048 failed: the evidence names the items left out as disposed [src/docket/analysis/vote_item_match.py] 57 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_proposals_of_clip_1602
+removal-check: running 049
+removal-check: 049 took 7.1s
+removal-check: 049 failed: the evidence names a disposed item by its first row's id [src/docket/analysis/vote_item_match.py] 3 of 228 tests, first tests/unit/test_vote_item_match.py::test_the_other_rows_of_a_disposed_item_are_not_the_consent_votes
+removal-check: running 050
+removal-check: 050 took 6.7s
+removal-check: 050 failed: a consent vote whose every item is disposed is unlinked [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_vote_whose_every_item_is_disposed_is_unlinked_and_says_why
+removal-check: running 051
+removal-check: 051 took 7.0s
+removal-check: 051 failed: a consent vote whose every item is disposed says why [src/docket/analysis/vote_item_match.py] 1 of 228 tests, first tests/unit/test_vote_item_match.py::test_a_consent_vote_whose_every_item_is_disposed_is_unlinked_and_says_why
+removal-check: 51 tried: 51 failed a test, 0 survived (0 accepted), 0 timed out, 0 refused. As the file expects.
+exit=0

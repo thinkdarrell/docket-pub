@@ -1,0 +1,270 @@
+# The five fresh years on the second copy (M5): figures, as counts. Written by m5-scripts/05-figures.py.
+# Of the held meetings (held_out, reserve): sums by year and class only.
+
+## The meetings, as loaded (out/meetings.txt)
+2009: meetings=57 council=54 of another type=3 | stored minutes votes=764
+2009 tuning: council meetings=19 with an agenda link=19 with a minutes link=16 with a stored vote=16 with no stored item, as loaded=0 | stored minutes votes=239 of them in meetings with no stored item, as loaded=0
+2009 held_out: council meetings=21 with an agenda link=20 with a minutes link=16 with a stored vote=15 with no stored item, as loaded=1 | stored minutes votes=337 of them in meetings with no stored item, as loaded=24
+2009 reserve: council meetings=14 with an agenda link=14 with a minutes link=13 with a stored vote=12 with no stored item, as loaded=1 | stored minutes votes=188 of them in meetings with no stored item, as loaded=22
+2009 meetings of another type: tuning=1 held_out=2 reserve=0 | their stored minutes votes=0
+2013: meetings=55 council=54 of another type=1 | stored minutes votes=595
+2013 tuning: council meetings=19 with an agenda link=19 with a minutes link=18 with a stored vote=16 with no stored item, as loaded=0 | stored minutes votes=213 of them in meetings with no stored item, as loaded=0
+2013 held_out: council meetings=19 with an agenda link=18 with a minutes link=18 with a stored vote=14 with no stored item, as loaded=1 | stored minutes votes=163 of them in meetings with no stored item, as loaded=0
+2013 reserve: council meetings=16 with an agenda link=16 with a minutes link=14 with a stored vote=14 with no stored item, as loaded=0 | stored minutes votes=219 of them in meetings with no stored item, as loaded=0
+2013 meetings of another type: tuning=1 held_out=0 reserve=0 | their stored minutes votes=0
+2014: meetings=56 council=55 of another type=1 | stored minutes votes=754
+2014 tuning: council meetings=32 with an agenda link=31 with a minutes link=29 with a stored vote=27 with no stored item, as loaded=3 | stored minutes votes=451 of them in meetings with no stored item, as loaded=0
+2014 held_out: council meetings=8 with an agenda link=8 with a minutes link=7 with a stored vote=7 with no stored item, as loaded=1 | stored minutes votes=105 of them in meetings with no stored item, as loaded=0
+2014 reserve: council meetings=15 with an agenda link=15 with a minutes link=14 with a stored vote=14 with no stored item, as loaded=1 | stored minutes votes=198 of them in meetings with no stored item, as loaded=12
+2014 meetings of another type: tuning=0 held_out=1 reserve=0 | their stored minutes votes=0
+2018: meetings=52 council=52 of another type=0 | stored minutes votes=544
+2018 tuning: council meetings=23 with an agenda link=21 with a minutes link=21 with a stored vote=21 with no stored item, as loaded=2 | stored minutes votes=194 of them in meetings with no stored item, as loaded=0
+2018 held_out: council meetings=18 with an agenda link=18 with a minutes link=18 with a stored vote=17 with no stored item, as loaded=0 | stored minutes votes=252 of them in meetings with no stored item, as loaded=0
+2018 reserve: council meetings=11 with an agenda link=11 with a minutes link=10 with a stored vote=9 with no stored item, as loaded=1 | stored minutes votes=98 of them in meetings with no stored item, as loaded=0
+2018 meetings of another type: tuning=0 held_out=0 reserve=0 | their stored minutes votes=0
+2021: meetings=128 council=53 of another type=75 | stored minutes votes=416
+2021 tuning: council meetings=27 with an agenda link=27 with a minutes link=26 with a stored vote=22 with no stored item, as loaded=4 | stored minutes votes=218 of them in meetings with no stored item, as loaded=30
+2021 held_out: council meetings=9 with an agenda link=9 with a minutes link=9 with a stored vote=7 with no stored item, as loaded=2 | stored minutes votes=48 of them in meetings with no stored item, as loaded=8
+2021 reserve: council meetings=17 with an agenda link=16 with a minutes link=16 with a stored vote=14 with no stored item, as loaded=2 | stored minutes votes=150 of them in meetings with no stored item, as loaded=1
+2021 meetings of another type: tuning=32 held_out=22 reserve=21 | their stored minutes votes=0
+
+## The agendas: fetched, planned, skipped; rows by outcome (out/agenda-plan-<year>.jsonl, the dry runs)
+2009: council meetings=54 with an agenda link=53 agenda text fetched=52 | the fetch's skip files: [fetch failed: the body is not a PDF]=1 [no agenda]=1
+2009: dry run stop=True | planned=50 (94.3% of the council meetings with an agenda link: 50 of 53) | skipped: [fetch failed]=1 [no agenda]=1 [no marker found in the text]=1 [unmatched share above 25%]=1
+2009: rows by outcome: pdf_row=0 not_an_item=581 not_in_pdf=139 addendum_bare=0 matched_number_only=1991 matched_text=38 text_differs=48 tail_differs=3
+2009: unmatched=190 of 2219 rows with a marker (8.56%) | matched rows=2029, of them matched_number_only=1991 (98.1%) [D272]
+2009: rows that would change=2018 items to insert=130 meetings with no stored item given the agenda's items=2
+2009 tuning: council meetings=19 planned=17 skipped=2 ([fetch failed]=1 [no marker found in the text]=1), stored votes of the skipped meetings=0 | given the agenda's items: meetings=0 items=0 consent=0 stored votes of those meetings=0 | unmatched rows=57
+2009 held_out: council meetings=21 planned=20 skipped=1 ([no agenda]=1), stored votes of the skipped meetings=0 | given the agenda's items: meetings=1 items=72 consent=45 stored votes of those meetings=24 | unmatched rows=85
+2009 reserve: council meetings=14 planned=13 skipped=1 ([unmatched share above 25%]=1), stored votes of the skipped meetings=10 | given the agenda's items: meetings=1 items=58 consent=36 stored votes of those meetings=22 | unmatched rows=48
+2013: council meetings=54 with an agenda link=53 agenda text fetched=53 | the fetch's skip files: [no agenda]=1
+2013: dry run stop=False | planned=51 (96.2% of the council meetings with an agenda link: 51 of 53) | skipped: [no agenda]=1 [no marker found in the text]=1 [unmatched share above 25%]=1
+2013: rows by outcome: pdf_row=0 not_an_item=676 not_in_pdf=63 addendum_bare=0 matched_number_only=46 matched_text=2596 text_differs=17 tail_differs=2
+2013: unmatched=82 of 2724 rows with a marker (3.01%) | matched rows=2642, of them matched_number_only=46 (1.7%) [D272]
+2013: rows that would change=2635 items to insert=37 meetings with no stored item given the agenda's items=1
+2013 tuning: council meetings=19 planned=19 skipped=0 (none), stored votes of the skipped meetings=0 | given the agenda's items: meetings=0 items=0 consent=0 stored votes of those meetings=0 | unmatched rows=25
+2013 held_out: council meetings=19 planned=18 skipped=1 ([no agenda]=1), stored votes of the skipped meetings=0 | given the agenda's items: meetings=1 items=37 consent=22 stored votes of those meetings=0 | unmatched rows=34
+2013 reserve: council meetings=16 planned=14 skipped=2 ([no marker found in the text]=1 [unmatched share above 25%]=1), stored votes of the skipped meetings=7 | given the agenda's items: meetings=0 items=0 consent=0 stored votes of those meetings=0 | unmatched rows=23
+2014: council meetings=55 with an agenda link=54 agenda text fetched=54 | the fetch's skip files: [no agenda]=1
+2014: dry run stop=True | planned=51 (94.4% of the council meetings with an agenda link: 51 of 54) | skipped: [no agenda]=1 [no marker found in the text]=2 [unmatched share above 25%]=1
+2014: rows by outcome: pdf_row=0 not_an_item=615 not_in_pdf=125 addendum_bare=0 matched_number_only=98 matched_text=2356 text_differs=8 tail_differs=2
+2014: unmatched=135 of 2589 rows with a marker (5.21%) | matched rows=2454, of them matched_number_only=98 (4.0%) [D272]
+2014: rows that would change=2443 items to insert=210 meetings with no stored item given the agenda's items=4
+2014 tuning: council meetings=32 planned=30 skipped=2 ([no agenda]=1 [no marker found in the text]=1), stored votes of the skipped meetings=15 | given the agenda's items: meetings=2 items=116 consent=102 stored votes of those meetings=0 | unmatched rows=77
+2014 held_out: council meetings=8 planned=7 skipped=1 ([unmatched share above 25%]=1), stored votes of the skipped meetings=30 | given the agenda's items: meetings=1 items=47 consent=36 stored votes of those meetings=0 | unmatched rows=26
+2014 reserve: council meetings=15 planned=14 skipped=1 ([no marker found in the text]=1), stored votes of the skipped meetings=0 | given the agenda's items: meetings=1 items=47 consent=33 stored votes of those meetings=12 | unmatched rows=32
+2018: council meetings=52 with an agenda link=50 agenda text fetched=50 | the fetch's skip files: [no agenda]=2
+2018: dry run stop=False | planned=50 (100.0% of the council meetings with an agenda link: 50 of 50) | skipped: [no agenda]=2
+2018: rows by outcome: pdf_row=0 not_an_item=668 not_in_pdf=43 addendum_bare=0 matched_number_only=6 matched_text=3006 text_differs=5 tail_differs=2
+2018: unmatched=50 of 3062 rows with a marker (1.63%) | matched rows=3012, of them matched_number_only=6 (0.2%) [D272]
+2018: rows that would change=3012 items to insert=64 meetings with no stored item given the agenda's items=1
+2018 tuning: council meetings=23 planned=21 skipped=2 ([no agenda]=2), stored votes of the skipped meetings=0 | given the agenda's items: meetings=0 items=0 consent=0 stored votes of those meetings=0 | unmatched rows=26
+2018 held_out: council meetings=18 planned=18 skipped=0 (none), stored votes of the skipped meetings=0 | given the agenda's items: meetings=0 items=0 consent=0 stored votes of those meetings=0 | unmatched rows=17
+2018 reserve: council meetings=11 planned=11 skipped=0 (none), stored votes of the skipped meetings=0 | given the agenda's items: meetings=1 items=64 consent=55 stored votes of those meetings=0 | unmatched rows=7
+2021: council meetings whose id is not a number, which the agenda command does not take=1 (with an agenda link=0, stored minutes votes=0, stored items=0)
+2021: council meetings=53 with an agenda link=52 agenda text fetched=52 | the fetch's skip files: none
+2021: dry run stop=False | planned=50 (96.2% of the council meetings with an agenda link: 50 of 52) | skipped: [no marker found in the text]=1 [number twice in PDF]=1
+2021: rows by outcome: pdf_row=0 not_an_item=510 not_in_pdf=97 addendum_bare=0 matched_number_only=57 matched_text=2188 text_differs=8 tail_differs=7
+2021: unmatched=112 of 2357 rows with a marker (4.75%) | matched rows=2245, of them matched_number_only=57 (2.5%) [D272]
+2021: rows that would change=2245 items to insert=238 meetings with no stored item given the agenda's items=7
+2021 tuning: council meetings=27 planned=26 skipped=1 ([no marker found in the text]=1), stored votes of the skipped meetings=0 | given the agenda's items: meetings=4 items=128 consent=56 stored votes of those meetings=30 | unmatched rows=69
+2021 held_out: council meetings=9 planned=9 skipped=0 (none), stored votes of the skipped meetings=0 | given the agenda's items: meetings=2 items=101 consent=93 stored votes of those meetings=8 | unmatched rows=13
+2021 reserve: council meetings=16 planned=15 skipped=1 ([number twice in PDF]=1), stored votes of the skipped meetings=13 | given the agenda's items: meetings=1 items=9 consent=8 stored votes of those meetings=1 | unmatched rows=30
+
+## The six agendas the fetch skipped, and what they cost
+tuning clip 312 of 2009: [fetch failed: the body is not a PDF] agenda link=yes stored items=5 stored minutes votes=0
+tuning clip 811 of 2014: [no agenda] agenda link=no stored items=0 stored minutes votes=0
+tuning clip 1098 of 2018: [no agenda] agenda link=no stored items=0 stored minutes votes=0
+tuning clip 1146 of 2018: [no agenda] agenda link=no stored items=0 stored minutes votes=0
+held meetings among the six (sums): [no agenda]=2 meetings=2 of 2009=1 of 2013=1 stored items=83 stored minutes votes=0 with a stored vote=0 with no agenda link=2 with no stored item=0
+all six: stored items=88 (they keep the stored title and get no description) stored minutes votes=0 meetings with no stored item=3 with no agenda link=5
+
+## The item files (out/items-tuning.jsonl, out/items-held.jsonl): rows that are not headings
+2009: items=2221 with full text=0 (0.0%) consent=1114
+2009 tuning: meetings with an item=17 items=733 with full text=0 (0.0%) consent=411 with no marker=0
+2009 held_out: meetings with an item=19 items=916 with full text=0 (0.0%) consent=412 with no marker=0
+2009 reserve: meetings with an item=13 items=572 with full text=0 (0.0%) consent=291 with no marker=0
+2013: items=2829 with full text=2672 (94.5%) consent=1992
+2013 tuning: meetings with an item=19 items=864 with full text=839 (97.1%) consent=542 with no marker=0
+2013 held_out: meetings with an item=19 items=1103 with full text=1001 (90.8%) consent=827 with no marker=37
+2013 reserve: meetings with an item=15 items=862 with full text=832 (96.5%) consent=623 with no marker=0
+2014: items=2633 with full text=0 (0.0%) consent=1957
+2014 tuning: meetings with an item=29 items=1553 with full text=0 (0.0%) consent=1189 with no marker=0
+2014 held_out: meetings with an item=7 items=400 with full text=0 (0.0%) consent=267 with no marker=0
+2014 reserve: meetings with an item=13 items=680 with full text=0 (0.0%) consent=501 with no marker=0
+2018: items=3126 with full text=3076 (98.4%) consent=2737
+2018 tuning: meetings with an item=21 items=1325 with full text=1299 (98.0%) consent=1174 with no marker=0
+2018 held_out: meetings with an item=18 items=1009 with full text=992 (98.3%) consent=879 with no marker=0
+2018 reserve: meetings with an item=11 items=792 with full text=785 (99.1%) consent=684 with no marker=64
+2021: items=2646 with full text=2483 (93.8%) consent=2186
+2021 tuning: meetings with an item=26 items=1385 with full text=1316 (95.0%) consent=1103 with no marker=128
+2021 held_out: meetings with an item=9 items=469 with full text=456 (97.2%) consent=415 with no marker=101
+2021 reserve: meetings with an item=16 items=792 with full text=711 (89.8%) consent=668 with no marker=9
+
+## The passages files (out/passages-tuning.jsonl, out/passages-held.jsonl): the stored votes paired
+# The command's own lines by year (every class together) are in m5-run-04-items-passages-rematch.txt;
+# from them: paired of the votes of minutes read, declared of the paired, unknown of the paired.
+2009: stored minutes votes=764 paired=762 (99.7%) declared=756 (99.2% of the paired) role unknown=10 (1.3% of the paired)
+2009 tuning: meetings with a paired vote=16 stored minutes votes=239 paired=239 declared=238 adoption=163 amend=5 consent_block=16 defer=23 procedural=3 reconsider=1 substitute=1 unanimous_consent=21 unknown=6
+2009 held_out: meetings with a paired vote=15 stored minutes votes=337 paired=337 declared=332 adoption=231 amend=6 consent_block=15 defer=49 procedural=6 reconsider=1 unanimous_consent=28 unknown=1
+2009 reserve: meetings with a paired vote=12 stored minutes votes=188 paired=186 declared=186 adoption=120 amend=3 consent_block=12 defer=18 procedural=3 unanimous_consent=27 unknown=3
+2013: stored minutes votes=595 paired=593 (99.7%) declared=592 (99.8% of the paired) role unknown=1 (0.2% of the paired)
+2013 tuning: meetings with a paired vote=16 stored minutes votes=213 paired=212 declared=211 adoption=142 amend=1 consent_block=16 defer=3 reconsider=1 unanimous_consent=49
+2013 held_out: meetings with a paired vote=14 stored minutes votes=163 paired=163 declared=163 adoption=100 amend=2 consent_block=13 defer=5 procedural=1 reconsider=1 unanimous_consent=41
+2013 reserve: meetings with a paired vote=14 stored minutes votes=219 paired=218 declared=218 adoption=139 amend=3 consent_block=13 defer=1 procedural=12 unanimous_consent=49 unknown=1
+2014: stored minutes votes=754 paired=754 (100.0%) declared=754 (100.0% of the paired) role unknown=0 (0.0% of the paired)
+2014 tuning: meetings with a paired vote=27 stored minutes votes=451 paired=451 declared=451 adoption=293 amend=9 consent_block=27 procedural=2 unanimous_consent=120
+2014 held_out: meetings with a paired vote=7 stored minutes votes=105 paired=105 declared=105 adoption=75 consent_block=7 unanimous_consent=23
+2014 reserve: meetings with a paired vote=14 stored minutes votes=198 paired=198 declared=198 adoption=146 amend=1 consent_block=14 unanimous_consent=37
+2018: stored minutes votes=544 paired=543 (99.8%) declared=543 (100.0% of the paired) role unknown=2 (0.4% of the paired)
+2018 tuning: meetings with a paired vote=21 stored minutes votes=194 paired=193 declared=193 adoption=115 consent_block=21 procedural=4 unanimous_consent=51 unknown=2
+2018 held_out: meetings with a paired vote=17 stored minutes votes=252 paired=252 declared=252 adoption=175 amend=4 consent_block=17 procedural=1 reconsider=1 unanimous_consent=54
+2018 reserve: meetings with a paired vote=9 stored minutes votes=98 paired=98 declared=98 adoption=68 consent_block=9 procedural=1 unanimous_consent=20
+2021: stored minutes votes=416 paired=416 (100.0%) declared=416 (100.0% of the paired) role unknown=0 (0.0% of the paired)
+2021 tuning: meetings with a paired vote=22 stored minutes votes=218 paired=218 declared=218 adoption=153 amend=1 consent_block=22 defer=1 procedural=14 unanimous_consent=27
+2021 held_out: meetings with a paired vote=7 stored minutes votes=48 paired=48 declared=48 adoption=35 consent_block=7 procedural=3 unanimous_consent=3
+2021 reserve: meetings with a paired vote=14 stored minutes votes=150 paired=150 declared=150 adoption=118 amend=1 consent_block=14 procedural=4 unanimous_consent=13
+
+## The rematch (out/proposed-links-<class>.jsonl): one line a paired stored vote
+### tuning
+2009 tuning: votes=239 link=128 (53.6%) no_item=3 unlinked=108
+2009 tuning: votes linked by method: consent_section=16 amount=12 case_number=0 cited_number=0 text=39 text+order=1 text+series=60
+2009 tuning: links by method: consent_section=351 amount=12 case_number=0 cited_number=0 text=39 text+order=1 text+series=60 | all links=463
+2009 tuning: no link by reason: no_candidate=23 procedural=3 role_unknown=6 two_or_more=79
+2013 tuning: votes=212 link=141 (66.5%) no_item=0 unlinked=71
+2013 tuning: votes linked by method: consent_section=16 amount=22 case_number=14 cited_number=8 text=78 text+order=1 text+series=2
+2013 tuning: links by method: consent_section=424 amount=22 case_number=14 cited_number=8 text=78 text+order=1 text+series=2 | all links=549
+2013 tuning: no link by reason: no_candidate=70 two_or_more=1
+2014 tuning: votes=451 link=207 (45.9%) no_item=2 unlinked=242
+2014 tuning: votes linked by method: consent_section=26 amount=65 case_number=14 cited_number=10 text=74 text+order=8 text+series=10
+2014 tuning: links by method: consent_section=1035 amount=65 case_number=14 cited_number=10 text=74 text+order=8 text+series=10 | all links=1216
+2014 tuning: no link by reason: consent_unit=1 no_candidate=205 no_consent_items=1 procedural=2 thin_text=6 two_or_more=29
+2018 tuning: votes=193 link=118 (61.1%) no_item=4 unlinked=71
+2018 tuning: votes linked by method: consent_section=21 amount=33 case_number=20 cited_number=2 text=40 text+order=0 text+series=2
+2018 tuning: links by method: consent_section=1134 amount=33 case_number=20 cited_number=2 text=40 text+order=0 text+series=2 | all links=1231
+2018 tuning: no link by reason: no_candidate=65 procedural=4 role_unknown=2 thin_text=4
+2021 tuning: votes=218 link=175 (80.3%) no_item=14 unlinked=29
+2021 tuning: votes linked by method: consent_section=21 amount=42 case_number=24 cited_number=1 text=86 text+order=0 text+series=1
+2021 tuning: links by method: consent_section=900 amount=42 case_number=24 cited_number=1 text=86 text+order=0 text+series=1 | all links=1054
+2021 tuning: no link by reason: no_candidate=24 no_consent_items=1 procedural=14 thin_text=1 two_or_more=3
+2013, 2018 and 2021 tuning: votes=623 link=434 (69.7%) no_item=18 unlinked=171
+2013, 2018 and 2021 tuning: votes linked by method: consent_section=58 amount=97 case_number=58 cited_number=11 text=204 text+order=1 text+series=5
+2013, 2018 and 2021 tuning: links by method: consent_section=2458 amount=97 case_number=58 cited_number=11 text=204 text+order=1 text+series=5 | all links=2834
+2013, 2018 and 2021 tuning: no link by reason: no_candidate=159 no_consent_items=1 procedural=18 role_unknown=2 thin_text=5 two_or_more=4
+all five years tuning: votes=1313 link=769 (58.6%) no_item=23 unlinked=521
+all five years tuning: votes linked by method: consent_section=100 amount=174 case_number=72 cited_number=21 text=317 text+order=10 text+series=75
+all five years tuning: links by method: consent_section=3844 amount=174 case_number=72 cited_number=21 text=317 text+order=10 text+series=75 | all links=4513
+all five years tuning: no link by reason: consent_unit=1 no_candidate=387 no_consent_items=2 procedural=23 role_unknown=8 thin_text=11 two_or_more=112
+### held_out
+2009 held_out: votes=337 link=159 (47.2%) no_item=6 unlinked=172
+2009 held_out: votes linked by method: consent_section=14 amount=15 case_number=1 cited_number=4 text=49 text+order=18 text+series=58
+2009 held_out: links by method: consent_section=312 amount=15 case_number=1 cited_number=4 text=49 text+order=18 text+series=58 | all links=457
+2009 held_out: no link by reason: no_candidate=23 no_items=24 no_unit=1 procedural=6 role_unknown=1 two_or_more=123
+2013 held_out: votes=163 link=91 (55.8%) no_item=1 unlinked=71
+2013 held_out: votes linked by method: consent_section=13 amount=24 case_number=9 cited_number=3 text=42 text+order=0 text+series=0
+2013 held_out: links by method: consent_section=572 amount=24 case_number=9 cited_number=3 text=42 text+order=0 text+series=0 | all links=650
+2013 held_out: no link by reason: no_candidate=67 procedural=1 two_or_more=4
+2014 held_out: votes=105 link=60 (57.1%) no_item=0 unlinked=45
+2014 held_out: votes linked by method: consent_section=7 amount=11 case_number=8 cited_number=0 text=32 text+order=1 text+series=1
+2014 held_out: links by method: consent_section=257 amount=11 case_number=8 cited_number=0 text=32 text+order=1 text+series=1 | all links=310
+2014 held_out: no link by reason: no_candidate=36 thin_text=1 two_or_more=8
+2018 held_out: votes=252 link=162 (64.3%) no_item=1 unlinked=89
+2018 held_out: votes linked by method: consent_section=17 amount=59 case_number=18 cited_number=4 text=57 text+order=2 text+series=5
+2018 held_out: links by method: consent_section=721 amount=59 case_number=18 cited_number=4 text=57 text+order=2 text+series=5 | all links=866
+2018 held_out: no link by reason: no_candidate=86 no_unit=1 procedural=1 two_or_more=2
+2021 held_out: votes=48 link=36 (75.0%) no_item=3 unlinked=9
+2021 held_out: votes linked by method: consent_section=7 amount=4 case_number=9 cited_number=1 text=14 text+order=0 text+series=1
+2021 held_out: links by method: consent_section=297 amount=4 case_number=9 cited_number=1 text=14 text+order=0 text+series=1 | all links=326
+2021 held_out: no link by reason: no_candidate=8 procedural=3 two_or_more=1
+2013, 2018 and 2021 held_out: votes=463 link=289 (62.4%) no_item=5 unlinked=169
+2013, 2018 and 2021 held_out: votes linked by method: consent_section=37 amount=87 case_number=36 cited_number=8 text=113 text+order=2 text+series=6
+2013, 2018 and 2021 held_out: links by method: consent_section=1590 amount=87 case_number=36 cited_number=8 text=113 text+order=2 text+series=6 | all links=1842
+2013, 2018 and 2021 held_out: no link by reason: no_candidate=161 no_unit=1 procedural=5 two_or_more=7
+all five years held_out: votes=905 link=508 (56.1%) no_item=11 unlinked=386
+all five years held_out: votes linked by method: consent_section=58 amount=113 case_number=45 cited_number=12 text=194 text+order=21 text+series=65
+all five years held_out: links by method: consent_section=2159 amount=113 case_number=45 cited_number=12 text=194 text+order=21 text+series=65 | all links=2609
+all five years held_out: no link by reason: no_candidate=220 no_items=24 no_unit=2 procedural=11 role_unknown=1 thin_text=1 two_or_more=138
+### reserve
+2009 reserve: votes=186 link=89 (47.8%) no_item=3 unlinked=94
+2009 reserve: votes linked by method: consent_section=10 amount=10 case_number=0 cited_number=1 text=35 text+order=8 text+series=25
+2009 reserve: links by method: consent_section=253 amount=10 case_number=0 cited_number=1 text=35 text+order=8 text+series=25 | all links=332
+2009 reserve: no link by reason: no_candidate=9 no_consent_items=1 no_items=21 procedural=3 role_unknown=3 two_or_more=60
+2013 reserve: votes=218 link=114 (52.3%) no_item=12 unlinked=92
+2013 reserve: votes linked by method: consent_section=13 amount=22 case_number=17 cited_number=5 text=48 text+order=5 text+series=4
+2013 reserve: links by method: consent_section=550 amount=22 case_number=17 cited_number=5 text=48 text+order=5 text+series=4 | all links=651
+2013 reserve: no link by reason: no_candidate=84 procedural=12 role_unknown=1 two_or_more=7
+2014 reserve: votes=198 link=96 (48.5%) no_item=0 unlinked=102
+2014 reserve: votes linked by method: consent_section=13 amount=38 case_number=4 cited_number=0 text=32 text+order=3 text+series=6
+2014 reserve: links by method: consent_section=463 amount=38 case_number=4 cited_number=0 text=32 text+order=3 text+series=6 | all links=546
+2014 reserve: no link by reason: no_candidate=73 no_items=12 thin_text=1 two_or_more=16
+2018 reserve: votes=98 link=59 (60.2%) no_item=1 unlinked=38
+2018 reserve: votes linked by method: consent_section=9 amount=8 case_number=11 cited_number=0 text=27 text+order=4 text+series=0
+2018 reserve: links by method: consent_section=578 amount=8 case_number=11 cited_number=0 text=27 text+order=4 text+series=0 | all links=628
+2018 reserve: no link by reason: no_candidate=25 procedural=1 two_or_more=13
+2021 reserve: votes=150 link=135 (90.0%) no_item=4 unlinked=11
+2021 reserve: votes linked by method: consent_section=14 amount=41 case_number=14 cited_number=1 text=65 text+order=0 text+series=0
+2021 reserve: links by method: consent_section=540 amount=41 case_number=14 cited_number=1 text=65 text+order=0 text+series=0 | all links=661
+2021 reserve: no link by reason: no_candidate=10 procedural=4 two_or_more=1
+2013, 2018 and 2021 reserve: votes=466 link=308 (66.1%) no_item=17 unlinked=141
+2013, 2018 and 2021 reserve: votes linked by method: consent_section=36 amount=71 case_number=42 cited_number=6 text=140 text+order=9 text+series=4
+2013, 2018 and 2021 reserve: links by method: consent_section=1668 amount=71 case_number=42 cited_number=6 text=140 text+order=9 text+series=4 | all links=1940
+2013, 2018 and 2021 reserve: no link by reason: no_candidate=119 procedural=17 role_unknown=1 two_or_more=21
+all five years reserve: votes=850 link=493 (58.0%) no_item=20 unlinked=337
+all five years reserve: votes linked by method: consent_section=59 amount=119 case_number=46 cited_number=7 text=207 text+order=20 text+series=35
+all five years reserve: links by method: consent_section=2384 amount=119 case_number=46 cited_number=7 text=207 text+order=20 text+series=35 | all links=2818
+all five years reserve: no link by reason: no_candidate=201 no_consent_items=1 no_items=33 procedural=20 role_unknown=4 thin_text=1 two_or_more=97
+### held_out and reserve together
+2009 held_out and reserve together: votes=523 link=248 (47.4%) no_item=9 unlinked=266
+2009 held_out and reserve together: votes linked by method: consent_section=24 amount=25 case_number=1 cited_number=5 text=84 text+order=26 text+series=83
+2009 held_out and reserve together: links by method: consent_section=565 amount=25 case_number=1 cited_number=5 text=84 text+order=26 text+series=83 | all links=789
+2009 held_out and reserve together: no link by reason: no_candidate=32 no_consent_items=1 no_items=45 no_unit=1 procedural=9 role_unknown=4 two_or_more=183
+2013 held_out and reserve together: votes=381 link=205 (53.8%) no_item=13 unlinked=163
+2013 held_out and reserve together: votes linked by method: consent_section=26 amount=46 case_number=26 cited_number=8 text=90 text+order=5 text+series=4
+2013 held_out and reserve together: links by method: consent_section=1122 amount=46 case_number=26 cited_number=8 text=90 text+order=5 text+series=4 | all links=1301
+2013 held_out and reserve together: no link by reason: no_candidate=151 procedural=13 role_unknown=1 two_or_more=11
+2014 held_out and reserve together: votes=303 link=156 (51.5%) no_item=0 unlinked=147
+2014 held_out and reserve together: votes linked by method: consent_section=20 amount=49 case_number=12 cited_number=0 text=64 text+order=4 text+series=7
+2014 held_out and reserve together: links by method: consent_section=720 amount=49 case_number=12 cited_number=0 text=64 text+order=4 text+series=7 | all links=856
+2014 held_out and reserve together: no link by reason: no_candidate=109 no_items=12 thin_text=2 two_or_more=24
+2018 held_out and reserve together: votes=350 link=221 (63.1%) no_item=2 unlinked=127
+2018 held_out and reserve together: votes linked by method: consent_section=26 amount=67 case_number=29 cited_number=4 text=84 text+order=6 text+series=5
+2018 held_out and reserve together: links by method: consent_section=1299 amount=67 case_number=29 cited_number=4 text=84 text+order=6 text+series=5 | all links=1494
+2018 held_out and reserve together: no link by reason: no_candidate=111 no_unit=1 procedural=2 two_or_more=15
+2021 held_out and reserve together: votes=198 link=171 (86.4%) no_item=7 unlinked=20
+2021 held_out and reserve together: votes linked by method: consent_section=21 amount=45 case_number=23 cited_number=2 text=79 text+order=0 text+series=1
+2021 held_out and reserve together: links by method: consent_section=837 amount=45 case_number=23 cited_number=2 text=79 text+order=0 text+series=1 | all links=987
+2021 held_out and reserve together: no link by reason: no_candidate=18 procedural=7 two_or_more=2
+2013, 2018 and 2021 held_out and reserve together: votes=929 link=597 (64.3%) no_item=22 unlinked=310
+2013, 2018 and 2021 held_out and reserve together: votes linked by method: consent_section=73 amount=158 case_number=78 cited_number=14 text=253 text+order=11 text+series=10
+2013, 2018 and 2021 held_out and reserve together: links by method: consent_section=3258 amount=158 case_number=78 cited_number=14 text=253 text+order=11 text+series=10 | all links=3782
+2013, 2018 and 2021 held_out and reserve together: no link by reason: no_candidate=280 no_unit=1 procedural=22 role_unknown=1 two_or_more=28
+all five years held_out and reserve together: votes=1755 link=1001 (57.0%) no_item=31 unlinked=723
+all five years held_out and reserve together: votes linked by method: consent_section=117 amount=232 case_number=91 cited_number=19 text=401 text+order=41 text+series=100
+all five years held_out and reserve together: links by method: consent_section=4543 amount=232 case_number=91 cited_number=19 text=401 text+order=41 text+series=100 | all links=5427
+all five years held_out and reserve together: no link by reason: no_candidate=421 no_consent_items=1 no_items=57 no_unit=2 procedural=31 role_unknown=5 thin_text=2 two_or_more=235
+
+## The files under $NEW/out (lines, bytes, sha256)
+items-tuning.jsonl: lines=5860 bytes=6767744 sha256=84332914cdf885d2cd8921e6772af1cb7c48798236f9758943ddd6a7842d1d0a
+items-held.jsonl: lines=7595 bytes=9025339 sha256=3ac2ff10dbb5cd1efba971ec20389990c29e1a07d532bd85a75a6312b5c53b1c
+passages-tuning.jsonl: lines=1313 bytes=5871451 sha256=a204dcd6fd5e2529faf87efd3072bd700ce1ce0795b30bb816bf79a9adec1763
+passages-held.jsonl: lines=1755 bytes=8321239 sha256=6dc37b56c749ff8e6c5b7462f9261d9264cb2e5f767efae28a8488a60c12f001
+proposed-links-tuning.jsonl: lines=1313 bytes=473486 sha256=490099804cf27e8607508d76dbf4c25016f89c3d04d24f8f0ec9d30d995026bd
+proposed-links-held_out.jsonl: lines=905 bytes=320495 sha256=5201bcf3634f5b32dfc810772dbd974b7bc9bf9c37f8eaf922c68b3ac2d46bc5
+proposed-links-reserve.jsonl: lines=850 bytes=305855 sha256=a854bc8370c35f0107d73e4625874234a02d71d84d28555374f7111ebd3e1aab
+agenda-plan-2009.jsonl: lines=55 bytes=4201869 sha256=dacadb12d0214911a1247d553f7c63ae7d4aeca893247ba35ba0238eb2e854e6
+agenda-plan-2013.jsonl: lines=55 bytes=5284673 sha256=fd75e7dced4d26ed4290a147a2f442507986b0249ebce5557176a37982b9271c
+agenda-plan-2014.jsonl: lines=56 bytes=5098904 sha256=5391b500d0eec54ed472abe935f365349b69986d308604957a0d68248bf391ee
+agenda-plan-2018.jsonl: lines=53 bytes=5855693 sha256=3994d574c68baba041218adefe87b28b861ec6479743cb1d790e429ab519ff22
+agenda-plan-2021.jsonl: lines=53 bytes=4802643 sha256=096f8a3032d3abd55039b84472d3f169884f5cb4acf43cd49c6bc7fee66a678c
+copy-as-loaded-m5.dump: lines=n/a bytes=5229382 sha256=757c0cbd0e12878165106417a08f00d607e59bad48a442c08b3989568b2d37eb
+
+## Which years are doubtful, by the plan's test
+# The test: the dry run stops (unmatched share over 5%) or plans fewer than nine in ten of the council meetings
+# with an agenda link; under 97 in 100 of the stored votes of the minutes read paired; under 98 in 100 of the paired
+# declared; over 3 in 100 of the paired of role unknown; or `passages` reports a meeting that shares its minutes
+# (it reported `shares its minutes=0` for every year; m5-run-04-items-passages-rematch.txt).
+2009: DOUBTFUL: its agenda dry run stops (unmatched share 8.56%, over 5%)
+2013: not doubtful
+2014: DOUBTFUL: its agenda dry run stops (unmatched share 5.21%, over 5%)
+2018: not doubtful
+2021: not doubtful

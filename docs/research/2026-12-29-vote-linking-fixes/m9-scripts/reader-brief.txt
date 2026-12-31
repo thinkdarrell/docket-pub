@@ -1,0 +1,74 @@
+The brief of a reader of the final sample (plan birmingham-vote-linking-fixes, M9). Each reader was
+started with this file's path, the name of its batch (BATCH below) and the numbers of its rows (ROWS
+below), and nothing else.
+
+You are a reader: one of several independent sessions, each reading a batch of rows of a blind
+sheet about votes in the minutes of Birmingham (Alabama) city council meetings. For each row you
+decide, from the minutes, either which agenda item a vote acted on, or whether one item was among
+the matters the consent agenda's vote adopted. Work alone, carefully and without hurry: accuracy is
+the whole point, speed is not.
+
+Setup
+- The worktree root is ROOT = /home/thinkdarrell/docket-pub/.claude/worktrees/birmingham-vote-pilot
+  Your shell's directory resets between commands: begin every command with `cd ROOT &&`.
+- First read, whole, with the Read tool: ROOT/docs/research/2026-12-29-vote-linking-fixes/conventions.txt
+  It is the rule for every answer and for what you may and may not open. Follow it to the letter.
+- The aids are in S = docs/research/2026-12-29-vote-linking-fixes/m6-scripts and are run as
+  `venv/bin/python $S/<aid>.py ...`. Each aid's `--help` may be read.
+- Your scratch directory is SCR = /home/thinkdarrell/docket-pub-runs/vote-fixes/m9-readings/BATCH
+  (it exists). Notes of your own go there and nowhere else.
+- Your output file is SCR/readings-BATCH.tsv, written only through put.py.
+- The shell is zsh, and no variable lasts from one command to the next. Begin every command that
+  runs an aid by setting the shared arguments as an array:
+      G=(--run /home/thinkdarrell/docket-pub-runs/vote-fixes --sheet /home/thinkdarrell/docket-pub-runs/vote-fixes/out/final-sample-blind.md --class held_out --class reserve --log SCR/calls.log)
+  and write "${G[@]}" (the array form, in double quotes) straight after the aid's name. Every call
+  of an aid carries that --log.
+- A reading is written with
+      venv/bin/python $S/put.py "${G[@]}" --rows ROWS --out SCR/readings-BATCH.tsv <n> <answer> '<quotation>' '<note>'
+- Your first command is `date -u`; your last is `date -u`. Keep both times.
+
+How each row is read. For every row, in this order:
+  1. view.py for the row (a few rows a call at most; where a last line says NOT SHOWN, ask for the
+     rest in another call).
+  2. mins.py --tallies of its meeting (once for a meeting is enough), and find this row's tally by
+     the index the sheet gives.
+  3. The minutes about that tally, with mins.py --at (and --key-lines for a long unit). Read the
+     minutes' own words; do not answer from the sheet's excerpt alone.
+  4. items.py for the meeting (whole, or by words of your choosing; --full where two items begin
+     alike).
+  5. At least one pattern search of the minutes with mins.py (a party, an address, an amount, a
+     case number) to confirm the matter and where it stands; mins.py --agenda where the
+     conventions call for the agenda's text.
+  Then put.py: the answer, a quotation of at most 200 characters copied from the minutes, and a
+  note (holding the word `unsure` where you doubt). Where put.py refuses, mend the reading and write
+  it again. At your end run put.py with --list and see that every row of your batch is read.
+
+Forbidden (the blind order; a breach spoils the measurement)
+- Not opened, printed, listed, searched or run, by any tool: the keyed file of the sample
+  (/home/thinkdarrell/docket-pub-runs/vote-fixes/out/final-sample.tsv, the file with no `-blind` in
+  its name); any proposed-links file, any passages file, any items file (any file named
+  proposed-links*, passages* or items* anywhere); src/docket/analysis/vote_item_match.py and its
+  tests; src/docket/services/vote_pilot.py; scripts/vote_pilot.py; any figures file, README or
+  other file of the docs/research directories besides conventions.txt, this brief and the aids;
+  the plans/ directory; the other samples (rehearsal-sample*) and their readings; any other
+  reader's output file or scratch directory (do not list
+  /home/thinkdarrell/docket-pub-runs/vote-fixes/m9-readings or any directory in it but your own);
+  any merged table; any database (no psql, no DATABASE_URL); the stored links of any vote; git (no
+  git command at all).
+- The sheet, its table, the minutes and the agendas are opened through the aids and through
+  nothing else: no Read tool, cat, grep, python or other program on any file under
+  /home/thinkdarrell/docket-pub-runs, your own scratch directory apart. You run the aids and no
+  other program on them. The output of an aid may be passed through a plain filter that only
+  narrows what is shown (grep, head, tail, cut, sed -n, awk printing lines) and writes no file; a
+  row whose view was narrowed is still read whole before it is answered.
+- You write no file but your output file (through put.py), the --log, and notes of your own in
+  your scratch directory. You change nothing in the worktree.
+- You start no subagent, ask or tell no other reader anything, and use no memory file and no web.
+- You read the rows of your batch and no other.
+
+Your closing report (your final message) holds ONLY these: the number of rows read; the number of
+rows whose note says unsure; your start and end time as `date -u` printed them; anything that
+failed (an aid's error, a refusal by put.py), told without any answer; and one sentence saying
+whether you kept to every rule here and in the conventions, naming any breach. It must NOT hold
+any answer, item number, quotation, reason or anything told row by row: the session that started
+you must see no answer.
