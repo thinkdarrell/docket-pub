@@ -293,3 +293,179 @@ What was observed:
 - What the command prints for a meeting of clip 488's shape, from the tests (no local copy can be run for 2010, which stands applied): `one shifted number <date> clip <clip> <status>: shifted rows=<n>: item <a> reads as item <b> (<b - a>), ...; nothing withheld`. It is in neither count of the totals line.
 
 What this does not change: M3's finding that in 2009 and 2010 most meetings with number-only rows hold too few worded rows for the guard to read anything. With clip 488 no longer guarded, the guard is silent in all eight local years, and that silence vouches for nothing in those two; the number-only measurement of M5 is what speaks to them.
+
+## M5: the sixteen-year scorecard (2026-12-31)
+
+What this is. One scorecard line a year for 2008 to 2023, from the saved outputs of the directing session's read-only production dry runs of 2026-12-31 (made from this worktree at `e645e53b` with `PGOPTIONS='-c default_transaction_read_only=on'`). The M5 session opened no production connection, queried no database and asked nothing of the city: it read the files under `/home/thinkdarrell/docket-pub-runs/item-text/` (`$RUN`): `out/agenda-dry-run-<year>.txt`, `out/agenda-plan-<year>.jsonl`, `out/lists/`, `out/p3-waiting-votes-by-year.txt`, `out/p3-waiting-votes-listing.tsv`, the cached agenda texts under `agendas/`, and, for the number-only measurement alone, cached minutes of 2010 under `minutes/`. Every figure below is in `m5-figures.txt`, written by `m5-scripts/run.sh` from `scorecard.py`, `sheets.py`, `differs_signs.py` and `number_only.py`; a second run wrote the same bytes (656 lines, md5 `20ba4290b77d5de9f165b29a520e8483`). No file under `src`, `scripts` or `tests` was changed: where the command or the parser is at fault, the fault is described here and not mended.
+
+Everything read by eye for the diagnosis is a stored title or agenda PDF text. No minutes were read for it. The verdicts on samples and the number-only verdicts are the session's proposals for the operator, not rulings.
+
+### 1. The scorecard
+
+Rows are counted over the meetings compared (planned, and skipped above 25%). `number-only` is the rows matched by number alone; in brackets, those in planned meetings, which are the ones an apply would give text. `explained` is `addendum` + `clerk_note`; `unexplained` is `gap` + `differs`.
+
+| year | meetings | planned | skipped | rows with a marker | matched by text | number-only | unmatched | raw | addendum / clerk_note / gap / differs | unexplained | `is_consent` flips | guard: meetings / rows withheld | exit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2008 | 47 | 36 | 11 | 1,625 | 74 | 1,347 (1,287) | 204 | 12.55% | 113 / 32 / 19 / 40 | 59 (3.63%) | 35 | 0 / 0 | 4 |
+| 2009 | 54 | 48 | 6 | 2,219 | 38 | 1,991 (1,981) | 190 | 8.56% | 139 / 39 / 0 / 12 | 12 (0.54%) | 9 | 0 / 0 | 4 |
+| 2010 | 52 | 50 | 2 | 2,103 | 199 | 1,819 (1,819) | 85 | 4.04% | 26 / 37 / 0 / 22 | 22 (1.05%) | 6 | 0 / 0 | 0 |
+| 2011 | 56 | 47 | 9 | 2,077 | 1,602 | 302 (279) | 173 | 8.33% | 90 / 10 / 0 / 73 | 73 (3.51%) | 0 | 1 / 0 | 4 |
+| 2012 | 56 | 51 | 5 | 2,454 | 2,393 | 6 (6) | 55 | 2.24% | 31 / 3 / 0 / 21 | 21 (0.86%) | 1 | 0 / 0 | 0 |
+| 2013 | 54 | 50 | 4 | 2,724 | 2,596 | 46 (46) | 82 | 3.01% | 63 / 6 / 0 / 13 | 13 (0.48%) | 3 | 0 / 0 | 0 |
+| 2014 | 55 | 47 | 8 | 2,589 | 2,356 | 98 (98) | 135 | 5.21% | 125 / 4 / 0 / 6 | 6 (0.23%) | 4 | 0 / 0 | 4 |
+| 2015 | 55 | 48 | 7 | 2,354 | 2,165 | 29 (29) | 160 | 6.80% | 138 / 3 / 0 / 19 | 19 (0.81%) | 6 | 0 / 0 | 4 |
+| 2016 | 53 | 49 | 4 | 3,310 | 3,127 | 42 (42) | 141 | 4.26% | 125 / 0 / 0 / 16 | 16 (0.48%) | 5 | 0 / 0 | 0 |
+| 2017 | 56 | 48 | 8 | 3,331 | 3,035 | 169 (169) | 127 | 3.81% | 95 / 1 / 1 / 30 | 31 (0.93%) | 14 | 0 / 0 | 0 |
+| 2018 | 52 | 49 | 3 | 3,062 | 3,006 | 6 (6) | 50 | 1.63% | 40 / 1 / 3 / 6 | 9 (0.29%) | 2 | 0 / 0 | 0 |
+| 2019 | 54 | 50 | 4 | 3,214 | 3,139 | 38 (38) | 37 | 1.15% | 32 / 2 / 1 / 2 | 3 (0.09%) | 2 | 0 / 0 | 0 |
+| 2020 | 59 | 52 | 7 | 2,812 | 2,582 | 68 (67) | 162 | 5.76% | 153 / 0 / 2 / 7 | 9 (0.32%) | 1 | 0 / 0 | 4 |
+| 2021 | 52 | 43 | 9 | 2,357 | 2,188 | 57 (57) | 112 | 4.75% | 96 / 1 / 1 / 14 | 15 (0.64%) | 40 | 0 / 0 | 0 |
+| 2022 | 53 | 48 | 5 | 2,418 | 2,227 | 133 (133) | 58 | 2.40% | 51 / 0 / 0 / 7 | 7 (0.29%) | 12 | 0 / 0 | 0 |
+| 2023 | 27 | 16 | 11 | 866 | 857 | 0 (0) | 9 | 1.04% | 6 / 0 / 0 / 3 | 3 (0.35%) | 0 | 0 / 0 | 0 |
+| all | 835 | 732 | 103 | 39,515 | 31,584 | 6,151 (6,057) | 1,780 | 4.50% | | 318 (0.80%) | 140 | 1 / 0 | |
+
+Rows that would change, all years: 37,449. Items to insert: 0 in every year (no run used `--insert-empty`). Merge groups: 771.
+
+Against the command's own print. For each year the script builds, from the plan's meeting lines, the lines the command prints (14 to 18 a year: the totals, the rows by outcome, the shares, the codes, the guard, the flags, the flips, the hearings, the STOP line where one is due) and looks for each in `agenda-dry-run-<year>.txt`, with the exit status. 16 of 16 years agree on every line and on the exit status; the plan file's own totals line holds the same eight figures in 16 of 16.
+
+Against M2 and M3b. For each of the eight local-copy years (2009, 2010, 2013, 2014, 2016, 2018, 2021, 2022) ten figures of the production plan (meetings, planned, rows with a marker, unmatched, the four codes, mismatch meetings, rows withheld) are set beside the figures M2 and M3b recorded from the copies: all ten are equal in each of the eight years. There is no difference to explain.
+
+Per year, the other columns the plan lists (the skips by reason are in `m5-figures.txt`, section A.5):
+
+| year | flips to true / to false | merge groups / rows retired | hearings newly read | meetings with no stored items / items the parser finds in their agendas |
+|---|---|---|---|---|
+| 2008 | 28 / 7 | 39 / 47 | 58 | 4 / 143 |
+| 2009 | 9 / 0 | 44 / 50 | 72 | 2 / 130 |
+| 2010 | 4 / 2 | 48 / 51 | 57 | 1 / 64 |
+| 2011 | 0 / 0 | 32 / 38 | 31 | 1 / 23 |
+| 2012 | 1 / 0 | 32 / 35 | 24 | 0 / 0 |
+| 2013 | 1 / 2 | 50 / 55 | 23 | 1 / 37 |
+| 2014 | 4 / 0 | 37 / 40 | 24 | 4 / 210 |
+| 2015 | 1 / 5 | 41 / 41 | 21 | 3 / 106 |
+| 2016 | 1 / 4 | 40 / 46 | 25 | 3 / 233 |
+| 2017 | 5 / 9 | 86 / 94 | 23 | 5 / 296 |
+| 2018 | 0 / 2 | 42 / 50 | 24 | 1 / 64 |
+| 2019 | 1 / 1 | 43 / 49 | 27 | 1 / 80 |
+| 2020 | 1 / 0 | 63 / 68 | 28 | 2 / 67 |
+| 2021 | 3 / 37 | 47 / 52 | 21 | 6 / 177 |
+| 2022 | 1 / 11 | 113 / 134 | 26 | 1 / 57 |
+| 2023 | 0 / 0 | 14 / 15 | 9 | 8 / 391 |
+| all | 60 / 80 | 771 / 865 | 493 | 43 / 2,078 |
+
+The hearing lines other than `newly read` (a date newly found, no longer read, a date that differs) are 0 in every year. The twins: clips 454 and 453 (2010) are planned, 44 and 30 rows to change; clips 953 and 952 (2016) are planned, 58 and 56. A meeting with no stored items is skipped and would be given nothing; the count of items is what the parser finds in its cached agenda, for the follow-on the plan leaves owed.
+
+### 2. The six years over the stop line
+
+2008, 2009, 2011, 2014, 2015 and 2020. In four of them (2009, 2014, 2015, 2020) the unmatched rows are addendum rows spread over the year; in 2008 and 2011 a few skipped meetings hold most of what is unexplained. No year's excess comes from a fault of the parser; the two limits of the code found on the way are in section 3.
+
+2008 (12.55% raw, 3.63% unexplained). 113 of the 204 unmatched rows are `addendum`, every one but one numbered above the highest item its PDF prints, spread over 30 meetings. Four meetings skipped above 25% (clips 262, 216, 115, 104) hold 69 of the 204 and 41 of the 59 unexplained; the planned meetings alone stand at 135 of 1,485 (9.09%), unexplained 18 (1.21%). The 19 `gap` rows are all of clip 262 (2008-12-30): the city's PDF for that day prints its markers without numbers (`ITEM .`), and numbers only items 21, 22 and 33, so the stored numbers have nothing to meet; that is what the PDF says. Of the 40 `differs`, 21 are of clip 115 (2008-03-25, skipped): the stored titles there are the resolutions' formal text (`Resolution No.____ BE IT RESOLVED ...`), the same matters by subject as the PDF's items but in other words; 7 are of clips 256 and 243, whose agenda file is another meeting's (section 4); the rest are long clerk's notes (`Remove Item Number ...`, `SEVERAL WITHDRAWALS`, `SUBSTITUTE RESOLUTION`, `DATE SHOULD BE ...`, `WITHDRAWN BY THE MAYOR'S OFFICE`), a label retyped by hand, items reworded, one missing leading article and one misprint in the PDF.
+
+2009 (8.56%, 0.54%). 139 `addendum` rows over 39 meetings, none with more than 12 (clip 315); all 139 are numbered above their PDF's highest item, and only 9 say ADDENDUM, because in 2009 most stored rows are bare markers. The planned meetings alone stand at 8.15%, unexplained 0.50%. The 12 `differs` are clerk's notes and reworded items.
+
+2011 (8.33%, 3.51%). Three meetings skipped above 25% hold 119 of the 173 unmatched and 57 of the 73 unexplained: clip 543 (2011-09-27), 79 rows with a marker, all unmatched, whose agenda file is the next week's agenda (flag `date_differs`, section 4); clip 525 (2011-06-21), 41 rows with a marker and 23 unmatched, 22 of them `addendum`: the stored list numbers to 40 and the PDF prints 18 items; clip 547 (2011-10-11), 17 unmatched rows, the renumbered meeting (section 5). The planned meetings alone stand at 54 of 1,918 (2.82%), unexplained 16 (0.83%). With clip 543 left out, the year is 94 of 1,998 (4.70%), under the line. The 17 `differs` outside clips 543 and 547: clerk's `SHOULD READ ...` and `CORRECTION ...` notes set before the item's text, seven rows whose stored title lacks the PDF's leading `A` or `An`, two expense-account rows whose stored title is the payee line of the item's body, two reworded, one shifted (clip 509).
+
+2014 (5.21%, 0.23%). 125 `addendum` rows, 108 of which say ADDENDUM; clip 746 (skipped) holds 13 and clip 726 holds 11. The planned meetings alone stand at 4.76%.
+
+2015 (6.80%, 0.81%). 138 `addendum` rows, 105 of which say ADDENDUM; the largest meeting is clip 854 (12: 5 addendum, 7 differs). The planned meetings alone stand at 6.44%.
+
+2020 (5.76%, 0.32%). 153 `addendum` rows, 131 of which say ADDENDUM; clips 1378 (29) and 1298 (15) are skipped above 25%, clip 1324 holds 11. The planned meetings alone stand at 4.28%. The 2 `gap` rows are of clip 1373, where the PDF prints `CONSENT ITEM 303.` for item 30, a misprint that leaves stored items 30 and 46 without a number to meet.
+
+Is an addendum row an item the PDF prints and the parser misses? A program asked, of every `addendum` row of the six years, whether the first 120 letters and digits of its stored words stand anywhere in the cached agenda text: 26 of 758 do (2008 0, 2009 3, 2011 1, 2014 7, 2015 11, 2020 4), and those read by eye are stock one-line items (`A Resolution approving the advanced expense accounts of city employees.`) or the shared opening of another item. No sign that a PDF prints addendum items the parser passes over.
+
+The samples for the operator's gate. For each of the six years, 20 rows of each explained code, drawn by the plan's hash rule (`md5('<year>:<code>:<row id>')`, lowest first); the rows drawn are the same rows, in the same order, as the command's own `lists/explained-sample-<year>.tsv` for all six years (40, 40, 30, 24, 23 and 20 rows). The sheets set the stored title beside the PDF's items of the neighbouring numbers. The session's proposals, how many of the rows are what the code says:
+
+| year | `addendum` | `clerk_note` | what the others are |
+|---|---|---|---|
+| 2008 | 20 of 20 | 20 of 20 | |
+| 2009 | 20 of 20 | 19 of 20 | one `clerk_note` row is a marker with one stray letter, doubtful |
+| 2011 | 10 of 20 | 10 of 10 | ten `addendum` rows are of clip 543: numbered above the highest only because the file is another meeting's agenda; the meeting is skipped either way |
+| 2014 | 20 of 20 | 0 of 4 | all four are labels of an E911 board meeting on a council player (clips 778, 788): kept as stored, which is right, but not a clerk's note on an item |
+| 2015 | 20 of 20 | 0 of 3 | all three are E911 labels (clip 925), as in 2014 |
+| 2020 | 20 of 20 | none in the year | |
+
+By the gate's rule (more than 2 of 20 not what the code says), 2011's `addendum` sample fails on clip 543 alone, which a ruling on the `date_differs` flag removes; 2014's and 2015's `clerk_note` rows are 4 and 3 in the whole year, every one a row the apply leaves as stored.
+
+### 3. Two limits of the code, described and not mended
+
+The marker pattern does not read `ITEM. 1.`. Clip 782 (2014-07-15) is skipped as `no marker found in the text`, yet its cached agenda holds 75,707 characters and 45 marker lines, printed with a full stop after the word (`(ph) ITEM. 1.`, `CONSENT (ph) ITEM. 4`). One meeting in sixteen years; its stored rows keep what they hold. The other ten files with no marker are short agendas of special meetings with no item (clips 309, 465, 589, 667, 739, 972, 1365, 1456, 1557, 1551).
+
+The comparison asks for the first 40 letters and digits of the PDF title in the stored text, so a stored title that lacks the PDF's leading article is `differs`. `differs_signs.py` sorts the 291 `differs` rows of the sixteen years by signs a program can count: 47 in a meeting whose agenda file is another meeting's; 22 shifted; 30 where the stored title and the PDF's differ by a leading `A`, `An` or `The` alone (27 in planned meetings; by year 2008 1, 2009 1, 2011 7, 2012 4, 2013 5, 2015 2, 2016 1, 2017 1, 2018 1, 2019 1, 2020 2, 2021 2, 2022 2); 4 where the stored title is a line of the item's body (the payee of an expense account: clips 554 and 516 of 2011, 568 of 2012, 1105 of 2018); 51 where the item's text follows a clerk's note in the stored title; 137 other. The 30 and the 4 are the same items by eye. The strictness errs toward leaving a row as stored: the cost is 34 rows over sixteen years counted unexplained that are not, and no row given wrong text.
+
+Two PDFs print one number twice and are skipped for it: clip 165 (2008) prints ITEM 61 twice, clip 1508 (2021) prints `CONSENT ITEM 24.` twice. Both are the city's misprints.
+
+### 4. The agenda-file flags, sixteen years
+
+Nine flags on eight meetings. Each was read against the cached agenda text; for `reads_as_minutes` and `same_as_minutes` the agenda text alone was opened.
+
+| flag | meeting | plan | does the flag read right |
+|---|---|---|---|
+| `same_as_minutes`, `reads_as_minutes` | clip 1434 (2021-03-30) | skipped, the file is the minutes | yes: the file is headed as a summary of the meeting and holds roll calls |
+| `reads_as_minutes` | clip 1422 (2021-03-09) | planned, 51 rows with a marker, 8 unmatched, 43 rows to change | yes: headed as a summary of the meeting of March 9, 2021, with ten `Ayes:` lines and 50 ITEM lines. No minutes file for clip 1422 is cached, so `same_as_minutes` was never asked of it |
+| `little_text` | clip 1456 (2021-06-01) | skipped, no marker | yes: the cached text is empty |
+| `little_text` | clips 1557 (2022-06-16) and 1551 (2022-06-06) | skipped, no marker | yes: seven-line agendas of adjourned budget hearings, no item |
+| `date_differs` | clips 256 (2008-12-02) and 243 (2008-11-12) | planned, 36 and 15 rows to change, every one matched by number alone | yes: both files are the agenda of November 4, 2008, byte for byte the text cached for clip 241 |
+| `date_differs` | clip 543 (2011-09-27) | skipped above 25% | yes: the file is the agenda of October 4, 2011, the same text as clip 544 |
+
+What follows from two of them. Clips 256 and 243 are planned: an apply as the plan stands would give 51 bare rows of two meetings the text of the November 4 agenda's items of the same numbers. The guard cannot see it, because those meetings hold no worded row to compare; the flag is the only sign. Clip 1422 is planned from a file that is the meeting's minutes, in a tuning year. Were the three flagged, planned meetings skipped (arithmetic on the plan's lines; the command was not run again): 2008 stands at 196 of 1,566 (12.52%), 51 rows fewer to change; 2011 without clip 543 at 4.70%; 2021 without clip 1422 at 104 of 2,306 (4.51%), 43 rows fewer to change.
+
+One agenda text is cached under more than one clip in 13 groups. Ten are two or three clips of one day, of which one or more has no stored items or is skipped. Three cross days: 241, 243 and 256 (above); 543 and 544 (above); 460 (2010-05-10, no stored items, skipped) and 461 (2010-05-11, planned), where the file prints May 11, 2010 and belongs to 461.
+
+### 5. The guard, and every meeting with a shifted row
+
+One meeting in sixteen years is `version_mismatch`; no row is withheld in any year, because that meeting is skipped above 25% before the guard would withhold. Twelve meetings hold 22 shifted rows; each row was read against the PDF's items (`shifted-rows.md`).
+
+| meeting | what the command says | what it is |
+|---|---|---|
+| clip 547 (2011-10-11) | `version_mismatch`, skipped above 25%, 22 number-only rows, 11 shifted rows | a real renumbering: stored items 2 to 15 hold the PDF's items 1 to 14, and stored item 1 holds the PDF's item 35, which the stored list has first. Its 22 number-only rows would be wrong by one; the skip keeps them |
+| clip 488 (2010-11-02) | one shifted number, planned, 41 number-only rows | not a renumbering: one chapter stored twice (`ITEM 36 AFTER RECONSIDERATION`) holding item 37's words, as M3b read it |
+| clip 495 (2010-12-14) | one shifted row, planned | not a renumbering: one row, as M3 read it |
+| clip 509 (2011-03-08) | one shifted row, planned, 46 number-only rows | one slip: stored item 30 holds item 29's words; items 25 to 27, 29, 32 and 36 around it match by text under their own numbers |
+| clips 669 and 645 (2013) | one shifted row each, planned | stock expense-account lines of neighbouring items |
+| clip 854 (2015-03-17) | one shifted row, planned | one slip: stored item 62 holds item 61's words; items 57 to 61 and 63 to 67 match by text |
+| clips 994 and 944 (2016) | one shifted row each, planned | a stock expense line, and a clerk's line that names two items |
+| clip 1275 (2020-03-24) | one shifted row, planned | items 32 and 33 are two agreements with one vendor in nearly the same words; items 29 to 32 and 34 to 36 match by text |
+| clips 1616 and 1569 (2022) | one shifted row each, planned | not a renumbering, as M3 read them |
+
+So the guard's one catch in sixteen years is right, and none of the eleven single-number meetings is a renumbering.
+
+### 6. The waiting consent-agenda votes
+
+Statement P3's count per year equals the listing's in all sixteen years (560, 580, 331, 420, 375, 318, 455, 421, 364, 306, 292, 253, 280, 183, 215, 62; 5,415 in all). 37 of them are consent-agenda votes; 9 stand in a meeting that holds items. For each, the meeting's plan was asked whether any row flips to `is_consent` true or a consent row that is not a heading stands after the apply:
+
+| vote | meeting | plan | a consent row that is not a heading after the apply |
+|---|---|---|---|
+| 9541 | clip 470 (2010-07-06) | planned, 11 rows to change, 0 flips to true; its 2 consent rows are a heading and a row with no number | no |
+| 8922, 8901 | clips 538, 541 (2011) | skipped, no agenda | no |
+| 8619 | clip 567 (2012-01-24) | skipped, no agenda | no |
+| 8198, 8199 | clip 611 (2012-10-02) | skipped, no agenda | no |
+| 8104 | clip 624 (2012-12-04) | planned, 3 rows to change, 0 flips | no |
+| 6596 | clip 833 (2015-02-24) | planned, 6 rows to change, 0 flips | no |
+| 3466 | clip 1286 (2020-04-07) | planned, no row with a marker | no |
+
+The daily consent path would link 0 of the 9 after the text apply.
+
+### 7. The number-only measurement, on 2010
+
+The question of the outline's section 3.3: when a bare row is given the text of the PDF's item of its number, how often is that another item's text? Measured from the readings that exist, with no new reading drawn. The usable rows are the 39 M3 counted for 2010: a blind reading of the pilot (`tuning-sample`, `tuning-sample-2`, `final-sample`) that names a true item, ruled by the operator other than `cannot tell`, not of a twin meeting, whose item is a row the production plan matches by number alone. 26 are "which item" readings and 13 are consent readings ("did the consent agenda's vote adopt item N"), in 20 meetings, every one dated 2010 and none a twin (the program prints each clip's date and class and stops otherwise before it opens a minutes file).
+
+Step one, by program: the agenda text the plan gives the row, beside the vote's passage of the minutes (for a "which item" reading the vote's unit text and own stretch; for a consent reading the stretch of the minutes around the reader's quote, heading to heading). A dollar amount with cents or a case number shared is `right item's text`: 19 of 39 (11 which-item, 8 consent). Step two, by eye, the other 20 against the passage (`m5-number-only-by-eye.tsv` holds each verdict and its reason; the sheet with both texts is outside the repository).
+
+| readings | rows | right item's text | another item's text | cannot tell |
+|---|---|---|---|---|
+| which item | 26 | 26 (11 by program, 15 by eye) | 0 | 0 |
+| consent | 13 | 11 (8 by program, 3 by eye) | 0 | 2 |
+| all | 39 | 37 | 0 | 2 |
+
+37 of 39 are settled, more than the 30 the plan asks for. The rate of another item's text is 0 of 37 settled (0 of 39 of all), against the outline's proposed bar of at most 3%. No reading stands in a meeting the guard withholds (2010 has none), so the rate is the same with and without the guard. The two `cannot tell` are stock expense-account items: the agenda's text for item 35 of clip 437 and item 75 of clip 466 is the one line every expense-account item of the day carries, so the text cannot tell one from its neighbours; whichever it is, the row would hold the words its neighbours hold.
+
+What the measurement does not cover. It is 39 rows of one year, all in meetings whose agenda file is their own. It says nothing about a meeting whose file is another meeting's (clips 256 and 243 of 2008, section 4), where every number-only row would be wrong and only the `date_differs` flag shows it; and with 0 of 37 the true rate could still be several percent (0 of 37 does not exclude a rate near 8% at the usual 95% bound).
+
+### 8. Where the operator's sheets are
+
+All outside the repository, because they hold stored titles and agenda text (and, the last, minutes text of 2010):
+
+- `$RUN/out/m5-sheets/explained-sample-2008.md`, `-2009.md`, `-2011.md`, `-2014.md`, `-2015.md`, `-2020.md`: the samples for the gate, stored title beside the PDF text, 20 rows a code.
+- `$RUN/out/m5-sheets/unexplained-2008.md` and the same five other years: every `gap` and `differs` row of the year beside the PDF's item.
+- `$RUN/out/m5-sheets/shifted-rows.md`: the 22 shifted rows beside both PDF items.
+- `$RUN/out/m5-sheets/number-only-2010.md`: the 39 readings, agenda text beside the minutes.
+- `$RUN/out/lists/agenda-flags-<year>.tsv`, `consent-flips-<year>.tsv`, `explained-<year>.tsv`, `explained-sample-<year>.tsv`: the command's own lists, four a year.
