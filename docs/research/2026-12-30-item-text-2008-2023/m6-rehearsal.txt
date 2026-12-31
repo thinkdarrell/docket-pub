@@ -52,14 +52,11 @@ on
 
 == Step 1 ==
 $ git status --short
-?? docs/research/2026-12-30-item-text-2008-2023/m6-rehearsal.txt
-?? docs/research/2026-12-30-item-text-2008-2023/m6-scripts/
-?? docs/runbooks/birmingham-item-text-2008-2023-held-clips.txt
-?? docs/runbooks/birmingham-item-text-2008-2023.md
+ M docs/research/2026-12-30-item-text-2008-2023/m6-rehearsal.txt
 [status 0]
 
 $ git log --oneline -1
-<commit> plan: birmingham-item-text-2008-2023, the operator's gate rulings recorded
+<commit> docs: the runbook for the item text of 2008 to 2023, its hold file, the figures with the three meetings held, and the rehearsal's scripts (plan birmingham-item-text-2008-2023, M6)
 [status 0]
 
 $ venv/bin/python scripts/match_agenda_text.py undo --help | head -1
@@ -243,16 +240,16 @@ $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' 
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
-clip 2302 https://docket.pub/al/birmingham/items/30/
-clip 2301 https://docket.pub/al/birmingham/items/12/
-clip 2301 https://docket.pub/al/birmingham/items/16/
-clip 2301 https://docket.pub/al/birmingham/items/19/
-clip 2301 https://docket.pub/al/birmingham/items/4/
-clip 2301 https://docket.pub/al/birmingham/items/17/
-clip 2301 https://docket.pub/al/birmingham/items/10/
-clip 2301 https://docket.pub/al/birmingham/items/9/
-clip 2301 https://docket.pub/al/birmingham/items/3/
+clip 2301 https://docket.pub/al/birmingham/items/11/
+clip 2301 https://docket.pub/al/birmingham/items/14/
+clip 2301 https://docket.pub/al/birmingham/items/13/
+clip 2301 https://docket.pub/al/birmingham/items/18/
+clip 2302 https://docket.pub/al/birmingham/items/21/
 clip 2302 https://docket.pub/al/birmingham/items/26/
+clip 2301 https://docket.pub/al/birmingham/items/8/
+clip 2301 https://docket.pub/al/birmingham/items/17/
+clip 2301 https://docket.pub/al/birmingham/items/16/
+clip 2301 https://docket.pub/al/birmingham/items/3/
 [status 0]
 
 == Step 4, the pause after 2023: 4a ==
@@ -335,7 +332,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -483,15 +480,15 @@ $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' 
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
 clip 1423 https://docket.pub/al/birmingham/items/50/
-clip 1423 https://docket.pub/al/birmingham/items/44/
-clip 1423 https://docket.pub/al/birmingham/items/43/
-clip 1423 https://docket.pub/al/birmingham/items/46/
-clip 1423 https://docket.pub/al/birmingham/items/41/
 clip 1423 https://docket.pub/al/birmingham/items/42/
+clip 1423 https://docket.pub/al/birmingham/items/44/
+clip 1423 https://docket.pub/al/birmingham/items/41/
+clip 1423 https://docket.pub/al/birmingham/items/46/
 clip 1423 https://docket.pub/al/birmingham/items/48/
 clip 1423 https://docket.pub/al/birmingham/items/49/
 clip 1423 https://docket.pub/al/birmingham/items/47/
 clip 1423 https://docket.pub/al/birmingham/items/45/
+clip 1423 https://docket.pub/al/birmingham/items/43/
 [status 0]
 
 == Step 3, 2020 (a year the seed does not hold: each line's count and last line) ==
@@ -539,7 +536,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -600,7 +597,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -652,7 +649,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -704,7 +701,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -756,7 +753,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -817,7 +814,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -869,7 +866,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -921,7 +918,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -973,7 +970,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -1034,7 +1031,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -1118,7 +1115,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -1170,7 +1167,7 @@ $ venv/bin/python scripts/match_agenda_text.py check --city birmingham --since $
 [status 0]
 
 $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' database=' || pg_database_size(current_database()) || ' bytes agenda_items=' || pg_total_relation_size('agenda_items') || ' bytes'" | tee -a "$OUT/sizes.txt"
-  [1 lines printed; the last: 2026-12-30 21:17 database=<n> bytes agenda_items=<n> bytes]
+  [1 lines printed; the last: 2026-12-30 21:20 database=<n> bytes agenda_items=<n> bytes]
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
@@ -1338,16 +1335,16 @@ $ psql "$DATABASE_URL" -At -c "SELECT to_char(now(), 'YYYY-MM-DD HH24:MI') || ' 
 [status 0]
 
 $ jq -r 'select(.kind=="committed") | .clip as $c | .updated[] | "clip \($c) https://docket.pub/al/birmingham/items/\(.)/"' "$OUT/record-$Y.jsonl" | shuf -n 10
-clip 251 https://docket.pub/al/birmingham/items/85/
-clip 251 https://docket.pub/al/birmingham/items/84/
-clip 251 https://docket.pub/al/birmingham/items/86/
+clip 251 https://docket.pub/al/birmingham/items/88/
+clip 250 https://docket.pub/al/birmingham/items/68/
+clip 251 https://docket.pub/al/birmingham/items/81/
+clip 250 https://docket.pub/al/birmingham/items/74/
 clip 251 https://docket.pub/al/birmingham/items/87/
+clip 251 https://docket.pub/al/birmingham/items/86/
+clip 250 https://docket.pub/al/birmingham/items/69/
+clip 250 https://docket.pub/al/birmingham/items/73/
+clip 250 https://docket.pub/al/birmingham/items/75/
 clip 251 https://docket.pub/al/birmingham/items/79/
-clip 250 https://docket.pub/al/birmingham/items/72/
-clip 250 https://docket.pub/al/birmingham/items/70/
-clip 250 https://docket.pub/al/birmingham/items/67/
-clip 251 https://docket.pub/al/birmingham/items/83/
-clip 251 https://docket.pub/al/birmingham/items/82/
 [status 0]
 
 == Step 5, after 2008 ==
