@@ -286,6 +286,19 @@ def _compare(title: str, marker: LeadingMarker, parsed_title: str) -> tuple[str,
     return MATCHED_TEXT, marker.end + offsets[at]
 
 
+def compare_text(title: str, marker: LeadingMarker, parsed_title: str) -> str:
+    """The outcome of comparing the stored text after the marker with a PDF item's title:
+    `matched_text`, `text_differs` or `tail_differs`.
+
+    The public form of the comparison `match_rows` makes against the item of the
+    row's own number, for a caller that asks it of another item of the same PDF
+    (`docket.analysis.agenda_checks.shifted_rows`; plan
+    `birmingham-item-text-2008-2023`, M3). It changes nothing `match_rows` or
+    `new_values` does.
+    """
+    return _compare(title, marker, parsed_title)[0]
+
+
 def _is_bare(title: str, marker: LeadingMarker) -> bool:
     """True when nothing but the marker's line of punctuation follows it."""
     return not _normalised_stored(title[marker.end:])[0]

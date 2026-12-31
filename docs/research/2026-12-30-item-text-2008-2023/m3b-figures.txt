@@ -1,0 +1,232 @@
+M3b figures, plan birmingham-item-text-2008-2023. Written by docs/research/2026-12-30-item-text-2008-2023/m3b-scripts/run.sh.
+Counts, dates, clip ids, row ids and item numbers only. The old copy is docket_pilot_votes (2010, 2016, 2022); the second copy is docket_pilot_fixes (2009, 2013, 2014, 2018, 2021).
+
+== 1. The command on 2009 and 2014 (scripts/match_agenda_text.py dry-run, the second copy, read-only) ==
+database docket_pilot_fixes, default_transaction_read_only on
+2009: exit=4
+city=birmingham window=2009-01-01..2009-12-31 meetings=54
+planned=48 skipped=6
+rows by outcome: pdf_row=0 not_an_item=581 not_in_pdf=139 addendum_bare=0 matched_number_only=1991 matched_text=38 text_differs=48 tail_differs=3
+rows that would change=2018 (2009=2018)
+unmatched=190 of 2219 rows with a marker (8.56%)
+nothing written
+STOP: unmatched share 8.56% is above 5%
+unexplained=12 of 2219 rows with a marker (0.54%)
+number-only guard: version_mismatch meetings=0 number-only rows withheld=0 of 2219 rows with a marker (0.00%) meetings with one shifted row=0
+guard year 2009: version_mismatch meetings=0 number-only rows withheld=0 of 2219 rows with a marker (0.00%) meetings with one shifted row=0
+2009: lines printed 93, of them parity lines 17
+2009: lines of M3's run ($NEW/out/item-text-m3/dry-run-2009.txt) that this run does not print as they were: 0
+2009: lines of this run that M3's run did not print: 0
+
+2014: exit=4
+city=birmingham window=2014-01-01..2014-12-31 meetings=55
+planned=47 skipped=8
+rows by outcome: pdf_row=0 not_an_item=615 not_in_pdf=125 addendum_bare=0 matched_number_only=98 matched_text=2356 text_differs=8 tail_differs=2
+rows that would change=2443 (2014=2443)
+unmatched=135 of 2589 rows with a marker (5.21%)
+nothing written
+STOP: unmatched share 5.21% is above 5%
+unexplained=6 of 2589 rows with a marker (0.23%)
+number-only guard: version_mismatch meetings=0 number-only rows withheld=0 of 2589 rows with a marker (0.00%) meetings with one shifted row=0
+guard year 2014: version_mismatch meetings=0 number-only rows withheld=0 of 2589 rows with a marker (0.00%) meetings with one shifted row=0
+2014: lines printed 80, of them parity lines 8
+2014: lines of M3's run ($NEW/out/item-text-m3/dry-run-2014.txt) that this run does not print as they were: 0
+2014: lines of this run that M3's run did not print: 0
+
+== 2. Each year from the plan saved before its apply and the cached texts (figures.py) ==
+-- 2009: from the plan saved before the apply (agenda-plan-2009.jsonl) and the cached texts
+meetings compared with their agenda: 49
+rows with a marker: 2219
+number-only rows, all meetings compared: 1991
+before the guard: number-only rows planned: 1981
+meetings version_mismatch: 0
+meetings with exactly one shifted row: 0
+meetings with one number shifted on two rows or more (not version_mismatch): 0
+number-only rows withheld, share of rows with a marker: 0 (0.00%)
+the guard withholds more than 5% of the year's rows with a marker: no
+after the guard: number-only rows planned: 1981
+shifted rows by offset (PDF number less stored number): none
+shifted rows that fit more than one other item: 0
+by M3's rule (two or more shifted rows): meetings version_mismatch: 0
+by M3's rule: number-only rows withheld, share of rows with a marker: 0 (0.00%)
+meetings that hold a number-only row: 48; by how many worded rows they hold (matched by text or differing), meetings / number-only rows: 0 worded: 12 / 425; 1 to 4 worded: 30 / 1231; 5 to 19 worded: 6 / 335; 20 or more worded: 0 / 0
+worded rows of those meetings: matched their own number's item by text 38; differ from it 51, of them shifted 0
+rows whose number the PDF does not print that hold the words of another item (not asked by the rule): 7 in 6 meetings: clips 387, 324, 292, 288, 287, 285
+-- 2009: the command's own figures (agenda-plan-2009.jsonl), beside the script's
+meetings compared with their agenda: script 49 | command 49 | equal
+rows with a marker: script 2219 | command 2219 | equal
+number-only rows, all meetings compared: script 1991 | command 1991 | equal
+before the guard: number-only rows planned: script 1981 | command 1981 | equal
+meetings version_mismatch: script 0 | command 0 | equal
+meetings with exactly one shifted row: script 0 | command 0 | equal
+meetings with one number shifted on two rows or more (not version_mismatch): script 0 | command 0 | equal
+number-only rows withheld, share of rows with a marker: script 0 (0.00%) | command 0 (0.00%) | equal
+the guard withholds more than 5% of the year's rows with a marker: script no | command no | equal
+after the guard: number-only rows planned: script 1981 | command 1981 | equal
+shifted rows by offset (PDF number less stored number): script none | command none | equal
+shifted rows that fit more than one other item: script 0 | command 0 | equal
+by M3's rule (two or more shifted rows): meetings version_mismatch: script 0 | command 0 | equal
+by M3's rule: number-only rows withheld, share of rows with a marker: script 0 (0.00%) | command 0 (0.00%) | equal
+lines equal: 14 of 14
+the command's totals: version_mismatch clips none; one shifted row clips none; years held none
+the command's parity (report only): meetings where a stored number at or below the PDF's highest is not printed 0; meetings where the PDF prints a number no stored row carries 17 (119 such numbers)
+
+-- 2010: from the plan saved before the apply (agenda-plan-2010.jsonl) and the cached texts
+meetings compared with their agenda: 50
+rows with a marker: 2103
+number-only rows, all meetings compared: 1819
+before the guard: number-only rows planned: 1819
+meetings version_mismatch: 0
+meetings with exactly one shifted row: 1: clips 495
+meetings with one number shifted on two rows or more (not version_mismatch): 1: clips 488
+number-only rows withheld, share of rows with a marker: 0 (0.00%)
+the guard withholds more than 5% of the year's rows with a marker: no
+after the guard: number-only rows planned: 1819
+shifted rows by offset (PDF number less stored number): -1=1 +1=2
+shifted rows that fit more than one other item: 0
+by M3's rule (two or more shifted rows): meetings version_mismatch: 1: clips 488
+by M3's rule: number-only rows withheld, share of rows with a marker: 41 (1.95%)
+one shifted row 2010-12-14 clip 495 planned: shifted rows=1 different stored numbers=1 number-only rows=1 withheld=0: item 7 reads as item 6 (-1), row 49790
+one shifted number 2010-11-02 clip 488 planned: shifted rows=2 different stored numbers=1 number-only rows=41 withheld=0: item 36 reads as item 37 (+1), row 50136, item 36 reads as item 37 (+1), row 50137
+meetings that hold a number-only row: 49; by how many worded rows they hold (matched by text or differing), meetings / number-only rows: 0 worded: 15 / 546; 1 to 4 worded: 22 / 911; 5 to 19 worded: 8 / 349; 20 or more worded: 4 / 13
+worded rows of those meetings: matched their own number's item by text 170; differ from it 59, of them shifted 3
+rows whose number the PDF does not print that hold the words of another item (not asked by the rule): 2 in 1 meetings: clips 449
+
+-- 2013: from the plan saved before the apply (agenda-plan-2013.jsonl) and the cached texts
+meetings compared with their agenda: 51
+rows with a marker: 2724
+number-only rows, all meetings compared: 46
+before the guard: number-only rows planned: 46
+meetings version_mismatch: 0
+meetings with exactly one shifted row: 2: clips 669, 645
+meetings with one number shifted on two rows or more (not version_mismatch): 0
+number-only rows withheld, share of rows with a marker: 0 (0.00%)
+the guard withholds more than 5% of the year's rows with a marker: no
+after the guard: number-only rows planned: 46
+shifted rows by offset (PDF number less stored number): -1=1 +1=1
+shifted rows that fit more than one other item: 0
+by M3's rule (two or more shifted rows): meetings version_mismatch: 0
+by M3's rule: number-only rows withheld, share of rows with a marker: 0 (0.00%)
+one shifted row 2013-06-11 clip 669 planned: shifted rows=1 different stored numbers=1 number-only rows=0 withheld=0: item 18 reads as item 17 (-1), row 42047
+one shifted row 2013-03-05 clip 645 planned: shifted rows=1 different stored numbers=1 number-only rows=0 withheld=0: item 42 reads as item 43 (+1), row 43077
+meetings that hold a number-only row: 6; by how many worded rows they hold (matched by text or differing), meetings / number-only rows: 0 worded: 0 / 0; 1 to 4 worded: 1 / 25; 5 to 19 worded: 1 / 1; 20 or more worded: 4 / 20
+worded rows of those meetings: matched their own number's item by text 365; differ from it 0, of them shifted 0
+rows whose number the PDF does not print that hold the words of another item (not asked by the rule): 2 in 2 meetings: clips 714, 664
+
+-- 2014: from the plan saved before the apply (agenda-plan-2014.jsonl) and the cached texts
+meetings compared with their agenda: 48
+rows with a marker: 2589
+number-only rows, all meetings compared: 98
+before the guard: number-only rows planned: 98
+meetings version_mismatch: 0
+meetings with exactly one shifted row: 0
+meetings with one number shifted on two rows or more (not version_mismatch): 0
+number-only rows withheld, share of rows with a marker: 0 (0.00%)
+the guard withholds more than 5% of the year's rows with a marker: no
+after the guard: number-only rows planned: 98
+shifted rows by offset (PDF number less stored number): none
+shifted rows that fit more than one other item: 0
+by M3's rule (two or more shifted rows): meetings version_mismatch: 0
+by M3's rule: number-only rows withheld, share of rows with a marker: 0 (0.00%)
+meetings that hold a number-only row: 6; by how many worded rows they hold (matched by text or differing), meetings / number-only rows: 0 worded: 0 / 0; 1 to 4 worded: 2 / 71; 5 to 19 worded: 1 / 22; 20 or more worded: 3 / 5
+worded rows of those meetings: matched their own number's item by text 135; differ from it 0, of them shifted 0
+rows whose number the PDF does not print that hold the words of another item (not asked by the rule): 15 in 10 meetings: clips 810, 787, 786, 781, 756, 731, 729, 725, 724, 722
+-- 2014: the command's own figures (agenda-plan-2014.jsonl), beside the script's
+meetings compared with their agenda: script 48 | command 48 | equal
+rows with a marker: script 2589 | command 2589 | equal
+number-only rows, all meetings compared: script 98 | command 98 | equal
+before the guard: number-only rows planned: script 98 | command 98 | equal
+meetings version_mismatch: script 0 | command 0 | equal
+meetings with exactly one shifted row: script 0 | command 0 | equal
+meetings with one number shifted on two rows or more (not version_mismatch): script 0 | command 0 | equal
+number-only rows withheld, share of rows with a marker: script 0 (0.00%) | command 0 (0.00%) | equal
+the guard withholds more than 5% of the year's rows with a marker: script no | command no | equal
+after the guard: number-only rows planned: script 98 | command 98 | equal
+shifted rows by offset (PDF number less stored number): script none | command none | equal
+shifted rows that fit more than one other item: script 0 | command 0 | equal
+by M3's rule (two or more shifted rows): meetings version_mismatch: script 0 | command 0 | equal
+by M3's rule: number-only rows withheld, share of rows with a marker: script 0 (0.00%) | command 0 (0.00%) | equal
+lines equal: 14 of 14
+the command's totals: version_mismatch clips none; one shifted row clips none; years held none
+the command's parity (report only): meetings where a stored number at or below the PDF's highest is not printed 0; meetings where the PDF prints a number no stored row carries 8 (177 such numbers)
+
+-- 2016: from the plan saved before the apply (agenda-plan-2016-with-the-mend.jsonl) and the cached texts
+meetings compared with their agenda: 49
+rows with a marker: 3310
+number-only rows, all meetings compared: 42
+before the guard: number-only rows planned: 42
+meetings version_mismatch: 0
+meetings with exactly one shifted row: 2: clips 994, 944
+meetings with one number shifted on two rows or more (not version_mismatch): 0
+number-only rows withheld, share of rows with a marker: 0 (0.00%)
+the guard withholds more than 5% of the year's rows with a marker: no
+after the guard: number-only rows planned: 42
+shifted rows by offset (PDF number less stored number): -5=1 +2=1
+shifted rows that fit more than one other item: 0
+by M3's rule (two or more shifted rows): meetings version_mismatch: 0
+by M3's rule: number-only rows withheld, share of rows with a marker: 0 (0.00%)
+one shifted row 2016-09-06 clip 994 planned: shifted rows=1 different stored numbers=1 number-only rows=0 withheld=0: item 75 reads as item 77 (+2), row 30741
+one shifted row 2016-02-23 clip 944 planned: shifted rows=1 different stored numbers=1 number-only rows=0 withheld=0: item 22 reads as item 17 (-5), row 32652
+meetings that hold a number-only row: 3; by how many worded rows they hold (matched by text or differing), meetings / number-only rows: 0 worded: 0 / 0; 1 to 4 worded: 0 / 0; 5 to 19 worded: 0 / 0; 20 or more worded: 3 / 42
+worded rows of those meetings: matched their own number's item by text 135; differ from it 0, of them shifted 0
+rows whose number the PDF does not print that hold the words of another item (not asked by the rule): 17 in 13 meetings: clips 1009, 998, 996, 995, 993, 992, 990, 987, 986, 971, 957, 943, 936
+
+-- 2018: from the plan saved before the apply (agenda-plan-2018.jsonl) and the cached texts
+meetings compared with their agenda: 49
+rows with a marker: 3062
+number-only rows, all meetings compared: 6
+before the guard: number-only rows planned: 6
+meetings version_mismatch: 0
+meetings with exactly one shifted row: 0
+meetings with one number shifted on two rows or more (not version_mismatch): 0
+number-only rows withheld, share of rows with a marker: 0 (0.00%)
+the guard withholds more than 5% of the year's rows with a marker: no
+after the guard: number-only rows planned: 6
+shifted rows by offset (PDF number less stored number): none
+shifted rows that fit more than one other item: 0
+by M3's rule (two or more shifted rows): meetings version_mismatch: 0
+by M3's rule: number-only rows withheld, share of rows with a marker: 0 (0.00%)
+meetings that hold a number-only row: 2; by how many worded rows they hold (matched by text or differing), meetings / number-only rows: 0 worded: 0 / 0; 1 to 4 worded: 0 / 0; 5 to 19 worded: 1 / 3; 20 or more worded: 1 / 3
+worded rows of those meetings: matched their own number's item by text 98; differ from it 3, of them shifted 0
+rows whose number the PDF does not print that hold the words of another item (not asked by the rule): 5 in 4 meetings: clips 1134, 1126, 1105, 1087
+
+-- 2021: from the plan saved before the apply (agenda-plan-2021.jsonl) and the cached texts
+meetings compared with their agenda: 43
+rows with a marker: 2357
+number-only rows, all meetings compared: 57
+before the guard: number-only rows planned: 57
+meetings version_mismatch: 0
+meetings with exactly one shifted row: 0
+meetings with one number shifted on two rows or more (not version_mismatch): 0
+number-only rows withheld, share of rows with a marker: 0 (0.00%)
+the guard withholds more than 5% of the year's rows with a marker: no
+after the guard: number-only rows planned: 57
+shifted rows by offset (PDF number less stored number): none
+shifted rows that fit more than one other item: 0
+by M3's rule (two or more shifted rows): meetings version_mismatch: 0
+by M3's rule: number-only rows withheld, share of rows with a marker: 0 (0.00%)
+meetings that hold a number-only row: 2; by how many worded rows they hold (matched by text or differing), meetings / number-only rows: 0 worded: 0 / 0; 1 to 4 worded: 1 / 56; 5 to 19 worded: 0 / 0; 20 or more worded: 1 / 1
+worded rows of those meetings: matched their own number's item by text 68; differ from it 0, of them shifted 0
+rows whose number the PDF does not print that hold the words of another item (not asked by the rule): 4 in 3 meetings: clips 1484, 1441, 1438
+
+-- 2022: from the plan saved before the apply (agenda-plan-2022.jsonl) and the cached texts
+meetings compared with their agenda: 48
+rows with a marker: 2418
+number-only rows, all meetings compared: 133
+before the guard: number-only rows planned: 133
+meetings version_mismatch: 0
+meetings with exactly one shifted row: 2: clips 1616, 1569
+meetings with one number shifted on two rows or more (not version_mismatch): 0
+number-only rows withheld, share of rows with a marker: 0 (0.00%)
+the guard withholds more than 5% of the year's rows with a marker: no
+after the guard: number-only rows planned: 133
+shifted rows by offset (PDF number less stored number): -1=2
+shifted rows that fit more than one other item: 0
+by M3's rule (two or more shifted rows): meetings version_mismatch: 0
+by M3's rule: number-only rows withheld, share of rows with a marker: 0 (0.00%)
+one shifted row 2022-12-13 clip 1616 planned: shifted rows=1 different stored numbers=1 number-only rows=0 withheld=0: item 6 reads as item 5 (-1), row 8151
+one shifted row 2022-07-19 clip 1569 planned: shifted rows=1 different stored numbers=1 number-only rows=0 withheld=0: item 59 reads as item 58 (-1), row 9347
+meetings that hold a number-only row: 3; by how many worded rows they hold (matched by text or differing), meetings / number-only rows: 0 worded: 1 / 28; 1 to 4 worded: 1 / 79; 5 to 19 worded: 1 / 26; 20 or more worded: 0 / 0
+worded rows of those meetings: matched their own number's item by text 9; differ from it 0, of them shifted 0
+rows whose number the PDF does not print that hold the words of another item (not asked by the rule): 1 in 1 meetings: clips 1552
+

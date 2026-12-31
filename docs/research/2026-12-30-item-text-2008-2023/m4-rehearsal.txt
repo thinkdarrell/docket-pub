@@ -1,0 +1,202 @@
+M4 rehearsal, plan birmingham-item-text-2008-2023. Written by docs/research/2026-12-30-item-text-2008-2023/m4-scripts/rehearse.sh.
+A throwaway database (docket_test_<hash>_m4r), one seeded year, 2012: three meetings, 36 rows with a marker.
+
+$ venv/bin/python docs/research/2026-12-30-item-text-2008-2023/m4-scripts/seed.py seed $WORK
+seeded city=test_agenda_text meetings=3 rows the plan changes=35
+exit=0
+
+$ venv/bin/python docs/research/2026-12-30-item-text-2008-2023/m4-scripts/seed.py snapshot
+rows=36 md5 of the six columns and the search column=60b0482ddd2fc4aeb16002a774e7298c
+exit=0
+
+== 1. the dry run ==
+$ venv/bin/python scripts/match_agenda_text.py dry-run --city test_agenda_text --since 2012-01-01 --until 2012-12-31 --cache $WORK/cache --minutes-cache $WORK/minutes --lists $WORK/lists --out $WORK/plan-2012.jsonl
+city=test_agenda_text window=2012-01-01..2012-12-31 meetings=3
+planned=3 skipped=0
+rows by outcome: pdf_row=0 not_an_item=0 not_in_pdf=0 addendum_bare=0 matched_number_only=2 matched_text=33 text_differs=1 tail_differs=0
+rows that would change=35 (2012=35)
+items to insert=0
+unmatched=1 of 36 rows with a marker (2.78%)
+values that would change: is_consent=1 sponsor=35 dollars_amount=35 topic=34
+values that would become empty=2
+would become empty: item 4 sponsor
+would become empty: item 4 dollars_amount
+hearings, old title against new: newly read=34 date newly found=0 no longer read=0 date differs=0 same=1
+merge groups=0 rows a merge would retire=0
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=35 (completed=35)
+description bytes to add=14116
+nothing written
+unexplained=0 of 36 rows with a marker (0.00%)
+year 2012: unmatched=1 of 36 rows with a marker (2.78%) unexplained=0 (0.00%)
+year 2012: rows by code: addendum=0 clerk_note=1 gap=0 differs=0
+year 2012: is_consent flips=1
+meeting 2012-03-06 clip 610 planned: unmatched=1 of 6 (16.67%) unexplained=0 (0.00%)
+agenda-file flags: same_as_minutes=0 reads_as_minutes=0 little_text=0 date_differs=0
+lists written to $WORK/lists: 4 files
+number-only guard: version_mismatch meetings=0 number-only rows withheld=0 of 36 rows with a marker (0.00%) meetings with one shifted row=0
+guard year 2012: version_mismatch meetings=0 number-only rows withheld=0 of 36 rows with a marker (0.00%) meetings with one shifted row=0
+exit=0
+
+== 2. apply, without --yes ==
+$ venv/bin/python scripts/match_agenda_text.py apply --city test_agenda_text --since 2012-01-01 --until 2012-12-31 --cache $WORK/cache --minutes-cache $WORK/minutes --applied $WORK/applied-2012.jsonl --record $WORK/record-2012.jsonl
+city=test_agenda_text window=2012-01-01..2012-12-31 meetings=3
+planned=3 skipped=0
+rows by outcome: pdf_row=0 not_an_item=0 not_in_pdf=0 addendum_bare=0 matched_number_only=2 matched_text=33 text_differs=1 tail_differs=0
+rows that would change=35 (2012=35)
+items to insert=0
+unmatched=1 of 36 rows with a marker (2.78%)
+values that would change: is_consent=1 sponsor=35 dollars_amount=35 topic=34
+values that would become empty=2
+would become empty: item 4 sponsor
+would become empty: item 4 dollars_amount
+hearings, old title against new: newly read=34 date newly found=0 no longer read=0 date differs=0 same=1
+merge groups=0 rows a merge would retire=0
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=35 (completed=35)
+description bytes to add=14116
+nothing written; --yes writes
+unexplained=0 of 36 rows with a marker (0.00%)
+year 2012: unmatched=1 of 36 rows with a marker (2.78%) unexplained=0 (0.00%)
+year 2012: rows by code: addendum=0 clerk_note=1 gap=0 differs=0
+year 2012: is_consent flips=1
+meeting 2012-03-06 clip 610 planned: unmatched=1 of 6 (16.67%) unexplained=0 (0.00%)
+agenda-file flags: same_as_minutes=0 reads_as_minutes=0 little_text=0 date_differs=0
+number-only guard: version_mismatch meetings=0 number-only rows withheld=0 of 36 rows with a marker (0.00%) meetings with one shifted row=0
+guard year 2012: version_mismatch meetings=0 number-only rows withheld=0 of 36 rows with a marker (0.00%) meetings with one shifted row=0
+exit=0
+
+$ ls $WORK
+cache
+lists
+minutes
+plan-2012.jsonl
+test-db.err
+exit=0
+
+== 3. apply, with --record and --yes ==
+$ venv/bin/python scripts/match_agenda_text.py apply --city test_agenda_text --since 2012-01-01 --until 2012-12-31 --cache $WORK/cache --minutes-cache $WORK/minutes --applied $WORK/applied-2012.jsonl --record $WORK/record-2012.jsonl --yes
+city=test_agenda_text window=2012-01-01..2012-12-31 meetings=3
+planned=3 skipped=0
+rows by outcome: pdf_row=0 not_an_item=0 not_in_pdf=0 addendum_bare=0 matched_number_only=2 matched_text=33 text_differs=1 tail_differs=0
+rows that would change=35 (2012=35)
+items to insert=0
+unmatched=1 of 36 rows with a marker (2.78%)
+values that would change: is_consent=1 sponsor=35 dollars_amount=35 topic=34
+values that would become empty=2
+would become empty: item 4 sponsor
+would become empty: item 4 dollars_amount
+hearings, old title against new: newly read=34 date newly found=0 no longer read=0 date differs=0 same=1
+merge groups=0 rows a merge would retire=0
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=35 (completed=35)
+description bytes to add=14116
+database size before=<n> bytes
+record=$WORK/record-2012.jsonl run=<run>
+2012-04-03 clip 612 updated=10 inserted=0 left alone by the guard=0
+2012-03-13 clip 611 updated=20 inserted=0 left alone by the guard=0
+2012-03-06 clip 610 updated=5 inserted=0 left alone by the guard=0
+meetings applied=3 faulted=0 rows updated=35 items inserted=0 rows left alone by the guard=0
+database size before=<n> after=<n> bytes
+unexplained=0 of 36 rows with a marker (0.00%)
+year 2012: unmatched=1 of 36 rows with a marker (2.78%) unexplained=0 (0.00%)
+year 2012: rows by code: addendum=0 clerk_note=1 gap=0 differs=0
+year 2012: is_consent flips=1
+meeting 2012-03-06 clip 610 planned: unmatched=1 of 6 (16.67%) unexplained=0 (0.00%)
+agenda-file flags: same_as_minutes=0 reads_as_minutes=0 little_text=0 date_differs=0
+number-only guard: version_mismatch meetings=0 number-only rows withheld=0 of 36 rows with a marker (0.00%) meetings with one shifted row=0
+guard year 2012: version_mismatch meetings=0 number-only rows withheld=0 of 36 rows with a marker (0.00%) meetings with one shifted row=0
+exit=0
+
+lines of the record by kind and clip:
+  pending 612 rows=10
+  committed 612 updated=10 left_alone=0 inserted=0
+  pending 611 rows=20
+  committed 611 updated=20 left_alone=0 inserted=0
+  pending 610 rows=5
+  committed 610 updated=5 left_alone=0 inserted=0
+lines of the applied file: 3
+
+== 4. check ==
+$ venv/bin/python scripts/match_agenda_text.py check --city test_agenda_text --since 2012-01-01 --until 2012-12-31 --cache $WORK/cache --minutes-cache $WORK/minutes --record $WORK/record-2012.jsonl
+check city=test_agenda_text window=2012-01-01..2012-12-31 meetings=3
+year 2012: meetings=3 rows with a marker=36 holding agenda text=35 (97.22%) still to change=0 withheld by the guard=0 left by code: addendum=0 clerk_note=1 gap=0 differs=0 matched with no text to write=0 in skipped meetings=0
+year 2012: rows without a marker still to change=0 items to insert=0
+record=$WORK/record-2012.jsonl lines=6 pending=3 committed=3 unreadable=0 outside the window=0
+record year 2012: committed rows=35 hold what the apply wrote=35 hold what they held before=0 hold neither=0 missing=0
+record: every committed row holds what the apply wrote
+exit=0
+
+== 5. apply again: nothing is left to write ==
+$ venv/bin/python scripts/match_agenda_text.py apply --city test_agenda_text --since 2012-01-01 --until 2012-12-31 --cache $WORK/cache --minutes-cache $WORK/minutes --applied $WORK/applied-2012.jsonl --record $WORK/record-2012.jsonl --yes
+city=test_agenda_text window=2012-01-01..2012-12-31 meetings=3
+planned=3 skipped=0
+rows by outcome: pdf_row=0 not_an_item=0 not_in_pdf=0 addendum_bare=0 matched_number_only=0 matched_text=35 text_differs=1 tail_differs=0
+rows that would change=0 ()
+items to insert=0
+unmatched=1 of 36 rows with a marker (2.78%)
+values that would change: is_consent=0 sponsor=0 dollars_amount=0 topic=0
+values that would become empty=0
+hearings, old title against new: newly read=0 date newly found=0 no longer read=0 date differs=0 same=0
+merge groups=0 rows a merge would retire=0
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=0 ()
+description bytes to add=0
+database size before=<n> bytes
+record=$WORK/record-2012.jsonl run=<run>
+meetings applied=0 faulted=0 rows updated=0 items inserted=0 rows left alone by the guard=0
+database size before=<n> after=<n> bytes
+unexplained=0 of 36 rows with a marker (0.00%)
+year 2012: unmatched=1 of 36 rows with a marker (2.78%) unexplained=0 (0.00%)
+year 2012: rows by code: addendum=0 clerk_note=1 gap=0 differs=0
+year 2012: is_consent flips=0
+meeting 2012-03-06 clip 610 planned: unmatched=1 of 6 (16.67%) unexplained=0 (0.00%)
+agenda-file flags: same_as_minutes=0 reads_as_minutes=0 little_text=0 date_differs=0
+number-only guard: version_mismatch meetings=0 number-only rows withheld=0 of 36 rows with a marker (0.00%) meetings with one shifted row=0
+guard year 2012: version_mismatch meetings=0 number-only rows withheld=0 of 36 rows with a marker (0.00%) meetings with one shifted row=0
+exit=0
+
+== 6. undo, without --yes ==
+$ venv/bin/python scripts/match_agenda_text.py undo --record $WORK/record-2012.jsonl
+undo record=$WORK/record-2012.jsonl lines=6 pending=3 committed=3 unreadable=0
+2012-03-06 clip 610 meeting 1: would restore=5 already as before=0 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0
+2012-03-13 clip 611 meeting 2: would restore=20 already as before=0 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0
+2012-04-03 clip 612 meeting 3: would restore=10 already as before=0 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0
+meetings=3 rows to restore=35 already as before=0 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0 faulted=0
+nothing written; --yes writes
+exit=0
+
+== 7. undo, with --yes ==
+$ venv/bin/python scripts/match_agenda_text.py undo --record $WORK/record-2012.jsonl --yes
+undo record=$WORK/record-2012.jsonl lines=6 pending=3 committed=3 unreadable=0
+2012-03-06 clip 610 meeting 1: restored=5 already as before=0 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0
+2012-03-13 clip 611 meeting 2: restored=20 already as before=0 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0
+2012-04-03 clip 612 meeting 3: restored=10 already as before=0 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0
+meetings=3 rows restored=35 already as before=0 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0 faulted=0
+database size before=<n> after=<n> bytes
+exit=0
+
+== 8. check, and the rows against the snapshot taken before the apply ==
+$ venv/bin/python scripts/match_agenda_text.py check --city test_agenda_text --since 2012-01-01 --until 2012-12-31 --cache $WORK/cache --minutes-cache $WORK/minutes --record $WORK/record-2012.jsonl
+check city=test_agenda_text window=2012-01-01..2012-12-31 meetings=3
+year 2012: meetings=3 rows with a marker=36 holding agenda text=0 (0.00%) still to change=35 withheld by the guard=0 left by code: addendum=0 clerk_note=1 gap=0 differs=0 matched with no text to write=0 in skipped meetings=0
+year 2012: rows without a marker still to change=0 items to insert=0
+record=$WORK/record-2012.jsonl lines=6 pending=3 committed=3 unreadable=0 outside the window=0
+record year 2012: committed rows=35 hold what the apply wrote=0 hold what they held before=35 hold neither=0 missing=0
+record: 35 committed rows do not hold what the apply wrote; 0 pending lines have rows no committed line names
+exit=1
+
+$ venv/bin/python docs/research/2026-12-30-item-text-2008-2023/m4-scripts/seed.py snapshot
+rows=36 md5 of the six columns and the search column=60b0482ddd2fc4aeb16002a774e7298c
+exit=0
+
+== 9. undo again: nothing is left to put back ==
+$ venv/bin/python scripts/match_agenda_text.py undo --record $WORK/record-2012.jsonl --yes
+undo record=$WORK/record-2012.jsonl lines=6 pending=3 committed=3 unreadable=0
+2012-03-06 clip 610 meeting 1: restored=0 already as before=5 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0
+2012-03-13 clip 611 meeting 2: restored=0 already as before=20 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0
+2012-04-03 clip 612 meeting 3: restored=0 already as before=10 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0
+meetings=3 rows restored=0 already as before=35 changed since and left=0 missing=0 never written by the apply=0 inserted and not undone=0 faulted=0
+database size before=<n> after=<n> bytes
+exit=0
+
