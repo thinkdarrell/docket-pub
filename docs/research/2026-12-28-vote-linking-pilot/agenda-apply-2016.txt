@@ -1,0 +1,72 @@
+city=birmingham window=2016-01-01..2016-12-31 meetings=53
+planned=49 skipped=4
+skipped, no marker found in the text=1
+skipped, no stored items=3
+rows by outcome: pdf_row=0 not_an_item=658 not_in_pdf=125 addendum_bare=0 matched_number_only=42 matched_text=3127 text_differs=15 tail_differs=1
+rows that would change=3169 (2016=3169)
+items to insert=0
+unmatched=141 of 3310 rows with a marker (4.26%)
+values that would change: is_consent=5 sponsor=1866 dollars_amount=220 topic=560
+values that would become empty=0
+hearings, old title against new: newly read=25 date newly found=0 no longer read=0 date differs=0 same=3144
+merge groups=40 rows a merge would retire=46
+changed rows dated 2025-01-01 or later=0 ()
+changed rows dated before 2025-01-01=3169 (completed=3077, data_quality_skipped=42, failed_permanent=1, withdrawn=49)
+description bytes to add=1903607
+skipped: 2016-07-26 clip 988 no stored items
+skipped: 2016-06-28 clip 985 no stored items
+skipped: 2016-05-25 clip 972 no marker found in the text
+skipped: 2016-04-26 clip 954 no stored items
+database size before=55310015 bytes
+2016-12-27 clip 1011 updated=74 inserted=0 left alone by the guard=0
+2016-12-20 clip 1010 updated=85 inserted=0 left alone by the guard=0
+2016-12-13 clip 1009 updated=72 inserted=0 left alone by the guard=0
+2016-12-06 clip 1008 updated=64 inserted=0 left alone by the guard=0
+2016-11-29 clip 1007 updated=55 inserted=0 left alone by the guard=0
+2016-11-22 clip 1006 updated=77 inserted=0 left alone by the guard=0
+2016-11-15 clip 1005 updated=66 inserted=0 left alone by the guard=0
+2016-11-08 clip 1004 updated=75 inserted=0 left alone by the guard=0
+2016-11-01 clip 1003 updated=66 inserted=0 left alone by the guard=0
+2016-10-25 clip 1002 updated=98 inserted=0 left alone by the guard=0
+2016-10-18 clip 1001 updated=87 inserted=0 left alone by the guard=0
+2016-10-11 clip 999 updated=90 inserted=0 left alone by the guard=0
+2016-10-04 clip 998 updated=98 inserted=0 left alone by the guard=0
+2016-09-27 clip 997 updated=102 inserted=0 left alone by the guard=0
+2016-09-20 clip 996 updated=83 inserted=0 left alone by the guard=0
+2016-09-13 clip 995 updated=57 inserted=0 left alone by the guard=0
+2016-09-06 clip 994 updated=79 inserted=0 left alone by the guard=0
+2016-08-30 clip 993 updated=92 inserted=0 left alone by the guard=0
+2016-08-23 clip 992 updated=108 inserted=0 left alone by the guard=0
+2016-08-16 clip 991 updated=78 inserted=0 left alone by the guard=0
+2016-08-09 clip 990 updated=80 inserted=0 left alone by the guard=0
+2016-08-02 clip 989 updated=151 inserted=0 left alone by the guard=0
+2016-07-19 clip 987 updated=64 inserted=0 left alone by the guard=0
+2016-07-12 clip 986 updated=53 inserted=0 left alone by the guard=0
+2016-07-05 clip 984 updated=42 inserted=0 left alone by the guard=0
+2016-06-21 clip 980 updated=91 inserted=0 left alone by the guard=0
+2016-06-14 clip 976 updated=44 inserted=0 left alone by the guard=0
+2016-06-07 clip 974 updated=27 inserted=0 left alone by the guard=0
+2016-05-31 clip 973 updated=32 inserted=0 left alone by the guard=0
+2016-05-24 clip 971 updated=64 inserted=0 left alone by the guard=0
+2016-05-17 clip 957 updated=56 inserted=0 left alone by the guard=0
+2016-05-10 clip 956 updated=44 inserted=0 left alone by the guard=0
+2016-05-03 clip 955 updated=49 inserted=0 left alone by the guard=0
+2016-04-19 clip 953 updated=58 inserted=0 left alone by the guard=0
+2016-04-12 clip 952 updated=56 inserted=0 left alone by the guard=0
+2016-04-05 clip 951 updated=69 inserted=0 left alone by the guard=0
+2016-03-29 clip 950 updated=46 inserted=0 left alone by the guard=0
+2016-03-22 clip 949 updated=58 inserted=0 left alone by the guard=0
+2016-03-15 clip 948 updated=51 inserted=0 left alone by the guard=0
+2016-03-08 clip 947 updated=36 inserted=0 left alone by the guard=0
+2016-03-01 clip 945 updated=53 inserted=0 left alone by the guard=0
+2016-02-23 clip 944 updated=35 inserted=0 left alone by the guard=0
+2016-02-16 clip 943 updated=49 inserted=0 left alone by the guard=0
+2016-02-09 clip 942 updated=33 inserted=0 left alone by the guard=0
+2016-02-02 clip 939 updated=33 inserted=0 left alone by the guard=0
+2016-01-26 clip 938 updated=46 inserted=0 left alone by the guard=0
+2016-01-19 clip 937 updated=57 inserted=0 left alone by the guard=0
+2016-01-12 clip 936 updated=59 inserted=0 left alone by the guard=0
+2016-01-05 clip 935 updated=27 inserted=0 left alone by the guard=0
+meetings applied=49 faulted=0 rows updated=3169 items inserted=0 rows left alone by the guard=0
+database size before=55310015 after=63002303 bytes
+exit=0

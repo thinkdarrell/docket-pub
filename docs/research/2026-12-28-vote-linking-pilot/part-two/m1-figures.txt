@@ -1,0 +1,76 @@
+# Plan birmingham-vote-linking-pilot-rematch, M1: figures. The output of the three scripts of m1-scripts/, run from the worktree root at the tree of the commit that adds this file.
+== bash m1-scripts/01-read-tuning.sh
+== clips named: 60, every one of class tuning
+texts=60 votes=743
+declared=742 declared result=740 differs from the count=18
+opens a document=541 with a number=446 motion=727 caption=472
+takes an earlier vote's unit=195 no unit=7
+two or more introductions=11 first and last heading differ=2
+roles: adoption=478 amend=12 consent_block=60 defer=9 procedural=7 reconsider=0 substitute=0 unanimous_consent=168 unknown=9
+units=541 with more than one vote=186
+unanimous consent declared failed though its count passes=2
+a tally inside the passage that was not read=3
+passage chars under 600=199 600 to 1499=217 1500 to 4999=208 5000 and over=119 median=1191
+exit=0
+== venv/bin/python m1-scripts/02-changed-readings.py --each
+clip 447 index 6 vote 9722: opens_document False -> True; unit 4 -> 6 | motion defer | declared 'the motion to defer the resolution adopted'
+    ...Annual Bingo Permit to be use at 2400 Ensley Avenue, Birmingham, on Fridays and Saturdays of each calendar week, and the hearing of all interested parties”, be deferred to the regular meeting Tuesday, February 23, 2010, at 9:30 o’clock a.m., and upon the roll being called, the vote was as follows:
+clip 448 index 12 vote 9715: opens_document False -> True; unit 10 -> 12 | motion defer | declared 'the motion to refer the item to the Public Safety Committee adopted'
+    ...h supports electronic bingo, and requesting that the Mayor direct the legal department to formalize the appropriate documents for the Council’s review and approval of electronic bingo in the City of Birmingham”, to the Public Safety Committee and upon the roll being called, the vote was as follows:
+clip 451 index 23 vote 9683: opens_document False -> True; unit 22 -> 23 | motion unanimous_consent | declared 'the motion to give unanimous consent NOT granted'
+    ...er Rafferty Roberson Absent: Hoyt Scales Smitherman Councilmember Abbott made a motion that unanimous consent be granted to consider a resolution relative to the Highway 280 Overpass Project, which motion was seconded by Councilmember Austin, and upon the roll being called, the vote was as follows:
+clip 467 index 5 vote 9582: role 'adoption' -> 'procedural'; unit 3 -> -1 | motion procedural | declared 'said resolution adopted'
+    ...Councilmember Royal made a motion to go into Executive Session with the Acting Chief Assistant City Attorney to discuss a matter with legal implications which motion was seconded by Councilmember Rafferty and upon the roll being called, the vote was as follows:
+clip 468 index 18 vote 9576: opens_document False -> True; unit 16 -> 18 | motion defer | declared 'the motion to refer the ordinance to the Budget and Finance Committee adopted'
+    ...ect oral histories, educate, establish and maintain a database, publish a newsletter, and organize and facilitate an annual reunion, and authorizing the Mayor to execute the appointment letter” be referred to the Budget and Finance Committee and upon the roll being called the motion was as follows:
+clip 468 index 19 vote 9577: opens_document False -> True; unit 16 -> 19 | motion defer | declared 'the motion to refer the ordinance to the Budget and Finance Committee adopted'
+    ...FUND BUDGET” for the fiscal year ending June 30, 2010, by appropriating $234,000.00 to Municipal Court, Professional Services-Indigent Defense (Fair Trial Tax). Funding Source is Fund Balance” be referred to the Budget and Finance Committee and upon the roll being called the motion was as follows:
+clip 944 index 15 vote 5798: opens_document False -> True; unit 14 -> 15 | motion adoption | declared 'the resolution adopted'
+    ...Solutions LLC and the “Lobbyist Registration” document, and directing the Mayor to advance said contract and document to all appropriate staff and ensure that administrative measure are completed in a manner to procure the services contracted.” and upon the roll being called the vote was as follows
+clip 944 index 18 vote 5801: role 'adoption' -> 'amend'; unit 16 -> 15 | motion amend | declared 'the resolution adopted'
+    ...f and ensure that administrative measures are completed in a manner to procure the services contracted. Councilmember Austin made a motion which was seconded by Councilmember Hoyt to amend the item changing it from a resolution to an ordinance. and upon the roll being called the vote was as follows
+clip 944 index 19 vote 5802: unit 16 -> 15 | motion adoption | declared 'the ordinance adopted as amended'
+    ...Councilmember Lundy made a motion which was seconded by Councilmember Scales to adopt the ordinance as amended and upon the roll being called the vote was as follows
+clip 944 index 21 vote 5804: unit 16 -> 15 | motion unanimous_consent | declared 'the motion to give unanimous consent NOT adopted and said ordinance is held over until March 1, 2016'
+    ...ions and therefore requires unanimous consent in order to be considered by the Council. Whereupon Councilmember Austin made a motion that unanimous consent be granted to adopt said ordinance, which motion was seconded by Councilmember Scales, and upon the roll being called, the vote was as follows:
+clip 984 index 9 vote 5503: opens_document False -> True; unit 4 -> 9 | motion adoption | declared 'the resolution adopted'
+    ...oposal that it, the said Council, adopt a resolution in words and figures substantially as follows: The resolution was read by the City Clerk, whereupon Councilmember Abbott moved its adoption which motion was seconded by Councilmember Austin, and upon the roll being called the vote was as follows:
+clip 984 index 10 vote 5504: opens_document False -> True; unit 4 -> 10 | motion adoption | declared 'the resolution adopted'
+    ...nterest and citizens will be heard in relation to the changes set forth by said proposed ordinance. The resolution was read by the City Clerk, whereupon Councilmember Abbott moved its adoption which motion was seconded by Councilmember Austin, and upon the roll being called the vote was as follows:
+clip 1010 index 4 vote 5209: role 'adoption' -> 'defer' | motion defer | declared 'the ordinance NOT adopted'
+    ..., “Ordinances, Resolutions, Motions and Contracts,” of the General Code of the City of Birmingham, 1980, to further provide for the procedure for submittal of ordinances and resolutions for consideration by the Council be deferred for 2 weeks. and upon the roll being called the vote was as follows:
+clip 1010 index 5 vote 5215: role 'adoption' -> 'amend' | motion amend | declared 'the ordinance adopted'
+    ...lutions, Motions and Contracts,” of the General Code of the City of Birmingham, 1980, to further provide for the procedure for submittal of ordinances and resolutions for consideration by the Council be amended to read as originally presented. and upon the roll being called the vote was as follows:
+clip 1010 index 6 vote 5210: role 'adoption' -> 'amend' | motion amend | declared 'the ordinance NOT adopted'
+    ...further provide for the procedure for submittal of ordinances and resolutions for consideration by the Council be amended to strike wording in section 2-2-15(2) that reads unless waived by unanimous consent and unless further time is granted. and upon the roll being called the vote was as follows:
+clip 1579 index 13 vote 2435: opens_document False -> True; unit 11 -> 13 | motion adoption | declared 'the ordinance adopted'
+    ...proposed ordinance. Respectfully, Aaron L. Saxton/s/ Aaron L. Saxton Deputy Director of Finance The ordinance was read by the City Clerk, whereupon Councilmember O’Quinn moved its adoption which motion was seconded by Councilmember Smitherman, and upon the roll being called the vote was as follows:
+clip 1579 index 14 vote 2436: unit 11 -> 13 | motion adoption | declared 'the resolution adopted'
+    ...2022, and the City shall pay the TWG 2021 Birmingham Foundation a total sum of $5,000,000.00. The resolution was read by the City Clerk, whereupon Councilmember O’Quinn moved its adoption which motion was seconded by Councilmember Smitherman, and upon the roll being called the vote was as follows:
+lines=741 clips=60 changed=17
+changed by field: unit 14, opens_document 9, role 5
+changed by year: 2010 6, 2016 9, 2022 2
+changed by clip: 447 1, 448 1, 451 1, 467 1, 468 2, 944 4, 984 2, 1010 3, 1579 2
+roles in part one's file: adoption 481, unanimous_consent 168, consent_block 60, amend 9, unknown 9, defer 8, procedural 6
+roles now: adoption 476, unanimous_consent 168, consent_block 60, amend 12, defer 9, unknown 9, procedural 7
+opens a document now: 541; with a number now: 446; no unit now: 7
+(declaration's role, motion's kind): ('adoption', 'adoption') 462, ('unanimous_consent', 'unanimous_consent') 168, ('consent_block', 'adoption') 59, ('adoption', None) 14, ('defer', 'defer') 8, ('amend', 'amend') 7, ('unknown', 'adoption') 5, ('procedural', 'procedural') 4, ('adoption', 'amend') 3, ('amend', None) 2, ('procedural', 'reconsider') 2, ('unknown', 'defer') 2, ('adoption', 'defer') 1, ('adoption', 'procedural') 1, ('consent_block', None) 1, ('unknown', 'amend') 1, ('unknown', 'unanimous_consent') 1
+== venv/bin/python m1-scripts/03-sample-rows.py
+ruled wrong, row 16 vote 9582 clip 467 index 5 (wrong: role,unit): role 'adoption' -> 'procedural'; unit 3 -> -1
+ruled wrong, row 19 vote 9577 clip 468 index 19 (wrong: opens_document,unit): opens_document False -> True; unit 16 -> 19
+ruled wrong, row 20 vote 9548 clip 470 index 9 (wrong: number): unchanged
+ruled wrong, row 45 vote 5803 clip 944 index 20 (wrong: role,unit): unchanged
+ruled wrong, row 51 vote 5503 clip 984 index 9 (wrong: number,opens_document,unit): opens_document False -> True; unit 4 -> 9
+ruled wrong, row 57 vote 5270 clip 1005 index 2 (wrong: role): unchanged
+ruled wrong, row 60 vote 5210 clip 1010 index 6 (wrong: role): role 'adoption' -> 'amend'
+ruled wrong, row 93 vote 9722 clip 447 index 6 (wrong: opens_document,unit): opens_document False -> True; unit 4 -> 6
+ruled wrong, row 96 vote 9683 clip 451 index 23 (wrong: opens_document,unit): opens_document False -> True; unit 22 -> 23
+ruled wrong, row 102 vote 9570 clip 468 index 13 (wrong: role): unchanged
+ruled wrong, row 103 vote 9550 clip 470 index 11 (wrong: role): unchanged
+ruled wrong, row 105 vote 9552 clip 470 index 13 (wrong: role): unchanged
+ruled wrong, row 111 vote 5790 clip 944 index 6 (wrong: role): unchanged
+ruled wrong, row 112 vote 5791 clip 944 index 7 (wrong: role): unchanged
+ruled wrong, row 113 vote 5792 clip 944 index 8 (wrong: role): unchanged
+ruled wrong, row 115 vote 5804 clip 944 index 21 (wrong: unit): unit 16 -> 15
+ruled wrong, row 117 vote 5434 clip 992 index 3 (wrong: number,opens_document,unit): unchanged
+rows=120 ruled right: 103 of 103 unchanged; ruled wrong: 7 of 17 changed

@@ -1,0 +1,958 @@
+{
+ "tests": [
+  "tests/services/test_pilot_snapshot.py"
+ ],
+ "removals": [
+  {
+   "label": "export: the transaction is declared read-only",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "            cur.execute(\"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY\")\n            for statement in _FORMATS:\n                cur.execute(statement)\n            cur.execute(\"SELECT id FROM municipalities WHERE slug = %s\", (slug,))",
+   "replace": "            cur.execute(\"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ\")\n            for statement in _FORMATS:\n                cur.execute(statement)\n            cur.execute(\"SELECT id FROM municipalities WHERE slug = %s\", (slug,))",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: the transaction reads at one snapshot",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "            cur.execute(\"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY\")\n            for statement in _FORMATS:\n                cur.execute(statement)\n            cur.execute(\"SELECT id FROM municipalities WHERE slug = %s\", (slug,))",
+   "replace": "            cur.execute(\"SET TRANSACTION READ ONLY\")\n            for statement in _FORMATS:\n                cur.execute(statement)\n            cur.execute(\"SELECT id FROM municipalities WHERE slug = %s\", (slug,))",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: the output settings are set for the transaction",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "            cur.execute(\"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY\")\n            for statement in _FORMATS:\n                cur.execute(statement)\n            cur.execute(\"SELECT id FROM municipalities WHERE slug = %s\", (slug,))",
+   "replace": "            cur.execute(\"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY\")\n            cur.execute(\"SELECT id FROM municipalities WHERE slug = %s\", (slug,))",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export and load: the client encoding is UTF8",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    \"SET LOCAL client_encoding = 'UTF8'\",\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: the time zone of the text is UTC",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    \"SET LOCAL timezone = 'UTC'\",\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: a float is written exactly",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    \"SET LOCAL extra_float_digits = 1\",\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: a directory that holds a manifest is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "if (out_dir / \"manifest.json\").exists():",
+   "replace": "if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: an empty DATABASE_URL is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if not address:\n        raise Refused(\"DATABASE_URL is empty",
+   "replace": "    if False:\n        raise Refused(\"DATABASE_URL is empty",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: an unknown city is a ValueError and no file is written",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "            if row is None:\n                raise ValueError(f\"no municipality with slug {slug!r}\")\n            city_id = row[0]",
+   "replace": "            city_id = row[0] if row else -1",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: no year named is a ValueError",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if not years:\n        raise ValueError(\"no year was named\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ],
+   "survives": "The command line requires --year, and with no year the filter `= ANY('{}')` takes no meeting, so nothing wrong is exported; the check says so before a connection is made. No test names no year."
+  },
+  {
+   "label": "export: the years are a set, in order",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "years = sorted({int(year) for year in years})",
+   "replace": "years = [int(year) for year in years]",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: only the city's meetings",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "\"municipality_id = %s AND extract(year FROM meeting_date)::int = ANY(%s)\", (city_id, years)",
+   "replace": "\"%s IS NOT NULL AND extract(year FROM meeting_date)::int = ANY(%s)\", (city_id, years)",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: only the meetings of the named years",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "\"municipality_id = %s AND extract(year FROM meeting_date)::int = ANY(%s)\", (city_id, years)",
+   "replace": "\"municipality_id = %s AND %s IS NOT NULL\", (city_id, years)",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: only the city's row of municipalities",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "cur.mogrify(\"id = %s\", (city_id,))",
+   "replace": "cur.mogrify(\"%s IS NOT NULL\", (city_id,))",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: only the city's council members",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "cur.mogrify(\"municipality_id = %s\", (city_id,))",
+   "replace": "cur.mogrify(\"%s IS NOT NULL\", (city_id,))",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: items of the exported meetings only",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "\"agenda_items\": of_meetings,",
+   "replace": "\"agenda_items\": \"TRUE\",",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: votes of the exported meetings only",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "\"votes\": of_meetings,",
+   "replace": "\"votes\": \"TRUE\",",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: minutes texts of the exported meetings only",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "\"minutes_texts\": of_meetings,",
+   "replace": "\"minutes_texts\": \"TRUE\",",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: member rows of the exported votes only",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "\"member_votes\": of_votes,",
+   "replace": "\"member_votes\": \"TRUE\",",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: links of the exported votes only",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "\"vote_agenda_items\": f\"{of_votes} AND {of_items}\",",
+   "replace": "\"vote_agenda_items\": of_items,",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: a link whose item is not in the export is left out",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "\"vote_agenda_items\": f\"{of_votes} AND {of_items}\",",
+   "replace": "\"vote_agenda_items\": of_votes,",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: the links left out are counted",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "WHERE {of_votes} AND NOT ({of_items})\")",
+   "replace": "WHERE {of_votes} AND ({of_items}) AND FALSE\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: a dropped column is not a column",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": " AND NOT a.attisdropped",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: a generated column is not exported",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": " AND a.attgenerated = ''",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ],
+   "survives": "None of the eight tables has a generated column today (both search vectors are kept by triggers), so the clause filters nothing; it is the plan's rule, every column that is not generated, for the day one is added."
+  },
+  {
+   "label": "export: the rows of a file are in id order",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": " WHERE {where} ORDER BY id) TO STDOUT",
+   "replace": " WHERE {where}) TO STDOUT",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: the file's lines are the rows the server sent",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if lines != rows:\n        raise RuntimeError(f\"{path.name} holds {lines} lines where the server sent",
+   "replace": "    if False:\n        raise RuntimeError(f\"{path.name} holds {lines} lines where the server sent",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ],
+   "survives": "A cross-check of the client's file against the server's count; the two differ only on a write that was cut short, which no test produces."
+  },
+  {
+   "label": "export: the manifest is written last, under another name until it is whole",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "partial = out_dir / \"manifest.json.partial\"",
+   "replace": "partial = out_dir / \"manifest.json\"",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ],
+   "survives": "Write-then-rename guards against a manifest half written when the process dies; the removal makes the rename a rename onto itself and the result is the same file. No test kills the process."
+  },
+  {
+   "label": "export: the source's name is the server's own",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "current_database(),",
+   "replace": "'railway',",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export: the highest migration is read from the source",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "(SELECT max(version) FROM schema_migrations)\"\"\"",
+   "replace": "0\"\"\"",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export script: a failure prints the error's class and not what it said",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "print(f\"export failed: {type(exc).__name__}; what the error said is withheld, \"",
+   "replace": "print(f\"export failed: {exc}; what the error said is withheld, \"",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "export script: any error is caught, not only the database's",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "    except Exception as exc:  # noqa: BLE001 (any error at all: none may print the address)",
+   "replace": "    except KeyError as exc:  # noqa: BLE001 (any error at all: none may print the address)",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "class: 0 is held_out and 1 is reserve",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "_CLASSES = (\"held_out\", \"reserve\", \"tuning\", \"tuning\")",
+   "replace": "_CLASSES = (\"reserve\", \"held_out\", \"tuning\", \"tuning\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "class: 3 is tuning",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "_CLASSES = (\"held_out\", \"reserve\", \"tuning\", \"tuning\")",
+   "replace": "_CLASSES = (\"held_out\", \"reserve\", \"tuning\", \"reserve\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "class: 2 is tuning",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "_CLASSES = (\"held_out\", \"reserve\", \"tuning\", \"tuning\")",
+   "replace": "_CLASSES = (\"held_out\", \"reserve\", \"reserve\", \"tuning\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "class: the first eight hex digits",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "hexdigest()[:8], 16) % 4]",
+   "replace": "hexdigest()[:7], 16) % 4]",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "class: of the md5",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "_CLASSES[int(hashlib.md5(external_id.encode())",
+   "replace": "_CLASSES[int(hashlib.sha1(external_id.encode())",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: the name begins docket_pilot_",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "_COPY_NAME_RE = re.compile(r\"docket_pilot_[a-z0-9_]+\\Z\")",
+   "replace": "_COPY_NAME_RE = re.compile(r\"[a-z0-9_]+\\Z\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: something follows the prefix",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "_COPY_NAME_RE = re.compile(r\"docket_pilot_[a-z0-9_]+\\Z\")",
+   "replace": "_COPY_NAME_RE = re.compile(r\"docket_pilot_[a-z0-9_]*\\Z\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: the name holds nothing but lower-case letters, digits and _",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "_COPY_NAME_RE = re.compile(r\"docket_pilot_[a-z0-9_]+\\Z\")",
+   "replace": "_COPY_NAME_RE = re.compile(r\"docket_pilot_.+\\Z\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: the name is checked before anything connects",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    _require_copy_name(name)\n    source = _source_address()",
+   "replace": "    source = _source_address()",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "drop: no database is dropped whose name does not begin docket_pilot_",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    _require_copy_name(name)\n    conn = _connect(maintenance_dsn)",
+   "replace": "    conn = _connect(maintenance_dsn)",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: a server that is not this machine is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if not _is_local(source):",
+   "replace": "    if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: a host is one of the three names or a socket path",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "if host and host not in _LOCAL_HOSTS and not host.startswith(\"/\"):",
+   "replace": "if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: a socket path is local",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "if host and host not in _LOCAL_HOSTS and not host.startswith(\"/\"):",
+   "replace": "if host and host not in _LOCAL_HOSTS:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: ::1 is local",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "_LOCAL_HOSTS = (\"localhost\", \"127.0.0.1\", \"::1\")",
+   "replace": "_LOCAL_HOSTS = (\"localhost\", \"127.0.0.1\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: 127.0.0.1 is local",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "_LOCAL_HOSTS = (\"localhost\", \"127.0.0.1\", \"::1\")",
+   "replace": "_LOCAL_HOSTS = (\"localhost\", \"::1\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: every host of a list",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "for host in hosts.split(\",\"):",
+   "replace": "for host in hosts.split(\",\")[:1]:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: a hostaddr is this machine's too",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "if address and address not in _LOCAL_ADDRESSES:",
+   "replace": "if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: with no host in the address, PGHOST's",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "parts.get(\"host\") or os.environ.get(\"PGHOST\") or \"\"",
+   "replace": "parts.get(\"host\") or \"\"",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: with no hostaddr in the address, PGHOSTADDR's",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "parts.get(\"hostaddr\") or os.environ.get(\"PGHOSTADDR\") or \"\"",
+   "replace": "parts.get(\"hostaddr\") or \"\"",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: an address that names a service is not local",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "if parts.get(\"service\") or os.environ.get(\"PGSERVICE\"):",
+   "replace": "if os.environ.get(\"PGSERVICE\"):",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: a shell with PGSERVICE set is not local",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "if parts.get(\"service\") or os.environ.get(\"PGSERVICE\"):",
+   "replace": "if parts.get(\"service\"):",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "local: an address that does not parse is not local",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    except psycopg2.Error:\n        return False\n    if parts.get",
+   "replace": "    except psycopg2.Error:\n        return True\n    if parts.get",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: a copy that exists is refused without --replace",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "            if exists and not replace:",
+   "replace": "            if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: --replace drops the copy first",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "            if exists:\n                _drop_database(maintenance, name)\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: the half-built database is dropped when the runner fails",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if runner.returncode != 0:\n        _drop_database(maintenance, name)\n",
+   "replace": "    if runner.returncode != 0:\n",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: a failed runner is an error",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if runner.returncode != 0:\n        _drop_database(maintenance, name)\n        raise RuntimeError(",
+   "replace": "    if runner.returncode != 0:\n        _drop_database(maintenance, name)\n    if False:\n        raise RuntimeError(",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: the runner is given the new database's address",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "env={**os.environ, \"DATABASE_URL\": address}",
+   "replace": "env={**os.environ}",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create: the address file is its owner's alone",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "os.fchmod(out.fileno(), 0o600)",
+   "replace": "os.fchmod(out.fileno(), 0o644)",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "create script: --replace reaches the service",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "pilot_snapshot.create_copy(args.run, replace=args.replace, name=args.name)",
+   "replace": "pilot_snapshot.create_copy(args.run, replace=False, name=args.name)",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "copy address: the name begins docket_pilot_",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if not name.startswith(COPY_PREFIX):",
+   "replace": "    if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "copy address: the server is this machine",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if not _is_local(url):",
+   "replace": "    if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a copy whose meetings table holds a row is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "if cur.fetchone()[0] or _snapshot_rows(cur) is not None:",
+   "replace": "if cur.fetchone()[0] and False or _snapshot_rows(cur) is not None:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a copy that holds a snapshot is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "if cur.fetchone()[0] or _snapshot_rows(cur) is not None:",
+   "replace": "if cur.fetchone()[0]:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a file whose sha256 is not the manifest's is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "if hashlib.sha256(data).hexdigest() != tables[table][\"sha256\"]:",
+   "replace": "if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a file whose row count is not the manifest's is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "        if lines != tables[table][\"rows\"]:",
+   "replace": "        if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a manifest that lacks a table is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "        if table not in tables:\n            raise Refused(f\"the manifest names no table {table}\")\n",
+   "replace": "        pass\n",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a manifest that names another table is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "        if table not in TABLES:\n            raise Refused(",
+   "replace": "        if False:\n            raise Refused(",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a file that cannot be read is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "        except OSError:\n            raise Refused(f\"{path.name} cannot be read\") from None",
+   "replace": "        except OSError:\n            raise",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a manifest that cannot be read is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    except (OSError, ValueError, KeyError, TypeError):\n        raise Refused(",
+   "replace": "    except (ValueError, KeyError, TypeError):\n        raise Refused(",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: the files are checked before anything connects",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    url, name = _copy_address(run_dir)\n    manifest = _read_manifest(from_dir)\n    from_dir = Path(from_dir)\n\n    conn = _connect(url)\n    try:\n        with conn.cursor() as cur:\n",
+   "replace": "    url, name = _copy_address(run_dir)\n    from_dir = Path(from_dir)\n\n    conn = _connect(url)\n    try:\n        with conn.cursor() as cur:\n            manifest = _read_manifest(from_dir)\n",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ],
+   "survives": "The order of two refusals that both leave the copy untouched: a refused file is refused with or without a connection open. Before is cheaper and reaches no server; nothing a test can see differs."
+  },
+  {
+   "label": "load: a column the copy's table lacks is refused by name",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "                    if column not in has:",
+   "replace": "                    if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a column that must be set NULL and may not be is refused",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "                if target not in TABLES and not_null:",
+   "replace": "                if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: the seeded rows are cleared",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "            cur.execute(\"TRUNCATE \" + \", \".join(TABLES) + \" CASCADE\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: every table that lost rows is named, a table the cascade reached too",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "for table in sorted(before) if after[table] != before[table]]",
+   "replace": "for table in TABLES if after[table] != before[table]]",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a table that lost no row is not named",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "for table in sorted(before) if after[table] != before[table]]",
+   "replace": "for table in sorted(before) if before[table]]",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a column that points outside the export is set NULL",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "cur.execute(f\"UPDATE {stage} SET {quoted} = NULL WHERE {quoted} IS NOT NULL\")",
+   "replace": "cur.execute(f\"UPDATE {stage} SET {quoted} = NULL WHERE {quoted} IS NOT NULL AND FALSE\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a nullable column that points at a row not exported is set NULL",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "f\"UPDATE {stage} s SET {quoted} = NULL WHERE s.{quoted} IS NOT NULL AND NOT EXISTS \"",
+   "replace": "f\"UPDATE {stage} s SET {quoted} = NULL WHERE s.{quoted} IS NOT NULL AND FALSE AND NOT EXISTS \"",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: only a row whose target is missing is changed",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "f\"UPDATE {stage} s SET {quoted} = NULL WHERE s.{quoted} IS NOT NULL AND NOT EXISTS \"",
+   "replace": "f\"UPDATE {stage} s SET {quoted} = NULL WHERE s.{quoted} IS NOT NULL OR NOT EXISTS \"",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: a column inside the export is listed only when a row changed",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "                        if cur.rowcount:\n                            nulled.append",
+   "replace": "                        if True:\n                            nulled.append",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: the tables' triggers are off while the rows go in",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "                cur.execute(f\"ALTER TABLE {table} DISABLE TRIGGER USER\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: the triggers are on again afterwards",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "                cur.execute(f\"ALTER TABLE {table} ENABLE TRIGGER USER\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: the rows loaded are the manifest's count",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "                if rows != manifest[\"tables\"][table][\"rows\"]:",
+   "replace": "                if False:",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ],
+   "survives": "The files' row counts were checked against the manifest before the connection, and an INSERT ... SELECT from the staging table inserts every row or fails; the check is a second look that nothing can trip without a fault in the load itself."
+  },
+  {
+   "label": "load: each id sequence is set to its highest id",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "                cur.execute(\n                    f\"SELECT setval(pg_get_serial_sequence(%s, 'id'), max(id)) FROM {table} HAVING max(id) IS NOT NULL\",\n                    (table,))\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: the manifest is recorded as the one row of pilot_snapshot",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "            cur.execute(\"INSERT INTO pilot_snapshot (id, manifest) VALUES (1, %s)\",\n                        (psycopg2.extras.Json(manifest),))\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: the files are read with the fixed settings",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "        with conn.cursor() as cur:\n            for statement in _FORMATS:\n                cur.execute(statement)\n            cur.execute(\"SELECT EXISTS (SELECT 1 FROM meetings)\")",
+   "replace": "        with conn.cursor() as cur:\n            cur.execute(\"SELECT EXISTS (SELECT 1 FROM meetings)\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load: an error rolls the whole load back",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    except BaseException:\n        conn.rollback()\n        raise\n    finally:\n        conn.close()\n    return {\n        \"database\": name,",
+   "replace": "    except BaseException:\n        conn.commit()\n        raise\n    finally:\n        conn.close()\n    return {\n        \"database\": name,",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "url: a database with no pilot_snapshot table is not the copy",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if rows is None:\n        raise NotTheCopy(",
+   "replace": "    if False:\n        raise NotTheCopy(",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "url: a copy holds exactly one row of pilot_snapshot",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    if rows != 1:\n        raise NotTheCopy(",
+   "replace": "    if rows is not None and rows > 2:\n        raise NotTheCopy(",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "url: a database that cannot be reached is not the copy, and its address is not in the reason",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    except psycopg2.Error:\n        raise NotTheCopy(f\"the database {name} cannot be reached; `create` makes it\") from None",
+   "replace": "    except psycopg2.Error as exc:\n        raise NotTheCopy(str(exc)) from None",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "url: a file that cannot be read is not the copy",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    except OSError:\n        raise NotTheCopy(f\"{path} cannot be read; `create` writes it\") from None",
+   "replace": "    except OSError:\n        raise",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "url: a file that holds no address is not the copy",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    except Refused:\n        raise NotTheCopy(f\"{path} does not hold an address",
+   "replace": "    except NotTheCopy:\n        raise NotTheCopy(f\"{path} does not hold an address",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "url script: a refusal exits 3",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "        print(f\"refused: {exc}\", file=sys.stderr)\n        return 3",
+   "replace": "        print(f\"refused: {exc}\", file=sys.stderr)\n        return 1",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "script: a refusal goes to standard error",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "        print(f\"refused: {exc}\", file=sys.stderr)\n        return 3",
+   "replace": "        print(f\"refused: {exc}\")\n        return 3",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "script: an unknown city exits 2",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "        print(str(exc), file=sys.stderr)\n        return 2",
+   "replace": "        print(str(exc), file=sys.stderr)\n        return 1",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "meetings: only for a loaded copy",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "    url = copy_url(run_dir)\n    conn = _connect(url)",
+   "replace": "    url, _ = _copy_address(run_dir)\n    conn = _connect(url)",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "meetings: a meeting with no clip id has no class",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "held = meeting_class(clip) if clip is not None else None",
+   "replace": "held = meeting_class(clip or \"\")",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "meetings: minutes votes are the votes read from the minutes",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "WHERE v.meeting_id = m.id AND v.source = 'minutes_text') AS minutes_votes",
+   "replace": "WHERE v.meeting_id = m.id) AS minutes_votes",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "meetings: video votes are the votes read from the video",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "WHERE v.meeting_id = m.id AND v.source = 'video_ocr') AS video_votes",
+   "replace": "WHERE v.meeting_id = m.id) AS video_votes",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "meetings: in date order",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": " ORDER BY m.meeting_date NULLS LAST, m.id",
+   "replace": " ORDER BY m.meeting_date DESC NULLS LAST, m.id",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "meetings: a year's votes are of every source",
+   "file": "src/docket/services/pilot_snapshot.py",
+   "find": "        totals[\"votes\"] += row[\"votes\"]",
+   "replace": "        totals[\"votes\"] += row[\"minutes_votes\"]",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "meetings script: a year with a meeting of no clip id says so",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "        if year[\"no_clip\"]:\n",
+   "replace": "        if False:\n",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "meetings script: a link is yes or no",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "return \"yes\" if value else \"no\"",
+   "replace": "return \"yes\"",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load script: a column inside the export says its row is missing",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "if target in pilot_snapshot.TABLES",
+   "replace": "if False",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  },
+  {
+   "label": "load script: the cleared rows are printed",
+   "file": "scripts/pilot_snapshot.py",
+   "find": "    for table, rows in loaded[\"cleared\"]:\n        print(",
+   "replace": "    for table, rows in []:\n        print(",
+   "tests": [
+    "tests/services/test_pilot_snapshot.py"
+   ]
+  }
+ ]
+}

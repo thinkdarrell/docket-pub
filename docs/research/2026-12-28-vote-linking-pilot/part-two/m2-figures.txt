@@ -1,0 +1,265 @@
+# Plan birmingham-vote-linking-pilot-rematch, M2: figures. The output of the five scripts of m2-scripts/, run from the worktree root at the tree of the commit that adds this file. Nothing here is a line of a held_out or reserve meeting: 04 and 05 count the held file and print no line of it, and the listings 04 prints name tuning meetings only.
+== bash m2-scripts/01-read-tuning.sh
+== clips named: 60, every one of class tuning
+texts=60 votes=743
+declared=742 declared result=740 differs from the count=18
+opens a document=548 with a number=464 motion=727 caption=481
+takes an earlier vote's unit=190 no unit=5
+two or more introductions=11 first and last heading differ=2
+roles: adoption=483 amend=13 consent_block=60 defer=11 procedural=5 reconsider=2 substitute=0 unanimous_consent=169 unknown=0
+units=548 with more than one vote=183
+unanimous consent declared failed though its count passes=2
+a tally inside the passage that was not read=3
+passage chars under 600=199 600 to 1499=218 1500 to 4999=207 5000 and over=119 median=1191
+exit=0
+== venv/bin/python m2-scripts/02-changed-readings.py --each
+clip 437 index 3 vote 9755: role 'unknown' -> 'amend' | motion amend | declared 'the motion NOT adopted due to a tie vote'
+    ...Councilmember Rafferty moved to amend the agreement to strike paragraph 4 that says that payments are made in $250,000.00 equal quarterly payments which motion was seconded by Councilmember Abbott, and upon the roll being called the vote was as follows:
+clip 447 index 6 vote 9722: opens_document False -> True; unit 4 -> 6 | motion defer | declared 'the motion to defer the resolution adopted'
+    ...Annual Bingo Permit to be use at 2400 Ensley Avenue, Birmingham, on Fridays and Saturdays of each calendar week, and the hearing of all interested parties”, be deferred to the regular meeting Tuesday, February 23, 2010, at 9:30 o’clock a.m., and upon the roll being called, the vote was as follows:
+clip 448 index 9 vote 9712: number None -> '177-10' | motion adoption | declared 'the resolution adopted as amended'
+    ...forceable for any reason, the invalidity, illegality or unenforceability shall not affect any other provision hereof and this Resolution shall be construed as if such invalid, illegal or unenforceable provision had never been contained herein. and upon the roll being called the vote was as follows:
+clip 448 index 12 vote 9715: opens_document False -> True; unit 10 -> 12 | motion defer | declared 'the motion to refer the item to the Public Safety Committee adopted'
+    ...h supports electronic bingo, and requesting that the Mayor direct the legal department to formalize the appropriate documents for the Council’s review and approval of electronic bingo in the City of Birmingham”, to the Public Safety Committee and upon the roll being called, the vote was as follows:
+clip 451 index 23 vote 9683: opens_document False -> True; unit 22 -> 23 | motion unanimous_consent | declared 'the motion to give unanimous consent NOT granted'
+    ...er Rafferty Roberson Absent: Hoyt Scales Smitherman Councilmember Abbott made a motion that unanimous consent be granted to consider a resolution relative to the Highway 280 Overpass Project, which motion was seconded by Councilmember Austin, and upon the roll being called, the vote was as follows:
+clip 467 index 5 vote 9582: role 'adoption' -> 'procedural'; unit 3 -> -1 | motion procedural | declared 'said resolution adopted'
+    ...Councilmember Royal made a motion to go into Executive Session with the Acting Chief Assistant City Attorney to discuss a matter with legal implications which motion was seconded by Councilmember Rafferty and upon the roll being called, the vote was as follows:
+clip 468 index 13 vote 9570: role 'unknown' -> 'adoption' | motion adoption | declared 'the original motion to approve the ordinance adopted'
+    ...The Presiding Officer called for the vote on the original motion to adopt the ordinance and upon the roll being called, the vote was as follows:
+clip 468 index 18 vote 9576: opens_document False -> True; unit 16 -> 18 | motion defer | declared 'the motion to refer the ordinance to the Budget and Finance Committee adopted'
+    ...ect oral histories, educate, establish and maintain a database, publish a newsletter, and organize and facilitate an annual reunion, and authorizing the Mayor to execute the appointment letter” be referred to the Budget and Finance Committee and upon the roll being called the motion was as follows:
+clip 468 index 19 vote 9577: opens_document False -> True; unit 16 -> 19 | motion defer | declared 'the motion to refer the ordinance to the Budget and Finance Committee adopted'
+    ...FUND BUDGET” for the fiscal year ending June 30, 2010, by appropriating $234,000.00 to Municipal Court, Professional Services-Indigent Defense (Fair Trial Tax). Funding Source is Fund Balance” be referred to the Budget and Finance Committee and upon the roll being called the motion was as follows:
+clip 470 index 9 vote 9548: number None -> '10-93' | motion adoption | declared 'the ordinance adopted'
+    ...iirreeccttoorr ooff FFiinnaannccee The ordinance was read by the Deputy City Clerk, and unanimous consent for its immediate consideration being granted, Councilmember Hoyt moved its adoption which motion was seconded by Councilmember Rafferty, and upon the roll being called the vote was as follows:
+clip 470 index 11 vote 9550: role 'unknown' -> 'adoption' | motion adoption | declared 'the original motion to approve the ordinance adopted'
+    ...The Presiding Officer called for the vote on the original motion to adopt the ordinance and upon the roll being called, the vote was as follows:
+clip 470 index 13 vote 9552: role 'unknown' -> 'adoption' | motion adoption | declared 'the original motion to approve the ordinance adopted'
+    ...The Presiding Officer called for the vote on the original motion to adopt the ordinance and upon the roll being called, the vote was as follows:
+clip 483 index 12 vote 9414: number None -> '1474-10' | motion adoption | declared 'the resolution adopted as amended'
+    ...orized to execute a contract with Balch & Bingham LLP to provide legal services, in an amount not to exceed One Hundred and Ten Thousand dollars ($110,000.00), in certain litigation and other legal matters on behalf of the City of Birmingham. and upon the roll being called, the vote was as follows:
+clip 483 index 14 vote 9416: number None -> '1475-10' | motion adoption | declared 'the resolution adopted as amended'
+    ...y, is authorized to execute a contract with Demetrius C. Newton, Sr. to provide legal services, in an amount not to exceed Fifty Thousand dollars ($50,000.00), in certain litigation and other legal matters on behalf of the City of Birmingham. and upon the roll being called, the vote was as follows:
+clip 483 index 16 vote 9418: number None -> '1476-10' | motion adoption | declared 'the resolution adopted as amended'
+    ...for Michael K.K. Choy of the law firm of Burr & Forman LLP to provide legal services, in an amount not to exceed Three Hundred Thousand dollars ($300,000.00), in certain litigation and other legal matters on behalf of the City of Birmingham. and upon the roll being called, the vote was as follows:
+clip 936 index 9 vote 5895: number None -> '70-16' | motion adoption | declared 'the resolution adopted as amended'
+    ...gham that an extension to the agreement to provide concession and catering management services for the Birmingham CrossPlex until June 30, 2016 until a new agreement can be established is hereby approved. Appropriated for in FY2015-2016 Budget and upon the roll being called the vote was as follows:
+clip 944 index 6 vote 5790: role 'unknown' -> 'defer' | motion defer | declared 'the motion not adopted'
+    ...sion had never been contained herein. The ordinance was read by the City Clerk, whereupon Councilmember Lundy made a motion to refer the ordinance to Economic Development and Finance Committee which motion was seconded by Councilmember Austin, and upon the roll being called the vote was as follows:
+clip 944 index 7 vote 5791: role 'unknown' -> 'defer' | motion defer | declared 'the motion not adopted'
+    ...Whereupon Councilmember Scales made a motion to defer the ordinance for 1 week which motion was seconded by Councilmember Lundy, and upon the roll being called the vote was as follows:
+clip 944 index 8 vote 5792: role 'unknown' -> 'adoption' | motion adoption | declared 'the motion adopted'
+    ...Whereupon Councilmember Hoyt made a motion to adopt the ordinance which was seconded by Councilmember Abbott, and upon the roll being called the vote was as follows:
+clip 944 index 10 vote 5793: number None -> '304-16' | motion adoption | declared 'the resolution adopted as amended'
+    ...olutions, orders, or parts thereof, of the City Council in conflict or inconsistent with any provision of this resolution hereby are, to the extent of such conflict or inconsistency, repealed. (b) This resolution shall take effect immediately. and upon the roll being called the vote was as follows:
+clip 944 index 12 vote 5795: number None -> '305-16' | motion adoption | declared 'the resolution adopted as amended'
+    ...olutions, orders, or parts thereof, of the City Council in conflict or inconsistent with any provision of this resolution hereby are, to the extent of such conflict or inconsistency, repealed. (b) This resolution shall take effect immediately. and upon the roll being called the vote was as follows:
+clip 944 index 15 vote 5798: opens_document False -> True; unit 14 -> 15 | motion adoption | declared 'the resolution adopted'
+    ...Solutions LLC and the “Lobbyist Registration” document, and directing the Mayor to advance said contract and document to all appropriate staff and ensure that administrative measure are completed in a manner to procure the services contracted.” and upon the roll being called the vote was as follows
+clip 944 index 18 vote 5801: role 'adoption' -> 'amend'; unit 16 -> 15 | motion amend | declared 'the resolution adopted'
+    ...f and ensure that administrative measures are completed in a manner to procure the services contracted. Councilmember Austin made a motion which was seconded by Councilmember Hoyt to amend the item changing it from a resolution to an ordinance. and upon the roll being called the vote was as follows
+clip 944 index 19 vote 5802: unit 16 -> 15 | motion adoption | declared 'the ordinance adopted as amended'
+    ...Councilmember Lundy made a motion which was seconded by Councilmember Scales to adopt the ordinance as amended and upon the roll being called the vote was as follows
+clip 944 index 20 vote 5803: role 'procedural' -> 'reconsider'; unit -1 -> 15 | motion reconsider | declared 'the motion to be reconsider adopted'
+    ...Solutions LLC and the “Lobbyist Registration” document, and directing the Mayor to advance said contract and document to all appropriate staff and ensure that administrative measures are completed in a manner to procure the services contracted. and upon the roll being called the vote was as follows
+clip 944 index 21 vote 5804: unit 16 -> 15 | motion unanimous_consent | declared 'the motion to give unanimous consent NOT adopted and said ordinance is held over until March 1, 2016'
+    ...ions and therefore requires unanimous consent in order to be considered by the Council. Whereupon Councilmember Austin made a motion that unanimous consent be granted to adopt said ordinance, which motion was seconded by Councilmember Scales, and upon the roll being called, the vote was as follows:
+clip 984 index 5 vote 5500: number None -> '1200-16'; opens_document False -> True; unit 4 -> 5 | motion adoption | declared 'the resolution adopted'
+    ...he City. Appropriated for in FY 2015 - 2016 Budget G/L Account: 102_000.600.007 and 130_000.600-007 The resolution was read by the City Clerk, whereupon Councilmember Abbott moved its adoption which motion was seconded by Councilmember Parker, and upon the roll being called the vote was as follows:
+clip 984 index 6 vote 5505: number None -> '1201-16'; opens_document False -> True; unit 4 -> 6 | motion adoption | declared 'the resolution adopted'
+    ...nd Research and Curriculum Instruction Development for NSLM Collaborative Partnerships and Programs The resolution was read by the City Clerk, whereupon Councilmember Parker moved its adoption which motion was seconded by Councilmember Austin, and upon the roll being called the vote was as follows:
+clip 984 index 7 vote 5501: number None -> '1202-16'; opens_document False -> True; unit 4 -> 7 | motion adoption | declared 'the resolution adopted'
+    ...r, City Council, Rochester, NY, $1,090.32, June 6-8, 2016 to attend City Age- The New American City The resolution was read by the City Clerk, whereupon Councilmember Parker moved its adoption which motion was seconded by Councilmember Austin, and upon the roll being called the vote was as follows:
+clip 984 index 8 vote 5502: number None -> '1203-16'; opens_document False -> True; unit 4 -> 8 | motion adoption | declared 'the resolution adopted'
+    ...City Council, Cincinnati, OH, $1,009.56, July 18-19, 2016 to attend NAACP 107th National Convention The resolution was read by the City Clerk, whereupon Councilmember Parker moved its adoption which motion was seconded by Councilmember Austin, and upon the roll being called the vote was as follows:
+clip 984 index 9 vote 5503: number None -> '1204-16'; opens_document False -> True; unit 4 -> 9 | motion adoption | declared 'the resolution adopted'
+    ...oposal that it, the said Council, adopt a resolution in words and figures substantially as follows: The resolution was read by the City Clerk, whereupon Councilmember Abbott moved its adoption which motion was seconded by Councilmember Austin, and upon the roll being called the vote was as follows:
+clip 984 index 10 vote 5504: number None -> '1205-16'; opens_document False -> True; unit 4 -> 10 | motion adoption | declared 'the resolution adopted'
+    ...nterest and citizens will be heard in relation to the changes set forth by said proposed ordinance. The resolution was read by the City Clerk, whereupon Councilmember Abbott moved its adoption which motion was seconded by Councilmember Austin, and upon the roll being called the vote was as follows:
+clip 992 index 3 vote 5434: role 'procedural' -> 'reconsider'; number None -> '1515-16'; opens_document False -> True; unit -1 -> 3 | motion reconsider | declared 'the motion to override the Veto or Resolution No. 1515-16 adopted'
+    ...ouncil. DATED this the 15th day of August, 2016. William A. Bell, Sr. /s/ William A. Bell, Sr. Mayor Councilmember Austin made a motion which was seconded by Councilmember Lundy and adopted to override the Mayor’s Veto of Resolution No. 1515-16. Upon the roll being called the votes were as follows:
+clip 1005 index 2 vote 5270: role 'unknown' -> 'adoption' | motion adoption | declared 'Councilmember Lundy absented himself'
+    ...Whereupon Councilmember Lundy made a motion that said resolution be adopted, which motion was seconded by Councilmember Parker, and upon the roll being called, the vote was as follows:
+clip 1005 index 4 vote 5272: role 'unknown' -> 'unanimous_consent' | motion unanimous_consent | declared None
+    ...of the remaining portions of this ordinance. The ordinance was read by the City Clerk, whereupon Councilmember Abbott made a motion that unanimous consent be granted to adopt said ordinance, which motion was seconded by Councilmember Parker, and upon the roll being called, the vote was as follows:
+clip 1010 index 4 vote 5209: role 'adoption' -> 'defer' | motion defer | declared 'the ordinance NOT adopted'
+    ..., “Ordinances, Resolutions, Motions and Contracts,” of the General Code of the City of Birmingham, 1980, to further provide for the procedure for submittal of ordinances and resolutions for consideration by the Council be deferred for 2 weeks. and upon the roll being called the vote was as follows:
+clip 1010 index 5 vote 5215: role 'adoption' -> 'amend' | motion amend | declared 'the ordinance adopted'
+    ...lutions, Motions and Contracts,” of the General Code of the City of Birmingham, 1980, to further provide for the procedure for submittal of ordinances and resolutions for consideration by the Council be amended to read as originally presented. and upon the roll being called the vote was as follows:
+clip 1010 index 6 vote 5210: role 'adoption' -> 'amend' | motion amend | declared 'the ordinance NOT adopted'
+    ...further provide for the procedure for submittal of ordinances and resolutions for consideration by the Council be amended to strike wording in section 2-2-15(2) that reads unless waived by unanimous consent and unless further time is granted. and upon the roll being called the vote was as follows:
+clip 1579 index 13 vote 2435: number None -> '22-122'; opens_document False -> True; unit 11 -> 13 | motion adoption | declared 'the ordinance adopted'
+    ...proposed ordinance. Respectfully, Aaron L. Saxton/s/ Aaron L. Saxton Deputy Director of Finance The ordinance was read by the City Clerk, whereupon Councilmember O’Quinn moved its adoption which motion was seconded by Councilmember Smitherman, and upon the roll being called the vote was as follows:
+clip 1579 index 14 vote 2436: number None -> '1455-22'; opens_document False -> True; unit 11 -> 14 | motion adoption | declared 'the resolution adopted'
+    ...2022, and the City shall pay the TWG 2021 Birmingham Foundation a total sum of $5,000,000.00. The resolution was read by the City Clerk, whereupon Councilmember O’Quinn moved its adoption which motion was seconded by Councilmember Smitherman, and upon the roll being called the vote was as follows:
+clip 1601 index 5 vote 2348: number None -> '1838-22'; opens_document False -> True; unit 4 -> 5 | motion adoption | declared 'the resolution adopted'
+    ...ngineering, and Permits for said premises no later than ninety days from the date of this action. The resolution was read by the City Clerk, whereupon Councilmember Williams moved its adoption which motion was seconded by Councilmember Abbott, and upon the roll being called the vote was as follows:
+lines=741 clips=60 changed=41
+changed by field: unit 21, number 18, opens_document 16, role 16
+changed by year: 2010 15, 2016 23, 2022 3
+changed by clip: 437 1, 447 1, 448 2, 451 1, 467 1, 468 3, 470 3, 483 3, 936 1, 944 10, 984 6, 992 1, 1005 2, 1010 3, 1579 2, 1601 1
+roles in part one's file: adoption 481, unanimous_consent 168, consent_block 60, amend 9, unknown 9, defer 8, procedural 6
+roles now: adoption 481, unanimous_consent 169, consent_block 60, amend 13, defer 11, procedural 5, reconsider 2
+opens a document now: 548; with a number now: 464; no unit now: 5
+(declaration's role, motion's kind): ('adoption', 'adoption') 462, ('unanimous_consent', 'unanimous_consent') 168, ('consent_block', 'adoption') 59, ('adoption', None) 14, ('defer', 'defer') 8, ('amend', 'amend') 7, ('unknown', 'adoption') 5, ('procedural', 'procedural') 4, ('adoption', 'amend') 3, ('amend', None) 2, ('procedural', 'reconsider') 2, ('unknown', 'defer') 2, ('adoption', 'defer') 1, ('adoption', 'procedural') 1, ('consent_block', None) 1, ('unknown', 'amend') 1, ('unknown', 'unanimous_consent') 1
+== venv/bin/python m2-scripts/03-sample-rows.py
+ruled wrong, row 16 vote 9582 clip 467 index 5 (wrong: role,unit): now procedural, passed, None, opens nothing, unit -1: equals the own reading
+ruled wrong, row 19 vote 9577 clip 468 index 19 (wrong: opens_document,unit): now defer, passed, None, opens, unit 19: equals the own reading
+ruled wrong, row 20 vote 9548 clip 470 index 9 (wrong: number): now adoption, passed, 10-93, opens, unit 9: equals the own reading
+ruled wrong, row 45 vote 5803 clip 944 index 20 (wrong: role,unit): now reconsider, passed, None, opens nothing, unit 15: equals the own reading
+ruled wrong, row 51 vote 5503 clip 984 index 9 (wrong: number,opens_document,unit): now adoption, passed, 1204-16, opens, unit 9: equals the own reading
+ruled wrong, row 57 vote 5270 clip 1005 index 2 (wrong: role): now adoption, None, None, opens nothing, unit 1: equals the own reading
+ruled wrong, row 60 vote 5210 clip 1010 index 6 (wrong: role): now amend, failed, None, opens nothing, unit 4: equals the own reading
+ruled wrong, row 93 vote 9722 clip 447 index 6 (wrong: opens_document,unit): now defer, passed, None, opens, unit 6: equals the own reading
+ruled wrong, row 96 vote 9683 clip 451 index 23 (wrong: opens_document,unit): now unanimous_consent, failed, None, opens, unit 23: equals the own reading
+ruled wrong, row 102 vote 9570 clip 468 index 13 (wrong: role): now adoption, passed, None, opens nothing, unit 12: equals the own reading
+ruled wrong, row 103 vote 9550 clip 470 index 11 (wrong: role): now adoption, passed, None, opens nothing, unit 10: equals the own reading
+ruled wrong, row 105 vote 9552 clip 470 index 13 (wrong: role): now adoption, passed, None, opens nothing, unit 12: equals the own reading
+ruled wrong, row 111 vote 5790 clip 944 index 6 (wrong: role): now defer, failed, 16-31, opens, unit 6: equals the own reading
+ruled wrong, row 112 vote 5791 clip 944 index 7 (wrong: role): now defer, failed, None, opens nothing, unit 6: equals the own reading
+ruled wrong, row 113 vote 5792 clip 944 index 8 (wrong: role): now adoption, passed, None, opens nothing, unit 6: equals the own reading
+ruled wrong, row 115 vote 5804 clip 944 index 21 (wrong: unit): now unanimous_consent, failed, None, opens nothing, unit 15: equals the own reading
+ruled wrong, row 117 vote 5434 clip 992 index 3 (wrong: number,opens_document,unit): now reconsider, passed, 1515-16, opens, unit 3: DIFFERS from the own reading in role (own 'procedural', now 'reconsider')
+rows=120
+16 of 17 equal the own readings in five fields
+17 of 17 equal the own readings in every field the row was ruled wrong for
+103 of 103 unchanged
+== bash m2-scripts/04-passages.sh
+guard passed: docket_pilot_votes
+2026-12-28T18:52:42Z
+== the copy before: rows, and a hash of every vote, link, meeting, item and member vote
+agenda_items|9754|01e620aeb5760ffd079af39a17515b73
+meetings|268|4043193b3342ed372deb3f97be8bad4e
+member_votes|12322|a9af5fa24b7f18c0ee35db5ea7dcae11
+vote_agenda_items|6914|fa220a4da50a6da15ea140bbf3a9cdd4
+votes|1551|546baace4d539d0d98fb92ab05c87dc7
+== passages, a year at a time (each to /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/<year>/, its lines to passages-<year>.txt; exit status only here)
+2010 exit=0 printed lines=43
+2016 exit=0 printed lines=33
+2022 exit=0 printed lines=29
+== passages, the three years in one run (to /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/, its lines to passages-all.txt and below)
+2010: meetings=33 minutes read=31 no minutes link=0 minutes not fetched=0 shares its minutes=2
+2010: minutes votes=405 paired=367 (by its text=365, by the first reading=2) not found=2 paired twice=0 not read=36 | printed and not stored=2 | video votes=0
+2010: not read: no minutes link=0 minutes not fetched=0 shares its minutes=36
+2010: declared=367 declared result=367 same as stored=353 differs=14
+2010: opens a document=267 takes an earlier vote's unit=98 no unit=2 two or more introductions=9
+2010: a unit that is a stored vote=365 unanimous consent declared failed though its count passes=1 a tally inside the passage that was not read=0
+2010: with a number=219 stored number the same=121 differs=1 stored and not read=16 read and not stored=97 neither=132 | first and last heading differ=2
+2010: motion=357 caption=229
+2010: roles: adoption=227 amend=12 consent_block=31 defer=11 procedural=2 reconsider=0 substitute=0 unanimous_consent=84 unknown=0
+2010: passage chars under 600=99 600 to 1499=127 1500 to 4999=87 5000 and over=54 median=890
+2010: bytes: stored raw_text=664007 passages=790375 (consent passages cut to 6000)
+2010: shares: paired 99.5% of the votes of minutes read, declared 100.0% of the paired, unknown 0.0% of the paired
+2016: meetings=49 minutes read=47 no minutes link=0 minutes not fetched=0 shares its minutes=2
+2016: minutes votes=706 paired=663 (by its text=654, by the first reading=9) not found=1 paired twice=0 not read=42 | printed and not stored=0 | video votes=0
+2016: not read: no minutes link=0 minutes not fetched=0 shares its minutes=42
+2016: declared=662 declared result=657 same as stored=643 differs=14
+2016: opens a document=510 takes an earlier vote's unit=149 no unit=5 two or more introductions=7
+2016: a unit that is a stored vote=658 unanimous consent declared failed though its count passes=3 a tally inside the passage that was not read=1
+2016: with a number=434 stored number the same=247 differs=0 stored and not read=27 read and not stored=187 neither=202 | first and last heading differ=0
+2016: motion=642 caption=455
+2016: roles: adoption=457 amend=14 consent_block=47 defer=8 procedural=5 reconsider=2 substitute=0 unanimous_consent=128 unknown=2
+2016: passage chars under 600=168 600 to 1499=222 1500 to 4999=164 5000 and over=109 median=1071
+2016: bytes: stored raw_text=1199248 passages=1781531 (consent passages cut to 6000)
+2016: shares: paired 99.8% of the votes of minutes read, declared 99.8% of the paired, unknown 0.3% of the paired
+2022: meetings=44 minutes read=44 no minutes link=0 minutes not fetched=0 shares its minutes=0
+2022: minutes votes=440 paired=440 (by its text=440, by the first reading=0) not found=0 paired twice=0 not read=0 | printed and not stored=0 | video votes=0
+2022: not read: no minutes link=0 minutes not fetched=0 shares its minutes=0
+2022: declared=440 declared result=440 same as stored=436 differs=4
+2022: opens a document=339 takes an earlier vote's unit=98 no unit=4 two or more introductions=2
+2022: a unit that is a stored vote=436 unanimous consent declared failed though its count passes=0 a tally inside the passage that was not read=0
+2022: with a number=290 stored number the same=117 differs=0 stored and not read=14 read and not stored=173 neither=136 | first and last heading differ=0
+2022: motion=439 caption=295
+2022: roles: adoption=293 amend=0 consent_block=44 defer=0 procedural=4 reconsider=0 substitute=0 unanimous_consent=99 unknown=0
+2022: passage chars under 600=104 600 to 1499=109 1500 to 4999=137 5000 and over=90 median=1651
+2022: bytes: stored raw_text=800820 passages=1357105 (consent passages cut to 6000)
+2022: shares: paired 100.0% of the votes of minutes read, declared 100.0% of the paired, unknown 0.0% of the paired
+all: meetings=126 minutes read=122 no minutes link=0 minutes not fetched=0 shares its minutes=4
+all: minutes votes=1551 paired=1470 (by its text=1459, by the first reading=11) not found=3 paired twice=0 not read=78 | printed and not stored=2 | video votes=0
+all: not read: no minutes link=0 minutes not fetched=0 shares its minutes=78
+all: declared=1469 declared result=1464 same as stored=1432 differs=32
+all: opens a document=1116 takes an earlier vote's unit=345 no unit=11 two or more introductions=18
+all: a unit that is a stored vote=1459 unanimous consent declared failed though its count passes=4 a tally inside the passage that was not read=1
+all: with a number=943 stored number the same=485 differs=1 stored and not read=57 read and not stored=457 neither=470 | first and last heading differ=2
+all: motion=1438 caption=979
+all: roles: adoption=977 amend=26 consent_block=122 defer=19 procedural=11 reconsider=2 substitute=0 unanimous_consent=311 unknown=2
+all: passage chars under 600=371 600 to 1499=458 1500 to 4999=388 5000 and over=253 median=1202
+all: bytes: stored raw_text=2664075 passages=3929011 (consent passages cut to 6000)
+all: shares: paired 99.8% of the votes of minutes read, declared 99.9% of the paired, unknown 0.1% of the paired
+result differs: vote 9754 2010-01-05 clip 437 stored passed 4-4 declared "the motion to amend the agreement NOT adopted due to a tie vote"
+result differs: vote 9755 2010-01-05 clip 437 stored passed 4-4 declared "the motion NOT adopted due to a tie vote"
+result differs: vote 9683 2010-03-09 clip 451 stored passed 5-1 declared "the motion to give unanimous consent NOT granted"
+result differs: vote 9589 2010-06-08 clip 466 stored passed 9-0 declared "the ordinance NOT adopted"
+result differs: vote 9590 2010-06-08 clip 466 stored passed 9-0 declared "the ordinance NOT adopted"
+result differs: vote 9578 2010-06-15 clip 467 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9579 2010-06-15 clip 467 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9559 2010-06-22 clip 468 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9560 2010-06-22 clip 468 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9561 2010-06-22 clip 468 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9549 2010-07-06 clip 470 stored passed 4-4 declared "the substitute motion to defer the ordinance two (2) weeks NOT adopted"
+result differs: vote 9387 2010-10-12 clip 485 stored passed 3-3 declared "the resolution NOT adopted"
+result differs: vote 5788 2016-02-23 clip 944 stored passed 6-2 declared "the ordinance was NOT adopted"
+result differs: vote 5791 2016-02-23 clip 944 stored passed 4-4 declared "the motion not adopted"
+result differs: vote 5804 2016-02-23 clip 944 stored passed 5-1 declared "the motion to give unanimous consent NOT adopted and said ordinance is held over until March 1, 2016"
+result differs: vote 5437 2016-08-16 clip 991 stored passed 4-4 declared "the ordinance NOT adopted"
+result differs: vote 5440 2016-08-16 clip 991 stored passed 203-0 declared "the resolution NOT adopted"
+result differs: vote 2493 2022-06-28 clip 1559 stored passed 8-1 declared "the ordinance not adopted due to the item being an item of permanent operation and therefore needing unanimous consent to be adopted at it's first reading"
+result differs: vote 2346 2022-10-18 clip 1601 stored passed 8-1 declared "the ordinance not adopted due to the item being an item of permanent operation and therefore needing unanimous consent to be adopted at it's first reading"
+not found in the minutes: vote 9719 2010-02-09 clip 447
+not found in the minutes: vote 9721 2010-02-09 clip 447
+not found in the minutes: vote 5510 2016-06-28 clip 985
+shares its minutes: 2010-03-23 clip 453 with clip 454 votes=18
+shares its minutes: 2010-03-30 clip 454 with clip 453 votes=18
+held meetings, counted and not listed: result differs=13 not found in the minutes=0 paired twice=0 meetings that share their minutes=2
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-tuning.jsonl votes=741
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-held.jsonl votes=729
+exit=0
+== the copy after: the same rows and hashes
+the copy is as it was
+== lines
+    741 /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-tuning.jsonl
+    729 /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-held.jsonl
+   1470 total
+== the three years' files together are the one run's lines
+2ca837ca52950dea
+2ca837ca52950dea
+ff8948a48710012e
+ff8948a48710012e
+== a second run writes the same bytes
+dc056e220059a934cd47ac6b847e8ba2f9569e97fd18fc806992d9f70624087d  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-tuning.jsonl
+03bf8f247788f6fbc7a6a3ac4500b469fad451ae9fd88f3f20b317bb52621e5a  /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-held.jsonl
+exit=0
+/home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-tuning.jsonl: OK
+/home/thinkdarrell/docket-pub-runs/vote-pilot/out2/passages-held.jsonl: OK
+== part one's files are as they were
+e79583b34fcdcac5272eb14666120a6e7d97a8f67890c22031492034036c05bb  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-tuning.jsonl
+a2d926c4a6bb6086be006c84f411449476c59f1311d8de4daa9cd7941b7c8fc7  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-held.jsonl
+2026-12-28T18:52:58Z
+== venv/bin/python m2-scripts/05-out2-figures.py
+tuning: lines=741 meetings=60 by year: lines 2010 227, 2016 313, 2022 201; meetings 2010 18, 2016 24, 2022 18
+tuning: the vote ids are part one's: True (741 shared, 0 only here, 0 only there); every line pairs the same index: True
+tuning: changed readings=41; by field: unit 21, number 18, opens_document 16, role 16; by year: 2010 15, 2016 23, 2022 3
+tuning: roles in part one's file: adoption 481, unanimous_consent 168, consent_block 60, amend 9, unknown 9, defer 8, procedural 6
+tuning: roles now: adoption 481, unanimous_consent 169, consent_block 60, amend 13, defer 11, procedural 5, reconsider 2
+tuning: opens a document 548; with a number 464; no unit 5
+tuning: rare by part one's rule: in part one's file 58 (2010 33, 2016 20, 2022 5); now 57 (2010 31, 2016 21, 2022 5)
+row 117 vote 5434 clip 992 index 3: differs from the own reading in role (own 'procedural', the file 'reconsider')
+the sample, from the file: 16 of 17 equal the own readings in five fields
+the sample, from the file: 17 of 17 equal the own readings in every field the row was ruled wrong for
+the sample, from the file: 103 of 103 unchanged
+the held file: lines by class: held_out 396, reserve 333
+held_out: lines=396 meetings=31 by year: lines 2010 93, 2016 195, 2022 108; meetings 2010 8, 2016 11, 2022 12
+held_out: the vote ids are part one's: True (396 shared, 0 only here, 0 only there); every line pairs the same index: True
+held_out: changed readings=17; by field: unit 7, number 6, opens_document 6, role 6; by year: 2010 5, 2016 12, 2022 0
+held_out: roles in part one's file: adoption 275, unanimous_consent 72, consent_block 31, amend 7, defer 7, procedural 3, unknown 1
+held_out: roles now: adoption 273, unanimous_consent 72, consent_block 31, amend 11, defer 7, procedural 2
+held_out: opens a document 312; with a number 264; no unit 2
+held_out: rare by part one's rule: in part one's file 25 (2010 11, 2016 14, 2022 0); now 27 (2010 10, 2016 17, 2022 0)
+reserve: lines=333 meetings=31 by year: lines 2010 47, 2016 155, 2022 131; meetings 2010 5, 2016 12, 2022 14
+reserve: the vote ids are part one's: True (333 shared, 0 only here, 0 only there); every line pairs the same index: True
+reserve: changed readings=6; by field: unit 3, number 2, opens_document 2, role 2; by year: 2010 1, 2016 5, 2022 0
+reserve: roles in part one's file: adoption 222, unanimous_consent 70, consent_block 31, unknown 4, procedural 3, amend 2, defer 1
+reserve: roles now: adoption 223, unanimous_consent 70, consent_block 31, procedural 4, amend 2, unknown 2, defer 1
+reserve: opens a document 256; with a number 215; no unit 4
+reserve: rare by part one's rule: in part one's file 18 (2010 3, 2016 10, 2022 5); now 17 (2010 3, 2016 9, 2022 5)

@@ -1,0 +1,345 @@
+{
+ "tests": [
+  "tests/unit/test_agenda_match.py",
+  "tests/services/test_agenda_text.py",
+  "tests/unit/test_agenda_parser.py",
+  "tests/services/test_vote_pilot.py"
+ ],
+ "removals": [
+  {
+   "label": "mend: a sign is read only as a character Windows-1252 or the punctuation block holds",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "        if char not in _MENDED_TO:\n            continue\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "mend: the General Punctuation block is among what a sign may be read as",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": " | frozenset(chr(n) for n in range(0x2000, 0x2070))",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "mend: a byte Windows-1252 leaves undefined comes through as the control character of its number",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "    except UnicodeDecodeError:\n        _BYTE_OF[chr(_byte)] = _byte\n",
+   "replace": "    except UnicodeDecodeError:\n        pass\n",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "mend: a later reading takes a sign only when the reading before gave every character of it",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "        if not all(given[found.start():found.end()]):\n            continue\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "mend: the text is read until nothing changes",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "        text, came_from, given = read\n        origin = came_from if origin is None else [origin[i] for i in came_from]\n",
+   "replace": "        text, came_from, given = read\n        origin = came_from if origin is None else [origin[i] for i in came_from]\n        return text, origin\n",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "mend: the offsets of a second reading are offsets in the text as stored",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "        origin = came_from if origin is None else [origin[i] for i in came_from]\n",
+   "replace": "        origin = came_from\n",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "mend: a sign the cut left unfinished at the end is left out",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "        end -= 2\n    changed = end != len(text)",
+   "replace": "        end -= 0\n    changed = end != len(text)",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "mend: only two characters that open a sign are left out at the end",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "\n            and bytes(_BYTE_OF[char] for char in text[end - 2:]) in _SIGN_OPENINGS):",
+   "replace": "):",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "mend: at the end too, a later reading takes only what the reading before gave",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": " and all(given[end - 2:])",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "compare: the stored text's signs are read before it is compared",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "    stored, offsets = _normalised_stored(title[marker.end:])\n    wanted, _ = _normalised(parsed_title)\n    head = wanted[:HEAD_LENGTH]",
+   "replace": "    stored, offsets = _normalised(title[marker.end:])\n    wanted, _ = _normalised(parsed_title)\n    head = wanted[:HEAD_LENGTH]",
+   "tests": [
+    "tests/unit/test_agenda_match.py",
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "bare marker: a mis-decoded mark after the marker is not text",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "    return not _normalised_stored(title[marker.end:])[0]",
+   "replace": "    return not _normalised(title[marker.end:])[0]",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "first_difference: the stored text's signs are read",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "    stored, stored_at = _normalised_stored(stored_title[start:])",
+   "replace": "    stored, stored_at = _normalised(stored_title[start:])",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "compare: every offset is an offset in the title as it is stored",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "    if origin is not None:\n        offsets = [origin[offset] for offset in offsets]\n    return kept, offsets",
+   "replace": "    return kept, offsets",
+   "tests": [
+    "tests/unit/test_agenda_match.py",
+    "tests/services/test_agenda_text.py"
+   ]
+  },
+  {
+   "label": "new title: a mis-decoded opening mark is not kept before the PDF's",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "    before, origin = _mended(title[marker.end:at])",
+   "replace": "    before, origin = title[marker.end:at], None",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "new title: the cut before the opening mark is an offset in the stored title",
+   "file": "src/docket/analysis/agenda_match.py",
+   "find": "        at = marker.end + (cut if origin is None else origin[cut])",
+   "replace": "        at = marker.end + cut",
+   "tests": [
+    "tests/unit/test_agenda_match.py"
+   ]
+  },
+  {
+   "label": "sections: a heading is a whole line, not words inside one",
+   "file": "src/docket/analysis/agenda_parser.py",
+   "find": "        if stripped in _SECTION_HEADINGS:\n            headings.append((offset, stripped))",
+   "replace": "        if any(heading in stripped for heading in _SECTION_HEADINGS):\n            headings.append((offset, stripped))",
+   "tests": [
+    "tests/unit/test_agenda_parser.py"
+   ]
+  },
+  {
+   "label": "sections: a heading line is stripped of spaces and tabs",
+   "file": "src/docket/analysis/agenda_parser.py",
+   "find": "        stripped = line.strip(\" \\t\")\n        if stripped in _SECTION_HEADINGS:",
+   "replace": "        stripped = line\n        if stripped in _SECTION_HEADINGS:",
+   "tests": [
+    "tests/unit/test_agenda_parser.py"
+   ]
+  },
+  {
+   "label": "sections: spaces and tabs only are stripped",
+   "file": "src/docket/analysis/agenda_parser.py",
+   "find": "        stripped = line.strip(\" \\t\")\n        if stripped in _SECTION_HEADINGS:",
+   "replace": "        stripped = line.strip(\" \\t*\")\n        if stripped in _SECTION_HEADINGS:",
+   "tests": [
+    "tests/unit/test_agenda_parser.py"
+   ]
+  },
+  {
+   "label": "sections: the last heading before the marker, not the first",
+   "file": "src/docket/analysis/agenda_parser.py",
+   "find": "        while upcoming < len(headings) and headings[upcoming][0] < marker.start():",
+   "replace": "        if upcoming < len(headings) and headings[upcoming][0] < marker.start():",
+   "tests": [
+    "tests/unit/test_agenda_parser.py"
+   ]
+  },
+  {
+   "label": "sections: only a heading that stands before the marker",
+   "file": "src/docket/analysis/agenda_parser.py",
+   "find": "        while upcoming < len(headings) and headings[upcoming][0] < marker.start():",
+   "replace": "        while upcoming < len(headings):",
+   "tests": [
+    "tests/unit/test_agenda_parser.py"
+   ]
+  },
+  {
+   "label": "sections: a number met twice keeps its first section",
+   "file": "src/docket/analysis/agenda_parser.py",
+   "find": "        sections.setdefault(marker.group(\"num\"), section)",
+   "replace": "        sections[marker.group(\"num\")] = section",
+   "tests": [
+    "tests/unit/test_agenda_parser.py"
+   ]
+  },
+  {
+   "label": "items: the transaction is declared read-only",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        cur.execute(\"SET TRANSACTION READ ONLY\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: archived meetings only",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                  AND m.external_id ~ '^[0-9]+$'\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: no meeting before the window",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                  AND m.meeting_date >= %s\n",
+   "replace": "                  AND %s::date IS NOT NULL\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: no meeting after the window",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                  AND m.meeting_date <= %s\n",
+   "replace": "                  AND %s::date IS NOT NULL\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: a heading is left out",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            if is_heading(row):\n                year[\"headings\"] += 1\n                continue\n",
+   "replace": "            if is_heading(row):\n                year[\"headings\"] += 1\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: the printed number is the marker's, not the row's item_number",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            if marker is not None:\n                number = marker.number\n",
+   "replace": "            if marker is not None and row[\"item_number\"] is None:\n                number = marker.number\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: the section is the cached agenda's for the printed number",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                \"section\": sections.get(number) if sections is not None and number is not None else None,",
+   "replace": "                \"section\": None,",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: the place is by the printed number",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        return (0, int(number), item[\"item_id\"])",
+   "replace": "        return (0, 0, item[\"item_id\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: the printed number is ordered as an integer",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        return (0, int(number), item[\"item_id\"])",
+   "replace": "        return (0, number, item[\"item_id\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: an item with no number comes after the numbered ones",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "    return (1, 0, item[\"item_id\"])",
+   "replace": "    return (0, 0, item[\"item_id\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: tuning and held items are listed apart",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        result[TUNING if klass == TUNING else \"held\"].extend(items)",
+   "replace": "        result[TUNING].extend(items)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: full text is a character that is not white space",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "bool(_FULL_TEXT_RE.search(item[\"description\"] or \"\"))",
+   "replace": "bool(item[\"description\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: a meeting with no agenda text is counted only when it holds an item",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        if not items:\n            continue\n        if sections is None:",
+   "replace": "        if sections is None:",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "items: position counts from 1",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "enumerate(items, start=1)",
+   "replace": "enumerate(items)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script: the held items go to the held file",
+   "file": "scripts/vote_pilot.py",
+   "find": "((\"items-tuning.jsonl\", found[\"tuning\"]), (\"items-held.jsonl\", found[\"held\"]))",
+   "replace": "((\"items-tuning.jsonl\", found[\"tuning\"]), (\"items-held.jsonl\", found[\"tuning\"] + found[\"held\"]))",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "script: an unknown city exits 2",
+   "file": "scripts/vote_pilot.py",
+   "find": "    except ValueError as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n",
+   "replace": "    except ValueError as exc:\n        print(str(exc), file=sys.stderr)\n        return 1\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+guard passed: docket_pilot_votes
+2026-12-28T11:25:57Z
+2026-12-28T11:06:22Z|railway|52
+meetings|268
+items|9754
+votes|1551
+links|6914
+active links|6829
+items with description|0
+40007359
+53
+52
+51
+    156 pdf
+      2 skip
+    156 txt
+pg_dump (PostgreSQL) 18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)
+pg_dump exit=0
+-rw-r--r-- 1 thinkdarrell thinkdarrell 2818391 Dec 28 05:25 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/copy-before-m2.dump
+9ef01dd91ff33a93028d0891adc44559773645028a5608a3ea221231fa857d86  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/copy-before-m2.dump
+47
+guard passed: docket_pilot_votes
+2026-12-28T11:26:04Z
+== check before the hide
+city=birmingham votes=1551
+linked=916 (59.1%)
+no item=0 (procedural=0, off_agenda=0)
+source missing=38
+waiting=597
+2010: votes=405 linked=177 no item=0 source missing=0 waiting=228
+2016: votes=706 linked=454 no item=0 source missing=23 waiting=229
+2022: votes=440 linked=285 no item=0 source missing=15 waiting=140
+an active link to a heading=536
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: FAILED
+exit=4
+== list
+city=birmingham links to a heading=536 (one-to-one=279, consent=257, video=0, other=0) votes=416 headings=27 meetings=122 to hide=533 to keep=3
+139 CONSIDERATION OF CONSENT AGENDA | one-to-one=14 (text_similarity=13, item_number=1) consent=125 video=0 | votes=134 meetings=108 | 2010-01-05..2022-11-29
+98 APPROVAL OF CONSENT AGENDA | one-to-one=19 (text_similarity=19) consent=79 video=0 | votes=93 meetings=71 | 2010-01-05..2022-11-29
+86 ROLL CALL | one-to-one=86 (text_similarity=86) consent=0 video=0 | votes=86 meetings=35 | 2010-01-05..2022-10-11 | procedural?
+64 APPROVAL OF THE CONSENT AGENDA | one-to-one=17 (text_similarity=17) consent=47 video=0 | votes=61 meetings=40 | 2010-01-26..2022-11-22
+25 OLD AND NEW BUSINESS | one-to-one=25 (text_similarity=25) consent=0 video=0 | votes=25 meetings=20 | 2010-01-19..2022-10-04
+24 PLEDGE OF ALLEGIANCE | one-to-one=24 (structured_fact=20, item_number=4) consent=0 video=0 | votes=24 meetings=11 | 2010-02-09..2022-05-10
+21 COMMUNICATIONS FROM THE CITY CLERK | one-to-one=21 (text_similarity=21) consent=0 video=0 | votes=21 meetings=7 | 2016-08-02..2022-08-16
+15 INVOCATION | one-to-one=15 (item_number=7, structured_fact=6, text_similarity=2) consent=0 video=0 | votes=15 meetings=10 | 2010-01-26..2022-08-23
+12 COMMUNICATIONS FROM THE MAYOR | one-to-one=12 (text_similarity=12) consent=0 video=0 | votes=12 meetings=10 | 2016-01-26..2016-12-13
+10 REQUEST FROM THE PUBLIC | one-to-one=10 (text_similarity=10) consent=0 video=0 | votes=10 meetings=5 | 2016-01-12..2016-06-21
+8 UC REQUEST COUNCILLOR AUSTIN | one-to-one=8 (structured_fact=8) consent=0 video=0 | votes=8 meetings=1 | 2010-03-09..2010-03-09
+4 PRESENTATIONS | one-to-one=4 (text_similarity=4) consent=0 video=0 | votes=4 meetings=3 | 2010-07-06..2016-07-05
+4 UNANIMOUS CONSENT ORDINANCE | one-to-one=4 (text_similarity=4) consent=0 video=0 | votes=4 meetings=1 | 2022-01-18..2022-01-18
+3 #. AFTER PICKING UP FROM THE TABLE | one-to-one=3 (structured_fact=3) consent=0 video=0 | votes=3 meetings=1 | 2010-08-17..2010-08-17
+3 APPROVAL OF CONSENT | one-to-one=0 consent=3 video=0 | votes=2 meetings=2 | 2022-01-04..2022-09-06
+3 COMMUNICATION FROM THE CITY CLERK | one-to-one=3 (text_similarity=3) consent=0 video=0 | votes=3 meetings=1 | 2022-03-08..2022-03-08
+2 APPROVAL OF MINUTES FROM PREVIOUS MEETINGS | one-to-one=2 (item_number=2) consent=0 video=0 | votes=2 meetings=1 | 2022-09-20..2022-09-20 | procedural?
+2 MINUTES NOT READY | one-to-one=2 (text_similarity=2) consent=0 video=0 | votes=2 meetings=1 | 2010-07-27..2010-07-27 | procedural?
+2 NOMINATIONS TO BOARDS AND AGENCIES | one-to-one=2 (item_number=2) consent=0 video=0 | votes=2 meetings=1 | 2016-05-17..2016-05-17
+2 PRESENTATION OF THE MAYOR'S PROPOSED GENERAL FUND; CAPITAL B | one-to-one=2 (structured_fact=2) consent=0 video=0 | votes=2 meetings=2 | 2016-05-10..2022-05-17
+2 REQUESTS FROM THE PUBLIC | one-to-one=2 (text_similarity=2) consent=0 video=0 | votes=2 meetings=1 | 2010-07-27..2010-07-27
+2 RESOLUTION RESCINDING RESOLUTION #-# ADOPTED BY THE COUNCIL | one-to-one=2 (resolution_number=2) consent=0 video=0 | votes=2 meetings=1 | 2010-09-28..2010-09-28
+1 ADOPTION OF CONSENT AGENDA | one-to-one=0 consent=1 video=0 | votes=1 meetings=1 | 2010-08-24..2010-08-24
+1 APPROVAL OF THE CONSENT AGENDA- #, #, #, #, #, #, #, #-#, #, | one-to-one=0 consent=1 video=0 | votes=1 meetings=1 | 2010-01-19..2010-01-19
+1 APPROVAL OF THE CONSENT AGENDA- ADD COUNCILOR LUNDY TO THE V | one-to-one=1 (text_similarity=1) consent=0 video=0 | votes=1 meetings=1 | 2016-12-06..2016-12-06
+1 EXECUTIVE SESSION | one-to-one=1 (text_similarity=1) consent=0 video=0 | votes=1 meetings=1 | 2010-09-07..2010-09-07
+1 READOPTION OF THE CONSENT AGENDA- ADDED ITEMS #, # MADE CHAN | one-to-one=0 consent=1 video=0 | votes=1 meetings=1 | 2010-02-23..2010-02-23
+likely procedural: heading sign=90 votes, both signs=6 (proposed), heading sign only=84
+after the hide, the daily matching would file: none=226, resolution_number=0, item_number=0, structured_fact=11, text_similarity=39, consent block=0, has another active link=3
+ruling for a link not listed: vote 8384 item 45339
+ruling for a link not listed: vote 10281 item 54216
+ruling for a link not listed: vote 10286 item 54221
+ruling for a link not listed: vote 10119 item 53666
+ruling for a link not listed: vote 10319 item 54543
+ruling for a link not listed: vote 8618 item 46720
+ruling for a link not listed: vote 4707 item 25522
+ruling for a link not listed: vote 4708 item 25522
+ruling for a link not listed: vote 6310 item 34778
+ruling for a link not listed: vote 3191 item 14703
+ruling for a link not listed: vote 3192 item 14703
+ruling for a link not listed: vote 4578 item 24738
+ruling for a link not listed: vote 3313 item 15199
+ruling for a link not listed: vote 3314 item 15199
+nothing written
+exit=0
+   536 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/heading-links.jsonl
+     8 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/proposed-no-item.md
+   544 total
+guard passed: docket_pilot_votes
+2026-12-28T11:26:15Z
+== apply, dry run
+ruling for a link not listed: vote 8384 item 45339
+ruling for a link not listed: vote 10281 item 54216
+ruling for a link not listed: vote 10286 item 54221
+ruling for a link not listed: vote 10119 item 53666
+ruling for a link not listed: vote 10319 item 54543
+ruling for a link not listed: vote 8618 item 46720
+ruling for a link not listed: vote 4707 item 25522
+ruling for a link not listed: vote 4708 item 25522
+ruling for a link not listed: vote 6310 item 34778
+ruling for a link not listed: vote 3191 item 14703
+ruling for a link not listed: vote 3192 item 14703
+ruling for a link not listed: vote 4578 item 24738
+ruling for a link not listed: vote 3313 item 15199
+ruling for a link not listed: vote 3314 item 15199
+to hide=533 expected=533
+to keep=3 expected=3
+nothing written; --yes writes
+exit=0
+== apply --yes
+ruling for a link not listed: vote 8384 item 45339
+ruling for a link not listed: vote 10281 item 54216
+ruling for a link not listed: vote 10286 item 54221
+ruling for a link not listed: vote 10119 item 53666
+ruling for a link not listed: vote 10319 item 54543
+ruling for a link not listed: vote 8618 item 46720
+ruling for a link not listed: vote 4707 item 25522
+ruling for a link not listed: vote 4708 item 25522
+ruling for a link not listed: vote 6310 item 34778
+ruling for a link not listed: vote 3191 item 14703
+ruling for a link not listed: vote 3192 item 14703
+ruling for a link not listed: vote 4578 item 24738
+ruling for a link not listed: vote 3313 item 15199
+ruling for a link not listed: vote 3314 item 15199
+to hide=533 expected=533
+to keep=3 expected=3
+hidden=533 kept as manual=3 saved=/home/thinkdarrell/docket-pub-runs/vote-pilot/out/heading-links-saved.json
+exit=0
+-rw-r--r-- 1 thinkdarrell thinkdarrell 328412 Dec 28 05:26 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/heading-links-saved.json
+saved hidden=533 kept_as_manual=3
+== apply --yes, a second time
+ruling for a link not listed: vote 8384 item 45339
+ruling for a link not listed: vote 10281 item 54216
+ruling for a link not listed: vote 10286 item 54221
+ruling for a link not listed: vote 10119 item 53666
+ruling for a link not listed: vote 10319 item 54543
+ruling for a link not listed: vote 8618 item 46720
+ruling for a link not listed: vote 4707 item 25522
+ruling for a link not listed: vote 4708 item 25522
+ruling for a link not listed: vote 6310 item 34778
+ruling for a link not listed: vote 9422 item 50435
+ruling for a link not listed: vote 9423 item 50435
+ruling for a link not listed: vote 9679 item 52058
+ruling for a link not listed: vote 3191 item 14703
+ruling for a link not listed: vote 3192 item 14703
+ruling for a link not listed: vote 4578 item 24738
+ruling for a link not listed: vote 3313 item 15199
+ruling for a link not listed: vote 3314 item 15199
+nothing to do
+exit=0
+== no-item, dry run
+rulings=23 procedural=23 off_agenda=0
+vote 1607: no such vote
+vote 1695: no such vote
+vote 2094: no such vote
+vote 2824: no such vote
+vote 2861: no such vote
+vote 5202: no such vote
+vote 5697: would mark procedural
+vote 8339: no such vote
+vote 10612: no such vote
+vote 12113: no such vote
+vote 3410: no such vote
+vote 3489: no such vote
+vote 4004: no such vote
+vote 5608: would mark procedural
+vote 10639: no such vote
+vote 10701: no such vote
+vote 10887: no such vote
+vote 10292: no such vote
+vote 10294: no such vote
+vote 10295: no such vote
+vote 11060: no such vote
+vote 11061: no such vote
+vote 11137: no such vote
+would mark=2
+nothing written; --yes writes
+exit=0
+2026-12-28T11:26:17Z
+guard passed: docket_pilot_votes
+2026-12-28T11:26:27Z
+== no-item, dry run held to 2
+rulings=23 procedural=23 off_agenda=0
+vote 5697: would mark procedural
+vote 5608: would mark procedural
+would mark=2 expected=2
+nothing written; --yes writes
+exit=0
+== no-item --yes
+rulings=23 procedural=23 off_agenda=0
+vote 5697: would mark procedural
+vote 5608: would mark procedural
+would mark=2 expected=2
+marked=2 saved=/home/thinkdarrell/docket-pub-runs/vote-pilot/out/no-item-saved.json
+exit=0
+saved marked=2 ids=5608,5697
+== no-item --yes, a second time
+rulings=23 procedural=23 off_agenda=0
+vote 5697: already marked procedural
+vote 5608: already marked procedural
+nothing to do
+exit=0
+== check after the hide
+city=birmingham votes=1551
+linked=639 (41.2%)
+no item=2 (procedural=2, off_agenda=0)
+source missing=38
+waiting=872
+2010: votes=405 linked=74 no item=0 source missing=0 waiting=331
+2016: votes=706 linked=340 no item=2 source missing=23 waiting=341
+2022: votes=440 linked=225 no item=0 source missing=15 waiting=200
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+== the hidden and the marked, by year
+2010|180|3|1119|1301
+2016|205|0|2747|2996
+2022|148|0|2430|2617
+2016|5608|procedural
+2016|5697|procedural
+2026-12-28T11:26:29Z

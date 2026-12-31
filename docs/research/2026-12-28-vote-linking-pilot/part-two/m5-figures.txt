@@ -1,0 +1,147 @@
+# bash docs/research/2026-12-28-vote-linking-pilot/part-two/m5-scripts/01-rematch.sh
+== the passages files are the ones M2 wrote
+passages-tuning.jsonl: OK
+passages-held.jsonl: OK
+== rematch --class tuning
+2010: votes=227 link=116 no_item=2 unlinked=109
+2010: votes linked by method: consent_section=17 amount=26 case_number=17 cited_number=1 text=49 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6
+2010: links by method: consent_section=460 amount=26 case_number=17 cited_number=1 text=49 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6
+2010: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=94 two_or_more=14 no_consent_items=1 consent_unit=0
+2010: against the stored active links: proposed links=559 agree=470 differ=7 new=82 | stored links=600 with no proposal=123
+2010: against the stored, consent_section: links=460 agree=460 differ=0 new=0
+2010: against the stored, amount: links=26 agree=4 differ=2 new=20
+2010: against the stored, case_number: links=17 agree=1 differ=0 new=16
+2010: against the stored, cited_number: links=1 agree=0 differ=1 new=0
+2010: against the stored, text: links=49 agree=3 differ=4 new=42
+2010: against the stored, text+order: links=6 agree=2 differ=0 new=4
+2016: votes=313 link=227 no_item=1 unlinked=85
+2016: votes linked by method: consent_section=23 amount=90 case_number=25 cited_number=8 text=80 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1
+2016: links by method: consent_section=1053 amount=90 case_number=25 cited_number=8 text=80 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1
+2016: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=8 no_candidate=74 two_or_more=3 no_consent_items=0 consent_unit=0
+2016: against the stored active links: proposed links=1257 agree=1096 differ=70 new=91 | stored links=1259 with no proposal=161
+2016: against the stored, consent_section: links=1053 agree=1012 differ=41 new=0
+2016: against the stored, amount: links=90 agree=46 differ=8 new=36
+2016: against the stored, case_number: links=25 agree=6 differ=4 new=15
+2016: against the stored, cited_number: links=8 agree=2 differ=3 new=3
+2016: against the stored, text: links=80 agree=29 differ=14 new=37
+2016: against the stored, text+order: links=1 agree=1 differ=0 new=0
+2022: votes=201 link=150 no_item=2 unlinked=49
+2022: votes linked by method: consent_section=18 amount=58 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1
+2022: links by method: consent_section=578 amount=58 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1
+2022: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=45 two_or_more=4 no_consent_items=0 consent_unit=0
+2022: against the stored active links: proposed links=710 agree=609 differ=35 new=66 | stored links=720 with no proposal=104
+2022: against the stored, consent_section: links=578 agree=554 differ=24 new=0
+2022: against the stored, amount: links=58 agree=23 differ=4 new=31
+2022: against the stored, case_number: links=17 agree=3 differ=3 new=11
+2022: against the stored, cited_number: links=3 agree=3 differ=0 new=0
+2022: against the stored, text: links=53 agree=26 differ=4 new=23
+2022: against the stored, text+order: links=1 agree=0 differ=0 new=1
+all: votes=741 link=493 no_item=5 unlinked=243
+all: votes linked by method: consent_section=58 amount=174 case_number=59 cited_number=12 text=182 amount+order=0 case_number+order=0 cited_number+order=0 text+order=8
+all: links by method: consent_section=2091 amount=174 case_number=59 cited_number=12 text=182 amount+order=0 case_number+order=0 cited_number+order=0 text+order=8
+all: no link by reason: procedural=5 role_unknown=0 no_unit=0 no_items=8 no_candidate=213 two_or_more=21 no_consent_items=1 consent_unit=0
+all: against the stored active links: proposed links=2526 agree=2175 differ=112 new=239 | stored links=2579 with no proposal=388
+all: against the stored, consent_section: links=2091 agree=2026 differ=65 new=0
+all: against the stored, amount: links=174 agree=73 differ=14 new=87
+all: against the stored, case_number: links=59 agree=10 differ=7 new=42
+all: against the stored, cited_number: links=12 agree=5 differ=4 new=3
+all: against the stored, text: links=182 agree=58 differ=22 new=102
+all: against the stored, text+order: links=8 agree=3 differ=0 new=5
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/proposed-links-tuning.jsonl votes=741
+exit=0
+== a second run, to a directory of its own
+exit=0
+proposed-links-tuning.jsonl: the second run is byte for byte the first
+== the file
+9b4ec6531306cd5fa184d9969f26b5e003d0ae1ff354d19c7b1e90f47549211e  proposed-links-tuning.jsonl
+741 proposed-links-tuning.jsonl
+
+# bash docs/research/2026-12-28-vote-linking-pilot/part-two/m5-scripts/02-sample.sh
+== sample-links
+lines=741 of clips left out=0
+consent_section: links=2091 drawn=30 short of 30=0
+amount: links=174 drawn=30 short of 30=0
+case_number: links=59 drawn=30 short of 30=0
+cited_number: links=12 drawn=12 short of 30=18
+text: links=182 drawn=30 short of 30=0
+amount+order: links=0 drawn=0 short of 30=30
+case_number+order: links=0 drawn=0 short of 30=30
+cited_number+order: links=0 drawn=0 short of 30=30
+text+order: links=8 drawn=8 short of 30=22
+2010: votes with no link=111 drawn=20 short of 20=0
+2016: votes with no link=86 drawn=20 short of 20=0
+2022: votes with no link=51 drawn=20 short of 20=0
+rows=200 links=140 votes with no link=60
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/tuning-sample-blind.md rows=200
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/tuning-sample-blind.tsv rows=200
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/tuning-sample.tsv rows=200
+exit=0
+== a second run, to a directory of its own
+exit=0
+tuning-sample-blind.md: the second run is byte for byte the first
+tuning-sample-blind.tsv: the second run is byte for byte the first
+tuning-sample.tsv: the second run is byte for byte the first
+== the three files
+effc02206242e101fcef6daf8c52a65692803c57cb2655d8c551e1944de55e76  tuning-sample-blind.md
+2f9c6a810d2035b802b3cbd7cf8545f4a438dc2f26bdb6f8e3b49207af3159be  tuning-sample-blind.tsv
+6ccba24ce97d2011d78aab09fcee2fca68bf4be89cc10d07b076cad4609337a9  tuning-sample.tsv
+1477741 tuning-sample-blind.md
+   6143 tuning-sample-blind.tsv
+  14509 tuning-sample.tsv
+1498393 total
+== a class the file does not hold is refused
+a line of a tuning meeting in a sample of class held_out
+exit=2
+0
+
+# venv/bin/python docs/research/2026-12-28-vote-linking-pilot/part-two/m5-scripts/03-figures.py
+== the proposals file
+lines=741 of the passages file=741 the same votes in the same order=True
+link=493 no_item=5 unlinked=243 sum=741
+meetings=60 twin clips=0
+votes linked by method: consent_section=58 amount=174 case_number=59 cited_number=12 text=182 amount+order=0 case_number+order=0 cited_number+order=0 text+order=8
+no link by reason: procedural=5 role_unknown=0 no_unit=0 no_items=8 no_candidate=213 two_or_more=21 no_consent_items=1 consent_unit=0
+2010: votes=227 link=116 no_item=2 unlinked=109
+2016: votes=313 link=227 no_item=1 unlinked=85
+2022: votes=201 link=150 no_item=2 unlinked=49
+roles as read now: adoption=481 amend=13 consent_block=60 defer=11 procedural=5 reconsider=2 unanimous_consent=169
+votes with a number read=464
+units=548 with a link=413
+votes with a stored active link=283 of them proposed a link=254 proposed none=29
+votes with no stored active link=458 of them proposed a link=239
+== consent: `is_consent` against the marker, over the item rows of the tuning meetings
+rows=3641 both=2714 neither=913 flag only=9 marker only=5
+flag only, by clip: 437=1 457=1 481=2 1007=1 1008=3 1601=1
+marker only, by clip: 948=1 1584=2 1586=2
+rows with a section=3555 of them whose section says consent=0
+meetings with votes and items=59 by their consent votes: 1 votes=59
+== consent: the units that are not the consent agenda's and are proposed an item marked consent
+units with a link by a method other than consent_section=355 to an item marked consent=56
+by method, to an item marked consent: amount=26 cited_number=1 text=29
+of those, units whose own words say `consent agenda`=0 that do not=56
+links of the consent agenda's votes=2091
+== the sample
+keyed columns: n stratum vote_id clip meeting_date proposal method reason item_id printed_number evidence proposed quote operator operator_note
+blind columns: n vote_id clip meeting_date index asks item quote note
+rows=200 blind rows=200 the same rows in the same order=True
+rows by the class of the clip: tuning=200 twin clips=0
+links=140 votes with no link=60
+stratum consent_section: there are=2091 drawn=30 short of 30=0
+stratum amount: there are=174 drawn=30 short of 30=0
+stratum case_number: there are=59 drawn=30 short of 30=0
+stratum cited_number: there are=12 drawn=12 short of 30=18
+stratum text: there are=182 drawn=30 short of 30=0
+stratum amount+order: there are=0 drawn=0 short of 30=30
+stratum case_number+order: there are=0 drawn=0 short of 30=30
+stratum cited_number+order: there are=0 drawn=0 short of 30=30
+stratum text+order: there are=8 drawn=8 short of 30=22
+stratum 2010: there are=111 drawn=20 short of 20=0
+stratum 2016: there are=86 drawn=20 short of 20=0
+stratum 2022: there are=51 drawn=20 short of 20=0
+links by year: 2010=37 2016=63 2022=40
+votes with no link, by proposal and reason: no_item/procedural=2 unlinked/no_candidate=50 unlinked/no_items=3 unlinked/two_or_more=5
+meetings with a row=52 of 60; votes with a row=191 of 741
+consent rows=30 from consent votes=21
+blind cells filled in `item`, `quote`, `note`=0
+keyed cells filled in `proposed`, `quote`, `operator`, `operator_note`=0
+sheet: sections of rows=200 sections of items=51 words of the proposals found=none

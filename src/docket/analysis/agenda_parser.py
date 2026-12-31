@@ -176,6 +176,42 @@ def parse_agenda(text: str) -> list[ParsedAgendaItem]:
     return items
 
 
+def item_sections(text: str) -> dict[str, str | None]:
+    """The section heading each item of an agenda stands under, by item number.
+
+    A heading line is a line that, stripped of spaces and tabs, is exactly one
+    of the clerk's section headings (`_SECTION_HEADINGS`); the same words
+    inside a line of a body are the item's own. An item's section is the last
+    heading line before its marker, or None when none stands before it. The
+    items are those `parse_agenda` finds, in the order of the text; a number
+    met twice keeps its first section.
+
+    The consent agenda's heading stands in the order of business, before the
+    first item, and another heading follows it, so no item is under it: a
+    consent item is known by its marker. Plan `birmingham-vote-linking-pilot`,
+    M3; nothing in the daily path calls this.
+    """
+    if not text:
+        return {}
+    headings: list[tuple[int, str]] = []
+    offset = 0
+    for line in text.split("\n"):
+        stripped = line.strip(" \t")
+        if stripped in _SECTION_HEADINGS:
+            headings.append((offset, stripped))
+        offset += len(line) + 1
+
+    sections: dict[str, str | None] = {}
+    section: str | None = None
+    upcoming = 0
+    for marker in _ITEM_MARKER_RE.finditer(text):
+        while upcoming < len(headings) and headings[upcoming][0] < marker.start():
+            section = headings[upcoming][1]
+            upcoming += 1
+        sections.setdefault(marker.group("num"), section)
+    return sections
+
+
 def parse_minutes_approval(text: str) -> str | None:
     """Return the un-numbered preamble line by which the council adopts earlier
     minutes, e.g. "APPROVAL OF MINUTES FROM PREVIOUS MEETINGS: February 3 – 24, 2026".

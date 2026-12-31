@@ -1,0 +1,76 @@
+# bash docs/research/2026-12-28-vote-linking-pilot/part-two/m3-scripts/01-draw.sh
+== the passages files are the ones M2 wrote
+passages-tuning.jsonl: OK
+passages-held.jsonl: OK
+== sample-held
+lines=729 of class reserve=333 of another held class, passed over=396
+2010: votes=47 meetings=5 | rows=33 (of the year=30 rare=3) | meetings with a row=4 | meetings with no row=1 holding votes=2
+2016: votes=155 meetings=12 | rows=39 (of the year=30 rare=9) | meetings with a row=12 | meetings with no row=0 holding votes=0
+2022: votes=131 meetings=14 | rows=35 (of the year=30 rare=5) | meetings with a row=11 | meetings with no row=3 holding votes=18
+all: votes=333 meetings=31 | rows=107 (of the year=90 rare=17) | meetings with a row=27 | meetings with no row=4 holding votes=20
+votes with no row=226
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/reserve-sample-blind.md rows=107
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/reserve-sample-blind.tsv rows=107
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/reserve-sample.tsv rows=107
+exit=0
+== a second run, to a directory of its own
+exit=0
+reserve-sample-blind.md: the second run is byte for byte the first
+reserve-sample-blind.tsv: the second run is byte for byte the first
+reserve-sample.tsv: the second run is byte for byte the first
+== the three files
+79448b1767cb9ca164dfc0c540c91e47045afc4e23e67e828779da20d6b7806c  reserve-sample-blind.md
+182fefda64e73095d0e165d10d5c2c8a52ba00b281cd034bdafff660a71e3e6a  reserve-sample-blind.tsv
+66bf219c6a6a42af4ca875b465c5cf879a3f71fca77b781b36bf822a6a942416  reserve-sample.tsv
+272995 reserve-sample-blind.md
+  9568 reserve-sample-blind.tsv
+  8254 reserve-sample.tsv
+290817 total
+== the other classes are refused
+class tuning: the second sample is drawn from the reserve class only
+exit=2
+class held_out: the second sample is drawn from the reserve class only
+exit=2
+0
+
+# venv/bin/python docs/research/2026-12-28-vote-linking-pilot/part-two/m3-scripts/02-sample-counts.py
+== the keyed file
+columns: n stratum vote_id clip meeting_date role declared_result stored_result number unit_vote_id opens_document proposed wrong_fields quote operator operator_note unit
+rows=107
+rows by stratum: 2010 30, 2016 30, 2022 30, rare 17
+rows of the rare stratum by year: 2010 3, 2016 9, 2022 5
+rows by year, both strata: 2010 33, 2016 39, 2022 35
+a year stratum's rows whose date is of another year: 0
+rows by the class of the clip: reserve 107
+rows of clip 953: 0 | rows of any twin clip: 0
+rows with anything in proposed, wrong_fields, quote, operator or operator_note: 0
+the n of the rows is 1 to 107 : True
+== reserve, and what has no row
+held lines=729 of class reserve=333
+reserve votes by year: 2010 47, 2016 155, 2022 131
+reserve meetings by year: 2010 5, 2016 12, 2022 14
+meetings with a row by year: 2010 4, 2016 12, 2022 11 | all 27
+meetings with a row of a year stratum, by year: 2010 4, 2016 11, 2022 11
+meetings with no row by year: 2010 1, 2016 0, 2022 3 | all 4
+votes of the meetings with no row, by year: 2010 2, 2016 0, 2022 18
+reserve votes with no row, by year: 2010 14, 2016 116, 2022 96 | all 226
+rare by part one's rule, all of reserve, by year: 2010 3, 2016 9, 2022 5 | all 17
+of them, in a year stratum, by year: 2010 0, 2016 0, 2022 0
+== the draw, worked again from the passages file
+the rows are the rule's votes, each in the rule's stratum: True
+the rows stand in the order of the key: True
+every row's vote is a reserve line of the passages file: True
+== the blind files
+columns: n vote_id clip meeting_date stored_tally index tally_offset earlier_tallies role result number opens unit quote note
+rows=107
+the same n, vote, clip and date as the keyed file, row by row: True
+rows with anything in a column the reading fills: 0
+columns of the blind table that the keyed file's reader columns name: []
+sections of the sheet: 107
+the word stratum in the sheet: 0 | in the blind table: 0
+rows with no earlier tally: 13
+== how the rare votes fall under the key, and under 200 other keys
+2010: of 47 votes in the order of the key, the places of the rare ones: 39 46 47
+2016: of 155 votes in the order of the key, the places of the rare ones: 33 42 67 74 85 98 116 125 127
+2022: of 131 votes in the order of the key, the places of the rare ones: 37 73 89 95 100
+rare votes among the three years' thirties, under keys trial-0 to trial-199 (rare votes: keys): 0: 1, 1: 4, 2: 12, 3: 27, 4: 44, 5: 48, 6: 36, 7: 14, 8: 10, 9: 2, 10: 2

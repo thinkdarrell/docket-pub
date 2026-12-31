@@ -1,0 +1,944 @@
+{
+ "tests": [
+  "tests/unit/test_vote_passage.py",
+  "tests/services/test_vote_pilot.py"
+ ],
+ "removals": [
+  {
+   "label": "motion words: called for the vote on",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|called\\s+for\\s+the\\s+vote\\s+on",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "clause: a document printed after the motion is no part of it",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    end = limit.end() if limit else len(passage)",
+   "replace": "    end = len(passage)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "clause: as amended as follows: is a limit",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"(?:as\\s+amended\\s+as\\s+follows|the\\s+following",
+   "replace": "r\"(?:the\\s+following",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "clause: the following resolution: is a limit",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "the\\s+following\\s+(?:resolution|ordinance))\\s*:",
+   "replace": "the\\s+following\\s+(?:ordinance))\\s*:",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "clause: the following ordinance: is a limit",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "the\\s+following\\s+(?:resolution|ordinance))\\s*:",
+   "replace": "the\\s+following\\s+(?:resolution))\\s*:",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "clause: white space may stand before the limit's colon",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?:resolution|ordinance))\\s*:",
+   "replace": "(?:resolution|ordinance)):",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "clause: the limit's words in either case",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?:resolution|ordinance))\\s*:\", re.IGNORECASE)",
+   "replace": "(?:resolution|ordinance))\\s*:\")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "clause: the limit is the first such words of the passage",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    limit = _CLAUSE_LIMIT_RE.search(passage)\n",
+   "replace": "    limit = None\n    for limit in _CLAUSE_LIMIT_RE.finditer(passage):\n        pass\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "clause: the motion is the last before the limit",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    for found in _MOTION_RE.finditer(passage, 0, end):\n        pass",
+   "replace": "    for found in _MOTION_RE.finditer(passage, 0, end):\n        break",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "clause: the motion words stand before the limit",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "_MOTION_RE.finditer(passage, 0, end)",
+   "replace": "_MOTION_RE.finditer(passage)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: quoted words are left out",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    bare = _QUOTED_RE.sub(\" \", clause)",
+   "replace": "    bare = clause",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: straight quotation marks count",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"[“\\\"].*[”\\\"]\"",
+   "replace": "r\"“.*”\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: curly quotation marks count",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"[“\\\"].*[”\\\"]\"",
+   "replace": "r\"\\\".*\\\"\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: quoted words run from the first opening to the last closing mark",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"[“\\\"].*[”\\\"]\"",
+   "replace": "r\"[“\\\"].*?[”\\\"]\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: quoted words may cross a line end",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"[“\\\"].*[”\\\"]\", re.DOTALL)",
+   "replace": "r\"[“\\\"].*[”\\\"]\")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: the earliest words decide",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "if found and (first is None or found.start() < first[0]):",
+   "replace": "if found and first is None:",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: unanimous consent be",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "re.compile(r\"\\bunanimous\\s+consent\\s+be\\b\", re.IGNORECASE)",
+   "replace": "re.compile(r\"(?!)\", re.IGNORECASE)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: unanimous consent only before be",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bunanimous\\s+consent\\s+be\\b",
+   "replace": "\\bunanimous\\s+consent\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to adopt",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+adopt\\b|\\bbe\\s+adopted\\b|",
+   "replace": "r\"\\bbe\\s+adopted\\b|",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be adopted",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+adopted\\b|\\b(?:its",
+   "replace": "|\\b(?:its",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: its, their, the adoption",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\b(?:its|their|the)\\s+adoption\\b",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: its adoption",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\b(?:its|their|the)\\s+adoption\\b",
+   "replace": "\\b(?:their|the)\\s+adoption\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: their adoption",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\b(?:its|their|the)\\s+adoption\\b",
+   "replace": "\\b(?:its|the)\\s+adoption\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: the adoption",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\b(?:its|their|the)\\s+adoption\\b",
+   "replace": "\\b(?:its|their)\\s+adoption\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to amend",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+amend(?:ed)?\\b|\\bbe\\s+amended\\b\"",
+   "replace": "r\"\\bbe\\s+amended\\b\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to amended",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bto\\s+amend(?:ed)?\\b",
+   "replace": "\\bto\\s+amend\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be amended",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+amended\\b\", re.IGNORECASE)),",
+   "replace": "\", re.IGNORECASE)),",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to defer",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+(?:defer|delay|refer|table|continue|hold|carry)\\b\"\n",
+   "replace": "r\"\\bto\\s+(?:delay|refer|table|continue|hold|carry)\\b\"\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to delay",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+(?:defer|delay|refer|table|continue|hold|carry)\\b\"\n",
+   "replace": "r\"\\bto\\s+(?:defer|refer|table|continue|hold|carry)\\b\"\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to refer",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+(?:defer|delay|refer|table|continue|hold|carry)\\b\"\n",
+   "replace": "r\"\\bto\\s+(?:defer|delay|table|continue|hold|carry)\\b\"\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to table",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+(?:defer|delay|refer|table|continue|hold|carry)\\b\"\n",
+   "replace": "r\"\\bto\\s+(?:defer|delay|refer|continue|hold|carry)\\b\"\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to continue",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+(?:defer|delay|refer|table|continue|hold|carry)\\b\"\n",
+   "replace": "r\"\\bto\\s+(?:defer|delay|refer|table|hold|carry)\\b\"\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to hold",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+(?:defer|delay|refer|table|continue|hold|carry)\\b\"\n",
+   "replace": "r\"\\bto\\s+(?:defer|delay|refer|table|continue|carry)\\b\"\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to carry",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+(?:defer|delay|refer|table|continue|hold|carry)\\b\"\n",
+   "replace": "r\"\\bto\\s+(?:defer|delay|refer|table|continue|hold)\\b\"\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be deferred",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|continued|held|carried)\\b",
+   "replace": "|\\bbe\\s+(?:delayed|referred|tabled|continued|held|carried)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be delayed",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|continued|held|carried)\\b",
+   "replace": "|\\bbe\\s+(?:deferred|referred|tabled|continued|held|carried)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be referred",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|continued|held|carried)\\b",
+   "replace": "|\\bbe\\s+(?:deferred|delayed|tabled|continued|held|carried)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be tabled",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|continued|held|carried)\\b",
+   "replace": "|\\bbe\\s+(?:deferred|delayed|referred|continued|held|carried)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be continued",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|continued|held|carried)\\b",
+   "replace": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|held|carried)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be held",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|continued|held|carried)\\b",
+   "replace": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|continued|carried)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be carried",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|continued|held|carried)\\b",
+   "replace": "|\\bbe\\s+(?:deferred|delayed|referred|tabled|continued|held)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to reconsider",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bto\\s+reconsider\\b|\\bbe\\s+reconsidered\\b|\\bto\\s+override\\b\"",
+   "replace": "r\"\\bbe\\s+reconsidered\\b|\\bto\\s+override\\b\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: be reconsidered",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bbe\\s+reconsidered\\b|\\bto\\s+override\\b",
+   "replace": "|\\bto\\s+override\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to override",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bto\\s+override\\b",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to substitute",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "re.compile(r\"\\bto\\s+substitute\\b\", re.IGNORECASE)",
+   "replace": "re.compile(r\"(?!)\", re.IGNORECASE)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: executive session",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bexecutive\\s+session\\b|\\bto\\s+go\\s+into\\b|\\bto\\s+recess\\b|\\bto\\s+adjourn\\b|\\bto\\s+suspend\\b\"",
+   "replace": "r\"\\bto\\s+go\\s+into\\b|\\bto\\s+recess\\b|\\bto\\s+adjourn\\b|\\bto\\s+suspend\\b\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to go into",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bexecutive\\s+session\\b|\\bto\\s+go\\s+into\\b|\\bto\\s+recess\\b|\\bto\\s+adjourn\\b|\\bto\\s+suspend\\b\"",
+   "replace": "r\"\\bexecutive\\s+session\\b|\\bto\\s+recess\\b|\\bto\\s+adjourn\\b|\\bto\\s+suspend\\b\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to recess",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bexecutive\\s+session\\b|\\bto\\s+go\\s+into\\b|\\bto\\s+recess\\b|\\bto\\s+adjourn\\b|\\bto\\s+suspend\\b\"",
+   "replace": "r\"\\bexecutive\\s+session\\b|\\bto\\s+go\\s+into\\b|\\bto\\s+adjourn\\b|\\bto\\s+suspend\\b\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to adjourn",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bexecutive\\s+session\\b|\\bto\\s+go\\s+into\\b|\\bto\\s+recess\\b|\\bto\\s+adjourn\\b|\\bto\\s+suspend\\b\"",
+   "replace": "r\"\\bexecutive\\s+session\\b|\\bto\\s+go\\s+into\\b|\\bto\\s+recess\\b|\\bto\\s+suspend\\b\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "kind: to suspend",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\bexecutive\\s+session\\b|\\bto\\s+go\\s+into\\b|\\bto\\s+recess\\b|\\bto\\s+adjourn\\b|\\bto\\s+suspend\\b\"",
+   "replace": "r\"\\bexecutive\\s+session\\b|\\bto\\s+go\\s+into\\b|\\bto\\s+recess\\b|\\bto\\s+adjourn\\b\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: the motion's where the declaration reads as an adoption",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "            role = motion_kind",
+   "replace": "            role = declared_role",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: only where the declaration reads as an adoption",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "if (declared_role == \"adoption\" and motion_kind is not None",
+   "replace": "if (motion_kind is not None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: only where the motion has a kind",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "declared_role == \"adoption\" and motion_kind is not None\n",
+   "replace": "declared_role == \"adoption\"\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: the denial form's declaration stands",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\n                and \"application\" not in declared_text.lower()):",
+   "replace": "):",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: application in either case",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\"application\" not in declared_text.lower()",
+   "replace": "\"application\" not in declared_text",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title: a resolution or an ordinance, an",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "_TITLE_RE = re.compile(r\"\\ban?\\s+",
+   "replace": "_TITLE_RE = re.compile(r\"\\ba\\s+",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title: after a resolution",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\ban?\\s+(?:resolution|ordinance)\\b(?!",
+   "replace": "r\"\\ban?\\s+(?:ordinance)\\b(?!",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title: after an ordinance",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\ban?\\s+(?:resolution|ordinance)\\b(?!",
+   "replace": "r\"\\ban?\\s+(?:resolution)\\b(?!",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title: the words in either case",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?!\\s+(?:be|as|was|is)\\b)\", re.IGNORECASE)",
+   "replace": "(?!\\s+(?:be|as|was|is)\\b)\")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title: not a resolution be",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?!\\s+(?:be|as|was|is)\\b)",
+   "replace": "(?!\\s+(?:as|was|is)\\b)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title: not a resolution as",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?!\\s+(?:be|as|was|is)\\b)",
+   "replace": "(?!\\s+(?:be|was|is)\\b)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title: not a resolution was",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?!\\s+(?:be|as|was|is)\\b)",
+   "replace": "(?!\\s+(?:be|as|is)\\b)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title: not a resolution is",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?!\\s+(?:be|as|was|is)\\b)",
+   "replace": "(?!\\s+(?:be|as|was)\\b)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: the closing mark before be",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"”\\s*,?\\s*be\\b|\\s+which\\s+motion",
+   "replace": "r\"\\s+which\\s+motion",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: a comma between the closing mark and be",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "”\\s*,?\\s*be\\b",
+   "replace": "”\\s*be\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: which motion",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\s+which\\s+motion|",
+   "replace": "|",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: and upon the roll",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\s+and\\s+upon\\s+the\\s+roll|",
+   "replace": "|",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: upon the roll",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bupon\\s+the\\s+roll\\b\"",
+   "replace": "\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: be referred",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bbe\\s+(?:referred|deferred|amended|adopted|reconsidered)\\b",
+   "replace": "\\bbe\\s+(?:deferred|amended|adopted|reconsidered)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: be deferred",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bbe\\s+(?:referred|deferred|amended|adopted|reconsidered)\\b",
+   "replace": "\\bbe\\s+(?:referred|amended|adopted|reconsidered)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: be amended",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bbe\\s+(?:referred|deferred|amended|adopted|reconsidered)\\b",
+   "replace": "\\bbe\\s+(?:referred|deferred|adopted|reconsidered)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: be adopted",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bbe\\s+(?:referred|deferred|amended|adopted|reconsidered)\\b",
+   "replace": "\\bbe\\s+(?:referred|deferred|amended|reconsidered)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "title end: be reconsidered",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bbe\\s+(?:referred|deferred|amended|adopted|reconsidered)\\b",
+   "replace": "\\bbe\\s+(?:referred|deferred|amended|adopted)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: the first 60 letters and digits, not 59",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "KEY_MAX = 60",
+   "replace": "KEY_MAX = 59",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: the first 60 letters and digits, not 61",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "KEY_MAX = 60",
+   "replace": "KEY_MAX = 61",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: 20 letters and digits are a key",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "KEY_MIN = 20",
+   "replace": "KEY_MIN = 21",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: 19 letters and digits are none",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "KEY_MIN = 20",
+   "replace": "KEY_MIN = 19",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: capitals are small letters",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "return _NOT_KEY_RE.sub(\"\", text.lower())",
+   "replace": "return _NOT_KEY_RE.sub(\"\", text)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: digits are kept",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "re.compile(r\"[^a-z0-9]\")",
+   "replace": "re.compile(r\"[^a-z]\")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: the motion clause's first title",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    key = keys[0] if keys else None",
+   "replace": "    key = keys[-1] if keys else None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: failing that, a title of the span before the motion",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        key = before[-1] if before else None",
+   "replace": "        key = None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: the last title before the motion",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        key = before[-1] if before else None",
+   "replace": "        key = before[0] if before else None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "key: the clause's title comes before any earlier one",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    if key is None:\n        before = _title_keys(span[:clause[0]])",
+   "replace": "    if True:\n        before = _title_keys(span[:clause[0]])",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "named number: read",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    return key, number.group(1) if number else None",
+   "replace": "    return key, None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "named number: in the motion clause only",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    number = _NAMED_NUMBER_RE.search(words)",
+   "replace": "    number = _NAMED_NUMBER_RE.search(span)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "named number: Resolution No.",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\b(?:Resolution|Ordinance)\\s+No\\.",
+   "replace": "r\"\\b(?:Ordinance)\\s+No\\.",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "named number: Ordinance No.",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\b(?:Resolution|Ordinance)\\s+No\\.",
+   "replace": "r\"\\b(?:Resolution)\\s+No\\.",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "named number: a line end may stand before No.",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?:Resolution|Ordinance)\\s+No\\.",
+   "replace": "(?:Resolution|Ordinance) No\\.",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "named number: a letter after the hyphen",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(\\d+-[\\dA-Z]+)\\b",
+   "replace": "(\\d+-\\d+)\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "named number: the words in either case",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(\\d+-[\\dA-Z]+)\\b\", re.IGNORECASE)",
+   "replace": "(\\d+-[\\dA-Z]+)\\b\")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: a procedural vote that opens a document has none",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "            unit = -1 if role == \"procedural\" else index",
+   "replace": "            unit = index",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: a vote that opens a document is the current matter",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "            unit = -1 if role == \"procedural\" else index\n            current = index",
+   "replace": "            unit = -1 if role == \"procedural\" else index",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: a procedural vote with no document has none",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        elif role == \"procedural\":\n            unit = -1",
+   "replace": "        elif False:\n            unit = -1",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: a motion that names nothing is of the current matter",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "            if key is None and named_number is None:\n                unit = current",
+   "replace": "            if key is None and named_number is None:\n                unit = -1",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: the consent agenda's vote holds no named matter",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "                    if earlier.role == \"consent_block\":\n                        continue\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: a procedural vote that opened a document is reached",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(earlier.index if earlier.opens_document else -1)",
+   "replace": "-1",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: nothing is tied through a vote with no matter",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "                    if matter < 0:\n                        continue\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: the vote whose passage holds the key",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(key is not None and key in letters[earlier.index])",
+   "replace": "False",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: the vote whose headings hold the number",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(named_number is not None and named_number in earlier.heading_numbers)",
+   "replace": "False",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: that vote's unit, not that vote",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "                        unit = matter",
+   "replace": "                        unit = earlier.index",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: the nearest earlier vote",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "for earlier in reversed(passages):",
+   "replace": "for earlier in passages:",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: a named matter no earlier vote holds is opened by the vote",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "                    opens, unit = True, index",
+   "replace": "                    unit = index",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: a named matter no earlier vote holds is the vote's own unit",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "                    opens, unit = True, index",
+   "replace": "                    opens = True",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: the matter a vote reached is the current one",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "            if unit >= 0:\n                current = unit",
+   "replace": "            if False:\n                current = unit",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  }
+ ]
+}

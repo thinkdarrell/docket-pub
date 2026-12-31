@@ -1,0 +1,79 @@
+How a row of the blind sheet of the final sample is read (plan birmingham-vote-linking-pilot-rematch, M8).
+Written before any row was read and before the keyed file or any proposal was seen. It is M6's
+conventions.txt with what M8 adds marked (M8).
+
+The blind order
+  A reading is made from the blind sheet, the minutes of the row's own meeting, the items the
+  sheet lists for that meeting and, where those do not settle a row, the text of that meeting's
+  agenda (M8), and from nothing else. Not opened, printed or searched: the keyed file
+  (final-sample.tsv), any proposed-links file, any passages file, any m7-rematch file,
+  src/docket/analysis/vote_item_match.py and its tests, src/docket/services/vote_pilot.py,
+  scripts/vote_pilot.py (not run either), the figures files of part-two, the other samples and
+  their readings, any database, the stored links of any vote, git history. Only the meetings that
+  have a row in the final sample are read (30 meetings of class held_out); the aids refuse any
+  other. Nothing of class reserve is read.
+
+The tools (run from the worktree root with venv/bin/python; S is part-two/m8-scripts, SHEET is
+/home/thinkdarrell/docket-pub-runs/vote-pilot/out2/final-sample-blind.md)
+  S/view.py SHEET 3 5 18      the rows, a long printed document cut to its head, key lines and foot
+  S/view.py SHEET --full 3    a row whole (can be very long: prefer the cut view and mins.py)
+  S/view.py SHEET --rows-of 957   the numbers of the rows of clip 957
+  S/items.py SHEET 957        the items of the meeting, 170 characters each (--full: 300 of text)
+  S/items.py SHEET 957 word word   the items that hold every word (the reader chooses the words)
+  S/mins.py 957 'pattern'     where a pattern of the reader's stands in the minutes, between which tallies
+  S/mins.py 957 --tallies     each tally with the words before it
+  S/mins.py 957 --at 41200 1500   the minutes from an offset
+  S/mins.py 957 --agenda 'pattern'   where a pattern stands in the agenda's text (M8)
+  S/mins.py 957 --agenda-at 0 3000   the agenda's text from an offset (M8)
+  S/put.py B --rows           the rows of batch B and which are read
+  S/put.py B n item 'quote' 'note'   write the reading of row n into readings/batch-B.tsv
+
+A row that asks "which item"
+  The answer is the printed number of the item of the meeting whose matter the vote acted on, or
+  none. The matter is the resolution, ordinance or other business the vote's unit is about: the
+  document introduced before the vote, or the matter its motion names.
+  - A motion for unanimous consent and the adoption after it are of the same document and take its item.
+  - A motion to amend, defer, delay, refer, table, continue, substitute or reconsider takes the item
+    of the document it is about (the operator's ruling of 2026-12-28).
+  - A motion that only governs how the meeting is run takes no item, even made during the debate of
+    a document: to suspend the rules, to let someone speak, on speaking time, to cut off debate, to
+    challenge the chair, to recess, to adjourn, to go into executive session, to approve minutes
+    or the agenda's order. Answer none (the operator's ruling of 2026-12-28).
+  - A document that is not on the agenda as listed (a resolution from the floor, an item added at
+    the meeting, a matter the items of the sheet do not hold) takes none. The note says so.
+  - The item must be the same matter, not a like one: the same party, address, case number, amount
+    or subject. Two demolitions at two addresses are two items. Where the agenda lists the same text
+    twice, or two items equally fit, give the one the reading holds likelier and name the other in
+    the note; where the words cannot settle it, give the likelier and say `unsure`
+    in the note, so that the comparison shows it.
+  - (M8) The sheet prints only the first 300 characters of an item's text. Where two items begin
+    alike and the sheet cannot tell them apart, read the agenda's text (mins.py --agenda) before
+    answering, and say in the note that the agenda was read.
+  - (M8) An item the agenda prints WITHDRAWN: if the minutes all the same print its document and
+    a vote on it, the vote took that item; the note says `agenda prints WITHDRAWN`.
+  - (M8) A meeting with no `Items of clip` section in the sheet (clips 954 and 1541) has no listed
+    items. Its rows are answered from the minutes and the agenda's text: the printed number the
+    agenda's text gives the matter (the number after `ITEM`), where the vote's matter is found
+    there; none where the vote is procedural or its matter is not on the agenda. The note begins
+    `no items in the sheet;` and says where the number was read. (M6 answered such rows `none`; M8
+    is told to answer them as far as the minutes allow, and these rows are reported apart.)
+  The quotation is at most 200 characters of the minutes (of the unit's own words) that show the
+  matter: the words that also stand in the item, or for none the motion or the title.
+
+A row that asks about one item (the vote is the consent agenda's)
+  yes: the item's document is among the matters the consent agenda's vote adopted. The minutes
+  print the consent resolutions before that vote's tally; the item's own words (party, address,
+  amount, case number) stand there, in the stretch between the tally before the consent vote (or
+  the head of the minutes) and the consent vote's tally, and no roll call of its own was taken on it.
+  no: the item was voted on by itself (its document is followed by a tally of its own, before or
+  after the consent vote), or was withdrawn, deferred or not taken up, or its words are nowhere in
+  the minutes. Several patterns are tried (an address, a name, an amount with and without commas)
+  before `nowhere` is concluded; the note says what was searched.
+  (M8, as M6's second sample) An item the agenda prints WITHDRAWN was not adopted by the consent
+  vote: no, after the minutes are checked; if the minutes print its document in the consent
+  stretch all the same, yes, and the note says so.
+  The quotation is at most 200 characters of the minutes that show the item's document where it
+  stands; for no, the words that show why (its own tally's motion, or the nearest words searched).
+
+The quotation is the minutes' own words, copied, on one line (line ends become spaces), with no tab.
+A doubt is written in the note with the word `unsure`; a reading is never left empty.

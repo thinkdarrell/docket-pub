@@ -1,0 +1,121 @@
+n	role	result	number	opens	unit	quote	note
+1	adoption	passed		no	prev	Whereupon Councilmember Austin made a motion that said resolution be adopted	
+2	consent_block	passed		yes	own	Officer declared said resolutions and ordinances adopted.	
+3	adoption	passed	171-10	yes	own	declared the resolution adopted.	
+4	adoption	passed	173-10	yes	own	RESOLUTION NO. 173-10	
+5	amend	passed		yes	own	declared the motion to amend the resolution adopted.	the minutes print the number, 177-10, only after this vote, with the resolution as amended
+6	unanimous_consent	passed	246-10	yes	own	declared the motion to give unanimous consent for adoption of said resolution adopted.	
+7	unanimous_consent	passed	248-10	yes	own	made a motion that unanimous consent be granted to adopt said resolution	
+8	adoption	passed	288-10	yes	own	RESOLUTION NO. 288-10	
+9	adoption	passed	291-10	yes	own	RESOLUTION NO. 291-10	
+10	adoption	passed	292-10	yes	own	RESOLUTION NO. 292-10	
+11	consent_block	passed		yes	own	Councilmember Rafferty moved their adoption	a second introduction inside the block is of a resolution made a part of the Consent Agenda
+12	adoption	passed	1887-G	yes	own	declared the ordinance adopted as amended.	
+13	adoption	failed		yes	own	declared the ordinance NOT adopted.	the heading is printed with a blank, ORDINANCE NO. _________________
+14	adoption	passed		no	prev	Whereupon Councilmember Scales made a motion that said resolution be adopted	
+15	adoption	passed	857-10	yes	own	declared the motion to approve the application NOT adopted and the above resolution adopted.	the roll call was on a motion to approve, 0 to 8; the resolution, which disapproves, was declared adopted
+16	procedural	passed		no	none	Councilmember Royal made a motion to go into Executive Session with the Acting Chief	the declaration's words are "said resolution adopted" though no resolution was moved
+17	adoption	passed	899-10	yes	own	RESOLUTION NO. 899-10	
+18	unanimous_consent	passed	903-10	yes	own	declared the motion to give unanimous consent for adoption of said resolution adopted.	
+19	defer	passed		yes	own	declared the motion to refer the ordinance to the Budget and Finance Committee adopted.	the ordinance is named in the motion itself
+20	adoption	passed	10-93	yes	own	The following ordinance was introduced by Councilmember Hoyt:	
+21	adoption	passed	993-10	yes	own	RESOLUTION NO. 993-10	
+22	unanimous_consent	passed	1234-10	yes	own	RESOLUTION NO. 1234-10	
+23	adoption	passed		no	prev	Whereupon Councilmember Royal made a motion that said resolution be adopted	
+24	adoption	passed		no	prev	Whereupon Councilmember Royal made a motion that said ordinance be adopted	
+25	adoption	passed		no	prev	Whereupon Councilmember Rafferty made a motion that said resolution be adopted	
+26	unanimous_consent	passed	1397-10	yes	own	RESOLUTION NO. 1397-10	
+27	consent_block	passed		yes	own	Officer declared said resolutions and ordinances adopted.	
+28	adoption	passed	1551-10	yes	own	RESOLUTION NO. 1551-10	
+29	adoption	passed		no	prev	Whereupon Councilmember Scales made a motion that said resolution be adopted	
+30	unanimous_consent	passed	1555-10	yes	own	RESOLUTION NO. 1555-10	
+31	adoption	passed	22-16	yes	own	RESOLUTION NO. 22-16	
+32	adoption	passed	23-16	yes	own	RESOLUTION NO. 23-16	
+33	adoption	passed	24-16	yes	own	RESOLUTION NO. 24-16	
+34	unanimous_consent	passed	25-16	yes	own	RESOLUTION NO. 25-16	
+35	adoption	passed		no	prev	Whereupon Councilmember Roberson made a motion that said ordinance be adopted	
+36	amend	passed		yes	own	the motion to amend the resolution adopted.	the minutes print the number, 70-16, only after this vote, with the resolution as amended
+37	adoption	passed	72-16	yes	own	RESOLUTION NO. 72-16	
+38	adoption	passed	120-16	yes	own	RESOLUTION NO. 120-16	
+39	adoption	passed	121-16	yes	own	RESOLUTION NO. 121-16	
+40	adoption	passed	270-16	yes	own	RESOLUTION NO. 270-16	
+41	adoption	passed		no	prev	Whereupon Councilmember Roberson made a motion that said resolution be adopted	
+42	adoption	passed		no	prev	Whereupon Councilmember Scales made a motion that said resolution be adopted	
+43	consent_block	passed		yes	own	declared said resolutions and ordinances adopted.	
+44	adoption	passed	306-16	yes	own	RESOLUTION NO. 306-16	
+45	reconsider	passed		no	5798	the motion to be reconsider adopted.	the item (Item No. 39) is named in the motion; it was first moved at vote 5798, with no introduction line
+46	adoption	passed	507-16	yes	own	RESOLUTION NO. 507-16	
+47	unanimous_consent	passed	512-16	yes	own	RESOLUTION NO. 512-16	
+48	adoption	passed	1107-16	yes	own	RESOLUTION NO. 1107-16	
+49	adoption	passed	1108-16	yes	own	RESOLUTION NO. 1108-16	
+50	adoption	passed	16-126	yes	own	ORDINANCE NO. 16-126	
+51	adoption	passed	1204-16	yes	own	RESOLUTION NO. 1204-16	
+52	adoption	passed	1693-16	yes	own	RESOLUTION NO. 1693-16	
+53	adoption	passed		no	prev	Whereupon Councilmember Abbott made a motion that said ordinance be adopted	
+54	adoption	passed		no	prev	Whereupon Councilmember Roberson made a motion that said ordinance be adopted	
+55	adoption	passed	2073-16	yes	own	RESOLUTION NO. 2073-16	
+56	adoption	passed		no	prev	Whereupon Councilmember Austin made a motion that said resolution be adopted	
+57	adoption			no	prev	Whereupon Councilmember Lundy made a motion that said resolution be adopted	the minutes print "the Presiding Officer declared" and then no object; no result is declared in words
+58	adoption	passed	16-227	yes	own	ORDINANCE NO. 16-227	
+59	adoption	passed		no	prev	Whereupon Councilmember Scales, made a motion that said resolution be adopted	
+60	amend	failed		no	5209	Councilmember Rafferty to amended an ordinance to amend Title 2	the motion is to amend; the declaration's words are "the ordinance NOT adopted", and the next motion is to adopt the same ordinance
+61	adoption	passed		no	prev	Whereupon Councilmember Smitherman made a motion that said resolution be adopted	
+62	adoption	passed		no	prev	Whereupon Councilmember Smitherman made a motion that said resolution be adopted	
+63	adoption	passed		no	prev	Whereupon Councilmember Williams made a motion that said ordinance be adopted	
+64	adoption	passed		no	prev	Whereupon Councilmember O’Quinn made a motion that said resolution be adopted	
+65	consent_block	passed		yes	own	declared said resolutions and ordinances adopted.	
+66	adoption	passed	532-22	yes	own	RESOLUTION NO. 532-22	
+67	consent_block	passed		yes	own	declared said resolutions and ordinances adopted.	
+68	adoption	passed	868-22	yes	own	RESOLUTION NO. 868-22	
+69	unanimous_consent	passed	22-57	yes	own	the motion to give unanimous consent for adoption of said ordinance adopted.	
+70	adoption	passed		no	prev	Whereupon Councilmember Williams made a motion that said resolution be adopted	the motion says resolution, the declaration says ordinance; the document is Ordinance 22-57
+71	adoption	failed		yes	own	the resolution not adopted.	the heading is printed with a blank, ORDINANCE NO. _________________
+72	adoption	passed	975-22	yes	own	RESOLUTION NO. 975-22	
+73	unanimous_consent	passed	22-64	yes	own	ORDINANCE NO. 22-64	
+74	adoption	passed		no	prev	Whereupon Councilmember Williams made a motion that said ordinance be adopted	
+75	adoption	passed	1013-22	yes	own	RESOLUTION NO. 1013-22	
+76	consent_block	passed		yes	own	declared said resolutions and ordinances adopted.	
+77	unanimous_consent	passed	22-111	yes	own	ORDINANCE NO. 22-111	
+78	adoption	passed		no	prev	Whereupon Councilmember Clarke made a motion that said ordinance be adopted	
+79	adoption	passed	1194-22	yes	own	RESOLUTION NO. 1194-22	the declaration says "said ordinance adopted" of a resolution
+80	adoption	passed	1198-22	yes	own	RESOLUTION NO. 1198-22	
+81	adoption	passed	1201-22	yes	own	RESOLUTION NO. 1201-22	
+82	unanimous_consent	passed	1382-22	yes	own	RESOLUTION NO. 1382-22	
+83	consent_block	passed		yes	own	declared said resolutions and ordinances adopted.	
+84	adoption	passed	1398-22	yes	own	RESOLUTION NO. 1398-22	
+85	unanimous_consent	passed	1430-22	yes	own	motion to give unanimous consent for adoption of said resolution adopted.	
+86	adoption	passed	2063-G	yes	own	ORDINANCE NO. 2063-G	
+87	unanimous_consent	passed	22-128	yes	own	ORDINANCE NO. 22-128	
+88	unanimous_consent	passed	1617-22	yes	own	RESOLUTION NO. 1617-22	
+89	consent_block	passed		yes	own	declared said resolutions and ordinances adopted.	
+90	adoption	passed	22-162	yes	own	ORDINANCE NO. 22-162	
+91	amend	failed	33-10	yes	own	declared the motion to amend the agreement NOT adopted due to a tie vote.	
+92	consent_block	passed		yes	own	Officer declared said resolutions and ordinances adopted.	
+93	defer	passed		yes	own	declared the motion to defer the resolution adopted.	the resolution (Angel Community Development Corporation, bingo permit) is named in the motion itself, under THE FOLLOWING MATTERS WERE DEFERRED
+94	consent_block	passed		yes	own	Officer declared said resolutions and ordinances adopted.	
+95	amend	passed		yes	own	declared the motion to amend the resolution adopted.	
+96	unanimous_consent	failed		yes	own	declared the motion to give unanimous consent NOT granted.	the resolution (Highway 280 Overpass Project) is named only in the motion; no earlier vote is on it
+97	adoption	passed	858-10	yes	own	declared the motion to approve the application NOT adopted and the above resolution adopted.	roll call on a motion to approve, 0 to 8; the resolution, which disapproves, declared adopted
+98	adoption	passed	896-10	yes	own	declared the motion to approve the application NOT adopted and the above resolution adopted.	roll call on a motion to approve, 0 to 8; the resolution, which disapproves, declared adopted
+99	adoption	passed	897-10	yes	own	declared the motion to approve the application NOT adopted and the above resolution adopted.	roll call on a motion to approve, 0 to 8; the resolution, which disapproves, declared adopted
+100	adoption	passed	898-10	yes	own	declared the motion to approve the application NOT adopted and the above resolution adopted.	roll call on a motion to approve, 0 to 8; the resolution, which denies, declared adopted
+101	defer	failed	10-87	yes	own	declared the substitute motion to refer the ordinance to the Budget and Finance Committee NOT adopted.	a substitute motion to refer
+102	adoption	passed		no	prev	The Presiding Officer called for the vote on the original motion to adopt the ordinance	
+103	adoption	passed		no	prev	The Presiding Officer called for the vote on the original motion to adopt the ordinance	
+104	defer	failed	10-95	yes	own	declared the substitute motion to defer the ordinance two (2) week NOT adopted.	a substitute motion to defer
+105	adoption	passed		no	prev	The Presiding Officer called for the vote on the original motion to adopt the ordinance	
+106	procedural	passed		no	none	declared the motion to go into Executive Session adopted.	
+107	unanimous_consent	passed	10-119	yes	own	ORDINANCE NO. 10-119	the span also holds the roll call on Resolution 1346-10, which is not a stored vote
+108	adoption	failed		yes	own	declared the resolution NOT adopted.	the heading is printed with a blank, RESOLUTION NO. _________
+109	adoption	passed	264-16	yes	own	RESOLUTION NO. 264-16	the span also holds a vote by nomination on a resolution with no number, declared NOT adopted, which is no tally
+110	adoption	failed	16-29	yes	own	the ordinance was NOT adopted.	6 ayes, 2 nays, and declared NOT adopted
+111	defer	failed	16-31	yes	own	motion to refer the ordinance to Economic Development and Finance Committee	declared "the motion not adopted"
+112	defer	failed		no	prev	Whereupon Councilmember Scales made a motion to defer the ordinance for 1 week	
+113	adoption	passed		no	prev2	Whereupon Councilmember Hoyt made a motion to adopt the ordinance	the unit is the vote that opened Ordinance 16-31, two votes before
+114	amend	passed		yes	own	the motion to amend the resolution adopted.	the heading is printed with a blank; the number, 304-16, only after this vote
+115	unanimous_consent	failed		no	5798	the motion to give unanimous consent NOT adopted and said ordinance is held over until March 1,	the ordinance is Item No. 39, reconsidered by the vote before
+116	procedural	passed		no	none	declared the motion to go into executive session adopted.	
+117	procedural	passed	1515-16	yes	own	the motion to override the Veto or Resolution No. 1515-16 adopted.	a vote to override the veto of Resolution No. 1515-16; no value of the role says so, procedural is the nearest
+118	procedural	passed		no	none	the motion to go into executive session adopted.	
+119	adoption	failed		yes	own	the ordinance not adopted due to the item being an item of permanent operation	the heading is printed with no number, RESOLUTION NO.
+120	procedural	passed		no	none	the motion to go into executive session adopted.	

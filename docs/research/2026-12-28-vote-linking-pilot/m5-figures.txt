@@ -1,0 +1,360 @@
+# Plan birmingham-vote-linking-pilot, M5. What the scripts of m5-scripts/ printed, in order, 2026-12-28 (UTC).
+# Lists name tuning meetings only; of held meetings (held_out and reserve) there are counts.
+
+######## m5-01-passages
+guard passed: docket_pilot_votes
+2026-12-28T12:52:36Z
+== the copy before: rows, and a hash of every vote, link and meeting
+meetings|268|4043193b3342ed372deb3f97be8bad4e
+votes|1551|546baace4d539d0d98fb92ab05c87dc7
+vote_agenda_items|6914|fa220a4da50a6da15ea140bbf3a9cdd4
+member_votes|12322|a9af5fa24b7f18c0ee35db5ea7dcae11
+agenda_items|9754|01e620aeb5760ffd079af39a17515b73
+== passages
+2010: meetings=33 minutes read=31 no minutes link=0 minutes not fetched=0 shares its minutes=2
+2010: minutes votes=405 paired=367 (by its text=365, by the first reading=2) not found=2 paired twice=0 not read=36 | printed and not stored=2 | video votes=0
+2010: not read: no minutes link=0 minutes not fetched=0 shares its minutes=36
+2010: declared=367 declared result=367 same as stored=353 differs=14
+2010: opens a document=260 takes an earlier vote's unit=106 no unit=1 two or more introductions=9
+2010: a unit that is a stored vote=366 unanimous consent declared failed though its count passes=1 a tally inside the passage that was not read=0
+2010: with a number=211 stored number the same=117 differs=1 stored and not read=20 read and not stored=93 neither=136 | first and last heading differ=2
+2010: motion=353 caption=229
+2010: roles: adoption=224 amend=11 consent_block=31 defer=11 procedural=1 reconsider=0 substitute=0 unanimous_consent=84 unknown=5
+2010: passage chars under 600=99 600 to 1499=127 1500 to 4999=87 5000 and over=54 median=890
+2010: bytes: stored raw_text=664007 passages=790375 (consent passages cut to 6000)
+2010: shares: paired 99.5% of the votes of minutes read, declared 100.0% of the paired, unknown 1.4% of the paired
+2016: meetings=49 minutes read=47 no minutes link=0 minutes not fetched=0 shares its minutes=2
+2016: minutes votes=706 paired=663 (by its text=654, by the first reading=9) not found=1 paired twice=0 not read=42 | printed and not stored=0 | video votes=0
+2016: not read: no minutes link=0 minutes not fetched=0 shares its minutes=42
+2016: declared=662 declared result=657 same as stored=643 differs=14
+2016: opens a document=496 takes an earlier vote's unit=160 no unit=7 two or more introductions=7
+2016: a unit that is a stored vote=656 unanimous consent declared failed though its count passes=3 a tally inside the passage that was not read=1
+2016: with a number=419 stored number the same=237 differs=0 stored and not read=37 read and not stored=182 neither=207 | first and last heading differ=0
+2016: motion=641 caption=449
+2016: roles: adoption=461 amend=7 consent_block=47 defer=5 procedural=7 reconsider=0 substitute=0 unanimous_consent=127 unknown=9
+2016: passage chars under 600=168 600 to 1499=222 1500 to 4999=164 5000 and over=109 median=1072
+2016: bytes: stored raw_text=1199248 passages=1781576 (consent passages cut to 6000)
+2016: shares: paired 99.8% of the votes of minutes read, declared 99.8% of the paired, unknown 1.4% of the paired
+2022: meetings=44 minutes read=44 no minutes link=0 minutes not fetched=0 shares its minutes=0
+2022: minutes votes=440 paired=440 (by its text=440, by the first reading=0) not found=0 paired twice=0 not read=0 | printed and not stored=0 | video votes=0
+2022: not read: no minutes link=0 minutes not fetched=0 shares its minutes=0
+2022: declared=440 declared result=440 same as stored=436 differs=4
+2022: opens a document=336 takes an earlier vote's unit=101 no unit=4 two or more introductions=2
+2022: a unit that is a stored vote=436 unanimous consent declared failed though its count passes=0 a tally inside the passage that was not read=0
+2022: with a number=287 stored number the same=115 differs=0 stored and not read=16 read and not stored=172 neither=137 | first and last heading differ=0
+2022: motion=439 caption=292
+2022: roles: adoption=293 amend=0 consent_block=44 defer=0 procedural=4 reconsider=0 substitute=0 unanimous_consent=99 unknown=0
+2022: passage chars under 600=104 600 to 1499=108 1500 to 4999=138 5000 and over=90 median=1651
+2022: bytes: stored raw_text=800820 passages=1357355 (consent passages cut to 6000)
+2022: shares: paired 100.0% of the votes of minutes read, declared 100.0% of the paired, unknown 0.0% of the paired
+all: meetings=126 minutes read=122 no minutes link=0 minutes not fetched=0 shares its minutes=4
+all: minutes votes=1551 paired=1470 (by its text=1459, by the first reading=11) not found=3 paired twice=0 not read=78 | printed and not stored=2 | video votes=0
+all: not read: no minutes link=0 minutes not fetched=0 shares its minutes=78
+all: declared=1469 declared result=1464 same as stored=1432 differs=32
+all: opens a document=1092 takes an earlier vote's unit=367 no unit=12 two or more introductions=18
+all: a unit that is a stored vote=1458 unanimous consent declared failed though its count passes=4 a tally inside the passage that was not read=1
+all: with a number=917 stored number the same=469 differs=1 stored and not read=73 read and not stored=447 neither=480 | first and last heading differ=2
+all: motion=1433 caption=970
+all: roles: adoption=978 amend=18 consent_block=122 defer=16 procedural=12 reconsider=0 substitute=0 unanimous_consent=310 unknown=14
+all: passage chars under 600=371 600 to 1499=457 1500 to 4999=389 5000 and over=253 median=1202
+all: bytes: stored raw_text=2664075 passages=3929306 (consent passages cut to 6000)
+all: shares: paired 99.8% of the votes of minutes read, declared 99.9% of the paired, unknown 1.0% of the paired
+result differs: vote 9754 2010-01-05 clip 437 stored passed 4-4 declared "the motion to amend the agreement NOT adopted due to a tie vote"
+result differs: vote 9755 2010-01-05 clip 437 stored passed 4-4 declared "the motion NOT adopted due to a tie vote"
+result differs: vote 9683 2010-03-09 clip 451 stored passed 5-1 declared "the motion to give unanimous consent NOT granted"
+result differs: vote 9589 2010-06-08 clip 466 stored passed 9-0 declared "the ordinance NOT adopted"
+result differs: vote 9590 2010-06-08 clip 466 stored passed 9-0 declared "the ordinance NOT adopted"
+result differs: vote 9578 2010-06-15 clip 467 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9579 2010-06-15 clip 467 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9559 2010-06-22 clip 468 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9560 2010-06-22 clip 468 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9561 2010-06-22 clip 468 stored failed 0-8 declared "the motion to approve the application NOT adopted and the above resolution adopted"
+result differs: vote 9549 2010-07-06 clip 470 stored passed 4-4 declared "the substitute motion to defer the ordinance two (2) weeks NOT adopted"
+result differs: vote 9387 2010-10-12 clip 485 stored passed 3-3 declared "the resolution NOT adopted"
+result differs: vote 5788 2016-02-23 clip 944 stored passed 6-2 declared "the ordinance was NOT adopted"
+result differs: vote 5791 2016-02-23 clip 944 stored passed 4-4 declared "the motion not adopted"
+result differs: vote 5804 2016-02-23 clip 944 stored passed 5-1 declared "the motion to give unanimous consent NOT adopted and said ordinance is held over until March 1, 2016"
+result differs: vote 5437 2016-08-16 clip 991 stored passed 4-4 declared "the ordinance NOT adopted"
+result differs: vote 5440 2016-08-16 clip 991 stored passed 203-0 declared "the resolution NOT adopted"
+result differs: vote 2493 2022-06-28 clip 1559 stored passed 8-1 declared "the ordinance not adopted due to the item being an item of permanent operation and therefore needing unanimous consent to be adopted at it's first reading"
+result differs: vote 2346 2022-10-18 clip 1601 stored passed 8-1 declared "the ordinance not adopted due to the item being an item of permanent operation and therefore needing unanimous consent to be adopted at it's first reading"
+not found in the minutes: vote 9719 2010-02-09 clip 447
+not found in the minutes: vote 9721 2010-02-09 clip 447
+not found in the minutes: vote 5510 2016-06-28 clip 985
+shares its minutes: 2010-03-23 clip 453 with clip 454 votes=18
+shares its minutes: 2010-03-30 clip 454 with clip 453 votes=18
+held meetings, counted and not listed: result differs=13 not found in the minutes=0 paired twice=0 meetings that share their minutes=2
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-tuning.jsonl votes=741
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-held.jsonl votes=729
+exit=0
+== the copy after: the same rows and hashes
+the copy is as it was
+== lines
+    741 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-tuning.jsonl
+    729 /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-held.jsonl
+   1470 total
+== the acceptance's line: lines of the tuning file whose class is tuning
+741
+== classes, counted, both files
+    741 tuning
+    396 held_out
+    333 reserve
+== a second run writes the same bytes
+e79583b34fcdcac5272eb14666120a6e7d97a8f67890c22031492034036c05bb  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-tuning.jsonl
+a2d926c4a6bb6086be006c84f411449476c59f1311d8de4daa9cd7941b7c8fc7  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-held.jsonl
+exit=0
+/home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-tuning.jsonl: OK
+/home/thinkdarrell/docket-pub-runs/vote-pilot/out/passages-held.jsonl: OK
+2026-12-28T12:52:46Z
+
+######## m5-02-by-class
+== passages-tuning.jsonl: year, class, how paired
+    225 2010	tuning	by its text
+      2 2010	tuning	by the first reading
+    309 2016	tuning	by its text
+      4 2016	tuning	by the first reading
+    201 2022	tuning	by its text
+== passages-tuning.jsonl: year, role
+    135 2010	adoption
+      6 2010	amend
+     18 2010	consent_block
+      7 2010	defer
+      1 2010	procedural
+     56 2010	unanimous_consent
+      4 2010	unknown
+    211 2016	adoption
+      3 2016	amend
+     24 2016	consent_block
+      1 2016	defer
+      3 2016	procedural
+     66 2016	unanimous_consent
+      5 2016	unknown
+    135 2022	adoption
+     18 2022	consent_block
+      2 2022	procedural
+     46 2022	unanimous_consent
+== passages-tuning.jsonl: year, declaration read, declared result against the stored result
+     12 2010	declared	differs
+    215 2010	declared	same
+      5 2016	declared	differs
+      2 2016	declared	no result
+    305 2016	declared	same
+      1 2016	no declaration	no result
+      2 2022	declared	differs
+    199 2022	declared	same
+== passages-tuning.jsonl: year, number read against the stored number
+      1 2010	differs
+     86 2010	neither
+     53 2010	read and not stored
+     75 2010	same
+     12 2010	stored and not read
+    105 2016	neither
+     95 2016	read and not stored
+     93 2016	same
+     20 2016	stored and not read
+     66 2022	neither
+     85 2022	read and not stored
+     44 2022	same
+      6 2022	stored and not read
+== passages-tuning.jsonl: year, the stored number against the number of the unit's document (the vote's own when it opens one)
+      1 2010	differs
+     22 2010	neither
+     75 2010	same
+     12 2010	stored, the unit has none
+    117 2010	unit has a number, none stored
+      6 2016	differs
+     33 2016	neither
+     93 2016	same
+     14 2016	stored, the unit has none
+    167 2016	unit has a number, none stored
+      2 2022	differs
+     19 2022	neither
+     44 2022	same
+      4 2022	stored, the unit has none
+    132 2022	unit has a number, none stored
+== passages-tuning.jsonl: year, opens a document, has a unit, the unit is a stored vote
+    158 2010	opens	unit	stored vote
+      1 2010	opens nothing	no unit	no stored vote
+     68 2010	opens nothing	unit	stored vote
+    224 2016	opens	unit	stored vote
+      3 2016	opens nothing	no unit	no stored vote
+     86 2016	opens nothing	unit	stored vote
+    150 2022	opens	unit	stored vote
+      2 2022	opens nothing	no unit	no stored vote
+     49 2022	opens nothing	unit	stored vote
+== passages-tuning.jsonl: year, votes with an active link
+     40 2010	linked
+    187 2010	no link
+    152 2016	linked
+    161 2016	no link
+     91 2022	linked
+    110 2022	no link
+== passages-held.jsonl: year, class, how paired
+     93 2010	held_out	by its text
+     47 2010	reserve	by its text
+    191 2016	held_out	by its text
+      4 2016	held_out	by the first reading
+    154 2016	reserve	by its text
+      1 2016	reserve	by the first reading
+    108 2022	held_out	by its text
+    131 2022	reserve	by its text
+== passages-held.jsonl: year, role
+     89 2010	adoption
+      5 2010	amend
+     13 2010	consent_block
+      4 2010	defer
+     28 2010	unanimous_consent
+      1 2010	unknown
+    250 2016	adoption
+      4 2016	amend
+     23 2016	consent_block
+      4 2016	defer
+      4 2016	procedural
+     61 2016	unanimous_consent
+      4 2016	unknown
+    158 2022	adoption
+     26 2022	consent_block
+      2 2022	procedural
+     53 2022	unanimous_consent
+== passages-held.jsonl: year, declaration read, declared result against the stored result
+      2 2010	declared	differs
+    138 2010	declared	same
+      9 2016	declared	differs
+      3 2016	declared	no result
+    338 2016	declared	same
+      2 2022	declared	differs
+    237 2022	declared	same
+== passages-held.jsonl: year, number read against the stored number
+     50 2010	neither
+     40 2010	read and not stored
+     42 2010	same
+      8 2010	stored and not read
+    102 2016	neither
+     87 2016	read and not stored
+    144 2016	same
+     17 2016	stored and not read
+     71 2022	neither
+     87 2022	read and not stored
+     71 2022	same
+     10 2022	stored and not read
+== passages-held.jsonl: year, the stored number against the number of the unit's document (the vote's own when it opens one)
+     17 2010	neither
+     42 2010	same
+      8 2010	stored, the unit has none
+     73 2010	unit has a number, none stored
+      1 2016	differs
+     36 2016	neither
+    144 2016	same
+     16 2016	stored, the unit has none
+    153 2016	unit has a number, none stored
+     20 2022	neither
+     71 2022	same
+     10 2022	stored, the unit has none
+    138 2022	unit has a number, none stored
+== passages-held.jsonl: year, opens a document, has a unit, the unit is a stored vote
+    102 2010	opens	unit	stored vote
+     38 2010	opens nothing	unit	stored vote
+    272 2016	opens	unit	stored vote
+      4 2016	opens nothing	no unit	no stored vote
+     74 2016	opens nothing	unit	stored vote
+      1 2022	opens	no unit	no stored vote
+    185 2022	opens	unit	stored vote
+      1 2022	opens nothing	no unit	no stored vote
+     52 2022	opens nothing	unit	stored vote
+== passages-held.jsonl: year, votes with an active link
+     31 2010	linked
+    109 2010	no link
+    167 2016	linked
+    183 2016	no link
+    134 2022	linked
+    105 2022	no link
+== both files: votes with no unit, by role; votes with a stored number and none read, by whether they open a document and by role
+      1 no unit	procedural	opens
+     11 no unit	procedural	opens nothing
+      1 stored and not read	opens	adoption
+     53 stored and not read	opens	consent_block
+     19 stored and not read	opens nothing	adoption
+== both files: votes that open a document and are not the consent agenda's, by whether a heading line was read
+    917 a heading
+     53 no heading
+== both files: the votes paired by the first reading, by role and by whether their passage holds a tally that was not read
+      2 2010	adoption	-
+      9 2016	adoption	-
+
+######## m5-03-sample
+2026-12-28T13:01:23Z
+lines=741 of the clips read by eye, left out=105 population=636
+stratum 2010=30
+stratum 2016=30
+stratum 2022=30
+stratum rare=30
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passage-sample.tsv rows=120
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passage-sample.md rows=120
+exit=0
+== rows of the TSV (with its header line) and sections of the sheet
+121
+120
+== rows by stratum (column 2)
+     30 2010
+     30 2016
+     30 2022
+     30 rare
+== rows of the eight clips the author and M4 read by eye, and of the twin clips 453 and 454 (expected 0)
+0
+== rows whose clip is not a tuning meeting's by the arithmetic of its id (expected 0)
+0 of 42 clips
+== the rare stratum by role, and rows of every stratum by year (columns 6 and 5, counted)
+      8 adoption
+      3 amend
+      2 consent_block
+      3 defer
+      5 procedural
+      3 unanimous_consent
+      6 unknown
+     30 2010 2010
+     30 2016 2016
+     30 2022 2022
+     18 rare 2010
+      9 rare 2016
+      3 rare 2022
+== the votes the rare stratum was drawn from: rare votes of the population that no year's stratum took, counted
+population less the year strata=546 of them rare=44
+2010 lines=227 population=184 rare among those left=26
+2016 lines=313 population=277 rare among those left=13
+2022 lines=201 population=175 rare among those left=5
+== the five columns M6 and the operator fill are empty on every row (rows where one is not: expected 0)
+0
+== a second run writes the same bytes
+f56f63888f66fe89763e7c6ce944ef5baca2540bd5888ab54568aa2151163c8b  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passage-sample.tsv
+078f9b6cf7f6869ffa6c44647419ab15c9164681ba0f945ea1754fa0295c8ee8  /home/thinkdarrell/docket-pub-runs/vote-pilot/out/passage-sample.md
+exit=0
+the same bytes
+2026-12-28T13:01:24Z
+
+######## m5-04-detect
+guard passed: docket_pilot_votes
+2026-12-28T12:52:54Z
+exit=0
+city=birmingham votes read=1551
+stored tally is not its own text's=15 (no Nays line of its own=3)
+cannot tell, no context in the stored text=0
+meetings=11
+== the listed votes by year and class, counted (votes, then meetings)
+2010 tuning votes=4 meetings=3
+2016 held votes=5 meetings=4
+2016 tuning votes=6 meetings=4
+2010 another tally 2
+2010 no Nays line of its own 2
+2016 another tally 10
+2016 no Nays line of its own 1
+2026-12-28T12:52:54Z
+
+######## the removal check on the clean tree, its first line, each survivor and its last lines
+removal-check: commit 4fd798c46116 tree clean | removals tests/removals/birmingham-vote-linking-pilot/m5.json sha256 a6530b77ef19 | 119 removals | 1 test sets | timeout 300s
+removal-check: baseline 1 ok: 50 passed (tests/services/test_vote_pilot.py)
+removal-check: 009 survived: passages: the video votes of a meeting with no minutes vote are counted [src/docket/services/vote_pilot.py] 50 tests passed; accepted: No seeded meeting holds a video vote and no minutes vote; the copy holds no video vote at all (`video votes=0` in every year), and the count is one addition.
+removal-check: 057 survived: count: unanimous consent declared failed against a passing count, the count [src/docket/services/vote_pilot.py] 50 tests passed; accepted: No seeded unanimous-consent motion fails by its count and by its declaration both; on the copy the figure is 4 of 1,470 and the clause keeps a motion that lost its roll call out of it.
+removal-check: 058 survived: count: a vote that opens nothing and has a unit [src/docket/services/vote_pilot.py] 50 tests passed; accepted: No seeded vote opens no document and has no unit: the fixture and the built minutes open a document before every such vote. `read` pins the same clause on its own built text (M4).
+removal-check: 119 tried: 116 failed a test, 3 survived (3 accepted), 0 timed out, 0 refused. As the file expects.
+exit=0
+2026-12-28T13:10:30Z

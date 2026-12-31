@@ -1,0 +1,121 @@
+n	stratum	vote_id	clip	meeting_date	role	declared_result	stored_result	number	unit_vote_id	opens_document	proposed	wrong_fields	quote	operator	operator_note
+1	2010	9749	439	2010-01-19	adoption	passed	passed		9748	no	right		Whereupon Councilmember Austin made a motion that said resolution be adopted	right	
+2	2010	9704	448	2010-02-16	consent_block	passed	passed		9704	yes	right		Officer declared said resolutions and ordinances adopted.	right	
+3	2010	9705	448	2010-02-16	adoption	passed	passed	171-10	9705	yes	right		declared the resolution adopted.	right	
+4	2010	9707	448	2010-02-16	adoption	passed	passed	173-10	9707	yes	right		RESOLUTION NO. 173-10	right	
+5	2010	9711	448	2010-02-16	amend	passed	passed		9711	yes	right		declared the motion to amend the resolution adopted.	right	
+6	2010	9662	451	2010-03-09	unanimous_consent	passed	passed	246-10	9662	yes	right		declared the motion to give unanimous consent for adoption of said resolution adopted.	right	
+7	2010	9682	451	2010-03-09	unanimous_consent	passed	passed	248-10	9682	yes	right		made a motion that unanimous consent be granted to adopt said resolution	right	
+8	2010	9671	451	2010-03-09	adoption	passed	passed	288-10	9671	yes	right		RESOLUTION NO. 288-10	right	
+9	2010	9674	451	2010-03-09	adoption	passed	passed	291-10	9674	yes	right		RESOLUTION NO. 291-10	right	
+10	2010	9675	451	2010-03-09	adoption	passed	passed	292-10	9675	yes	right		RESOLUTION NO. 292-10	right	
+11	2010	9591	459	2010-05-04	consent_block	passed	passed		9591	yes	right		Councilmember Rafferty moved their adoption	right	
+12	2010	9592	459	2010-05-04	adoption	passed	passed	1887-G	9592	yes	right		declared the ordinance adopted as amended.	right	
+13	2010	9593	459	2010-05-04	adoption	failed	failed		9593	yes	right		declared the ordinance NOT adopted.	right	
+14	2010	9588	466	2010-06-08	adoption	passed	passed		9587	no	right		Whereupon Councilmember Scales made a motion that said resolution be adopted	right	
+15	2010	9578	467	2010-06-15	adoption	passed	failed	857-10	9578	yes	right		declared the motion to approve the application NOT adopted and the above resolution adopted.	right	
+16	2010	9582	467	2010-06-15	adoption	passed	passed		9580	no	wrong	role,unit	Councilmember Royal made a motion to go into Executive Session with the Acting Chief	wrong	
+17	2010	9564	468	2010-06-22	adoption	passed	passed	899-10	9564	yes	right		RESOLUTION NO. 899-10	right	
+18	2010	9571	468	2010-06-22	unanimous_consent	passed	passed	903-10	9571	yes	right		declared the motion to give unanimous consent for adoption of said resolution adopted.	right	
+19	2010	9577	468	2010-06-22	defer	passed	passed		9572	no	wrong	opens_document,unit	that “An Ordinance “TO FURTHER AMEND THE GENERAL FUND BUDGET” for the fiscal year ending June 30, 2010, by appropriating $234,000.00 to Municipal Court	wrong	
+20	2010	9548	470	2010-07-06	adoption	passed	passed		9548	yes	wrong	number	ORDINANCE NO. 10-93_	wrong	
+21	2010	9557	470	2010-07-06	adoption	passed	passed	993-10	9557	yes	right		RESOLUTION NO. 993-10	right	
+22	2010	9488	477	2010-08-17	unanimous_consent	passed	passed	1234-10	9488	yes	right		RESOLUTION NO. 1234-10	right	
+23	2010	9453	480	2010-09-07	adoption	passed	passed		9452	no	right		Whereupon Councilmember Royal made a motion that said resolution be adopted	right	
+24	2010	9457	480	2010-09-07	adoption	passed	passed		9456	no	right		Whereupon Councilmember Royal made a motion that said ordinance be adopted	right	
+25	2010	9461	480	2010-09-07	adoption	passed	passed		9460	no	right		Whereupon Councilmember Rafferty made a motion that said resolution be adopted	right	
+26	2010	9448	481	2010-09-14	unanimous_consent	passed	passed	1397-10	9448	yes	right		RESOLUTION NO. 1397-10	right	
+27	2010	9382	485	2010-10-12	consent_block	passed	passed		9382	yes	right		Officer declared said resolutions and ordinances adopted.	right	
+28	2010	9385	485	2010-10-12	adoption	passed	passed	1551-10	9385	yes	right		RESOLUTION NO. 1551-10	right	
+29	2010	9389	485	2010-10-12	adoption	passed	passed		9388	no	right		Whereupon Councilmember Scales made a motion that said resolution be adopted	right	
+30	2010	9391	485	2010-10-12	unanimous_consent	passed	passed	1555-10	9391	yes	right		RESOLUTION NO. 1555-10	right	
+31	2016	5905	935	2016-01-05	adoption	passed	passed	22-16	5905	yes	right		RESOLUTION NO. 22-16	right	
+32	2016	5906	935	2016-01-05	adoption	passed	passed	23-16	5906	yes	right		RESOLUTION NO. 23-16	right	
+33	2016	5907	935	2016-01-05	adoption	passed	passed	24-16	5907	yes	right		RESOLUTION NO. 24-16	right	
+34	2016	5908	935	2016-01-05	unanimous_consent	passed	passed	25-16	5908	yes	right		RESOLUTION NO. 25-16	right	
+35	2016	5889	936	2016-01-12	adoption	passed	passed		5888	no	right		Whereupon Councilmember Roberson made a motion that said ordinance be adopted	right	
+36	2016	5894	936	2016-01-12	amend	passed	passed		5894	yes	right		the motion to amend the resolution adopted.	right	
+37	2016	5897	936	2016-01-12	adoption	passed	passed	72-16	5897	yes	right		RESOLUTION NO. 72-16	right	
+38	2016	5880	937	2016-01-19	adoption	passed	passed	120-16	5880	yes	right		RESOLUTION NO. 120-16	right	
+39	2016	5881	937	2016-01-19	adoption	passed	passed	121-16	5881	yes	right		RESOLUTION NO. 121-16	right	
+40	2016	5817	943	2016-02-16	adoption	passed	passed	270-16	5817	yes	right		RESOLUTION NO. 270-16	right	
+41	2016	5822	943	2016-02-16	adoption	passed	passed		5826	no	right		Whereupon Councilmember Roberson made a motion that said resolution be adopted	right	
+42	2016	5824	943	2016-02-16	adoption	passed	passed		5823	no	right		Whereupon Councilmember Scales made a motion that said resolution be adopted	right	
+43	2016	5784	944	2016-02-23	consent_block	passed	passed		5784	yes	right		declared said resolutions and ordinances adopted.	right	
+44	2016	5796	944	2016-02-23	adoption	passed	passed	306-16	5796	yes	right		RESOLUTION NO. 306-16	right	
+45	2016	5803	944	2016-02-23	procedural	passed	passed			no	wrong	role,unit	adopted to reconsider Item No. 39 “A Ordinance authorizing the Council President to sign the contract of Masters Solutions LLC	wrong	
+46	2016	5719	950	2016-03-29	adoption	passed	passed	507-16	5719	yes	right		RESOLUTION NO. 507-16	right	
+47	2016	5730	950	2016-03-29	unanimous_consent	passed	passed	512-16	5730	yes	right		RESOLUTION NO. 512-16	right	
+48	2016	5530	980	2016-06-21	adoption	passed	passed	1107-16	5530	yes	right		RESOLUTION NO. 1107-16	right	
+49	2016	5531	980	2016-06-21	adoption	passed	passed	1108-16	5531	yes	right		RESOLUTION NO. 1108-16	right	
+50	2016	5496	984	2016-07-05	adoption	passed	passed	16-126	5496	yes	right		ORDINANCE NO. 16-126	right	
+51	2016	5503	984	2016-07-05	adoption	passed	passed		5499	no	wrong	number,opens_document,unit	The following Resolution was introduced by Councilmember Abbott: Case No. SUB 2016-00024 RESOLUTION NO. 1204-16	wrong	
+52	2016	5435	992	2016-08-23	adoption	passed	passed	1693-16	5435	yes	right		RESOLUTION NO. 1693-16	right	
+53	2016	5343	997	2016-09-27	adoption	passed	passed		5342	no	right		Whereupon Councilmember Abbott made a motion that said ordinance be adopted	right	
+54	2016	5349	997	2016-09-27	adoption	passed	passed		5348	no	right		Whereupon Councilmember Roberson made a motion that said ordinance be adopted	right	
+55	2016	5352	997	2016-09-27	adoption	passed	passed	2073-16	5352	yes	right		RESOLUTION NO. 2073-16	right	
+56	2016	5281	1004	2016-11-08	adoption	passed	passed		5280	no	right		Whereupon Councilmember Austin made a motion that said resolution be adopted	right	
+57	2016	5270	1005	2016-11-15	unknown		passed		5269	no	wrong	role	Whereupon Councilmember Lundy made a motion that said resolution be adopted	wrong	
+58	2016	5241	1008	2016-12-06	adoption	passed	passed	16-227	5241	yes	right		ORDINANCE NO. 16-227	right	
+59	2016	5243	1008	2016-12-06	adoption	passed	passed		5242	no	right		Whereupon Councilmember Scales, made a motion that said resolution be adopted	right	
+60	2016	5210	1010	2016-12-20	adoption	failed	failed		5209	no	wrong	role	Councilmember Rafferty to amended an ordinance to amend Title 2	wrong	
+61	2022	2731	1518	2022-01-04	adoption	passed	passed		2730	no	right		Whereupon Councilmember Smitherman made a motion that said resolution be adopted	right	
+62	2022	2632	1532	2022-03-22	adoption	passed	passed		2631	no	right		Whereupon Councilmember Smitherman made a motion that said resolution be adopted	right	
+63	2022	2637	1532	2022-03-22	adoption	passed	passed		2636	no	right		Whereupon Councilmember Williams made a motion that said ordinance be adopted	right	
+64	2022	2643	1532	2022-03-22	adoption	passed	passed		2642	no	right		Whereupon Councilmember O’Quinn made a motion that said resolution be adopted	right	
+65	2022	2614	1533	2022-03-29	consent_block	passed	passed		2614	yes	right		declared said resolutions and ordinances adopted.	right	
+66	2022	2629	1533	2022-03-29	adoption	passed	passed	532-22	2629	yes	right		RESOLUTION NO. 532-22	right	
+67	2022	2559	1543	2022-05-10	consent_block	passed	passed		2559	yes	right		declared said resolutions and ordinances adopted.	right	
+68	2022	2564	1543	2022-05-10	adoption	passed	passed	868-22	2564	yes	right		RESOLUTION NO. 868-22	right	
+69	2022	2562	1543	2022-05-10	unanimous_consent	passed	passed	22-57	2562	yes	right		the motion to give unanimous consent for adoption of said ordinance adopted.	right	
+70	2022	2563	1543	2022-05-10	adoption	passed	passed		2562	no	right		Whereupon Councilmember Williams made a motion that said resolution be adopted	right	
+71	2022	2531	1545	2022-05-24	adoption	failed	failed		2531	yes	right		the resolution not adopted.	right	
+72	2022	2532	1545	2022-05-24	adoption	passed	passed	975-22	2532	yes	right		RESOLUTION NO. 975-22	right	
+73	2022	2537	1545	2022-05-24	unanimous_consent	passed	passed	22-64	2537	yes	right		ORDINANCE NO. 22-64	right	
+74	2022	2524	1550	2022-05-31	adoption	passed	passed		2523	no	right		Whereupon Councilmember Williams made a motion that said ordinance be adopted	right	
+75	2022	2528	1550	2022-05-31	adoption	passed	passed	1013-22	2528	yes	right		RESOLUTION NO. 1013-22	right	
+76	2022	2485	1559	2022-06-28	consent_block	passed	passed		2485	yes	right		declared said resolutions and ordinances adopted.	right	
+77	2022	2488	1559	2022-06-28	unanimous_consent	passed	passed	22-111	2488	yes	right		ORDINANCE NO. 22-111	right	
+78	2022	2489	1559	2022-06-28	adoption	passed	passed		2488	no	right		Whereupon Councilmember Clarke made a motion that said ordinance be adopted	right	
+79	2022	2492	1559	2022-06-28	adoption	passed	passed	1194-22	2492	yes	right		RESOLUTION NO. 1194-22	right	
+80	2022	2497	1559	2022-06-28	adoption	passed	passed	1198-22	2497	yes	right		RESOLUTION NO. 1198-22	right	
+81	2022	2500	1559	2022-06-28	adoption	passed	passed	1201-22	2500	yes	right		RESOLUTION NO. 1201-22	right	
+82	2022	2443	1576	2022-08-09	unanimous_consent	passed	passed	1382-22	2443	yes	right		RESOLUTION NO. 1382-22	right	
+83	2022	2445	1576	2022-08-09	consent_block	passed	passed		2445	yes	right		declared said resolutions and ordinances adopted.	right	
+84	2022	2446	1576	2022-08-09	adoption	passed	passed	1398-22	2446	yes	right		RESOLUTION NO. 1398-22	right	
+85	2022	2422	1579	2022-08-23	unanimous_consent	passed	passed	1430-22	2422	yes	right		motion to give unanimous consent for adoption of said resolution adopted.	right	
+86	2022	2427	1579	2022-08-23	adoption	passed	passed	2063-G	2427	yes	right		ORDINANCE NO. 2063-G	right	
+87	2022	2400	1584	2022-09-13	unanimous_consent	passed	passed	22-128	2400	yes	right		ORDINANCE NO. 22-128	right	
+88	2022	2395	1586	2022-09-20	unanimous_consent	passed	passed	1617-22	2395	yes	right		RESOLUTION NO. 1617-22	right	
+89	2022	2345	1601	2022-10-18	consent_block	passed	passed		2345	yes	right		declared said resolutions and ordinances adopted.	right	
+90	2022	2293	1612	2022-11-29	adoption	passed	passed	22-162	2293	yes	right		ORDINANCE NO. 22-162	right	
+91	rare	9754	437	2010-01-05	amend	failed	passed	33-10	9754	yes	right		declared the motion to amend the agreement NOT adopted due to a tie vote.	right	
+92	rare	9744	439	2010-01-19	consent_block	passed	passed		9744	yes	right		Officer declared said resolutions and ordinances adopted.	right	
+93	rare	9722	447	2010-02-09	defer	passed	passed		9720	no	wrong	opens_document,unit	that, “A Resolution relative to the application of Angel Community Development Corporation for an Annual Bingo Permit	wrong	
+94	rare	9669	451	2010-03-09	consent_block	passed	passed		9669	yes	right		Officer declared said resolutions and ordinances adopted.	right	
+95	rare	9677	451	2010-03-09	amend	passed	passed		9677	yes	right		declared the motion to amend the resolution adopted.	right	
+96	rare	9683	451	2010-03-09	unanimous_consent	failed	passed		9681	no	wrong	opens_document,unit	Councilmember Abbott made a motion that unanimous consent be granted to consider a resolution relative to the Highway 280 Overpass Project	wrong	
+97	rare	9579	467	2010-06-15	adoption	passed	failed	858-10	9579	yes	right		declared the motion to approve the application NOT adopted and the above resolution adopted.	right	
+98	rare	9559	468	2010-06-22	adoption	passed	failed	896-10	9559	yes	right		declared the motion to approve the application NOT adopted and the above resolution adopted.	right	
+99	rare	9560	468	2010-06-22	adoption	passed	failed	897-10	9560	yes	right		declared the motion to approve the application NOT adopted and the above resolution adopted.	right	
+100	rare	9561	468	2010-06-22	adoption	passed	failed	898-10	9561	yes	right		declared the motion to approve the application NOT adopted and the above resolution adopted.	right	
+101	rare	9569	468	2010-06-22	defer	failed	failed	10-87	9569	yes	right		declared the substitute motion to refer the ordinance to the Budget and Finance Committee NOT adopted.	right	
+102	rare	9570	468	2010-06-22	unknown	passed	passed		9569	no	wrong	role	The Presiding Officer called for the vote on the original motion to adopt the ordinance	wrong	
+103	rare	9550	470	2010-07-06	unknown	passed	passed		9549	no	wrong	role	The Presiding Officer called for the vote on the original motion to adopt the ordinance	wrong	
+104	rare	9551	470	2010-07-06	defer	failed	failed	10-95	9551	yes	right		declared the substitute motion to defer the ordinance two (2) week NOT adopted.	right	
+105	rare	9552	470	2010-07-06	unknown	passed	passed		9551	no	wrong	role	The Presiding Officer called for the vote on the original motion to adopt the ordinance	wrong	
+106	rare	9463	480	2010-09-07	procedural	passed	passed			no	right		declared the motion to go into Executive Session adopted.	right	
+107	rare	9456	480	2010-09-07	unanimous_consent	passed	passed	10-119	9456	yes	right		ORDINANCE NO. 10-119	right	
+108	rare	9387	485	2010-10-12	adoption	failed	passed		9387	yes	right		declared the resolution NOT adopted.	right	
+109	rare	5811	943	2016-02-16	adoption	passed	passed	264-16	5811	yes	right		RESOLUTION NO. 264-16	right	
+110	rare	5788	944	2016-02-23	adoption	failed	passed	16-29	5788	yes	right		the ordinance was NOT adopted.	right	
+111	rare	5790	944	2016-02-23	unknown	failed	failed	16-31	5790	yes	wrong	role	motion to refer the ordinance to Economic Development and Finance Committee	wrong	
+112	rare	5791	944	2016-02-23	unknown	failed	passed		5790	no	wrong	role	Whereupon Councilmember Scales made a motion to defer the ordinance for 1 week	wrong	
+113	rare	5792	944	2016-02-23	unknown	passed	passed		5790	no	wrong	role	Whereupon Councilmember Hoyt made a motion to adopt the ordinance	wrong	
+114	rare	5805	944	2016-02-23	amend	passed	passed		5805	yes	right		the motion to amend the resolution adopted.	right	
+115	rare	5804	944	2016-02-23	unanimous_consent	failed	passed		5799	no	wrong	unit	the motion to give unanimous consent NOT adopted and said ordinance is held over until March 1,	wrong	
+116	rare	5525	980	2016-06-21	procedural	passed	passed			no	right		declared the motion to go into executive session adopted.	right	
+117	rare	5434	992	2016-08-23	procedural	passed	passed			no	wrong	number,opens_document,unit	adopted to override the Mayor’s Veto of Resolution No. 1515-16.	wrong	
+118	rare	2679	1528	2022-02-15	procedural	passed	passed			no	right		the motion to go into executive session adopted.	right	
+119	rare	2493	1559	2022-06-28	adoption	failed	passed		2493	yes	right		the ordinance not adopted due to the item being an item of permanent operation	right	
+120	rare	2434	1579	2022-08-23	procedural	passed	passed			no	right		the motion to go into executive session adopted.	right	

@@ -1,0 +1,210 @@
+#### 01-rematch.sh
+== M5's proposals, kept as proposed-links-tuning-m5.jsonl
+9b4ec6531306  proposed-links-tuning-m5.jsonl
+== the passages files are the ones M2 wrote
+passages-tuning.jsonl: OK
+passages-held.jsonl: OK
+== rematch --class tuning
+2010: votes=227 link=112 no_item=2 unlinked=113
+2010: votes linked by method: consent_section=17 amount=26 case_number=17 cited_number=1 text=45 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6
+2010: links by method: consent_section=455 amount=26 case_number=17 cited_number=1 text=45 amount+order=0 case_number+order=0 cited_number+order=0 text+order=6
+2010: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=100 two_or_more=12 no_consent_items=1 consent_unit=0
+2010: against the stored active links: proposed links=550 agree=465 differ=7 new=78 | stored links=600 with no proposal=128
+2010: against the stored, consent_section: links=455 agree=455 differ=0 new=0
+2010: against the stored, amount: links=26 agree=4 differ=2 new=20
+2010: against the stored, case_number: links=17 agree=1 differ=0 new=16
+2010: against the stored, cited_number: links=1 agree=0 differ=1 new=0
+2010: against the stored, text: links=45 agree=3 differ=4 new=38
+2010: against the stored, text+order: links=6 agree=2 differ=0 new=4
+2016: votes=313 link=227 no_item=1 unlinked=85
+2016: votes linked by method: consent_section=23 amount=90 case_number=25 cited_number=8 text=80 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1
+2016: links by method: consent_section=1037 amount=90 case_number=25 cited_number=8 text=80 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1
+2016: no link by reason: procedural=1 role_unknown=0 no_unit=0 no_items=8 no_candidate=74 two_or_more=3 no_consent_items=0 consent_unit=0
+2016: against the stored active links: proposed links=1241 agree=1083 differ=67 new=91 | stored links=1259 with no proposal=176
+2016: against the stored, consent_section: links=1037 agree=999 differ=38 new=0
+2016: against the stored, amount: links=90 agree=46 differ=8 new=36
+2016: against the stored, case_number: links=25 agree=6 differ=4 new=15
+2016: against the stored, cited_number: links=8 agree=2 differ=3 new=3
+2016: against the stored, text: links=80 agree=29 differ=14 new=37
+2016: against the stored, text+order: links=1 agree=1 differ=0 new=0
+2022: votes=201 link=151 no_item=2 unlinked=48
+2022: votes linked by method: consent_section=18 amount=59 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1
+2022: links by method: consent_section=570 amount=59 case_number=17 cited_number=3 text=53 amount+order=0 case_number+order=0 cited_number+order=0 text+order=1
+2022: no link by reason: procedural=2 role_unknown=0 no_unit=0 no_items=0 no_candidate=45 two_or_more=3 no_consent_items=0 consent_unit=0
+2022: against the stored active links: proposed links=703 agree=604 differ=33 new=66 | stored links=720 with no proposal=109
+2022: against the stored, consent_section: links=570 agree=548 differ=22 new=0
+2022: against the stored, amount: links=59 agree=24 differ=4 new=31
+2022: against the stored, case_number: links=17 agree=3 differ=3 new=11
+2022: against the stored, cited_number: links=3 agree=3 differ=0 new=0
+2022: against the stored, text: links=53 agree=26 differ=4 new=23
+2022: against the stored, text+order: links=1 agree=0 differ=0 new=1
+all: votes=741 link=490 no_item=5 unlinked=246
+all: votes linked by method: consent_section=58 amount=175 case_number=59 cited_number=12 text=178 amount+order=0 case_number+order=0 cited_number+order=0 text+order=8
+all: links by method: consent_section=2062 amount=175 case_number=59 cited_number=12 text=178 amount+order=0 case_number+order=0 cited_number+order=0 text+order=8
+all: no link by reason: procedural=5 role_unknown=0 no_unit=0 no_items=8 no_candidate=219 two_or_more=18 no_consent_items=1 consent_unit=0
+all: against the stored active links: proposed links=2494 agree=2152 differ=107 new=235 | stored links=2579 with no proposal=413
+all: against the stored, consent_section: links=2062 agree=2002 differ=60 new=0
+all: against the stored, amount: links=175 agree=74 differ=14 new=87
+all: against the stored, case_number: links=59 agree=10 differ=7 new=42
+all: against the stored, cited_number: links=12 agree=5 differ=4 new=3
+all: against the stored, text: links=178 agree=58 differ=22 new=98
+all: against the stored, text+order: links=8 agree=3 differ=0 new=5
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/proposed-links-tuning.jsonl votes=741
+exit=0
+== a second run, to a directory of its own
+exit=0
+proposed-links-tuning.jsonl: the second run is byte for byte the first
+== the file
+6a996835f008  proposed-links-tuning.jsonl
+741 proposed-links-tuning.jsonl
+#### 03-after.sh
+== the first sample's rows with the new proposals
+row 92 (text, vote 9661, clip 451): link text 52052 -> unlinked no_candidate
+row 103 (2022, vote 2640, clip 1532): unlinked -> link amount 78
+row 110 (amount, vote 9576, clip 468): link amount 51143 -> link amount 43
+rows=200 with another proposal than M5's=3
+== compare-links, the same blind readings against them
+rows=200 right=191 differs=2 should link=7
+stratum 2010: rows=20 right=16 differs=0 should link=4
+stratum 2016: rows=20 right=19 differs=0 should link=1
+stratum 2022: rows=20 right=18 differs=0 should link=2
+stratum amount: rows=30 right=30 differs=0 should link=0
+stratum case_number: rows=30 right=30 differs=0 should link=0
+stratum cited_number: rows=12 right=11 differs=1 should link=0
+stratum consent_section: rows=30 right=30 differs=0 should link=0
+stratum text: rows=30 right=29 differs=1 should link=0
+stratum text+order: rows=8 right=8 differs=0 should link=0
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/tuning-sample-after.tsv rows=200
+exit=0
+== the second sample: sample-links --per-method 10 --unlinked-per-year 10 --key tuning-links-2
+lines=741 of clips left out=0
+consent_section: links=2062 drawn=10 short of 10=0
+amount: links=175 drawn=10 short of 10=0
+case_number: links=59 drawn=10 short of 10=0
+cited_number: links=12 drawn=10 short of 10=0
+text: links=178 drawn=10 short of 10=0
+amount+order: links=0 drawn=0 short of 10=10
+case_number+order: links=0 drawn=0 short of 10=10
+cited_number+order: links=0 drawn=0 short of 10=10
+text+order: links=8 drawn=8 short of 10=2
+2010: votes with no link=115 drawn=10 short of 10=0
+2016: votes with no link=86 drawn=10 short of 10=0
+2022: votes with no link=50 drawn=10 short of 10=0
+rows=88 links=58 votes with no link=30
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/tuning-sample-2-blind.md rows=88
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/tuning-sample-2-blind.tsv rows=88
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/tuning-sample-2.tsv rows=88
+exit=0
+tuning-sample-2-blind.md: the second run is byte for byte the first
+tuning-sample-2-blind.tsv: the second run is byte for byte the first
+tuning-sample-2.tsv: the second run is byte for byte the first
+bc130c4c22c5  tuning-sample-2-blind.md
+98ed5201f4f6  tuning-sample-2-blind.tsv
+2b1dc3cb4bd1  tuning-sample-2.tsv
+1039375 tuning-sample-2-blind.md
+== the second sample's rows that are votes of the first sample too (counted from the two blind tables)
+rows=88 asking about one item=10 asking which item=78
+of a vote of the first sample=42 of them the same question=37
+#### compare-links, the second sample's blind readings against its keyed file
+rows=88 right=83 differs=2 should link=3
+stratum 2010: rows=10 right=9 differs=0 should link=1
+stratum 2016: rows=10 right=9 differs=0 should link=1
+stratum 2022: rows=10 right=9 differs=0 should link=1
+stratum amount: rows=10 right=10 differs=0 should link=0
+stratum case_number: rows=10 right=10 differs=0 should link=0
+stratum cited_number: rows=10 right=9 differs=1 should link=0
+stratum consent_section: rows=10 right=9 differs=1 should link=0
+stratum text: rows=10 right=10 differs=0 should link=0
+stratum text+order: rows=8 right=8 differs=0 should link=0
+wrote: /home/thinkdarrell/docket-pub-runs/vote-pilot/out2/tuning-sample-2.tsv rows=88
+exit=0
+#### settle.py 1
+rows=200 quotations in the minutes=200 not=0
+the first sample, M5's proposals, as settled:
+  stratum 2010: rows=20 right=16 wrong=0 should link=4 cannot tell=0
+  stratum 2016: rows=20 right=19 wrong=0 should link=1 cannot tell=0
+  stratum 2022: rows=20 right=17 wrong=0 should link=3 cannot tell=0
+  stratum amount: rows=30 right=29 wrong=1 should link=0 cannot tell=0
+  stratum case_number: rows=30 right=30 wrong=0 should link=0 cannot tell=0
+  stratum cited_number: rows=12 right=11 wrong=1 should link=0 cannot tell=0
+  stratum consent_section: rows=30 right=30 wrong=0 should link=0 cannot tell=0
+  stratum text: rows=30 right=28 wrong=2 should link=0 cannot tell=0
+  stratum text+order: rows=8 right=8 wrong=0 should link=0 cannot tell=0
+  proposed links by amount: 30 right=29 wrong=1
+  proposed links by case_number: 30 right=30 wrong=0
+  proposed links by cited_number: 12 right=11 wrong=1
+  proposed links by consent_section: 30 right=30 wrong=0
+  proposed links by text: 30 right=28 wrong=2
+  proposed links by text+order: 8 right=8 wrong=0
+  proposed links: 140 right=136 wrong=4
+  proposed links, the consent agenda's apart: 110 right=106 wrong=4
+  votes proposed no link: 60 right=52 should link=8
+the first sample's votes, the mended matcher's proposals, as settled:
+  stratum 2010: rows=20 right=16 wrong=0 should link=4 cannot tell=0
+  stratum 2016: rows=20 right=19 wrong=0 should link=1 cannot tell=0
+  stratum 2022: rows=20 right=18 wrong=0 should link=2 cannot tell=0
+  stratum amount: rows=30 right=30 wrong=0 should link=0 cannot tell=0
+  stratum case_number: rows=30 right=30 wrong=0 should link=0 cannot tell=0
+  stratum cited_number: rows=12 right=11 wrong=1 should link=0 cannot tell=0
+  stratum consent_section: rows=30 right=30 wrong=0 should link=0 cannot tell=0
+  stratum text: rows=30 right=29 wrong=1 should link=0 cannot tell=0
+  stratum text+order: rows=8 right=8 wrong=0 should link=0 cannot tell=0
+  proposed links by amount: 31 right=31 wrong=0
+  proposed links by case_number: 30 right=30 wrong=0
+  proposed links by cited_number: 12 right=11 wrong=1
+  proposed links by consent_section: 30 right=30 wrong=0
+  proposed links by text: 29 right=28 wrong=1
+  proposed links by text+order: 8 right=8 wrong=0
+  proposed links: 140 right=138 wrong=2
+  proposed links, the consent agenda's apart: 110 right=108 wrong=2
+  votes proposed no link: 60 right=53 should link=7
+wrote: tuning-sample.md (61480 bytes)
+#### settle.py 2
+rows=88 quotations in the minutes=88 not=0
+the second sample, the mended matcher's proposals, as settled:
+  stratum 2010: rows=10 right=9 wrong=0 should link=1 cannot tell=0
+  stratum 2016: rows=10 right=9 wrong=0 should link=1 cannot tell=0
+  stratum 2022: rows=10 right=9 wrong=0 should link=1 cannot tell=0
+  stratum amount: rows=10 right=10 wrong=0 should link=0 cannot tell=0
+  stratum case_number: rows=10 right=10 wrong=0 should link=0 cannot tell=0
+  stratum cited_number: rows=10 right=9 wrong=1 should link=0 cannot tell=0
+  stratum consent_section: rows=10 right=9 wrong=1 should link=0 cannot tell=0
+  stratum text: rows=10 right=10 wrong=0 should link=0 cannot tell=0
+  stratum text+order: rows=8 right=8 wrong=0 should link=0 cannot tell=0
+  proposed links by amount: 10 right=10 wrong=0
+  proposed links by case_number: 10 right=10 wrong=0
+  proposed links by cited_number: 10 right=9 wrong=1
+  proposed links by consent_section: 10 right=9 wrong=1
+  proposed links by text: 10 right=10 wrong=0
+  proposed links by text+order: 8 right=8 wrong=0
+  proposed links: 58 right=56 wrong=2
+  proposed links, the consent agenda's apart: 48 right=47 wrong=1
+  votes proposed no link: 30 right=27 should link=3
+the second sample, the rows that were no row of the first sample:
+  stratum 2010: rows=8 right=7 wrong=0 should link=1 cannot tell=0
+  stratum 2016: rows=9 right=8 wrong=0 should link=1 cannot tell=0
+  stratum 2022: rows=6 right=6 wrong=0 should link=0 cannot tell=0
+  stratum amount: rows=6 right=6 wrong=0 should link=0 cannot tell=0
+  stratum case_number: rows=5 right=5 wrong=0 should link=0 cannot tell=0
+  stratum consent_section: rows=9 right=8 wrong=1 should link=0 cannot tell=0
+  stratum text: rows=8 right=8 wrong=0 should link=0 cannot tell=0
+  proposed links by amount: 6 right=6 wrong=0
+  proposed links by case_number: 5 right=5 wrong=0
+  proposed links by consent_section: 9 right=8 wrong=1
+  proposed links by text: 8 right=8 wrong=0
+  proposed links: 28 right=27 wrong=1
+  proposed links, the consent agenda's apart: 19 right=19 wrong=0
+  votes proposed no link: 23 right=21 should link=2
+wrote: tuning-sample-2.md (25984 bytes)
+#### 05-thresholds.py
+votes with a blind reading of which item, both samples: 212
+floor 0.50 lead 0.15 (as mended): link right=127 link wrong=2 no link right=74 no link, an item read=9 votes linked=490
+floor 0.45 lead 0.15: link right=127 link wrong=3 no link right=73 no link, an item read=9 votes linked=493
+floor 0.40 lead 0.15: link right=128 link wrong=3 no link right=73 no link, an item read=8 votes linked=493
+floor 0.30 lead 0.15: link right=127 link wrong=4 no link right=72 no link, an item read=9 votes linked=494
+floor 0.50 lead 0.10: link right=125 link wrong=4 no link right=73 no link, an item read=10 votes linked=495
+floor 0.50 lead 0.05: link right=124 link wrong=4 no link right=73 no link, an item read=11 votes linked=497
+#### the keyed files: rows with no verdict, no quotation, or anything in the operator's columns
+tuning-sample.tsv: such rows=0; right=188 wrong=4 should link=8
+tuning-sample-after.tsv: such rows=0; right=191 wrong=2 should link=7
+tuning-sample-2.tsv: such rows=0; right=83 wrong=2 should link=3

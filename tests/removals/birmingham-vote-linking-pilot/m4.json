@@ -1,0 +1,955 @@
+{
+ "tests": [
+  "tests/unit/test_vote_passage.py",
+  "tests/services/test_vote_pilot.py"
+ ],
+ "removals": [
+  {
+   "label": "stamp: the page-stamp lines are left out of what is read",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        self.stamps = [match.span() for match in _PAGE_STAMP_RE.finditer(text)]",
+   "replace": "        self.stamps = []",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stamp: the page number may stand before the date",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "^[ \\t]*(?:\\d{1,4}[ \\t]+)?[A-Z]{3,9}",
+   "replace": "^[ \\t]*[A-Z]{3,9}",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stamp: the page number after the date may be missing",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\d{4}(?:[ \\t]+\\d{1,4})?[ \\t]*$\\n?",
+   "replace": "\\d{4}[ \\t]+\\d{1,4}[ \\t]*$\\n?",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stamp: a stamp begins its line",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"^[ \\t]*(?:\\d{1,4}[ \\t]+)?[A-Z]{3,9}",
+   "replace": "r\"[ \\t]*(?:\\d{1,4}[ \\t]+)?[A-Z]{3,9}",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stamp: a stamp ends its line",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?:[ \\t]+\\d{1,4})?[ \\t]*$\\n?",
+   "replace": "(?:[ \\t]+\\d{1,4})?[ \\t]*\\n?",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stamp: the month is three to nine letters",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "[A-Z]{3,9}\\.?",
+   "replace": "[A-Z]{2,9}\\.?",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stamp: the month is in capitals",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "[A-Z]{3,9}\\.?",
+   "replace": "[A-Za-z]{3,9}\\.?",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stamp: the stamp's line end goes with it",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "[ \\t]*$\\n?",
+   "replace": "[ \\t]*$",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: it is looked for no further than the next vote's tally",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        if index + 1 < len(votes):\n            reach = min(reach, votes[index + 1].tally_start)\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: it is looked for in the 400 characters after the tally",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "DECLARATION_REACH = 400",
+   "replace": "DECLARATION_REACH = 4000",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: it is read without the page stamps",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        after, at, origins = minutes.stretch(vote.block_end, min(reach, len(text)))",
+   "replace": "        after, at, origins = text[vote.block_end:min(reach, len(text))], [0], [vote.block_end]",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: at most 300 characters",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "declared\\s+(.{0,300}?)",
+   "replace": "declared\\s+(.{0,3000}?)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: the full stop of No. does not end it",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?:(?<![Nn][Oo])\\.(?=\\s|\\Z)",
+   "replace": "(?:\\.(?=\\s|\\Z)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: the full stop of no. in small letters does not end it",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?<![Nn][Oo])",
+   "replace": "(?<!No)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: it ends at a full stop that white space follows",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?<![Nn][Oo])\\.(?=\\s|\\Z)",
+   "replace": "(?<![Nn][Oo])\\.",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: with no full stop it ends with the line of its result",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    r\"|(?:(?<=adopted)|(?<=granted)|(?<=carried)|(?<=denied)|(?<=failed)|(?<=lost))[ \\t]*\\n(?=[A-Z]))\",",
+   "replace": "    r\")\",",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: a line end ends it only before a capital letter",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "[ \\t]*\\n(?=[A-Z]))",
+   "replace": "[ \\t]*\\n)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: a line end ends it only after the result's word",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|(?:(?<=adopted)|(?<=granted)|(?<=carried)|(?<=denied)|(?<=failed)|(?<=lost))[ \\t]*\\n",
+   "replace": "|[ \\t]*\\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: its end is the end of its last word, not of the line end",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "            ends = declaration.start() + len(declaration.group(0).rstrip())",
+   "replace": "            ends = declaration.end()",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "declaration: its words are single-spaced",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        declared_text = _single_spaced(declaration.group(1)) if declaration else None",
+   "replace": "        declared_text = declaration.group(1) if declaration else None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "span: a vote's stretch begins where the declaration before it ended",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        own_end = declared_end\n",
+   "replace": "        own_end = vote.block_end\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: leading the, said and above are left out",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    said = _LEADING_WORDS_RE.sub(\"\", declared)",
+   "replace": "    said = declared",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: above is a leading word",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"^(?:(?:the|said|above)\\s+)+\"",
+   "replace": "r\"^(?:(?:the|said)\\s+)+\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: failed takes precedence",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    if _FAILED_RE.search(clause):\n        return \"failed\"\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: not adopted is failed",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bnot\\s+adopted\\b|",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: not granted is failed",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bnot\\s+granted\\b|",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: lost is failed",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\blost\\b|",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: failed is failed",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bfailed\\b|",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: denied is failed",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bdenied\\b",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: the failing words in any case",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\bdenied\\b\", re.IGNORECASE)",
+   "replace": "\\bdenied\\b\")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: granted is passed",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bgranted\\b|",
+   "replace": "|",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: carried is passed",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bcarried\\b",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: adopted is passed",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"\\badopted\\b|\\bgranted\\b",
+   "replace": "r\"\\bgranted\\b",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a declaration that begins substitute motion is a motion's",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "low.startswith((\"motion to\", \"substitute motion\"))",
+   "replace": "low.startswith((\"motion to\",))",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a motion's declaration that goes on to the document's own clause is an adoption",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "            if clauses:\n",
+   "replace": "            if False:\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: not when it speaks of unanimous consent",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        if \"unanimous consent\" not in low:\n",
+   "replace": "        if True:\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "result: of a motion and a document, the document's clause",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "_clause_result(said[clauses[-1].start():])",
+   "replace": "_clause_result(said)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: the document's clause may say above",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\\sand\\s+(?:(?:the|said|above)\\s+)*",
+   "replace": "\\sand\\s+(?:(?:the|said)\\s+)*",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: unanimous consent",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        if \"unanimous consent\" in low:\n",
+   "replace": "        if False:\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: amend",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        elif \"motion to amend\" in low:\n",
+   "replace": "        elif False:\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: substitute",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        elif \"motion to substitute\" in low:\n",
+   "replace": "        elif False:\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: defer",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        elif _DEFER_RE.search(said):\n",
+   "replace": "        elif False:\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a motion to defer is a deferral",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?:defer|delay",
+   "replace": "(?:delay",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a motion to delay is a deferral",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|delay|",
+   "replace": "|",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a motion to refer is a deferral",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|refer|",
+   "replace": "|",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a motion to table is a deferral",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|table|",
+   "replace": "|",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a motion to continue is a deferral",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|continue|",
+   "replace": "|",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a motion to hold is a deferral",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|hold|",
+   "replace": "|",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: a motion to carry is a deferral",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|carry)",
+   "replace": ")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: reconsider",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        elif \"motion to reconsider\" in low:\n",
+   "replace": "        elif False:\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: resolutions or ordinances in the plural is the consent agenda's block",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    if low.startswith((\"resolutions\", \"ordinances\")):\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: ordinances alone is the block too",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "((\"resolutions\", \"ordinances\"))",
+   "replace": "((\"resolutions\",))",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "role: an ordinance's declaration is an adoption",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "((\"resolution\", \"ordinance\"))",
+   "replace": "((\"resolution\",))",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: the words begin a line",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"^[ \\t]*The following (?:resolution",
+   "replace": "r\"[ \\t]*The following (?:resolution",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: after spaces and tabs",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "^[ \\t]*The following",
+   "replace": "^The following",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: in the plural too",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(?:resolution|ordinance)s?\\b[^\\n]*",
+   "replace": "(?:resolution|ordinance)\\b[^\\n]*",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "introduction: of a resolution or an ordinance",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "The following (?:resolution|ordinance)s?\\b",
+   "replace": "The following \\w+",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "passage: it begins at the last introduction of the span",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(introductions[0] if role == \"consent_block\" else introductions[-1])",
+   "replace": "introductions[0]",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "passage: the consent agenda's begins at the first",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "(introductions[0] if role == \"consent_block\" else introductions[-1])",
+   "replace": "introductions[-1]",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "passage: its start is an offset in the minutes, page stamps counted",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        start = _offset(begins, at, origins) if opens else span_start",
+   "replace": "        start = span_start + begins if opens else span_start",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "numbers: a vote that opens nothing has no heading numbers",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        numbers = tuple(heading_numbers(passage)) if opens else ()",
+   "replace": "        numbers = tuple(heading_numbers(passage))",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "number: the first heading, not the last",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "number = numbers[0] if",
+   "replace": "number = numbers[-1] if",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "number: the consent agenda's vote has none",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "if numbers and not is_block else None",
+   "replace": "if numbers else None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "caption: the consent agenda's vote has none",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "if opens and not is_block else None",
+   "replace": "if opens else None",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "caption: it begins at the first heading line",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    heading = _HEADING_RE.search(passage)\n",
+   "replace": "    heading = None\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "caption: it ends at a full stop that ends a line",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"(?<!\\s[A-Z])\\.[ \\t]*\\n\"",
+   "replace": "r\"(?<!\\s[A-Z])\\.\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "caption: the full stop of an initial does not end it",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"(?<!\\s[A-Z])\\.[ \\t]*\\n\"",
+   "replace": "r\"\\.[ \\t]*\\n\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "caption: spaces may stand between the full stop and the line end",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"(?<!\\s[A-Z])\\.[ \\t]*\\n\"",
+   "replace": "r\"(?<!\\s[A-Z])\\.\\n\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "caption: cut at 400 characters",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "[:CAPTION_MAX].rstrip()",
+   "replace": ".rstrip()",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "caption: a space at the cut is dropped",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "[:CAPTION_MAX].rstrip()",
+   "replace": "[:CAPTION_MAX]",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "caption: nothing after the introduction is no caption",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    return caption or None",
+   "replace": "    return caption",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: looked for in the last 1,500 characters",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "MOTION_REACH = 1500",
+   "replace": "MOTION_REACH = 15000",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: made a substitute motion",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "made\\s+a\\s+(?:substitute\\s+)?motion",
+   "replace": "made\\s+a\\s+motion",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: made a motion",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "r\"made\\s+a\\s+(?:substitute\\s+)?motion|\\bmoved\\b\"",
+   "replace": "r\"\\bmoved\\b\"",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: moved",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "motion|\\bmoved\\b",
+   "replace": "motion",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: the word moved, not a part of a word",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bmoved\\b",
+   "replace": "|moved",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: in any case",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "motion|\\bmoved\\b\", re.IGNORECASE)",
+   "replace": "motion|\\bmoved\\b\")",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: the last of the passage",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "    for found in _MOTION_RE.finditer(passage, floor):\n        pass\n",
+   "replace": "    found = _MOTION_RE.search(passage, floor)\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: its sentence begins after the last full stop before it",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        start = stop.end()\n",
+   "replace": "        pass\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: a sentence longer than the cut begins at the motion's own line",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        start = passage.rfind(\"\\n\", 0, found.start()) + 1\n",
+   "replace": "        pass\n",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: cut at 600 characters",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "[:MOTION_MAX].rstrip()",
+   "replace": ".rstrip()",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "motion: a space at the cut is dropped",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "[:MOTION_MAX].rstrip()",
+   "replace": "[:MOTION_MAX]",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: a procedural vote has none",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        if role == \"procedural\":\n            unit = -1\n        elif opens:",
+   "replace": "        if opens:",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: a vote that opens a document is its own",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        elif opens:\n            unit = index\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "unit: the nearest earlier vote that opened a document",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        if opens:\n            opener = index\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "passage: the tallies inside the span that were not read are counted",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "unread_tallies=len(_AYES_LABEL_RE.findall(span))",
+   "replace": "unread_tallies=0",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "passage: the introduction lines of the span are counted",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "introductions=len(introductions)",
+   "replace": "introductions=int(opens)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "read: a clip named whose text is not cached is refused",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "        if not (cache_dir / f\"minutes-{clip}.txt\").is_file():\n            raise ValueError(f\"no minutes text of clip {clip} in {cache_dir}\")\n",
+   "replace": "        pass\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: only the minutes texts of clips are read",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "r\"^minutes-(\\d+)\\.txt$\"",
+   "replace": "r\"^minutes-(.+)\\.txt$\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: the texts are read in the order of their numbers",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "if match), key=int)",
+   "replace": "if match))",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ],
+   "survives": "The totals do not depend on the order the texts are read in; the order is there so that a later listing by text would be the same on every run, and `read` prints none."
+  },
+  {
+   "label": "read: differs from the count",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "                if passage.declared_result != vote.result:\n",
+   "replace": "                if False:\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: a unanimous-consent motion declared failed against its count",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "passage.role == \"unanimous_consent\" and passage.declared_result == \"failed\")",
+   "replace": "passage.declared_result == \"failed\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: declared failed, not declared passed against a failing count",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "passage.role == \"unanimous_consent\" and passage.declared_result == \"failed\")",
+   "replace": "passage.role == \"unanimous_consent\")",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: takes an earlier vote's unit: opens nothing",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "not passage.opens_document and passage.unit >= 0",
+   "replace": "passage.unit >= 0",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: takes an earlier vote's unit: has a unit",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "not passage.opens_document and passage.unit >= 0",
+   "replace": "not passage.opens_document",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: no unit",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "totals[\"no_unit\"] += passage.unit < 0",
+   "replace": "totals[\"no_unit\"] += 0",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: two or more introductions",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "passage.introductions >= 2",
+   "replace": "passage.introductions >= 1",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: first and last heading differ, of votes with a number",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "passage.number is not None and passage.heading_numbers[-1] != passage.number)",
+   "replace": "bool(passage.heading_numbers) and passage.heading_numbers[-1] != passage.number)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: a passage with a tally that was not read",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "totals[\"unread_tallies\"] += passage.unread_tallies > 0",
+   "replace": "totals[\"unread_tallies\"] += 0",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: a unit is a document some vote names",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "            if passage.unit >= 0:\n",
+   "replace": "            if True:\n",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: units with more than one vote",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "for count in named.values() if count > 1)",
+   "replace": "for count in named.values() if count > 0)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: the median is the lower of two middle values",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "statistics.median_low(lengths)",
+   "replace": "statistics.median(lengths)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read: the bands of a passage's length",
+   "file": "src/docket/services/vote_pilot.py",
+   "find": "\"under_600\": sum(1 for n in lengths if n < 600)",
+   "replace": "\"under_600\": sum(1 for n in lengths if n <= 600)",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ],
+   "survives": "No passage of the fixtures or of the built text is exactly 600 characters long, so the edge of a band is not pinned at its value; the bands are those M5 prints for the stored votes, whose tests seed their own lengths."
+  },
+  {
+   "label": "read script: the roles in the order of their names",
+   "file": "scripts/vote_pilot.py",
+   "find": "for role in sorted(t[\"roles\"]))",
+   "replace": "for role in t[\"roles\"])",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  },
+  {
+   "label": "read script: a clip may be named more than once",
+   "file": "scripts/vote_pilot.py",
+   "find": "read.add_argument(\"--clip\", action=\"append\"",
+   "replace": "read.add_argument(\"--clip\"",
+   "tests": [
+    "tests/services/test_vote_pilot.py"
+   ]
+  }
+ ]
+}

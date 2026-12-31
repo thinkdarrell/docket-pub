@@ -1,0 +1,115 @@
+{
+ "tests": [
+  "tests/unit/test_vote_item_match.py"
+ ],
+ "removals": [
+  {
+   "label": "withdrawn: the word in capitals",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "_WITHDRAWN_RE = re.compile(r\"\\bWITHDRAWN\\b\")",
+   "replace": "_WITHDRAWN_RE = re.compile(r\"\\bWITHDRAWN\\b\", re.IGNORECASE)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "withdrawn: by a row's title",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "f\"{row.get('title') or ''}\\n{_row_text(row)}\"",
+   "replace": "_row_text(row)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "withdrawn: by a row's text",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "f\"{row.get('title') or ''}\\n{_row_text(row)}\"",
+   "replace": "row.get('title') or ''",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "withdrawn: by any row of the item",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "withdrawn=any(_WITHDRAWN_RE",
+   "replace": "withdrawn=all(_WITHDRAWN_RE",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "withdrawn: no score by words",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "scores = [0.0 if item.withdrawn else score for item, score in zip(agenda, held_words)]",
+   "replace": "scores = list(held_words)",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "withdrawn: not the consent agenda's",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if item.consent and not item.withdrawn and item.place not in pulled]",
+   "replace": "if item.consent and item.place not in pulled]",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: an item over the floor",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if held_words[place] >= TEXT_FLOOR or held_words[place] == max(held_words)}",
+   "replace": "if held_words[place] == max(held_words)}",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: or the item first by words",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if held_words[place] >= TEXT_FLOOR or held_words[place] == max(held_words)}",
+   "replace": "if held_words[place] >= TEXT_FLOOR}",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: by the words held, a withdrawn item's too",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "if held_words[place] >= TEXT_FLOOR or held_words[place] == max(held_words)}",
+   "replace": "if scores[place] >= TEXT_FLOOR or scores[place] == max(scores)}",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: of several, the one named last",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "place = max(named, key=lambda place: max(last[token] for token in named[place]))",
+   "replace": "place = min(named, key=lambda place: max(last[token] for token in named[place]))",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: of several, one is taken",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "                    named = {place: named[place]}\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  },
+  {
+   "label": "amount: where an amount stands last, by its last place",
+   "file": "src/docket/analysis/vote_item_match.py",
+   "find": "last = {found.group(1).replace(\",\", \"\"): found.start() for found in _AMOUNT_RE.finditer(words)}",
+   "replace": "last = {found.group(1).replace(\",\", \"\"): -found.start() for found in _AMOUNT_RE.finditer(words)}",
+   "tests": [
+    "tests/unit/test_vote_item_match.py"
+   ]
+  }
+ ]
+}
