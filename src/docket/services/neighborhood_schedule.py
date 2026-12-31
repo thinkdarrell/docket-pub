@@ -15,10 +15,17 @@ of ``rule_text``; an association the schedule gives no usable rule has no
 "Source or silence"). ``place`` and ``remote`` are parts of the city's
 information cell, each as printed.
 
-``occurrences`` turns each rule into the dates it gives in the schedule's
-year: the ordinal weekday of each of the association's months, and nothing
-else. No date is moved for a holiday, and no date is produced for a year the
-schedule was not published for.
+``occurrences`` turns each rule into the dates it gives: the ordinal weekday
+of each of the association's months, and nothing else. No date is moved for
+a holiday. The rules give dates in the schedule's year and, while the city
+has published no schedule for a later year, in every later year a range
+reaches: the most recent schedule the city published is carried forward
+(plan ``birmingham-neighborhood-dates-in-2027``, M1). No date is produced
+for a year before the schedule's. ``carried`` says whether a date is one of
+the carried ones, and ``source.no_later_schedule_on`` is the day a person
+last looked at ``source.page``, the city's page that lists the schedule,
+and found no schedule for a later year there; what a reader is told about a
+carried date names both.
 
 The module reads files only. Nothing here imports from the web layer or opens
 the database (plan ``birmingham-coming-up``, M4 and M5).
@@ -44,7 +51,7 @@ WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", 
 MODES = ("in_person", "phone", "video")
 
 _TOP_KEYS = ("source", "checked", "associations")
-_SOURCE_KEYS = ("title", "revised", "url", "file", "sha256", "read", "year")
+_SOURCE_KEYS = ("title", "revised", "url", "file", "sha256", "read", "year", "page", "no_later_schedule_on")
 _CHECK_KEYS = ("by", "on", "how")
 _ASSOCIATION_KEYS = (
     "name",
@@ -103,6 +110,8 @@ class Schedule:
     sha256: str
     read: date
     year: int
+    page: str
+    no_later_schedule_on: date
     checked: tuple[Check, ...]
     associations: tuple[Association, ...]
 
@@ -221,10 +230,10 @@ def load_schedule(city_dir: Path) -> Schedule:
 
     source = doc["source"]
     _keys(source, _SOURCE_KEYS, (), fail, "`source`")
-    for key in ("title", "url", "file", "sha256"):
+    for key in ("title", "url", "file", "sha256", "page"):
         if not _is_text(source[key]):
             fail(f"`source.{key}` must be text, and is empty or not text")
-    for key in ("revised", "read"):
+    for key in ("revised", "read", "no_later_schedule_on"):
         if not _is_date(source[key]):
             fail(f"`source.{key}` is {source[key]!r}; it must be a date written YYYY-MM-DD")
     if isinstance(source["year"], bool) or not isinstance(source["year"], int):
@@ -282,6 +291,8 @@ def load_schedule(city_dir: Path) -> Schedule:
         sha256=source["sha256"],
         read=source["read"],
         year=source["year"],
+        page=source["page"],
+        no_later_schedule_on=source["no_later_schedule_on"],
         checked=tuple(checks),
         associations=tuple(associations),
     )
@@ -316,21 +327,30 @@ def _ordinal_weekday(year: int, month: int, ordinal: str, weekday: str) -> date:
 def occurrences(schedule: Schedule, start: date, end: date) -> list[Occurrence]:
     """Every dated meeting the schedule's rules give from ``start`` to ``end``, both included.
 
-    Dates are computed for ``schedule.year`` alone, so a range outside that
-    year is empty. An association with no ``ordinal`` gives none. Ordered by
-    date, then time with no time last, then name.
+    Dates are computed for ``schedule.year`` and for every later year the
+    range reaches, from the same rules; a date in a later year is a carried
+    one (``carried``). Nothing is computed for a year before the schedule's,
+    so a range that ends before it is empty. An association with no
+    ``ordinal`` gives none. Ordered by date, then time with no time last,
+    then name.
     """
     found = []
     for association in schedule.associations:
         if association.ordinal is None:
             continue
         months = association.months if association.months is not None else range(1, 13)
-        for month in months:
-            on = _ordinal_weekday(schedule.year, month, association.ordinal, association.weekday)
-            if start <= on <= end:
-                found.append(Occurrence(association=association, on=on))
+        for year in range(max(schedule.year, start.year), end.year + 1):
+            for month in months:
+                on = _ordinal_weekday(year, month, association.ordinal, association.weekday)
+                if start <= on <= end:
+                    found.append(Occurrence(association=association, on=on))
     found.sort(key=lambda o: (o.on, o.association.time is None, o.association.time or "", o.association.name))
     return found
+
+
+def carried(schedule: Schedule, on: date) -> bool:
+    """True when ``on`` is in a later year than the schedule was published for."""
+    return on.year > schedule.year
 
 
 def undated(schedule: Schedule) -> list[Association]:

@@ -1,0 +1,317 @@
+{
+  "tests": [
+    "tests/unit/test_neighborhood_schedule.py",
+    "tests/services/test_coming_up.py",
+    "tests/web/test_coming_up_page.py",
+    "tests/unit/test_coming_up_reading_sheet.py::test_the_header_names_the_source_the_digest_the_commit_and_the_day",
+    "tests/web/test_coming_up_feed.py"
+  ],
+  "removals": [
+    {
+      "label": "North Eastlake put back to the row of the revision of February 3",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"North Eastlake\"\n    rule_text: \"Third Thursday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: thursday\n",
+      "replace": "  - name: \"North Eastlake\"\n    rule_text: \"Second Tuesday of each month @ 6:00 p.m.\"\n    ordinal: second\n    weekday: tuesday\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "North Eastlake's ordinal left at second under the new rule text",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"North Eastlake\"\n    rule_text: \"Third Thursday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: thursday\n",
+      "replace": "  - name: \"North Eastlake\"\n    rule_text: \"Third Thursday of each month @ 6:00 p.m.\"\n    ordinal: second\n    weekday: thursday\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "North Eastlake's weekday left at tuesday under the new rule text",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"North Eastlake\"\n    rule_text: \"Third Thursday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: thursday\n",
+      "replace": "  - name: \"North Eastlake\"\n    rule_text: \"Third Thursday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: tuesday\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Norwood put back to the row of the revision of February 3",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Norwood\"\n    rule_text: \"Fourth Tuesday of each month @ 6:00 p.m.\"\n    ordinal: fourth\n    weekday: tuesday\n",
+      "replace": "  - name: \"Norwood\"\n    rule_text: \"Fourth Wednesday of each month @ 6:00 p.m.\"\n    ordinal: fourth\n    weekday: wednesday\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Norwood's weekday left at wednesday under the new rule text",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Norwood\"\n    rule_text: \"Fourth Tuesday of each month @ 6:00 p.m.\"\n    ordinal: fourth\n    weekday: tuesday\n",
+      "replace": "  - name: \"Norwood\"\n    rule_text: \"Fourth Tuesday of each month @ 6:00 p.m.\"\n    ordinal: fourth\n    weekday: wednesday\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Riley Travellick put back to the row of the revision of February 3, its spelling included",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Riley Travellick\"\n    rule_text: \"Third Monday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221\"\n",
+      "replace": "  - name: \"Riley Travelick\"\n    rule_text: \"Second Tuesday of each month @ 6:00 p.m.\"\n    ordinal: second\n    weekday: tuesday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Nobel Chapel CME 3700 Maple Avenue SW, Birmingham, AL 35221\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Riley Travellick's name left in the older spelling",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Riley Travellick\"\n    rule_text: \"Third Monday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221\"\n",
+      "replace": "  - name: \"Riley Travelick\"\n    rule_text: \"Third Monday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Riley Travellick's ordinal left at second under the new rule text",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Riley Travellick\"\n    rule_text: \"Third Monday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221\"\n",
+      "replace": "  - name: \"Riley Travellick\"\n    rule_text: \"Third Monday of each month @ 6:00 p.m.\"\n    ordinal: second\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Riley Travellick's weekday left at tuesday under the new rule text",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Riley Travellick\"\n    rule_text: \"Third Monday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221\"\n",
+      "replace": "  - name: \"Riley Travellick\"\n    rule_text: \"Third Monday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: tuesday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Riley Travellick's place left at the older church",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Riley Travellick\"\n    rule_text: \"Third Monday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Riley Center 3617 Hickory Avenue SW, Birmingham, AL 35221\"\n",
+      "replace": "  - name: \"Riley Travellick\"\n    rule_text: \"Third Monday of each month @ 6:00 p.m.\"\n    ordinal: third\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"In-Person\"\n    modes: [in_person]\n    place: \"Nobel Chapel CME 3700 Maple Avenue SW, Birmingham, AL 35221\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Sherman Heights put back to the row of the revision of February 3",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Sherman Heights\"\n    rule_text: \"First Monday of each month @ 5:30 p.m.\"\n    ordinal: first\n    weekday: monday\n    time: \"17:30\"\n    type_text: \"Conference call/ In Person\"\n    modes: [phone, in_person]\n    place: \"Morning Star Baptist Church 100 40th Avenue North, 35207\"\n",
+      "replace": "  - name: \"Sherman Heights\"\n    rule_text: \"Second Monday of each month @ 6:00 p.m.\"\n    ordinal: second\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"Conference call/ In Person\"\n    modes: [phone, in_person]\n    place: \"Morning Star Christian Church 100 40th Avenue North, 35207\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Sherman Heights's ordinal left at second under the new rule text",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Sherman Heights\"\n    rule_text: \"First Monday of each month @ 5:30 p.m.\"\n    ordinal: first\n    weekday: monday\n    time: \"17:30\"\n    type_text: \"Conference call/ In Person\"\n    modes: [phone, in_person]\n    place: \"Morning Star Baptist Church 100 40th Avenue North, 35207\"\n",
+      "replace": "  - name: \"Sherman Heights\"\n    rule_text: \"First Monday of each month @ 5:30 p.m.\"\n    ordinal: second\n    weekday: monday\n    time: \"17:30\"\n    type_text: \"Conference call/ In Person\"\n    modes: [phone, in_person]\n    place: \"Morning Star Baptist Church 100 40th Avenue North, 35207\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Sherman Heights's time left at 18:00 under the new rule text",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Sherman Heights\"\n    rule_text: \"First Monday of each month @ 5:30 p.m.\"\n    ordinal: first\n    weekday: monday\n    time: \"17:30\"\n    type_text: \"Conference call/ In Person\"\n    modes: [phone, in_person]\n    place: \"Morning Star Baptist Church 100 40th Avenue North, 35207\"\n",
+      "replace": "  - name: \"Sherman Heights\"\n    rule_text: \"First Monday of each month @ 5:30 p.m.\"\n    ordinal: first\n    weekday: monday\n    time: \"18:00\"\n    type_text: \"Conference call/ In Person\"\n    modes: [phone, in_person]\n    place: \"Morning Star Baptist Church 100 40th Avenue North, 35207\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Sherman Heights's place left at the older church's name",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - name: \"Sherman Heights\"\n    rule_text: \"First Monday of each month @ 5:30 p.m.\"\n    ordinal: first\n    weekday: monday\n    time: \"17:30\"\n    type_text: \"Conference call/ In Person\"\n    modes: [phone, in_person]\n    place: \"Morning Star Baptist Church 100 40th Avenue North, 35207\"\n",
+      "replace": "  - name: \"Sherman Heights\"\n    rule_text: \"First Monday of each month @ 5:30 p.m.\"\n    ordinal: first\n    weekday: monday\n    time: \"17:30\"\n    type_text: \"Conference call/ In Person\"\n    modes: [phone, in_person]\n    place: \"Morning Star Christian Church 100 40th Avenue North, 35207\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "Zion City's type put back to the misspelling of the revision of February 3",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "    time: \"18:30\"\n    type_text: \"Teleconference\"\n    modes: [phone]\n    place: null\n    remote: \"Dial: 605-313-9638 / Access Code: 3979206\"\n",
+      "replace": "    time: \"18:30\"\n    type_text: \"Teleconfernce\"\n    modes: [phone]\n    place: null\n    remote: \"Dial: 605-313-9638 / Access Code: 3979206\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the digest in the schedule file changed by a digit",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  sha256: \"d4095019285c1ed619d7787d389591ea3b407ad6ef9c3cafaf821e5713f8ef9a\"\n",
+      "replace": "  sha256: \"d4095019285c1ed619d7787d389591ea3b407ad6ef9c3cafaf821e5713f8ef9b\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the revision date put back to February 3",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  revised: 2026-02-18\n",
+      "replace": "  revised: 2026-02-03\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the revision date put back to February 3, as the service gives it",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  revised: 2026-02-18\n",
+      "replace": "  revised: 2026-02-03\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "the revision date put back to February 3, as the page prints it",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  revised: 2026-02-18\n",
+      "replace": "  revised: 2026-02-03\n",
+      "tests": [
+        "tests/web/test_coming_up_page.py"
+      ]
+    },
+    {
+      "label": "the revision date put back to February 3, as the reading sheet prints it",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  revised: 2026-02-18\n",
+      "replace": "  revised: 2026-02-03\n",
+      "tests": [
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_header_names_the_source_the_digest_the_commit_and_the_day"
+      ]
+    },
+    {
+      "label": "the read date put back to November 17",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  read: 2026-12-28\n",
+      "replace": "  read: 2026-11-17\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the read date put back to November 17, as the reading sheet prints it",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  read: 2026-12-28\n",
+      "replace": "  read: 2026-11-17\n",
+      "tests": [
+        "tests/unit/test_coming_up_reading_sheet.py::test_the_header_names_the_source_the_digest_the_commit_and_the_day"
+      ]
+    },
+    {
+      "label": "the public address left at the older file's",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  url: \"https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/NA_Meeting_Schedule_2026_rev._0.pdf\"\n",
+      "replace": "  url: \"https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/2026_NA_Meeting_Schedule_rev._2-3-2026.pdf\"\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the public address left at the older file's, as the service gives it",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  url: \"https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/NA_Meeting_Schedule_2026_rev._0.pdf\"\n",
+      "replace": "  url: \"https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/2026_NA_Meeting_Schedule_rev._2-3-2026.pdf\"\n",
+      "tests": [
+        "tests/services/test_coming_up.py"
+      ]
+    },
+    {
+      "label": "the public address left at the older file's, as the page links it",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  url: \"https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/NA_Meeting_Schedule_2026_rev._0.pdf\"\n",
+      "replace": "  url: \"https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/2026_NA_Meeting_Schedule_rev._2-3-2026.pdf\"\n",
+      "tests": [
+        "tests/web/test_coming_up_page.py"
+      ]
+    },
+    {
+      "label": "the public address left at the older file's, as the feed links it",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  url: \"https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/NA_Meeting_Schedule_2026_rev._0.pdf\"\n",
+      "replace": "  url: \"https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-02/2026_NA_Meeting_Schedule_rev._2-3-2026.pdf\"\n",
+      "tests": [
+        "tests/web/test_coming_up_feed.py"
+      ]
+    },
+    {
+      "label": "the check of this reading not recorded",
+      "file": "content/coming-up/birmingham/neighborhood-schedule.yaml",
+      "find": "  - by: \"Claude, plan birmingham-neighborhood-dates-in-2027 M2\"\n    on: 2026-12-28\n    how: \"every row compared with the saved PDF's pages and with its table as the cross-check folds it\"\n",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the README's digest changed by a digit",
+      "file": "content/coming-up/birmingham/sources/README.md",
+      "find": "`d4095019285c1ed619d7787d389591ea3b407ad6ef9c3cafaf821e5713f8ef9a`",
+      "replace": "`d4095019285c1ed619d7787d389591ea3b407ad6ef9c3cafaf821e5713f8ef9b`",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the README still says the file is printed Revised February 3, 2026",
+      "file": "content/coming-up/birmingham/sources/README.md",
+      "find": "printed \"Revised 2/18/2026\"",
+      "replace": "printed \"Revised February 3, 2026\"",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the README's read date left at November 17",
+      "file": "content/coming-up/birmingham/sources/README.md",
+      "find": "| 2026-12-28 |",
+      "replace": "| 2026-11-17 |",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the fold no longer joins a name-only row to the record above it",
+      "file": "tests/unit/test_neighborhood_schedule.py",
+      "find": "            records[-1][0] = (records[-1][0] + \" \" + cells[0]).strip()  # a name, or the rest of one\n",
+      "replace": "            pass\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the cross-check reads the table's raw rows, unfolded",
+      "file": "tests/unit/test_neighborhood_schedule.py",
+      "find": "    rows = _fold(rows)\n    page_text = _norm(page_text)\n",
+      "replace": "    page_text = _norm(page_text)\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the fold lets a row of no known shape pass",
+      "file": "tests/unit/test_neighborhood_schedule.py",
+      "find": "            raise AssertionError(f\"a table row of no known shape: {row!r}\")\n",
+      "replace": "            continue\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    },
+    {
+      "label": "the fold keeps header fragments and empty rows",
+      "file": "tests/unit/test_neighborhood_schedule.py",
+      "find": "            continue  # a header fragment, or a row with nothing in it\n",
+      "replace": "            pass\n",
+      "tests": [
+        "tests/unit/test_neighborhood_schedule.py"
+      ]
+    }
+  ]
+}

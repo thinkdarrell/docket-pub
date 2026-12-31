@@ -195,24 +195,24 @@ The read-only run, 2026-12-26, by the operator, against production with `PGOPTIO
 
 The reading: `docs/runbooks/birmingham-votes-reread-reading.md`, 134 lines, 102 `stop` and 32 `reads right`.
 
-The two statements on the member rows and the roster: not yet run.
+The two statements on the member rows and the roster: run read-only on production on 2026-12-26 (Central) by an interactive session at the operator's word, from the main checkout on merge `b0ff930`; output kept in `data/minutes_cache/reread/after-merge/member-rows-and-roster.txt`. The first printed `1856|223|18|0|O’Quinn, O’Quinn, Smitherman, Smitherman, Smitherman`, `3555|9|9|0|Hoyt, O’Quinn, Parker, Parker, Smitherman`, `4500|8|8|0|Hoyt, O’Quinn, Parker`, `5009|8|8|0|Hoyt, Lundy, Parker`, `7531|9|9|0|Hoyt, Lundy`, `9088|9|9|0|Hoyt, Parker, Smitherman` and `10296|8|8|0|Hoyt, Parker, Smitherman`: the stored rows hold the names, and none is without a member. The second printed `34|Carole Smitherman|2005-11-08|2017-11-14|f|{}`, `6|Crystal N. Smitherman|2005-11-08||t|{}`, `5|Darrell O'Quinn|2025-10-28||t|{}`, `36|Marcus Lundy|2009-11-10|2013-11-12|f|{}`, `40|Maxine Parker|2005-11-08|2009-11-10|f|{}`, `30|Steven W. Hoyt|2005-11-08|2017-11-14|f|{}` and `31|William A. Parker|2005-11-08|2017-11-14|f|{}`. The dry run's standard error names `Parker` (members 31 and 40) and `Smitherman` (members 6 and 34) as ambiguous on the days it reads them. Whether those terms are the ones served was not checked against a source; the ruling is the operator's (`D257`).
 
-Step 1, the worker's deploy: not yet run.
+Step 1, the worker's deploy: the operator said on 2026-12-26 (Central) that the worker was deployed, before step 5 was run. No session ran or observed it.
 
-Step 2, the shell: not yet run.
+Step 2, the shell: for steps 5 and 6 `echo "${PGOPTIONS:-not set}"` printed `not set`. Steps 3, 4, 7, 8 and 9 were run with `PGOPTIONS='-c default_transaction_read_only=on'` set, which the steps allow since they write nothing.
 
-Step 3, the cache, `detect`, `fetch` and the dry run: not yet run.
+Step 3, the cache, `detect`, `fetch` and the dry run: run on 2026-12-26 (Central) by the same session, in `/home/thinkdarrell/docket-pub`. `detect` began with the four lines of the read-only run and its `diff` printed nothing. `fetch` ended `meetings=78 fetched=0 cached=78 skipped=0`. The dry run ended `nothing written` and its `diff` printed nothing; no `shares its minutes with` line and no `not written` line.
 
-Step 4, the stop lines: not yet run.
+Step 4, the stop lines: the `grep` printed `102`.
 
-Step 5, the removal of clip 1219's votes: not yet run.
+Step 5, the removal of clip 1219's votes: run on 2026-12-27 about 04:26 UTC, at the operator's word ("worker is deployed, go ahead"). The listing's `diff` printed nothing. With `--apply --save` the output was the five vote lines above, `votes=5 all word for word those of clip 1152`, `rows saved to data/minutes_cache/reread/after-merge/removed-1219.json` and `removed=5`. The dry-run line again printed `votes=0, no first-writer minutes vote to remove` and `nothing written`.
 
-Step 6, the second dry run and `apply`: not yet run.
+Step 6, the second dry run and `apply`: run on 2026-12-27 about 04:27 UTC. The second dry run ended `nothing written` and its `diff` against step 3's printed nothing. `apply` on the 17 clips began `city=birmingham meetings=17`, `minutes read=17 ...`, `stored votes=246 unchanged=213 tally corrected=4 count corrected=8 text corrected=10 new votes=0`, then `rows saved to data/minutes_cache/reread/after-merge/saved.json`, then `clip 338: corrected=1`, `clip 573: corrected=1`, `clip 646: corrected=1`, `clip 685: corrected=3`, `clip 687: corrected=2`, `clip 688: corrected=2 added=0 links deactivated=1`, `clip 696: corrected=4 added=0 links deactivated=1`, `clip 837: corrected=1`, `clip 927: corrected=2`, `clip 951: corrected=1`, `clip 985: corrected=1`, `clip 1133: corrected=1`, `clip 1376: corrected=1`, `clip 2001: corrected=1` (each other line `added=0 links deactivated=0`), and last `meetings written=14 votes corrected=22 votes added=0 links deactivated=2`. Clips 230, 447 and 1025 printed no `clip` line, as expected. The same line with new file names ended `nothing to do` and wrote no `saved-2.json`. The full output is `after-merge/apply.stdout`.
 
-Step 7, `detect` again: not yet run.
+Step 7, `detect` again: began `city=birmingham votes read=10241`, `stored tally is not its own text's=114 (no Nays line of its own=12)`, `cannot tell, no context in the stored text=0`, `meetings=70`. Of the 17 meetings it lists only the 11 votes left alone (10716, 10717, 9989, 9719, 9721, 7959, 7618, 5510, 5080, 4195, 3267), each ending `its own Ayes line has no Nays line of its own`; no vote of clip 1219.
 
-Step 8, the meeting page of 2019-10-22: not yet run.
+Step 8, the meeting page of 2019-10-22: the statement printed `350|2019-10-22|0`. The operator opened `https://docket.pub/al/birmingham/meetings/350/` on 2026-12-26 (Central) and reported that it shows 0 votes recorded.
 
-Step 9, the links the next day: not yet run.
+Step 9, the links the next day: run read-only on 2026-12-27 15:32 UTC; the matcher's new links carry `created_at` 2026-12-27 15:01 UTC. The statement printed `5963|0|5|0|failed||33538|text_similarity|explicit|t`, `7554|0|8|0|failed||40901|text_similarity|explicit|f`, `7580|0|9|0|failed|1953-13|41006|structured_fact|explicit|t`, `7580|0|9|0|failed|1953-13|41018|text_similarity|explicit|f` and `7634|0|8|0|failed||41255|structured_fact|explicit|t`. Beside each `next match`: vote 7634, item 41255 by `structured_fact`, as listed; vote 5963, item 33538 `REQUEST FROM THE PUBLIC` by `text_similarity`, as listed, and not what was voted on (`D26`); vote 7554, none, as listed, its old link inactive; vote 7580, listed `none`, and the matcher linked item 41006 (`(ph) ITEM 2. A Resolution relative to the application of Tien Quoc Tr...`) by `structured_fact`, which the dry run did not foresee and nobody has read against the minutes; its old link to item 41018 is inactive.
 
 Step 10, the numbers: not yet run.

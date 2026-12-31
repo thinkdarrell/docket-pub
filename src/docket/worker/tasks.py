@@ -65,16 +65,57 @@ def _safe_run(task_name: str, fn: Callable[[], object]) -> None:
 # --- internal task implementations -------------------------------------------
 
 
+def _city_was_ingested(result) -> bool:
+    """False when an ingest returned with no meeting and an error.
+
+    ``ingest_municipality`` returns, and does not raise, for a city whose
+    site cannot be read. A visit that found no meeting and reported no
+    error is a city with nothing posted, and counts as ingested.
+    """
+    return result.meetings_found > 0 or not result.errors
+
+
+def _close_ingest(task_name: str, visited: list[str], missed: list[str]) -> None:
+    """Fail an ingest task that ingested no city; warn when it missed some.
+
+    Raising makes ``_safe_run`` ping failure. A partial failure pings
+    success, because every city shares the task's one check, and the
+    warning line names the cities missed (decision ``0173``).
+    """
+    if len(missed) == len(visited):
+        raise RuntimeError(
+            f"{task_name}: no city was ingested "
+            f"({len(missed)} of {len(visited)} not ingested: {', '.join(missed)})"
+        )
+    if missed:
+        log.warning(
+            "%s: %d of %d cities not ingested: %s",
+            task_name, len(missed), len(visited), ", ".join(missed),
+        )
+
+
 def _do_ingest_all() -> None:
     """Loop over every active municipality and run the ingest pipeline.
 
-    A failure for one city is logged but does not block the others.
+    A failure for one city is logged but does not block the others. Raises
+    ``RuntimeError`` when no city was ingested, none being active included.
     """
-    for slug in active_slugs():
+    slugs = active_slugs()
+    if not slugs:
+        raise RuntimeError("ingest_all: no city was ingested (no active municipality)")
+
+    missed: list[str] = []
+    for slug in slugs:
         try:
-            ingest_municipality(slug)
+            result = ingest_municipality(slug)
         except Exception:
             log.exception("ingest failed for %s", slug)
+            missed.append(slug)
+            continue
+        if not _city_was_ingested(result):
+            log.error("ingest read nothing for %s: %s", slug, "; ".join(result.errors))
+            missed.append(slug)
+    _close_ingest("ingest_all", slugs, missed)
 
 
 def _do_ingest_afternoon() -> None:
@@ -89,7 +130,9 @@ def _do_ingest_afternoon() -> None:
     named city that is not active is passed over. Every other city keeps
     its one visit a day, from ``ingest_all``.
 
-    A failure for one city is logged but does not block the others.
+    A failure for one city is logged but does not block the others. Raises
+    ``RuntimeError`` when no configured city was ingested: each one raised,
+    read nothing, or is not active.
     Plan `recordings-seen-the-day-posted`, M1.
     """
     slugs = config.AFTERNOON_INGEST_SLUGS
@@ -98,14 +141,17 @@ def _do_ingest_afternoon() -> None:
         return
 
     active = set(active_slugs())
+    missed: list[str] = []
     for slug in slugs:
         if slug not in active:
             log.warning("ingest_afternoon: %s is not an active municipality; skipped", slug)
+            missed.append(slug)
             continue
         try:
             result = ingest_municipality(slug)
         except Exception:
             log.exception("ingest failed for %s", slug)
+            missed.append(slug)
             continue
         log.info(
             "ingest_afternoon %s: found=%d inserted=%d updated=%d items=%d votes=%d errors=%d",
@@ -117,6 +163,10 @@ def _do_ingest_afternoon() -> None:
             result.votes_inserted,
             len(result.errors),
         )
+        if not _city_was_ingested(result):
+            log.error("ingest read nothing for %s: %s", slug, "; ".join(result.errors))
+            missed.append(slug)
+    _close_ingest("ingest_afternoon", list(slugs), missed)
 
 
 def _do_ai_items() -> None:

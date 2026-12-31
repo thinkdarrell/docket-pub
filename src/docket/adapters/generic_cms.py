@@ -50,8 +50,19 @@ class GenericCMSAdapter:
     # --- Protocol methods ---------------------------------------------------
 
     def list_meetings(self, since: date | None = None) -> list[RawMeeting]:
-        """Scrape archive pages for PDF links, group by meeting date."""
+        """Scrape archive pages for PDF links, group by meeting date.
+
+        A listing of which no archive page could be read raises
+        ``requests.RequestException``: nothing was read, so the caller must
+        not take the empty result for a city with nothing posted. A listing
+        with some pages read and some not returns what it read and warns
+        once per page that failed, because one page down must not lose the
+        bodies that were read (decision ``0173``'s rule for one city of
+        several, applied to one archive page of several). A page that
+        answers and holds no PDF link is a page that was read.
+        """
         all_links = []
+        failed: list[tuple[str, requests.RequestException]] = []
 
         for archive_url in self.archive_urls:
             logger.info("Fetching archive page: %s", archive_url)
@@ -70,9 +81,17 @@ class GenericCMSAdapter:
                 logger.info("  Found %d PDF links", len(links))
             except requests.RequestException as e:
                 logger.warning("Failed to fetch %s: %s", archive_url, e)
+                failed.append((archive_url, e))
 
             if len(self.archive_urls) > 1:
                 time.sleep(self.delay)
+
+        # No page read at all is a failed listing, not an empty one.
+        if failed and len(failed) == len(self.archive_urls):
+            raise requests.RequestException(
+                f"no archive page could be read ({len(failed)} of "
+                f"{len(self.archive_urls)} failed; last: {failed[-1][1]})"
+            )
 
         links = all_links
         logger.info("Found %d total PDF links across %d archives", len(links), len(self.archive_urls))

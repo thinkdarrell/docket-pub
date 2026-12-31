@@ -211,18 +211,20 @@ Three read-only runs on production before the merge, each made on 2026-12-28 wit
 
 The baseline of `docs/research/2026-12-26-vote-link-baseline/` (2026-12-27 04:32 UTC) is the earlier reading of the same count: 6,534 of 10,520 votes linked, 62.1%.
 
-Step 1. Run read-only on 2026-12-28 as above (the check; the baseline's `psql` line was not run that day). Not yet run again.
+Steps 1 to 6 were typed by the operator on 2026-12-28 and step 7 on 2026-12-29, on the Legion in a WSL terminal in the main checkout at the merge `c0a2772`, and pasted or shown to the directing session (Claude), which kept them in `/home/thinkdarrell/docket-pub-runs/heading-links/after-merge/` (`step6-2026-12-28.txt`, `step7-2026-12-29.txt`, beside the two save files and the listing). Where a line below says "read-only by the session", the session ran it itself with `PGOPTIONS='-c default_transaction_read_only=on'`.
 
-Step 2. Not yet run.
+Step 1. The check before the deploy, as run read-only on 2026-12-28 above: 10,520 votes, 6,537 linked (62.1%), 305 source missing, 3,678 waiting, 3,577 active links to a heading, exit 4.
 
-Step 3. Not yet run after the merge.
+Step 2. The pull request merged as `c0a2772`. The operator deployed both services; the first check after it still printed the `migration ... is not applied` line, and the operator deployed again. Read-only by the session after the second deploy: both services' latest deployment `SUCCESS` and running `c0a2772`, the web log's `All migrations applied`, and the three columns of migration 053 present. The check then printed `no item=0 (procedural=0, off_agenda=0)` with no migration line and `check: FAILED` on the heading links, as the step expects. Why the first deploy's check did not show the migration was not established.
 
-Step 4. Not yet run.
+Step 3. First line `city=birmingham links to a heading=3577 (one-to-one=1848, consent=1710, video=19, other=0) votes=2702 headings=82 meetings=763 to hide=3560 to keep=17`; `likely procedural: heading sign=669 votes, both signs=42 (proposed), heading sign only=627`; `after the hide, the daily matching would file: none=1785, resolution_number=1, item_number=0, structured_fact=23, text_similarity=22, consent block=0, has another active link=17`; `nothing written`.
 
-Step 5. Not yet run.
+Step 4. The dry run printed `to hide=3560 expected=3560`, `to keep=17 expected=17`, `nothing written; --yes writes`. The writing line printed `hidden=3560 kept as manual=17 saved=...`. Read-only by the session after it: 3,560 links inactive with `deactivated_reason` `heading`. The second run expecting `nothing to do` was not shown to the session.
 
-Step 6. Not yet run.
+Step 5. The dry run printed 23 lines `would mark procedural` and `would mark=23`; the writing line `marked=23 saved=...`.
 
-Step 7. Not yet run.
+Step 6. 2026-12-28, the baseline's `run_at_utc` 22:13:56: `votes=10520`, `linked=4685 (44.5%)`, `no item=23 (procedural=23, off_agenda=0)`, `source missing=305`, `waiting=5507`, the three faults `=0`, `check: ok`. By year the linked share ran from 74 of 405 (2010, 18.3%) to 503 of 591 (2026, 85.1%). The baseline: items with a vote 33,923 of 58,900 (57.6%); votes linked 4,685 of 10,520 (44.5%). This is the true baseline: 1,852 votes fewer than step 1's 6,537.
 
-Step 8. Not yet run.
+Step 7. 2026-12-29, after the worker's `vote_matching` (the links it made are stamped 15:00 to 15:01 UTC): `linked=4749 (45.1%)`, `no item=23`, `source missing=305`, `waiting=5443`, `an active link to a heading=0`, the two other faults `=0`, `check: ok` (the operator's run showed the baseline's tables; the check's lines are the session's read-only run of the same day). The baseline: items with a vote 33,946 of 58,900 (57.6%); votes linked 4,749 (45.1%). `linked` rose by 64, which is more than the 46 step 3's line said (1 + 23 + 22), so the step's "stop and read" applied, and the session read, read-only: the step's own query for a `structured_fact` or `text_similarity` link made after the deploy in a meeting before 2024 printed 0; the 64 votes are all Birmingham's, in 2012 (1, by `resolution_number`), 2024 (24), 2025 (30) and 2026 (9); 42 of them had a hidden heading link (`resolution_number` 1, `structured_fact` 20, `text_similarity` 21, against the line's 1, 23, 22); the other 22 had no link of any kind before, active or hidden, are of meetings of 2024 (10), 2025 (7) and 2026 (5), and were filed by `text_similarity`. Why those 22 were filed only now was not established; the likeliest cause, not checked, is that with headings no longer candidates a real item now leads where a heading led or tied before. Eight of the 22 were looked at by the session from the stored excerpt and the item's text, which cannot show whether a link is right; in two the excerpt speaks of "said ordinance" and the item is a resolution. As the step says, these are links by the rules the diagnosis found weak and are for the rematch of the later steps to make again, not for this runbook to judge.
+
+Step 8. This record, the sentence in `GOALS.md` and row `D266`, written by the session on 2026-12-29 from the files named above.

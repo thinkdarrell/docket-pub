@@ -97,6 +97,16 @@ def test_split_votes_payload_uses_minutes_over_video_and_excludes_review(seeded)
     assert payload["last_split"] == split
 
 
+def test_split_votes_payload_leaves_out_a_vote_on_a_meeting_with_no_date(seeded):
+    with db() as conn:
+        undated = briefing_seed.add_undated_meeting(conn, seeded, split=True)
+    payload = briefing.recompute_city_facts(seeded["municipality_id"])["split_votes"]
+    listed = payload["splits"] + [payload["last_split"]]
+    assert [s["vote_id"] for s in payload["splits"]] == [seeded["votes"]["split"]]
+    assert undated["vote_id"] not in [s["vote_id"] for s in listed]
+    assert "None" not in [s["meeting_date"] for s in listed]
+
+
 @pytest.mark.parametrize("seeded", [{"votes": "many_splits"}], indirect=True)
 def test_split_names_single_linked_item_and_counts_many(seeded):
     payload = briefing.recompute_city_facts(seeded["municipality_id"])["split_votes"]

@@ -38,6 +38,9 @@ meeting two days ahead; ``work_session=True`` adds a council work session
 opener's "last meeting" must pass over. ``cleanup``
 removes everything by the prefix, plus Birmingham's ``city_briefing_facts``
 rows; ``seed`` calls it first, so a run killed midway is tidied by the next.
+``add_undated_meeting`` adds to a seeded city one visible meeting that has no
+date, with one item and, as asked, a policy badge, a public transcript, or a
+split vote.
 """
 
 from __future__ import annotations
@@ -459,6 +462,44 @@ def seed(conn, *, votes: str = "split", transcript: bool | str = True, upcoming:
             _insert_badge(cur, a, city, "blight_accountability", "policy", "llm", 0.9)
     conn.commit()
     return out
+
+
+def add_undated_meeting(conn, ids: dict, *, badge: str | None = None, transcript: bool = False,
+                        split: bool = False) -> dict:
+    """Add one visible meeting with no date, and one item on it, to a seeded city.
+
+    ``ids`` is what :func:`seed` returned. The item holds $2,000,000, passes
+    the dollar check, and has ``significance_score`` 5. ``badge`` applies that
+    policy badge to it; ``transcript=True`` adds a public transcript with a
+    named speaker; ``split=True`` adds an 8 to 1 vote on it, ``MEMBER_NAY``
+    voting nay. Commits and returns ``{"meeting_id", "item_id", "vote_id"}``
+    (``vote_id`` is None without ``split``). :func:`cleanup` removes the rows.
+    """
+    city, vote_id = ids["municipality_id"], None
+    with _cur(conn) as cur:
+        roster = _roster(cur, city)
+        meeting_id = _insert_meeting(
+            cur, city, external_id="undated", title=PREFIX + "City Council Meeting (no date)",
+            meeting_date=None,
+        )
+        item_id = _insert_item(cur, meeting_id, {
+            "item_number": "9",
+            "title": PREFIX + "Undated agreement",
+            "description": "Agreement in the amount of $2,000,000.",
+            "headline": "$2 million agreement",
+            "dollars_amount": 2_000_000,
+            "topic": "contracts",
+            "significance_score": 5,
+        })
+        if badge:
+            _insert_badge(cur, item_id, city, badge, "policy", "llm", 0.9)
+        if transcript:
+            _insert_transcript(cur, meeting_id, item_id, roster, resolved_speaker=True)
+        if split:
+            vote_id = _insert_vote(cur, meeting_id, result="passed", yeas=8, nays=1,
+                                   item_ids=[item_id], roster=roster, positions={MEMBER_NAY: "nay"})
+    conn.commit()
+    return {"meeting_id": meeting_id, "item_id": item_id, "vote_id": vote_id}
 
 
 def clear_caches() -> None:
