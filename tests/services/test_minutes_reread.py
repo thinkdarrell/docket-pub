@@ -3030,3 +3030,45 @@ def test_plan_links_of_a_meeting_before_2024_keep_a_link_the_text_tiers_name(see
     assert entry["kind"] == "tally corrected"
     assert _verdicts(entry) == {named: "kept", other: "to deactivate"}
     assert entry["next_match"] is None
+
+
+# --- the number tier is paused for a city before 2024 (plan birmingham-item-text-2008-2023, M1) ---
+
+
+def test_plan_links_of_a_paused_citys_meeting_before_2024_keep_a_link_the_number_names(
+        seeded, tmp_path, monkeypatch):
+    """The link rule of the re-read is not the daily matching: it is asked without the meeting's
+    date, so the pause of the number tier (a meeting before 2024-01-01 of a city the pause
+    names) hides no link of a tally-corrected vote that the number names. The `next match` of a
+    vote left with no link foretells the daily matching and is asked with the date and the
+    city: where only the number would have named an item it says `none`."""
+    from docket.analysis import vote_matcher
+    from docket.services.minutes_reread import plan_reread
+
+    texts = {clip: _own(LONG_A, clip) for clip in ("7446", "7447")}
+    kept, _ = _seed(seeded, "7446", texts["7446"], on=date(2013, 10, 6))
+    named = _item(seeded, "7446", "1", AVONDALE, amends="1953-13")
+    other = _item(seeded, "7446", "2", SIDEWALK)
+    _link(kept, named, method="resolution_number")
+    _link(kept, other)
+    waiting, _ = _seed(seeded, "7447", texts["7447"], on=date(2013, 10, 13))
+    cited = _item(seeded, "7447", "1", AVONDALE, amends="1953-13")
+    cache = _cache(tmp_path, "cache", texts)
+
+    def read() -> tuple:
+        plan = plan_reread(SLUG, cache)
+        match = _entry(plan, waiting)["next_match"]
+        return (_verdicts(_entry(plan, kept)), _entry(plan, kept)["next_match"],
+                match if isinstance(match, str) else (match["item_id"], match["method"]),
+                _line_of(plan, waiting).rsplit("; ", 1)[1])
+
+    # The city is not one the pause names: the number names the item on both asks.
+    assert read() == ({named: "kept", other: "to deactivate"}, None, (cited, "resolution_number"),
+                      f"next match item {cited} by resolution_number")
+
+    # The pause names Birmingham; these rows are under a city of this file's own, so the set the
+    # matcher reads is given that city's slug. The attribute must exist to be replaced.
+    assert "birmingham" in vote_matcher.NUMBER_TIER_PAUSED_CITIES
+    monkeypatch.setattr(vote_matcher, "NUMBER_TIER_PAUSED_CITIES", frozenset({SLUG}))
+
+    assert read() == ({named: "kept", other: "to deactivate"}, None, "none", "next match none")

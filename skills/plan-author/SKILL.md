@@ -285,6 +285,22 @@ constrains:
    so its pill opened a silent stretch unlabelled while the plan's Purpose
    and the spec it wrote said every such link says so (all three closing
    reviewers found it; debt row `D173`).
+   When the work has code tell a call that failed from a call that found
+   nothing, by what the callee hands back (an error in a result, an
+   exception, an empty list), the research opens every implementation
+   beneath that callee, each adapter's method and not only the service
+   function that wraps them, for an `except` that logs a failure and
+   returns the empty answer, and Context says of each what a failed
+   request becomes. The acceptance then has one test that runs the real
+   callee with the network failing, for each implementation that catches;
+   a test that patches the callee shows what the new code does with the
+   result the test chose. Plan `four-debts-before-the-big-jobs` counted a
+   city as ingested when its result held no meeting and no error, from a
+   reading of `ingest_municipality` alone, and every M4 test patched that
+   function; Homewood's listing caught each failed fetch and returned no
+   meeting, so with every city's site down the task still pinged success.
+   The closing review halted on it as severe after the debt row was
+   recorded paid and deleted, and the answer was a fifth milestone.
 3. Write each candidate milestone's acceptance before its narrative.
    Acceptance is a small number of checks a different person can run or read
    and agree on: a command together with the output it prints, or a named

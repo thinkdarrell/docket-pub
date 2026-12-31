@@ -3036,3 +3036,50 @@ def test_the_listing_says_the_text_tiers_file_a_vote_of_a_meeting_of_2024(city, 
         WOULD_FILE + "none=0, resolution_number=1, item_number=0, structured_fact=1, text_similarity=1, "
         "consent block=0, has another active link=0"]
     assert _filed_after_the_hide(s) == as_before
+
+
+# --- the number tier is paused for a city before 2024 (plan birmingham-item-text-2008-2023, M1) ---
+
+
+def _pause_this_city(monkeypatch) -> None:
+    """The pause names Birmingham; these rows are under a city of the test's own, so the set
+    the matcher reads is given that city's slug. The attribute must exist to be replaced."""
+    from docket.analysis import vote_matcher
+
+    assert "birmingham" in vote_matcher.NUMBER_TIER_PAUSED_CITIES
+    monkeypatch.setattr(vote_matcher, "NUMBER_TIER_PAUSED_CITIES", frozenset({SLUG}))
+
+
+def test_the_listing_says_the_number_tier_files_no_vote_of_a_paused_citys_meeting_before_2024(
+        city, capsys, monkeypatch):
+    """For a meeting before 2024-01-01 of a city the pause names, the daily matching does not ask
+    the number tier, and the listing, which gives the matcher's one owner of the tier order the
+    city's slug, says so: the `next_match` of a vote only the number names is None. The
+    matcher, the links hidden, does what the listing said."""
+    _pause_this_city(monkeypatch)
+    with db_cursor() as cur:
+        s = _text_tier_meeting(cur, city["city_id"], "9197", date(2023, 12, 31))
+
+    assert _by_vote(_listing())[s["number"]]["next_match"] is None
+    assert _methods(s) == {"words": None, "facts": None, "number": None}
+    assert _script_main()(["list", "--city", SLUG]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert [line for line in out if line.startswith(WOULD_FILE)] == [
+        WOULD_FILE + "none=3, resolution_number=0, item_number=0, structured_fact=0, text_similarity=0, "
+        "consent block=0, has another active link=0"]
+    assert _filed_after_the_hide(s) == {"words": None, "facts": None, "number": None}
+
+
+def test_the_listing_says_the_number_tier_files_a_vote_of_a_paused_citys_meeting_of_2024(
+        city, capsys, monkeypatch):
+    """The same votes and rows in a meeting of 2024-01-01 of the paused city are foretold, and
+    filed, as before; and so is the meeting before 2024 of a city the pause does not name."""
+    _pause_this_city(monkeypatch)
+    with db_cursor() as cur:
+        s = _text_tier_meeting(cur, city["city_id"], "9198", date(2024, 1, 1))
+        other = _text_tier_meeting(cur, city["other_city_id"], "9199", date(2023, 12, 31))
+
+    as_before = {"words": "text_similarity", "facts": "structured_fact", "number": "resolution_number"}
+    assert _methods(s) == as_before
+    assert _filed_after_the_hide(s) == as_before
+    assert _filed_after_the_hide(other) == {"words": None, "facts": None, "number": "resolution_number"}

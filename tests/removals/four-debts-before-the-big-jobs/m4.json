@@ -1,0 +1,67 @@
+{
+  "tests": [
+    "tests/unit/test_worker_tasks.py"
+  ],
+  "removals": [
+    {
+      "label": "a task that ingested no city raises",
+      "file": "src/docket/worker/tasks.py",
+      "find": "    if len(missed) == len(visited):\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "a partial failure is warned",
+      "file": "src/docket/worker/tasks.py",
+      "find": "    if missed:\n        log.warning(",
+      "replace": "    if False:\n        log.warning("
+    },
+    {
+      "label": "a result with no meeting and an error is not an ingest",
+      "file": "src/docket/worker/tasks.py",
+      "find": "return result.meetings_found > 0 or not result.errors",
+      "replace": "return True"
+    },
+    {
+      "label": "a clean visit that found no meeting is an ingest",
+      "file": "src/docket/worker/tasks.py",
+      "find": "return result.meetings_found > 0 or not result.errors",
+      "replace": "return result.meetings_found > 0"
+    },
+    {
+      "label": "ingest_all counts a city that raised",
+      "file": "src/docket/worker/tasks.py",
+      "find": "            log.exception(\"ingest failed for %s\", slug)\n            missed.append(slug)\n            continue\n        if not _city_was_ingested",
+      "replace": "            log.exception(\"ingest failed for %s\", slug)\n            continue\n        if not _city_was_ingested"
+    },
+    {
+      "label": "ingest_all counts a city that read nothing",
+      "file": "src/docket/worker/tasks.py",
+      "find": "\"; \".join(result.errors))\n            missed.append(slug)\n    _close_ingest(\"ingest_all\"",
+      "replace": "\"; \".join(result.errors))\n    _close_ingest(\"ingest_all\""
+    },
+    {
+      "label": "ingest_afternoon counts a skipped name",
+      "file": "src/docket/worker/tasks.py",
+      "find": "skipped\", slug)\n            missed.append(slug)\n",
+      "replace": "skipped\", slug)\n"
+    },
+    {
+      "label": "ingest_afternoon counts a city that raised",
+      "file": "src/docket/worker/tasks.py",
+      "find": "            log.exception(\"ingest failed for %s\", slug)\n            missed.append(slug)\n            continue\n        log.info(",
+      "replace": "            log.exception(\"ingest failed for %s\", slug)\n            continue\n        log.info("
+    },
+    {
+      "label": "ingest_afternoon counts a city that read nothing",
+      "file": "src/docket/worker/tasks.py",
+      "find": "\"; \".join(result.errors))\n            missed.append(slug)\n    _close_ingest(\"ingest_afternoon\"",
+      "replace": "\"; \".join(result.errors))\n    _close_ingest(\"ingest_afternoon\""
+    },
+    {
+      "label": "no active municipality is a failure",
+      "file": "src/docket/worker/tasks.py",
+      "find": "    if not slugs:\n        raise RuntimeError(\"ingest_all: no city was ingested (no active municipality)\")\n",
+      "replace": ""
+    }
+  ]
+}

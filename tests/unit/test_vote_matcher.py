@@ -1437,6 +1437,10 @@ def _asked(text: str, number: str | None = None) -> dict:
 # A day on which every tier is asked: the shared-facts and title's-words tiers are off for a
 # meeting held before 2024-01-01 (M9, below).
 A_DAY_OF_EVERY_TIER = datetime.date(2025, 12, 9)
+# A city the pause of the resolution-number tier does not name (plan
+# `birmingham-item-text-2008-2023`, M1, at the end of this file): the tests of the tier order
+# and of the cut on the two text tiers are of every city, and ask as this one.
+A_CITY_NOT_PAUSED = "test_city"
 
 
 def test_first_tier_match_asks_the_tiers_in_their_order():
@@ -1446,7 +1450,7 @@ def test_first_tier_match_asks_the_tiers_in_their_order():
 
     def ask(vote, archived=False):
         return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=archived,
-                                meeting_date=A_DAY_OF_EVERY_TIER)
+                                meeting_date=A_DAY_OF_EVERY_TIER, city_slug=A_CITY_NOT_PAUSED)
 
     # Its number is cited by row 2 and it reads `Item 9`, row 3's: the number comes first.
     assert ask(_asked("Item 9 was called and the matter was approved.", "1969-25")) == (
@@ -1465,15 +1469,15 @@ def test_first_tier_match_does_not_ask_the_item_number_tier_of_an_archived_meeti
     from docket.analysis.vote_matcher import first_tier_match
 
     vote = _asked("Item 10 was called. a motion honoring Carol Woods Hospital and its staff")
-    day = A_DAY_OF_EVERY_TIER
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False, meeting_date=day) == (
+    asked = {"meeting_date": A_DAY_OF_EVERY_TIER, "city_slug": A_CITY_NOT_PAUSED}
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False, **asked) == (
         4, 0.7, "item_number")
     # The other tiers are asked as before: the shared fact names row 3.
-    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=True, meeting_date=day) == (
+    assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=True, **asked) == (
         3, 0.8, "structured_fact")
     # And the surnames given are the structured-fact tier's: a member named Woods is no fact.
     assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames={"Woods"}, archived=True,
-                            meeting_date=day) == (3, 0.75, "text_similarity")
+                            **asked) == (3, 0.75, "text_similarity")
 
 
 def test_first_tier_match_leaves_out_headings():
@@ -1484,13 +1488,13 @@ def test_first_tier_match_leaves_out_headings():
     vote = _asked("Item 7 was called. councilmember smith moved that the matter be approved.")
     assert _try_item_number_match(vote, FIRST_TIER_ROWS) == (1, 0.7, "item_number")
     assert first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=False,
-                            meeting_date=A_DAY_OF_EVERY_TIER) is None
+                            meeting_date=A_DAY_OF_EVERY_TIER, city_slug=A_CITY_NOT_PAUSED) is None
 
 
 def test_match_substantive_asks_first_tier_match(monkeypatch):
     """The text tiers have one owner. `_match_substantive` hands it the vote, the meeting's rows,
-    the council's surnames, whether the meeting is archived and the day it was held, and writes
-    what it answers."""
+    the council's surnames, whether the meeting is archived, the day it was held and its city's
+    slug, and writes what it answers."""
     from docket.analysis import vote_matcher
 
     mid, rows = _seed_meeting(
@@ -1500,8 +1504,8 @@ def test_match_substantive_asks_first_tier_match(monkeypatch):
     )
     asked: list[tuple] = []
 
-    def answer(vote, items, *, council_surnames, archived, meeting_date):
-        asked.append((vote["id"], sorted(item["id"] for item in items), archived, meeting_date))
+    def answer(vote, items, *, council_surnames, archived, meeting_date, city_slug):
+        asked.append((vote["id"], sorted(item["id"] for item in items), archived, meeting_date, city_slug))
         return (rows["J"], 0.5, "text_similarity")
 
     monkeypatch.setattr(vote_matcher, "first_tier_match", answer, raising=False)
@@ -1510,7 +1514,7 @@ def test_match_substantive_asks_first_tier_match(monkeypatch):
 
         result = vote_matcher.match_votes_for_meeting(mid)
 
-        assert asked == [(vid, sorted(rows.values()), True, datetime.date(2099, 1, 10))]
+        assert asked == [(vid, sorted(rows.values()), True, datetime.date(2099, 1, 10), "birmingham")]
         assert _all_links(vid) == [(rows["J"], "explicit", "text_similarity", True)]
         assert result["substantive_matched"] == 1
     finally:
@@ -1835,7 +1839,7 @@ def _ask_on(day, vote, *, archived=True, surnames=frozenset()):
     from docket.analysis.vote_matcher import first_tier_match
 
     return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(surnames), archived=archived,
-                            meeting_date=day)
+                            meeting_date=day, city_slug=A_CITY_NOT_PAUSED)
 
 
 def test_the_first_day_of_the_text_tiers_is_2024_01_01():
@@ -1864,7 +1868,9 @@ def test_first_tier_match_asks_neither_text_tier_of_a_meeting_before_2024():
     assert _ask_on(date(2024, 1, 1), facts, surnames={"Woods"}) == (3, 0.75, "text_similarity")
 
 
-def test_first_tier_match_asks_the_number_tier_of_a_meeting_of_any_year():
+def test_first_tier_match_asks_the_number_tier_of_a_meeting_of_any_year_in_a_city_not_paused():
+    """Decision `0167` left the number tier on for every year. It still is, for a city the
+    pause of that tier does not name; Birmingham before 2024 is at the end of this file."""
     from datetime import date
 
     cited = _asked("Item 9 was called and the matter was approved.", "1969-25")
@@ -1897,7 +1903,8 @@ def test_first_tier_match_must_be_given_the_meetings_date():
     from docket.analysis.vote_matcher import first_tier_match
 
     with pytest.raises(TypeError):
-        first_tier_match(_asked(CULVERTS_TEXT), FIRST_TIER_ROWS, council_surnames=set(), archived=True)
+        first_tier_match(_asked(CULVERTS_TEXT), FIRST_TIER_ROWS, council_surnames=set(), archived=True,
+                         city_slug=A_CITY_NOT_PAUSED)
 
 
 def _matched_on(day: str, text: str, *, number: str | None = None, external_id: str | None = "1931"):
@@ -1938,7 +1945,15 @@ def test_a_vote_the_shared_facts_would_file_is_not_filed_in_a_meeting_of_2015():
     assert (counted, links) == (0, [])
 
 
-def test_a_vote_whose_number_an_item_carries_is_filed_by_the_number_in_a_meeting_of_2010():
+def test_a_vote_whose_number_an_item_carries_is_filed_by_the_number_in_a_meeting_of_2010_where_not_paused(
+        monkeypatch):
+    """The cut on the two text tiers leaves the number tier on in a meeting of 2010. The rows
+    are seeded under Birmingham, which the pause of the number tier names, so the set of
+    paused cities is emptied here; with the set as it ships the same vote is not filed
+    (`test_a_vote_whose_number_an_item_carries_is_not_filed_in_a_birmingham_meeting_of_2012`)."""
+    from docket.analysis import vote_matcher
+
+    monkeypatch.setattr(vote_matcher, "NUMBER_TIER_PAUSED_CITIES", frozenset())
     counted, links, rows = _matched_on("2010-03-02", LIEN_TEXT, number="1969-10")
     assert (counted, links) == (1, [(rows["amending"], "explicit", "resolution_number", True)])
 
@@ -1952,7 +1967,7 @@ def test_match_substantive_gives_first_tier_match_the_meetings_date(monkeypatch)
 
     told: list = []
 
-    def answer(vote, items, *, council_surnames, archived, meeting_date):
+    def answer(vote, items, *, council_surnames, archived, meeting_date, city_slug):
         told.append(meeting_date)
         return None
 
@@ -1966,3 +1981,126 @@ def test_match_substantive_gives_first_tier_match_the_meetings_date(monkeypatch)
             _delete_meeting(mid)
 
     assert told == [date(2015, 6, 2), None]
+
+
+# --- The number tier is paused for Birmingham before 2024 (plan birmingham-item-text-2008-2023, M1) ---
+#
+# For a Birmingham meeting held before 2024-01-01 `first_tier_match` does not ask the
+# resolution-number tier either, so no text tier is asked of such a meeting that is a clip.
+# A meeting of 2024-01-01 or later, a meeting with no date and a meeting of another city are
+# asked the tier as before. The item rows of this section come first in the file as
+# `FIRST_TIER_ROWS` (in memory) and `OLD_ROWS` (seeded under Birmingham by `_seed_meeting`).
+
+HOLDS_THE_NUMBER = ("Item 9 was called and the matter was approved.", "1969-25")
+CITES_THE_NUMBER = (
+    "a motion that Resolution No. 1969-25, adopted by the Council on June 17, 2025, be amended. "
+    "Ayes: smith, jones Nays: None"
+)
+BY_THE_NUMBER = (2, 0.9, "resolution_number")
+
+
+def _ask_city(city_slug, day, vote, *, archived=True):
+    from docket.analysis.vote_matcher import first_tier_match
+
+    return first_tier_match(vote, FIRST_TIER_ROWS, council_surnames=set(), archived=archived,
+                            meeting_date=day, city_slug=city_slug)
+
+
+def _number_votes() -> list[dict]:
+    """A vote that holds the number row 2 cites, and a vote whose own passage cites it."""
+    return [_asked(*HOLDS_THE_NUMBER), _asked(CITES_THE_NUMBER)]
+
+
+def test_the_number_tier_pause_is_birmingham_before_2024_01_01():
+    from datetime import date
+
+    from docket.analysis.vote_matcher import NUMBER_TIER_PAUSED_BEFORE, NUMBER_TIER_PAUSED_CITIES
+
+    assert NUMBER_TIER_PAUSED_BEFORE == date(2024, 1, 1)
+    assert NUMBER_TIER_PAUSED_CITIES == frozenset({"birmingham"})
+
+
+def test_first_tier_match_does_not_ask_the_number_tier_of_a_birmingham_meeting_before_2024():
+    from datetime import date
+
+    for day in (date(2023, 12, 31), date(2012, 6, 5), date(2008, 1, 8)):
+        for vote in _number_votes():
+            assert _ask_city("birmingham", day, vote) is None, day
+    # The pause is on the number tier alone: the item-number tier of a meeting that is not a
+    # clip is asked as before, and answers.
+    reads_item_ten = _asked("Item 10 was called. the matter was approved.", "1969-25")
+    assert _ask_city("birmingham", date(2012, 6, 5), reads_item_ten, archived=False) == (4, 0.7, "item_number")
+
+
+def test_first_tier_match_asks_the_number_tier_of_a_birmingham_meeting_of_2024():
+    from datetime import date
+
+    for day in (date(2024, 1, 1), date(2024, 1, 2), date(2026, 12, 1)):
+        for vote in _number_votes():
+            assert _ask_city("birmingham", day, vote) == BY_THE_NUMBER, day
+
+
+def test_first_tier_match_asks_the_number_tier_of_a_birmingham_meeting_with_no_date():
+    """A meeting whose date is not stored is not known to be before 2024 and is asked the
+    tier, as decision `0167` has it for the two text tiers."""
+    for vote in _number_votes():
+        assert _ask_city("birmingham", None, vote) == BY_THE_NUMBER
+
+
+def test_first_tier_match_asks_the_number_tier_of_another_citys_meeting_before_2024():
+    from datetime import date
+
+    for slug in ("mobile", "test_city", "Birmingham", None):
+        for vote in _number_votes():
+            assert _ask_city(slug, date(2012, 6, 5), vote) == BY_THE_NUMBER, slug
+
+
+def test_first_tier_match_must_be_given_the_city():
+    """The city is a keyword with no default, as the meeting's date is, so that no caller is
+    left asking the paused tier by leaving it out."""
+    from datetime import date
+
+    from docket.analysis.vote_matcher import first_tier_match
+
+    with pytest.raises(TypeError):
+        first_tier_match(_asked(*HOLDS_THE_NUMBER), FIRST_TIER_ROWS, council_surnames=set(), archived=True,
+                         meeting_date=date(2025, 12, 9))
+    assert _ask_city("mobile", date(2025, 12, 9), _asked(*HOLDS_THE_NUMBER)) == BY_THE_NUMBER
+
+
+def test_a_vote_whose_number_an_item_carries_is_not_filed_in_a_birmingham_meeting_of_2012():
+    """On seeded rows, through `_match_substantive`: the same vote and the same rows on the two
+    sides of the pause. In a Birmingham meeting of 2012 nothing is written and the vote is not
+    counted as matched; in one of 2024 the number tier files it as before."""
+    from docket.analysis.vote_matcher import NUMBER_TIER_PAUSED_CITIES
+
+    assert "birmingham" in NUMBER_TIER_PAUSED_CITIES
+    for day in ("2012-06-05", "2023-12-31"):
+        counted, links, _rows = _matched_on(day, LIEN_TEXT, number="1969-10")
+        assert (counted, links) == (0, []), day
+
+    for day in ("2024-01-01", "2024-06-04"):
+        counted, links, rows = _matched_on(day, LIEN_TEXT, number="1969-10")
+        # The number comes first: the lien item's words would have named another row.
+        assert (counted, links) == (1, [(rows["amending"], "explicit", "resolution_number", True)]), day
+
+
+def test_match_substantive_gives_first_tier_match_the_meetings_city(monkeypatch):
+    """`_match_substantive` hands the owner of the tier order the slug of the meeting's city."""
+    from docket.analysis import vote_matcher
+
+    told: list = []
+
+    def answer(vote, items, *, council_surnames, archived, meeting_date, city_slug):
+        told.append(city_slug)
+        return None
+
+    monkeypatch.setattr(vote_matcher, "first_tier_match", answer)
+    mid, _rows = _seed_meeting("TEST_NUMBER_PAUSE", "2012-06-05", OLD_ROWS, external_id="1931")
+    try:
+        _insert_minutes_vote(mid, LIEN_TEXT)
+        vote_matcher.match_votes_for_meeting(mid)
+    finally:
+        _delete_meeting(mid)
+
+    assert told == ["birmingham"]
