@@ -1,0 +1,96 @@
+hold file: clips named=3: 243, 256, 1422
+
+A. As saved (M5's runs of 2026-12-31), from the plan's meeting lines; `agrees` = every line the
+   command would print for these figures stands in the saved print, and its exit status too.
+2023 meetings=27 planned=16 skipped=11 held=0 meetings to write=16 rows that would change=857 items to insert=0 unmatched=9 of 866 (1.04%) unexplained=3 (0.35%) codes=6/0/0/3 flips=0 number-only rows to change=0 merge groups=14 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (14 of 14 lines)
+2022 meetings=53 planned=48 skipped=5 held=0 meetings to write=48 rows that would change=2360 items to insert=0 unmatched=58 of 2418 (2.40%) unexplained=7 (0.29%) codes=51/0/0/7 flips=12 number-only rows to change=133 merge groups=113 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (15 of 15 lines)
+2021 meetings=52 planned=43 skipped=9 held=0 meetings to write=43 rows that would change=2245 items to insert=0 unmatched=112 of 2357 (4.75%) unexplained=15 (0.64%) codes=96/1/1/14 flips=40 number-only rows to change=57 merge groups=47 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (16 of 16 lines)
+2020 meetings=59 planned=52 skipped=7 held=0 meetings to write=51 rows that would change=2573 items to insert=0 unmatched=162 of 2812 (5.76%) unexplained=9 (0.32%) codes=153/0/2/7 flips=1 number-only rows to change=67 merge groups=63 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it agrees=yes (17 of 17 lines)
+2019 meetings=54 planned=50 skipped=4 held=0 meetings to write=50 rows that would change=3177 items to insert=0 unmatched=37 of 3214 (1.15%) unexplained=3 (0.09%) codes=32/2/1/2 flips=2 number-only rows to change=38 merge groups=43 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (14 of 14 lines)
+2018 meetings=52 planned=49 skipped=3 held=0 meetings to write=49 rows that would change=3012 items to insert=0 unmatched=50 of 3062 (1.63%) unexplained=9 (0.29%) codes=40/1/3/6 flips=2 number-only rows to change=6 merge groups=42 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (14 of 14 lines)
+2017 meetings=56 planned=48 skipped=8 held=0 meetings to write=48 rows that would change=3164 items to insert=0 unmatched=127 of 3331 (3.81%) unexplained=31 (0.93%) codes=95/1/1/30 flips=14 number-only rows to change=169 merge groups=86 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (15 of 15 lines)
+2016 meetings=53 planned=49 skipped=4 held=0 meetings to write=49 rows that would change=3169 items to insert=0 unmatched=141 of 3310 (4.26%) unexplained=16 (0.48%) codes=125/0/0/16 flips=5 number-only rows to change=42 merge groups=40 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (14 of 14 lines)
+2015 meetings=55 planned=48 skipped=7 held=0 meetings to write=47 rows that would change=2165 items to insert=0 unmatched=160 of 2354 (6.80%) unexplained=19 (0.81%) codes=138/3/0/19 flips=6 number-only rows to change=29 merge groups=41 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it agrees=yes (16 of 16 lines)
+2014 meetings=55 planned=47 skipped=8 held=0 meetings to write=47 rows that would change=2443 items to insert=0 unmatched=135 of 2589 (5.21%) unexplained=6 (0.23%) codes=125/4/0/6 flips=4 number-only rows to change=98 merge groups=37 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it agrees=yes (17 of 17 lines)
+2013 meetings=54 planned=50 skipped=4 held=0 meetings to write=50 rows that would change=2635 items to insert=0 unmatched=82 of 2724 (3.01%) unexplained=13 (0.48%) codes=63/6/0/13 flips=3 number-only rows to change=46 merge groups=50 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (16 of 16 lines)
+2012 meetings=56 planned=51 skipped=5 held=0 meetings to write=51 rows that would change=2399 items to insert=0 unmatched=55 of 2454 (2.24%) unexplained=21 (0.86%) codes=31/3/0/21 flips=1 number-only rows to change=6 merge groups=32 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (14 of 14 lines)
+2011 meetings=56 planned=47 skipped=9 held=0 meetings to write=46 rows that would change=1864 items to insert=0 unmatched=173 of 2077 (8.33%) unexplained=73 (3.51%) codes=90/10/0/73 flips=0 number-only rows to change=279 merge groups=32 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it agrees=yes (17 of 17 lines)
+2010 meetings=52 planned=50 skipped=2 held=0 meetings to write=50 rows that would change=2018 items to insert=0 unmatched=85 of 2103 (4.04%) unexplained=22 (1.05%) codes=26/37/0/22 flips=6 number-only rows to change=1819 merge groups=48 withheld=0 dry-run exit=0 apply=not stopped agrees=yes (14 of 14 lines)
+2009 meetings=54 planned=48 skipped=6 held=0 meetings to write=47 rows that would change=2018 items to insert=0 unmatched=190 of 2219 (8.56%) unexplained=12 (0.54%) codes=139/39/0/12 flips=9 number-only rows to change=1981 merge groups=44 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it agrees=yes (18 of 18 lines)
+2008 meetings=47 planned=36 skipped=11 held=0 meetings to write=36 rows that would change=1350 items to insert=0 unmatched=204 of 1625 (12.55%) unexplained=59 (3.63%) codes=113/32/19/40 flips=35 number-only rows to change=1287 merge groups=39 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it agrees=yes (18 of 18 lines)
+
+B. With the hold file (computed; no run has printed these). Only the years that hold a named clip differ.
+2023 meetings=27 planned=16 skipped=11 held=0 meetings to write=16 rows that would change=857 items to insert=0 unmatched=9 of 866 (1.04%) unexplained=3 (0.35%) codes=6/0/0/3 flips=0 number-only rows to change=0 merge groups=14 withheld=0 dry-run exit=0 apply=not stopped [as saved]
+2022 meetings=53 planned=48 skipped=5 held=0 meetings to write=48 rows that would change=2360 items to insert=0 unmatched=58 of 2418 (2.40%) unexplained=7 (0.29%) codes=51/0/0/7 flips=12 number-only rows to change=133 merge groups=113 withheld=0 dry-run exit=0 apply=not stopped [as saved]
+2021 meetings=52 planned=42 skipped=10 held=1 meetings to write=42 rows that would change=2202 items to insert=0 unmatched=104 of 2306 (4.51%) unexplained=7 (0.30%) codes=96/1/0/7 flips=4 number-only rows to change=57 merge groups=47 withheld=0 dry-run exit=0 apply=not stopped [DIFFERS: held clips 1422]
+2020 meetings=59 planned=52 skipped=7 held=0 meetings to write=51 rows that would change=2573 items to insert=0 unmatched=162 of 2812 (5.76%) unexplained=9 (0.32%) codes=153/0/2/7 flips=1 number-only rows to change=67 merge groups=63 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it [as saved]
+2019 meetings=54 planned=50 skipped=4 held=0 meetings to write=50 rows that would change=3177 items to insert=0 unmatched=37 of 3214 (1.15%) unexplained=3 (0.09%) codes=32/2/1/2 flips=2 number-only rows to change=38 merge groups=43 withheld=0 dry-run exit=0 apply=not stopped [as saved]
+2018 meetings=52 planned=49 skipped=3 held=0 meetings to write=49 rows that would change=3012 items to insert=0 unmatched=50 of 3062 (1.63%) unexplained=9 (0.29%) codes=40/1/3/6 flips=2 number-only rows to change=6 merge groups=42 withheld=0 dry-run exit=0 apply=not stopped [as saved]
+2017 meetings=56 planned=48 skipped=8 held=0 meetings to write=48 rows that would change=3164 items to insert=0 unmatched=127 of 3331 (3.81%) unexplained=31 (0.93%) codes=95/1/1/30 flips=14 number-only rows to change=169 merge groups=86 withheld=0 dry-run exit=0 apply=not stopped [as saved]
+2016 meetings=53 planned=49 skipped=4 held=0 meetings to write=49 rows that would change=3169 items to insert=0 unmatched=141 of 3310 (4.26%) unexplained=16 (0.48%) codes=125/0/0/16 flips=5 number-only rows to change=42 merge groups=40 withheld=0 dry-run exit=0 apply=not stopped [as saved]
+2015 meetings=55 planned=48 skipped=7 held=0 meetings to write=47 rows that would change=2165 items to insert=0 unmatched=160 of 2354 (6.80%) unexplained=19 (0.81%) codes=138/3/0/19 flips=6 number-only rows to change=29 merge groups=41 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it [as saved]
+2014 meetings=55 planned=47 skipped=8 held=0 meetings to write=47 rows that would change=2443 items to insert=0 unmatched=135 of 2589 (5.21%) unexplained=6 (0.23%) codes=125/4/0/6 flips=4 number-only rows to change=98 merge groups=37 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it [as saved]
+2013 meetings=54 planned=50 skipped=4 held=0 meetings to write=50 rows that would change=2635 items to insert=0 unmatched=82 of 2724 (3.01%) unexplained=13 (0.48%) codes=63/6/0/13 flips=3 number-only rows to change=46 merge groups=50 withheld=0 dry-run exit=0 apply=not stopped [as saved]
+2012 meetings=56 planned=51 skipped=5 held=0 meetings to write=51 rows that would change=2399 items to insert=0 unmatched=55 of 2454 (2.24%) unexplained=21 (0.86%) codes=31/3/0/21 flips=1 number-only rows to change=6 merge groups=32 withheld=0 dry-run exit=0 apply=not stopped [as saved]
+2011 meetings=56 planned=47 skipped=9 held=0 meetings to write=46 rows that would change=1864 items to insert=0 unmatched=173 of 2077 (8.33%) unexplained=73 (3.51%) codes=90/10/0/73 flips=0 number-only rows to change=279 merge groups=32 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it [as saved]
+2010 meetings=52 planned=50 skipped=2 held=0 meetings to write=50 rows that would change=2018 items to insert=0 unmatched=85 of 2103 (4.04%) unexplained=22 (1.05%) codes=26/37/0/22 flips=6 number-only rows to change=1819 merge groups=48 withheld=0 dry-run exit=0 apply=not stopped [as saved]
+2009 meetings=54 planned=48 skipped=6 held=0 meetings to write=47 rows that would change=2018 items to insert=0 unmatched=190 of 2219 (8.56%) unexplained=12 (0.54%) codes=139/39/0/12 flips=9 number-only rows to change=1981 merge groups=44 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it [as saved]
+2008 meetings=47 planned=34 skipped=13 held=2 meetings to write=34 rows that would change=1299 items to insert=0 unmatched=196 of 1566 (12.52%) unexplained=52 (3.32%) codes=113/31/19/33 flips=7 number-only rows to change=1236 merge groups=37 withheld=0 dry-run exit=4 apply=refused without --allow-explained, allowed with it [DIFFERS: held clips 256, 243]
+
+C. The lines the command would print with the hold file, for each year that differs (computed).
+-- 2021
+   city=birmingham window=2021-01-01..2021-12-31 meetings=52
+   planned=42 skipped=10
+   rows by outcome: pdf_row=0 not_an_item=499 not_in_pdf=96 addendum_bare=0 matched_number_only=57 matched_text=2145 text_differs=6 tail_differs=2
+   rows that would change=2202 (2021=2202)
+   items to insert=0
+   unmatched=104 of 2306 rows with a marker (4.51%)
+   merge groups=47 rows a merge would retire=52
+   unexplained=7 of 2306 rows with a marker (0.30%)
+   year 2021: rows by code: addendum=96 clerk_note=1 gap=0 differs=7
+   year 2021: is_consent flips=4
+   agenda-file flags: same_as_minutes=1 reads_as_minutes=1 little_text=1 date_differs=0
+   number-only guard: version_mismatch meetings=0 number-only rows withheld=0 of 2306 rows with a marker (0.00%) meetings with one shifted row=0
+   skipped, agenda file is the minutes=1
+   skipped, held by ruling=1
+   skipped, no marker found in the text=1
+   skipped, no stored items=6
+   skipped, number twice in PDF=1
+   agenda-file flag same_as_minutes: clip 1434
+   agenda-file flag reads_as_minutes: clip 1434
+   agenda-file flag little_text: clip 1456
+   --hold-clips: clips named=3 meetings held by ruling=1
+-- 2008
+   city=birmingham window=2008-01-01..2008-12-31 meetings=47
+   planned=34 skipped=13
+   rows by outcome: pdf_row=0 not_an_item=509 not_in_pdf=131 addendum_bare=1 matched_number_only=1296 matched_text=74 text_differs=62 tail_differs=2
+   rows that would change=1299 (2008=1299)
+   items to insert=0
+   unmatched=196 of 1566 rows with a marker (12.52%)
+   merge groups=37 rows a merge would retire=45
+   unexplained=52 of 1566 rows with a marker (3.32%)
+   year 2008: rows by code: addendum=113 clerk_note=31 gap=19 differs=33
+   year 2008: is_consent flips=7
+   agenda-file flags: same_as_minutes=0 reads_as_minutes=0 little_text=0 date_differs=0
+   number-only guard: version_mismatch meetings=0 number-only rows withheld=0 of 1566 rows with a marker (0.00%) meetings with one shifted row=0
+   skipped, fetch failed=1
+   skipped, held by ruling=2
+   skipped, no agenda=1
+   skipped, no stored items=4
+   skipped, number twice in PDF=1
+   skipped, unmatched share above 25%=4
+   STOP: unmatched share 12.52% is above 5%
+   --hold-clips: clips named=3 meetings held by ruling=2
+
+D. Does the hold move any year across a line?
+years whose stop, allowed or guard-hold outcome differs with the hold file: none
+years over the 5% raw line with the hold file: [2008, 2009, 2011, 2014, 2015, 2020]
+of them, unexplained share at or under 5% (an apply with --allow-explained writes): [2008, 2009, 2011, 2014, 2015, 2020]
+all years, as saved: meetings=835 planned=732 meetings to write=728 rows that would change=37449 items to insert=0 flips=140
+all years, with the hold file: meetings=835 planned=729 meetings to write=725 rows that would change=37355 items to insert=0 flips=76
+
+E. Pages for the two pauses (production ids from the saved plans; ids, dates and clips only).
+2023 2023-04-25 clip 1661 meeting 156 rows to change=69; three rows matched by its words: items 7038, 7039, 7040
+2011 2011-12-27 clip 562 meeting 785 rows to change=37; three rows a bare number, matched by number alone: items 46918, 46921, 46922
+2011 2011-12-27 clip 562 meeting 785 rows to change=37; three rows matched by its words: items 46919, 46920, 46948
+description bytes to add, per year as M5's runs printed it: 2023=561524, 2022=2241656, 2021=2319714, 2020=2633593, 2019=3051680, 2018=2945947, 2017=2921364, 2016=1903607, 2015=1849523, 2014=2398267, 2013=2725949, 2012=2712198, 2011=2107585, 2010=2369894, 2009=2475592, 2008=1916363; all=37134456
