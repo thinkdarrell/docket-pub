@@ -15,6 +15,14 @@ consent vote is seeded hidden too, and the apply leaves it alone and writes the 
 row is stored under a city of this file's own and deleted after. The service's
 names are imported inside each test, so the file collects before the service exists. Runs in the
 services tier (DATABASE_URL names docket_test_*).
+
+M2b of the plan splits the state of a vote whose active link the matcher does not confirm in three,
+and the fixture `differing` seeds one meeting of 2018 per state, each clip 980's text and items again
+under its own clip: `9101`, whose links the matcher proposes nothing for (`unconfirmed`); `9102`,
+whose one-to-one links the text rule and the case-number rule would each replace (`contradicted`);
+and `9103`, whose consent agenda's vote is linked to three of the 69 items its `consent_section`
+proposal names, to one other item and to a heading, and whose vote 2 carries two consent links the
+text rule would replace with one item (`consent_differs`, read item by item in the queue).
 """
 
 from __future__ import annotations
@@ -42,7 +50,15 @@ CONFIRMED_VOTE, CONTRADICTED_VOTE, RULED_VOTE, HIDDEN_VOTE = 3, 4, 17, 11
 FIRST_CONSENT_ITEM = 31555      # the first of the consent vote's 69 items; its pair is seeded hidden
 SEEDED_LINKS = 4                # the confirmed, the contradicted, and the two hidden pairs
 LINE_KEYS = ("vote_id", "clip", "meeting_date", "index", "role", "unit_vote_id", "state", "method", "item_ids",
-             "printed_numbers", "evidence", "reason", "candidates", "neighbours", "existing")
+             "printed_numbers", "evidence", "reason", "candidates", "neighbours", "existing",
+             "only_in_links", "only_in_proposal", "in_both")
+QUEUE_KEYS = (*LINE_KEYS, "asks", "side")
+
+# M2b: the three meetings of 2018 in `differing`, one per state of a link the matcher does not confirm.
+UNCONFIRMED_CLIP, CONTRADICTED_CLIP, CONSENT_CLIP = "9101", "9102", "9103"
+LINKED_CONSENT_ITEMS = (31555, 31556, 31557)   # three of the consent vote's 69 items, printed 4, 14 and 16
+OTHER_ITEM = 31636                              # printed 5: an item no proposal of the linked votes names
+SECOND_OTHER_ITEM = 31639                       # printed 9
 
 
 # --- rows -----------------------------------------------------------------------------------------
@@ -94,12 +110,12 @@ def _vote(cur, meeting_id: int, external_id: str, *, source="minutes_text", colu
 
 
 def _link(cur, vote_id: int, item_id: int, *, method="text_similarity", manual=False, active=True,
-          reason=None) -> int:
+          reason=None, association="explicit") -> int:
     cur.execute(
         """INSERT INTO vote_agenda_items (vote_id, agenda_item_id, association_type, match_method,
                                           match_confidence, provisional, is_manual, is_active, deactivated_reason)
-           VALUES (%s, %s, 'explicit', %s, 0.75, FALSE, %s, %s, %s) RETURNING id""",
-        (vote_id, item_id, method, manual, active, reason),
+           VALUES (%s, %s, %s, %s, 0.75, FALSE, %s, %s, %s) RETURNING id""",
+        (vote_id, item_id, association, method, manual, active, reason),
     )
     return cur.fetchone()["id"]
 
@@ -166,6 +182,45 @@ def seeded(tmp_path):
                                                                     "vote_role": "adoption"})
     yield s
     _delete_city()
+
+
+@pytest.fixture
+def differing(seeded):
+    """Three meetings of 2018 under the test's city, each clip 980's text and items again, seeded with the
+    links the matcher does not confirm: `9101` `unconfirmed`, `9102` `contradicted`, `9103` `consent_differs`
+    (the module docstring). Yields `seeded` with `differing` added: per clip the meeting id, the items
+    (the fixture's id -> the stored row's id), the votes, and for `9103` the heading row's id."""
+    s = seeded
+    text, fixture_items = s["text"], s["fixture_items"]
+    d: dict = {}
+    with db_cursor() as cur:
+        for n, clip in enumerate((UNCONFIRMED_CLIP, CONTRADICTED_CLIP, CONSENT_CLIP)):
+            (s["cache"] / f"minutes-{clip}.txt").write_text(text, encoding="utf-8")
+            m = _meeting(cur, s["city_id"], clip, date(2018, 1, 9 + 7 * n))
+            items = {item["item_id"]: _item(cur, m, item["title"], description=item["description"],
+                                            number=item["printed_number"], consent=item["is_consent"])
+                     for item in fixture_items}
+            d[clip] = {"meeting_id": m, "items": items, "votes": _store_votes(cur, m, clip, text)}
+        u, c, k = d[UNCONFIRMED_CLIP], d[CONTRADICTED_CLIP], d[CONSENT_CLIP]
+        # 9101: a vote the matcher finds no candidate for, and the procedural vote, each linked (the second by hand).
+        _link(cur, u["votes"][18], u["items"][OTHER_ITEM])
+        _link(cur, u["votes"][PROCEDURAL_VOTE], u["items"][OTHER_ITEM], manual=True)
+        # 9102: one-to-one links the text rule (vote 2) and the case-number rule (vote 1) would each replace.
+        _link(cur, c["votes"][2], c["items"][OTHER_ITEM])
+        _link(cur, c["votes"][CASE_VOTE], c["items"][TEXT_VOTES[2]])
+        # 9103: the consent agenda's vote linked to three of its 69 items, to one other item and to a heading, the
+        # links `explicit` (so the vote's role alone makes it consent_differs); vote 2, an adoption the text rule
+        # links to one item, linked to two others as the daily matcher's consent tiers link (consent_named).
+        for item in LINKED_CONSENT_ITEMS:
+            _link(cur, k["votes"][CONSENT_VOTE], k["items"][item], method="consent_block_named")
+        _link(cur, k["votes"][CONSENT_VOTE], k["items"][CASE_ITEM], method="consent_block_default")
+        k["heading"] = _item(cur, k["meeting_id"], "CONSENT AGENDA")
+        _link(cur, k["votes"][CONSENT_VOTE], k["heading"], method="consent_block_default")
+        _link(cur, k["votes"][2], k["items"][OTHER_ITEM], method="consent_enumerated", association="consent_named")
+        _link(cur, k["votes"][2], k["items"][SECOND_OTHER_ITEM], method="consent_enumerated",
+              association="consent_named")
+    s["differing"] = d
+    return s
 
 
 def _plan(s, **kwargs) -> dict:
@@ -243,6 +298,8 @@ def test_the_plan_puts_each_vote_of_the_meeting_in_its_state(seeded):
     assert lines[CONTRADICTED_VOTE]["item_ids"] == [items[AMOUNT_VOTES[CONTRADICTED_VOTE]]]
     assert lines[CONTRADICTED_VOTE]["existing"] == [{"item_id": items[CASE_ITEM], "method": "text_similarity",
                                                      "is_manual": True}]
+    assert (lines[CONTRADICTED_VOTE]["only_in_links"], lines[CONTRADICTED_VOTE]["only_in_proposal"],
+            lines[CONTRADICTED_VOTE]["in_both"]) == ([], [], [])
     # A hidden pair is no active link; a vote whose every pair is hidden is listed, not planned.
     hidden = lines[HIDDEN_VOTE]
     assert (hidden["state"], hidden["reason"], hidden["method"], hidden["item_ids"], hidden["existing"]) == (
@@ -272,16 +329,19 @@ def test_the_plan_counts_each_year_and_the_whole(seeded):
     plan = _plan(s)
     year = plan["years"]["2016"]
     assert (year["meetings"], year["read"], year["votes"], year["linked_before"], year["video"]) == (1, 1, 22, 2, 1)
-    assert year["states"] == {"no_item_ruled": 1, "confirmed": 1, "contradicted": 1, "new_link": 6,
-                              "suggestion": 7, "no_item_suggestion": 1, "unlinked": 5}
+    assert year["states"] == {"no_item_ruled": 1, "confirmed": 1, "unconfirmed": 0, "contradicted": 1,
+                              "consent_differs": 0, "new_link": 6, "suggestion": 7, "no_item_suggestion": 1,
+                              "unlinked": 5}
     assert year["new_link_by_method"] == {"consent_section": 1, "case_number": 1, "text": 4}
     assert {m: n for m, n in year["suggestion_by_method"].items() if n} == {"amount": 7}
     assert {r: n for r, n in year["unlinked_by_reason"].items() if n} == {"no_candidate": 1, "thin_text": 2,
                                                                           "no_passage": 1, "hidden_pair": 1}
     assert (year["contradicted_manual"], year["new_rows"], year["would_link"]) == (1, 74, 36.4)
+    assert (year["unconfirmed_manual"], year["consent_differs_manual"], year["consent_differs_items"]) == (0, 0, 0)
     assert figures_line("year=2016", year) == (
         "year=2016 meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 new_link=6 (consent_section=1 "
-        "case_number=1 text=4) confirmed=1 contradicted=1 (manual=1) suggestion=7 (amount=7) no_item_suggestion=1 "
+        "case_number=1 text=4) confirmed=1 unconfirmed=0 (manual=0) contradicted=1 (manual=1) consent_differs=0 "
+        "(manual=0 items=0) suggestion=7 (amount=7) no_item_suggestion=1 "
         "unlinked=5 (no_candidate=1 thin_text=2 no_passage=1 hidden_pair=1) video=1 held=0 would_link=36.4%")
     # 2017: the meeting with no item and the meeting with no cached text.
     later = plan["years"]["2017"]
@@ -353,8 +413,9 @@ def test_the_queue_lists_the_votes_left_in_the_line_shape_the_rulings_plan_reads
     assert [p.name for p in paths] == ["queue-2016.jsonl", "queue-2017.jsonl"]
     lines = [json.loads(line) for line in paths[0].read_text(encoding="utf-8").splitlines()]
     assert len(lines) == 14          # 7 suggestions, 1 no-item suggestion, 5 unlinked, 1 contradicted
-    assert all(tuple(line) == LINE_KEYS for line in lines)
+    assert all(tuple(line) == QUEUE_KEYS for line in lines)
     assert {line["state"] for line in lines} == {"suggestion", "no_item_suggestion", "unlinked", "contradicted"}
+    assert all(line["asks"] is None and line["side"] is None for line in lines)
     assert [line["index"] for line in lines if line["index"] is not None] == sorted(
         line["index"] for line in lines if line["index"] is not None)
     later = [json.loads(line) for line in paths[1].read_text(encoding="utf-8").splitlines()]
@@ -362,6 +423,131 @@ def test_the_queue_lists_the_votes_left_in_the_line_shape_the_rulings_plan_reads
     # Written over, not appended.
     write_queue(plan, tmp_path / "queue")
     assert len(paths[0].read_text(encoding="utf-8").splitlines()) == 14
+
+
+# --- M2b: the links the matcher does not confirm, one meeting per state --------------------------
+
+
+def _numbers_of(s, clip: str) -> dict[int, str]:
+    """The stored row's id -> the printed number, for a meeting of `differing`."""
+    items = s["differing"][clip]["items"]
+    return {items[item["item_id"]]: item["printed_number"] for item in s["fixture_items"]}
+
+
+def test_a_link_the_matcher_proposes_nothing_for_is_unconfirmed(differing):
+    s, u = differing, differing["differing"][UNCONFIRMED_CLIP]
+    plan = _plan(s, clips=[UNCONFIRMED_CLIP])
+    lines = _by_index(plan, UNCONFIRMED_CLIP)
+    no_candidate, procedural = lines[18], lines[PROCEDURAL_VOTE]
+    assert (no_candidate["state"], no_candidate["method"], no_candidate["reason"], no_candidate["item_ids"]) == (
+        "unconfirmed", None, "no_candidate", [])
+    assert no_candidate["existing"] == [{"item_id": u["items"][OTHER_ITEM], "method": "text_similarity",
+                                         "is_manual": False}]
+    assert (procedural["state"], procedural["reason"], procedural["method"]) == ("unconfirmed", "procedural", None)
+    assert procedural["existing"][0]["is_manual"] is True
+    assert {line["state"] for line in lines.values()} == {"unconfirmed", "new_link", "suggestion", "unlinked"}
+    year = plan["years"]["2018"]
+    assert (year["states"]["unconfirmed"], year["unconfirmed_manual"], year["states"]["contradicted"],
+            year["states"]["consent_differs"], year["states"]["confirmed"], year["linked_before"]) == (2, 1, 0, 0, 0, 2)
+
+
+def test_a_one_to_one_link_the_matcher_would_replace_is_contradicted(differing):
+    s, c = differing, differing["differing"][CONTRADICTED_CLIP]
+    plan = _plan(s, clips=[CONTRADICTED_CLIP])
+    lines = _by_index(plan, CONTRADICTED_CLIP)
+    text, case = lines[2], lines[CASE_VOTE]
+    assert (text["state"], text["method"], text["item_ids"]) == ("contradicted", "text", [c["items"][TEXT_VOTES[2]]])
+    assert text["existing"] == [{"item_id": c["items"][OTHER_ITEM], "method": "text_similarity", "is_manual": False}]
+    assert (case["state"], case["method"], case["item_ids"], [link["item_id"] for link in case["existing"]]) == (
+        "contradicted", "case_number", [c["items"][CASE_ITEM]], [c["items"][TEXT_VOTES[2]]])
+    assert (text["only_in_links"], text["only_in_proposal"], text["in_both"]) == ([], [], [])
+    year = plan["years"]["2018"]
+    assert (year["states"]["contradicted"], year["contradicted_manual"], year["states"]["unconfirmed"],
+            year["states"]["consent_differs"], year["states"]["new_link"]) == (2, 0, 0, 0, 5)
+    # Neither is planned: the apply writes nothing for a vote with an active link.
+    assert {w["vote_id"] for w in plan["meetings"][0]["writes"]} == {c["votes"][i] for i in (CONSENT_VOTE, 11, 12, 14, 15)}
+
+
+def test_a_consent_vote_whose_links_differ_from_its_proposal_is_consent_differs_item_by_item(differing):
+    s, k = differing, differing["differing"][CONSENT_CLIP]
+    items, number_of = k["items"], _numbers_of(s, CONSENT_CLIP)
+    position_of = {items[item["item_id"]]: item["position"] for item in s["fixture_items"]}
+    plan = _plan(s, clips=[CONSENT_CLIP])
+    lines = _by_index(plan, CONSENT_CLIP)
+    consent = lines[CONSENT_VOTE]
+    assert (consent["state"], consent["method"], len(consent["item_ids"]), len(consent["existing"])) == (
+        "consent_differs", "consent_section", 69, 5)
+    # The heading's link is left aside; the one other item is only in the links; the three are in both.
+    assert consent["only_in_links"] == [{"item_id": items[CASE_ITEM], "printed_number": "1"}]
+    assert consent["in_both"] == [{"item_id": items[i], "printed_number": number_of[items[i]]} for i in LINKED_CONSENT_ITEMS]
+    assert len(consent["only_in_proposal"]) == 66
+    assert {e["item_id"] for e in consent["only_in_proposal"]} | {e["item_id"] for e in consent["in_both"]} == set(
+        consent["item_ids"])
+    assert all(e["printed_number"] == number_of[e["item_id"]] for e in consent["only_in_proposal"])
+    positions = [position_of[e["item_id"]] for e in consent["only_in_proposal"]]
+    assert positions == sorted(positions)
+    # An adoption whose links are the consent tiers' is read the same way.
+    adoption = lines[2]
+    assert (adoption["state"], adoption["method"], adoption["item_ids"]) == ("consent_differs", "text",
+                                                                              [items[TEXT_VOTES[2]]])
+    assert adoption["only_in_links"] == [{"item_id": items[OTHER_ITEM], "printed_number": "5"},
+                                         {"item_id": items[SECOND_OTHER_ITEM], "printed_number": "9"}]
+    assert adoption["only_in_proposal"] == [{"item_id": items[TEXT_VOTES[2]], "printed_number": "2"}]
+    assert adoption["in_both"] == []
+    year = plan["years"]["2018"]
+    assert (year["states"]["consent_differs"], year["consent_differs_items"], year["consent_differs_manual"],
+            year["states"]["contradicted"], year["states"]["unconfirmed"], year["states"]["confirmed"]) == (
+        2, 70, 0, 0, 0, 0)
+    assert plan["meetings"][0]["writes"] and all(w["vote_id"] not in (k["votes"][CONSENT_VOTE], k["votes"][2])
+                                                 for w in plan["meetings"][0]["writes"])
+
+
+def test_the_queue_gives_a_consent_differs_vote_one_line_per_differing_item(differing, tmp_path, capsys):
+    from docket.services.vote_passage_rematch import write_queue
+
+    s, k = differing, differing["differing"][CONSENT_CLIP]
+    number_of = _numbers_of(s, CONSENT_CLIP)
+    plan = _plan(s, years=[2018])
+    paths = write_queue(plan, tmp_path / "queue")
+    assert [p.name for p in paths] == ["queue-2018.jsonl"]
+    lines = [json.loads(line) for line in paths[0].read_text(encoding="utf-8").splitlines()]
+    # 27 suggestions, 2 no-item suggestions, 11 unlinked, 2 unconfirmed, 2 contradicted, and 70 per-item lines.
+    assert len(lines) == 114
+    assert all(tuple(line) == QUEUE_KEYS for line in lines)
+    consent = [line for line in lines if line["vote_id"] == k["votes"][CONSENT_VOTE]]
+    assert len(consent) == 67 and all(line["state"] == "consent_differs" and line["index"] == 0 for line in consent)
+    assert [(line["side"], line["asks"], line["item_ids"], line["printed_numbers"]) for line in consent
+            if line["side"] == "links"] == [("links", "1", [k["items"][CASE_ITEM]], ["1"])]
+    proposal = [line for line in consent if line["side"] == "proposal"]
+    assert len(proposal) == 66
+    assert all(len(line["item_ids"]) == 1 and line["asks"] == line["printed_numbers"][0] == number_of[line["item_ids"][0]]
+               for line in proposal)
+    assert {line["item_ids"][0] for line in proposal} == {e["item_id"] for e in consent[0]["only_in_proposal"]}
+    # The items in both are asked about nowhere; every line of the vote carries the whole comparison and every link.
+    assert not any(line["item_ids"][0] in {e["item_id"] for e in line["in_both"]} for line in consent)
+    assert all(len(line["existing"]) == 5 and len(line["in_both"]) == 3 and line["method"] == "consent_section"
+               for line in consent)
+    adoption = [line for line in lines if line["vote_id"] == k["votes"][2]]
+    assert [(line["side"], line["asks"]) for line in adoption] == [("links", "5"), ("links", "9"), ("proposal", "2")]
+    # Every other line asks nothing; the unconfirmed and the contradicted votes have one line each.
+    others = [line for line in lines if line["state"] != "consent_differs"]
+    assert len(others) == 44 and all(line["asks"] is None and line["side"] is None for line in others)
+    assert sum(line["state"] == "unconfirmed" for line in others) == 2
+    assert sum(line["state"] == "contradicted" for line in others) == 2
+    # The script counts the lines the readers get, the per-item lines included.
+    code = _main()(["--city", SLUG, "--cache", str(s["cache"]), "--year", "2018", "--queue", str(tmp_path / "q2")])
+    assert code == 0 and f"queue: 1 files in {tmp_path / 'q2'} (114 lines)" in capsys.readouterr().out
+
+
+def test_the_figures_line_carries_the_three_states(differing):
+    from docket.services.vote_passage_rematch import figures_line
+
+    plan = _plan(differing, years=[2018])
+    assert figures_line("year=2018", plan["years"]["2018"]) == (
+        "year=2018 meetings=3 read=3 votes=63 linked_before=6 no_item_ruled=0 new_link=17 (consent_section=2 "
+        "case_number=2 text=13) confirmed=0 unconfirmed=2 (manual=1) contradicted=2 (manual=0) consent_differs=2 "
+        "(manual=0 items=70) suggestion=27 (amount=27) no_item_suggestion=2 unlinked=11 (no_candidate=5 thin_text=6) "
+        "video=0 held=0 would_link=36.5%")
 
 
 # --- the apply ------------------------------------------------------------------------------------
