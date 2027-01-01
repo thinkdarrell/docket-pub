@@ -64,6 +64,7 @@ MIGRATIONS = [
     "docket.migrations.051_mobile_youtube_channel",
     "docket.migrations.052_agenda_item_redirects",
     "docket.migrations.053_vote_link_reasons",
+    "docket.migrations.054_vote_passages",
 ]
 
 
