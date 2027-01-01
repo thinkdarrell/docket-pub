@@ -951,13 +951,14 @@ def _importers(module: str) -> set[str]:
 
 def test_only_the_pilots_service_imports_the_matcher_and_beside_it_only_the_daily_adapter_the_reader():
     assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py"}
-    # The matcher reads the reader's `VotePassage`, and the Granicus adapter asks `passage_columns`
+    # The matcher reads the reader's `VotePassage`; the Granicus adapter asks `passage_columns`
     # once a meeting so that each new vote is stored with its own passage, caption, motion,
     # declaration, role and the vote that opened its document (plan `birmingham-vote-passages`,
-    # M2); nothing else reads the reader until that plan's M3 gives the re-read its backfill.
+    # M2); and the re-read asks the same function, beside `read_passages` for its figures, for
+    # the backfill of the votes stored before (that plan's M3). Nothing else reads the reader.
     assert _importers("docket.analysis.vote_passage") == {
         "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py",
-        "src/docket/adapters/granicus.py"}
+        "src/docket/adapters/granicus.py", "src/docket/services/minutes_reread.py"}
 
 
 def test_only_the_pilots_script_imports_the_pilots_service():

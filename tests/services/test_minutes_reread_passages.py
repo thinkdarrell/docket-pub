@@ -203,7 +203,12 @@ def _script_main():
 
 
 def test_the_plan_pairs_each_vote_by_text_and_gives_it_the_readers_columns_and_its_unit(seeded, tmp_path, monkeypatch):
-    from docket.services.minutes_reread import BY_TEXT, PASSAGE_COLUMNS, READ, plan_passages
+    from docket.services.minutes_reread import (
+        BY_TEXT,
+        PASSAGE_COLUMNS,
+        READ,
+        plan_passages,
+    )
 
     text = _text()
     ids = _seed(seeded, CLIP, text, on=ON)
@@ -258,7 +263,12 @@ def test_the_plan_pairs_each_vote_by_text_and_gives_it_the_readers_columns_and_i
 
 def test_a_meeting_with_no_cached_text_no_minutes_link_or_another_days_minutes_is_listed_and_not_read(seeded, tmp_path):
     from docket.services.minutes_reread import (
-        NO_CACHED_TEXT, NO_MINUTES_LINK, READ, SHARES_ITS_MINUTES, UnknownCity, plan_passages,
+        NO_CACHED_TEXT,
+        NO_MINUTES_LINK,
+        READ,
+        SHARES_ITS_MINUTES,
+        UnknownCity,
+        plan_passages,
     )
 
     text = _text()
@@ -294,7 +304,7 @@ def test_a_meeting_with_no_cached_text_no_minutes_link_or_another_days_minutes_i
                                          "reader_disagrees", "stored_votes", "votes_not_read", "votes", "paired",
                                          "to_write")} == {
         "meetings": 7, "read": 3, "no_cached_text": 1, "no_minutes_link": 1, "shares_its_minutes": 2,
-        "reader_disagrees": 0, "stored_votes": 14, "votes_not_read": 7, "votes": 9, "paired": 9, "to_write": 9}
+        "reader_disagrees": 0, "stored_votes": 16, "votes_not_read": 7, "votes": 9, "paired": 9, "to_write": 9}
     assert list(plan["years"]) == [2010]
     # Clips restrict the plan to those meetings, in date order; a clip the city holds no archived meeting for is
     # refused, and so is a city with no row.
@@ -309,7 +319,13 @@ def test_a_meeting_with_no_cached_text_no_minutes_link_or_another_days_minutes_i
 
 def test_a_paired_vote_whose_opening_vote_is_not_paired_gets_no_unit_and_a_place_claimed_twice_pairs_nobody(
         seeded, tmp_path):
-    from docket.services.minutes_reread import BY_TEXT, NOT_PAIRED, UNIT_NOT_PAIRED, apply_passages, plan_passages
+    from docket.services.minutes_reread import (
+        BY_TEXT,
+        NOT_PAIRED,
+        UNIT_NOT_PAIRED,
+        apply_passages,
+        plan_passages,
+    )
 
     text = _text()
     ids = _seed(seeded, CLIP, text, on=ON)
@@ -546,7 +562,12 @@ def test_a_row_changed_since_the_plan_is_refused_with_its_whole_meeting_after_th
 def test_the_pairing_follows_the_pilots_rule_by_text_then_by_the_first_reading_then_not_found():
     from types import SimpleNamespace as Vote
 
-    from docket.services.minutes_reread import BY_FIRST_READING, BY_TEXT, NOT_PAIRED, _pair_stored
+    from docket.services.minutes_reread import (
+        BY_FIRST_READING,
+        BY_TEXT,
+        NOT_PAIRED,
+        _pair_stored,
+    )
 
     parsed = [Vote(raw_text="first  vote", tally_start=10), Vote(raw_text="second vote", tally_start=50),
               Vote(raw_text="second vote", tally_start=90)]

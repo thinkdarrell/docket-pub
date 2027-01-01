@@ -84,13 +84,35 @@ other meeting, and when any of their links was made by a person. Nothing
 else of the meeting is touched: its `votes_scanned` flag stays set, so
 ingest does not read the wrong file again.
 
-Plan `birmingham-votes-end-at-their-own-tally`, M2 to M5.
+`plan_passages` and `apply_passages` are the backfill of each stored
+minutes vote's own passage (plan `birmingham-vote-passages`, M3). The plan
+reads, in one transaction declared read-only, the city's archived meetings
+of the years or clips asked and their first-writer minutes votes, then the
+cache; it pairs each stored vote with a vote its minutes print as the pilot
+paired them (`_find_vote` of the recovery, then the reading before the
+tally rule, `_pair_stored`), and gives each paired vote the nine columns
+`passage_columns` of `docket.analysis.vote_passage` reads for the vote at
+its place, `unit_vote_id` resolved to the stored vote paired with the one
+that opened its document. A meeting that shares its minutes with another
+day's is listed and not read. The apply refuses a count of votes to write
+other than the one the operator typed and a save file that exists, saves
+the nine columns of every row it will write first, and writes one meeting
+per transaction in one UPDATE guarded by the md5 of each row's `raw_text`
+and `minutes_reader IS NULL`, rolling a meeting back whole when the
+statement changes another count of rows than planned. A row already
+holding the nine values is not written, so a second run has nothing to do.
+
+Plan `birmingham-votes-end-at-their-own-tally`, M2 to M5; plan `birmingham-vote-passages`, M3.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import math
+import os
 import re
+import statistics
 from collections.abc import Callable
 from pathlib import Path
 
@@ -105,6 +127,7 @@ from docket.analysis.minutes_parser import (
     votes_as_first_read,
 )
 from docket.analysis.vote_matcher import is_archived_meeting
+from docket.analysis.vote_passage import ROLES, passage_columns, read_passages
 from docket.analysis.vote_resolution_extractor import heading_numbers, own_passage
 from docket.db import db
 from docket.services.member_votes import load_roster_index
@@ -118,6 +141,7 @@ from docket.services.vote_number_recovery import (
     SKIP_NO_LINK,
     WITHHELD,
     _city,
+    _find_vote,
     _next_match,
     _norm,
     _skip_path,
@@ -1306,3 +1330,431 @@ def apply_removal(slug: str, clip: str, save_path: Path) -> int:
             ([vote["id"] for vote in plan["votes"]], plan["meeting_id"]),
         )
         return cur.rowcount
+
+
+# --- the backfill of each vote's own passage (plan `birmingham-vote-passages`, M3) --------
+
+PASSAGE_COLUMNS = ("passage", "passage_start", "passage_end", "caption", "motion_text", "declared_text",
+                   "vote_role", "unit_vote_id", "passage_reader")
+"""The nine columns the backfill writes, in the order of its statement and of its save file."""
+
+READ = "read"
+NO_CACHED_TEXT = "no cached text"
+READER_DISAGREES = "not read, the reader read another count of votes than the parse"
+
+BY_TEXT = "by text"
+BY_FIRST_READING = "by first reading"
+NOT_PAIRED = "not found"
+UNIT_NOT_PAIRED = "the vote that opened its document is not paired; unit stored as NULL"
+
+# The pilot's shares on eight years of production (`docs/research/2026-12-28-vote-linking-pilot`,
+# m5-figures.txt, `all`): paired, of the votes of the meetings read; a declaration read and a role
+# `unknown`, of the paired. A year more than STOP_POINTS points outside any of them is a stop line.
+PILOT_RANGES = {"paired": 99.8, "declared": 99.8, "unknown": 0.4}
+STOP_POINTS = 2.0
+
+_PASSAGE_COUNT_KEYS = (
+    "meetings", "read", "no_cached_text", "no_minutes_link", "shares_its_minutes", "reader_disagrees",
+    "stored_votes", "votes_not_read", "votes", "paired", "by_text", "by_first_reading", "not_found",
+    "to_write", "same", "units_unpaired", "number", "opens", "motion_only", "declared", "unknown",
+)
+_COUNT_OF_PASSAGE_STATE = {
+    READ: "read", NO_CACHED_TEXT: "no_cached_text", NO_MINUTES_LINK: "no_minutes_link",
+    READER_DISAGREES: "reader_disagrees",
+}
+
+
+class UnknownCity(ValueError):
+    """No municipality has the slug given."""
+
+
+def _pair_stored(row: dict, parsed: list, first: list) -> tuple[str, int | None]:
+    """How a stored minutes vote is found in its minutes, and the place of the vote it is.
+
+    The rule of the pilot's `_pair` (`docket.services.vote_pilot`), which only the pilot's script
+    may import, stated here again: first as the recovery finds it (`_find_vote`: the parsed vote at
+    the place its `external_id` names when the texts agree, else the one parsed vote with its
+    text); failing that, when its text is the text of exactly one vote of the reading before the
+    tally rule, the rule's vote at that vote's `Ayes:` label; otherwise not found.
+    """
+    hit = _find_vote(parsed, row)
+    if hit is not None:
+        return BY_TEXT, next(place for place, vote in enumerate(parsed) if vote is hit)
+    stored = _norm(row["raw_text"])
+    same = [vote for vote in first if _norm(vote.raw_text) == stored]
+    if len(same) == 1:
+        for place, vote in enumerate(parsed):
+            if vote.tally_start == same[0].tally_start:
+                return BY_FIRST_READING, place
+    return NOT_PAIRED, None
+
+
+def _passage_meetings(cur, city_id: int, slug: str, clips, years) -> list[dict]:
+    """The city's archived meetings (`external_id` all digits) of the clips or the years asked, in date order."""
+    conditions = ["municipality_id = %s", "external_id ~ '^[0-9]+$'"]
+    params: list = [city_id]
+    if clips:
+        conditions.append("external_id = ANY(%s)")
+        params.append([str(clip) for clip in clips])
+    elif years:
+        conditions.append("extract(year from meeting_date)::int = ANY(%s)")
+        params.append([int(year) for year in years])
+    cur.execute(
+        f"""SELECT id, external_id, meeting_date, minutes_url
+              FROM meetings
+             WHERE {' AND '.join(conditions)}
+             ORDER BY meeting_date, id""",
+        params,
+    )
+    meetings = cur.fetchall()
+    if clips:
+        held = {meeting["external_id"] for meeting in meetings}
+        missing = [str(clip) for clip in clips if str(clip) not in held]
+        if missing:
+            raise ValueError(f"no archived meeting of {slug!r} with clip {', '.join(missing)}")
+    return meetings
+
+
+def _passage_entry(row: dict, how: str, place: int | None = None, note: str | None = None,
+                   values: dict | None = None, reading: dict | None = None) -> dict:
+    values = values or dict.fromkeys(PASSAGE_COLUMNS)
+    return {
+        "id": row["id"],
+        "external_id": row["external_id"],
+        "place": place,
+        "paired": how,
+        "note": note,
+        "raw_text_md5": hashlib.md5((row["raw_text"] or "").encode("utf-8")).hexdigest(),
+        **{column: values[column] for column in PASSAGE_COLUMNS},
+        "same": how != NOT_PAIRED and all(row[column] == values[column] for column in PASSAGE_COLUMNS),
+        "reading": reading,
+    }
+
+
+def _plan_passage_meeting(rows: list[dict], text: str) -> tuple[list[dict], str]:
+    """Every stored vote of one meeting paired with the minutes' votes, each with the nine values to write."""
+    parsed = parse_minutes(text).votes
+    first = votes_as_first_read(text)
+    passages = read_passages(text)
+    columns = passage_columns(text)
+    if not len(parsed) == len(passages) == len(columns):
+        return [_passage_entry(row, NOT_PAIRED, note=READER_DISAGREES) for row in rows], READER_DISAGREES
+    found: dict[int, list[int]] = {}           # a place among the parsed votes -> the stored rows that are it
+    pairing: dict[int, tuple[str, int | None]] = {}
+    for row in rows:
+        pairing[row["id"]] = how, place = _pair_stored(row, parsed, first)
+        if place is not None:
+            found.setdefault(place, []).append(row["id"])
+    once = {place: ids[0] for place, ids in found.items() if len(ids) == 1}
+    entries = []
+    for row in rows:
+        how, place = pairing[row["id"]]
+        if place is None:
+            entries.append(_passage_entry(row, NOT_PAIRED))
+            continue
+        if place not in once:
+            others = ", ".join(str(other) for other in found[place] if other != row["id"])
+            entries.append(_passage_entry(row, NOT_PAIRED, note=f"vote {place + 1} of the minutes is also vote {others}'s"))
+            continue
+        given, passage = columns[place], passages[place]
+        unit_index = given["unit_index"]
+        values = {column: given[column] for column in PASSAGE_COLUMNS if column != "unit_vote_id"}
+        values["unit_vote_id"] = once.get(unit_index) if unit_index is not None else None
+        unit_unpaired = unit_index is not None and values["unit_vote_id"] is None
+        reading = {
+            "number": passage.number,
+            "heading_numbers": list(passage.heading_numbers),
+            "opens_document": passage.opens_document,
+            "declared_result": passage.declared_result,
+            "passage_chars": len(passage.text),
+            "unit_index": unit_index,
+        }
+        entries.append(_passage_entry(row, how, place, UNIT_NOT_PAIRED if unit_unpaired else None, values, reading))
+    return entries, READ
+
+
+def _new_passage_counts() -> dict:
+    return {**dict.fromkeys(_PASSAGE_COUNT_KEYS, 0), "roles": dict.fromkeys(ROLES, 0), "lengths": [], "bytes": 0}
+
+
+def _count_passage_meeting(counts: dict, meeting: dict) -> None:
+    counts["meetings"] += 1
+    counts[_COUNT_OF_PASSAGE_STATE.get(meeting["state"], "shares_its_minutes")] += 1
+    counts["stored_votes"] += meeting["stored_votes"]
+    if meeting["state"] != READ:
+        counts["votes_not_read"] += meeting["stored_votes"]
+        return
+    counts["votes"] += meeting["stored_votes"]
+    for vote in meeting["votes"]:
+        if vote["paired"] == NOT_PAIRED:
+            counts["not_found"] += 1
+            continue
+        counts["paired"] += 1
+        counts["by_text" if vote["paired"] == BY_TEXT else "by_first_reading"] += 1
+        counts["same" if vote["same"] else "to_write"] += 1
+        counts["units_unpaired"] += vote["note"] == UNIT_NOT_PAIRED
+        reading = vote["reading"]
+        counts["number"] += bool(reading["heading_numbers"] or reading["number"])
+        counts["opens"] += reading["opens_document"]
+        counts["motion_only"] += not reading["opens_document"] and vote["vote_role"] != "procedural"
+        counts["declared"] += vote["declared_text"] is not None
+        counts["unknown"] += vote["vote_role"] == "unknown"
+        counts["roles"][vote["vote_role"]] += 1
+        counts["lengths"].append(reading["passage_chars"])
+        counts["bytes"] += len(vote["passage"].encode("utf-8"))
+
+
+def _pct(part: int, whole: int) -> float | None:
+    return round(100.0 * part / whole, 1) if whole else None
+
+
+def _percentile(lengths: list[int], share: float) -> int:
+    return lengths[max(0, math.ceil(share * len(lengths)) - 1)]
+
+
+def _finish_passage_counts(counts: dict) -> dict:
+    """The shares, the lengths' median, p90 and max, and the measures outside the pilot's ranges."""
+    lengths = sorted(counts.pop("lengths"))
+    counts["median"] = int(statistics.median(lengths)) if lengths else None
+    counts["p90"] = _percentile(lengths, 0.9) if lengths else None
+    counts["max"] = lengths[-1] if lengths else None
+    counts["shares"] = {
+        "paired": _pct(counts["paired"], counts["votes"]),
+        **{key: _pct(counts[key], counts["paired"]) for key in ("number", "opens", "motion_only", "declared", "unknown")},
+    }
+    counts["pilot"] = dict(PILOT_RANGES)
+    stop = []
+    shares = counts["shares"]
+    if shares["paired"] is not None and shares["paired"] < PILOT_RANGES["paired"] - STOP_POINTS:
+        stop.append("paired")
+    if shares["declared"] is not None and shares["declared"] < PILOT_RANGES["declared"] - STOP_POINTS:
+        stop.append("declared")
+    if shares["unknown"] is not None and shares["unknown"] > PILOT_RANGES["unknown"] + STOP_POINTS:
+        stop.append("unknown")
+    counts["stop"] = stop
+    return counts
+
+
+def plan_passages(slug: str, cache_dir: Path, *, clips: list[str] | None = None,
+                  years: list[int] | None = None) -> dict:
+    """Say, for each stored minutes vote of the meetings asked, the passage columns the backfill would write.
+
+    The meetings are the city's archived ones (`external_id` all digits) of the `clips` named, else
+    of the `years` named, else all of them; their votes are the `minutes_text` votes with
+    `minutes_reader IS NULL`, in id order. Both are read in one transaction declared read-only;
+    the cache (`minutes-<clip>.txt` in `cache_dir`) is read after it. Returns `{"slug", "meetings",
+    "counts", "years"}`.
+
+    A meeting has `meeting_id`, `clip`, `meeting_date`, `state`, `stored_votes` and `votes`. The
+    state is `read`; `no minutes link` (the meeting has no minutes address); `no cached text` (no
+    text in the cache); `shares its minutes with clip <c> (<date>), <n> of <m> votes word for word`
+    (a meeting of another day holds one of its votes word for word, as the re-read names twins:
+    listed, never written; a twin of the same day is another clip of one meeting and no refusal);
+    or, should the reader ever give another count of votes than the parse, `not read, the reader
+    read another count of votes than the parse`. Only a meeting `read` holds paired votes.
+
+    A vote has `id`, `external_id`, `place` (its index among the minutes' votes, None when not
+    paired), `paired` (`by text`: the recovery's `_find_vote`, the parsed vote at the place its
+    `external_id` names when the texts agree or the one parsed vote with its text; `by first
+    reading`: its text is one vote's of the reading before the tally rule, and it is the rule's
+    vote at that tally; `not found`: neither, or the vote it is is another stored row's too),
+    `note`, `raw_text_md5` (the md5 of its stored text, which the write repeats), the nine
+    columns to write (`passage`, `passage_start`, `passage_end`, `caption`, `motion_text`,
+    `declared_text`, `vote_role`, `unit_vote_id`, `passage_reader`: `passage_columns` of the
+    minutes text at its place, `unit_vote_id` the id of the stored vote paired with the vote that
+    opened its document, or None, with a `note`, when that vote is not paired), `same` (true when
+    the row already holds exactly those nine values), and `reading` (`number`, `heading_numbers`,
+    `opens_document`, `declared_result`, `passage_chars` and `unit_index`, for the figures).
+
+    `years` holds one count dict per year of the meetings, by year, and `counts` the same for all
+    of them: meetings by state (`meetings`, `read`, `no_cached_text`, `no_minutes_link`,
+    `shares_its_minutes`, `reader_disagrees`), `stored_votes` and `votes_not_read` (of the meetings
+    not read), `votes` (of the meetings read), `paired`, `by_text`, `by_first_reading`,
+    `not_found`, `to_write`, `same`, `units_unpaired`, and of the paired votes `number` (a
+    heading number or a named number read), `opens` (the vote opened a document), `motion_only`
+    (it opened none and is not procedural), `declared` (a declaration read), `unknown` (role
+    `unknown`), `roles` by value, `median`, `p90` and `max` of the passages' lengths in
+    characters, `bytes` (the stored texts, the consent block's capped), `shares` (`paired` of
+    `votes`, the rest of `paired`, in per cent to one decimal; None with nothing to divide by),
+    `pilot` (`PILOT_RANGES`) and `stop` (the measures of `paired`, `declared` and `unknown` more
+    than `STOP_POINTS` points outside the pilot's). Raises `UnknownCity` for a city with no row
+    and `ValueError` for a clip the city holds no archived meeting for. Nothing is written.
+    """
+    cache_dir = Path(cache_dir)
+    stored: dict[int, list[dict]] = {}
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SET TRANSACTION READ ONLY")
+        try:
+            city = _city(cur, slug)
+        except ValueError as exc:
+            raise UnknownCity(str(exc)) from None
+        meetings = _passage_meetings(cur, city["id"], slug, clips, years)
+        ids = [meeting["id"] for meeting in meetings]
+        twins = _twins(cur, city["id"], ids) if ids else {}
+        if ids:
+            cur.execute(
+                f"""SELECT v.id, v.meeting_id, v.external_id, v.raw_text, {', '.join('v.' + c for c in PASSAGE_COLUMNS)}
+                      FROM votes v
+                     WHERE v.meeting_id = ANY(%s)
+                       AND v.source = 'minutes_text'
+                       AND v.minutes_reader IS NULL
+                     ORDER BY v.id""",
+                (ids,),
+            )
+            for row in cur.fetchall():
+                stored.setdefault(row["meeting_id"], []).append(dict(row))
+
+    planned: list[dict] = []
+    for meeting in meetings:
+        clip = meeting["external_id"]
+        rows = stored.get(meeting["id"], [])
+        entry = {"meeting_id": meeting["id"], "clip": clip, "meeting_date": meeting["meeting_date"],
+                 "state": None, "stored_votes": len(rows), "votes": []}
+        others = [twin for twin in twins.get(meeting["id"], []) if twin["meeting_date"] != meeting["meeting_date"]]
+        text_path = _text_path(cache_dir, clip)
+        if others:
+            entry["state"] = f"{SHARES_ITS_MINUTES} " + " and ".join(
+                f"clip {twin['clip']} ({twin['meeting_date']}), {twin['shared']} of {len(rows)} votes word for word"
+                for twin in others)
+        elif not meeting["minutes_url"]:
+            entry["state"] = NO_MINUTES_LINK
+        elif not text_path.exists():
+            entry["state"] = NO_CACHED_TEXT
+        else:
+            entry["votes"], entry["state"] = _plan_passage_meeting(rows, text_path.read_bytes().decode("utf-8"))
+        planned.append(entry)
+
+    years_counts: dict[int, dict] = {}
+    total = _new_passage_counts()
+    for meeting in planned:
+        year = meeting["meeting_date"].year
+        _count_passage_meeting(years_counts.setdefault(year, _new_passage_counts()), meeting)
+        _count_passage_meeting(total, meeting)
+    return {"slug": slug, "meetings": planned, "counts": _finish_passage_counts(total),
+            "years": {year: _finish_passage_counts(counts) for year, counts in sorted(years_counts.items())}}
+
+
+def passage_writes(plan: dict) -> tuple[list[tuple[dict, list[dict]]], int]:
+    """The meetings read, each with its paired votes not yet holding the plan's values, and how many rows are the same."""
+    meetings, same = [], 0
+    for meeting in plan["meetings"]:
+        if meeting["state"] != READ:
+            continue
+        paired = [vote for vote in meeting["votes"] if vote["paired"] != NOT_PAIRED]
+        same += sum(1 for vote in paired if vote["same"])
+        votes = [vote for vote in paired if not vote["same"]]
+        if votes:
+            meetings.append((meeting, votes))
+    return meetings, same
+
+
+def _save_passage_rows(slug: str, meetings: list[tuple[dict, list[dict]]], save_path: Path, expect: int) -> None:
+    """Write to `save_path` the nine columns of every row about to be written, as they stand: one SELECT, then the file.
+
+    Raises `ValueError` when the file exists; it is never written over. The file is flushed to disk
+    (`fsync`) before the function returns, so the first statement never runs ahead of it.
+    """
+    ids = [vote["id"] for _, votes in meetings for vote in votes]
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(
+            f"SELECT id, meeting_id, {', '.join(PASSAGE_COLUMNS)} FROM votes WHERE id = ANY(%s) ORDER BY id", (ids,))
+        old = {row["id"]: dict(row) for row in cur.fetchall()}
+    document = {"slug": slug, "expect": expect, "columns": list(PASSAGE_COLUMNS), "meetings": [
+        {"meeting_id": meeting["meeting_id"], "clip": meeting["clip"], "meeting_date": meeting["meeting_date"],
+         "votes": [old[vote["id"]] for vote in votes if vote["id"] in old]}
+        for meeting, votes in meetings]}
+    try:
+        handle = open(save_path, "x")
+    except FileExistsError:
+        raise ValueError(
+            f"{save_path} exists and is not written over; name a save file that does not exist") from None
+    with handle:
+        json.dump(document, handle, default=str, indent=1)
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+class _WriteRefused(Exception):
+    """The statement changed another count of rows than the plan holds for the meeting."""
+
+
+def _write_passages(meeting: dict, votes: list[dict]) -> dict:
+    """Write one meeting's passage columns in one transaction of one statement, or none of them."""
+    meeting_id = int(meeting["meeting_id"])
+    done = {"meeting_id": meeting_id, "clip": meeting["clip"], "planned": len(votes), "written": 0, "refused": 0,
+            "changed": None}
+    try:
+        with db() as conn, conn.cursor() as cur:
+            values = _values(
+                cur,
+                "(%s::int, %s::text, %s::text, %s::int, %s::int, %s::text, %s::text, %s::text, %s::text, "
+                "%s::int, %s::text)",
+                [(vote["id"], vote["raw_text_md5"], *(vote[column] for column in PASSAGE_COLUMNS)) for vote in votes],
+            )
+            # The statement is whole: a passage may hold a per cent sign, so no value is left to the driver here.
+            cur.execute(
+                f"""UPDATE votes v
+                       SET passage = w.passage,
+                           passage_start = w.passage_start,
+                           passage_end = w.passage_end,
+                           caption = w.caption,
+                           motion_text = w.motion_text,
+                           declared_text = w.declared_text,
+                           vote_role = w.vote_role,
+                           unit_vote_id = w.unit_vote_id,
+                           passage_reader = w.passage_reader
+                      FROM (VALUES {values})
+                           AS w(id, raw_text_md5, {', '.join(PASSAGE_COLUMNS)})
+                     WHERE v.id = w.id
+                       AND md5(coalesce(v.raw_text, '')) = w.raw_text_md5
+                       AND v.minutes_reader IS NULL
+                       AND v.meeting_id = {meeting_id}
+                       AND v.source = 'minutes_text'"""
+            )
+            if cur.rowcount != len(votes):
+                raise _WriteRefused(cur.rowcount)
+        done["written"] = len(votes)
+    except _WriteRefused as refused:
+        done["refused"], done["changed"] = len(votes), refused.args[0]
+    return done
+
+
+def apply_passages(slug: str, plan: dict, save_path: Path, *, expect: int) -> dict:
+    """Write a plan of `plan_passages`: the rows saved first, then one meeting per transaction.
+
+    Refuses with `ValueError`, nothing written, when the plan was made for another city, when
+    `expect` is not the plan's count of votes to write (the paired votes of the meetings read
+    whose rows do not hold the nine values already), or when `save_path` exists. With nothing to
+    write it writes no save file and returns `nothing_to_do` true. Otherwise the nine columns of
+    every row it will write are saved to `save_path` as JSON before the first statement, and each
+    meeting is written in one transaction of one UPDATE, each row only while its `raw_text` still
+    hashes as the plan read it and `minutes_reader` is still NULL; a meeting whose statement
+    changes another count of rows than planned is rolled back whole and counted `refused`. A row
+    already the same is not written. Returns `{"slug", "nothing_to_do", "save_path", "expect",
+    "meetings", "counts"}`: one entry per meeting written or refused (`meeting_id`, `clip`,
+    `planned`, `written`, `refused`, `changed`: the rows the refused statement found), and the
+    totals `to_write`, `written`, `refused`, `same`, `meetings_written` and `meetings_refused`.
+    """
+    if plan.get("slug") != slug:
+        raise ValueError(f"the plan was made for {plan.get('slug')!r}, not {slug!r}")
+    meetings, same = passage_writes(plan)
+    to_write = sum(len(votes) for _, votes in meetings)
+    if expect != to_write:
+        raise ValueError(f"expected {expect} votes to write where the plan holds {to_write}; nothing written")
+    result = {"slug": slug, "nothing_to_do": not meetings, "save_path": None, "expect": expect, "meetings": [],
+              "counts": {"to_write": to_write, "written": 0, "refused": 0, "same": same,
+                         "meetings_written": 0, "meetings_refused": 0}}
+    if not meetings:
+        return result
+    save_path = Path(save_path)
+    _save_passage_rows(slug, meetings, save_path, expect)
+    result["save_path"] = save_path
+    for meeting, votes in meetings:
+        done = _write_passages(meeting, votes)
+        result["meetings"].append(done)
+        result["counts"]["written"] += done["written"]
+        result["counts"]["refused"] += done["refused"]
+        result["counts"]["meetings_written"] += done["written"] > 0
+        result["counts"]["meetings_refused"] += done["refused"] > 0
+    return result

@@ -4,8 +4,8 @@ The minutes reader gives one vote for each printed tally. The votes stored
 before that rule hold what the reading before it gave: a block that ran past
 its own tally and stored two or more votes as one, or the line after an empty
 ``Nays:`` line stored as the nays (``docket.services.minutes_reread``). Only
-``apply`` and ``remove --apply`` write to the database, and only ``fetch``
-asks the city for anything.
+``apply``, ``remove --apply`` and ``passages --apply`` write to the database, and
+only ``fetch`` asks the city for anything.
 
 ``detect`` reads every first-writer minutes vote of the city and names those
 whose stored counts are not the tally their own stored text prints. It
@@ -230,6 +230,59 @@ vote prints ``votes=0, no first-writer minutes vote to remove`` and then
 before ``apply``: the re-read changes the text of the other meeting's
 votes, and the removal is then refused.
 
+``passages`` is the backfill of each stored minutes vote's own passage (plan
+`birmingham-vote-passages`, M3): for the city's archived meetings of
+``--year Y`` (which may be repeated) or of ``--clip N`` (which may be
+repeated; one or the other), it reads the database in one transaction
+declared read-only, then the cached minutes, pairs each stored vote of a
+meeting with the vote its minutes print as the pilot paired them (by its
+text, by the first reading, or not found), and reads for the paired the nine
+columns ``passage``, ``passage_start``, ``passage_end``, ``caption``,
+``motion_text``, ``declared_text``, ``vote_role``, ``unit_vote_id`` and
+``passage_reader`` (``docket.analysis.vote_passage.passage_columns``, the
+reading the daily ingest stores too). It prints one line per year, then one
+stop line for each measure of a year more than 2 points outside the pilot's
+(paired 99.8% of the votes of the meetings read, a declaration read for
+99.8% of the paired, role ``unknown`` for 0.4%), then the totals as ``all``,
+the meetings not read and the roles:
+
+    year=2010 meetings=53 read=52 votes=405 paired=404 to write=404 same=0 number=71.2% opens=58.0% motion-only=39.5% declared=99.8% unknown=0.5% median=2310 p90=6180 max=91200 bytes=1.1MB
+    STOP: 2010 unknown outside the pilot's range by more than 2 points
+    all meetings=53 read=52 votes=405 paired=404 to write=404 same=0 number=71.2% opens=58.0% motion-only=39.5% declared=99.8% unknown=0.5% median=2310 p90=6180 max=91200 bytes=1.1MB
+    not read: no cached text=1 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=8 not found=1 units whose opening vote is not paired=0
+    roles: adoption=224 unanimous_consent=84 amend=11 substitute=0 defer=11 reconsider=0 consent_block=31 procedural=1 unknown=5
+    nothing written
+
+``votes`` are the stored minutes votes of the meetings read (a meeting with
+no cached text, with no minutes link, or whose votes a meeting of another
+day holds word for word is listed and not read); ``to write`` the paired
+votes whose rows do not hold the nine values, ``same`` those that do;
+``number``, ``opens``, ``motion-only``, ``declared`` and ``unknown`` are
+shares of the paired (a heading or named number read; the vote opened a
+document; it opened none and is not procedural; a declaration read; the
+role); ``median``, ``p90`` and ``max`` are the passages' lengths in
+characters and ``bytes`` the stored text, the consent block's capped. A
+paired vote whose opening vote is not paired gets no unit and is counted.
+``--out FILE`` saves the plan as JSON (one entry per meeting and per stored
+vote, the nine values among them) and ``--figures FILE`` the lines printed.
+Without ``--apply`` the last line is ``nothing written``. With ``--apply
+--save FILE --expect N`` it refuses, nothing written, a save file that
+exists (exit 2, before the database is read) and an ``N`` that is not the
+plan's ``to write`` (exit 3); otherwise it saves the nine columns of every
+row it will write to the file as JSON, then writes one meeting per
+transaction in one UPDATE, each row only while its ``raw_text`` still
+hashes as the plan read it and ``minutes_reader`` is still NULL, rolls a
+meeting back whole when the statement changes another count of rows than
+planned, and ends:
+
+    refused clip 1152: 9 planned, 8 still as the plan read them; rolled back
+    written=404 refused=9 saved=/path/saved-2010.json
+
+(exit 3 when a meeting was refused, else 0). A second run finds ``to
+write=0 same=404`` and ends ``nothing written`` with no save file. An
+unknown city exits 1; a clip the city holds no archived meeting for, or
+``--year`` and ``--clip`` together or neither, exits 2.
+
     python scripts/reread_minutes_votes.py detect --city birmingham --out detect.txt
     python scripts/reread_minutes_votes.py texts --cache DIR
     python scripts/reread_minutes_votes.py fetch --city birmingham --cache DIR
@@ -237,10 +290,12 @@ votes, and the removal is then refused.
     python scripts/reread_minutes_votes.py apply --city birmingham --cache DIR --withhold FILE --save saved.json --out apply.txt
     python scripts/reread_minutes_votes.py remove --city birmingham --clip 1219
     python scripts/reread_minutes_votes.py remove --city birmingham --clip 1219 --apply --save removed.json
+    python scripts/reread_minutes_votes.py passages --city birmingham --cache DIR --year 2010 --out plan-2010.json --figures figures-2010.txt
+    python scripts/reread_minutes_votes.py passages --city birmingham --cache DIR --year 2010 --apply --save saved-2010.json --expect 404
 
 Against production the operator sets DATABASE_URL to DATABASE_PUBLIC_URL
 (``docs/specs/operations.md``). Never on the worker. Plan
-`birmingham-votes-end-at-their-own-tally`, M2 to M5.
+`birmingham-votes-end-at-their-own-tally`, M2 to M5; plan `birmingham-vote-passages`, M3.
 """
 
 import argparse
@@ -460,6 +515,39 @@ def removal_listing(plan: dict) -> list[str]:
     return lines
 
 
+def _share(value) -> str:
+    return "n/a" if value is None else f"{value:.1f}%"
+
+
+def _size(count: int) -> str:
+    return f"{count / 1_000_000:.1f}MB" if count >= 100_000 else f"{count / 1_000:.0f}KB"
+
+
+def _passage_line(head: str, counts: dict) -> str:
+    shares = counts["shares"]
+    lengths = " ".join(f"{key}={'n/a' if counts[key] is None else counts[key]}" for key in ("median", "p90", "max"))
+    return (f"{head} meetings={counts['meetings']} read={counts['read']} votes={counts['votes']} "
+            f"paired={counts['paired']} to write={counts['to_write']} same={counts['same']} "
+            f"number={_share(shares['number'])} opens={_share(shares['opens'])} "
+            f"motion-only={_share(shares['motion_only'])} declared={_share(shares['declared'])} "
+            f"unknown={_share(shares['unknown'])} {lengths} bytes={_size(counts['bytes'])}")
+
+
+def passage_figures(plan: dict) -> list[str]:
+    """The per-year lines, the stop lines, the totals, what was not read, and the roles."""
+    lines = [_passage_line(f"year={year}", counts) for year, counts in plan["years"].items()]
+    lines += [f"STOP: {year} {measure} outside the pilot's range by more than {reread.STOP_POINTS:g} points"
+              for year, counts in plan["years"].items() for measure in counts["stop"]]
+    counts = plan["counts"]
+    lines.append(_passage_line("all", counts))
+    lines.append(f"not read: no cached text={counts['no_cached_text']} no minutes link={counts['no_minutes_link']} "
+                 f"shares its minutes={counts['shares_its_minutes']} reader disagrees={counts['reader_disagrees']}; "
+                 f"stored votes not read={counts['votes_not_read']} not found={counts['not_found']} "
+                 f"units whose opening vote is not paired={counts['units_unpaired']}")
+    lines.append("roles: " + " ".join(f"{role}={count}" for role, count in counts["roles"].items()))
+    return lines
+
+
 def _detect(args) -> int:
     text = "\n".join(detect_listing(reread.detect(args.city)))
     print(text)
@@ -553,6 +641,52 @@ def _remove(args) -> int:
     return 0
 
 
+def _passages(args) -> int:
+    if args.save is not None and args.save.exists():
+        print(f"{args.save} exists and is not written over; name a save file that does not exist", file=sys.stderr)
+        return 2
+    try:
+        plan = reread.plan_passages(args.city, args.cache, clips=args.clip, years=args.year)
+    except reread.UnknownCity as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    lines: list[str] = []
+
+    def say(line: str) -> None:
+        print(line)
+        lines.append(line)
+
+    for line in passage_figures(plan):
+        say(line)
+    if args.out is not None:
+        with open(args.out, "w") as handle:
+            json.dump(plan, handle, default=str, indent=1)
+            handle.write("\n")
+    try:
+        if not args.apply:
+            say("nothing written")
+            return 0
+        try:
+            result = reread.apply_passages(args.city, plan, args.save, expect=args.expect)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 3
+        for meeting in result["meetings"]:
+            if meeting["refused"]:
+                say(f"refused clip {meeting['clip']}: {meeting['planned']} planned, {meeting['changed']} still as the "
+                    "plan read them; rolled back")
+        if result["nothing_to_do"]:
+            say("nothing written")
+            return 0
+        counts = result["counts"]
+        say(f"written={counts['written']} refused={counts['refused']} saved={result['save_path']}")
+        return 3 if counts["refused"] else 0
+    finally:
+        # Kept whatever happens: the figures and the last line, as printed.
+        if args.figures is not None:
+            args.figures.write_text("".join(line + "\n" for line in lines))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -602,12 +736,38 @@ def main(argv: list[str] | None = None) -> int:
                         help="remove the votes (default: list them and write nothing)")
     remove.add_argument("--save", type=Path, default=None, metavar="FILE",
                         help="with --apply: save here, before the removal, every row removed; must not exist")
+    passages = commands.add_parser(
+        "passages", help="read each stored minutes vote's own passage, motion, declaration, role and unit from the "
+                         "cached minutes and print the figures per year; --apply writes the nine columns")
+    passages.add_argument("--city", required=True, help="municipality slug")
+    passages.add_argument("--cache", required=True, type=Path, metavar="DIR",
+                          help="the directory the minutes texts are kept in")
+    passages.add_argument("--year", action="append", type=int, default=None, metavar="Y",
+                          help="the meetings of this year; may be repeated (or --clip)")
+    passages.add_argument("--clip", action="append", default=None, metavar="N",
+                          help="this meeting; may be repeated (or --year)")
+    passages.add_argument("--out", type=Path, default=None, metavar="FILE", help="save the plan as JSON to this file")
+    passages.add_argument("--figures", type=Path, default=None, metavar="FILE",
+                          help="save the lines printed to this file")
+    passages.add_argument("--apply", action="store_true",
+                          help="write the nine columns of every paired vote not yet holding them (default: print and write nothing)")
+    passages.add_argument("--save", type=Path, default=None, metavar="FILE",
+                          help="with --apply: save here, before the first write, the nine columns of every row about to change; must not exist")
+    passages.add_argument("--expect", type=int, default=None, metavar="N",
+                          help="with --apply: the dry run's `to write` count; any other count is refused")
     args = parser.parse_args(argv)
     if args.command == "remove" and args.apply and args.save is None:
         parser.error("remove --apply wants --save FILE")
+    if args.command == "passages":
+        if bool(args.year) == bool(args.clip):
+            parser.error("passages wants --year Y (may be repeated) or --clip N (may be repeated), not both and not neither")
+        if args.apply and (args.save is None or args.expect is None):
+            parser.error("passages --apply wants --save FILE and --expect N")
+        if not args.apply and (args.save is not None or args.expect is not None):
+            parser.error("--save and --expect go with --apply")
 
     run = {"detect": _detect, "texts": _texts, "fetch": _fetch, "dry-run": _dry_run,
-           "apply": _apply, "remove": _remove}[args.command]
+           "apply": _apply, "remove": _remove, "passages": _passages}[args.command]
     try:
         return run(args)
     except ValueError as exc:
