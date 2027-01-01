@@ -1,0 +1,211 @@
+The rehearsal of docs/runbooks/birmingham-vote-passages.md (plan birmingham-vote-passages, M4), 2027-01-01 (UTC), by the M4 session (Claude).
+
+A throwaway database built from the migrations by tools/test-db --suffix rehearsal (docket_test_0d19321c_rehearsal, migrations 001 to 055), holding the city's row as migration 002 seeds it and two meetings of the development class (docs/research/2027-01-01-vote-links-finish/meeting-classes.tsv): clips 104 (2008-03-18, 9 votes) and 115 (2008-03-25, 27 votes), their votes stored from the development machine's cached minutes texts (/home/user/docket-pub-runs/vote-links/cache/minutes) through raw_votes_from_parse and the eleven columns ingest wrote before the passage columns, every passage column NULL, as production's rows stand. The runbook's command lines were run as written from a script that exits unless the database's name begins docket_test_, with $RUN a scratch directory, $CACHE that cache, <Y> 2008 and <N> the dry run's to write; PGOPTIONS set and unset as the steps say. Nothing here shows what production holds. The worktree's commit was eb3186c (the runbook as committed after is the same in every command line).
+
+Part one: steps 1, 3, 4, 5 and 6, the undo and the dry run after it, with migration 054 applied throughout (the runner's --status line as first written, under PGOPTIONS, fails; see part two). Paths under /tmp/claude-0/s/448971467216/scratchpad/rehearsal/ are the session's scratch directory.
+
+
+### rehearsal on postgresql://docket:docket_dev@localhost:5432/docket_test_0d19321c_rehearsal at 22:33:16Z, commit eb3186c, Y=2008, RUN=$RUN, CACHE=/home/user/docket-pub-runs/vote-links/cache/minutes
+PGOPTIONS=-c default_transaction_read_only=on
+
+### seeded rows (read-only)
+104|2008-03-18|9
+115|2008-03-25|27
+36|0|0|0
+
+### step 1: the status, the check and the count, before the deploy (22:33:16Z)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/docket-pub/.claude/worktrees/birmingham-vote-passages/src/docket/migrations/runner.py", line 173, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/docket-pub/.claude/worktrees/birmingham-vote-passages/src/docket/migrations/runner.py", line 165, in main
+    show_status(conn)
+    ~~~~~~~~~~~^^^^^^
+  File "/home/user/docket-pub/.claude/worktrees/birmingham-vote-passages/src/docket/migrations/runner.py", line 147, in show_status
+    ensure_schema_table(conn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/user/docket-pub/.claude/worktrees/birmingham-vote-passages/src/docket/migrations/runner.py", line 74, in ensure_schema_table
+    cur.execute("""
+    ~~~~~~~~~~~^^^^
+        CREATE TABLE IF NOT EXISTS schema_migrations (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        )
+        ^
+    """)
+    ^^^^
+psycopg2.errors.ReadOnlySqlTransaction: cannot execute CREATE TABLE in a read-only transaction
+
+exit=0
+city=birmingham votes=36
+linked=0 (0.0%)
+no item=0 (procedural=0, off_agenda=0)
+source missing=36
+waiting=0
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+36|36
+exit=0
+
+### step 3: the clips list and the fetch, on the cache (no request: every clip is cached) (22:33:17Z)
+exit=0
+2 $RUN/clips.txt
+2008-03-18 clip 104 cached
+2008-03-25 clip 115 cached
+meetings=2 fetched=0 cached=2 skipped=0
+exit=0
+
+### step 4: the dry run (22:33:18Z)
+year=2008 meetings=2 read=2 votes=36 paired=36 to write=36 same=0 number=44.4% opens=83.3% motion-only=13.9% declared=100.0% unknown=8.3% median=1302 p90=6418 max=37216 bytes=74KB
+STOP: 2008 unknown outside the pilot's range by more than 2 points
+all meetings=2 read=2 votes=36 paired=36 to write=36 same=0 number=44.4% opens=83.3% motion-only=13.9% declared=100.0% unknown=8.3% median=1302 p90=6418 max=37216 bytes=74KB
+not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+roles: adoption=26 unanimous_consent=1 amend=0 substitute=0 defer=2 reconsider=0 consent_block=2 procedural=2 unknown=3
+nothing written
+exit=0
+N=36
+total 136
+drwxr-xr-x 2 root root   4096 Jan  1 22:33 .
+drwxr-xr-x 3 root root   4096 Jan  1 22:33 ..
+-rw-r--r-- 1 root root      8 Jan  1 22:33 clips.txt
+-rw-r--r-- 1 root root    720 Jan  1 22:33 figures-2008.txt
+-rw-r--r-- 1 root root 121021 Jan  1 22:33 plan-2008.json
+
+### step 5, the writing line with PGOPTIONS still set (22:33:19Z)
+PGOPTIONS=-c default_transaction_read_only=on
+    ^
+psycopg2.errors.ReadOnlySqlTransaction: cannot execute UPDATE in a read-only transaction
+
+exit=1
+-rw-r--r-- 1 root root 10530 Jan  1 22:33 $RUN/saved-2008.json
+rows in the save file made under PGOPTIONS: 36; values not null: 0
+0
+the writing line typed again as it stands, save file present:
+$RUN/saved-2008.json exists and is not written over; name a save file that does not exist
+exit=2
+another save file's name, as the runbook says:
+
+### step 5: the writing line, PGOPTIONS unset (22:33:21Z)
+not set
+year=2008 meetings=2 read=2 votes=36 paired=36 to write=36 same=0 number=44.4% opens=83.3% motion-only=13.9% declared=100.0% unknown=8.3% median=1302 p90=6418 max=37216 bytes=74KB
+STOP: 2008 unknown outside the pilot's range by more than 2 points
+all meetings=2 read=2 votes=36 paired=36 to write=36 same=0 number=44.4% opens=83.3% motion-only=13.9% declared=100.0% unknown=8.3% median=1302 p90=6418 max=37216 bytes=74KB
+not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+roles: adoption=26 unanimous_consent=1 amend=0 substitute=0 defer=2 reconsider=0 consent_block=2 procedural=2 unknown=3
+written=36 refused=0 saved=$RUN/saved-2008-2.json
+exit=0
+rows in the save file: 36; values not null: 0; expect: 36; columns: ["passage","passage_start","passage_end","caption","motion_text","declared_text","vote_role","unit_vote_id","passage_reader"]
+
+### step 5: the second run (22:33:22Z)
+year=2008 meetings=2 read=2 votes=36 paired=36 to write=0 same=36 number=44.4% opens=83.3% motion-only=13.9% declared=100.0% unknown=8.3% median=1302 p90=6418 max=37216 bytes=74KB
+STOP: 2008 unknown outside the pilot's range by more than 2 points
+all meetings=2 read=2 votes=36 paired=36 to write=0 same=36 number=44.4% opens=83.3% motion-only=13.9% declared=100.0% unknown=8.3% median=1302 p90=6418 max=37216 bytes=74KB
+not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+roles: adoption=26 unanimous_consent=1 amend=0 substitute=0 defer=2 reconsider=0 consent_block=2 procedural=2 unknown=3
+nothing written
+exit=0
+the writing line typed again as it stands:
+$RUN/saved-2008-2.json exists and is not written over; name a save file that does not exist
+exit=2
+with a new save file's name and --expect 0 (PGOPTIONS unset for it):
+nothing written
+exit=0
+ls: cannot access '$RUN/saved-2008-3.json': No such file or directory
+
+### step 6: the check and the counts after (22:33:25Z)
+city=birmingham votes=36
+linked=0 (0.0%)
+no item=0 (procedural=0, off_agenda=0)
+source missing=36
+waiting=0
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+36|36|36|5|2|73507
+exit=0
+adoption|26
+unknown|3
+consent_block|2
+defer|2
+procedural|2
+unanimous_consent|1
+exit=0
+0
+exit=0
+115-vote-7|adoption|115-vote-6|adoption|The following resolution was introduced by Councilmember Wit
+115-vote-16|adoption|115-vote-15|procedural|The following resolution was introduced by Councilmember Abb
+115-vote-19|unknown|115-vote-18|defer|The following resolution was introduced by Councilmember Par
+115-vote-21|adoption|115-vote-20|defer|The following resolution was introduced by Councilmember Par
+115-vote-27|adoption|115-vote-26|unanimous_consent|The following resolution was introduced by Councilmember Roy
+
+### undo: the statement from the save file, PGOPTIONS unset (22:33:26Z)
+not set
+UPDATE 36
+exit=0
+a second time:
+UPDATE 0
+exit=0
+36|0|0|0|0|0|0|0
+
+### step 4 again: the dry run after the undo (22:33:26Z)
+year=2008 meetings=2 read=2 votes=36 paired=36 to write=36 same=0 number=44.4% opens=83.3% motion-only=13.9% declared=100.0% unknown=8.3% median=1302 p90=6418 max=37216 bytes=74KB
+STOP: 2008 unknown outside the pilot's range by more than 2 points
+all meetings=2 read=2 votes=36 paired=36 to write=36 same=0 number=44.4% opens=83.3% motion-only=13.9% declared=100.0% unknown=8.3% median=1302 p90=6418 max=37216 bytes=74KB
+not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+roles: adoption=26 unanimous_consent=1 amend=0 substitute=0 defer=2 reconsider=0 consent_block=2 procedural=2 unknown=3
+nothing written
+exit=0
+the plan of step 4 and the plan after the undo, apart from the row ids' order: 0 differing lines
+
+### done at 22:33:27Z
+
+Part two: steps 1 and 2 again with migration 054 taken down (--down 54) and put back by the runner, to stand for the deploy; the runner's --status is run with env -u PGOPTIONS, because the runner first makes sure its own table exists (CREATE TABLE IF NOT EXISTS schema_migrations), which a read-only session refuses.
+
+### steps 1 and 2 again with migration 054 taken down and put back, to stand for the deploy (22:34:10Z); PGOPTIONS=-c default_transaction_read_only=on
+--- the status line as first written, under PGOPTIONS (the pipe hides the runner's exit):
+
+exit of the runner: 1
+--- env -u PGOPTIONS, --down 54 (the rehearsal's own step, not the runbook's):
+Rolling back migration 54: docket.migrations.054_vote_passages
+  Rolled back migration 54
+exit=0
+--- step 1 under PGOPTIONS, the status with env -u PGOPTIONS:
+  [pending] 54: docket.migrations.054_vote_passages
+  [applied] 55: docket.migrations.055_ruling_reasons
+exit=0
+city=birmingham votes=36
+linked=0 (0.0%)
+check: ok
+exit=0
+36|36
+exit=0
+--- the step 2 count line before the migration is back:
+ERROR:  column "passage" does not exist
+LINE 1: SELECT count(*) AS minutes_votes, count(passage) AS with_pas...
+                                                ^
+exit=1
+--- the dry run before the migration is back:
+
+exit=1
+--- step 2: the runner applies 054 again (env -u PGOPTIONS; stands for the web deploy):
+Applying migration 54: docket.migrations.054_vote_passages
+  Applied migration 54
+All migrations applied.
+exit=0
+  [applied] 54: docket.migrations.054_vote_passages
+  [applied] 55: docket.migrations.055_ruling_reasons
+exit=0
+36|0|0|0
+exit=0
+### done 22:34:12Z
+
+The dry run before migration 054, PGOPTIONS set, run once more to read its error line: psycopg2.errors.UndefinedColumn: column v.passage does not exist (exit 1); the runner then applied 054 again (All migrations applied.).
+
+The database was dropped after the closing verify of the milestone (tools/test-db --drop --suffix rehearsal).
