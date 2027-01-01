@@ -36,9 +36,9 @@ def test_chunk_rows_of_json_and_of_text_are_values_in_order():
 def test_a_text_rows_length_is_in_bytes_not_characters():
     from docket.adapters.next_page import page_values
 
-    text = "née – ñ"  # 7 characters, 10 bytes
+    text = "née – ñ"  # 7 characters, 11 bytes
     length = len(text.encode("utf-8"))
-    assert (len(text), length) == (7, 10)
+    assert (len(text), length) == (7, 11)
     rows = f"a:T{length:x},{text}" + 'b:{"after":1}\n'
     assert page_values(_pushes(rows)) == [text, {"after": 1}]
 
