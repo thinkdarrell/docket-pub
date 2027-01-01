@@ -1,0 +1,51 @@
+{
+  "tests": [
+    "tests/unit/test_vote_item_match.py::test_a_proposal_carries_the_units_five_best_scoring_items_and_candidates_for_gives_the_same",
+    "tests/unit/test_vote_item_match.py::test_a_procedural_vote_the_consent_agendas_vote_and_an_unscored_unit_carry_no_candidates",
+    "tests/unit/test_vote_item_match.py::test_the_candidates_of_clip_944_name_the_linked_item_first"
+  ],
+  "removals": [
+    {
+      "label": "candidates: the CANDIDATES (five) best-ranked items, not one fewer",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "for rank, place in enumerate(ranked[:CANDIDATES]))",
+      "replace": "for rank, place in enumerate(ranked[:CANDIDATES - 1]))"
+    },
+    {
+      "label": "candidates: a candidate's lead is its score less the next ranked item's, not its score",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "lead=scores[place] - (scores[ranked[rank + 1]] if rank + 1 < len(ranked) else 0.0))",
+      "replace": "lead=scores[place])"
+    },
+    {
+      "label": "candidates: the last ranked item's lead is its whole score (nothing stands under it), not zero",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if rank + 1 < len(ranked) else 0.0))",
+      "replace": "if rank + 1 < len(ranked) else scores[place]))"
+    },
+    {
+      "label": "candidates: the printed number is the merge group's, not None",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "number=group[0].get(\"printed_number\"))",
+      "replace": "number=None)"
+    },
+    {
+      "label": "candidates: every vote of a scored unit carries them, not only the unit's opening vote",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "return [replace(proposal, candidates=candidates[proposal.unit]) if proposal.unit in candidates else proposal",
+      "replace": "return [replace(proposal, candidates=candidates[proposal.unit]) if proposal.unit in candidates and proposal.index == proposal.unit else proposal"
+    },
+    {
+      "label": "candidates_for: the same ranking as propose_links, not an empty answer",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    return _candidates(agenda, scores, ranked)\n",
+      "replace": "    return ()\n"
+    },
+    {
+      "label": "candidates_for: empty for a unit no passage opens, not the scores of an empty text",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if not agenda or unit not in {passage.index for passage in passages}:",
+      "replace": "if not agenda:"
+    }
+  ]
+}

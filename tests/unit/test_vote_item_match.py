@@ -2421,3 +2421,75 @@ def test_the_license_of_clip_1440_a_hair_under_the_floor_stays_in_the_queue():
     # Liquor License of Bosses Private Lounge holds 0.4987 of item 6's words by weight. No lower floor was
     # kept (the plan's Decision Log, M8): the first link known wrong a lower floor makes stands at 0.495.
     assert _took("1440", {6}) == [(6, 6, "no_candidate", None, None)]
+
+
+# --- The candidates beside the decision (plan `birmingham-vote-rematch`, M1) --------------------
+# `propose_links` reports on each proposal the unit's five best-scoring items by the text rule, each with its
+# score and its lead over the next, and `candidates_for` gives the same for any unit. The decision is the one
+# decision `0175` pinned: that plan's M1 recorded the comparison, before and after, on the tuning meetings at hand.
+
+MORE = [
+    item(14, 4, "A Resolution accepting a deed to a lot on Montclair Road from Dunn Construction. (Submitted by the "
+                "Mayor)"),
+    item(15, 5, "A Resolution approving the minutes of the meeting of February 16. (Submitted by the City Clerk)"),
+    item(16, 6, "An Ordinance amending the zoning map for a parcel on Oporto Avenue. (Submitted by the Mayor)"),
+]
+
+
+def test_a_proposal_carries_the_units_five_best_scoring_items_and_candidates_for_gives_the_same():
+    from docket.analysis.vote_item_match import Candidate, candidates_for
+    from docket.analysis.vote_passage import read_passages
+
+    text = "REGULAR MEETING\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED) + SAID
+    passages = read_passages(text)
+    first, second = _propose(text, AGENDA + MORE)
+    assert _shape(first) == ("link", "text", (11,), None)
+    candidates = first.candidates
+    assert len(candidates) == 5 and all(isinstance(found, Candidate) for found in candidates)
+    assert (candidates[0].item_id, candidates[0].printed_number) == (11, "1")
+    scores = [found.score for found in candidates]
+    assert scores == sorted(scores, reverse=True) and scores[0] >= 0.5
+    # Each one's lead is its score less the next one's.
+    assert [found.lead for found in candidates[:-1]] == pytest.approx([a - b for a, b in zip(scores, scores[1:])])
+    assert first.evidence == f"{scores[0]:.3f} over {scores[1]:.3f}"
+    # Every vote of the unit carries the unit's candidates, and `candidates_for` gives the same.
+    assert second.candidates == candidates
+    assert candidates_for(passages, text, AGENDA + MORE, 0) == candidates
+    # With three items there are three candidates, and the last one's lead is its score: nothing stands under it.
+    first, _second = _propose(text, AGENDA)
+    assert len(first.candidates) == 3 and first.candidates[0].item_id == 11
+    assert first.candidates[-1].lead == first.candidates[-1].score
+    # Nothing with no item, and nothing for a unit no passage opens.
+    assert candidates_for(passages, text, [], 0) == () and candidates_for(passages, text, AGENDA, 99) == ()
+
+
+def test_a_procedural_vote_the_consent_agendas_vote_and_an_unscored_unit_carry_no_candidates():
+    text = ("REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment of $411.07 be fixed.")
+            + document("300-16", LIBRARY)
+            + motion("to go into Executive Session", "the motion to go into Executive Session adopted"))
+    block, library, session = _propose(text, CONSENT_AGENDA)
+    assert _shape(block) == ("link", "consent_section", (21, 22, 23), None) and block.candidates == ()
+    assert _shape(session) == ("no_item", None, (), "procedural") and session.candidates == ()
+    assert _shape(library) == ("link", "text", (24,), None)
+    assert len(library.candidates) == 4 and library.candidates[0].item_id == 24
+    # A vote of role `unknown` carries its unit's candidates when the unit was scored, and none when it was not.
+    text = "REGULAR MEETING\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED) + CUT_OFF + SAID
+    consent, cut_off, adopted = _propose(text, [*AGENDA, ZONING])
+    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown")
+    assert cut_off.candidates == consent.candidates == adopted.candidates and consent.candidates[0].item_id == 11
+    text = ("REGULAR MEETING\n"
+            "The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n" + PAVING + "\n"
+            + motion("to cut off debate", "the motion adopted"))
+    (cut_off,) = _propose(text, AGENDA)
+    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown") and cut_off.candidates == ()
+
+
+def test_the_candidates_of_clip_944_name_the_linked_item_first():
+    text, items = _fixture("944")
+    proposals = _propose(text, items)
+    for index in (6, 7, 8):
+        proposal = proposals[index]
+        assert (proposal.method, proposal.candidates[0].item_id) == ("text", proposal.item_ids[0])
+        assert proposal.candidates[0].printed_number == "16" and len(proposal.candidates) == 5
+        assert proposal.evidence == f"{proposal.candidates[0].score:.3f} over {proposal.candidates[1].score:.3f}"
+    assert proposals[6].candidates == proposals[7].candidates == proposals[8].candidates
