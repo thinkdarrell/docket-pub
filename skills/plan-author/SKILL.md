@@ -465,6 +465,21 @@ constrains:
    M3 was ticked with both differences unexplained and the check of ids
    went to the operator's steps (debt row `D154`, step 4, since run and
    deleted: the ids were the same).
+   The saved output is only what the operator's lines write to a file. Where
+   a later session fills a runbook's record from it, the acceptance of the
+   milestone that writes the runbook asks, for every line of the empty
+   record, the file the line will be read from and the step that writes
+   that file, with the command's exit status in it; a print the record
+   needs that goes to the terminal alone is an unmet clause there, and a
+   thing only a person can attest (a page opened, an item read against a
+   PDF) gets a line the operator appends to a named file. Plan
+   `birmingham-item-text-2008-2023` rehearsed every line of its runbook
+   and saved most of them with `tee`; six things its record asked for
+   had no file (the first step's prints, the export's count, a `diff`,
+   the `VACUUM` print, a 36-hour statement, the ten pages read each
+   year), so the session that wrote the record from the operator's
+   sixteen applies could state none of them, and they stand in the
+   record as not recorded.
    A request to a city's site is such a command too. `cycle-run` tells
    every milestone session that nothing outside the repository is
    available to it and that it must not go looking, so a fact the work
