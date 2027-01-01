@@ -15,6 +15,7 @@ How to see it working: after the apply, `scripts/hide_heading_links.py check --c
 ## Progress
 
 - [ ] M1: `propose_links` returns its candidates and scores beside its decision, without changing any rule (the proposals of the tuning meetings identical before and after, shown by a recorded comparison); the switch lives in the new service.
+- [x] (2027-01-01 18:35Z) M1, the first step: the three tests of the candidates committed failing on the unchanged module, with the comparison script and its before-run. Observed: `DATABASE_URL=<the throwaway of tools/test-db> venv/bin/python -m pytest tests/unit/test_vote_item_match.py -q` printed `3 failed, 246 passed`, the three being `ImportError: cannot import name 'Candidate'` and twice `AttributeError: 'Proposal' object has no attribute 'candidates'`; `venv/bin/python docs/research/2027-01-01-vote-links-finish/compare_proposals.py run --out /home/user/docket-pub-runs/vote-links/rematch/compare-before.jsonl` at 310a3f2 printed `src clean`, `clips 20: 448 451 468 470 477 483 485 714 937 943 944 950 971 980 992 997 1009 1440 1532 1602` and `lines 366` (its output is `compare-before.log` beside the file). Remaining of M1: the module, the after-run and its diff, the removals file, the closing verify.
 - [ ] M2: `src/docket/services/vote_passage_rematch.py`: `plan_rematch` (the dry run, the classification, the queue file) and `apply_rematch` (the guarded write), and `scripts/rematch_vote_passages.py`; run read-only on the rehearsal database for every year.
 - [ ] M3: the vote's role on the item page and the meeting page (`get_vote_for_item`, `list_votes`, the two templates), with web tests.
 - [ ] M4: the runbook `docs/runbooks/birmingham-vote-rematch.md` rehearsed on a throwaway database; `docs/specs/votes.md` reflected; `D276` rewritten; decision `0183`; the removals file.
@@ -23,7 +24,12 @@ How to see it working: after the apply, `scripts/hide_heading_links.py check --c
 
 ## Surprises & Discoveries
 
-(none yet)
+- Observation (M1): the cache holds no agenda text yet, so no cached meeting has both texts. `fetch_city_documents.py` fetches every minutes PDF before any agenda, newest first; at 18:00Z on 2027-01-01 it had reached the minutes of 2022-04 and `cache/agendas/` was empty. The comparison's meetings are therefore the twenty tuning meetings whose minutes and item lines are fixtures of the matcher's own tests (`tests/fixtures/minutes/pilot/`, `tests/fixtures/items/pilot/`), every one `development` in `meeting-classes.tsv`; the held fixtures the tests also hold were not used. The script takes a cached agenda through `parse_agenda` when one exists, for the later run.
+  Evidence: `ls cache/agendas/` printed nothing; `compare-before.log` lists `minutes=fixture items=fixture` for all 20 clips.
+- Observation (M1): four milestone sessions ran `./tools/verify` at once on this machine's four cores (load average 26 to 33), and the session of plan `birmingham-vote-passages` wrote its run to the same scratchpad log path as this session's first run, so that log's lines could not be attributed. The first run was stopped at about 1000 s, in its first tier, with no exit line of its own; the integration pytest it had spawned meanwhile (pid 17505, holding `venv/verify.lock`) was stopped too, and `tools/test-db --drop` run. The second run, logged to a private path, passed. Under that load the OCR tests' tesseract processes ran for nine minutes each, and the first tier took 1937 s.
+  Evidence: the second run printed `verify: unit+web+services ... ok (1942s)`, `integration ... ok (202s)`, `judge-fixtures ... ok (2s)`, `workflows ... ok (0s)`, `transcriber ... ok (25s)`, `plans ... ok (0s)`, `removal-check-fixtures ... ok (86s)`, `verify: OVER BUDGET: 2258s against the 480 s budget`, `verify: all 7 checks passed in 2258s.`, exit 0 (the first tier: `6437 passed, 5 skipped, 4 xfailed`).
+- Observation (M1): a procedural vote never has a unit: the reader gives it `unit = -1` (`src/docket/analysis/vote_passage.py`, line 453, and its docstring: "A procedural vote has none"), and -1 is never a unit the matcher scores. So "empty for a procedural vote" needs no rule in the matcher; a guard for it was dead code that `tools/removal-check` could not tell from its absence, and it was not written.
+  Evidence: `read_passages` on the two procedural fixtures of the tests gave `(0, 'procedural', -1)` and `(1, 'procedural', -1)`; the 20 tuning fixtures hold 2 procedural votes, both with unit -1.
 
 ## Decision Log
 
@@ -54,6 +60,18 @@ How to see it working: after the apply, `scripts/hide_heading_links.py check --c
 - Decision: Reserved ids for this plan: `D298` to `D301`, decisions `0183` to `0185`.
   Rationale: Three plans beside each other; see plan `birmingham-vote-passages`.
   Date/Author: 2027-01-01, the author (Claude).
+- Decision (M1): a `Candidate`'s `lead` is its score less the next-ranked item's score, and the last item of the agenda leads by its whole score (the rule reads a second of 0.0 when there is none). The candidates are `ranked[:CANDIDATES]` with `CANDIDATES = 5`, whatever the scores (a withdrawn item stands at 0.0, as the rule ranks it).
+  Rationale: the `text` rule decides on exactly that difference for the top item (`TEXT_LEAD`); the same figure on each candidate tells a reader where the gap is. The plan named the field and not its arithmetic.
+  Date/Author: 2027-01-01, the M1 session (Claude).
+- Decision (M1): every vote of a unit the text rule scored carries the unit's candidates, a vote of role `unknown` in such a unit included; a procedural vote, the consent agenda's vote, a vote with no unit or no items, and a unit of one vote of role `unknown` carry none. `candidates_for` answers for any unit a passage opens and is empty otherwise.
+  Rationale: the plan says "of the unit"; the rulings queue's reader of a `role_unknown` vote is the one who wants them; the consent block is not scored by the text rule at all.
+  Date/Author: 2027-01-01, the M1 session (Claude).
+- Decision (M1): the comparison is `docs/research/2027-01-01-vote-links-finish/compare_proposals.py` (`run` writes one JSON line a vote; `diff` counts the lines that differ with `candidates` dropped), not the pilot's `rematch`, which wants a passages file and a database; its sources are the test fixtures and, when present, the cached minutes and agendas of development clips, never a held clip.
+  Rationale: this environment has no export; the script reads what is here and is kept for the export.
+  Date/Author: 2027-01-01, the M1 session (Claude).
+- Decision (M1): the removals file of M1 is `tests/removals/birmingham-vote-rematch/m1.json`; M4's `m1-m4.json` stays M4's to write for M2 to M4, or M4 extends this one.
+  Rationale: `skills/plan-execute/SKILL.md` asks each milestone to make the check before its new tests count as acceptance.
+  Date/Author: 2027-01-01, the M1 session (Claude).
 
 ## Outcomes & Retrospective
 
