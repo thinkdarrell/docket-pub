@@ -13,6 +13,7 @@ The working record of steps 3 to 6 of the Birmingham vote-linking effort (`docs/
 - `reader-brief.txt`: the brief a reader session is started with (M2): the setup, the order of work per row, the forbidden list, the closing report of counts only.
 - `held/`: the readings of held meetings. Sealed: no session that designs or changes a rule, and not the directing session, opens anything in it; `scripts/vote_rulings.py score` reads it and prints counts.
 - `standin/`: the stand-in database builder (plan `birmingham-vote-passages`, Decision Log): meetings from the listing, items from the cached agendas, votes from the cached minutes through the ingest's own `raw_votes_from_parse`. Its ids are its own; no figure from it is a score.
+- `passages-figures-2027-01-01.txt`: the per-year figures of the backfill of each vote's own passage (plan `birmingham-vote-passages`, M3) as its dry run and its apply printed them on the stand-in and on the local copy of the operator's export (`docket_pilot_links`), with the SELECTs after the apply; the stand-in's figures say `stand-in` and are no score.
 - `try-it/`: the operator's page (`index.html`, `data/status.json`, `data/rulings-<year>.json`), published as the artifact "Birmingham vote linking: try it" and republished after each milestone.
 - Figures files named `<step>-figures-<date>.txt` as the milestones add them.
 

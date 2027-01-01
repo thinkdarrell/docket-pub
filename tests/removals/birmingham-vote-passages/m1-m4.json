@@ -1,5 +1,6 @@
 {
  "tests": [
+  "tests/services/test_minutes_reread_passages.py",
   "tests/unit/test_vote_passage.py"
  ],
  "removals": [
@@ -370,6 +371,241 @@
    "replace": "            pass\n\n    with db() as conn, conn.cursor() as cur:\n        _set_unit_votes(cur, raw_votes, vote_ids)\n\n    _update_processing_status(meeting_id, votes_scanned=True)\n",
    "tests": [
     "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "backfill plan: the transaction is declared read-only",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "        cur.execute(\"SET TRANSACTION READ ONLY\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill plan: only votes no reader has written (minutes_reader IS NULL) are planned",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "                       AND v.minutes_reader IS NULL\n                     ORDER BY v.id\"\"\",",
+   "replace": "                     ORDER BY v.id\"\"\",",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill plan: `same` is true only when the row holds the nine values",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "\"same\": how != NOT_PAIRED and all(row[column] == values[column] for column in PASSAGE_COLUMNS),",
+   "replace": "\"same\": False,",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill plan: a meeting whose votes another day's meeting holds word for word is not read",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "        if others:\n            entry[\"state\"] = f\"{SHARES_ITS_MINUTES} \" + \" and \".join(\n                f\"clip {twin['clip']} ({twin['meeting_date']}), {twin['shared']} of {len(rows)} votes word for word\"",
+   "replace": "        if False:\n            entry[\"state\"] = f\"{SHARES_ITS_MINUTES} \" + \" and \".join(\n                f\"clip {twin['clip']} ({twin['meeting_date']}), {twin['shared']} of {len(rows)} votes word for word\"",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill plan: a twin of the same day is another clip of one meeting and no refusal",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "others = [twin for twin in twins.get(meeting[\"id\"], []) if twin[\"meeting_date\"] != meeting[\"meeting_date\"]]",
+   "replace": "others = list(twins.get(meeting[\"id\"], []))",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill plan: a meeting with no minutes link is listed `no minutes link` and not read",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "        elif not meeting[\"minutes_url\"]:\n            entry[\"state\"] = NO_MINUTES_LINK\n        elif not text_path.exists():\n            entry[\"state\"] = NO_CACHED_TEXT\n",
+   "replace": "        elif not text_path.exists():\n            entry[\"state\"] = NO_CACHED_TEXT\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill plan: the unit is the id of the stored vote paired with the vote that opened the document",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "values[\"unit_vote_id\"] = once.get(unit_index) if unit_index is not None else None",
+   "replace": "values[\"unit_vote_id\"] = None",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill plan: a parsed vote two stored rows claim pairs neither",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "    once = {place: ids[0] for place, ids in found.items() if len(ids) == 1}\n",
+   "replace": "    once = {place: ids[0] for place, ids in found.items()}\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill plan: a stored vote of the reading before the tally rule is the rule's vote at that tally",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "    if len(same) == 1:\n        for place, vote in enumerate(parsed):\n            if vote.tally_start == same[0].tally_start:\n                return BY_FIRST_READING, place\n    return NOT_PAIRED, None\n",
+   "replace": "    return NOT_PAIRED, None\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill figures: a paired vote whose opening vote is not paired is counted",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "        counts[\"units_unpaired\"] += vote[\"note\"] == UNIT_NOT_PAIRED\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill figures: paired below the pilot's range by more than the points is a stop",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "    if shares[\"paired\"] is not None and shares[\"paired\"] < PILOT_RANGES[\"paired\"] - STOP_POINTS:\n        stop.append(\"paired\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill figures: declared below the pilot's range by more than the points is a stop",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "    if shares[\"declared\"] is not None and shares[\"declared\"] < PILOT_RANGES[\"declared\"] - STOP_POINTS:\n        stop.append(\"declared\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill figures: unknown above the pilot's range by more than the points is a stop",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "    if shares[\"unknown\"] is not None and shares[\"unknown\"] > PILOT_RANGES[\"unknown\"] + STOP_POINTS:\n        stop.append(\"unknown\")\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill figures: the stop rule's margin is 2 points",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "STOP_POINTS = 2.0\n",
+   "replace": "STOP_POINTS = 60.0\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill apply: a count other than the plan's votes to write is refused",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "    if expect != to_write:\n        raise ValueError(",
+   "replace": "    if False:\n        raise ValueError(",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill apply: a row already holding the nine values is not written",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "        votes = [vote for vote in paired if not vote[\"same\"]]\n",
+   "replace": "        votes = list(paired)\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill apply: a save file that exists is refused and never written over",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "        handle = open(save_path, \"x\")\n    except FileExistsError:\n        raise ValueError(",
+   "replace": "        handle = open(save_path, \"w\")\n    except FileExistsError:\n        raise ValueError(",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill apply: the rows are saved before the first statement",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "    _save_passage_rows(slug, meetings, save_path, expect)\n    result[\"save_path\"] = save_path\n    for meeting, votes in meetings:\n        done = _write_passages(meeting, votes)\n",
+   "replace": "    for meeting, votes in meetings:\n        done = _write_passages(meeting, votes)\n        if result[\"save_path\"] is None:\n            _save_passage_rows(slug, meetings, save_path, expect)\n            result[\"save_path\"] = save_path\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill apply: each row is written only while its raw_text hashes as the plan read it",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "                       AND md5(coalesce(v.raw_text, '')) = w.raw_text_md5\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill apply: each row is written only while minutes_reader is still NULL",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "                       AND v.minutes_reader IS NULL\n                       AND v.meeting_id = {meeting_id}\n",
+   "replace": "                       AND v.meeting_id = {meeting_id}\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill apply: a statement that changes another count of rows than planned rolls the meeting back",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "            if cur.rowcount != len(votes):\n                raise _WriteRefused(cur.rowcount)\n",
+   "replace": "            pass\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "backfill apply: the save file is flushed to disk before the first statement",
+   "file": "src/docket/services/minutes_reread.py",
+   "find": "        handle.flush()\n        os.fsync(handle.fileno())\n",
+   "replace": "        handle.flush()\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ],
+   "survives": "nothing inside a test can tell a file flushed to disk (fsync) from one left in the page cache; the two lines are read in the code and the file's contents are pinned by the tests"
+  },
+  {
+   "label": "script passages: a save file that exists exits 2 before the database is read",
+   "file": "scripts/reread_minutes_votes.py",
+   "find": "    if args.save is not None and args.save.exists():\n        print(f\"{args.save} exists and is not written over; name a save file that does not exist\", file=sys.stderr)\n        return 2\n",
+   "replace": "",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "script passages: an unknown city exits 1",
+   "file": "scripts/reread_minutes_votes.py",
+   "find": "    except reread.UnknownCity as exc:\n        print(str(exc), file=sys.stderr)\n        return 1\n",
+   "replace": "    except reread.UnknownCity as exc:\n        print(str(exc), file=sys.stderr)\n        return 2\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "script passages: --year or --clip, not both and not neither",
+   "file": "scripts/reread_minutes_votes.py",
+   "find": "        if bool(args.year) == bool(args.clip):\n            parser.error(",
+   "replace": "        if False:\n            parser.error(",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "script passages: without --apply the last line is `nothing written`",
+   "file": "scripts/reread_minutes_votes.py",
+   "find": "        if not args.apply:\n            say(\"nothing written\")\n            return 0\n",
+   "replace": "        if not args.apply:\n            return 0\n",
+   "tests": [
+    "tests/services/test_minutes_reread_passages.py"
    ]
   }
  ]

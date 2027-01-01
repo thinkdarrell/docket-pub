@@ -954,19 +954,21 @@ def _importers(module: str) -> set[str]:
 
 REMATCH = "src/docket/services/vote_passage_rematch.py"
 RULINGS = "src/docket/services/vote_rulings.py"
+REREAD = "src/docket/services/minutes_reread.py"
 
 
-def test_only_the_pilots_service_and_the_rematch_import_the_matcher_and_beside_them_only_the_daily_adapter_and_the_rulings_service_the_reader():
+def test_only_the_pilots_service_and_the_rematch_import_the_matcher_and_the_reader_is_read_by_the_daily_adapter_the_reread_the_rematch_and_the_rulings():
     assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py", REMATCH}
     # The matcher reads the reader's `VotePassage`; the Granicus adapter asks `passage_columns` once
     # a meeting so that each new vote is stored with its own passage, caption, motion, declaration,
-    # role and the vote that opened its document (plan `birmingham-vote-passages`, M2); the rematch
-    # service reads both (plan `birmingham-vote-rematch`, M2); and the rulings service reads the
-    # passages for its blind sheets, which print each vote's unit (plan `birmingham-vote-rulings`,
-    # M3). Nothing the worker or a route calls does.
+    # role and the vote that opened its document (plan `birmingham-vote-passages`, M2), and the
+    # re-read's backfill asks it for the stored votes (M3); the rematch service reads both (plan
+    # `birmingham-vote-rematch`, M2); and the rulings service reads the passages for its blind
+    # sheets, which print each vote's unit (plan `birmingham-vote-rulings`, M3). Nothing the worker
+    # or a route calls does, the adapter apart.
     assert _importers("docket.analysis.vote_passage") == {
         "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py",
-        "src/docket/adapters/granicus.py", REMATCH, RULINGS}
+        "src/docket/adapters/granicus.py", REREAD, REMATCH, RULINGS}
 
 
 def test_only_the_pilots_script_imports_the_pilots_service():
