@@ -1,0 +1,169 @@
+{
+ "tests": [
+  "tests/unit/test_vote_passage.py"
+ ],
+ "removals": [
+  {
+   "label": "reader: `to cut off debate` is procedural",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bto\\s+cut\\s+off\\s+debate\\b",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: `to close debate` is procedural",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bto\\s+close\\s+debate\\b",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: `to call the question` is procedural",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bto\\s+call\\s+the\\s+question\\b",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: `to challenge the ruling` is procedural",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "|\\bto\\s+challenge\\s+the\\s+ruling\\b",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: underscores before a heading's number are left out",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "_*([^\\n_]*?[\\dA-Za-z])_*[ \\t]*$",
+   "replace": "([^\\n_]*?[\\dA-Za-z])_*[ \\t]*$",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: a number between underscores may end in a letter (1896-G)",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "_*([^\\n_]*?[\\dA-Za-z])_*[ \\t]*$",
+   "replace": "_*([^\\n_]*?\\d)_*[ \\t]*$",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: the cleaned heading keeps its number",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "heading_numbers(_UNDERSCORED_HEADING_RE.sub(r\"\\1\\2\", passage))",
+   "replace": "heading_numbers(_UNDERSCORED_HEADING_RE.sub(r\"\\1\", passage))",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: a document printed with no introduction line opens a document",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "        else:\n            # A document printed with no introduction line, straight after the declaration before.\n            heading = _HEADING_RE.search(span)\n            if heading and heading.start() <= HEADING_REACH:\n                before = span[:heading.start()].rstrip()\n                if (before == \"\" or before.endswith(\".\")) and not _MOTION_RE.search(before):\n                    opens, begins = True, heading.start()\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: such a heading begins within 400 characters of the span's start",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "if heading and heading.start() <= HEADING_REACH:",
+   "replace": "if heading:",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: nothing, or a full stop, stands before such a heading",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "if (before == \"\" or before.endswith(\".\")) and not _MOTION_RE.search(before):",
+   "replace": "if not _MOTION_RE.search(before):",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "reader: no motion words stand before such a heading",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "if (before == \"\" or before.endswith(\".\")) and not _MOTION_RE.search(before):",
+   "replace": "if before == \"\" or before.endswith(\".\"):",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stored_text: the cap is for the consent agenda's block alone",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "if passage.role != \"consent_block\" or len(text) <= 2 * CONSENT_KEEP:",
+   "replace": "if len(text) <= 2 * CONSENT_KEEP:",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stored_text: a block no longer than twice CONSENT_KEEP is stored whole",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "if passage.role != \"consent_block\" or len(text) <= 2 * CONSENT_KEEP:",
+   "replace": "if passage.role != \"consent_block\":",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "stored_text: the mark counts the characters left out",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "left_out = len(text) - 2 * CONSENT_KEEP",
+   "replace": "left_out = len(text)",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "passage_columns: a vote that is its own unit stores no unit_index",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\"unit_index\": None if passage.unit < 0 or passage.unit == passage.index else passage.unit,",
+   "replace": "\"unit_index\": None if passage.unit < 0 else passage.unit,",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "passage_columns: a vote with no unit stores no unit_index",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\"unit_index\": None if passage.unit < 0 or passage.unit == passage.index else passage.unit,",
+   "replace": "\"unit_index\": None if passage.unit == passage.index else passage.unit,",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "passage_columns: passage_reader is READER_VERSION, vote_passage/2",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\"passage_reader\": READER_VERSION,",
+   "replace": "\"passage_reader\": \"vote_passage/1\",",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  },
+  {
+   "label": "passage_columns: passage_end is the passage's own end, the tally",
+   "file": "src/docket/analysis/vote_passage.py",
+   "find": "\"passage_end\": passage.end,",
+   "replace": "\"passage_end\": passage.declared_end,",
+   "tests": [
+    "tests/unit/test_vote_passage.py"
+   ]
+  }
+ ]
+}
