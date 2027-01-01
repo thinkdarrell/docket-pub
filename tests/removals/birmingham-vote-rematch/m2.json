@@ -10,10 +10,10 @@
    "replace": "state = NEW_LINK"
   },
   {
-   "label": "plan: an active link to items the proposal does not name is contradicted, not confirmed",
+   "label": "plan: an active link to items the proposal does not name is contradicted, not confirmed (the find text is M2b's form of the rule)",
    "file": "src/docket/services/vote_passage_rematch.py",
-   "find": "state = CONFIRMED if proposal.kind == LINK and proposed == linked else CONTRADICTED",
-   "replace": "state = CONFIRMED if proposal.kind == LINK else CONTRADICTED"
+   "find": "            if proposal.kind == LINK and proposed == linked:\n                state = CONFIRMED",
+   "replace": "            if proposal.kind == LINK:\n                state = CONFIRMED"
   },
   {
    "label": "plan: a pair hidden on purpose is left out of the agreement that confirms a link",
@@ -64,10 +64,10 @@
    "replace": "        if False:\n            continue"
   },
   {
-   "label": "queue: only the votes left (suggestion, no_item_suggestion, unlinked, contradicted) are listed",
+   "label": "queue: only the votes left (the QUEUE_STATES) are listed (the find text is M2b's form of the rule)",
    "file": "src/docket/services/vote_passage_rematch.py",
-   "find": "        if line[\"state\"] in QUEUE_STATES:",
-   "replace": "        if True:"
+   "find": "        if line[\"state\"] not in QUEUE_STATES:\n            continue",
+   "replace": "        if False:\n            continue"
   },
   {
    "label": "apply: nothing to do takes precedence over the expected count",

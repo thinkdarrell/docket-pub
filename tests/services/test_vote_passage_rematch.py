@@ -216,9 +216,10 @@ def differing(seeded):
         _link(cur, k["votes"][CONSENT_VOTE], k["items"][CASE_ITEM], method="consent_block_default")
         k["heading"] = _item(cur, k["meeting_id"], "CONSENT AGENDA")
         _link(cur, k["votes"][CONSENT_VOTE], k["heading"], method="consent_block_default")
-        _link(cur, k["votes"][2], k["items"][OTHER_ITEM], method="consent_enumerated", association="consent_named")
+        # The two are stored in the reverse of the agenda's order, so the lists' order is seen to be the agenda's.
         _link(cur, k["votes"][2], k["items"][SECOND_OTHER_ITEM], method="consent_enumerated",
               association="consent_named")
+        _link(cur, k["votes"][2], k["items"][OTHER_ITEM], method="consent_enumerated", association="consent_named")
     s["differing"] = d
     return s
 
