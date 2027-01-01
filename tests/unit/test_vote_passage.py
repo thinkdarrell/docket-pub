@@ -1592,3 +1592,157 @@ def test_a_vote_that_opens_a_document_takes_its_first_heading_whatever_follows_t
     (p,) = _read(text)
     assert _six(p) == (True, "100-16", "adoption", "passed", 0, "adoption")
     assert p.heading_numbers == ("100-16", "101-16")
+
+
+# --- Plan `birmingham-vote-passages`, M1: three mends of `D277` and the stored columns ----------
+#
+# The mends: (1) a motion that manages the floor is procedural; (2) a heading number between
+# underscores is read; (4) a document printed with no introduction line, straight after the
+# declaration before, opens a document. Kind (3) of `D277` is left as the reader reads it. Then
+# `passage_columns`, the one function the daily ingest and the backfill share, on clip 478.
+
+FLOOR_WORDS = ["to cut off debate", "to close debate", "to call the question", "to challenge the ruling of the chair"]
+
+
+@pytest.mark.parametrize("words", FLOOR_WORDS)
+def test_a_motion_that_manages_the_floor_is_procedural_and_tied_to_nothing(words):
+    # Under debate on the resolution, after a failed motion to amend it: the floor motion is
+    # declared in words that name no kind (`the motion adopted`), so the motion's own kind is the role.
+    floor = "Councilmember Tyson made a motion " + words + SECONDED + ROLL
+    text = (HEAD + _document() + TO_AMEND + _tally() + _declared("the motion to amend the resolution NOT adopted")
+            + floor + _tally() + _declared("the motion adopted")
+            + SAID_MOTION + _tally() + _declared("said resolution adopted") + AFTER)
+    amend, managed, adoption = _read(text)
+    assert [(p.role, p.unit) for p in (amend, managed, adoption)] == [("amend", 0), ("procedural", -1), ("adoption", 0)]
+    assert (managed.motion_kind, managed.opens_document, managed.number) == ("procedural", False, None)
+    assert managed.motion_text.startswith("Councilmember Tyson made a motion " + words)
+
+
+def test_the_floor_words_are_read_in_the_declaration_too():
+    p = _motioned(READ + "made a motion to cut off debate" + SECONDED, declared="the motion to cut off debate adopted")
+    assert (p.motion_kind, p.role, p.declared_result) == ("procedural", "procedural", "passed")
+
+
+@pytest.mark.parametrize("heading, number", [
+    ("ORDINANCE NO. _1896-G__", "1896-G"),
+    ("RESOLUTION NO. __2069-16___", "2069-16"),
+    ("RESOLUTION NO._1602-26_", "1602-26"),
+    ("RESOLUTION NO. _123-16", "123-16"),
+])
+def test_a_heading_number_between_underscores_is_read(heading, number):
+    document = ("The following resolution was introduced by Councilmember Abbott:\n" + heading + "\n"
+                "BE IT RESOLVED that the Mayor be authorized to sign.\n")
+    text = HEAD + document + MOVED + _tally() + _declared("the resolution adopted") + AFTER
+    (p,) = _read(text)
+    assert (p.heading_numbers, p.number) == ((number,), number)
+    assert p.caption.startswith(heading.strip())
+    # The passage is the minutes' own words, underscores and all.
+    assert heading + "\n" in p.text and text[p.start:p.end] == p.text
+
+
+NOTE = "Councilmember Scales returned and took her seat as a Councilmember.\n"
+SECOND = ("RESOLUTION NO. 101-16\n"
+          "BE IT RESOLVED by the Council of the City of Birmingham that the Mayor be authorized\n"
+          "to sign agreement 101-16 with Acme Paving Company.\n")
+
+
+def _then(between: str):
+    """The reading of the vote after an adopted resolution, with `between` and then a second
+    document printed with no introduction line, moved and adopted."""
+    text = HEAD + _adoption("100-16") + between + SECOND + MOVED + _tally() + _declared("the resolution adopted") + AFTER
+    first, p = _read(text)
+    assert _five(first) == (True, "100-16", "adoption", "passed", 0)
+    return text, p
+
+
+@pytest.mark.parametrize("between", ["", NOTE, "AUG 24 2010 233\n" + NOTE, NOTE + "AUG 24 2010 233\n"])
+def test_a_document_printed_with_no_introduction_line_straight_after_the_declaration_opens(between):
+    text, p = _then(between)
+    assert _six(p) == (True, "101-16", "adoption", "passed", 1, "adoption")
+    assert (p.introductions, p.heading_numbers) == (0, ("101-16",))
+    # The passage begins at the heading line, not at the note or the stamp before it.
+    assert text[p.start:p.end] == p.text == SECOND + MOVED + "the vote was as follows:\n"
+    assert p.caption == ("RESOLUTION NO. 101-16 BE IT RESOLVED by the Council of the City of Birmingham that "
+                         "the Mayor be authorized to sign agreement 101-16 with Acme Paving Company.")
+    assert p.motion_text == _single(MOVED + "the vote was as follows:")
+
+
+@pytest.mark.parametrize("between", [
+    # The heading stands more than 400 characters after the span's start.
+    "".join(f"Councilmember {name} returned and took a seat as a Councilmember.\n"
+            for name in ("Scales", "Tyson", "Hoyt", "Parker", "Austin", "Lundy", "Rafferty")),
+    # Motion words stand before it: the document printed is the one the motion adopts as amended.
+    "Whereupon Councilmember Abbott moved to adopt the resolution as amended as follows.\n",
+    # The heading stands in the middle of a sentence: a citation, not a document.
+    "The Clerk read the resolution, which had been printed as\n",
+])
+def test_a_heading_after_a_motion_or_far_from_the_declaration_or_inside_a_sentence_opens_nothing(between):
+    text, p = _then(between)
+    assert (p.opens_document, p.number, p.unit, p.introductions) == (False, None, 0, 0)
+    assert p.start == p.span_start and p.role == "adoption"
+
+
+def test_the_first_heading_of_the_span_decides_though_a_later_one_would_open():
+    # The first heading is a citation inside a sentence; the document printed after it, though it
+    # stands after a full stop and within 400 characters, is not the first heading of the span.
+    cited = "The Clerk read the resolution, which had been printed as\nRESOLUTION NO. 9-15\nin the agenda.\n"
+    text, p = _then(cited)
+    assert (p.opens_document, p.number, p.unit, p.heading_numbers) == (False, None, 0, ())
+    assert text.index("RESOLUTION NO. 101-16") - p.span_start < 400
+
+
+STORED_KEYS = {"index", "passage", "passage_start", "passage_end", "caption", "motion_text", "declared_text",
+               "vote_role", "unit_index", "passage_reader"}
+
+
+def test_the_columns_stored_for_each_vote_of_clip_478():
+    from docket.analysis.vote_passage import CONSENT_KEEP, READER_VERSION, passage_columns, read_passages
+
+    text = _fixture("478")
+    rows = passage_columns(text)
+    passages = read_passages(text)
+    assert [row["index"] for row in rows] == list(range(7)) == [p.index for p in passages]
+    assert all(set(row) == STORED_KEYS for row in rows)
+    # A unanimous-consent pair: the second vote's unit is the first vote's index. A vote that is
+    # its own unit has none to store.
+    assert [row["unit_index"] for row in rows] == [None, 0, None, None, None, None, 5]
+    assert [row["vote_role"] for row in rows] == [p.role for p in passages]
+    assert rows[0]["vote_role"] == "unanimous_consent" and rows[1]["vote_role"] == "adoption"
+    # The consent agenda's block is stored capped; its offsets are the whole block's.
+    block, whole = rows[2], passages[2]
+    assert whole.role == "consent_block" and len(whole.text) > 2 * CONSENT_KEEP
+    left_out = len(whole.text) - 2 * CONSENT_KEEP
+    assert block["passage"] == whole.text[:CONSENT_KEEP] + f" [... {left_out} characters ...] " + whole.text[-CONSENT_KEEP:]
+    assert (block["passage_start"], block["passage_end"]) == (whole.start, whole.end)
+    assert text[block["passage_start"]:].startswith("The following resolutions and ordinances")
+    assert text[block["passage_end"]:].startswith("Ayes:")
+    # Every other passage is stored whole, the long ordinance of vote 4 included.
+    assert len(passages[4].text) > 2 * CONSENT_KEEP
+    for row, p in zip(rows, passages):
+        if row is not block:
+            assert row["passage"] == p.text
+        assert (row["passage_start"], row["passage_end"]) == (p.start, p.end)
+        assert (row["caption"], row["motion_text"], row["declared_text"]) == (p.caption, p.motion_text, p.declared_text)
+        assert row["passage_reader"] == READER_VERSION == "vote_passage/2"
+    assert CONSENT_KEEP == 3000
+
+
+def test_a_short_consent_block_is_stored_whole_and_a_procedural_vote_has_no_unit_to_store():
+    from docket.analysis.vote_passage import passage_columns, stored_text
+
+    block = ("The following resolutions and ordinances designated as Consent Agenda items were\n"
+             "introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\nBE IT RESOLVED that the Mayor be authorized to sign.\n"
+             "Councilmember Abbott moved their adoption" + SECONDED + ROLL)
+    session = "Councilmember Tyson made a motion to go into executive session" + SECONDED + ROLL
+    text = (HEAD + block + _tally() + _declared(BLOCK) + session + _tally()
+            + _declared("the motion to go into executive session adopted")
+            + _document("101-16") + CONSENT_MOTION + _tally() + _declared(UC_RESOLUTION)
+            + SAID_MOTION + _tally() + _declared("said resolution adopted") + AFTER)
+    rows = passage_columns(text)
+    passages = _read(text)
+    assert [(row["vote_role"], row["unit_index"]) for row in rows] == [
+        ("consent_block", None), ("procedural", None), ("unanimous_consent", None), ("adoption", 2)]
+    assert [p.unit for p in passages] == [0, -1, 2, 2]
+    assert rows[0]["passage"] == passages[0].text == stored_text(passages[0])
+    assert "[..." not in rows[0]["passage"]
+    assert rows[2]["passage_start"] < rows[3]["passage_start"] and text[rows[3]["passage_end"]:].startswith("Ayes:")
