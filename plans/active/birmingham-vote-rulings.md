@@ -18,6 +18,7 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
 - [x] (2027-01-01 19:10Z) M2: the aids (`view.py`, `mins.py`, `items.py`, `put.py` under `docs/research/2027-01-01-vote-links-finish/aids/`) adapted to a run directory of queue files and cached minutes and agendas; `put.py` checks both quotations; the reader brief.
 - [ ] M3: `scripts/vote_rulings.py`: `sheet` (blind sheets per meeting from a queue file or a whole held meeting), `listing` (the designers' view with candidates and neighbours), `merge` (A, B and C into one table with `differs` and `unsure`), `file` (the per-year rulings Markdown), `apply` (guarded), `check`, `page` (the try-it page's data files); tests.
 - [x] (2027-01-01 19:30Z) M3, first step: the baseline `./tools/verify` on the untouched tree at `192703b` (19:13:09 to 19:28:04 UTC, one other session's run on the machine): `verify: all 7 checks passed in 893s`, exit 0 (unit+web+services 653 s, `6458 passed, 5 skipped, 4 xfailed`; integration 137 s, 1234 passed; transcriber 147; removal-check-fixtures 102; `OVER BUDGET: 893s`). Then the tests landed failing before any code existed, on a private throwaway database (`tools/test-db --suffix m3`): `tests/unit/test_vote_rulings.py`, `tests/services/test_vote_rulings.py`, `tests/integration/test_055_migration.py`; observed `19 failed, 1 warning, 4 errors in 1.13s` (the four errors are the `with_rulings` fixture importing the service that does not exist yet; every file collected).
+- [x] (2027-01-01 19:40Z) M3, second step: `src/docket/services/vote_rulings.py`, `scripts/vote_rulings.py` (`sheet`, `listing`, `merge`, `file`, `apply`, `check`, `page`), migration `src/docket/migrations/055_ruling_reasons.py` listed in the runner; the three test files pass (`23 passed, 1 warning in 3.89s`); the rehearsal on the stand-in (sheet, check, apply dry run, page) in Artifacts. Remaining for M3: the removals file `tests/removals/birmingham-vote-rulings/m3.json` and its run, the closing verify, the tick.
 - [ ] M4: the twins (`D263`): a reader's report on each of the five pairs, proposing which meeting's minutes are another day's, in `docs/research/2027-01-01-vote-links-finish/twins.md`.
 - [ ] M5: the first year read (development and held), its two files, the page republished; the operator asked.
 - [ ] M6: the second year; then rules from the misses of the two years on development meetings, measured on the sealed set; `D289` rewritten.
@@ -30,6 +31,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Evidence: `conventions.txt`, "A row that asks about one item"; the file was hashed after the addition (`129e3b6e…`), and an earlier draft's hash (`af755af7…`) was never recorded in a commit.
 - Observation: On the four-core cloud machine `./tools/verify` took 2,089 s when two other sessions' verifies (other worktrees of this checkout) ran at the same time, against 506 s alone the day before; a run started under a 25-minute background limit was stopped at 99% of its first tier, and its throwaway databases stayed behind until `tools/test-db --drop`. A session here should give the run two hours and expect to clean up after a stopped one.
   Evidence: M2's first attempt, 17:38 to 18:03 UTC, killed with the log at `[ 99%]` of `unit+web+services`; the rerun, 18:04:44 to 18:39:40 UTC, `verify: unit+web+services ... ok (1795s)`, `verify: all 7 checks passed in 2089s`; `ps` showed `./tools/verify` in `.claude/worktrees/close-finished-plans` and `.claude/worktrees/birmingham-vote-rematch`.
+- Observation: On the stand-in, the consent block's row begins mid-word (`er 1,`), because its words are the 600 characters before the tally by count and not by line; a reader reads the words before it with `mins.py --at` when they matter, as the conventions say of the part between the two ends. Left as specified.
+  Evidence: the sheet of clip 1681 in Artifacts, row 1.
+- Observation: `tools/test-db` with no suffix builds `docket_test_7af018b4`, the checkout's own, which `./tools/verify` rebuilds and drops on every run; a session that runs tests by hand between its two verifies uses a suffix (`--suffix m3`) so that neither run touches the other's database. Another session's verify was running on the machine throughout (in `.claude/worktrees/birmingham-vote-passages`, on its own checkout's database), and the baseline run here took 893 s beside it against M2's 1,393 s beside one and 2,089 s beside two. The one test of `scripts.vote_rulings` that needs the repository root on `sys.path` (`from scripts.hide_heading_links import check_lines`) runs under pytest, which adds the root; run as a file the script puts its parent's parent on the path first.
+  Evidence: `ps` at 19:13 UTC showed `./tools/verify` in `.claude/worktrees/birmingham-vote-passages`; `tools/test-db --suffix m3` printed `docket_test_7af018b4_m3`; the baseline's `verify: all 7 checks passed in 893s`; `venv/bin/python scripts/vote_rulings.py --help` printed the usage.
 
 ## Decision Log
 
@@ -78,6 +83,21 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
 - Decision: The M3 session made the baseline `./tools/verify` run rather than reading M2's closing run from the plan: `git status --short` printed nothing, but `git diff --stat 3a42587 HEAD -- . ':(exclude)plans'` listed 15 files (the merge of plan `birmingham-vote-rematch`'s M1 and the stand-in builder), so the tree was not the one that run measured. M3's tests land first, failing, in their own commit, each importing the service or the script inside the test function so the files collect (`19 failed, 4 errors` observed, no collection error).
   Rationale: `skills/plan-execute/SKILL.md`: the run is read from the plan only when nothing but the plan differs from the tree it measured; and the before state must be readable from git.
   Date/Author: 2027-01-01, the M3 session (Claude).
+- Decision: What a row shows (M3). A stored minutes vote is paired with the minutes' votes by `docket.services.vote_pilot._pair` (the recovery's `_find_vote` first, then the first reading's vote), and the sheet and the apply pair the same way, so a key made by one resolves in the other. The words are the passage at `VotePassage.unit` (`read_passages`), or the vote's own passage when it opens a document or has no unit (`unit` is -1: a procedural motion); `Motion:` is printed only when the shown passage is another vote's, with the vote's `motion_text`, or, when the reader read no motion, the last 600 characters of the vote's own passage, so that a reader always sees the vote's own words. The consent block's row shows the 600 characters before its tally through the end of its declaration. `--whole` works for either split (the rehearsal below builds a development meeting whole) and `--clip` narrows a sheet to named clips. An item with no printed number (no leading marker and no `item_number`) is left out of the `### Items` section: no reader can name it and no line could link it. With `--queue`, a line whose clip is of the other split, whose vote is not the meeting's, whose vote the pairing does not find, or whose `index` is not the pairing's is left out and counted (`skipped: <reason>=<n>`), never shown with a guessed index.
+  Rationale: The directing session's brief for M3; the sheet's format is M2's. The fallback motion words keep a bare motion readable when `read_passages` found no `made a motion`/`moved` sentence.
+  Date/Author: 2027-01-01, the M3 session (Claude).
+- Decision: The queue reader (`read_queue`) takes one JSON object per line with at least `vote_id`, `clip` and `index` (whole numbers, the clip a string) and the rest of the line shape this plan's Context states, missing fields read as None (the list fields as empty lists). Plan `birmingham-vote-rematch`'s M2 must write exactly that shape (its plan already states it, under M2 and `write_queue`); `tests/services/test_vote_rulings.py` builds a tiny queue file of it.
+  Rationale: The rematch's M2 is not built yet; the reader is defined here from the stated shape so that neither plan waits for the other.
+  Date/Author: 2027-01-01, the M3 session (Claude).
+- Decision: The merge and the file (M3). `merge` takes `--table` (the keyed table) to fill `id`; its output adds `differs`, `unsure`, `a`, `b`, `c`, `a_role`, `b_role`, `c_role` after the reading columns; an agreed row takes A's role unless the roles differ, when the note says `roles differed: A <a>, B <b>`; `unsure` is the word in any reader's note of the row. A `none` line's reason is `procedural` when the row's role is `procedural`, else `off_agenda`, and a `none` row's agenda quotation that is not the word `none` is folded into the note as `(agenda: "<quotation>")`, since the `none` line form has no agenda field; an empty note is written `(no note)`. The year of a file is the rows' meeting dates' (one year, or the command refuses).
+  Rationale: The two line forms are the Decision Log's; the operator reads the reason word, and the role is the reader's own account of the motion, so the two agree by construction.
+  Date/Author: 2027-01-01, the M3 session (Claude).
+- Decision: The apply (M3). One transaction per rulings file, three statements in this order, each repeating its conditions and checked by row count: hide the links that `replaces link <item id>` notes name (`deactivated_reason` `ruling`), write the links (`INSERT ... SELECT ... WHERE` the vote has no mark and no active link, `ON CONFLICT (vote_id, agenda_item_id) DO UPDATE` making a hidden row of the same pair the manual link, since a person read the ruling, unlike the rematch's `DO NOTHING` of decision `0162`), mark the `none` votes (as `mark_no_item`'s statement). A `replaces link` note is honoured only when the named link is the vote's only active link; otherwise, and for any other linked vote, the line reads `left alone: has an active link`; a marked vote reads `left alone: marked <reason>`; the `id` of a line is checked against the key's vote and never used to find it. A line of one of the ten twin clips reads `refused: twin clip` before any lookup. A writing run is refused (exit 3, nothing written) when the CHECK on `deactivated_reason` does not admit `ruling` (migration 055 not applied); a dry run prints a warning instead, so the stand-in, at migration 053, takes dry runs. The save file holds `{"slug", "linked": [vote, item, key, line], "marked": [the votes rows], "hidden": [the link rows]}`, the undo's input. `check` adds the rulings' counts in a second read-only transaction after the heading-links check's; `page` keeps every key an existing `status.json` holds (`export`, `stages`, `page_version`) and writes `counts`, `rulings_files` (`state` is `merged: <splits>` and `; filed: <files>` when the repository holds the year's rulings files) and `data_written` anew, with `counts.as_of` the UTC time and the database's name; held rows go into `rulings-<year>.json` with `held` true, and the directing session copies the files to the artifact without opening them. Exits: 0 done, 1 unknown city, 2 files or arguments (a merge with unsettled rows included), 3 a refused write, 4 a check fault, as the sibling scripts.
+  Rationale: `mark_no_item` in `src/docket/services/heading_links.py` is the form; the brief for M3 names each guard. Reactivating a hidden pair is the ruling's meaning: the operator has read that this vote took that item.
+  Date/Author: 2027-01-01, the M3 session (Claude).
+- Decision: The Interfaces' signatures gained keywords with defaults rather than changing: `build_sheet(..., slug="birmingham", clips=None, conventions=CONVENTIONS)` and `merge_readings(..., table=None)`; beside them `sheet_rows`, `sheet_text`, `table_text`, `sheet_paths`, `read_queue`, `items_of`, `write_listing`, `read_table`, `read_merged`, `ruling_line`, `resolve_rulings`, `check_rulings` (listed under Interfaces). `score` is M-final's and is not built in M3.
+  Rationale: The plan's signatures stand for the callers it names; the script needs the city and the counts of what was left out.
+  Date/Author: 2027-01-01, the M3 session (Claude).
 
 ## Outcomes & Retrospective
 
@@ -91,7 +111,7 @@ Read `AGENTS.md` and `docs/PRINCIPLES.md` first. Paths are relative to the repos
 
 What exists. The last measurement of this effort (plan `birmingham-vote-linking-fixes`, merged) left its reading protocol in `docs/research/2026-12-29-vote-linking-fixes/`: `conventions.txt` (how a row is answered: a printed item number or `none`; which motions take an item and which take none, in the operator's words; the consent agenda's rows answered `yes` or `no`; quotations of at most 200 characters), `m6-scripts/` (the aids a reader runs: `view.py` shows rows of a sheet, `mins.py` searches the minutes and shows them at an offset or between tallies, `items.py` lists a meeting's items, `put.py` writes a reading and refuses a quotation not in the minutes), `m9-scripts/reader-brief.txt` (the brief a reader session is started with: the blind order, the forbidden files, the closing report with counts only), and the sample files (`final-sample-blind.tsv` columns `n vote_id clip meeting_date index asks item quote note`). Decision `0176` states the protocol and `0175` the operator's rulings on roles (a failed vote on appointing a nominee takes the appointment's item; closing or reopening nominations and the 2021 motion to affirm the agenda's actions are procedural). `scripts/vote_pilot.py` has `sample-links`, `merge-readings` and `compare-links`, which drew and compared samples on the pilot's local copies; they read the pilot's file layouts and are not reused here, but their code is the model.
 
-The queue. Plan `birmingham-vote-rematch`'s dry run writes `queue-<year>.jsonl`, one line per vote the rules left: `vote_id`, `clip`, `meeting_date`, `index`, `role`, `unit_vote_id`, `state` (`suggestion`, `no_item_suggestion`, `unlinked`, `contradicted`), `method`, `item_ids`, `printed_numbers`, `evidence`, `reason`, `candidates` (five `item_id, printed_number, score, lead`), `neighbours`, `existing`. A reader must see none of `state`, `method`, `candidates`, `evidence` or `existing`; the sheet shows the vote and the meeting's items, nothing of what the program thought.
+The queue. Plan `birmingham-vote-rematch`'s dry run writes `queue-<year>.jsonl`, one line per vote the rules left: `vote_id`, `clip`, `meeting_date`, `index`, `role`, `unit_vote_id`, `state` (`suggestion`, `no_item_suggestion`, `unlinked`, `contradicted`), `method`, `item_ids`, `printed_numbers`, `evidence`, `reason`, `candidates` (five `item_id, printed_number, score, lead`), `neighbours`, `existing`. A reader must see none of `state`, `method`, `candidates`, `evidence` or `existing`; the sheet shows the vote and the meeting's items, nothing of what the program thought. M3's `read_queue` in `src/docket/services/vote_rulings.py` reads exactly that shape (`vote_id`, `clip` and `index` required), and the rematch plan's M2 must write it so.
 
 The sources. The cached minutes (`minutes-<clip>.txt`) and agendas (`<clip>.txt`, beside `<clip>.pdf`) of every Birmingham clip are in the run directory's cache (`/home/user/docket-pub-runs/vote-links/cache/` in the authoring session; the operator's machine has its own), fetched from the city two seconds apart on 2027-01-01. `minutes_url` and `agenda_url` of each clip are in `docs/research/2027-01-01-vote-links-finish/granicus-listing-2027-01-01.json`. Each vote's passage, motion, declaration and unit are on its row after plan `birmingham-vote-passages`; the sheet prints the unit's words (the opening vote's passage) and the vote's own motion, as the fixes plan's sheets did ("What the sheet shows" in its conventions).
 
@@ -136,6 +156,18 @@ A reader's calls, from the worktree root (G is `--run RUN --year 2023 --split de
     venv/bin/python docs/research/2027-01-01-vote-links-finish/aids/items.py G 957 lyric theatre
     venv/bin/python docs/research/2027-01-01-vote-links-finish/aids/put.py G --reader A --batch b1 --rows 1-40 3 12 adoption 'minutes words' 'agenda words' 'note'
 
+M3 (the M3 session, 2027-01-01; the private throwaway database because another session's verify was using the checkout's own):
+
+    DATABASE_URL=$(tools/test-db --suffix m3) venv/bin/python -m pytest tests/unit/test_vote_rulings.py tests/services/test_vote_rulings.py tests/integration/test_055_migration.py -q -p no:cacheprovider; tools/test-db --drop --suffix m3
+    tools/removal-check tests/removals/birmingham-vote-rulings/m3.json
+
+The rehearsal on the stand-in (read-only; RUN has `cache` as a symlink to the fetch's cache; `STANDIN` is the local server's `docket_standin`):
+
+    PGOPTIONS='-c default_transaction_read_only=on' DATABASE_URL=$STANDIN venv/bin/python scripts/vote_rulings.py sheet --run $RUN --year 2024 --split development --whole --clip 1681 --city birmingham
+    PGOPTIONS='-c default_transaction_read_only=on' DATABASE_URL=$STANDIN venv/bin/python scripts/vote_rulings.py check --city birmingham
+    PGOPTIONS='-c default_transaction_read_only=on' DATABASE_URL=$STANDIN venv/bin/python scripts/vote_rulings.py apply --city birmingham --rulings $RUN/rehearsal-rulings.md --cache $RUN/cache
+    PGOPTIONS='-c default_transaction_read_only=on' DATABASE_URL=$STANDIN venv/bin/python scripts/vote_rulings.py page --run $RUN --city birmingham --out $RUN/page
+
 M5, per year (RUN is the run directory outside the repository):
 
     venv/bin/python scripts/vote_rulings.py sheet --run $RUN --year 2023 --split development --queue $RUN/rematch/queue/queue-2023.jsonl
@@ -170,6 +202,43 @@ The removal check of M2's rules, on the clean tree at `fbf7a7a` (18:43:40 to 18:
 The closing `./tools/verify` of M2, on the tree at `3a42587` (18:46:44 to 19:10:00 UTC, one other session's run on the machine): `verify: all 7 checks passed in 1393s`, exit 0; `unit+web+services ... ok (1174s)` with `6455 passed, 5 skipped, 4 xfailed` (the baseline's 6437 and the 18 new tests), `integration ... ok (118s)` 1234 passed, `judge-fixtures ... ok`, `workflows ... ok`, `transcriber ... ok (26s)` 147 passed, `plans ... ok`, `removal-check-fixtures ... ok (72s)` 102 passed; `OVER BUDGET: 1393s against the 480 s budget`, which changes no exit status. M2's acceptance (Validation and Acceptance: `put.py` refuses the cases in the tests and accepts a good reading; a reader brief exists) is met; M3 is next and writes the sheet in the format fixed under Interfaces and Dependencies.
  The gates of the brief and their defaults are decided in this plan's Decision Log as they come due; the try-it page lists them.
 
+M3 evidence (the M3 session, 2027-01-01). Commit `4f51566` holds the three test files failing before the service, the script or the migration existed (`19 failed, 1 warning, 4 errors in 1.13s`). With the code landed, on the private throwaway database `docket_test_7af018b4_m3` (migration 055 applied by the runner): `23 passed, 1 warning in 3.89s` (19:31 UTC), after one change to the service and none to the tests: the merge joined an empty note with `|` when the roles differed on an agreed row (`| roles differed: ...`), and now drops an empty note. The services tests build the sheet from five stored votes of a fixture minutes text, parse it back with the aids' own `common.parse_sheet`, and have `put.py` accept a reading of its row 2 into the reader's file, so the sheet, the table and the cache layout are the ones M2's aids read.
+
+The rehearsal on the stand-in (`docket_standin`, 19:31 to 19:32 UTC, every command under `PGOPTIONS='-c default_transaction_read_only=on'`; no agenda text was cached yet for clip 1681, so the sheet has no `### Items of clip` section: `grep -c "Items of clip"` printed 0). `sheet --year 2024 --split development --whole --clip 1681` printed the head and `sheet=... table=...`, exit 0; the sheet is 160 lines, 4 rows, the table 5 lines (`n key id clip meeting_date index asks state method item`; the four rows' ids 597 to 600, the rules' columns empty). Its first 30 lines (long lines cut at 160 characters here):
+
+    # Blind sheet 2024 development: 4 rows of 1 meetings; built 2027-01-01T19:31:22Z by scripts/vote_rulings.py sheet; conventions sha256 129e3b6e9d3d9f2ceb47eb45fa36e8b76c785ce8f1f84569fad7b675330596b0
+
+    ## Clip 1681 (2024-01-02)
+
+    ### Row 1
+    Key: 1681/0/45406c12
+    Its tally is index 0: Ayes: Abbott, Clarke, Moore, Smitherman, Tate, Williams, Woods, Alexander, O’ Quinn Nays: None
+    Asks: which item
+    Unit words (offset 17494, 823 characters):
+        er 1,
+        2023, to attend US Attorney’s Office Law Enforcement Coordination Conference.
+        Beverly Scruggs, City Attorney, Principal Attorney, Gulf Shores, AL, $1,069.10, November 2-4,
+        2023, to attend 2023 Alabama League of Municipalities Fall Law Conference.
+        The resolutions and ordinances introduced as consent agenda matters were read by
+        the City Clerk, all public hearings having been announced, and unanimous consent having
+        been previously granted, Councilmember Moore moved their adoption which motion was
+        seconded by Councilmember Smitherman, and upon the roll being called, the vote was as
+        follows:
+        Ayes: Abbott, Clarke, Moore, Smitherman, Tate, Williams, Woods, Alexander, O’
+        Quinn
+        Nays: None
+        The vote was then announced by the City Clerk, whereupon the Presiding Officer
+        declared said resolutions and ordinances adopted.
+
+    ### Row 2
+    Key: 1681/1/e28c1c27
+    Its tally is index 1: Ayes: , Williams, Woods, Alexander, O’Quinn Nays: Abbott, Clarke, Moore Smitherman Tate,
+    Asks: which item
+    Unit words (offset 18318, 2588 characters):
+        The following ordinance which was introduced and read at the regular meeting on Tuesday,
+
+Row 1 is the consent block (the 600 characters before its tally, which begin mid-word, through its declaration); rows 2 to 4 open their own documents (offsets 18318, 21138, 25783; 2,588, 4,412 and 1,286 characters), so no row has a `Motion:` line. `check --city birmingham` on the stand-in: `votes=10240`, `linked=0`, `no item=0`, `source missing=9468`, `waiting=772`, the three faults 0, `linked by ruling=0 (0 links) hidden by ruling=0 undone rulings=0`, `check: ok`, exit 0 (the stand-in had grown since its README's record: the fetch and a later `load`). An `apply` dry run of a five-line rehearsal file (`$RUN/rehearsal-rulings.md`, not a ruling) printed `1681/0/45406c12: not found: no item 7 among the items of clip 1681`, `1681/1/e28c1c27: would mark`, `1681/1/00000000: not found: the vote at index 1 of clip 1681 has md5 e28c1c27, the key names 00000000`, `1681/9/e28c1c27: not found: the minutes of clip 1681 have 4 tallies, no index 9`, `953/0/abcdef01: refused: twin clip`, a warning that the CHECK does not admit `ruling` (migration 055 not applied on the stand-in), `would link=0 would mark=1 would hide=0`, `nothing written; --yes writes`, exit 0; the same with `--expect 1 --save $RUN/never.json --yes` printed `refused: the CHECK on vote_agenda_items.deactivated_reason does not admit 'ruling' (migration 055_ruling_reasons is not applied); nothing written`, exit 3, and no save file was made. `page --out $RUN/page` over a copy of the try-it `status.json`: `counts` `votes 10240, linked 0, no_item 0, source_missing 9468, waiting 772, linked_by_rule 0, linked_by_ruling 0, no_item_by_ruling 0`, `as_of` `2027-01-01T19:32:03Z (docket_standin)`, the nine stages kept, `rulings_files` empty (no merged table under `$RUN/readings`), exit 0; nothing of the repository's `try-it/data/` was written.
+
 ## Interfaces and Dependencies
 
 In `src/docket/services/vote_rulings.py`:
@@ -183,7 +252,26 @@ In `src/docket/services/vote_rulings.py`:
     def score(run: Path, slug: str, *, commit: str, links: int, unlinked: int, seed: str) -> dict: ...
     def page_data(run: Path, slug: str, out: Path) -> dict: ...
 
-`scripts/vote_rulings.py` with the subcommands above. The aids under the research directory. No new dependency.
+As built in M3 (the Decision Log of 2027-01-01, M3, says why): `build_sheet` also takes `slug="birmingham"`, `clips: Sequence[str] | None = None` and `conventions: Path = CONVENTIONS`; `merge_readings` also takes `table: Path | None = None`. Beside them:
+
+    def parse_key(key: str) -> tuple[str, int, str]: ...
+    def split_of(clip: str) -> str: ...                                   # `held` or `development`, by meeting_class
+    def read_queue(path: Path) -> list[dict]: ...                         # the rematch's queue-<year>.jsonl lines
+    def items_of(cur, meeting_ids: Sequence[int]) -> dict[int, list[dict]]: ...   # non-heading items grouped by printed number
+    def sheet_rows(slug, year, split, *, queue, whole, cache, clips=None) -> dict: ...   # {"meetings", "skipped", "rows", "items"}
+    def sheet_text(year, split, planned, *, conventions=CONVENTIONS) -> str: ...
+    def table_text(planned) -> str: ...
+    def sheet_paths(run, year, split) -> tuple[Path, Path]: ...
+    def write_listing(run: Path, year: int, queue: Path, out: Path | None = None) -> dict: ...
+    def read_table(path: Path) -> dict[int, dict]: ...
+    def read_merged(path: Path) -> list[dict]: ...
+    def ruling_line(row: dict) -> str: ...
+    def resolve_rulings(cur, city_id: int, rulings: Sequence[dict], cache: Path) -> list[dict]: ...
+    def check_rulings(slug: str, *, by_year: bool = False) -> dict: ...
+
+Constants: `TWIN_CLIPS` (the ten clips of `D263`), `TABLE_COLUMNS` (`n key id clip meeting_date index asks state method item`), `READING_COLUMNS`, `MERGED_COLUMNS` (the reading columns then `differs unsure a b c a_role b_role c_role`), `RULING_METHOD = "ruling"`, `RULING_REASON = "ruling"`, `UNDO_REASON = "ruling_undo"`. `score` is not built until M-final.
+
+`scripts/vote_rulings.py` with the subcommands above (`score` in M-final). The aids under the research directory. No new dependency.
 
 ### The sheet's format
 

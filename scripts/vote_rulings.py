@@ -1,0 +1,259 @@
+"""Blind sheets, merged readings, per-year rulings files and the guarded apply of Birmingham vote rulings
+(plan `birmingham-vote-rulings`, M3). Every statement is in `docket.services.vote_rulings`.
+
+    python scripts/vote_rulings.py sheet --run RUN --year 2023 --split development --queue RUN/rematch/queue/queue-2023.jsonl
+    python scripts/vote_rulings.py sheet --run RUN --year 2023 --split held --whole
+    python scripts/vote_rulings.py sheet --run RUN --year 2024 --split development --whole --clip 1681
+
+``sheet`` writes the blind sheet ``RUN/sheets/<year>-<split>.md`` and the keyed table
+``RUN/sheets/<year>-<split>-rows.tsv`` (the format is the module docstring of
+``docs/research/2027-01-01-vote-links-finish/aids/common.py``). With ``--queue`` the rows are the queue's
+votes of the meetings of the split (plan ``birmingham-vote-rematch`` writes the queue, one JSON object a
+line with ``vote_id``, ``clip``, ``index`` and the rest); with ``--whole`` every stored minutes vote of every
+meeting of the year and split that has a cached minutes text; ``--clip`` narrows either to the clips
+named. ``--city`` defaults to ``birmingham`` and ``--cache`` to ``RUN/cache``. It prints the sheet's head
+line, then ``sheet=<path> table=<path>`` and, for whatever was left out, ``skipped: <reason>=<n>``. The
+sheet prints no vote id and nothing of what any program proposed; the table does.
+
+    python scripts/vote_rulings.py listing --run RUN --year 2023 --queue FILE [--out FILE]
+
+``listing`` writes the designers' file, one JSON object per development row of the queue with the sheet's
+row number and key and the queue's state, method, candidates, neighbours and existing links; held clips
+are left out. Default ``RUN/listing/<year>-development.jsonl``. The development sheet must exist.
+
+    python scripts/vote_rulings.py merge --a A-*.tsv --b B-*.tsv [--c C-*.tsv] --out merged.tsv [--table ROWS.tsv]
+
+``merge`` puts the readers' files together: every row read by A and B, a differing row settled by C. It
+prints ``rows=<n> same=<n> differed=<n> unsure=<n> third: with A=<n> with B=<n> neither=<n>`` and writes the
+table; a differing row with no C reading prints ``unsettled rows: <n, n, ...>``, writes nothing and exits 2.
+``--table`` fills the ``id`` column from the keyed table.
+
+    python scripts/vote_rulings.py file --merged merged.tsv --out docs/runbooks/birmingham-vote-rulings/2023.md [--held]
+
+``file`` writes the year's rulings file in the two line forms and prints ``wrote <path>: lines=<n> item=<a>
+none=<b> merged sha256=<hash>``.
+
+    python scripts/vote_rulings.py apply --city birmingham --rulings FILE --cache RUN/cache
+    python scripts/vote_rulings.py apply --city birmingham --rulings FILE --cache RUN/cache --expect N --save FILE --yes
+
+``apply`` prints one line per ruling, ``<key>: <state>`` (``would link``, ``would mark``, ``left alone: has an
+active link``, ``left alone: marked <reason>``, ``not found: <why>``, ``refused: twin clip``; after a write
+the first two read ``linked`` and ``marked``), then ``would link=<n> would mark=<n> would hide=<n>[
+expected=<N>]`` and one of ``nothing written; --yes writes``, ``linked=<n> marked=<n> hidden=<n>
+saved=<path>``, ``nothing to do``, or ``refused: ...`` on stderr. Without ``--yes`` it is a dry run in a
+transaction declared read-only; ``--yes`` needs ``--expect`` and ``--save``.
+
+    python scripts/vote_rulings.py check --city birmingham [--by-year]
+    python scripts/vote_rulings.py page --run RUN --city birmingham --out docs/research/2027-01-01-vote-links-finish/try-it/data
+
+``check`` prints the lines of ``scripts/hide_heading_links.py check`` and then ``linked by ruling=<votes>
+(<links> links) hidden by ruling=<n> undone rulings=<n>``. ``page`` writes ``status.json`` and
+``rulings-<year>.json`` and prints ``status=<path>`` and one ``<year>: rows=<n> held=<n>`` per year, no row.
+
+Exit status: 0 done (a dry run, ``nothing to do`` and ``check: ok`` included); 1 an unknown city; 2 a
+file that is missing or does not parse, a save file that exists, ``--yes`` without ``--expect`` and
+``--save``, a merge with unsettled rows, or bad arguments; 3 a refused write, nothing written; 4 a check
+that found a fault.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from docket.services import vote_rulings
+from docket.services.heading_links import DRY_RUN, NOT_AS_EXPECTED, NOTHING_TO_DO, Refused
+
+# Run as a file, the script's own directory is on the path and the repository root is not; the check's
+# lines are printed by the sibling script's function, not copied.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.hide_heading_links import CHECK_FAILED, check_lines  # noqa: E402
+
+
+def _sheet(args) -> int:
+    if bool(args.queue) == bool(args.whole):
+        print("sheet needs --queue FILE or --whole, not both", file=sys.stderr)
+        return 2
+    cache = args.cache if args.cache is not None else args.run / "cache"
+    planned = vote_rulings.sheet_rows(args.city, args.year, args.split, queue=args.queue, whole=args.whole,
+                                      cache=cache, clips=args.clip)
+    sheet, table = vote_rulings.sheet_paths(args.run, args.year, args.split)
+    sheet.parent.mkdir(parents=True, exist_ok=True)
+    text = vote_rulings.sheet_text(args.year, args.split, planned)
+    sheet.write_text(text, encoding="utf-8")
+    table.write_text(vote_rulings.table_text(planned), encoding="utf-8")
+    print(text.split("\n", 1)[0])
+    print(f"sheet={sheet} table={table}")
+    for reason, n in sorted(planned["skipped"].items()):
+        print(f"skipped: {reason}={n}")
+    return 0
+
+
+def _listing(args) -> int:
+    result = vote_rulings.write_listing(args.run, args.year, args.queue, args.out)
+    print(f"listing={result['path']} rows={result['rows']} held left out={result['held_left_out']} "
+          f"not in the sheet={result['not_in_sheet']}")
+    return 0
+
+
+def _merge(args) -> int:
+    result = vote_rulings.merge_readings(args.a, args.b, args.c or [], args.out, table=args.table)
+    third = result["third"]
+    print(f"rows={result['rows']} same={result['same']} differed={result['differed']} unsure={result['unsure']} "
+          f"third: with A={third['with_a']} with B={third['with_b']} neither={third['with_neither']}")
+    if result["unsettled"]:
+        print("unsettled rows: " + ", ".join(map(str, result["unsettled"])), file=sys.stderr)
+        return 2
+    print(f"merged={result['path']}")
+    return 0
+
+
+def _file(args) -> int:
+    result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held)
+    print(f"wrote {result['path']}: lines={result['lines']} item={result['items']} none={result['none']} "
+          f"merged sha256={result['sha256']}")
+    return 0
+
+
+def _apply(args, rulings: list[dict]) -> int:
+    try:
+        result = vote_rulings.apply_rulings(args.city, rulings, args.cache, write=args.yes, expect=args.expect,
+                                            save_path=args.save)
+    except FileExistsError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    except Refused as exc:
+        print(str(exc), file=sys.stderr)
+        return 3
+    written = result["outcome"] not in (NOTHING_TO_DO, NOT_AS_EXPECTED, DRY_RUN)
+    lines = []
+    for state in result["states"]:
+        said = state["state"]
+        if written:
+            said = said.replace(vote_rulings.WOULD_LINK, vote_rulings.LINKED, 1).replace(
+                vote_rulings.WOULD_MARK, vote_rulings.MARKED, 1)
+        lines.append(f"{state['key']}: {said}")
+    lines += [f"warning: {warning}" for warning in result["warnings"]]
+    if result["outcome"] == NOTHING_TO_DO:
+        print("\n".join([*lines, "nothing to do"]))
+        return 0
+    lines.append(f"would link={result['would_link']} would mark={result['would_mark']} would hide={result['would_hide']}"
+                 + ("" if args.expect is None else f" expected={args.expect}"))
+    if result["outcome"] == NOT_AS_EXPECTED:
+        print("\n".join(lines), flush=True)
+        print("refused: the count is not the one expected; nothing written", file=sys.stderr)
+        return 3
+    if result["outcome"] == DRY_RUN:
+        lines.append("nothing written; --yes writes")
+    else:
+        lines.append(f"linked={result['linked']} marked={result['marked']} hidden={result['hidden']} "
+                     f"saved={result['save_path']}")
+    print("\n".join(lines))
+    return 0
+
+
+def _check(args) -> int:
+    result = vote_rulings.check_rulings(args.city, by_year=args.by_year)
+    lines = check_lines(result)
+    lines.insert(len(lines) - 1, f"linked by ruling={result['ruling_votes']} ({result['ruling_links']} links) "
+                                 f"hidden by ruling={result['ruling_hidden']} undone rulings={result['ruling_undone']}")
+    print("\n".join(lines))
+    return 0 if result["ok"] else CHECK_FAILED
+
+
+def _page(args) -> int:
+    result = vote_rulings.page_data(args.run, args.city, args.out)
+    print(f"status={result['status_path']}")
+    for year, counts in sorted(result["years"].items(), reverse=True):
+        print(f"{year}: rows={counts['rows']} held={counts['held']}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    sheet = commands.add_parser("sheet", help="write a year's blind sheet and its keyed table")
+    sheet.add_argument("--run", required=True, type=Path, metavar="RUN", help="the run directory, outside the repository")
+    sheet.add_argument("--year", required=True, type=int)
+    sheet.add_argument("--split", required=True, choices=vote_rulings.SPLITS)
+    sheet.add_argument("--queue", type=Path, default=None, metavar="FILE", help="the rematch's queue-<year>.jsonl")
+    sheet.add_argument("--whole", action="store_true", help="every minutes vote of the meetings of the split")
+    sheet.add_argument("--clip", action="append", default=None, metavar="CLIP", help="only this clip (repeatable)")
+    sheet.add_argument("--city", default="birmingham", help="municipality slug")
+    sheet.add_argument("--cache", type=Path, default=None, metavar="DIR", help="the cache directory; RUN/cache")
+
+    listing = commands.add_parser("listing", help="write the designers' file of development rows; needs the sheet")
+    listing.add_argument("--run", required=True, type=Path, metavar="RUN")
+    listing.add_argument("--year", required=True, type=int)
+    listing.add_argument("--queue", required=True, type=Path, metavar="FILE")
+    listing.add_argument("--out", type=Path, default=None, metavar="FILE")
+
+    merge = commands.add_parser("merge", help="one table from readers A and B, and C on the rows they differ on")
+    merge.add_argument("--a", required=True, nargs="+", type=Path, metavar="FILE")
+    merge.add_argument("--b", required=True, nargs="+", type=Path, metavar="FILE")
+    merge.add_argument("--c", nargs="*", type=Path, default=[], metavar="FILE")
+    merge.add_argument("--out", required=True, type=Path, metavar="FILE")
+    merge.add_argument("--table", type=Path, default=None, metavar="FILE", help="the keyed table, for the id column")
+
+    filed = commands.add_parser("file", help="write the per-year rulings file from a merged table")
+    filed.add_argument("--merged", required=True, type=Path, metavar="FILE")
+    filed.add_argument("--out", required=True, type=Path, metavar="FILE")
+    filed.add_argument("--held", action="store_true", help="the rows are of held meetings")
+
+    apply = commands.add_parser("apply", help="write approved rulings as manual links and marks; a dry run without --yes")
+    apply.add_argument("--city", required=True, help="municipality slug")
+    apply.add_argument("--rulings", required=True, type=Path, metavar="FILE")
+    apply.add_argument("--cache", required=True, type=Path, metavar="DIR", help="the cache directory (minutes/ under it)")
+    apply.add_argument("--expect", type=int, default=None, metavar="N", help="the lines that would write; --yes needs it")
+    apply.add_argument("--save", type=Path, default=None, metavar="FILE", help="never written over; --yes needs it")
+    apply.add_argument("--yes", action="store_true", help="write; without it nothing is written")
+
+    check = commands.add_parser("check", help="the heading-links check with the rulings' counts; writes no row")
+    check.add_argument("--city", required=True)
+    check.add_argument("--by-year", action="store_true")
+
+    page = commands.add_parser("page", help="write the try-it page's status.json and rulings-<year>.json")
+    page.add_argument("--run", required=True, type=Path, metavar="RUN")
+    page.add_argument("--city", required=True)
+    page.add_argument("--out", required=True, type=Path, metavar="DIR")
+
+    args = parser.parse_args(argv)
+
+    rulings = None
+    try:
+        if args.command == "apply":
+            if args.yes and (args.expect is None or args.save is None):
+                print("apply --yes needs --expect N and --save FILE", file=sys.stderr)
+                return 2
+            rulings = vote_rulings.read_rulings(args.rulings)
+        elif args.command == "sheet" and args.queue is not None:
+            vote_rulings.read_queue(args.queue)
+    except (ValueError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    try:
+        if args.command == "sheet":
+            return _sheet(args)
+        if args.command == "listing":
+            return _listing(args)
+        if args.command == "merge":
+            return _merge(args)
+        if args.command == "file":
+            return _file(args)
+        if args.command == "apply":
+            return _apply(args, rulings)
+        if args.command == "check":
+            return _check(args)
+        return _page(args)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1 if args.command in ("apply", "check", "page", "sheet") and "municipality" in str(exc) else 2
+    except OSError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

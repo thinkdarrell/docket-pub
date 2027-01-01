@@ -1,0 +1,1191 @@
+"""Vote rulings: blind sheets of Birmingham votes, the merge of independent readings, the per-year
+rulings file the operator approves, and the guarded apply that writes approved rulings as manual links
+or no-item marks (plan `birmingham-vote-rulings`, M3).
+
+The flow. The rematch (plan `birmingham-vote-rematch`) leaves a queue file per year, `queue-<year>.jsonl`,
+one JSON line per vote the rules did not link. `build_sheet` turns the queue's votes of the development
+meetings of a year, or every minutes vote of the held meetings of a year (`whole`), into a blind sheet:
+Markdown a reader opens, which shows each vote's key, tally, the minutes' own words about it and the
+meeting's items, and nothing of what any program proposed. Beside the sheet it writes the keyed table,
+which carries the vote id and the rules' state, method and item for the directing session's later
+comparison; no reader opens it. The sheet's format is fixed by the module docstring of
+`docs/research/2027-01-01-vote-links-finish/aids/common.py`, which the reading aids parse, and is
+restated in the plan under "The sheet's format". `write_listing` gives the designers the queue's
+candidates and neighbours for development rows only. `merge_readings` puts reader A's and reader B's
+files together with reader C's readings of the rows they differ on, into one table. `write_rulings_file`
+writes that table as the Markdown rulings file of the year, one list line per vote, in the two line forms
+below, which the operator approves by merging. `read_rulings` parses such a file, and `apply_rulings`
+writes what it says, behind the guards every writer of this repository has (dry run by default, the
+expected count, a save file opened with "x", one statement per kind whose row count is checked, a
+rollback on a mismatch, `nothing to do` the second time). `check_rulings` is the heading-links check
+with the rulings' counts added, and `page_data` writes the try-it page's data files and prints no row.
+
+A vote's key is `<clip>/<index>/<hex8>`: the clip (`meetings.external_id`), the vote's index among the
+tallies of the cached minutes text in the order `parse_minutes` returns them (from 0), and the first eight
+hex characters of the md5 of the vote's stored `raw_text`. It names a vote without a database id, so a
+reading made on a stand-in applies to production; `apply_rulings` resolves it on the database it runs
+on and refuses a line whose id and key name two rows.
+
+The line forms of a rulings file (any other line is prose):
+
+    - vote <key> [id <id>] | item <printed number> | <role> | minutes "<quotation>" | agenda "<quotation>" | <note>
+    - vote <key> [id <id>] | none | procedural|off_agenda | <role> | minutes "<quotation>" | <note>
+
+An approved item line becomes one `vote_agenda_items` row on the first row (by id) of the printed
+number's group of the meeting's items: `is_manual` TRUE, `match_method` `ruling`, `association_type`
+`explicit`, `provisional` FALSE, `match_confidence` 1.0, `excerpt_context` the minutes quotation. A manual
+link is shielded from every program (decision `0008`). An approved `none` line writes
+`votes.no_item_reason`. A vote with an active link is left alone and listed, unless the line's note begins
+`replaces link <item id>`, in which case that link is hidden with `deactivated_reason` `ruling` (migration
+`055_ruling_reasons`) in the same transaction, before the new link is written. The undo of an apply is
+the save file: one UPDATE hiding the links it lists with `deactivated_reason` `ruling_undo` and one
+clearing the marks. A line for a clip of the twins of `D263` (`TWIN_CLIPS`) is refused until the operator
+settles which meeting of each pair holds another day's minutes.
+
+Stored votes are paired with the minutes' votes as the recovery and the pilot pair them
+(`docket.services.vote_pilot._pair`: the parsed vote at the place the `external_id` names when the
+texts agree, else the one parsed vote with the stored text, else the first reading's vote). The unit of a
+vote is the passage at `VotePassage.unit` (`docket.analysis.vote_passage.read_passages`), or the vote's
+own passage when it opens a document or has no unit; the sheet shows that passage's words and, when the
+vote is a bare motion on another vote's document, the vote's own motion after them. The consent block's
+row shows the words about its tally: the 600 characters before it and the declaration after.
+
+Every transaction here is declared read-only unless it is the apply's writing run. Nothing in the daily
+path calls this module.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections.abc import Iterable, Sequence
+from datetime import datetime, timezone
+from pathlib import Path
+
+import psycopg2.extras
+
+from docket.analysis.agenda_match import is_heading, leading_marker
+from docket.analysis.minutes_parser import parse_minutes, votes_as_first_read
+from docket.analysis.vote_passage import ROLES, read_passages
+from docket.db import db
+from docket.services.heading_links import (
+    DRY_RUN,
+    NO_ITEM_REASONS,
+    NOT_AS_EXPECTED,
+    NOTHING_TO_DO,
+    WRITTEN,
+    Refused,
+    _city_id,
+    check_vote_links,
+)
+from docket.services.pilot_snapshot import meeting_class
+from docket.services.vote_pilot import NOT_FOUND, _pair, _place
+
+SPLITS = ("development", "held")
+SPLIT_OF = {"held_out": "held", "reserve": "held", "tuning": "development"}
+
+# The ten clips of the five pairs of `D263`: each pair's meetings hold the same votes, and which of the
+# two holds another day's minutes is not settled. No ruling is applied to any of them until it is.
+TWIN_CLIPS = frozenset({"453", "454", "952", "953", "1329", "1253", "605", "600", "576", "511"})
+
+# A queue line (plan `birmingham-vote-rematch`, `write_queue`): the fields a line carries. The sheet
+# shows none of `HIDDEN_FROM_READER`; the keyed table and the listing carry them.
+QUEUE_FIELDS = ("vote_id", "clip", "meeting_date", "index", "role", "unit_vote_id", "state", "method",
+                "item_ids", "printed_numbers", "evidence", "reason", "candidates", "neighbours", "existing")
+QUEUE_REQUIRED = ("vote_id", "clip", "index")
+HIDDEN_FROM_READER = ("state", "method", "candidates", "evidence", "existing")
+
+TABLE_COLUMNS = ("n", "key", "id", "clip", "meeting_date", "index", "asks", "state", "method", "item")
+READING_COLUMNS = ("n", "key", "id", "clip", "meeting_date", "index", "answer", "role",
+                   "minutes_quote", "agenda_quote", "note")
+MERGED_COLUMNS = (*READING_COLUMNS, "differs", "unsure", "a", "b", "c", "a_role", "b_role", "c_role")
+LISTING_FIELDS = ("n", "key", "id", "clip", "meeting_date", "index", "role", "unit_vote_id", "state",
+                  "method", "item_ids", "printed_numbers", "evidence", "reason", "candidates", "neighbours",
+                  "existing")
+
+WHICH_ITEM = "which item"
+ITEM_TEXT = 300            # characters of an item's text the sheet prints
+WORDS_MAX = 3000           # over this many characters, the unit's words are printed at both ends
+WORDS_END = 1500           # so many characters at each end
+CONSENT_BEFORE = 600       # the consent block's row: so many characters before its tally
+MOTION_FALLBACK = 600      # with no motion read, the last so many characters of the vote's own passage
+QUOTE_MAX = 200
+INDENT = "    "
+
+RULING_METHOD = "ruling"           # vote_agenda_items.match_method of a link an approved ruling wrote
+RULING_REASON = "ruling"           # deactivated_reason of a link a ruling replaced
+UNDO_REASON = "ruling_undo"        # deactivated_reason of a ruling's link the operator undid
+MIGRATION = "055_ruling_reasons"
+DEACTIVATED_CONSTRAINT = "vote_agenda_items_deactivated_reason_check"
+
+CONVENTIONS = Path(__file__).resolve().parents[3] / "docs" / "research" / "2027-01-01-vote-links-finish" / "conventions.txt"
+RULINGS_DIR = Path("docs") / "runbooks" / "birmingham-vote-rulings"
+
+LEFT_ALONE_LINKED = "left alone: has an active link"
+REFUSED_TWIN = "refused: twin clip"
+WOULD_LINK = "would link"
+WOULD_MARK = "would mark"
+LINKED = "linked"
+MARKED = "marked"
+
+CLIP = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
+_KEY_RE = re.compile(r"^(%s)/(\d+)/([0-9a-f]{8})$" % CLIP)
+_HEAD_RE = re.compile(r"^- vote (%s/\d+/[0-9a-f]{8})(?: id (\d+))? \| " % CLIP)
+_ITEM_LINE_RE = re.compile(
+    r"^- vote (?P<key>%s/\d+/[0-9a-f]{8})(?: id (?P<id>\d+))? \| item (?P<item>\S+) \| (?P<role>[a-z_]+) \| "
+    r"minutes \"(?P<minutes>.*?)\" \| agenda \"(?P<agenda>.*?)\" \| (?P<note>.*)$" % CLIP)
+_NONE_LINE_RE = re.compile(
+    r"^- vote (?P<key>%s/\d+/[0-9a-f]{8})(?: id (?P<id>\d+))? \| none \| (?P<reason>[a-z_]+) \| (?P<role>[a-z_]+) \| "
+    r"minutes \"(?P<minutes>.*?)\" \| (?P<note>.*)$" % CLIP)
+_REPLACES_RE = re.compile(r"^replaces link (\d+)\b")
+_UNSURE_RE = re.compile(r"\bunsure\b", re.IGNORECASE)
+_SPACE_RE = re.compile(r"\s+")
+_DIGITS_RE = re.compile(r"^\d+$")
+
+
+def _flat(text: str | None) -> str:
+    return _SPACE_RE.sub(" ", text or "").strip()
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def vote_key(clip: str, index: int, raw_text: str | None) -> str:
+    """`<clip>/<index>/<hex8>`: the first eight hex characters of the md5 of the stored `raw_text`."""
+    return f"{clip}/{index}/{hashlib.md5((raw_text or '').encode('utf-8')).hexdigest()[:8]}"
+
+
+def parse_key(key: str) -> tuple[str, int, str]:
+    """The clip, index and hex8 of a key; ValueError for anything else."""
+    match = _KEY_RE.match(key or "")
+    if match is None:
+        raise ValueError(f"not a vote key (`<clip>/<index>/<hex8>`): {key!r}")
+    return match.group(1), int(match.group(2)), match.group(3)
+
+
+def split_of(clip: str) -> str:
+    """`held` or `development`, by the arithmetic of `meeting_class` on the clip (decision `0165`)."""
+    return SPLIT_OF[meeting_class(str(clip))]
+
+
+# --- the queue -------------------------------------------------------------------------------------
+
+
+def read_queue(path: Path) -> list[dict]:
+    """The rematch's queue file: one JSON object per line, each with at least `vote_id`, `clip` and `index`.
+
+    `vote_id` and `index` are read as integers and `clip` as a string; a missing field of
+    `QUEUE_FIELDS` reads as None (`item_ids`, `printed_numbers`, `candidates`, `neighbours`, `existing`
+    as an empty list). A line that is not a JSON object, or lacks one of the three, raises ValueError
+    naming the line. Blank lines are skipped.
+    """
+    lines: list[dict] = []
+    for number, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        if not raw.strip():
+            continue
+        try:
+            record = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{path}: line {number} is not JSON: {exc}") from None
+        if not isinstance(record, dict):
+            raise ValueError(f"{path}: line {number} is not a JSON object")
+        missing = [name for name in QUEUE_REQUIRED if record.get(name) is None]
+        if missing:
+            raise ValueError(f"{path}: line {number} lacks {', '.join(missing)}")
+        try:
+            line = {name: record.get(name) for name in QUEUE_FIELDS}
+            line["vote_id"] = int(record["vote_id"])
+            line["index"] = int(record["index"])
+            line["clip"] = str(record["clip"])
+        except (TypeError, ValueError):
+            raise ValueError(f"{path}: line {number}: vote_id and index must be whole numbers") from None
+        for name in ("item_ids", "printed_numbers", "candidates", "neighbours", "existing"):
+            if line[name] is None:
+                line[name] = []
+        lines.append(line)
+    return lines
+
+
+# --- the meeting's rows ----------------------------------------------------------------------------
+
+
+def _pair_votes(rows: Sequence[dict], text: str, parsed: list) -> dict[int, dict]:
+    """The stored minutes votes of a meeting by the index of the parsed vote each one is; a vote the
+    pairing does not find is left out."""
+    first = votes_as_first_read(text)
+    by_index: dict[int, dict] = {}
+    for row in rows:
+        how, place = _pair(row, parsed, first)
+        if how != NOT_FOUND and place is not None and place not in by_index:
+            by_index[place] = row
+    return by_index
+
+
+def items_of(cur, meeting_ids: Sequence[int]) -> dict[int, list[dict]]:
+    """The agenda items of the meetings that are not headings, grouped by printed number, per meeting.
+
+    Each group is `{"printed_number", "marker", "item_ids", "text"}`: the rows' ids in id order (the
+    first is the row a ruling links), the first row's marker (the agenda's own label, or an empty
+    string) and the rows' texts (description, else title) made one line. The groups stand in the
+    order of `docket.services.vote_pilot._place` (the printed number as a whole number, then the id).
+    `printed_number` is the number of the title's leading marker, else the row's `item_number`; a row
+    with neither is left out, since no reader can name it and no line can link it.
+    """
+    if not meeting_ids:
+        return {}
+    cur.execute(
+        """SELECT id, meeting_id, item_number, title, description
+             FROM agenda_items
+            WHERE meeting_id = ANY(%s)
+            ORDER BY id""",
+        (list(meeting_ids),),
+    )
+    groups: dict[int, dict[str, dict]] = {}
+    for row in cur.fetchall():
+        row = dict(row)
+        if is_heading(row):
+            continue
+        marker = leading_marker(row["title"])
+        if marker is not None:
+            number = marker.number
+        else:
+            number = None if row["item_number"] is None else str(row["item_number"])
+        if number is None:
+            continue
+        group = groups.setdefault(row["meeting_id"], {}).setdefault(number, {
+            "printed_number": number, "marker": marker.marker if marker is not None else "",
+            "item_ids": [], "texts": []})
+        group["item_ids"].append(row["id"])
+        group["texts"].append(_flat(row["description"] or row["title"]))
+    out: dict[int, list[dict]] = {}
+    for meeting_id, by_number in groups.items():
+        ordered = sorted(by_number.values(), key=lambda g: _place({"printed_number": g["printed_number"],
+                                                                   "item_id": g["item_ids"][0]}))
+        for group in ordered:
+            group["text"] = " ".join(text for text in group.pop("texts") if text)
+        out[meeting_id] = ordered
+    return out
+
+
+def _meetings_of(cur, city_id: int, year: int, clips: Sequence[str] | None) -> list[dict]:
+    cur.execute(
+        """SELECT m.id, m.external_id AS clip, m.meeting_date, m.minutes_url
+             FROM meetings m
+            WHERE m.municipality_id = %s
+              AND m.external_id ~ '^[0-9]+$'
+              AND EXTRACT(YEAR FROM m.meeting_date) = %s
+            ORDER BY m.meeting_date, m.external_id::int""",
+        (city_id, year),
+    )
+    meetings = [dict(row) for row in cur.fetchall()]
+    if clips is not None:
+        wanted = {str(clip) for clip in clips}
+        meetings = [m for m in meetings if m["clip"] in wanted]
+    return meetings
+
+
+def _minutes_votes(cur, meeting_ids: Sequence[int]) -> dict[int, list[dict]]:
+    if not meeting_ids:
+        return {}
+    cur.execute(
+        """SELECT id, meeting_id, external_id, raw_text, no_item_reason
+             FROM votes
+            WHERE meeting_id = ANY(%s) AND source = 'minutes_text' AND minutes_reader IS NULL
+            ORDER BY id""",
+        (list(meeting_ids),),
+    )
+    out: dict[int, list[dict]] = {}
+    for row in cur.fetchall():
+        out.setdefault(row["meeting_id"], []).append(dict(row))
+    return out
+
+
+def _minutes_text(cache: Path, clip: str) -> str | None:
+    path = Path(cache) / "minutes" / f"minutes-{clip}.txt"
+    if not path.is_file():
+        return None
+    return path.read_bytes().decode("utf-8")
+
+
+def _words_of(text: str, parsed: list, passages: list, index: int) -> tuple[int, str, str | None]:
+    """The offset and the words the sheet shows for the vote at `index`, and the motion line's words or None."""
+    passage = passages[index]
+    if passage.role == "consent_block":
+        vote = parsed[index]
+        start = max(0, vote.tally_start - CONSENT_BEFORE)
+        return start, text[start:passage.declared_end], None
+    unit = passage.unit if passage.unit >= 0 else index
+    shown = passages[unit]
+    if unit == index:
+        return shown.start, shown.text, None
+    motion = passage.motion_text
+    if motion is None:
+        motion = passage.text[-MOTION_FALLBACK:]
+    return shown.start, shown.text, motion
+
+
+def format_words(words: str) -> list[str]:
+    """The words as the sheet prints them: every line indented, and over `WORDS_MAX` characters the
+    first and the last `WORDS_END` with `[... N characters ...]` between."""
+    if len(words) > WORDS_MAX:
+        left_out = len(words) - 2 * WORDS_END
+        parts = (words[:WORDS_END], f"[... {left_out} characters ...]", words[-WORDS_END:])
+    else:
+        parts = (words,)
+    lines: list[str] = []
+    for part in parts:
+        lines.extend(INDENT + line for line in part.split("\n"))
+    return lines
+
+
+def sheet_rows(slug: str, year: int, split: str, *, queue: Path | None, whole: bool, cache: Path,
+               clips: Sequence[str] | None = None) -> dict:
+    """The rows of a year's blind sheet and what was left out, read from the database and the cache.
+
+    With `queue`, the rows are the queue's votes whose clip is of `split` (a vote of the other split
+    is counted under `other split`); with `whole`, every stored minutes vote of every meeting of the
+    year and split that has a cached minutes text. `clips` narrows either to the clips named. Exactly
+    one of `queue` and `whole` is given.
+
+    Returns `{"meetings", "skipped", "rows", "items"}`. `meetings` is one `{"id", "clip",
+    "meeting_date", "minutes_url"}` per meeting with a row, in date then clip order; `rows` one
+    `{"n", "key", "vote_id", "clip", "meeting_date", "index", "asks", "tally", "offset", "words",
+    "motion", "state", "method", "item"}` per row, numbered from 1 in the order printed (meeting, then
+    index); `items` the groups of `items_of` per meeting id; `skipped` counts, by reason, the votes or
+    meetings left out (`other split`, `no cached minutes`, `not found in the minutes`, `index differs
+    from the queue`, `no meeting`, `not a vote of the meeting`). One transaction, declared read-only.
+    Raises ValueError for an unknown city, a split outside `SPLITS`, or neither or both of `queue`
+    and `whole`.
+    """
+    if split not in SPLITS:
+        raise ValueError(f"split must be one of {', '.join(SPLITS)}: {split!r}")
+    if bool(queue) == bool(whole):
+        raise ValueError("give a queue file or --whole, not both and not neither")
+    wanted = None if clips is None else {str(clip) for clip in clips}
+    queued: dict[str, list[dict]] = {}
+    skipped: dict[str, int] = {}
+
+    def skip(reason: str, n: int = 1) -> None:
+        skipped[reason] = skipped.get(reason, 0) + n
+
+    if queue is not None:
+        for line in read_queue(queue):
+            if wanted is not None and line["clip"] not in wanted:
+                continue
+            if split_of(line["clip"]) != split:
+                skip("other split")
+                continue
+            queued.setdefault(line["clip"], []).append(line)
+
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SET TRANSACTION READ ONLY")
+        city_id = _city_id(cur, slug)
+        meetings = [m for m in _meetings_of(cur, city_id, year, clips) if split_of(m["clip"]) == split]
+        if queue is not None:
+            known = {m["clip"] for m in meetings}
+            for clip in queued:
+                if clip not in known:
+                    skip("no meeting", len(queued[clip]))
+            meetings = [m for m in meetings if m["clip"] in queued]
+        votes = _minutes_votes(cur, [m["id"] for m in meetings])
+        items = items_of(cur, [m["id"] for m in meetings])
+
+    rows: list[dict] = []
+    with_rows: list[dict] = []
+    for meeting in meetings:
+        clip = meeting["clip"]
+        text = _minutes_text(cache, clip)
+        if text is None:
+            skip("no cached minutes", len(queued.get(clip, [])) if queue is not None else 1)
+            continue
+        parsed = parse_minutes(text).votes
+        passages = read_passages(text)
+        by_index = _pair_votes(votes.get(meeting["id"], []), text, parsed)
+        by_id = {row["id"]: index for index, row in by_index.items()}
+        if queue is not None:
+            picked: list[tuple[int, dict, dict]] = []
+            for line in queued.get(clip, []):
+                index = by_id.get(line["vote_id"])
+                if index is None:
+                    skip("not a vote of the meeting" if line["vote_id"] not in
+                         {row["id"] for row in votes.get(meeting["id"], [])} else "not found in the minutes")
+                    continue
+                if index != line["index"]:
+                    skip("index differs from the queue")
+                    continue
+                picked.append((index, by_index[index], line))
+        else:
+            stored = votes.get(meeting["id"], [])
+            if len(stored) > len(by_index):
+                skip("not found in the minutes", len(stored) - len(by_index))
+            picked = [(index, by_index[index], {}) for index in sorted(by_index)]
+        picked.sort(key=lambda item: item[0])
+        if not picked:
+            continue
+        with_rows.append(meeting)
+        for index, vote, line in picked:
+            offset, words, motion = _words_of(text, parsed, passages, index)
+            tally = parsed[index]
+            rows.append({
+                "n": len(rows) + 1,
+                "key": vote_key(clip, index, vote["raw_text"]),
+                "vote_id": vote["id"],
+                "clip": clip,
+                "meeting_date": meeting["meeting_date"].isoformat(),
+                "index": index,
+                "asks": WHICH_ITEM,
+                "tally": _flat(text[tally.tally_start:tally.block_end]),
+                "offset": offset,
+                "words": words,
+                "motion": motion,
+                "state": line.get("state") or "",
+                "method": line.get("method") or "",
+                "item": ",".join(str(n) for n in (line.get("printed_numbers") or [])),
+            })
+    return {"meetings": with_rows, "skipped": skipped, "rows": rows,
+            "items": {m["id"]: items.get(m["id"], []) for m in with_rows}}
+
+
+def sheet_text(year: int, split: str, planned: dict, *, conventions: Path = CONVENTIONS) -> str:
+    """The blind sheet, in the format `aids/common.py` fixes. Nothing of `HIDDEN_FROM_READER` is printed."""
+    rows, meetings = planned["rows"], planned["meetings"]
+    digest = _sha256(conventions) if Path(conventions).is_file() else "unknown"
+    lines = [f"# Blind sheet {year} {split}: {len(rows)} rows of {len(meetings)} meetings; built {_now()} "
+             f"by scripts/vote_rulings.py sheet; conventions sha256 {digest}", ""]
+    by_clip: dict[str, list[dict]] = {}
+    for row in rows:
+        by_clip.setdefault(row["clip"], []).append(row)
+    for meeting in meetings:
+        clip = meeting["clip"]
+        lines += [f"## Clip {clip} ({meeting['meeting_date'].isoformat()})", ""]
+        for row in by_clip.get(clip, []):
+            lines += [
+                f"### Row {row['n']}",
+                f"Key: {row['key']}",
+                f"Its tally is index {row['index']}: {row['tally']}",
+                f"Asks: {row['asks']}",
+                f"Unit words (offset {row['offset']}, {len(row['words'])} characters):",
+                *format_words(row["words"]),
+            ]
+            if row["motion"] is not None:
+                lines += ["Motion:", *format_words(row["motion"])]
+            lines.append("")
+        groups = planned["items"].get(meeting["id"], [])
+        if groups:
+            lines.append(f"### Items of clip {clip}")
+            for group in groups:
+                lines.append(f"- {group['printed_number']} ({_flat(group['marker'])}): {group['text'][:ITEM_TEXT]}")
+            lines.append("")
+    return "\n".join(lines)
+
+
+def table_text(planned: dict) -> str:
+    """The keyed table beside the sheet: `TABLE_COLUMNS`, tab-separated, one line per row."""
+    lines = ["\t".join(TABLE_COLUMNS)]
+    for row in planned["rows"]:
+        lines.append("\t".join(str(value) for value in (
+            row["n"], row["key"], row["vote_id"], row["clip"], row["meeting_date"], row["index"],
+            "" if row["asks"] == WHICH_ITEM else row["asks"], row["state"], row["method"], row["item"])))
+    return "\n".join(lines) + "\n"
+
+
+def sheet_paths(run: Path, year: int, split: str) -> tuple[Path, Path]:
+    return (Path(run) / "sheets" / f"{year}-{split}.md", Path(run) / "sheets" / f"{year}-{split}-rows.tsv")
+
+
+def build_sheet(run: Path, year: int, split: str, *, queue: Path | None, whole: bool, cache: Path,
+                slug: str = "birmingham", clips: Sequence[str] | None = None,
+                conventions: Path = CONVENTIONS) -> tuple[Path, Path]:
+    """Write `RUN/sheets/<year>-<split>.md` and `RUN/sheets/<year>-<split>-rows.tsv`; return the two paths.
+
+    `sheet_rows` reads the rows; `sheet_text` and `table_text` are the two files' contents. Both files
+    are written over. `cache` is the run's cache directory (`minutes/minutes-<clip>.txt` under it).
+    """
+    planned = sheet_rows(slug, year, split, queue=queue, whole=whole, cache=cache, clips=clips)
+    sheet, table = sheet_paths(run, year, split)
+    sheet.parent.mkdir(parents=True, exist_ok=True)
+    sheet.write_text(sheet_text(year, split, planned, conventions=conventions), encoding="utf-8")
+    table.write_text(table_text(planned), encoding="utf-8")
+    return sheet, table
+
+
+# --- the designers' listing ------------------------------------------------------------------------
+
+
+def read_table(path: Path) -> dict[int, dict]:
+    """The keyed table by `n`, every column a string."""
+    rows: dict[int, dict] = {}
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    if not lines:
+        raise ValueError(f"{path}: empty")
+    header = lines[0].split("\t")
+    for name in TABLE_COLUMNS[:7]:
+        if name not in header:
+            raise ValueError(f"{path}: no column {name}")
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        cells = line.split("\t")
+        row = {name: (cells[i] if i < len(cells) else "") for i, name in enumerate(header)}
+        rows[int(row["n"])] = row
+    return rows
+
+
+def write_listing(run: Path, year: int, queue: Path, out: Path | None = None) -> dict:
+    """The designers' file: the queue's lines of development meetings with the sheet's row number and
+    key, one JSON object per line (`LISTING_FIELDS`). Held clips are left out and counted. Reads the
+    keyed table of the development sheet, so the sheet is built first. Returns `{"path", "rows",
+    "held_left_out", "not_in_sheet"}`."""
+    table = read_table(sheet_paths(run, year, "development")[1])
+    by_vote = {int(row["id"]): row for row in table.values() if row["id"].isdigit()}
+    out = Path(out) if out is not None else Path(run) / "listing" / f"{year}-development.jsonl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    held = missing = 0
+    written = 0
+    with out.open("w", encoding="utf-8") as handle:
+        for line in read_queue(queue):
+            if split_of(line["clip"]) != "development":
+                held += 1
+                continue
+            row = by_vote.get(line["vote_id"])
+            if row is None:
+                missing += 1
+                continue
+            record = {"n": int(row["n"]), "key": row["key"], "id": line["vote_id"], "clip": line["clip"],
+                      "meeting_date": row["meeting_date"], "index": line["index"]}
+            record.update({name: line.get(name) for name in LISTING_FIELDS if name not in record})
+            handle.write(json.dumps(record) + "\n")
+            written += 1
+    return {"path": out, "rows": written, "held_left_out": held, "not_in_sheet": missing}
+
+
+# --- the merge -------------------------------------------------------------------------------------
+
+
+def _read_readings(paths: Iterable[Path], name: str) -> dict[int, dict]:
+    read: dict[int, dict] = {}
+    for path in paths:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+        if not lines:
+            continue
+        header = lines[0].split("\t")
+        if tuple(header) != READING_COLUMNS:
+            raise ValueError(f"{path}: the header is not {' '.join(READING_COLUMNS)}")
+        for line in lines[1:]:
+            if not line.strip():
+                continue
+            cells = line.split("\t")
+            row = {column: (cells[i] if i < len(cells) else "") for i, column in enumerate(READING_COLUMNS)}
+            n = int(row["n"])
+            if n in read and read[n]["_path"] != str(path):
+                raise ValueError(f"row {n} is read in two files of {name}: {read[n]['_path']} and {path}")
+            row["_path"] = str(path)
+            read[n] = row    # within one file, a later reading of a row replaces the earlier
+        for n, row in read.items():
+            if not row["answer"].strip():
+                raise ValueError(f"row {n} of {name} has no answer")
+            if row["role"] not in ROLES:
+                raise ValueError(f"row {n} of {name} has the role {row['role']!r}, not one of the nine")
+    return read
+
+
+def _said(answer: str) -> str:
+    answer = answer.strip()
+    return "none" if answer.lower() == "none" else answer
+
+
+def merge_readings(a: list[Path], b: list[Path], c: list[Path], out: Path, *, table: Path | None = None) -> dict:
+    """One table from reader A's and reader B's files and reader C's readings of the rows they differ on.
+
+    Every row of A must be in B and every row of B in A, with the same `key`, `clip` and `index`; a
+    row of C must be one they differ on, with the same three. A row is agreed when both answers are
+    the same printed number or both `none`. An agreed row takes A's answer, role, quotations and the
+    notes of both (`<A's> | <B's>` where both wrote one and they differ; where the roles differ the
+    note says so); a differing row takes C's answer, role and quotations, and its note is `readers
+    differed: A <a>, B <b>`, then `; ` and C's note. `unsure` is set when the word stands in any
+    reader's note of the row. `id` is filled from `table` (the keyed table) where it has one. The
+    output, `MERGED_COLUMNS` tab-separated, is written only when every differing row has a C reading;
+    otherwise nothing is written and `unsettled` names the rows.
+
+    Returns `{"rows", "same", "differed", "unsure", "unsettled", "third": {"with_a", "with_b",
+    "with_neither"}, "path"}`. Raises ValueError for the faults above.
+    """
+    read_a, read_b, read_c = _read_readings(a, "A"), _read_readings(b, "B"), _read_readings(c, "C")
+    only_a, only_b = sorted(set(read_a) - set(read_b)), sorted(set(read_b) - set(read_a))
+    if only_a:
+        raise ValueError(f"rows {', '.join(map(str, only_a))} are in A and not in B")
+    if only_b:
+        raise ValueError(f"rows {', '.join(map(str, only_b))} are in B and not in A")
+    same_row = ("key", "clip", "index")
+    for n in sorted(read_a):
+        if any(read_a[n][column] != read_b[n][column] for column in same_row):
+            raise ValueError(f"row {n} is not the same row in A and in B")
+    differ = [n for n in sorted(read_a) if _said(read_a[n]["answer"]) != _said(read_b[n]["answer"])]
+    for n in sorted(read_c):
+        if n not in differ:
+            raise ValueError(f"row {n} of C: A and B do not differ on it")
+        if any(read_a[n][column] != read_c[n][column] for column in same_row):
+            raise ValueError(f"row {n} is not the same row in A and in C")
+    ids: dict[int, str] = {}
+    if table is not None:
+        for n, row in read_table(table).items():
+            if n in read_a and row["key"] != read_a[n]["key"]:
+                raise ValueError(f"row {n} of the table is not the row the readings name")
+            ids[n] = row["id"]
+
+    third = {"with_a": 0, "with_b": 0, "with_neither": 0}
+    merged: list[dict] = []
+    unsure = 0
+    for n in sorted(read_a):
+        own_a, own_b, own_c = read_a[n], read_b[n], read_c.get(n)
+        row = {column: own_a[column] for column in READING_COLUMNS}
+        row["id"] = ids.get(n, "")
+        notes = [_flat(own_a["note"]), _flat(own_b["note"])]
+        row.update(differs="no", a=_said(own_a["answer"]), b=_said(own_b["answer"]), c="",
+                   a_role=own_a["role"], b_role=own_b["role"], c_role="")
+        if n in differ:
+            if own_c is None:
+                continue
+            row.update(answer=_said(own_c["answer"]), role=own_c["role"], minutes_quote=own_c["minutes_quote"],
+                       agenda_quote=own_c["agenda_quote"], differs="yes", c=_said(own_c["answer"]),
+                       c_role=own_c["role"])
+            said = _said(own_c["answer"])
+            third["with_a" if said == row["a"] else "with_b" if said == row["b"] else "with_neither"] += 1
+            note = f"readers differed: A {row['a']}, B {row['b']}"
+            if _flat(own_c["note"]):
+                note += "; " + _flat(own_c["note"])
+            notes.append(_flat(own_c["note"]))
+        else:
+            row["answer"] = _said(own_a["answer"])
+            kept = [notes[0]] if notes[0] == notes[1] and notes[0] else [note for note in notes[:2] if note]
+            if own_a["role"] != own_b["role"]:
+                kept.append(f"roles differed: A {own_a['role']}, B {own_b['role']}")
+            note = " | ".join(kept)
+        row["note"] = note
+        row["unsure"] = "yes" if any(_UNSURE_RE.search(note or "") for note in notes) else "no"
+        unsure += row["unsure"] == "yes"
+        merged.append(row)
+    unsettled = [n for n in differ if n not in read_c]
+    result = {"rows": len(read_a), "same": len(read_a) - len(differ), "differed": len(differ), "unsure": unsure,
+              "unsettled": unsettled, "third": third, "path": None}
+    if unsettled:
+        return result
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lines = ["\t".join(MERGED_COLUMNS)]
+    for row in merged:
+        lines.append("\t".join(_flat(str(row[column])) for column in MERGED_COLUMNS))
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    result["path"] = out
+    return result
+
+
+def read_merged(path: Path) -> list[dict]:
+    """The merged table's rows, every column a string, in file order."""
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    if not lines:
+        raise ValueError(f"{path}: empty")
+    header = lines[0].split("\t")
+    for name in MERGED_COLUMNS:
+        if name not in header:
+            raise ValueError(f"{path}: no column {name}")
+    rows = []
+    for line in lines[1:]:
+        if line.strip():
+            cells = line.split("\t")
+            rows.append({name: (cells[i] if i < len(cells) else "") for i, name in enumerate(header)})
+    return rows
+
+
+# --- the rulings file ------------------------------------------------------------------------------
+
+
+def _quoted(text: str) -> str:
+    return _flat(text).replace("\t", " ")
+
+
+def ruling_line(row: dict) -> str:
+    """One merged row as a rulings line, in the form the answer takes."""
+    head = f"- vote {row['key']}" + (f" id {row['id']}" if str(row.get('id') or '').strip() else "")
+    note = _flat(row.get("note")) or "(no note)"
+    minutes = _quoted(row["minutes_quote"])
+    if _said(row["answer"]) == "none":
+        reason = "procedural" if row["role"] == "procedural" else "off_agenda"
+        agenda = _quoted(row.get("agenda_quote", ""))
+        if agenda and agenda.lower() != "none":
+            note += f' (agenda: "{agenda}")'
+        return f'{head} | none | {reason} | {row["role"]} | minutes "{minutes}" | {note}'
+    return (f'{head} | item {_said(row["answer"])} | {row["role"]} | minutes "{minutes}" | '
+            f'agenda "{_quoted(row["agenda_quote"])}" | {note}')
+
+
+def write_rulings_file(merged: Path, out: Path, *, held: bool) -> dict:
+    """Write the per-year rulings file from a merged table; return `{"path", "lines", "items", "none",
+    "year", "sha256"}`, the hash that of the merged table.
+
+    The head says the year, the split, how the file was made (the merged table and its hash, the
+    conventions and their hash), the two line forms and that the operator's approval by merging is
+    what makes the lines rulings. Every row of the merged table becomes one line, in the table's
+    order. A `none` row's reason is `procedural` when its role is `procedural`, else `off_agenda`;
+    its agenda quotation, when not the word `none`, goes into the note. Raises ValueError when the
+    rows' meeting dates span two years.
+    """
+    rows = read_merged(merged)
+    years = sorted({row["meeting_date"][:4] for row in rows})
+    if len(years) != 1:
+        raise ValueError(f"{merged}: the rows are of {len(years)} years ({', '.join(years)}), not one")
+    year = years[0]
+    digest = _sha256(merged)
+    conventions = _sha256(CONVENTIONS) if CONVENTIONS.is_file() else "unknown"
+    which = "held meetings" if held else "development meetings"
+    lines = [
+        f"# Birmingham vote rulings, {year}: {which}",
+        "",
+        f"The rulings of the {year} votes of Birmingham's {which} that plan `birmingham-vote-rulings` reads: "
+        "each vote was read blind by two independent readers of two models, and by a third where the two "
+        "differed, under `docs/research/2027-01-01-vote-links-finish/conventions.txt` "
+        f"(sha256 `{conventions}`). This file was written by `scripts/vote_rulings.py file` on {_now()} from "
+        f"the merged table `{Path(merged).name}` (sha256 `{digest}`), {len(rows)} rows. A line's note says "
+        "`readers differed` where the third reader settled it and `unsure` where a reader was.",
+        "",
+        "The line forms, one Markdown list line per vote; any line that does not begin `- vote ` is prose, "
+        "and a vote is ruled on once. The key is `<clip>/<index>/<hex8>`: the clip, the vote's index among "
+        "the tallies of the cached minutes, and the first eight hex characters of the md5 of its stored text; "
+        "the id, where given, is the vote's id on the database the readings were made on.",
+        "",
+        '    - vote <key> [id <id>] | item <printed number> | <role> | minutes "<quotation>" | agenda "<quotation>" | <note>',
+        '    - vote <key> [id <id>] | none | procedural|off_agenda | <role> | minutes "<quotation>" | <note>',
+        "",
+        "An approved item line becomes one manual link (`is_manual` TRUE, `match_method` `ruling`) from the "
+        "vote to the first row of the printed number's group of the meeting's items, with the minutes "
+        "quotation as its context; an approved `none` line marks the vote in `votes.no_item_reason`. A vote "
+        "with an active link is left alone unless the note begins `replaces link <item id>`. The operator's "
+        "approval of this file, by merging it as it stands or by editing it first (striking a line, adding one, "
+        "changing a ruling or a note), is what makes its lines rulings; until then no command that writes has "
+        "read it. `scripts/vote_rulings.py apply --city birmingham --rulings <this file> --cache <cache>` "
+        "applies it, as a dry run without `--yes`.",
+        "",
+    ]
+    items = none = 0
+    for row in rows:
+        lines.append(ruling_line(row))
+        if _said(row["answer"]) == "none":
+            none += 1
+        else:
+            items += 1
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"path": out, "lines": len(rows), "items": items, "none": none, "year": int(year), "sha256": digest}
+
+
+def read_rulings(path: Path) -> list[dict]:
+    """Read a rulings file: one record per `- vote ` line, in file order.
+
+    A record is `{"line", "key", "clip", "index", "hex8", "id", "kind", "item", "reason", "role",
+    "minutes_quote", "agenda_quote", "note", "replaces"}`: `kind` is `item` or `none`; `item` the
+    printed number (None for `none`); `reason` one of `NO_ITEM_REASONS` (None for an item line);
+    `id` an int or None; `replaces` the item id a note beginning `replaces link <id>` names, else
+    None. Every line that begins `- vote ` must be one of the two forms with a role of the nine and,
+    for `none`, a reason of the two, and a key is ruled on once: anything else raises ValueError
+    naming the line. Other lines are prose and are ignored.
+    """
+    rulings: list[dict] = []
+    seen: dict[str, int] = {}
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        if not line.startswith("- vote "):
+            continue
+        match = _ITEM_LINE_RE.match(line)
+        kind = "item"
+        if match is None:
+            match = _NONE_LINE_RE.match(line)
+            kind = "none"
+        if match is None:
+            raise ValueError(f"{path}: line {number} is not a ruling in either line form: " + line)
+        found = match.groupdict()
+        if found["role"] not in ROLES:
+            raise ValueError(f"{path}: line {number}: the role {found['role']!r} is not one of the nine")
+        if kind == "none" and found["reason"] not in NO_ITEM_REASONS:
+            raise ValueError(f"{path}: line {number}: the reason {found['reason']!r} is not procedural or off_agenda")
+        clip, index, hex8 = parse_key(found["key"])
+        if found["key"] in seen:
+            raise ValueError(f"{path}: line {number} rules again on vote {found['key']}, ruled on at line {seen[found['key']]}")
+        seen[found["key"]] = number
+        note = found["note"].rstrip()
+        replaces = _REPLACES_RE.match(note)
+        rulings.append({
+            "line": number, "key": found["key"], "clip": clip, "index": index, "hex8": hex8,
+            "id": int(found["id"]) if found.get("id") else None, "kind": kind,
+            "item": found.get("item") if kind == "item" else None,
+            "reason": found.get("reason") if kind == "none" else None,
+            "role": found["role"], "minutes_quote": found["minutes"],
+            "agenda_quote": found.get("agenda") if kind == "item" else None,
+            "note": note, "replaces": int(replaces.group(1)) if replaces else None,
+        })
+    return rulings
+
+
+# --- the apply -------------------------------------------------------------------------------------
+
+
+_HIDE_SQL = """UPDATE vote_agenda_items vai
+   SET is_active = FALSE, deactivated_reason = %s, updated_at = NOW()
+ WHERE vai.id = ANY(%s) AND vai.is_active"""
+
+_LINK_SQL = """INSERT INTO vote_agenda_items
+       (vote_id, agenda_item_id, association_type, match_method, match_confidence, excerpt_context,
+        provisional, is_manual, is_active, deactivated_reason)
+SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NULL
+  FROM unnest(%s::int[], %s::int[], %s::text[]) AS r(vote_id, item_id, quote)
+  JOIN votes v ON v.id = r.vote_id
+ WHERE v.no_item_reason IS NULL
+   AND NOT EXISTS (SELECT 1 FROM vote_agenda_items x WHERE x.vote_id = v.id AND x.is_active)
+ON CONFLICT (vote_id, agenda_item_id) DO UPDATE
+   SET is_active = TRUE, is_manual = TRUE, match_method = EXCLUDED.match_method,
+       association_type = 'explicit', provisional = FALSE, match_confidence = 1.0,
+       excerpt_context = EXCLUDED.excerpt_context, deactivated_reason = NULL, updated_at = NOW()"""
+
+_MARK_SQL = """UPDATE votes v
+   SET no_item_reason = r.reason
+  FROM unnest(%s::int[], %s::text[]) AS r(vote_id, reason)
+ WHERE v.id = r.vote_id
+   AND v.no_item_reason IS NULL
+   AND v.minutes_reader IS NULL
+   AND NOT EXISTS (SELECT 1 FROM vote_agenda_items x WHERE x.vote_id = v.id AND x.is_active)"""
+
+
+def _constraint_admits(cur, value: str) -> bool:
+    cur.execute("SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname = %s",
+                (DEACTIVATED_CONSTRAINT,))
+    row = cur.fetchone()
+    return row is not None and f"'{value}'" in row["def"]
+
+
+def _active_links(cur, vote_ids: Sequence[int]) -> dict[int, list[dict]]:
+    if not vote_ids:
+        return {}
+    cur.execute(
+        """SELECT id, vote_id, agenda_item_id, is_manual, match_method
+             FROM vote_agenda_items WHERE vote_id = ANY(%s) AND is_active ORDER BY id""",
+        (list(vote_ids),),
+    )
+    out: dict[int, list[dict]] = {}
+    for row in cur.fetchall():
+        out.setdefault(row["vote_id"], []).append(dict(row))
+    return out
+
+
+def resolve_rulings(cur, city_id: int, rulings: Sequence[dict], cache: Path) -> list[dict]:
+    """Each ruling with the vote and item it names on this database and its state before any write.
+
+    Per ruling, `{"ruling", "state", "vote_id", "item_id", "hide_link_id"}`. The state is
+    `refused: twin clip`; `not found: <why>` (no meeting with the clip, two meetings, no cached
+    minutes, no such index, no stored vote at that index, the md5 of the vote there is another, the
+    id and the key name two rows, no item of that printed number); `left alone: has an active link`
+    (an item line whose vote is linked, to that item or another, with no `replaces link` note naming
+    one of its links; or a `none` line whose vote is linked); `left alone: marked <reason>` (the vote
+    carries a mark already); `would link`, `would link (replacing link <item id>)`, `would mark`, or
+    `would mark (replacing link <item id>)`.
+    """
+    states: list[dict] = []
+    wanted_clips = sorted({ruling["clip"] for ruling in rulings if ruling["clip"] not in TWIN_CLIPS})
+    cur.execute(
+        """SELECT id, external_id AS clip, meeting_date FROM meetings
+            WHERE municipality_id = %s AND external_id = ANY(%s) ORDER BY id""",
+        (city_id, wanted_clips),
+    )
+    meetings: dict[str, list[dict]] = {}
+    for row in cur.fetchall():
+        meetings.setdefault(row["clip"], []).append(dict(row))
+    meeting_ids = [m[0]["id"] for m in meetings.values() if len(m) == 1]
+    votes = _minutes_votes(cur, meeting_ids)
+    items = items_of(cur, meeting_ids)
+    marks = {row["id"]: row["no_item_reason"] for rows in votes.values() for row in rows}
+    links = _active_links(cur, list(marks))
+    paired: dict[str, dict[int, dict] | None] = {}
+
+    for ruling in rulings:
+        record = {"ruling": ruling, "state": None, "vote_id": None, "item_id": None, "hide_link_id": None}
+        states.append(record)
+        clip = ruling["clip"]
+        if clip in TWIN_CLIPS:
+            record["state"] = REFUSED_TWIN
+            continue
+        found = meetings.get(clip, [])
+        if not found:
+            record["state"] = f"not found: no meeting with clip {clip}"
+            continue
+        if len(found) > 1:
+            record["state"] = f"not found: {len(found)} meetings with clip {clip}"
+            continue
+        meeting = found[0]
+        if clip not in paired:
+            text = _minutes_text(cache, clip)
+            if text is None:
+                paired[clip] = None
+            else:
+                parsed = parse_minutes(text).votes
+                paired[clip] = {"parsed": len(parsed), "by_index": _pair_votes(votes.get(meeting["id"], []), text, parsed)}
+        if paired[clip] is None:
+            record["state"] = f"not found: no cached minutes for clip {clip}"
+            continue
+        if not 0 <= ruling["index"] < paired[clip]["parsed"]:
+            record["state"] = f"not found: the minutes of clip {clip} have {paired[clip]['parsed']} tallies, no index {ruling['index']}"
+            continue
+        vote = paired[clip]["by_index"].get(ruling["index"])
+        if vote is None:
+            record["state"] = f"not found: no stored vote is the minutes' vote {ruling['index']} of clip {clip}"
+            continue
+        hex8 = hashlib.md5((vote["raw_text"] or "").encode("utf-8")).hexdigest()[:8]
+        if hex8 != ruling["hex8"]:
+            record["state"] = f"not found: the vote at index {ruling['index']} of clip {clip} has md5 {hex8}, the key names {ruling['hex8']}"
+            continue
+        if ruling["id"] is not None and ruling["id"] != vote["id"]:
+            record["state"] = f"not found: id {ruling['id']} and the key name two rows (the key's vote is id {vote['id']})"
+            continue
+        record["vote_id"] = vote["id"]
+        active = links.get(vote["id"], [])
+        replacing = None
+        if ruling["replaces"] is not None:
+            replacing = next((link for link in active if link["agenda_item_id"] == ruling["replaces"]), None)
+        if ruling["kind"] == "item":
+            group = next((g for g in items.get(meeting["id"], []) if g["printed_number"] == ruling["item"]), None)
+            if group is None:
+                record["state"] = f"not found: no item {ruling['item']} among the items of clip {clip}"
+                continue
+            record["item_id"] = group["item_ids"][0]
+            if active and (replacing is None or len(active) > 1):
+                record["state"] = LEFT_ALONE_LINKED
+                continue
+            if marks.get(vote["id"]) is not None:
+                record["state"] = f"left alone: marked {marks[vote['id']]}"
+                continue
+            record["state"] = WOULD_LINK
+        else:
+            if active and (replacing is None or len(active) > 1):
+                record["state"] = LEFT_ALONE_LINKED
+                continue
+            if marks.get(vote["id"]) is not None:
+                record["state"] = f"left alone: marked {marks[vote['id']]}"
+                continue
+            record["state"] = WOULD_MARK
+        if replacing is not None:
+            record["hide_link_id"] = replacing["id"]
+            record["state"] += f" (replacing link {replacing['agenda_item_id']})"
+    return states
+
+
+def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, expect: int | None,
+                  save_path: Path | None) -> dict:
+    """Say how each ruling stands and, with `write`, write those that may be written.
+
+    Returns `{"slug", "outcome", "states", "would_link", "would_mark", "would_hide", "linked",
+    "marked", "hidden", "save_path", "warnings"}`. `states` is one `{"line", "key", "state"}` per
+    ruling in file order, the state as `resolve_rulings` gives it before any write. `outcome` is
+    `nothing to do` (no line would write), `not as expected` (`expect` is given and is not
+    `would_link + would_mark`), `dry run` (`write` is false) or `written`. In the first three nothing
+    is written, the save file included.
+
+    One transaction, read-only by declaration unless `write`, which needs `expect` and `save_path`
+    (ValueError otherwise) and a CHECK on `deactivated_reason` that admits `ruling` (migration 055;
+    `Refused` otherwise, and a dry run carries a warning). A writing run locks the votes and the links
+    to hide (`FOR UPDATE`), saves to `save_path`, opened with "x" (FileExistsError before any row is
+    written), `{"slug", "linked": [{vote_id, item_id, key, line}], "marked": [votes rows], "hidden":
+    [link rows]}`, then runs one statement per kind: the links to hide, the links to write, the marks,
+    each repeating its conditions. When a statement's row count is not the count resolved, `Refused`
+    is raised, the transaction rolled back and the save file removed.
+    """
+    if write and (expect is None or save_path is None):
+        raise ValueError("a writing run needs the number of lines expected and a save file")
+    result = {"slug": slug, "outcome": NOTHING_TO_DO, "states": [], "would_link": 0, "would_mark": 0,
+              "would_hide": 0, "linked": 0, "marked": 0, "hidden": 0, "save_path": None, "warnings": []}
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        if not write:
+            cur.execute("SET TRANSACTION READ ONLY")
+        city_id = _city_id(cur, slug)
+        if not _constraint_admits(cur, RULING_REASON):
+            message = (f"the CHECK on vote_agenda_items.deactivated_reason does not admit '{RULING_REASON}' "
+                       f"(migration {MIGRATION} is not applied)")
+            if write:
+                raise Refused(f"refused: {message}; nothing written")
+            result["warnings"].append(message + ": a writing run would be refused")
+        resolved = resolve_rulings(cur, city_id, rulings, Path(cache))
+        to_link = [r for r in resolved if r["state"].startswith(WOULD_LINK)]
+        to_mark = [r for r in resolved if r["state"].startswith(WOULD_MARK)]
+        to_hide = [r for r in resolved if r["hide_link_id"] is not None]
+        result["states"] = [{"line": r["ruling"]["line"], "key": r["ruling"]["key"], "state": r["state"]}
+                            for r in resolved]
+        result.update(would_link=len(to_link), would_mark=len(to_mark), would_hide=len(to_hide))
+        if not to_link and not to_mark:
+            return result
+        if expect is not None and len(to_link) + len(to_mark) != expect:
+            result["outcome"] = NOT_AS_EXPECTED
+            return result
+        if not write:
+            result["outcome"] = DRY_RUN
+            return result
+
+        save_path = Path(save_path)
+        vote_ids = sorted({r["vote_id"] for r in (*to_link, *to_mark)})
+        cur.execute("SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id FOR UPDATE", (vote_ids,))
+        vote_rows = {row["id"]: dict(row) for row in cur.fetchall()}
+        hide_ids = sorted(r["hide_link_id"] for r in to_hide)
+        cur.execute("SELECT * FROM vote_agenda_items WHERE id = ANY(%s) ORDER BY id FOR UPDATE", (hide_ids,))
+        document = {
+            "slug": slug,
+            "linked": [{"vote_id": r["vote_id"], "item_id": r["item_id"], "key": r["ruling"]["key"],
+                        "line": r["ruling"]["line"]} for r in to_link],
+            "marked": [vote_rows[r["vote_id"]] for r in to_mark],
+            "hidden": [dict(row) for row in cur.fetchall()],
+        }
+        try:
+            handle = open(save_path, "x")
+        except FileExistsError:
+            raise FileExistsError(
+                f"{save_path} exists and is not written over; name a save file that does not exist") from None
+        try:
+            with handle:
+                json.dump(document, handle, default=str, indent=1)
+                handle.write("\n")
+            if hide_ids:
+                cur.execute(_HIDE_SQL, (RULING_REASON, hide_ids))
+                if cur.rowcount != len(hide_ids):
+                    raise Refused(f"refused: {cur.rowcount} links would be hidden where {len(hide_ids)} were resolved; rolled back")
+                result["hidden"] = cur.rowcount
+            if to_link:
+                cur.execute(_LINK_SQL, (RULING_METHOD, [r["vote_id"] for r in to_link], [r["item_id"] for r in to_link],
+                                        [r["ruling"]["minutes_quote"] for r in to_link]))
+                if cur.rowcount != len(to_link):
+                    raise Refused(f"refused: {cur.rowcount} links would be written where {len(to_link)} were resolved; rolled back")
+                result["linked"] = cur.rowcount
+            if to_mark:
+                cur.execute(_MARK_SQL, ([r["vote_id"] for r in to_mark], [r["ruling"]["reason"] for r in to_mark]))
+                if cur.rowcount != len(to_mark):
+                    raise Refused(f"refused: {cur.rowcount} votes would be marked where {len(to_mark)} were resolved; rolled back")
+                result["marked"] = cur.rowcount
+        except BaseException:
+            # Nothing of this transaction is kept, so the file would describe a write that was not made.
+            save_path.unlink()
+            raise
+        result.update(outcome=WRITTEN, save_path=save_path)
+        return result
+
+
+# --- the check and the page ------------------------------------------------------------------------
+
+
+def check_rulings(slug: str, *, by_year: bool = False) -> dict:
+    """`check_vote_links` with the rulings' counts: `ruling_links` (active links with `match_method`
+    `ruling`), `ruling_votes` (the votes they link), `ruling_hidden` (links hidden with reason `ruling`)
+    and `ruling_undone` (with reason `ruling_undo`). The counts are read in a second read-only transaction
+    after the check's own; `ok` is the check's."""
+    result = check_vote_links(slug, by_year=by_year)
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SET TRANSACTION READ ONLY")
+        city_id = _city_id(cur, slug)
+        cur.execute(
+            """SELECT count(*) FILTER (WHERE vai.is_active AND vai.match_method = %s) AS links,
+                      count(DISTINCT vai.vote_id) FILTER (WHERE vai.is_active AND vai.match_method = %s) AS votes,
+                      count(*) FILTER (WHERE NOT vai.is_active AND vai.deactivated_reason = %s) AS hidden,
+                      count(*) FILTER (WHERE NOT vai.is_active AND vai.deactivated_reason = %s) AS undone
+                 FROM vote_agenda_items vai
+                 JOIN votes v ON v.id = vai.vote_id
+                 JOIN meetings m ON m.id = v.meeting_id
+                WHERE m.municipality_id = %s""",
+            (RULING_METHOD, RULING_METHOD, RULING_REASON, UNDO_REASON, city_id),
+        )
+        row = cur.fetchone()
+        cur.execute("SELECT current_database() AS name")
+        database = cur.fetchone()["name"]
+    result.update(ruling_links=row["links"], ruling_votes=row["votes"], ruling_hidden=row["hidden"],
+                  ruling_undone=row["undone"], database=database)
+    return result
+
+
+def _minutes_urls(slug: str, clips: Sequence[str]) -> dict[str, str | None]:
+    if not clips:
+        return {}
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SET TRANSACTION READ ONLY")
+        city_id = _city_id(cur, slug)
+        cur.execute("SELECT external_id AS clip, minutes_url FROM meetings WHERE municipality_id = %s AND external_id = ANY(%s)",
+                    (city_id, list(clips)))
+        return {row["clip"]: row["minutes_url"] for row in cur.fetchall()}
+
+
+def page_data(run: Path, slug: str, out: Path) -> dict:
+    """Write the try-it page's `status.json` and `rulings-<year>.json` under `out`; print nothing.
+
+    `status.json`: the keys an existing file holds are kept (`export`, `stages`, `page_version`,
+    anything else), and `counts` (`votes`, `linked`, `no_item`, `source_missing`, `waiting`,
+    `linked_by_rule`, `linked_by_ruling`, `no_item_by_ruling`, `as_of`), `rulings_files` (one
+    `{"year", "state", "file"}` per year with a merged table under `RUN/readings/<year>/<split>/
+    merged.tsv`) and `data_written` are written anew. `rulings-<year>.json`: one record per merged
+    row of both splits, `vote_key`, `meeting_date`, `minutes_url`, `minutes_quote`, `agenda_quote`,
+    `ruling`, `role`, `differs`, `unsure`, `reader_a`, `reader_b`, `reader_c`, `note`, `held`,
+    `by_rule` (the keyed table's method where its item is the ruled number, else ""). Returns counts
+    only: `{"status_path", "years": {year: {"rows", "held"}}}`; no row is returned.
+    """
+    run, out = Path(run), Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    status_path = out / "status.json"
+    status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.is_file() else {}
+    check = check_rulings(slug)
+    counts = {
+        "as_of": f"{_now()} ({check['database']})",
+        "votes": check["votes"], "linked": check["linked"], "no_item": check["no_item"],
+        "source_missing": check["source_missing"], "waiting": check["waiting"],
+        "linked_by_rule": check["linked"] - check["ruling_votes"], "linked_by_ruling": check["ruling_votes"],
+        "no_item_by_ruling": check["no_item"],
+    }
+    years: dict[int, dict] = {}
+    readings = run / "readings"
+    if readings.is_dir():
+        for year_dir in sorted(readings.iterdir()):
+            if not (year_dir.is_dir() and year_dir.name.isdigit()):
+                continue
+            splits = {split: year_dir / split / "merged.tsv" for split in SPLITS}
+            merged = {split: path for split, path in splits.items() if path.is_file()}
+            if merged:
+                years[int(year_dir.name)] = merged
+    files: list[dict] = []
+    written: dict[int, dict] = {}
+    for year in sorted(years, reverse=True):
+        records: list[dict] = []
+        held_rows = 0
+        for split, merged in years[year].items():
+            rows = read_merged(merged)
+            table_path = sheet_paths(run, year, split)[1]
+            table = read_table(table_path) if table_path.is_file() else {}
+            urls = _minutes_urls(slug, sorted({row["clip"] for row in rows}))
+            for row in rows:
+                keyed = table.get(int(row["n"]) if row["n"].isdigit() else -1, {})
+                by_rule = keyed.get("method", "") if keyed and keyed.get("item", "") == _said(row["answer"]) and keyed.get("method") else ""
+                records.append({
+                    "vote_key": row["key"], "meeting_date": row["meeting_date"], "minutes_url": urls.get(row["clip"]),
+                    "minutes_quote": row["minutes_quote"], "agenda_quote": row["agenda_quote"],
+                    "ruling": _said(row["answer"]), "role": row["role"], "differs": row["differs"] == "yes",
+                    "unsure": row["unsure"] == "yes", "reader_a": row["a"], "reader_b": row["b"],
+                    "reader_c": row["c"], "note": row["note"], "held": split == "held", "by_rule": by_rule,
+                })
+                held_rows += split == "held"
+        records.sort(key=lambda r: (r["meeting_date"], r["vote_key"]))
+        (out / f"rulings-{year}.json").write_text(json.dumps(records, indent=1) + "\n", encoding="utf-8")
+        state = "merged: " + ", ".join(sorted(years[year]))
+        filed = [name for name, path in ((f"{year}.md", RULINGS_DIR / f"{year}.md"),
+                                         (f"{year}-held.md", RULINGS_DIR / f"{year}-held.md")) if path.is_file()]
+        if filed:
+            state += "; filed: " + ", ".join(filed)
+        files.append({"year": year, "state": state, "file": f"data/rulings-{year}.json"})
+        written[year] = {"rows": len(records), "held": held_rows}
+    status.setdefault("export", {"date": None, "note": ""})
+    status.setdefault("stages", [])
+    status.update(counts=counts, rulings_files=files, data_written=_now())
+    status_path.write_text(json.dumps(status, indent=1) + "\n", encoding="utf-8")
+    return {"status_path": status_path, "years": written}
