@@ -641,7 +641,7 @@ The two readers agreed on every row, where the rehearsal's differed on 2 of 155;
 
 ## What this plan found (M10)
 
-Written at the close, from the records. Nothing was measured, read or judged again to write it: every figure below is one that a figures file of this directory, a section above, or the plan (`plans/active/birmingham-vote-linking-fixes.md`: an "Observed" paragraph, a Surprises entry, an Outcomes entry or an entry of the Decision Log) already holds, and its source stands beside it. The operator is quoted only in words the plan's Decision Log holds. Nothing here was run on production.
+Written at the close, from the records. Nothing was measured, read or judged again to write it: every figure below is one that a figures file of this directory, a section above, or the plan (`plans/completed/birmingham-vote-linking-fixes.md`, under `plans/active/` until its close on 2027-01-01: an "Observed" paragraph, a Surprises entry, an Outcomes entry or an entry of the Decision Log) already holds, and its source stands beside it. The operator is quoted only in words the plan's Decision Log holds. Nothing here was run on production.
 
 ### In short
 

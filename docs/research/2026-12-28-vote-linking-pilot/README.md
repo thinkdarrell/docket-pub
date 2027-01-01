@@ -1,6 +1,6 @@
 # The vote-linking pilot, part one: research record
 
-Evidence gathered by plan `birmingham-vote-linking-pilot` (`plans/active/birmingham-vote-linking-pilot.md`). Not current behaviour: a dated record of what commands printed. Each milestone of the plan adds a section.
+Evidence gathered by plan `birmingham-vote-linking-pilot` (`plans/completed/birmingham-vote-linking-pilot.md`, under `plans/active/` until its close on 2027-01-01). Not current behaviour: a dated record of what commands printed. Each milestone of the plan adds a section.
 
 ## What the pilot is
 
@@ -994,4 +994,4 @@ What that measurement should not repeat: each agreed row resting on one blind re
 
 ### The copy, the run directory and the plan
 
-The copy `docket_pilot_votes` and the run directory `/home/thinkdarrell/docket-pub-runs/vote-pilot` are as M8 left them; M9 opened neither. They are dropped or kept at the operator's word, by the directing session and not by a milestone session (`D269`). The plan file stays in `plans/active/` and its closing retrospective is the directing session's.
+The copy `docket_pilot_votes` and the run directory `/home/thinkdarrell/docket-pub-runs/vote-pilot` are as M8 left them; M9 opened neither. They are dropped or kept at the operator's word, by the directing session and not by a milestone session (`D269`). The plan file stayed in `plans/active/` until its closing retrospective was written on 2027-01-01 (UTC); it is `plans/completed/birmingham-vote-linking-pilot.md`, and part two's is `plans/completed/birmingham-vote-linking-pilot-rematch.md`.
