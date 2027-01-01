@@ -539,3 +539,33 @@ def test_vote_without_a_video_timestamp_has_no_video_link(muni_id, cleanup_test_
     bare = _insert_meeting(muni_id, "TEST_GVFI_link_no_video", "2099-01-08")
     bare_item = _insert_item(bare, "Item on a meeting without video")
     assert _link(bare_item, _insert_ocr_vote(bare, 123.5, bare_item)) is None
+
+
+def test_the_entries_carry_the_votes_role_motion_and_unit(muni_id, cleanup_test_rows):
+    """Plan `birmingham-vote-rematch`, M3: `vote_role`, `motion_text` and `unit_vote_id`
+    (what Birmingham's passage reader stores) travel with each entry, and are None on a
+    vote no reader read."""
+    meeting = _insert_meeting(muni_id, "TEST_GVFI roles", "2024-02-13")
+    item = _insert_item(meeting, "TEST_GVFI item 52", item_number="52")
+    opener = _insert_vote(meeting, yeas=8)
+    adoption = _insert_vote(meeting, yeas=8)
+    plain = _insert_vote(meeting, yeas=8)
+    with db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE votes SET vote_role = 'unanimous_consent', motion_text = %s "
+                        "WHERE id = %s", ("a motion that unanimous consent be granted", opener))
+            cur.execute("UPDATE votes SET vote_role = 'adoption', motion_text = %s, unit_vote_id = %s "
+                        "WHERE id = %s", ("a motion that said resolution be adopted", opener, adoption))
+        conn.commit()
+    for vote in (opener, adoption, plain):
+        _insert_link(vote, item)
+
+    data = get_vote_for_item(item)
+    by_id = {e.vote_id: e for e in [data.prevailing, *data.history]}
+    assert [e.vote_id for e in [data.prevailing, *data.history]] == [plain, adoption, opener]
+    assert (by_id[adoption].vote_role, by_id[adoption].motion_text, by_id[adoption].unit_vote_id) == (
+        "adoption", "a motion that said resolution be adopted", opener)
+    assert (by_id[opener].vote_role, by_id[opener].motion_text, by_id[opener].unit_vote_id) == (
+        "unanimous_consent", "a motion that unanimous consent be granted", None)
+    assert (by_id[plain].vote_role, by_id[plain].motion_text, by_id[plain].unit_vote_id) == (
+        None, None, None)

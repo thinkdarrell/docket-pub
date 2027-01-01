@@ -39,6 +39,9 @@ class _FakeVote:
     # A docket.services.video_links.VideoLink, set by query.get_vote_for_item
     # on a vote that has both a video_timestamp and a video_url.
     video_link: object | None = None
+    # What part the vote played for its item (votes.vote_role); None on a vote
+    # no passage reader read (plan `birmingham-vote-rematch`, M3).
+    vote_role: str | None = None
 
     @property
     def is_consent_block(self) -> bool:

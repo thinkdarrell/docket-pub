@@ -185,6 +185,55 @@ def test_vote_tone_reads_the_result_and_the_declaration():
     assert vote_tone("passed", "the tabled item denied") == "fail"
 
 
+def test_a_vote_carries_its_role_and_unit_and_none_by_default():
+    """Plan `birmingham-vote-rematch`, M3: what the passage reader stores of a vote's part."""
+    plain = _vote()
+    assert (plain.vote_role, plain.unit_vote_id) == (None, None)
+    read = _vote(vote_role="defer", unit_vote_id=41)
+    assert (read.vote_role, read.unit_vote_id) == ("defer", 41)
+
+
+def test_role_label_prints_the_part_a_vote_played_and_nothing_for_an_adoption():
+    """Plan `birmingham-vote-rematch`, M3: the words a page prints for `votes.vote_role`."""
+    from docket.models.vote import role_label
+
+    assert role_label("unanimous_consent") == "Motion for unanimous consent"
+    assert role_label("amend") == "Motion to amend"
+    assert role_label("substitute") == "Substitute motion"
+    assert role_label("defer") == "Motion to defer"
+    assert role_label("reconsider") == "Motion to reconsider"
+    assert role_label("consent_block") == "Consent agenda vote"
+    assert role_label("procedural") == "Procedural motion"
+    # The adoption is the vote the page is about; nothing is said of it, nor of a role
+    # the reader could not tell, nor of a row no reader read.
+    assert role_label("adoption") == ""
+    assert role_label("unknown") == ""
+    assert role_label(None) == ""
+    assert role_label("") == ""
+
+
+def test_not_the_adoption_names_the_roles_that_say_the_vote_did_not_adopt_the_item():
+    """Plan `birmingham-vote-rematch`, M3: when the item page says "This was not the vote
+    that adopted the item." The consent agenda's vote adopted its items; NULL and
+    `unknown` say nothing, so nothing is said (source or silence)."""
+    from docket.models.vote import not_the_adoption
+
+    for role in ("unanimous_consent", "amend", "substitute", "defer", "reconsider", "procedural"):
+        assert not_the_adoption(role) is True, role
+    for role in ("adoption", "consent_block", "unknown", None, ""):
+        assert not_the_adoption(role) is False, role
+
+
+def test_the_roles_words_stay_out_of_the_label_and_the_tone():
+    from docket.models.vote import vote_label, vote_tone
+
+    # A deferral that carried is printed and coloured by its result and declaration alone.
+    assert vote_label("passed", "the motion to defer the ordinance one (1) week, adopted") == (
+        "the motion to defer the ordinance one (1) week, adopted")
+    assert vote_tone("passed", "the motion to defer the ordinance one (1) week, adopted") == "pass"
+    assert vote_label("passed", None) == "passed"
+
+
 def test_page_link_names_the_page_on_the_citys_address():
     from docket.models.vote import page_link
 
