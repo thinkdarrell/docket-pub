@@ -226,5 +226,767 @@
    "note": ""
   }
  ],
- "rulings_files": []
+ "rulings_files": [],
+ "rematch_dry_run": {
+  "date": "2027-01-01 22:15 UTC",
+  "commit": "77ae804",
+  "note": "Read-only dry run of scripts/rematch_vote_passages.py over every year 2008 to 2026 on the copy docket_pilot_links, the ten twin clips held out; nothing written. would_be_linked = linked_before + new_link of the votes read (the run's own figure); linked_after_apply = the copy's 4,749 linked votes + new_link, since the 260 linked video votes and the 41 linked votes of the held meetings stay linked; the queue is the votes left for a ruling (plan birmingham-vote-rematch, M2). The page shows this key next.",
+  "per_year": [
+   {
+    "year": 2008,
+    "meetings": 47,
+    "read": 42,
+    "votes": 746,
+    "linked_before": 179,
+    "no_item_ruled": 7,
+    "new_link": 193,
+    "new_link_by_method": {
+     "consent_section": 2,
+     "case_number": 65,
+     "text": 126
+    },
+    "confirmed": 72,
+    "contradicted": 106,
+    "contradicted_manual": 0,
+    "suggestion": 106,
+    "no_item_suggestion": 23,
+    "unlinked": 239,
+    "unlinked_by_reason": {
+     "role_unknown": 7,
+     "no_unit": 1,
+     "no_items": 65,
+     "no_candidate": 122,
+     "two_or_more": 39,
+     "consent_unit": 1,
+     "thin_text": 2,
+     "no_passage": 2
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 49.9,
+    "queue": {
+     "lines": 474,
+     "suggestion": 106,
+     "no_item_suggestion": 23,
+     "unlinked": 239,
+     "contradicted": 106
+    }
+   },
+   {
+    "year": 2009,
+    "meetings": 57,
+    "read": 41,
+    "votes": 764,
+    "linked_before": 181,
+    "no_item_ruled": 3,
+    "new_link": 232,
+    "new_link_by_method": {
+     "consent_section": 1,
+     "case_number": 49,
+     "text": 182
+    },
+    "confirmed": 76,
+    "contradicted": 104,
+    "contradicted_manual": 4,
+    "suggestion": 138,
+    "no_item_suggestion": 7,
+    "unlinked": 204,
+    "unlinked_by_reason": {
+     "role_unknown": 6,
+     "no_unit": 1,
+     "no_items": 46,
+     "no_candidate": 127,
+     "two_or_more": 20,
+     "thin_text": 3,
+     "no_passage": 1
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 54.1,
+    "queue": {
+     "lines": 453,
+     "suggestion": 138,
+     "no_item_suggestion": 7,
+     "unlinked": 204,
+     "contradicted": 104
+    }
+   },
+   {
+    "year": 2010,
+    "meetings": 53,
+    "read": 31,
+    "votes": 369,
+    "linked_before": 71,
+    "no_item_ruled": 0,
+    "new_link": 95,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 25,
+     "text": 70
+    },
+    "confirmed": 29,
+    "contradicted": 42,
+    "contradicted_manual": 3,
+    "suggestion": 46,
+    "no_item_suggestion": 2,
+    "unlinked": 155,
+    "unlinked_by_reason": {
+     "no_candidate": 141,
+     "two_or_more": 10,
+     "no_consent_items": 1,
+     "thin_text": 1,
+     "no_passage": 2
+    },
+    "video": 0,
+    "held": 2,
+    "would_link_pct": 45.0,
+    "queue": {
+     "lines": 245,
+     "suggestion": 46,
+     "no_item_suggestion": 2,
+     "unlinked": 155,
+     "contradicted": 42
+    }
+   },
+   {
+    "year": 2011,
+    "meetings": 60,
+    "read": 48,
+    "votes": 680,
+    "linked_before": 262,
+    "no_item_ruled": 0,
+    "new_link": 72,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 31,
+     "text": 41
+    },
+    "confirmed": 162,
+    "contradicted": 100,
+    "contradicted_manual": 0,
+    "suggestion": 52,
+    "no_item_suggestion": 6,
+    "unlinked": 288,
+    "unlinked_by_reason": {
+     "no_items": 4,
+     "no_candidate": 252,
+     "two_or_more": 22,
+     "no_consent_items": 2,
+     "thin_text": 6,
+     "token_after_vote": 2
+    },
+    "video": 0,
+    "held": 1,
+    "would_link_pct": 49.1,
+    "queue": {
+     "lines": 446,
+     "suggestion": 52,
+     "no_item_suggestion": 6,
+     "unlinked": 288,
+     "contradicted": 100
+    }
+   },
+   {
+    "year": 2012,
+    "meetings": 58,
+    "read": 46,
+    "votes": 615,
+    "linked_before": 254,
+    "no_item_ruled": 1,
+    "new_link": 81,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 26,
+     "text": 55
+    },
+    "confirmed": 147,
+    "contradicted": 107,
+    "contradicted_manual": 2,
+    "suggestion": 34,
+    "no_item_suggestion": 3,
+    "unlinked": 242,
+    "unlinked_by_reason": {
+     "role_unknown": 1,
+     "no_items": 17,
+     "no_candidate": 210,
+     "two_or_more": 9,
+     "no_consent_items": 2,
+     "thin_text": 3
+    },
+    "video": 0,
+    "held": 3,
+    "would_link_pct": 54.5,
+    "queue": {
+     "lines": 386,
+     "suggestion": 34,
+     "no_item_suggestion": 3,
+     "unlinked": 242,
+     "contradicted": 107
+    }
+   },
+   {
+    "year": 2013,
+    "meetings": 55,
+    "read": 43,
+    "votes": 595,
+    "linked_before": 277,
+    "no_item_ruled": 0,
+    "new_link": 82,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 20,
+     "text": 62
+    },
+    "confirmed": 181,
+    "contradicted": 87,
+    "contradicted_manual": 0,
+    "suggestion": 31,
+    "no_item_suggestion": 5,
+    "unlinked": 209,
+    "unlinked_by_reason": {
+     "no_candidate": 187,
+     "two_or_more": 10,
+     "no_passage": 2,
+     "no_cached_text": 10
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 60.3,
+    "queue": {
+     "lines": 332,
+     "suggestion": 31,
+     "no_item_suggestion": 5,
+     "unlinked": 209,
+     "contradicted": 87
+    }
+   },
+   {
+    "year": 2014,
+    "meetings": 56,
+    "read": 47,
+    "votes": 754,
+    "linked_before": 299,
+    "no_item_ruled": 0,
+    "new_link": 105,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 27,
+     "text": 78
+    },
+    "confirmed": 178,
+    "contradicted": 121,
+    "contradicted_manual": 0,
+    "suggestion": 28,
+    "no_item_suggestion": 0,
+    "unlinked": 322,
+    "unlinked_by_reason": {
+     "no_items": 12,
+     "no_candidate": 288,
+     "two_or_more": 11,
+     "thin_text": 11
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 53.6,
+    "queue": {
+     "lines": 471,
+     "suggestion": 28,
+     "no_item_suggestion": 0,
+     "unlinked": 322,
+     "contradicted": 121
+    }
+   },
+   {
+    "year": 2015,
+    "meetings": 58,
+    "read": 47,
+    "votes": 776,
+    "linked_before": 355,
+    "no_item_ruled": 0,
+    "new_link": 103,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 22,
+     "text": 81
+    },
+    "confirmed": 240,
+    "contradicted": 115,
+    "contradicted_manual": 1,
+    "suggestion": 59,
+    "no_item_suggestion": 0,
+    "unlinked": 259,
+    "unlinked_by_reason": {
+     "no_items": 38,
+     "no_candidate": 216,
+     "two_or_more": 4,
+     "no_consent_items": 1
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 59.0,
+    "queue": {
+     "lines": 433,
+     "suggestion": 59,
+     "no_item_suggestion": 0,
+     "unlinked": 259,
+     "contradicted": 115
+    }
+   },
+   {
+    "year": 2016,
+    "meetings": 53,
+    "read": 45,
+    "votes": 664,
+    "linked_before": 319,
+    "no_item_ruled": 1,
+    "new_link": 87,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 23,
+     "text": 64
+    },
+    "confirmed": 210,
+    "contradicted": 109,
+    "contradicted_manual": 0,
+    "suggestion": 97,
+    "no_item_suggestion": 1,
+    "unlinked": 159,
+    "unlinked_by_reason": {
+     "no_items": 23,
+     "no_candidate": 105,
+     "two_or_more": 23,
+     "thin_text": 6,
+     "series_differs": 2
+    },
+    "video": 0,
+    "held": 2,
+    "would_link_pct": 61.1,
+    "queue": {
+     "lines": 366,
+     "suggestion": 97,
+     "no_item_suggestion": 1,
+     "unlinked": 159,
+     "contradicted": 109
+    }
+   },
+   {
+    "year": 2017,
+    "meetings": 58,
+    "read": 48,
+    "votes": 579,
+    "linked_before": 272,
+    "no_item_ruled": 1,
+    "new_link": 80,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 18,
+     "text": 62
+    },
+    "confirmed": 167,
+    "contradicted": 105,
+    "contradicted_manual": 2,
+    "suggestion": 64,
+    "no_item_suggestion": 2,
+    "unlinked": 160,
+    "unlinked_by_reason": {
+     "no_items": 10,
+     "no_candidate": 143,
+     "two_or_more": 4,
+     "thin_text": 2,
+     "no_passage": 1
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 60.8,
+    "queue": {
+     "lines": 331,
+     "suggestion": 64,
+     "no_item_suggestion": 2,
+     "unlinked": 160,
+     "contradicted": 105
+    }
+   },
+   {
+    "year": 2018,
+    "meetings": 52,
+    "read": 48,
+    "votes": 544,
+    "linked_before": 252,
+    "no_item_ruled": 0,
+    "new_link": 82,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 32,
+     "text": 50
+    },
+    "confirmed": 150,
+    "contradicted": 101,
+    "contradicted_manual": 1,
+    "suggestion": 50,
+    "no_item_suggestion": 4,
+    "unlinked": 157,
+    "unlinked_by_reason": {
+     "role_unknown": 1,
+     "no_unit": 1,
+     "no_candidate": 139,
+     "two_or_more": 13,
+     "thin_text": 2,
+     "no_passage": 1
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 61.4,
+    "queue": {
+     "lines": 312,
+     "suggestion": 50,
+     "no_item_suggestion": 4,
+     "unlinked": 157,
+     "contradicted": 101
+    }
+   },
+   {
+    "year": 2019,
+    "meetings": 56,
+    "read": 46,
+    "votes": 461,
+    "linked_before": 207,
+    "no_item_ruled": 1,
+    "new_link": 88,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 36,
+     "text": 52
+    },
+    "confirmed": 134,
+    "contradicted": 73,
+    "contradicted_manual": 0,
+    "suggestion": 44,
+    "no_item_suggestion": 3,
+    "unlinked": 118,
+    "unlinked_by_reason": {
+     "no_items": 5,
+     "no_candidate": 102,
+     "two_or_more": 7,
+     "thin_text": 4
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 64.0,
+    "queue": {
+     "lines": 238,
+     "suggestion": 44,
+     "no_item_suggestion": 3,
+     "unlinked": 118,
+     "contradicted": 73
+    }
+   },
+   {
+    "year": 2020,
+    "meetings": 59,
+    "read": 39,
+    "votes": 438,
+    "linked_before": 178,
+    "no_item_ruled": 2,
+    "new_link": 105,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 51,
+     "text": 54
+    },
+    "confirmed": 104,
+    "contradicted": 73,
+    "contradicted_manual": 4,
+    "suggestion": 46,
+    "no_item_suggestion": 3,
+    "unlinked": 105,
+    "unlinked_by_reason": {
+     "no_items": 11,
+     "no_candidate": 84,
+     "two_or_more": 8,
+     "thin_text": 1,
+     "no_passage": 1
+    },
+    "video": 0,
+    "held": 2,
+    "would_link_pct": 64.6,
+    "queue": {
+     "lines": 227,
+     "suggestion": 46,
+     "no_item_suggestion": 3,
+     "unlinked": 105,
+     "contradicted": 73
+    }
+   },
+   {
+    "year": 2021,
+    "meetings": 54,
+    "read": 38,
+    "votes": 416,
+    "linked_before": 231,
+    "no_item_ruled": 2,
+    "new_link": 89,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 27,
+     "text": 62
+    },
+    "confirmed": 136,
+    "contradicted": 95,
+    "contradicted_manual": 0,
+    "suggestion": 13,
+    "no_item_suggestion": 11,
+    "unlinked": 70,
+    "unlinked_by_reason": {
+     "no_items": 39,
+     "no_candidate": 25,
+     "two_or_more": 4,
+     "thin_text": 1,
+     "token_after_vote": 1
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 76.9,
+    "queue": {
+     "lines": 189,
+     "suggestion": 13,
+     "no_item_suggestion": 11,
+     "unlinked": 70,
+     "contradicted": 95
+    }
+   },
+   {
+    "year": 2022,
+    "meetings": 53,
+    "read": 43,
+    "votes": 440,
+    "linked_before": 225,
+    "no_item_ruled": 0,
+    "new_link": 80,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 22,
+     "text": 58
+    },
+    "confirmed": 158,
+    "contradicted": 67,
+    "contradicted_manual": 0,
+    "suggestion": 45,
+    "no_item_suggestion": 2,
+    "unlinked": 88,
+    "unlinked_by_reason": {
+     "no_items": 15,
+     "no_candidate": 65,
+     "two_or_more": 6,
+     "thin_text": 2
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 69.3,
+    "queue": {
+     "lines": 202,
+     "suggestion": 45,
+     "no_item_suggestion": 2,
+     "unlinked": 88,
+     "contradicted": 67
+    }
+   },
+   {
+    "year": 2023,
+    "meetings": 27,
+    "read": 7,
+    "votes": 104,
+    "linked_before": 42,
+    "no_item_ruled": 0,
+    "new_link": 15,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 4,
+     "text": 11
+    },
+    "confirmed": 29,
+    "contradicted": 13,
+    "contradicted_manual": 0,
+    "suggestion": 4,
+    "no_item_suggestion": 0,
+    "unlinked": 43,
+    "unlinked_by_reason": {
+     "no_items": 20,
+     "no_candidate": 21,
+     "two_or_more": 2
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 54.8,
+    "queue": {
+     "lines": 60,
+     "suggestion": 4,
+     "no_item_suggestion": 0,
+     "unlinked": 43,
+     "contradicted": 13
+    }
+   },
+   {
+    "year": 2024,
+    "meetings": 70,
+    "read": 41,
+    "votes": 440,
+    "linked_before": 284,
+    "no_item_ruled": 1,
+    "new_link": 31,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 14,
+     "text": 17
+    },
+    "confirmed": 202,
+    "contradicted": 82,
+    "contradicted_manual": 0,
+    "suggestion": 20,
+    "no_item_suggestion": 4,
+    "unlinked": 100,
+    "unlinked_by_reason": {
+     "no_items": 21,
+     "no_candidate": 72,
+     "two_or_more": 6,
+     "thin_text": 1
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 71.6,
+    "queue": {
+     "lines": 206,
+     "suggestion": 20,
+     "no_item_suggestion": 4,
+     "unlinked": 100,
+     "contradicted": 82
+    }
+   },
+   {
+    "year": 2025,
+    "meetings": 52,
+    "read": 46,
+    "votes": 410,
+    "linked_before": 308,
+    "no_item_ruled": 2,
+    "new_link": 28,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 10,
+     "text": 18
+    },
+    "confirmed": 232,
+    "contradicted": 76,
+    "contradicted_manual": 0,
+    "suggestion": 13,
+    "no_item_suggestion": 1,
+    "unlinked": 58,
+    "unlinked_by_reason": {
+     "no_candidate": 50,
+     "two_or_more": 6,
+     "thin_text": 2
+    },
+    "video": 0,
+    "held": 0,
+    "would_link_pct": 82.0,
+    "queue": {
+     "lines": 148,
+     "suggestion": 13,
+     "no_item_suggestion": 1,
+     "unlinked": 58,
+     "contradicted": 76
+    }
+   },
+   {
+    "year": 2026,
+    "meetings": 89,
+    "read": 36,
+    "votes": 312,
+    "linked_before": 252,
+    "no_item_ruled": 1,
+    "new_link": 16,
+    "new_link_by_method": {
+     "consent_section": 0,
+     "case_number": 10,
+     "text": 6
+    },
+    "confirmed": 180,
+    "contradicted": 70,
+    "contradicted_manual": 0,
+    "suggestion": 4,
+    "no_item_suggestion": 0,
+    "unlinked": 41,
+    "unlinked_by_reason": {
+     "no_candidate": 32,
+     "two_or_more": 2,
+     "no_consent_items": 1,
+     "no_cached_text": 6
+    },
+    "video": 279,
+    "held": 0,
+    "would_link_pct": 85.9,
+    "queue": {
+     "lines": 115,
+     "suggestion": 4,
+     "no_item_suggestion": 0,
+     "unlinked": 41,
+     "contradicted": 70
+    }
+   }
+  ],
+  "totals": {
+   "meetings": 1067,
+   "read": 782,
+   "votes": 10107,
+   "linked_before": 4448,
+   "no_item_ruled": 22,
+   "new_link": 1664,
+   "new_link_by_method": {
+    "consent_section": 3,
+    "case_number": 512,
+    "text": 1149
+   },
+   "new_rows": 1685,
+   "confirmed": 2787,
+   "contradicted": 1646,
+   "contradicted_manual": 17,
+   "suggestion": 894,
+   "suggestion_by_method": {
+    "amount": 618,
+    "cited_number": 90,
+    "text+order": 92,
+    "text+series": 94
+   },
+   "no_item_suggestion": 77,
+   "unlinked": 3017,
+   "unlinked_by_reason": {
+    "role_unknown": 15,
+    "no_unit": 3,
+    "no_items": 326,
+    "no_candidate": 2381,
+    "two_or_more": 206,
+    "no_consent_items": 7,
+    "consent_unit": 1,
+    "thin_text": 47,
+    "series_differs": 2,
+    "token_after_vote": 3,
+    "no_passage": 10,
+    "no_cached_text": 16
+   },
+   "video": 279,
+   "held": 10,
+   "would_link_pct_of_read": 60.5,
+   "would_be_linked": 6112,
+   "all_votes": 10520,
+   "would_be_linked_pct_of_all": 58.1,
+   "linked_after_apply": 6413,
+   "linked_after_apply_pct_of_all": 61.0,
+   "queue": {
+    "lines": 5634,
+    "suggestion": 894,
+    "no_item_suggestion": 77,
+    "unlinked": 3017,
+    "contradicted": 1646
+   }
+  }
+ }
 }
