@@ -2,8 +2,8 @@
 
 A domain module: no database and no services import. Birmingham's council
 page, https://www.birminghamal.gov/government/city-council, is a
-server-rendered Next.js page whose ``<script id="__NEXT_DATA__">`` holds, at
-``props.pageProps.nodeResource.events.results``, the next four events the
+server-rendered Next.js page whose data holds, at
+``nodeResource.events.results``, the next four events the
 city lists (the council meeting and its committees' meetings). Each result
 carries ``id``, ``title``, ``path``, ``startDate.time`` (an ISO instant in
 UTC), ``endDate.time``, ``eventCategories``, and ``eventStatus``; the title
@@ -25,6 +25,12 @@ time, and only an event of the named department is returned: another
 department's committee (the Framework Plan Implementation Committee is
 Planning's) is not the council's.
 
+The page's data is read by ``docket.adapters.next_page`` in either form the
+city has served: one ``<script id="__NEXT_DATA__">`` block until the end of
+2026 (where the object sat at ``props.pageProps.nodeResource``), rows of
+``self.__next_f.push`` chunks since the site's rebuild. ``nodeResource`` is
+the same object in both, so it is found by its key.
+
 Every request waits until one second has passed since this module's
 previous one, which ``GOALS.md`` requires of a scraper.
 
@@ -40,7 +46,6 @@ sitemap, and event-page readers are plan `committee-clips-named-or-hidden`, M1.
 from __future__ import annotations
 
 import html as html_entities
-import json
 import logging
 import re
 import time
@@ -49,7 +54,9 @@ from datetime import datetime
 from urllib.parse import urlsplit
 
 import requests
-from bs4 import BeautifulSoup
+
+from docket.adapters.next_page import NEXT_DATA_ID as _NEXT_DATA_ID
+from docket.adapters.next_page import find_value, page_values
 
 log = logging.getLogger(__name__)
 
@@ -60,7 +67,6 @@ _BROWSER_UA = (
     "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 )
 
-_NEXT_DATA_ID = "__NEXT_DATA__"
 
 _TIMEOUT_S = 60
 # GOALS.md: polite delays of at least one second between requests to a city site.
@@ -117,7 +123,7 @@ def _category_names(raw: object) -> tuple[str, ...]:
 
 
 def parse_birminghamal_page(html: str, base_url: str) -> list[CalendarEvent]:
-    """Every event in the page's ``__NEXT_DATA__`` block, in the page's order.
+    """Every event in the page's data (``nodeResource.events.results``), in the page's order.
 
     ``base_url`` is the scheme and host the result paths are relative to
     (``https://www.birminghamal.gov``). Titles have their HTML entities
@@ -130,21 +136,19 @@ def parse_birminghamal_page(html: str, base_url: str) -> list[CalendarEvent]:
     id, title, or start instant is skipped with a warning; a page missing
     the block, or a block that is not the expected shape, yields ``[]``.
     """
-    soup = BeautifulSoup(html, "html.parser")
-    script = soup.find("script", id=_NEXT_DATA_ID)
-    if script is None:
-        log.warning("city_calendar: no %s script in the page", _NEXT_DATA_ID)
-        return []
-    try:
-        data = json.loads(script.string or "")
-    except json.JSONDecodeError as e:
-        log.warning("city_calendar: %s is not JSON: %s", _NEXT_DATA_ID, e)
+    values = page_values(html)
+    if not values:
+        log.warning(
+            "city_calendar: the page has no data this reader knows: no %s script that is JSON "
+            "and no self.__next_f.push rows",
+            _NEXT_DATA_ID,
+        )
         return []
 
     try:
-        results = data["props"]["pageProps"]["nodeResource"]["events"]["results"]
+        results = find_value(values, "nodeResource")["events"]["results"]
     except (KeyError, TypeError):
-        log.warning("city_calendar: %s has no props.pageProps.nodeResource.events.results", _NEXT_DATA_ID)
+        log.warning("city_calendar: the page's data has no nodeResource.events.results")
         return []
     if not isinstance(results, list):
         log.warning("city_calendar: events.results is not a list")
@@ -265,18 +269,18 @@ class UnreadableEventPage(ValueError):
 
 
 def _event_node(html: str) -> dict | None:
-    """``props.pageProps.nodeResource`` of an event page; None, with a warning, when the page has no such object."""
-    soup = BeautifulSoup(html, "html.parser")
-    script = soup.find("script", id=_NEXT_DATA_ID)
-    if script is None:
-        log.warning("city_calendar: no %s script in the event page", _NEXT_DATA_ID)
+    """``nodeResource`` of an event page's data; None, with a warning, when the page has no such object."""
+    values = page_values(html)
+    if not values:
+        log.warning(
+            "city_calendar: the event page has no data this reader knows: no %s script that is JSON "
+            "and no self.__next_f.push rows",
+            _NEXT_DATA_ID,
+        )
         return None
-    try:
-        node = json.loads(script.string or "")["props"]["pageProps"]["nodeResource"]
-    except (json.JSONDecodeError, KeyError, TypeError):
-        node = None
+    node = find_value(values, "nodeResource")
     if not isinstance(node, dict):
-        log.warning("city_calendar: the event page has no props.pageProps.nodeResource")
+        log.warning("city_calendar: the event page's data has no nodeResource")
         return None
     return node
 
@@ -284,8 +288,7 @@ def _event_node(html: str) -> dict | None:
 def parse_event_page(html: str, base_url: str, department: str) -> CalendarEvent | None:
     """The event an event page describes, when its department is ``department``; else None.
 
-    The event is ``props.pageProps.nodeResource`` in the page's
-    ``__NEXT_DATA__`` block. A page of another department, or one that names
+    The event is ``nodeResource`` in the page's data. A page of another department, or one that names
     no department, is None without a warning (it is the expected answer for
     the pages the sitemap's path test lets through); a page without the
     block or the event is None with one. ``fetch_event_page`` tells the two

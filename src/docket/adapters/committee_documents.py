@@ -5,8 +5,10 @@ A domain module: no database and no services import. Each of the eight
 standing committees has a page under
 https://www.birminghamal.gov/government/city-council/council/council-committees-2025-2027/
 listing its agenda and minutes PDFs. The page is a server-rendered Next.js
-page; its listings are strings of HTML inside ``<script id="__NEXT_DATA__">``,
-in which each meeting date is an ``<h4>`` and each document under it an
+page; its listings are strings of HTML inside the page's data, which
+``docket.adapters.next_page`` reads in either form the city has served (one
+``<script id="__NEXT_DATA__">`` block until the end of 2026, rows of
+``self.__next_f.push`` chunks since), in which each meeting date is an ``<h4>`` and each document under it an
 ``<article class="media media--type-document">`` carrying the listed name in
 its ``name`` attribute and the PDF's address in its ``file`` attribute.
 
@@ -38,7 +40,6 @@ of minutes) and M3 (the two fetches).
 from __future__ import annotations
 
 import html as html_entities
-import json
 import logging
 import re
 import time
@@ -47,6 +48,8 @@ from datetime import date
 
 import requests
 from bs4 import BeautifulSoup
+
+from docket.adapters.next_page import page_values
 
 log = logging.getLogger(__name__)
 
@@ -277,18 +280,18 @@ def _document_html_strings(node) -> list[str]:
 def parse_committee_page(html: str, page_url: str) -> list[Listing]:
     """The PDF listings of one committee page, in the page's order.
 
-    A page with no data block, or one that is not JSON, is an empty list and
-    a warning, never an exception: the city changing a page must not fail the
-    run that reads the other seven.
+    A page with no data in either form ``page_values`` reads, or with a
+    block that is not JSON, is an empty list and a warning, never an
+    exception: the city changing a page must not fail the run that reads the
+    other seven.
     """
-    script = BeautifulSoup(html or "", "html.parser").find("script", id="__NEXT_DATA__")
-    if script is None:
-        log.warning("committee page %s has no __NEXT_DATA__ block", page_url)
-        return []
-    try:
-        data = json.loads(script.string or script.get_text())
-    except (TypeError, ValueError) as exc:
-        log.warning("committee page %s: __NEXT_DATA__ is not JSON: %s", page_url, exc)
+    data = page_values(html)
+    if not data:
+        log.warning(
+            "committee page %s has no data this reader knows: no __NEXT_DATA__ block that is JSON "
+            "and no self.__next_f.push rows",
+            page_url,
+        )
         return []
 
     listings: list[Listing] = []

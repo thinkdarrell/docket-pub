@@ -108,6 +108,30 @@ def test_page_keeps_a_repeated_address_once_and_only_the_citys_pdfs():
     assert listings[1].listed_name == "ARTS & PARKS AGENDA.pdf"
 
 
+def test_page_as_served_from_2027_yields_31_listings_under_18_headings():
+    # The city's site was rebuilt around the turn of 2027: the page carries no
+    # ``__NEXT_DATA__`` block and its listings arrive in ``self.__next_f.push``
+    # chunks. The fixture is the Planning and Zoning page as served 2027-01-01.
+    from docket.adapters.committee_documents import parse_committee_page
+
+    html = (FIXTURES / "page_planning_zoning_2027-01-01.html").read_text(encoding="utf-8")
+    assert "__NEXT_DATA__" not in html
+    listings = parse_committee_page(html, PAGE_URL)
+
+    assert len(listings) == 31
+    assert len({item.url for item in listings}) == 31
+    assert len({item.listed_heading for item in listings}) == 18
+    assert all(item.listed_heading for item in listings)
+    assert all(item.page_url == PAGE_URL for item in listings)
+    assert all(item.url.lower().endswith(".pdf") for item in listings)
+
+    first = listings[0]
+    assert first.listed_heading == "DECEMBER 8, 2026"
+    assert first.listed_name == "PLANNING AND ZONING COMMITTEE MEETING AGENDA, December 8, 2026"
+    assert first.url.startswith("https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2026-12/")
+    assert listings[-1].listed_heading == "December 9, 2025"
+
+
 def test_page_without_its_data_block_yields_nothing():
     from docket.adapters.committee_documents import parse_committee_page
 
