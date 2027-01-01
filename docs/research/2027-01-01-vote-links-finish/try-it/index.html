@@ -64,6 +64,7 @@
       <span><i class="c-noitem"></i>no item (ruled)</span><span><i class="c-missing"></i>source missing</span><span><i class="c-waiting"></i>waiting</span>
     </div>
     <p class="note" id="countsnote"></p>
+    <details><summary>By year</summary><table class="stages" id="years"></table></details>
   </section>
 
   <section id="needs">
@@ -139,6 +140,9 @@ async function load() {
   const segs = [["c-linked", c.linked_by_rule], ["c-ruling", c.linked_by_ruling], ["c-noitem", c.no_item], ["c-missing", c.source_missing], ["c-waiting", c.waiting]];
   document.getElementById("bar").innerHTML = segs.map(([k, n]) => `<div class="${k}" style="width:${100 * n / c.votes}%" title="${fmt(n)}"></div>`).join("");
   document.getElementById("countsnote").textContent = STATUS.export.note + (STATUS.export.date ? ` Export read: ${STATUS.export.date}.` : "");
+  const yl = STATUS.years_linked || [];
+  document.getElementById("years").innerHTML = yl.length ? `<tr><td><b>Year</b></td><td><b>Votes</b></td><td><b>Linked</b></td><td><b>No item</b></td><td><b>Source missing</b></td><td><b>Waiting</b></td></tr>` +
+    yl.map(y => `<tr><td>${y.year}</td><td>${fmt(y.votes)}</td><td>${fmt(y.linked)} (${pct(y.linked, y.votes)})</td><td>${fmt(y.no_item)}</td><td>${fmt(y.source_missing)}</td><td>${fmt(y.waiting)}</td></tr>`).join("") : `<tr><td class="note">no per-year counts yet</td></tr>`;
   document.getElementById("gatelist").innerHTML = GATES.map(([t, q, d]) =>
     `<div class="gate"><b>${esc(t)}</b>${esc(q)}<div class="d">${esc(d)}</div></div>`).join("");
   document.getElementById("stagetable").innerHTML = STATUS.stages.map(s =>
