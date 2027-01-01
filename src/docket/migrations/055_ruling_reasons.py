@@ -15,7 +15,11 @@ for the rulings of plan `birmingham-vote-rulings`:
 The constraint is dropped and added again with the seven values; no row is written, and
 every statement is harmless to repeat. The down restores the five-value constraint of 053;
 before that it clears the two new reasons from the rows that carry them (the rows stay
-hidden and lose only their reason), since the older constraint would otherwise refuse them.
+hidden and lose only their reason), since the older constraint would otherwise refuse them. When 053's column is
+not there (053 taken down first, or a test that dropped the column), the down
+does nothing, so a rollback of 055 never fails half-way and leaves the database
+between the two; tests that take 053 down take 055 down first and bring both
+back with `apply_migrations`.
 Plan `birmingham-vote-rulings`, M3. Plan `birmingham-vote-passages` holds migration 054 and
 plan `birmingham-vote-rematch` migration 056; none of the three touches another's columns.
 """
@@ -31,9 +35,15 @@ ALTER TABLE vote_agenda_items ADD CONSTRAINT vote_agenda_items_deactivated_reaso
 """
 
 SQL_DOWN = r"""
-UPDATE vote_agenda_items SET deactivated_reason = NULL WHERE deactivated_reason IN ('ruling', 'ruling_undo');
-
-ALTER TABLE vote_agenda_items DROP CONSTRAINT IF EXISTS vote_agenda_items_deactivated_reason_check;
-ALTER TABLE vote_agenda_items ADD CONSTRAINT vote_agenda_items_deactivated_reason_check
-    CHECK (deactivated_reason IN ('heading', 'consent_pulled', 'near_cue_rematch', 'number_ruling', 'reread'));
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'vote_agenda_items'
+                  AND column_name = 'deactivated_reason') THEN
+        UPDATE vote_agenda_items SET deactivated_reason = NULL WHERE deactivated_reason IN ('ruling', 'ruling_undo');
+        ALTER TABLE vote_agenda_items DROP CONSTRAINT IF EXISTS vote_agenda_items_deactivated_reason_check;
+        ALTER TABLE vote_agenda_items ADD CONSTRAINT vote_agenda_items_deactivated_reason_check
+            CHECK (deactivated_reason IN ('heading', 'consent_pulled', 'near_cue_rematch', 'number_ruling', 'reread'));
+    END IF;
+END $$;
 """

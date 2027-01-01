@@ -380,7 +380,7 @@
     {
       "label": "migration 055: the down clears the two reasons before restoring the five-value CHECK",
       "file": "src/docket/migrations/055_ruling_reasons.py",
-      "find": "UPDATE vote_agenda_items SET deactivated_reason = NULL WHERE deactivated_reason IN ('ruling', 'ruling_undo');\n",
+      "find": "        UPDATE vote_agenda_items SET deactivated_reason = NULL WHERE deactivated_reason IN ('ruling', 'ruling_undo');\n",
       "replace": ""
     }
   ]

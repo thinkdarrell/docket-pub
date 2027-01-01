@@ -53,6 +53,7 @@ def fresh_053():
     _delete_city()
     with db() as conn:
         runner.apply_migrations(conn)
+        runner.rollback_migration(conn, 55)   # 055 replaced 053's CHECK: down first, back with it
         runner.rollback_migration(conn, VERSION)
         runner.apply_migrations(conn)
     yield
@@ -214,6 +215,7 @@ def test_the_down_drops_the_columns_and_the_up_puts_them_back(seeded):
         for table in ("votes", "vote_agenda_items")}
     try:
         with db() as conn:
+            runner.rollback_migration(conn, 55)   # 055 replaced 053's CHECK: down first, back with it
             runner.rollback_migration(conn, VERSION)
         with db() as conn:
             assert VERSION not in runner.applied_versions(conn)
