@@ -1,0 +1,129 @@
+{
+  "tests": [
+    "tests/unit/test_vote_rulings.py",
+    "tests/services/test_vote_rulings.py",
+    "tests/unit/test_vote_rulings_aids.py"
+  ],
+  "removals": [
+    {
+      "label": "queue: an index given must be a whole number (None is a vote the rules did not reach)",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            line[\"index\"] = None if record.get(\"index\") is None else int(record[\"index\"])\n",
+      "replace": "            line[\"index\"] = record.get(\"index\")\n"
+    },
+    {
+      "label": "queue: asks is read as a string",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            line[\"asks\"] = str(line[\"asks\"]).strip() or None\n",
+      "replace": "            line[\"asks\"] = line[\"asks\"]\n"
+    },
+    {
+      "label": "queue: side is links or proposal",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if line[\"side\"] not in (None, *SIDES):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "queue: a consent_differs line without asks is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if line[\"state\"] == CONSENT_DIFFERS and line[\"asks\"] is None:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "sheet: an index-None line is listed with its state and reason, not shown as a row",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if line[\"index\"] is None:\n                listed.append({\"vote_id\": line[\"vote_id\"], \"clip\": line[\"clip\"], \"meeting_date\": line[\"meeting_date\"],\n                               \"state\": line[\"state\"], \"reason\": line[\"reason\"]})\n                continue\n",
+      "replace": "            if line[\"index\"] is None:\n                continue\n"
+    },
+    {
+      "label": "sheet: a consent_differs line's row asks about the line's printed number",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                \"asks\": line.get(\"asks\") if line.get(\"state\") == CONSENT_DIFFERS else None,\n",
+      "replace": "                \"asks\": None,\n"
+    },
+    {
+      "label": "sheet: the Asks line prints `item <N>` for a per-item row",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                f\"Asks: {WHICH_ITEM if row['asks'] is None else 'item ' + row['asks']}\",\n",
+      "replace": "                f\"Asks: {WHICH_ITEM}\",\n"
+    },
+    {
+      "label": "sheet: the table carries the line's side",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            row[\"asks\"] or \"\", row[\"state\"], row[\"method\"], row[\"item\"], row.get(\"side\") or \"\")))\n",
+      "replace": "            row[\"asks\"] or \"\", row[\"state\"], row[\"method\"], row[\"item\"], \"\")))\n"
+    },
+    {
+      "label": "sheet: a whole sheet writes no listed file (build_sheet)",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if queue is not None:\n        listed_path(run, year, split).write_text(listed_text(planned), encoding=\"utf-8\")\n",
+      "replace": "    listed_path(run, year, split).write_text(listed_text(planned), encoding=\"utf-8\")\n"
+    },
+    {
+      "label": "sheet: a four-digit year keeps to that year; a named sheet's meetings are the lines' clips",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        found = _meetings_of(cur, city_id, None if named else year, sorted(queued) if named else clips)\n",
+      "replace": "        found = _meetings_of(cur, city_id, None, sorted(queued) if named else clips)\n"
+    },
+    {
+      "label": "sheet: a named sheet is never built whole",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if named and whole:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "batches: a meeting's rows stay in one batch",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if batches and len(batches[-1]) + len(group) <= limit:\n            batches[-1].extend(group)\n        else:\n            batches.append(list(group))\n",
+      "replace": "        for n in group:\n            if batches and len(batches[-1]) < limit:\n                batches[-1].append(n)\n            else:\n                batches.append([n])\n"
+    },
+    {
+      "label": "batches: at most the limit's rows in a batch",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if batches and len(batches[-1]) + len(group) <= limit:\n",
+      "replace": "        if batches:\n"
+    },
+    {
+      "label": "batches: a batch over the limit (one meeting) is named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if len(batch) > limit:\n                over.append((f\"{prefix}-{k}\", len(batch)))\n",
+      "replace": "            if False:\n                over.append((f\"{prefix}-{k}\", len(batch)))\n"
+    },
+    {
+      "label": "batches: the batch name says dev or held",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        prefix = name[:-len(split)] + (\"dev\" if split == \"development\" else split)\n",
+      "replace": "        prefix = name\n"
+    },
+    {
+      "label": "batches: consecutive row numbers make a range",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if start is not None and n is not None and n == prev + 1:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "common: --year outside a four-digit year or a lower-case name is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/common.py",
+      "find": "    if re.fullmatch(r\"[a-z][a-z0-9-]*\", word):\n        return word\n",
+      "replace": "    return word\n"
+    },
+    {
+      "label": "script: --lines is a file of queue lines for the sheet",
+      "file": "scripts/vote_rulings.py",
+      "find": "    sheet.add_argument(\"--lines\", dest=\"queue\", type=Path, metavar=\"FILE\",\n",
+      "replace": "    sheet.add_argument(\"--lines\", dest=\"lines\", type=Path, metavar=\"FILE\",\n"
+    },
+    {
+      "label": "script: --year takes a sheet's name",
+      "file": "scripts/vote_rulings.py",
+      "find": "    if word and word[0].isalpha() and word == word.lower() and all(c.isalnum() or c == \"-\" for c in word):\n        return word\n",
+      "replace": "    if False:\n        return word\n"
+    },
+    {
+      "label": "script: the listed file is written beside a queue sheet and named",
+      "file": "scripts/vote_rulings.py",
+      "find": "    if args.queue is not None:\n        listed = vote_rulings.listed_path(args.run, args.year, args.split)\n        listed.write_text(vote_rulings.listed_text(planned), encoding=\"utf-8\")\n        print(f\"listed={listed} rows={len(planned['listed'])}\")\n",
+      "replace": "    if False:\n        listed = vote_rulings.listed_path(args.run, args.year, args.split)\n        listed.write_text(vote_rulings.listed_text(planned), encoding=\"utf-8\")\n        print(f\"listed={listed} rows={len(planned['listed'])}\")\n"
+    }
+  ]
+}

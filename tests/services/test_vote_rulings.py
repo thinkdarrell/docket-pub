@@ -445,7 +445,8 @@ def test_a_development_sheet_holds_none_of_the_seven_words_a_program_would_leak(
     leak = re.compile(r"\b(?:" + "|".join(vr.HIDDEN_FROM_READER) + r")\b", re.IGNORECASE)
     assert leak.search(text) is None, leak.search(text).group(0)
     assert text.count("### Row ") == 3 and "Asks: item 9" in text
-    assert leak.search(table.read_text(encoding="utf-8")).group(0) == "side"
+    found = {match.group(0).lower() for match in leak.finditer(table.read_text(encoding="utf-8"))}
+    assert {"state", "method", "side", "proposal"} <= found
 
 
 def test_a_named_sheet_from_a_file_of_lines_finds_its_meetings_by_clip_across_years_and_the_aids_open_it_by_name(seeded, capsys):

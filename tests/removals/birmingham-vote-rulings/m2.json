@@ -90,8 +90,8 @@
     {
       "label": "common: a clip with no row in the sheet is refused",
       "file": "docs/research/2027-01-01-vote-links-finish/aids/common.py",
-      "find": "        if clip not in self.clips:\n            stop(\"clip %s has no row in the sheet of %d %s\" % (clip, self.year, self.split))\n",
-      "replace": "        if False:\n            stop(\"clip %s has no row in the sheet of %d %s\" % (clip, self.year, self.split))\n"
+      "find": "        if clip not in self.clips:\n            stop(\"clip %s has no row in the sheet of %s %s\" % (clip, self.year, self.split))\n",
+      "replace": "        if False:\n            stop(\"clip %s has no row in the sheet of %s %s\" % (clip, self.year, self.split))\n"
     },
     {
       "label": "common: a sheet holding a meeting of the other split is refused before anything is read",

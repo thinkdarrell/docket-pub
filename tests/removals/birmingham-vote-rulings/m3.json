@@ -164,8 +164,8 @@
     {
       "label": "sheet: prints nothing of the rules' state or method",
       "file": "src/docket/services/vote_rulings.py",
-      "find": "                f\"Asks: {row['asks']}\",\n",
-      "replace": "                f\"Asks: {row['asks']} {row['state']} {row['method']}\",\n"
+      "find": "                f\"Asks: {WHICH_ITEM if row['asks'] is None else 'item ' + row['asks']}\",\n",
+      "replace": "                f\"Asks: {WHICH_ITEM if row['asks'] is None else 'item ' + row['asks']} {row['state']} {row['method']}\",\n"
     },
     {
       "label": "sheet: a queue line of the other split is left out",
@@ -240,7 +240,7 @@
       "replace": "            if False:\n                held += 1\n                continue\n"
     },
     {
-      "label": "queue: a line without vote_id, clip and index is refused",
+      "label": "queue: a line without vote_id and clip is refused (index may be None since M5)",
       "file": "src/docket/services/vote_rulings.py",
       "find": "        missing = [name for name in QUEUE_REQUIRED if record.get(name) is None]\n",
       "replace": "        missing = []\n"

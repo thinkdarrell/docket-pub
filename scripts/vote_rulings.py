@@ -1,19 +1,35 @@
 """Blind sheets, merged readings, per-year rulings files and the guarded apply of Birmingham vote rulings
 (plan `birmingham-vote-rulings`, M3). Every statement is in `docket.services.vote_rulings`.
 
-    python scripts/vote_rulings.py sheet --run RUN --year 2023 --split development --queue RUN/rematch/queue/queue-2023.jsonl
+    python scripts/vote_rulings.py sheet --run RUN --year 2023 --split development --queue RUN/rematch/m2b/queue/queue-2023.jsonl
     python scripts/vote_rulings.py sheet --run RUN --year 2023 --split held --whole
     python scripts/vote_rulings.py sheet --run RUN --year 2024 --split development --whole --clip 1681
+    python scripts/vote_rulings.py sheet --run RUN --year consent-sample --split development --lines RUN/sheets/consent-sample-lines.jsonl
 
 ``sheet`` writes the blind sheet ``RUN/sheets/<year>-<split>.md`` and the keyed table
 ``RUN/sheets/<year>-<split>-rows.tsv`` (the format is the module docstring of
 ``docs/research/2027-01-01-vote-links-finish/aids/common.py``). With ``--queue`` the rows are the queue's
 votes of the meetings of the split (plan ``birmingham-vote-rematch`` writes the queue, one JSON object a
-line with ``vote_id``, ``clip``, ``index`` and the rest); with ``--whole`` every stored minutes vote of every
-meeting of the year and split that has a cached minutes text; ``--clip`` narrows either to the clips
-named. ``--city`` defaults to ``birmingham`` and ``--cache`` to ``RUN/cache``. It prints the sheet's head
-line, then ``sheet=<path> table=<path>`` and, for whatever was left out, ``skipped: <reason>=<n>``. The
-sheet prints no vote id and nothing of what any program proposed; the table does.
+line with ``vote_id``, ``clip``, ``index`` and the rest): a per-item line of a ``consent_differs`` vote
+(``asks`` a printed number, ``side`` ``links`` or ``proposal``) is a row whose ``Asks:`` is ``item <N>``, a
+line whose ``index`` is None (a vote the rules did not reach) is written to the listed-with-a-reason file
+``RUN/sheets/<year>-<split>-listed.tsv`` and not to the sheet, and every other line is a ``which item``
+row. With ``--whole`` every stored minutes vote of every meeting of the year and split that has a cached
+minutes text (no listed file); ``--clip`` narrows either to the clips named. ``--year`` is a four-digit
+year, or, with ``--lines FILE`` (a file of queue lines of any years, such as the consent sample's draw),
+the name of the sheet (``consent-sample``), whose meetings are the lines' clips. ``--city`` defaults to
+``birmingham`` and ``--cache`` to ``RUN/cache``. It prints the sheet's head line, then ``sheet=<path>
+table=<path>``, with ``--queue`` or ``--lines`` ``listed=<path> rows=<n>``, and, for whatever was left out,
+``skipped: <reason>=<n>``. The sheet prints no vote id and nothing of what any program proposed; the table
+does (its last column is the line's ``side``).
+
+    python scripts/vote_rulings.py batches --run RUN [--out RUN/readings/batches.tsv] [--limit 40]
+
+``batches`` cuts the rows of every sheet under ``RUN/sheets`` into reader batches of at most ``--limit``
+rows, a meeting's rows never split (a meeting alone over the limit is a batch of its own, and is named),
+and writes ``sheet  split  batch  rows`` (the batch ``2023-dev-1``, ``2023-held-1``,
+``consent-sample-dev-1``; the rows as ``--rows`` takes them, ``1-38``). It reads the keyed tables' ``n``
+and ``clip`` columns and prints counts only.
 
     python scripts/vote_rulings.py listing --run RUN --year 2023 --queue FILE [--out FILE]
 
@@ -71,9 +87,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.hide_heading_links import CHECK_FAILED, check_lines  # noqa: E402
 
 
+def _year(word: str):
+    """A four-digit year as a number, or the name of a sheet built from a file of lines."""
+    if word.isdigit() and len(word) == 4:
+        return int(word)
+    if word and word[0].isalpha() and word == word.lower() and all(c.isalnum() or c == "-" for c in word):
+        return word
+    raise argparse.ArgumentTypeError(f"a four-digit year, as 2023, or a name of lower-case letters, digits and hyphens, "
+                                     f"as consent-sample, not {word!r}")
+
+
 def _sheet(args) -> int:
     if bool(args.queue) == bool(args.whole):
-        print("sheet needs --queue FILE or --whole, not both", file=sys.stderr)
+        print("sheet needs --queue FILE (or --lines FILE) or --whole, not both", file=sys.stderr)
         return 2
     cache = args.cache if args.cache is not None else args.run / "cache"
     planned = vote_rulings.sheet_rows(args.city, args.year, args.split, queue=args.queue, whole=args.whole,
@@ -85,8 +111,22 @@ def _sheet(args) -> int:
     table.write_text(vote_rulings.table_text(planned), encoding="utf-8")
     print(text.split("\n", 1)[0])
     print(f"sheet={sheet} table={table}")
+    if args.queue is not None:
+        listed = vote_rulings.listed_path(args.run, args.year, args.split)
+        listed.write_text(vote_rulings.listed_text(planned), encoding="utf-8")
+        print(f"listed={listed} rows={len(planned['listed'])}")
     for reason, n in sorted(planned["skipped"].items()):
         print(f"skipped: {reason}={n}")
+    return 0
+
+
+def _batches(args) -> int:
+    result = vote_rulings.write_batches(args.run, args.out, limit=args.limit)
+    print(f"batches={result['path']}")
+    for name, counts in result["sheets"].items():
+        print(f"{name}: rows={counts['rows']} batches={counts['batches']}")
+    for name, n in result["over_limit"]:
+        print(f"over the limit of {args.limit}: {name} ({n} rows of one meeting)")
     return 0
 
 
@@ -176,13 +216,20 @@ def main(argv: list[str] | None = None) -> int:
 
     sheet = commands.add_parser("sheet", help="write a year's blind sheet and its keyed table")
     sheet.add_argument("--run", required=True, type=Path, metavar="RUN", help="the run directory, outside the repository")
-    sheet.add_argument("--year", required=True, type=int)
+    sheet.add_argument("--year", required=True, type=_year, help="a four-digit year, or with --lines the sheet's name")
     sheet.add_argument("--split", required=True, choices=vote_rulings.SPLITS)
     sheet.add_argument("--queue", type=Path, default=None, metavar="FILE", help="the rematch's queue-<year>.jsonl")
+    sheet.add_argument("--lines", dest="queue", type=Path, metavar="FILE",
+                       help="a file of queue lines of any years, for a sheet named rather than dated")
     sheet.add_argument("--whole", action="store_true", help="every minutes vote of the meetings of the split")
     sheet.add_argument("--clip", action="append", default=None, metavar="CLIP", help="only this clip (repeatable)")
     sheet.add_argument("--city", default="birmingham", help="municipality slug")
     sheet.add_argument("--cache", type=Path, default=None, metavar="DIR", help="the cache directory; RUN/cache")
+
+    batches = commands.add_parser("batches", help="write RUN/readings/batches.tsv: the reader batches of every sheet")
+    batches.add_argument("--run", required=True, type=Path, metavar="RUN")
+    batches.add_argument("--out", type=Path, default=None, metavar="FILE", help="RUN/readings/batches.tsv")
+    batches.add_argument("--limit", type=int, default=vote_rulings.BATCH_LIMIT, metavar="N", help="rows in a batch, at most")
 
     listing = commands.add_parser("listing", help="write the designers' file of development rows; needs the sheet")
     listing.add_argument("--run", required=True, type=Path, metavar="RUN")
@@ -236,6 +283,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "sheet":
             return _sheet(args)
+        if args.command == "batches":
+            return _batches(args)
         if args.command == "listing":
             return _listing(args)
         if args.command == "merge":

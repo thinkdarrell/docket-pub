@@ -7,7 +7,8 @@ worktree root with `venv/bin/python`. Every aid takes first the three arguments 
 given and then its log, which every call writes:
 
     --run RUN       the run directory, outside the repository (its layout is below)
-    --year YEAR     the year batch, as 2023
+    --year YEAR     the year batch, as 2023, or the name of a sample sheet, as consent-sample (the
+                    sheet is RUN/sheets/<year>-<split>.md either way; plan birmingham-vote-rulings, M5)
     --split SPLIT   `development` or `held`
     --log FILE      a file of the reader's own; each call of an aid appends one line, the UTC time,
                     the aid's name and its other arguments, so that what a reader looked at can be
@@ -136,10 +137,20 @@ def flat(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def year_or_name(word):
+    """A four-digit year, as 2023, read as a number, or the name of a sample sheet, as consent-sample."""
+    if re.fullmatch(r"\d{4}", word):
+        return int(word)
+    if re.fullmatch(r"[a-z][a-z0-9-]*", word):
+        return word
+    raise argparse.ArgumentTypeError("a four-digit year, as 2023, or a name of lower-case letters, digits and "
+                                     "hyphens, as consent-sample, not %r" % word)
+
+
 def parser(description):
     p = argparse.ArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--run", required=True, type=Path)
-    p.add_argument("--year", required=True, type=int)
+    p.add_argument("--year", required=True, type=year_or_name)
     p.add_argument("--split", required=True, choices=SPLITS)
     p.add_argument("--log", required=True, type=Path)
     return p
@@ -217,8 +228,8 @@ class Given:
 
     def __init__(self, args, argv=()):
         self.run, self.year, self.split, self.log = args.run, args.year, args.split, args.log
-        self.sheet = self.run / "sheets" / ("%d-%s.md" % (self.year, self.split))
-        self.table = self.run / "sheets" / ("%d-%s-rows.tsv" % (self.year, self.split))
+        self.sheet = self.run / "sheets" / ("%s-%s.md" % (self.year, self.split))
+        self.table = self.run / "sheets" / ("%s-%s-rows.tsv" % (self.year, self.split))
         if not self.sheet.is_file():
             stop("no sheet %s" % self.sheet)
         self.meetings, self.rows, self.items = parse_sheet(self.sheet.read_text(encoding="utf-8"))
@@ -246,7 +257,7 @@ class Given:
 
     def allowed(self, clip):
         if clip not in self.clips:
-            stop("clip %s has no row in the sheet of %d %s" % (clip, self.year, self.split))
+            stop("clip %s has no row in the sheet of %s %s" % (clip, self.year, self.split))
         return clip
 
     def minutes(self, clip):

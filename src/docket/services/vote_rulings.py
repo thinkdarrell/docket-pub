@@ -10,7 +10,16 @@ meeting's items, and nothing of what any program proposed. Beside the sheet it w
 which carries the vote id and the rules' state, method and item for the directing session's later
 comparison; no reader opens it. The sheet's format is fixed by the module docstring of
 `docs/research/2027-01-01-vote-links-finish/aids/common.py`, which the reading aids parse, and is
-restated in the plan under "The sheet's format". `write_listing` gives the designers the queue's
+restated in the plan under "The sheet's format". Of the queue's lines (the rematch's M2b shape), a
+per-item line of a `consent_differs` vote (`asks` the printed number of one item the existing links and
+the matcher's proposal disagree on, `side` which of the two names it) is a row whose `Asks:` is
+`item <N>`, answered `yes` or `no`; a line whose `index` is None (a vote the rules did not reach: no
+passage, no cached text, a meeting with no items) is not a row but a line of the listed-with-a-reason
+file beside the sheet, `RUN/sheets/<year>-<split>-listed.tsv`; every other line is a `which item` row.
+A sheet may be named rather than dated (`year` a name such as `consent-sample`, built from a file of
+queue lines of any years, the meetings found by clip): the consent sample of M5. `reader_batches` cuts
+a sheet's rows into batches of at most `BATCH_LIMIT` rows, a meeting's rows never split, and
+`write_batches` writes `RUN/readings/batches.tsv`. `write_listing` gives the designers the queue's
 candidates and neighbours for development rows only. `merge_readings` puts reader A's and reader B's
 files together with reader C's readings of the rows they differ on, into one table. `write_rulings_file`
 writes that table as the Markdown rulings file of the year, one list line per vote, in the two line forms
@@ -92,11 +101,20 @@ TWIN_CLIPS = frozenset({"453", "454", "952", "953", "1329", "1253", "605", "600"
 # A queue line (plan `birmingham-vote-rematch`, `write_queue`): the fields a line carries. The sheet
 # shows none of `HIDDEN_FROM_READER`; the keyed table and the listing carry them.
 QUEUE_FIELDS = ("vote_id", "clip", "meeting_date", "index", "role", "unit_vote_id", "state", "method",
-                "item_ids", "printed_numbers", "evidence", "reason", "candidates", "neighbours", "existing")
-QUEUE_REQUIRED = ("vote_id", "clip", "index")
-HIDDEN_FROM_READER = ("state", "method", "candidates", "evidence", "existing")
+                "item_ids", "printed_numbers", "evidence", "reason", "candidates", "neighbours", "existing",
+                "only_in_links", "only_in_proposal", "in_both", "asks", "side")
+QUEUE_REQUIRED = ("vote_id", "clip")       # `index` may be None: a vote the rules did not reach (listed, not read)
+QUEUE_LISTS = ("item_ids", "printed_numbers", "candidates", "neighbours", "existing", "only_in_links",
+               "only_in_proposal", "in_both")
+QUEUE_STATES = ("suggestion", "no_item_suggestion", "unlinked", "unconfirmed", "contradicted", "consent_differs")
+CONSENT_DIFFERS = "consent_differs"        # its per-item lines carry `asks` and `side`
+SIDES = ("links", "proposal")
+HIDDEN_FROM_READER = ("state", "method", "candidates", "evidence", "existing", "side", "proposal")
 
-TABLE_COLUMNS = ("n", "key", "id", "clip", "meeting_date", "index", "asks", "state", "method", "item")
+TABLE_COLUMNS = ("n", "key", "id", "clip", "meeting_date", "index", "asks", "state", "method", "item", "side")
+LISTED_COLUMNS = ("vote_id", "clip", "meeting_date", "state", "reason")   # the listed-with-a-reason file
+BATCH_LIMIT = 40                           # rows in a reader's batch, at most, unless one meeting alone has more
+BATCH_COLUMNS = ("sheet", "split", "batch", "rows")
 READING_COLUMNS = ("n", "key", "id", "clip", "meeting_date", "index", "answer", "role",
                    "minutes_quote", "agenda_quote", "note")
 MERGED_COLUMNS = (*READING_COLUMNS, "differs", "unsure", "a", "b", "c", "a_role", "b_role", "c_role")
@@ -178,12 +196,15 @@ def split_of(clip: str) -> str:
 
 
 def read_queue(path: Path) -> list[dict]:
-    """The rematch's queue file: one JSON object per line, each with at least `vote_id`, `clip` and `index`.
+    """The rematch's queue file: one JSON object per line, each with at least `vote_id` and `clip`.
 
-    `vote_id` and `index` are read as integers and `clip` as a string; a missing field of
-    `QUEUE_FIELDS` reads as None (`item_ids`, `printed_numbers`, `candidates`, `neighbours`, `existing`
-    as an empty list). A line that is not a JSON object, or lacks one of the three, raises ValueError
-    naming the line. Blank lines are skipped.
+    `vote_id` is read as an integer and `clip` as a string; `index` is an integer or None (a vote the
+    rules did not reach, which `sheet_rows` lists with its reason and never shows as a row); a missing
+    field of `QUEUE_FIELDS` reads as None (the list fields of `QUEUE_LISTS` as an empty list). `asks`,
+    the printed number a per-item line of a `consent_differs` vote asks yes/no about, is read as a string;
+    `side` is `links`, `proposal` or None. A line that is not a JSON object, lacks `vote_id` or `clip`,
+    carries an `index` or `vote_id` that is not a whole number, a `side` outside the two, or is a
+    `consent_differs` line without `asks`, raises ValueError naming the line. Blank lines are skipped.
     """
     lines: list[dict] = []
     for number, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
@@ -201,13 +222,19 @@ def read_queue(path: Path) -> list[dict]:
         try:
             line = {name: record.get(name) for name in QUEUE_FIELDS}
             line["vote_id"] = int(record["vote_id"])
-            line["index"] = int(record["index"])
+            line["index"] = None if record.get("index") is None else int(record["index"])
             line["clip"] = str(record["clip"])
         except (TypeError, ValueError):
             raise ValueError(f"{path}: line {number}: vote_id and index must be whole numbers") from None
-        for name in ("item_ids", "printed_numbers", "candidates", "neighbours", "existing"):
+        for name in QUEUE_LISTS:
             if line[name] is None:
                 line[name] = []
+        if line["asks"] is not None:
+            line["asks"] = str(line["asks"]).strip() or None
+        if line["side"] not in (None, *SIDES):
+            raise ValueError(f"{path}: line {number}: side is links or proposal, not {line['side']!r}")
+        if line["state"] == CONSENT_DIFFERS and line["asks"] is None:
+            raise ValueError(f"{path}: line {number}: a consent_differs line needs asks (the printed number)")
         lines.append(line)
     return lines
 
@@ -273,15 +300,19 @@ def items_of(cur, meeting_ids: Sequence[int]) -> dict[int, list[dict]]:
     return out
 
 
-def _meetings_of(cur, city_id: int, year: int, clips: Sequence[str] | None) -> list[dict]:
+def _meetings_of(cur, city_id: int, year: int | None, clips: Sequence[str] | None) -> list[dict]:
+    """The city's meetings with a digit clip, of `year`, or of any year when `year` is None (a named
+    sheet, whose meetings are the clips given); `clips` narrows either."""
+    if year is None and not clips:
+        return []
     cur.execute(
         """SELECT m.id, m.external_id AS clip, m.meeting_date, m.minutes_url
              FROM meetings m
             WHERE m.municipality_id = %s
               AND m.external_id ~ '^[0-9]+$'
-              AND EXTRACT(YEAR FROM m.meeting_date) = %s
+              AND (%s::int IS NULL OR EXTRACT(YEAR FROM m.meeting_date) = %s)
             ORDER BY m.meeting_date, m.external_id::int""",
-        (city_id, year),
+        (city_id, year, year),
     )
     meetings = [dict(row) for row in cur.fetchall()]
     if clips is not None:
@@ -344,32 +375,45 @@ def format_words(words: str) -> list[str]:
     return lines
 
 
-def sheet_rows(slug: str, year: int, split: str, *, queue: Path | None, whole: bool, cache: Path,
+def sheet_rows(slug: str, year: int | str, split: str, *, queue: Path | None, whole: bool, cache: Path,
                clips: Sequence[str] | None = None) -> dict:
     """The rows of a year's blind sheet and what was left out, read from the database and the cache.
 
     With `queue`, the rows are the queue's votes whose clip is of `split` (a vote of the other split
     is counted under `other split`); with `whole`, every stored minutes vote of every meeting of the
     year and split that has a cached minutes text. `clips` narrows either to the clips named. Exactly
-    one of `queue` and `whole` is given.
+    one of `queue` and `whole` is given. `year` is a four-digit year, or the name of a sheet built
+    from a file of queue lines of any years (`consent-sample`), whose meetings are the lines' clips;
+    a named sheet is never built whole.
 
-    Returns `{"meetings", "skipped", "rows", "items"}`. `meetings` is one `{"id", "clip",
+    A queue line whose `index` is None (a vote the rules did not reach) is not a row: it is listed in
+    `listed` with the line's state and reason. A per-item line of a `consent_differs` vote is a row
+    whose `asks` is the line's printed number (the sheet prints `Asks: item <N>`), with the vote's own
+    words, one row per line; every other line is a `which item` row (`asks` None).
+
+    Returns `{"meetings", "skipped", "rows", "items", "listed"}`. `meetings` is one `{"id", "clip",
     "meeting_date", "minutes_url"}` per meeting with a row, in date then clip order; `rows` one
     `{"n", "key", "vote_id", "clip", "meeting_date", "index", "asks", "tally", "offset", "words",
-    "motion", "state", "method", "item"}` per row, numbered from 1 in the order printed (meeting, then
-    index); `items` the groups of `items_of` per meeting id; `skipped` counts, by reason, the votes or
-    meetings left out (`other split`, `no cached minutes`, `not found in the minutes`, `index differs
-    from the queue`, `no meeting`, `not a vote of the meeting`). One transaction, declared read-only.
-    Raises ValueError for an unknown city, a split outside `SPLITS`, or neither or both of `queue`
-    and `whole`.
+    "motion", "state", "method", "item", "side"}` per row, numbered from 1 in the order printed
+    (meeting, then index, then the queue's order); `items` the groups of `items_of` per meeting id;
+    `listed` one `{"vote_id", "clip", "meeting_date", "state", "reason"}` per index-None line of the
+    split; `skipped` counts, by reason, the votes or meetings left out (`other split`, `no cached
+    minutes`, `not found in the minutes`, `index differs from the queue`, `no meeting`, `not a vote of
+    the meeting`). One transaction, declared read-only. Raises ValueError for an unknown city, a split
+    outside `SPLITS`, neither or both of `queue` and `whole`, or a named year with `whole`.
     """
     if split not in SPLITS:
         raise ValueError(f"split must be one of {', '.join(SPLITS)}: {split!r}")
     if bool(queue) == bool(whole):
         raise ValueError("give a queue file or --whole, not both and not neither")
+    named = not isinstance(year, int)
+    if named and whole:
+        raise ValueError(f"a whole sheet needs a four-digit year, not the name {year!r}; a named sheet is built "
+                         "from a file of queue lines")
     wanted = None if clips is None else {str(clip) for clip in clips}
     queued: dict[str, list[dict]] = {}
     skipped: dict[str, int] = {}
+    listed: list[dict] = []
 
     def skip(reason: str, n: int = 1) -> None:
         skipped[reason] = skipped.get(reason, 0) + n
@@ -381,12 +425,17 @@ def sheet_rows(slug: str, year: int, split: str, *, queue: Path | None, whole: b
             if split_of(line["clip"]) != split:
                 skip("other split")
                 continue
+            if line["index"] is None:
+                listed.append({"vote_id": line["vote_id"], "clip": line["clip"], "meeting_date": line["meeting_date"],
+                               "state": line["state"], "reason": line["reason"]})
+                continue
             queued.setdefault(line["clip"], []).append(line)
 
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute("SET TRANSACTION READ ONLY")
         city_id = _city_id(cur, slug)
-        meetings = [m for m in _meetings_of(cur, city_id, year, clips) if split_of(m["clip"]) == split]
+        found = _meetings_of(cur, city_id, None if named else year, sorted(queued) if named else clips)
+        meetings = [m for m in found if split_of(m["clip"]) == split]
         if queue is not None:
             known = {m["clip"] for m in meetings}
             for clip in queued:
@@ -410,7 +459,7 @@ def sheet_rows(slug: str, year: int, split: str, *, queue: Path | None, whole: b
         by_id = {row["id"]: index for index, row in by_index.items()}
         if queue is not None:
             picked: list[tuple[int, dict, dict]] = []
-            for line in queued.get(clip, []):
+            for order, line in enumerate(queued.get(clip, [])):
                 index = by_id.get(line["vote_id"])
                 if index is None:
                     skip("not a vote of the meeting" if line["vote_id"] not in
@@ -419,17 +468,17 @@ def sheet_rows(slug: str, year: int, split: str, *, queue: Path | None, whole: b
                 if index != line["index"]:
                     skip("index differs from the queue")
                     continue
-                picked.append((index, by_index[index], line))
+                picked.append((index, order, by_index[index], line))
         else:
             stored = votes.get(meeting["id"], [])
             if len(stored) > len(by_index):
                 skip("not found in the minutes", len(stored) - len(by_index))
-            picked = [(index, by_index[index], {}) for index in sorted(by_index)]
-        picked.sort(key=lambda item: item[0])
+            picked = [(index, 0, by_index[index], {}) for index in sorted(by_index)]
+        picked.sort(key=lambda item: item[:2])
         if not picked:
             continue
         with_rows.append(meeting)
-        for index, vote, line in picked:
+        for index, _order, vote, line in picked:
             offset, words, motion = _words_of(text, parsed, passages, index)
             tally = parsed[index]
             rows.append({
@@ -439,7 +488,7 @@ def sheet_rows(slug: str, year: int, split: str, *, queue: Path | None, whole: b
                 "clip": clip,
                 "meeting_date": meeting["meeting_date"].isoformat(),
                 "index": index,
-                "asks": WHICH_ITEM,
+                "asks": line.get("asks") if line.get("state") == CONSENT_DIFFERS else None,
                 "tally": _flat(text[tally.tally_start:tally.block_end]),
                 "offset": offset,
                 "words": words,
@@ -447,13 +496,15 @@ def sheet_rows(slug: str, year: int, split: str, *, queue: Path | None, whole: b
                 "state": line.get("state") or "",
                 "method": line.get("method") or "",
                 "item": ",".join(str(n) for n in (line.get("printed_numbers") or [])),
+                "side": line.get("side") or "",
             })
     return {"meetings": with_rows, "skipped": skipped, "rows": rows,
-            "items": {m["id"]: items.get(m["id"], []) for m in with_rows}}
+            "items": {m["id"]: items.get(m["id"], []) for m in with_rows}, "listed": listed}
 
 
-def sheet_text(year: int, split: str, planned: dict, *, conventions: Path = CONVENTIONS) -> str:
-    """The blind sheet, in the format `aids/common.py` fixes. Nothing of `HIDDEN_FROM_READER` is printed."""
+def sheet_text(year: int | str, split: str, planned: dict, *, conventions: Path = CONVENTIONS) -> str:
+    """The blind sheet, in the format `aids/common.py` fixes. Nothing of `HIDDEN_FROM_READER` is printed:
+    a row's `Asks:` line is `which item`, or `item <N>` for a per-item row of a `consent_differs` vote."""
     rows, meetings = planned["rows"], planned["meetings"]
     digest = _sha256(conventions) if Path(conventions).is_file() else "unknown"
     lines = [f"# Blind sheet {year} {split}: {len(rows)} rows of {len(meetings)} meetings; built {_now()} "
@@ -469,7 +520,7 @@ def sheet_text(year: int, split: str, planned: dict, *, conventions: Path = CONV
                 f"### Row {row['n']}",
                 f"Key: {row['key']}",
                 f"Its tally is index {row['index']}: {row['tally']}",
-                f"Asks: {row['asks']}",
+                f"Asks: {WHICH_ITEM if row['asks'] is None else 'item ' + row['asks']}",
                 f"Unit words (offset {row['offset']}, {len(row['words'])} characters):",
                 *format_words(row["words"]),
             ]
@@ -486,33 +537,117 @@ def sheet_text(year: int, split: str, planned: dict, *, conventions: Path = CONV
 
 
 def table_text(planned: dict) -> str:
-    """The keyed table beside the sheet: `TABLE_COLUMNS`, tab-separated, one line per row."""
+    """The keyed table beside the sheet: `TABLE_COLUMNS`, tab-separated, one line per row; `asks` is the
+    printed number of a per-item row and empty for a `which item` row, `side` the queue line's or empty."""
     lines = ["\t".join(TABLE_COLUMNS)]
     for row in planned["rows"]:
         lines.append("\t".join(str(value) for value in (
             row["n"], row["key"], row["vote_id"], row["clip"], row["meeting_date"], row["index"],
-            "" if row["asks"] == WHICH_ITEM else row["asks"], row["state"], row["method"], row["item"])))
+            row["asks"] or "", row["state"], row["method"], row["item"], row.get("side") or "")))
     return "\n".join(lines) + "\n"
 
 
-def sheet_paths(run: Path, year: int, split: str) -> tuple[Path, Path]:
+def listed_text(planned: dict) -> str:
+    """The listed-with-a-reason file beside the sheet: `LISTED_COLUMNS`, tab-separated, one line per queue
+    line whose `index` is None (a vote the rules did not reach: no row, no key)."""
+    lines = ["\t".join(LISTED_COLUMNS)]
+    for entry in planned.get("listed", []):
+        lines.append("\t".join("" if entry.get(name) is None else str(entry[name]) for name in LISTED_COLUMNS))
+    return "\n".join(lines) + "\n"
+
+
+def sheet_paths(run: Path, year: int | str, split: str) -> tuple[Path, Path]:
     return (Path(run) / "sheets" / f"{year}-{split}.md", Path(run) / "sheets" / f"{year}-{split}-rows.tsv")
 
 
-def build_sheet(run: Path, year: int, split: str, *, queue: Path | None, whole: bool, cache: Path,
+def listed_path(run: Path, year: int | str, split: str) -> Path:
+    return Path(run) / "sheets" / f"{year}-{split}-listed.tsv"
+
+
+def build_sheet(run: Path, year: int | str, split: str, *, queue: Path | None, whole: bool, cache: Path,
                 slug: str = "birmingham", clips: Sequence[str] | None = None,
                 conventions: Path = CONVENTIONS) -> tuple[Path, Path]:
     """Write `RUN/sheets/<year>-<split>.md` and `RUN/sheets/<year>-<split>-rows.tsv`; return the two paths.
 
     `sheet_rows` reads the rows; `sheet_text` and `table_text` are the two files' contents. Both files
-    are written over. `cache` is the run's cache directory (`minutes/minutes-<clip>.txt` under it).
+    are written over. With `queue`, `RUN/sheets/<year>-<split>-listed.tsv` (`listed_text`) is written
+    beside them too; a whole sheet lists nothing and writes none. `cache` is the run's cache directory
+    (`minutes/minutes-<clip>.txt` under it).
     """
     planned = sheet_rows(slug, year, split, queue=queue, whole=whole, cache=cache, clips=clips)
     sheet, table = sheet_paths(run, year, split)
     sheet.parent.mkdir(parents=True, exist_ok=True)
     sheet.write_text(sheet_text(year, split, planned, conventions=conventions), encoding="utf-8")
     table.write_text(table_text(planned), encoding="utf-8")
+    if queue is not None:
+        listed_path(run, year, split).write_text(listed_text(planned), encoding="utf-8")
     return sheet, table
+
+
+# --- the reader batches ----------------------------------------------------------------------------
+
+
+def reader_batches(rows: Sequence[tuple[int, str]], *, limit: int = BATCH_LIMIT) -> list[list[int]]:
+    """The rows (`n`, clip) of a sheet, in its order, cut into batches of at most `limit` rows, a meeting's
+    rows never split between two batches; a meeting alone with more rows than the limit is a batch of its
+    own, over the limit. Returns the batches' row numbers."""
+    meetings: list[list[int]] = []
+    last_clip = None
+    for n, clip in rows:
+        if meetings and clip == last_clip:
+            meetings[-1].append(n)
+        else:
+            meetings.append([n])
+            last_clip = clip
+    batches: list[list[int]] = []
+    for group in meetings:
+        if batches and len(batches[-1]) + len(group) <= limit:
+            batches[-1].extend(group)
+        else:
+            batches.append(list(group))
+    return batches
+
+
+def row_ranges(numbers: Sequence[int]) -> str:
+    """The numbers as the aids' `--rows` takes them: `1-3,5,9-10`."""
+    parts: list[str] = []
+    start = prev = None
+    for n in list(numbers) + [None]:
+        if start is not None and n is not None and n == prev + 1:
+            prev = n
+            continue
+        if start is not None:
+            parts.append(str(start) if start == prev else f"{start}-{prev}")
+        start = prev = n
+    return ",".join(parts)
+
+
+def write_batches(run: Path, out: Path | None = None, *, limit: int = BATCH_LIMIT) -> dict:
+    """Write the reader batches of every sheet under `RUN/sheets` to `out` (`RUN/readings/batches.tsv`):
+    `BATCH_COLUMNS`, one line per batch, the sheet's name (`2023-development`), its split, the batch's
+    name (`2023-dev-1`, `2023-held-1`, `consent-sample-dev-1`) and its rows as a range list. The rows
+    and their meetings are read from each keyed table's `n` and `clip` columns; no other cell is used or
+    printed. Returns `{"path", "sheets": {name: {"rows", "batches"}}, "over_limit": [(batch, rows)]}`."""
+    out = Path(out) if out is not None else Path(run) / "readings" / "batches.tsv"
+    lines = ["\t".join(BATCH_COLUMNS)]
+    sheets: dict[str, dict] = {}
+    over: list[tuple[str, int]] = []
+    for table in sorted((Path(run) / "sheets").glob("*-rows.tsv")):
+        name = table.name[:-len("-rows.tsv")]
+        split = name.rsplit("-", 1)[-1]
+        if split not in SPLITS:
+            continue
+        prefix = name[:-len(split)] + ("dev" if split == "development" else split)
+        rows = [(n, row["clip"]) for n, row in sorted(read_table(table).items())]
+        batches = reader_batches(rows, limit=limit)
+        for k, batch in enumerate(batches, 1):
+            lines.append("\t".join((name, split, f"{prefix}-{k}", row_ranges(batch))))
+            if len(batch) > limit:
+                over.append((f"{prefix}-{k}", len(batch)))
+        sheets[name] = {"rows": len(rows), "batches": len(batches)}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"path": out, "sheets": sheets, "over_limit": over}
 
 
 # --- the designers' listing ------------------------------------------------------------------------
