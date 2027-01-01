@@ -1,7 +1,8 @@
 {
  "tests": [
   "tests/services/test_minutes_reread_passages.py",
-  "tests/unit/test_vote_passage.py"
+  "tests/unit/test_vote_passage.py",
+  "tests/services/test_vote_passages_runbook.py"
  ],
  "removals": [
   {
@@ -606,6 +607,24 @@
    "replace": "        if not args.apply:\n            return 0\n",
    "tests": [
     "tests/services/test_minutes_reread_passages.py"
+   ]
+  },
+  {
+   "label": "runbook: the writing line is held to the dry run's count (--expect <N>)",
+   "file": "docs/runbooks/birmingham-vote-passages.md",
+   "find": "    venv/bin/python scripts/reread_minutes_votes.py passages --city birmingham --cache \"$CACHE\" --year <Y> --apply --save \"$RUN/saved-<Y>.json\" --expect <N> --figures \"$RUN/apply-<Y>.txt\"\n",
+   "replace": "    venv/bin/python scripts/reread_minutes_votes.py passages --city birmingham --cache \"$CACHE\" --year <Y> --apply --save \"$RUN/saved-<Y>.json\" --figures \"$RUN/apply-<Y>.txt\"\n",
+   "tests": [
+    "tests/services/test_vote_passages_runbook.py"
+   ]
+  },
+  {
+   "label": "undo: a row is put back only while its passage_reader is not the saved one (a second run prints UPDATE 0)",
+   "file": "docs/runbooks/birmingham-vote-passages-undo.sql",
+   "find": " AND v.passage_reader IS DISTINCT FROM s.passage_reader;",
+   "replace": ";",
+   "tests": [
+    "tests/services/test_vote_passages_runbook.py"
    ]
   }
  ]
