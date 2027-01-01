@@ -930,6 +930,9 @@ def test_the_proposals_of_clip_1602():
 
 
 # --- Nothing in the daily path reads the pilot's modules ----------------------------------------
+# The two operator's commands that may: the pilot's service, and the rematch service of plan
+# `birmingham-vote-rematch` (M2), which sets each vote's passage against its meeting's items with the
+# matcher and the reader and reads the pilot's item order (`_place`) rather than copy it.
 
 def _imports(path: Path) -> set[str]:
     names: set[str] = set()
@@ -949,15 +952,18 @@ def _importers(module: str) -> set[str]:
             if "tests" not in path.parts and module in _imports(path)}
 
 
+REMATCH = "src/docket/services/vote_passage_rematch.py"
+
+
 def test_only_the_pilots_service_imports_the_matcher_and_the_passage_reader():
-    assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py"}
+    assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py", REMATCH}
     # The matcher reads the reader's `VotePassage`; nothing else does.
     assert _importers("docket.analysis.vote_passage") == {
-        "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py"}
+        "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py", REMATCH}
 
 
 def test_only_the_pilots_script_imports_the_pilots_service():
-    assert _importers("docket.services.vote_pilot") == {"scripts/vote_pilot.py"}
+    assert _importers("docket.services.vote_pilot") == {"scripts/vote_pilot.py", REMATCH}
 
 
 def test_the_matcher_imports_nothing_of_the_matcher_the_database_or_the_web():
