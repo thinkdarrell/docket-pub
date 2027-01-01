@@ -164,6 +164,213 @@
    "tests": [
     "tests/unit/test_vote_passage.py"
    ]
+  },
+  {
+   "label": "adapter: the reader's list must have the parse's length, else nothing is filled",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "    if len(columns) != len(result.votes):\n",
+   "replace": "    if False:\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: a reader list of another length is logged as a warning",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "        logger.warning(\n            \"Passage reader read %d votes where the parse holds %d in the minutes of %s; \"\n            \"no passage columns stored for this meeting\",\n            len(columns), len(result.votes), meeting_external_id,\n        )\n",
+   "replace": "",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: the reader is asked once for a meeting, before its votes are built",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "    columns = _passage_columns(result, meeting_external_id)\n    raw_votes = []\n    for i, vote in enumerate(result.votes):\n",
+   "replace": "    raw_votes = []\n    for i, vote in enumerate(result.votes):\n        columns = _passage_columns(result, meeting_external_id)\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: `passage` is the reader's value for the vote's place",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "                passage=read.get(\"passage\"),\n",
+   "replace": "                passage=None,\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: `passage_start` is the reader's value for the vote's place",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "                passage_start=read.get(\"passage_start\"),\n",
+   "replace": "                passage_start=None,\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: `passage_end` is the reader's value for the vote's place",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "                passage_end=read.get(\"passage_end\"),\n",
+   "replace": "                passage_end=None,\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: `caption` is the reader's value for the vote's place",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "                caption=read.get(\"caption\"),\n",
+   "replace": "                caption=None,\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: `motion_text` is the reader's value for the vote's place",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "                motion_text=read.get(\"motion_text\"),\n",
+   "replace": "                motion_text=None,\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: `declared_text` is the reader's value for the vote's place",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "                declared_text=read.get(\"declared_text\"),\n",
+   "replace": "                declared_text=None,\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: `vote_role` is the reader's value for the vote's place",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "                vote_role=read.get(\"vote_role\"),\n",
+   "replace": "                vote_role=None,\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: `unit_index` is the reader's value for the vote's place",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "                unit_index=read.get(\"unit_index\"),\n",
+   "replace": "                unit_index=None,\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "adapter: `passage_reader` is the reader's value for the vote's place",
+   "file": "src/docket/adapters/granicus.py",
+   "find": "                passage_reader=read.get(\"passage_reader\"),\n",
+   "replace": "                passage_reader=None,\n",
+   "tests": [
+    "tests/unit/test_raw_votes_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the INSERT writes `passage`",
+   "file": "src/docket/services/ingest.py",
+   "find": "rv.passage, ",
+   "replace": "None, ",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the INSERT writes `passage_start`",
+   "file": "src/docket/services/ingest.py",
+   "find": "rv.passage_start, ",
+   "replace": "None, ",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the INSERT writes `passage_end`",
+   "file": "src/docket/services/ingest.py",
+   "find": "rv.passage_end,\n",
+   "replace": "None,\n",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the INSERT writes `caption`",
+   "file": "src/docket/services/ingest.py",
+   "find": "rv.caption, ",
+   "replace": "None, ",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the INSERT writes `motion_text`",
+   "file": "src/docket/services/ingest.py",
+   "find": "rv.motion_text, ",
+   "replace": "None, ",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the INSERT writes `declared_text`",
+   "file": "src/docket/services/ingest.py",
+   "find": "rv.declared_text,\n",
+   "replace": "None,\n",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the INSERT writes `vote_role`",
+   "file": "src/docket/services/ingest.py",
+   "find": "rv.vote_role, ",
+   "replace": "None, ",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the INSERT writes `passage_reader`",
+   "file": "src/docket/services/ingest.py",
+   "find": "rv.passage_reader,\n",
+   "replace": "None,\n",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: unit_vote_id is set from each vote's unit_index",
+   "file": "src/docket/services/ingest.py",
+   "find": "    if not units:\n        return\n",
+   "replace": "    return\n",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the unit is the id inserted at the unit's place, not the vote's own",
+   "file": "src/docket/services/ingest.py",
+   "find": "(vote_id, vote_ids[rv.unit_index])",
+   "replace": "(vote_id, vote_id)",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
+  },
+  {
+   "label": "ingest: the unit statement runs in the transaction of the inserts",
+   "file": "src/docket/services/ingest.py",
+   "find": "            _set_unit_votes(cur, raw_votes, vote_ids)\n\n    _update_processing_status(meeting_id, votes_scanned=True)\n",
+   "replace": "            pass\n\n    with db() as conn, conn.cursor() as cur:\n        _set_unit_votes(cur, raw_votes, vote_ids)\n\n    _update_processing_status(meeting_id, votes_scanned=True)\n",
+   "tests": [
+    "tests/services/test_ingest_vote_passages.py"
+   ]
   }
  ]
 }
