@@ -623,3 +623,51 @@ class TestFetchSitemapAndEventPage:
                 city_calendar.fetch_event_page(COUNCIL_EVENT_URL, "City Council")
             with pytest.raises(requests.HTTPError):
                 city_calendar.fetch_sitemap_event_urls(SITEMAP_URL)
+
+
+class TestPagesAsServedFrom2027:
+    """The site's rebuild: no ``__NEXT_DATA__`` block, the same objects in ``self.__next_f.push`` chunks.
+
+    The three fixtures are pages as served on 2027-01-01: the council page,
+    the event page of the council's Community Development Committee meeting
+    of 2027-01-04, and the event page of a Public Safety Committee meeting of
+    2026-11-10 that the city files under the department Community Development.
+    """
+
+    def test_the_council_page_yields_its_four_events_in_page_order(self):
+        from docket.adapters.city_calendar import parse_birminghamal_page
+
+        html = _text("birmingham_council_page_2027-01-01.html")
+        assert "__NEXT_DATA__" not in html
+        events = parse_birminghamal_page(html, BASE_URL)
+        assert [ev.source_event_id for ev in events] == ["5146", "5152", "5156", "5147"]
+        first = events[0]
+        assert first.title == "COMMUNITY DEVELOPMENT COMMITTEE MEETING ,January 4, 2027"
+        assert first.starts_at == _utc(2027, 1, 4, 21, 30)
+        assert first.ends_at == _utc(2027, 1, 4, 23, 0)
+        assert first.source_url == (
+            BASE_URL + "/events/2027-01-04community-development-committee-meeting-january-4-2027"
+        )
+        assert first.status == "active"
+        assert first.categories == ("Community Development Committee",)
+        assert events[1].title == "BIRMINGHAM CITY COUNCIL MEETING, January 5, 2027"
+
+    def test_the_councils_event_page_is_event_5146(self):
+        from docket.adapters.city_calendar import parse_event_page
+
+        ev = parse_event_page(_text("birmingham_event_council_2027-01-01.html"), BASE_URL, "City Council")
+        assert ev is not None
+        assert ev.source_event_id == "5146"
+        assert ev.starts_at == _utc(2027, 1, 4, 21, 30)
+        assert ev.status == "active"
+
+    def test_another_departments_event_page_is_none_without_a_warning(self, caplog):
+        from docket.adapters.city_calendar import parse_event_page
+
+        html = _text("birmingham_event_other_department_2027-01-01.html")
+        with caplog.at_level("WARNING"):
+            assert parse_event_page(html, BASE_URL, "City Council") is None
+        assert not caplog.records
+        own = parse_event_page(html, BASE_URL, "Community Development")
+        assert own is not None and own.source_event_id == "4974"
+
