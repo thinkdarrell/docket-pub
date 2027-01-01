@@ -2485,15 +2485,15 @@ def test_a_procedural_vote_the_consent_agendas_vote_and_an_unscored_unit_carry_n
     assert _shape(library) == ("link", "text", (24,), None)
     assert len(library.candidates) == 4 and library.candidates[0].item_id == 24
     # A vote of role `unknown` carries its unit's candidates when the unit was scored, and none when it was not.
-    text = "REGULAR MEETING\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED) + CUT_OFF + SAID
-    consent, cut_off, adopted = _propose(text, [*AGENDA, ZONING])
-    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown")
-    assert cut_off.candidates == consent.candidates == adopted.candidates and consent.candidates[0].item_id == 11
+    text = "REGULAR MEETING\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED) + HEARING + SAID
+    consent, hearing, adopted = _propose(text, [*AGENDA, ZONING])
+    assert _shape(hearing) == ("unlinked", None, (), "role_unknown")
+    assert hearing.candidates == consent.candidates == adopted.candidates and consent.candidates[0].item_id == 11
     text = ("REGULAR MEETING\n"
             "The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n" + PAVING + "\n"
-            + motion("to cut off debate", "the motion adopted"))
-    (cut_off,) = _propose(text, AGENDA)
-    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown") and cut_off.candidates == ()
+            + motion("to hear from the applicant", "the motion adopted"))
+    (hearing,) = _propose(text, AGENDA)
+    assert _shape(hearing) == ("unlinked", None, (), "role_unknown") and hearing.candidates == ()
 
 
 def test_the_candidates_of_clip_944_name_the_linked_item_first():
