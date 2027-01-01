@@ -228,9 +228,9 @@
  ],
  "rulings_files": [],
  "rematch_dry_run": {
-  "date": "2027-01-01 22:15 UTC",
-  "commit": "77ae804",
-  "note": "Read-only dry run of scripts/rematch_vote_passages.py over every year 2008 to 2026 on the copy docket_pilot_links, the ten twin clips held out; nothing written. would_be_linked = linked_before + new_link of the votes read (the run's own figure); linked_after_apply = the copy's 4,749 linked votes + new_link, since the 260 linked video votes and the 41 linked votes of the held meetings stay linked; the queue is the votes left for a ruling (plan birmingham-vote-rematch, M2). The page shows this key next.",
+  "date": "2027-01-01 23:01 UTC",
+  "commit": "6e2ea98",
+  "note": "Read-only dry run of scripts/rematch_vote_passages.py over every year 2008 to 2026 on the copy docket_pilot_links, the ten twin clips held out; nothing written. would_be_linked = linked_before + new_link of the votes read (the run's own figure); linked_after_apply = the copy's 4,749 linked votes + new_link, since the 260 linked video votes and the 41 linked votes of the held meetings stay linked. An existing link the matcher does not confirm is in one of three states (plan birmingham-vote-rematch, M2b): unconfirmed (the matcher proposes nothing), contradicted (a one-to-one link it would replace) and consent_differs (a consent vote's links differ from its proposal item by item); not_confirmed is their sum. The queue is what the readers get: one line per vote, except a consent_differs vote, which gets one yes/no line per differing item (consent_differs_items); queue.lines counts every line, queue.votes the votes.",
   "per_year": [
    {
     "year": 2008,
@@ -246,8 +246,14 @@
      "text": 126
     },
     "confirmed": 72,
-    "contradicted": 106,
+    "unconfirmed": 29,
+    "unconfirmed_manual": 0,
+    "contradicted": 38,
     "contradicted_manual": 0,
+    "consent_differs": 39,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 340,
+    "not_confirmed": 106,
     "suggestion": 106,
     "no_item_suggestion": 23,
     "unlinked": 239,
@@ -265,11 +271,14 @@
     "held": 0,
     "would_link_pct": 49.9,
     "queue": {
-     "lines": 474,
+     "lines": 775,
+     "votes": 474,
      "suggestion": 106,
      "no_item_suggestion": 23,
      "unlinked": 239,
-     "contradicted": 106
+     "unconfirmed": 29,
+     "contradicted": 38,
+     "consent_differs": 340
     }
    },
    {
@@ -286,8 +295,14 @@
      "text": 182
     },
     "confirmed": 76,
-    "contradicted": 104,
+    "unconfirmed": 37,
+    "unconfirmed_manual": 0,
+    "contradicted": 40,
     "contradicted_manual": 4,
+    "consent_differs": 27,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 137,
+    "not_confirmed": 104,
     "suggestion": 138,
     "no_item_suggestion": 7,
     "unlinked": 204,
@@ -304,11 +319,14 @@
     "held": 0,
     "would_link_pct": 54.1,
     "queue": {
-     "lines": 453,
+     "lines": 563,
+     "votes": 453,
      "suggestion": 138,
      "no_item_suggestion": 7,
      "unlinked": 204,
-     "contradicted": 104
+     "unconfirmed": 37,
+     "contradicted": 40,
+     "consent_differs": 137
     }
    },
    {
@@ -325,8 +343,14 @@
      "text": 70
     },
     "confirmed": 29,
-    "contradicted": 42,
-    "contradicted_manual": 3,
+    "unconfirmed": 14,
+    "unconfirmed_manual": 3,
+    "contradicted": 4,
+    "contradicted_manual": 0,
+    "consent_differs": 24,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 225,
+    "not_confirmed": 42,
     "suggestion": 46,
     "no_item_suggestion": 2,
     "unlinked": 155,
@@ -341,11 +365,14 @@
     "held": 2,
     "would_link_pct": 45.0,
     "queue": {
-     "lines": 245,
+     "lines": 446,
+     "votes": 245,
      "suggestion": 46,
      "no_item_suggestion": 2,
      "unlinked": 155,
-     "contradicted": 42
+     "unconfirmed": 14,
+     "contradicted": 4,
+     "consent_differs": 225
     }
    },
    {
@@ -362,8 +389,14 @@
      "text": 41
     },
     "confirmed": 162,
-    "contradicted": 100,
+    "unconfirmed": 45,
+    "unconfirmed_manual": 0,
+    "contradicted": 32,
     "contradicted_manual": 0,
+    "consent_differs": 23,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 83,
+    "not_confirmed": 100,
     "suggestion": 52,
     "no_item_suggestion": 6,
     "unlinked": 288,
@@ -379,11 +412,14 @@
     "held": 1,
     "would_link_pct": 49.1,
     "queue": {
-     "lines": 446,
+     "lines": 506,
+     "votes": 446,
      "suggestion": 52,
      "no_item_suggestion": 6,
      "unlinked": 288,
-     "contradicted": 100
+     "unconfirmed": 45,
+     "contradicted": 32,
+     "consent_differs": 83
     }
    },
    {
@@ -400,8 +436,14 @@
      "text": 55
     },
     "confirmed": 147,
-    "contradicted": 107,
-    "contradicted_manual": 2,
+    "unconfirmed": 47,
+    "unconfirmed_manual": 1,
+    "contradicted": 38,
+    "contradicted_manual": 1,
+    "consent_differs": 22,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 148,
+    "not_confirmed": 107,
     "suggestion": 34,
     "no_item_suggestion": 3,
     "unlinked": 242,
@@ -417,17 +459,20 @@
     "held": 3,
     "would_link_pct": 54.5,
     "queue": {
-     "lines": 386,
+     "lines": 512,
+     "votes": 386,
      "suggestion": 34,
      "no_item_suggestion": 3,
      "unlinked": 242,
-     "contradicted": 107
+     "unconfirmed": 47,
+     "contradicted": 38,
+     "consent_differs": 148
     }
    },
    {
     "year": 2013,
     "meetings": 55,
-    "read": 43,
+    "read": 44,
     "votes": 595,
     "linked_before": 277,
     "no_item_ruled": 0,
@@ -438,26 +483,34 @@
      "text": 62
     },
     "confirmed": 181,
-    "contradicted": 87,
+    "unconfirmed": 40,
+    "unconfirmed_manual": 0,
+    "contradicted": 26,
     "contradicted_manual": 0,
+    "consent_differs": 21,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 214,
+    "not_confirmed": 87,
     "suggestion": 31,
     "no_item_suggestion": 5,
     "unlinked": 209,
     "unlinked_by_reason": {
      "no_candidate": 187,
      "two_or_more": 10,
-     "no_passage": 2,
-     "no_cached_text": 10
+     "no_passage": 12
     },
     "video": 0,
     "held": 0,
     "would_link_pct": 60.3,
     "queue": {
-     "lines": 332,
+     "lines": 525,
+     "votes": 332,
      "suggestion": 31,
      "no_item_suggestion": 5,
      "unlinked": 209,
-     "contradicted": 87
+     "unconfirmed": 40,
+     "contradicted": 26,
+     "consent_differs": 214
     }
    },
    {
@@ -474,8 +527,14 @@
      "text": 78
     },
     "confirmed": 178,
-    "contradicted": 121,
+    "unconfirmed": 51,
+    "unconfirmed_manual": 0,
+    "contradicted": 33,
     "contradicted_manual": 0,
+    "consent_differs": 37,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 321,
+    "not_confirmed": 121,
     "suggestion": 28,
     "no_item_suggestion": 0,
     "unlinked": 322,
@@ -489,11 +548,14 @@
     "held": 0,
     "would_link_pct": 53.6,
     "queue": {
-     "lines": 471,
+     "lines": 755,
+     "votes": 471,
      "suggestion": 28,
      "no_item_suggestion": 0,
      "unlinked": 322,
-     "contradicted": 121
+     "unconfirmed": 51,
+     "contradicted": 33,
+     "consent_differs": 321
     }
    },
    {
@@ -510,8 +572,14 @@
      "text": 81
     },
     "confirmed": 240,
-    "contradicted": 115,
-    "contradicted_manual": 1,
+    "unconfirmed": 33,
+    "unconfirmed_manual": 1,
+    "contradicted": 55,
+    "contradicted_manual": 0,
+    "consent_differs": 27,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 305,
+    "not_confirmed": 115,
     "suggestion": 59,
     "no_item_suggestion": 0,
     "unlinked": 259,
@@ -525,11 +593,14 @@
     "held": 0,
     "would_link_pct": 59.0,
     "queue": {
-     "lines": 433,
+     "lines": 711,
+     "votes": 433,
      "suggestion": 59,
      "no_item_suggestion": 0,
      "unlinked": 259,
-     "contradicted": 115
+     "unconfirmed": 33,
+     "contradicted": 55,
+     "consent_differs": 305
     }
    },
    {
@@ -546,8 +617,14 @@
      "text": 64
     },
     "confirmed": 210,
-    "contradicted": 109,
+    "unconfirmed": 40,
+    "unconfirmed_manual": 0,
+    "contradicted": 42,
     "contradicted_manual": 0,
+    "consent_differs": 27,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 233,
+    "not_confirmed": 109,
     "suggestion": 97,
     "no_item_suggestion": 1,
     "unlinked": 159,
@@ -562,11 +639,14 @@
     "held": 2,
     "would_link_pct": 61.1,
     "queue": {
-     "lines": 366,
+     "lines": 572,
+     "votes": 366,
      "suggestion": 97,
      "no_item_suggestion": 1,
      "unlinked": 159,
-     "contradicted": 109
+     "unconfirmed": 40,
+     "contradicted": 42,
+     "consent_differs": 233
     }
    },
    {
@@ -583,8 +663,14 @@
      "text": 62
     },
     "confirmed": 167,
-    "contradicted": 105,
-    "contradicted_manual": 2,
+    "unconfirmed": 28,
+    "unconfirmed_manual": 2,
+    "contradicted": 42,
+    "contradicted_manual": 0,
+    "consent_differs": 35,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 308,
+    "not_confirmed": 105,
     "suggestion": 64,
     "no_item_suggestion": 2,
     "unlinked": 160,
@@ -599,11 +685,14 @@
     "held": 0,
     "would_link_pct": 60.8,
     "queue": {
-     "lines": 331,
+     "lines": 604,
+     "votes": 331,
      "suggestion": 64,
      "no_item_suggestion": 2,
      "unlinked": 160,
-     "contradicted": 105
+     "unconfirmed": 28,
+     "contradicted": 42,
+     "consent_differs": 308
     }
    },
    {
@@ -620,8 +709,14 @@
      "text": 50
     },
     "confirmed": 150,
-    "contradicted": 101,
-    "contradicted_manual": 1,
+    "unconfirmed": 45,
+    "unconfirmed_manual": 1,
+    "contradicted": 26,
+    "contradicted_manual": 0,
+    "consent_differs": 30,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 204,
+    "not_confirmed": 101,
     "suggestion": 50,
     "no_item_suggestion": 4,
     "unlinked": 157,
@@ -637,11 +732,14 @@
     "held": 0,
     "would_link_pct": 61.4,
     "queue": {
-     "lines": 312,
+     "lines": 486,
+     "votes": 312,
      "suggestion": 50,
      "no_item_suggestion": 4,
      "unlinked": 157,
-     "contradicted": 101
+     "unconfirmed": 45,
+     "contradicted": 26,
+     "consent_differs": 204
     }
    },
    {
@@ -658,8 +756,14 @@
      "text": 52
     },
     "confirmed": 134,
-    "contradicted": 73,
+    "unconfirmed": 19,
+    "unconfirmed_manual": 0,
+    "contradicted": 22,
     "contradicted_manual": 0,
+    "consent_differs": 32,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 263,
+    "not_confirmed": 73,
     "suggestion": 44,
     "no_item_suggestion": 3,
     "unlinked": 118,
@@ -673,11 +777,14 @@
     "held": 0,
     "would_link_pct": 64.0,
     "queue": {
-     "lines": 238,
+     "lines": 469,
+     "votes": 238,
      "suggestion": 44,
      "no_item_suggestion": 3,
      "unlinked": 118,
-     "contradicted": 73
+     "unconfirmed": 19,
+     "contradicted": 22,
+     "consent_differs": 263
     }
    },
    {
@@ -694,8 +801,14 @@
      "text": 54
     },
     "confirmed": 104,
-    "contradicted": 73,
-    "contradicted_manual": 4,
+    "unconfirmed": 23,
+    "unconfirmed_manual": 4,
+    "contradicted": 32,
+    "contradicted_manual": 0,
+    "consent_differs": 18,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 111,
+    "not_confirmed": 73,
     "suggestion": 46,
     "no_item_suggestion": 3,
     "unlinked": 105,
@@ -710,11 +823,14 @@
     "held": 2,
     "would_link_pct": 64.6,
     "queue": {
-     "lines": 227,
+     "lines": 320,
+     "votes": 227,
      "suggestion": 46,
      "no_item_suggestion": 3,
      "unlinked": 105,
-     "contradicted": 73
+     "unconfirmed": 23,
+     "contradicted": 32,
+     "consent_differs": 111
     }
    },
    {
@@ -731,8 +847,14 @@
      "text": 62
     },
     "confirmed": 136,
-    "contradicted": 95,
+    "unconfirmed": 19,
+    "unconfirmed_manual": 0,
+    "contradicted": 48,
     "contradicted_manual": 0,
+    "consent_differs": 28,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 236,
+    "not_confirmed": 95,
     "suggestion": 13,
     "no_item_suggestion": 11,
     "unlinked": 70,
@@ -747,11 +869,14 @@
     "held": 0,
     "would_link_pct": 76.9,
     "queue": {
-     "lines": 189,
+     "lines": 397,
+     "votes": 189,
      "suggestion": 13,
      "no_item_suggestion": 11,
      "unlinked": 70,
-     "contradicted": 95
+     "unconfirmed": 19,
+     "contradicted": 48,
+     "consent_differs": 236
     }
    },
    {
@@ -768,8 +893,14 @@
      "text": 58
     },
     "confirmed": 158,
-    "contradicted": 67,
+    "unconfirmed": 12,
+    "unconfirmed_manual": 0,
+    "contradicted": 19,
     "contradicted_manual": 0,
+    "consent_differs": 36,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 348,
+    "not_confirmed": 67,
     "suggestion": 45,
     "no_item_suggestion": 2,
     "unlinked": 88,
@@ -783,11 +914,14 @@
     "held": 0,
     "would_link_pct": 69.3,
     "queue": {
-     "lines": 202,
+     "lines": 514,
+     "votes": 202,
      "suggestion": 45,
      "no_item_suggestion": 2,
      "unlinked": 88,
-     "contradicted": 67
+     "unconfirmed": 12,
+     "contradicted": 19,
+     "consent_differs": 348
     }
    },
    {
@@ -804,8 +938,14 @@
      "text": 11
     },
     "confirmed": 29,
-    "contradicted": 13,
+    "unconfirmed": 1,
+    "unconfirmed_manual": 0,
+    "contradicted": 4,
     "contradicted_manual": 0,
+    "consent_differs": 8,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 135,
+    "not_confirmed": 13,
     "suggestion": 4,
     "no_item_suggestion": 0,
     "unlinked": 43,
@@ -818,11 +958,14 @@
     "held": 0,
     "would_link_pct": 54.8,
     "queue": {
-     "lines": 60,
+     "lines": 187,
+     "votes": 60,
      "suggestion": 4,
      "no_item_suggestion": 0,
      "unlinked": 43,
-     "contradicted": 13
+     "unconfirmed": 1,
+     "contradicted": 4,
+     "consent_differs": 135
     }
    },
    {
@@ -839,8 +982,14 @@
      "text": 17
     },
     "confirmed": 202,
-    "contradicted": 82,
+    "unconfirmed": 23,
+    "unconfirmed_manual": 0,
+    "contradicted": 23,
     "contradicted_manual": 0,
+    "consent_differs": 36,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 308,
+    "not_confirmed": 82,
     "suggestion": 20,
     "no_item_suggestion": 4,
     "unlinked": 100,
@@ -854,11 +1003,14 @@
     "held": 0,
     "would_link_pct": 71.6,
     "queue": {
-     "lines": 206,
+     "lines": 478,
+     "votes": 206,
      "suggestion": 20,
      "no_item_suggestion": 4,
      "unlinked": 100,
-     "contradicted": 82
+     "unconfirmed": 23,
+     "contradicted": 23,
+     "consent_differs": 308
     }
    },
    {
@@ -875,8 +1027,14 @@
      "text": 18
     },
     "confirmed": 232,
-    "contradicted": 76,
+    "unconfirmed": 18,
+    "unconfirmed_manual": 0,
+    "contradicted": 27,
     "contradicted_manual": 0,
+    "consent_differs": 31,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 99,
+    "not_confirmed": 76,
     "suggestion": 13,
     "no_item_suggestion": 1,
     "unlinked": 58,
@@ -889,11 +1047,14 @@
     "held": 0,
     "would_link_pct": 82.0,
     "queue": {
-     "lines": 148,
+     "lines": 216,
+     "votes": 148,
      "suggestion": 13,
      "no_item_suggestion": 1,
      "unlinked": 58,
-     "contradicted": 76
+     "unconfirmed": 18,
+     "contradicted": 27,
+     "consent_differs": 99
     }
    },
    {
@@ -910,8 +1071,14 @@
      "text": 6
     },
     "confirmed": 180,
-    "contradicted": 70,
+    "unconfirmed": 18,
+    "unconfirmed_manual": 0,
+    "contradicted": 12,
     "contradicted_manual": 0,
+    "consent_differs": 40,
+    "consent_differs_manual": 0,
+    "consent_differs_items": 740,
+    "not_confirmed": 70,
     "suggestion": 4,
     "no_item_suggestion": 0,
     "unlinked": 41,
@@ -925,17 +1092,20 @@
     "held": 0,
     "would_link_pct": 85.9,
     "queue": {
-     "lines": 115,
+     "lines": 815,
+     "votes": 115,
      "suggestion": 4,
      "no_item_suggestion": 0,
      "unlinked": 41,
-     "contradicted": 70
+     "unconfirmed": 18,
+     "contradicted": 12,
+     "consent_differs": 740
     }
    }
   ],
   "totals": {
    "meetings": 1067,
-   "read": 782,
+   "read": 783,
    "votes": 10107,
    "linked_before": 4448,
    "no_item_ruled": 22,
@@ -947,8 +1117,14 @@
    },
    "new_rows": 1685,
    "confirmed": 2787,
-   "contradicted": 1646,
-   "contradicted_manual": 17,
+   "unconfirmed": 542,
+   "unconfirmed_manual": 12,
+   "contradicted": 563,
+   "contradicted_manual": 5,
+   "consent_differs": 541,
+   "consent_differs_manual": 0,
+   "consent_differs_items": 4758,
+   "not_confirmed": 1646,
    "suggestion": 894,
    "suggestion_by_method": {
     "amount": 618,
@@ -969,8 +1145,8 @@
     "thin_text": 47,
     "series_differs": 2,
     "token_after_vote": 3,
-    "no_passage": 10,
-    "no_cached_text": 16
+    "no_passage": 20,
+    "no_cached_text": 6
    },
    "video": 279,
    "held": 10,
@@ -981,11 +1157,14 @@
    "linked_after_apply": 6413,
    "linked_after_apply_pct_of_all": 61.0,
    "queue": {
-    "lines": 5634,
+    "lines": 9851,
+    "votes": 5634,
     "suggestion": 894,
     "no_item_suggestion": 77,
     "unlinked": 3017,
-    "contradicted": 1646
+    "unconfirmed": 542,
+    "contradicted": 563,
+    "consent_differs": 4758
    }
   }
  }
