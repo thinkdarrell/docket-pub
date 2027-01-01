@@ -372,8 +372,9 @@ def test_mins_numbers_the_tallies_as_the_sheet_does_and_places_a_pattern_between
     assert f"minutes-{clip}.txt: {len(MINUTES)} characters, 2 tallies of the index, 1 `Ayes:` labels that are no tally of the index" in out
     assert "--- tally 0 at " in out and "--- tally 1 at " in out and "--- tally 2" not in out
     assert "--- no tally of the index: an `Ayes:` label at " in out
-    code, out, err = _aid("mins", _g(run) + [clip, "moved to\n adjourn"], capsys)
-    assert "1 places" in out and "(after tally 0, before tally 1)" in out
+    # A space in the pattern stands for any white space: the second place breaks over a line end.
+    code, out, err = _aid("mins", _g(run) + [clip, "seconded by Councilmember Williams"], capsys)
+    assert "2 places" in out and "(before tally 0)" in out and "(after tally 0, before tally 1)" in out
     code, out, err = _aid("mins", _g(run) + [clip, "--agenda", "Pine Street"], capsys)
     assert out.startswith(f"agendas/{clip}.txt: {len(AGENDA)} characters\n1 places\n")
     code, out, err = _aid("mins", _g(run) + [clip, "--at", "0", "20"], capsys)

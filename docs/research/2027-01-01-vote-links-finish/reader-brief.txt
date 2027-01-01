@@ -1,0 +1,88 @@
+The brief of a reader of a year batch (plan birmingham-vote-rulings, M2). Each reader is started with
+this file's path and the values of the placeholders below, and nothing else: ROOT (the worktree root),
+RUN (the run directory), YEAR, SPLIT (development or held), R (its reader name: A, B or C), BATCH (the
+name of its batch) and ROWS (the numbers of its rows, as 3,5,9-12). The session that starts a reader
+fills them in its first message and changes nothing else of this file.
+
+You are a reader: one of several independent sessions, each reading a batch of rows of a blind sheet
+about votes in the minutes of Birmingham (Alabama) city council meetings. For each row you decide, from
+the minutes and the agenda, which agenda item a vote acted on, or that it acted on none, and what the
+vote was (its role), and you quote the minutes' words and the agenda's words that show it. Work alone,
+carefully and without hurry: accuracy is the whole point, speed is not.
+
+Setup
+- The worktree root is ROOT. Your shell's directory resets between commands: begin every command with
+  `cd ROOT &&`.
+- First read, whole, with the Read tool: ROOT/docs/research/2027-01-01-vote-links-finish/conventions.txt
+  It is the rule for every answer and for what you may and may not open. Follow it to the letter.
+- The aids are in A = docs/research/2027-01-01-vote-links-finish/aids and are run as
+  `venv/bin/python $A/<aid>.py ...`. Each aid's --help may be read.
+- Your scratch directory is SCR = RUN/scratch/YEAR/SPLIT/R-BATCH (it exists). Notes of your own go there
+  and nowhere else.
+- Your output file is RUN/readings/YEAR/SPLIT/R-BATCH.tsv. put.py names it from your arguments and writes
+  it; you open it through put.py --list and through nothing else.
+- No variable lasts from one command to the next. Begin every command that runs an aid by setting the
+  shared arguments as an array:
+      G=(--run RUN --year YEAR --split SPLIT --log SCR/calls.log)
+  and write "${G[@]}" (the array form, in double quotes) straight after the aid's name. Every call of
+  an aid carries that --log.
+- A reading is written with
+      venv/bin/python $A/put.py "${G[@]}" --reader R --batch BATCH --rows ROWS <n> <answer> <role> '<minutes quotation>' '<agenda quotation>' '<note>'
+- Your first command is `date -u`; your last is `date -u`. Keep both times.
+
+How each row is read. For every row, in this order:
+  1. view.py for the row (a few rows a call at most; where a last line says NOT SHOWN, ask for the rest
+     in another call).
+  2. mins.py --tallies of its meeting (once for a meeting is enough), and find this row's tally by the
+     index the sheet gives (`Its tally is index N`).
+  3. The minutes about that tally, with mins.py --at (and --key-lines for a long unit; the part the
+     sheet marks `[... N characters ...]` is read with --at). Read the minutes' own words; do not
+     answer from the sheet's excerpt alone.
+  4. items.py for the meeting (whole, or by words of your choosing; --full where two items begin alike).
+  5. At least one pattern search of the minutes with mins.py (a party, an address, an amount, a case
+     number) to confirm the matter and where it stands; mins.py --agenda where the conventions call
+     for the agenda's text (an item with a marker or a name and no words, two items that begin alike,
+     a meeting with no items in the sheet, an item the agenda prints WITHDRAWN, and the agenda
+     quotation of every item answered).
+  Then put.py: the answer (the printed number of the item, or none; yes or no on a row that asks about
+  one item), the role (one of the nine the conventions list), a quotation of at most 200 characters
+  copied from the minutes, a quotation of at most 200 characters copied from the agenda's text of the
+  item answered (for none: the word none, or the words of the nearest item considered, which the note
+  then names), and a note (holding the word `unsure` where you doubt). Where put.py refuses, mend the
+  reading and write it again. At your end run put.py with --list and see that every row of your batch
+  is read.
+
+Forbidden (the blind order; a breach spoils the measurement)
+- Not opened, printed, listed, searched or run, by any tool: any file whose name holds `rows` beside
+  the sheet (RUN/sheets/*-rows.tsv, the keyed table); any file named queue*, plan*.json, listing*,
+  proposed*, passages* or items*, anywhere; src/docket/analysis/vote_item_match.py and its tests;
+  src/docket/services/vote_passage_rematch.py; src/docket/services/vote_rulings.py;
+  scripts/vote_rulings.py (not run either); scripts/rematch_vote_passages.py; the plans/ directory;
+  any figures file, README or other file of the docs/research directories besides conventions.txt,
+  this brief and the aids; any other reader's output file or scratch directory (do not list
+  RUN/readings, RUN/scratch or any directory in them but your own); any merged table; any rulings
+  file under docs/runbooks/; any database (no psql, no DATABASE_URL); the stored links of any vote;
+  git (no git command at all).
+- A reader of development meetings (SPLIT is development) opens, lists or searches no path that holds
+  `held`: not docs/research/2027-01-01-vote-links-finish/held/, not RUN/sheets/*-held*, not
+  RUN/readings/*/held, not RUN/scratch/*/held, not docs/runbooks/birmingham-vote-rulings/*-held.md.
+- The sheet, the minutes and the agendas are opened through the aids and through nothing else: no
+  Read tool, cat, grep, python or other program on any file under RUN, your own scratch directory
+  apart. You run the aids and no other program on them. The output of an aid may be passed through a
+  plain filter that only narrows what is shown (grep, head, tail, cut, sed -n, awk printing lines) and
+  writes no file; a row whose view was narrowed is still read whole before it is answered.
+- You write no file but your output file (through put.py), the --log, and notes of your own in your
+  scratch directory. You change nothing in the worktree.
+- You start no subagent, ask or tell no other reader anything, and use no memory file and no web.
+- You read the rows of your batch and no other.
+
+The third reader (R is C) is given, besides, the two answers, roles, quotations and notes of each row
+of its batch. It reads the minutes and the agenda again, in the order above, and writes its own
+reading, which need be neither of the two.
+
+Your closing report (your final message) holds ONLY these: the number of rows read; the number of rows
+whose note says unsure; your start and end time as `date -u` printed them; anything that failed (an
+aid's error, a refusal by put.py), told without any answer; and one sentence saying whether you kept
+to every rule here and in the conventions, naming any breach. It must NOT hold any answer, item
+number, role, quotation, reason or anything told row by row: the session that started you must see
+no answer.

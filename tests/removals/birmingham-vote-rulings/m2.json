@@ -1,0 +1,139 @@
+{
+  "tests": [
+    "tests/unit/test_vote_rulings_aids.py"
+  ],
+  "removals": [
+    {
+      "label": "put: a minutes quotation not in the clip's minutes text is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "    if minutes_quote not in flat(given.minutes(row.clip)):\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "put: an agenda quotation not in the clip's agenda text is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "        if agenda_quote not in flat(given.agenda(row.clip)):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "put: for none, an agenda quotation other than the word none is checked against the agenda",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "    if answer != \"none\" or agenda_quote != \"none\":\n",
+      "replace": "    if answer != \"none\":\n"
+    },
+    {
+      "label": "put: a role outside the nine values is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "    if role not in ROLES:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "put: a row outside the batch is refused (other rule: any row of the sheet)",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "    if not args.reading[0].isdigit() or int(args.reading[0]) not in batch:\n",
+      "replace": "    if not args.reading[0].isdigit() or int(args.reading[0]) not in given.rows:\n"
+    },
+    {
+      "label": "put: a number of --rows that is not in the sheet is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "        if n not in given.rows:\n            stop(\"row %d of --rows is not in the sheet\" % n)\n",
+      "replace": "        if False:\n            stop(\"row %d of --rows is not in the sheet\" % n)\n"
+    },
+    {
+      "label": "put: yes or no on a row that asks which item is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "    elif answer in (\"yes\", \"no\"):\n        stop(",
+      "replace": "    elif False:\n        stop("
+    },
+    {
+      "label": "put: a row that asks about one item takes yes or no only",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "        if answer not in (\"yes\", \"no\"):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "put: a printed number the sheet does not list for the meeting is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "        elif answer not in listed:\n",
+      "replace": "        elif False:\n"
+    },
+    {
+      "label": "put: an empty or over-200-character minutes quotation is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "    if not minutes_quote or len(minutes_quote) > LONGEST:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "put: an empty or over-200-character agenda quotation is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "    if not agenda_quote or len(agenda_quote) > LONGEST:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "put: the sheet and the table beside it must agree on every row of the batch",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "        if keys.get(n) != (row.key, row.clip, row.index):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "put: a reading file holding a row not of this batch is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "                if len(cells) != len(READING_COLUMNS) or not cells[0].isdigit() or int(cells[0]) not in batch:\n",
+      "replace": "                if len(cells) != len(READING_COLUMNS) or not cells[0].isdigit():\n"
+    },
+    {
+      "label": "put: the file written is the reader's own, named by the reader",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "(\"%s-%s.tsv\" % (args.reader, args.batch))",
+      "replace": "(\"A-%s.tsv\" % args.batch)"
+    },
+    {
+      "label": "common: a clip with no row in the sheet is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/common.py",
+      "find": "        if clip not in self.clips:\n            stop(\"clip %s has no row in the sheet of %d %s\" % (clip, self.year, self.split))\n",
+      "replace": "        if False:\n            stop(\"clip %s has no row in the sheet of %d %s\" % (clip, self.year, self.split))\n"
+    },
+    {
+      "label": "common: a sheet holding a meeting of the other split is refused before anything is read",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/common.py",
+      "find": "            if SPLIT_OF[meeting_class(clip)] != self.split:\n",
+      "replace": "            if False:\n"
+    },
+    {
+      "label": "common: a log under the run's sheets, cache or readings is refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/common.py",
+      "find": "            if log.is_relative_to((self.run / kept).resolve()):\n",
+      "replace": "            if False:\n"
+    },
+    {
+      "label": "view: the NOT SHOWN rule, whole rows within --most characters",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/view.py",
+      "find": "        if left or (printed and printed + len(block) > args.most):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "mins: a space in a pattern stands for any white space",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/mins.py",
+      "find": "    return re.compile(re.sub(r\" +\", r\"\\\\s+\", words), re.I)",
+      "replace": "    return re.compile(words, re.I)"
+    },
+    {
+      "label": "mins: tallies are numbered by the parser's index, not by every Ayes label",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/mins.py",
+      "find": "    tallies = [vote.tally_start for vote in parse_minutes(text).votes]\n",
+      "replace": "    tallies = list(ayes)\n"
+    },
+    {
+      "label": "items: a word given is found at the start of a word only",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/items.py",
+      "find": "    words = [re.compile(r\"(?<![0-9A-Za-z])\" + re.escape(w), re.I) for w in args.words]",
+      "replace": "    words = [re.compile(re.escape(w), re.I) for w in args.words]"
+    },
+    {
+      "label": "items: 170 characters of a line unless --full",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/items.py",
+      "find": "            print(line if args.full else line[:170])",
+      "replace": "            print(line)"
+    }
+  ]
+}

@@ -27,6 +27,8 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
 
 - Observation: the fixes plan's conventions scored the consent method with `yes`/`no` rows about one item; a year batch that reads the consent agenda's vote as one row naming one item cannot score a consent link to another item. The conventions keep the `yes`/`no` rule for the score's sample only (item 7 at their foot), added before the hash was taken.
   Evidence: `conventions.txt`, "A row that asks about one item"; the file was hashed after the addition (`129e3b6e…`), and an earlier draft's hash (`af755af7…`) was never recorded in a commit.
+- Observation: On the four-core cloud machine `./tools/verify` took 2,089 s when two other sessions' verifies (other worktrees of this checkout) ran at the same time, against 506 s alone the day before; a run started under a 25-minute background limit was stopped at 99% of its first tier, and its throwaway databases stayed behind until `tools/test-db --drop`. A session here should give the run two hours and expect to clean up after a stopped one.
+  Evidence: M2's first attempt, 17:38 to 18:03 UTC, killed with the log at `[ 99%]` of `unit+web+services`; the rerun, 18:04:44 to 18:39:40 UTC, `verify: unit+web+services ... ok (1795s)`, `verify: all 7 checks passed in 2089s`; `ps` showed `./tools/verify` in `.claude/worktrees/close-finished-plans` and `.claude/worktrees/birmingham-vote-rematch`.
 
 ## Decision Log
 
@@ -153,7 +155,10 @@ Sheets, merges and files are regenerated from the readings, which are append-onl
 
 ## Artifacts and Notes
 
-The research directory `docs/research/2027-01-01-vote-links-finish/` and the rulings files under `docs/runbooks/birmingham-vote-rulings/`. The gates of the brief and their defaults are decided in this plan's Decision Log as they come due; the try-it page lists them.
+The research directory `docs/research/2027-01-01-vote-links-finish/` and the rulings files under `docs/runbooks/birmingham-vote-rulings/`.
+
+M2 evidence (the M2 session, 2027-01-01). Commit `e57a9e1` holds the tests failing before any aid existed (`18 failed, 1 warning in 0.30s`). The aids `common.py`, `view.py`, `items.py`, `mins.py`, `put.py` and the brief `reader-brief.txt` then landed, and `DATABASE_URL=$(tools/test-db) venv/bin/python -m pytest tests/unit/test_vote_rulings_aids.py -q -p no:cacheprovider` printed `18 passed, 1 warning in 14.09s` (18:42 UTC), after one assertion was changed from the failing commit: the pattern test had typed a line end in its pattern, where the rule is that a space stands for any white space, and now searches `seconded by Councilmember Williams`, which the fixture prints once on one line and once over a line end (`2 places`, `(before tally 0)` and `(after tally 0, before tally 1)`). A smoke run of the aids as shell scripts on a run directory built from the test's fixture: `--help` of each, `view.py G 2` printing `## Clip 102 (2023-03-03)` and the row, `items.py "$G" 102 pine` with the shared arguments as one word, `put.py` refusing `nowhere words` (`REFUSED: the minutes quotation does not stand in minutes-102.txt as typed`, exit 2) and then writing row 1 (`written: row 1 (1 of 3 read)`), `--list` showing `read: 12 adoption` and two `NOT READ`; the only file written under the run was `readings/2023/development/B-smoke.tsv`, and the log held five lines naming each call without the shared arguments.
+ The gates of the brief and their defaults are decided in this plan's Decision Log as they come due; the try-it page lists them.
 
 ## Interfaces and Dependencies
 
