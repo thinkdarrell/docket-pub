@@ -588,6 +588,31 @@ def test_a_statement_whose_row_count_is_not_the_one_resolved_is_refused_and_the_
     assert not save.exists() and _checksum() == before
 
 
+def test_a_link_another_writer_hid_between_the_resolution_and_the_statements_is_refused_on_the_hide_count(with_rulings, monkeypatch):
+    """The hide statement's own row count: when the link a `replaces link` note names was hidden by someone
+    else after the lines were resolved, the statement hides nothing, and the apply is refused rather than
+    writing the new link as if it had replaced the old."""
+    vr = _service()
+    s = with_rulings
+    from docket.services.heading_links import Refused
+
+    real = vr.resolve_rulings
+
+    def resolve_then_someone_hides(cur, city_id, rulings, cache):
+        resolved = real(cur, city_id, rulings, cache)
+        with db_cursor() as other:     # another connection, committed before the locks are taken
+            other.execute("UPDATE vote_agenda_items SET is_active = FALSE WHERE id = %s", (s.wrong_link,))
+        return resolved
+
+    monkeypatch.setattr(vr, "resolve_rulings", resolve_then_someone_hides)
+    save = s.run / "save.json"
+    with pytest.raises(Refused, match="0 links would be hidden where 1 were resolved; rolled back"):
+        vr.apply_rulings(SLUG, vr.read_rulings(s.rulings), s.run / "cache", write=True, expect=3, save_path=save)
+    assert not save.exists()
+    assert _links(s.votes[1]) == [] and _mark(s.votes[4]) is None
+    assert [(l["agenda_item_id"], l["is_active"]) for l in _links(s.votes[3])] == [(s.items["10"], False)]
+
+
 @pytest.mark.parametrize("vote, state, why", [
     (2, "would link", "an active link"),
     (2, "would mark", "an active link"),
