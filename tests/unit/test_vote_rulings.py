@@ -48,7 +48,7 @@ def test_the_key_is_clip_index_and_eight_hex_of_the_md5_of_the_stored_text():
         s.parse_key("1681/x/abcd")
 
 
-def test_the_queue_reader_takes_the_rematchs_line_shape_and_refuses_a_line_without_the_three(tmp_path):
+def test_the_queue_reader_takes_the_rematchs_line_shape_and_refuses_a_line_without_vote_id_or_clip(tmp_path):
     s = _service()
     line = {"vote_id": 597, "clip": "1681", "meeting_date": "2024-01-02", "index": 0, "role": "adoption",
             "unit_vote_id": 597, "state": "suggestion", "method": "text", "item_ids": [12], "printed_numbers": ["7"],
@@ -59,12 +59,86 @@ def test_the_queue_reader_takes_the_rematchs_line_shape_and_refuses_a_line_witho
     assert [(l["vote_id"], l["clip"], l["index"]) for l in lines] == [(597, "1681", 0), (598, "1681", 1)]
     assert lines[0]["state"] == "suggestion" and lines[0]["candidates"] == [[12, "7", 0.61, 0.2]]
     assert lines[1]["state"] is None and lines[1]["candidates"] == [] and lines[1]["printed_numbers"] == []
-    queue.write_text(json.dumps({"vote_id": 1, "clip": "1681"}) + "\n")
-    with pytest.raises(ValueError, match="line 1 lacks index"):
+    queue.write_text(json.dumps({"vote_id": 1, "index": 0}) + "\n")
+    with pytest.raises(ValueError, match="line 1 lacks clip"):
         s.read_queue(queue)
     queue.write_text("not json\n")
     with pytest.raises(ValueError, match="line 1 is not JSON"):
         s.read_queue(queue)
+
+
+def test_the_queue_reader_takes_an_index_none_line_the_six_states_asks_and_side(tmp_path):
+    """M5, first part: the rematch's M2b lines. `index` None is a vote the rules did not reach (listed, not
+    read); a `consent_differs` per-item line carries `asks` (the printed number, a string) and `side`."""
+    s = _service()
+    queue = tmp_path / "queue-2023.jsonl"
+    lines = [
+        {"vote_id": 1, "clip": "1681", "meeting_date": "2023-01-03", "index": None, "state": "unlinked",
+         "reason": "no_items", "asks": None, "side": None},
+        {"vote_id": 2, "clip": "1681", "index": 0, "state": "consent_differs", "asks": "19", "side": "links",
+         "only_in_links": [{"item_id": 5, "printed_number": "19"}], "only_in_proposal": [], "in_both": []},
+        {"vote_id": 3, "clip": "1681", "index": 1, "state": "consent_differs", "asks": 20, "side": "proposal"},
+        {"vote_id": 4, "clip": "1681", "index": 2, "state": "unconfirmed"},
+        {"vote_id": 5, "clip": "1681", "index": 3, "state": "contradicted"},
+        {"vote_id": 6, "clip": "1681", "index": 4, "state": "suggestion"},
+        {"vote_id": 7, "clip": "1681", "index": 5, "state": "no_item_suggestion"},
+    ]
+    queue.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+    read = s.read_queue(queue)
+    assert [line["index"] for line in read] == [None, 0, 1, 2, 3, 4, 5]
+    assert {line["state"] for line in read} == set(s.QUEUE_STATES) and len(s.QUEUE_STATES) == 6
+    assert [line["asks"] for line in read] == [None, "19", "20", None, None, None, None]
+    assert [line["side"] for line in read] == [None, "links", "proposal", None, None, None, None]
+    assert read[1]["only_in_links"] == [{"item_id": 5, "printed_number": "19"}] and read[1]["in_both"] == []
+    assert read[4]["only_in_links"] == [] and read[4]["only_in_proposal"] == []
+    queue.write_text(json.dumps({"vote_id": 2, "clip": "1681", "index": 0, "state": "consent_differs", "side": "links"}) + "\n")
+    with pytest.raises(ValueError, match="line 1: a consent_differs line needs asks"):
+        s.read_queue(queue)
+    queue.write_text(json.dumps({"vote_id": 2, "clip": "1681", "index": 0, "state": "unlinked", "side": "both"}) + "\n")
+    with pytest.raises(ValueError, match="line 1: side is links or proposal"):
+        s.read_queue(queue)
+    queue.write_text(json.dumps({"vote_id": 2, "clip": "1681", "index": "x"}) + "\n")
+    with pytest.raises(ValueError, match="whole numbers"):
+        s.read_queue(queue)
+
+
+def test_reader_batches_keep_a_meetings_rows_together_under_the_limit_and_the_script_writes_the_batches_file(tmp_path):
+    """M5, first part: rows (n, clip) in sheet order are cut into batches of at most the limit, a meeting's
+    rows never split; a meeting alone over the limit is a batch of its own. `batches` writes
+    RUN/readings/batches.tsv from every keyed table under RUN/sheets."""
+    s = _service()
+    rows = [(1, "a"), (2, "a"), (3, "b"), (4, "c"), (5, "c"), (6, "c"), (7, "d"), (8, "d"), (9, "e")]
+    assert s.reader_batches(rows, limit=4) == [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    assert s.reader_batches(rows, limit=2) == [[1, 2], [3], [4, 5, 6], [7, 8], [9]]
+    assert s.reader_batches([], limit=40) == []
+    assert s.row_ranges([1, 2, 3, 5, 9, 10]) == "1-3,5,9-10" and s.row_ranges([4]) == "4"
+    assert s.BATCH_LIMIT == 40
+    sheets = tmp_path / "run" / "sheets"
+    sheets.mkdir(parents=True)
+    header = "n\tkey\tid\tclip\tmeeting_date\tindex\tasks\tstate\tmethod\titem\tside\n"
+
+    def table(rows):
+        return header + "".join(f"{n}\t{clip}/0/0123abcd\t\t{clip}\t2023-01-01\t0\t\t\t\t\t\n" for n, clip in rows)
+
+    (sheets / "2023-development-rows.tsv").write_text(table(rows), encoding="utf-8")
+    (sheets / "2023-held-rows.tsv").write_text(table([(1, "62"), (2, "62"), (3, "78")]), encoding="utf-8")
+    (sheets / "consent-sample-development-rows.tsv").write_text(table([(1, "a"), (2, "b")]), encoding="utf-8")
+    (sheets / "2023-development.md").write_text("# not read by batches\n", encoding="utf-8")
+    from scripts.vote_rulings import main
+
+    assert main(["batches", "--run", str(tmp_path / "run"), "--limit", "4"]) == 0
+    out = tmp_path / "run" / "readings" / "batches.tsv"
+    assert out.read_text(encoding="utf-8").splitlines() == [
+        "sheet\tsplit\tbatch\trows",
+        "2023-development\tdevelopment\t2023-dev-1\t1-3",
+        "2023-development\tdevelopment\t2023-dev-2\t4-6",
+        "2023-development\tdevelopment\t2023-dev-3\t7-9",
+        "2023-held\theld\t2023-held-1\t1-3",
+        "consent-sample-development\tdevelopment\tconsent-sample-dev-1\t1-2",
+    ]
+    result = s.write_batches(tmp_path / "run", tmp_path / "b.tsv", limit=2)
+    assert result["sheets"]["2023-development"] == {"rows": 9, "batches": 5}
+    assert result["over_limit"] == [("2023-dev-3", 3)]
 
 
 def test_the_split_of_a_clip_is_the_pilots_arithmetic():

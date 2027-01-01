@@ -285,8 +285,8 @@ def test_the_whole_sheet_has_a_row_per_stored_vote_in_the_aids_format_and_nothin
             assert forms.match(line), line
     # The table names the same votes with their ids and carries the rules' columns, empty for a whole sheet.
     lines = table.read_text(encoding="utf-8").splitlines()
-    assert lines[0] == "n\tkey\tid\tclip\tmeeting_date\tindex\tasks\tstate\tmethod\titem"
-    assert lines[1] == f"1\t{keys[0]}\t{s.votes[0]}\t{s.clip}\t2024-03-05\t0\t\t\t\t"
+    assert lines[0] == "n\tkey\tid\tclip\tmeeting_date\tindex\tasks\tstate\tmethod\titem\tside"
+    assert lines[1] == f"1\t{keys[0]}\t{s.votes[0]}\t{s.clip}\t2024-03-05\t0\t\t\t\t\t"
     assert len(lines) == 6
     # The aids accept the sheet: put.py writes a good reading of row 2 into the reader's own file.
     put = importlib.import_module("put")
@@ -329,7 +329,7 @@ def test_the_queue_sheet_holds_the_queues_votes_of_the_split_and_the_table_carri
         assert word not in text.lower().replace("the following resolution", ""), word
     assert "suggestion" not in text and "two_or_more" not in text and "0.61" not in text
     table = vr.table_text(planned).splitlines()
-    assert table[1].endswith(f"\t1\t\tsuggestion\ttext\t7") and table[2].endswith("\t3\t\tunlinked\t\t")
+    assert table[1].endswith("\t1\t\tsuggestion\ttext\t7\t") and table[2].endswith("\t3\t\tunlinked\t\t\t")
     # The script writes both files and says what was left out.
     from scripts.vote_rulings import main
 
@@ -342,6 +342,173 @@ def test_the_queue_sheet_holds_the_queues_votes_of_the_split_and_the_table_carri
     assert result["rows"] == 2 and result["held_left_out"] == 1 and result["not_in_sheet"] == 1
     assert records[0]["n"] == 1 and records[0]["key"] == vr.vote_key(s.clip, 1, s.parsed[1].raw_text)
     assert records[0]["state"] == "suggestion" and records[0]["candidates"] == [[s.items["7"], "7", 0.61, 0.3]]
+
+
+def _run_aid(module, argv: list[str]) -> int:
+    try:
+        return module.main(list(argv))
+    except SystemExit as exc:
+        return exc.code
+
+
+def _consent_queue(s: _Seeded, vr) -> Path:
+    """A queue file in the rematch's M2b shape: two per-item lines of a `consent_differs` vote (vote 1,
+    asked about item 7 from the links' side and item 9 from the proposal's), an `unlinked` line (vote 3)
+    and a line whose `index` is None (vote 4: a vote the rules did not reach). The hidden fields carry
+    words the sheet must not show."""
+    queue = s.run / "queue-2024.jsonl"
+    consent = {"vote_id": s.votes[1], "clip": s.clip, "meeting_date": "2024-03-05", "index": 1, "role": "adoption",
+               "unit_vote_id": s.votes[1], "state": "consent_differs", "method": "consent_section",
+               "evidence": "3 consent items", "reason": None, "candidates": [], "neighbours": {"before": [], "after": []},
+               "existing": [{"item_id": s.items["7"], "method": "consent_named", "is_manual": False}],
+               "only_in_links": [{"item_id": s.items["7"], "printed_number": "7"}],
+               "only_in_proposal": [{"item_id": s.items["9"], "printed_number": "9"}], "in_both": []}
+    lines = [
+        {**consent, "item_ids": [s.items["7"]], "printed_numbers": ["7"], "asks": "7", "side": "links"},
+        {**consent, "item_ids": [s.items["9"]], "printed_numbers": ["9"], "asks": "9", "side": "proposal"},
+        {"vote_id": s.votes[3], "clip": s.clip, "meeting_date": "2024-03-05", "index": 3, "role": "defer",
+         "unit_vote_id": s.votes[3], "state": "unlinked", "method": None, "item_ids": [], "printed_numbers": [],
+         "evidence": None, "reason": "two_or_more", "candidates": [], "neighbours": [], "existing": [],
+         "only_in_links": [], "only_in_proposal": [], "in_both": [], "asks": None, "side": None},
+        {"vote_id": s.votes[4], "clip": s.clip, "meeting_date": "2024-03-05", "index": None, "role": None,
+         "unit_vote_id": None, "state": "unlinked", "method": None, "item_ids": [], "printed_numbers": [],
+         "evidence": None, "reason": "no_passage", "candidates": [], "neighbours": [], "existing": [],
+         "only_in_links": [], "only_in_proposal": [], "in_both": [], "asks": None, "side": None},
+    ]
+    queue.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+    return queue
+
+
+def test_a_consent_differs_line_is_a_yes_no_row_an_index_none_line_is_listed_with_its_reason_and_the_table_keeps_side(seeded, capsys):
+    """M5, first part. A per-item line of a `consent_differs` vote is a row whose `Asks:` is `item <N>`, N
+    the line's printed number, with the vote's words; a line whose `index` is None is not a row but a line
+    of the listed-with-a-reason file beside the sheet; the table carries `side`."""
+    vr = _service()
+    s = _Seeded(seeded)
+    queue = _consent_queue(s, vr)
+    planned = vr.sheet_rows(SLUG, 2024, "development", queue=queue, whole=False, cache=s.run / "cache")
+    assert [(row["n"], row["index"], row["asks"], row["side"]) for row in planned["rows"]] == [
+        (1, 1, "7", "links"), (2, 1, "9", "proposal"), (3, 3, None, "")]
+    assert planned["listed"] == [{"vote_id": s.votes[4], "clip": s.clip, "meeting_date": "2024-03-05",
+                                  "state": "unlinked", "reason": "no_passage"}]
+    assert planned["skipped"] == {}
+    text = vr.sheet_text(2024, "development", planned)
+    assert "\nAsks: item 7\n" in text and "\nAsks: item 9\n" in text and text.count("Asks: which item") == 1
+    common = importlib.import_module("common")
+    _meetings, rows, items = common.parse_sheet(text)
+    assert (rows[1].asks, rows[2].asks, rows[3].asks) == ("7", "9", None) and rows[1].key == rows[2].key
+    assert "    RESOLUTION NO. 101-24" in rows[1].text and "    RESOLUTION NO. 101-24" in rows[2].text
+    assert [line.split(" ")[1] for line in items[s.clip]] == ["7", "9", "10"]
+    table = vr.table_text(planned).splitlines()
+    assert table[0] == "n\tkey\tid\tclip\tmeeting_date\tindex\tasks\tstate\tmethod\titem\tside"
+    assert table[1].endswith("\t1\t7\tconsent_differs\tconsent_section\t7\tlinks")
+    assert table[2].endswith("\t1\t9\tconsent_differs\tconsent_section\t9\tproposal")
+    assert table[3].endswith("\t3\t\tunlinked\t\t\t")
+    assert vr.listed_text(planned).splitlines() == [
+        "vote_id\tclip\tmeeting_date\tstate\treason", f"{s.votes[4]}\t{s.clip}\t2024-03-05\tunlinked\tno_passage"]
+    # A whole sheet lists nothing and writes no listed file; the queue sheet writes it and the script says so.
+    listed_path = s.run / "sheets" / "2024-development-listed.tsv"
+    vr.build_sheet(s.run, 2024, "development", queue=None, whole=True, cache=s.run / "cache", slug=SLUG)
+    assert not listed_path.exists()
+    main = _main()
+    code = main(["sheet", "--run", str(s.run), "--year", "2024", "--split", "development", "--queue", str(queue), "--city", SLUG])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert listed_path.read_text(encoding="utf-8").splitlines()[1].startswith(f"{s.votes[4]}\t{s.clip}\t")
+    assert f"listed={listed_path} rows=1" in out and "skipped" not in out
+    assert "# Blind sheet 2024 development: 3 rows of 1 meetings; " in out
+    # put.py: a printed number is refused on a row that asks about an item; yes is written.
+    put = importlib.import_module("put")
+    g = ["--run", str(s.run), "--year", "2024", "--split", "development", "--log", str(s.run.parent / "scratch" / "log"),
+         "--reader", "B", "--batch", "b1", "--rows", "1-3"]
+    minutes_quote = "agreement with HCL Contracting Inc. in the amount"
+    assert _run_aid(put, [*g, "1", "7", "consent_block", minutes_quote, "HCL Contracting Inc.", ""]) == 2
+    assert "row 1 asks about item 7: yes or no" in capsys.readouterr().err
+    assert _run_aid(put, [*g, "1", "yes", "consent_block", minutes_quote, "HCL Contracting Inc.", "consent"]) == 0
+    assert _run_aid(put, [*g, "3", "none", "defer", "moved that said resolution be deferred", "none", ""]) == 0
+    written = (s.run / "readings" / "2024" / "development" / "B-b1.tsv").read_text(encoding="utf-8").splitlines()
+    assert written[1].startswith(f"1\t{rows[1].key}\t\t{s.clip}\t2024-03-05\t1\tyes\tconsent_block\t")
+
+
+def test_a_development_sheet_holds_none_of_the_seven_words_a_program_would_leak(seeded):
+    """M5, first part, the blind rule: the sheet built from queue lines that carry `state`, `method`,
+    `evidence`, `existing`, `candidates`, `side` and `proposal` holds none of the seven words (whole words,
+    any case); the table beside it does."""
+    import re
+
+    vr = _service()
+    s = _Seeded(seeded)
+    queue = _consent_queue(s, vr)
+    sheet, table = vr.build_sheet(s.run, 2024, "development", queue=queue, whole=False, cache=s.run / "cache", slug=SLUG)
+    text = sheet.read_text(encoding="utf-8")
+    assert tuple(vr.HIDDEN_FROM_READER) == ("state", "method", "candidates", "evidence", "existing", "side", "proposal")
+    leak = re.compile(r"\b(?:" + "|".join(vr.HIDDEN_FROM_READER) + r")\b", re.IGNORECASE)
+    assert leak.search(text) is None, leak.search(text).group(0)
+    assert text.count("### Row ") == 3 and "Asks: item 9" in text
+    assert leak.search(table.read_text(encoding="utf-8")).group(0) == "side"
+
+
+def test_a_named_sheet_from_a_file_of_lines_finds_its_meetings_by_clip_across_years_and_the_aids_open_it_by_name(seeded, capsys):
+    """M5, first part: `sheet --year consent-sample --lines FILE` builds `RUN/sheets/consent-sample-development.md`
+    from lines of any year (the meetings found by clip), which the aids open with `--year consent-sample`;
+    `--queue` with a four-digit year keeps to that year."""
+    vr = _service()
+    s = _Seeded(seeded)
+    # A second development meeting, of 2023, with the same minutes under another clip, its votes and item 7.
+    clip2 = next(c for c in map(str, range(int(s.clip) + 1, 9000)) if vr.split_of(c) == "development")
+    with db_cursor() as cur:
+        cur.execute(
+            """INSERT INTO meetings (municipality_id, external_id, title, meeting_date, meeting_type, source_url, minutes_url)
+               VALUES (%s, %s, 'Regular City Council Meeting', %s, 'council', 'http://x', 'http://x/m') RETURNING id""",
+            (s.city_id, clip2, date(2023, 3, 7)))
+        meeting2 = cur.fetchone()["id"]
+        cur.execute("INSERT INTO agenda_items (meeting_id, title, description) VALUES (%s, %s, %s)",
+                    (meeting2, "Item 7. A Resolution authorizing the Mayor to execute an agreement", "HCL Contracting Inc."))
+        votes2 = []
+        for n, vote in enumerate(s.parsed, 1):
+            cur.execute(
+                """INSERT INTO votes (meeting_id, external_id, source, result, yeas, nays, abstentions, confidence,
+                                      needs_review, raw_text)
+                   VALUES (%s, %s, 'minutes_text', %s, %s, %s, 0, 'high', FALSE, %s) RETURNING id""",
+                (meeting2, f"{clip2}-vote-{n}", vote.result, len(vote.ayes), len(vote.nays), vote.raw_text))
+            votes2.append(cur.fetchone()["id"])
+    (s.run / "cache" / "minutes" / f"minutes-{clip2}.txt").write_text(MINUTES, encoding="utf-8")
+    (s.run / "cache" / "agendas" / f"{clip2}.txt").write_text(AGENDA, encoding="utf-8")
+    lines = [
+        {"vote_id": s.votes[1], "clip": s.clip, "meeting_date": "2024-03-05", "index": 1, "state": "consent_differs",
+         "item_ids": [s.items["7"]], "printed_numbers": ["7"], "asks": "7", "side": "links"},
+        {"vote_id": votes2[1], "clip": clip2, "meeting_date": "2023-03-07", "index": 1, "state": "consent_differs",
+         "item_ids": [], "printed_numbers": ["7"], "asks": "7", "side": "proposal"},
+    ]
+    sample = s.run / "consent-sample-lines.jsonl"
+    sample.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+    main = _main()
+    code = main(["sheet", "--run", str(s.run), "--year", "consent-sample", "--split", "development", "--lines", str(sample),
+                 "--city", SLUG])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    sheet = s.run / "sheets" / "consent-sample-development.md"
+    text = sheet.read_text(encoding="utf-8")
+    assert text.startswith("# Blind sheet consent-sample development: 2 rows of 2 meetings; built ")
+    common = importlib.import_module("common")
+    meetings, rows, _items = common.parse_sheet(text)
+    assert list(meetings.items()) == [(clip2, "2023-03-07"), (s.clip, "2024-03-05")]
+    assert [(rows[n].clip, rows[n].asks) for n in (1, 2)] == [(clip2, "7"), (s.clip, "7")]
+    table = (s.run / "sheets" / "consent-sample-development-rows.tsv").read_text(encoding="utf-8").splitlines()
+    assert table[1].endswith("\tproposal") and table[2].endswith("\tlinks")
+    assert (s.run / "sheets" / "consent-sample-development-listed.tsv").read_text(encoding="utf-8") == \
+        "vote_id\tclip\tmeeting_date\tstate\treason\n"
+    # With a four-digit year the queue keeps to that year: the 2023 line has `no meeting` in 2024.
+    planned = vr.sheet_rows(SLUG, 2024, "development", queue=sample, whole=False, cache=s.run / "cache")
+    assert [row["clip"] for row in planned["rows"]] == [s.clip] and planned["skipped"] == {"no meeting": 1}
+    # A named sheet is built from a file of lines, never whole.
+    assert main(["sheet", "--run", str(s.run), "--year", "consent-sample", "--split", "development", "--whole", "--city", SLUG]) == 2
+    assert "four-digit year" in capsys.readouterr().err
+    # The aids open the named sheet.
+    view = importlib.import_module("view")
+    g = ["--run", str(s.run), "--year", "consent-sample", "--split", "development", "--log", str(s.run.parent / "scratch" / "log")]
+    assert _run_aid(view, [*g, "--rows-of", clip2]) == 0
+    assert capsys.readouterr().out == "1\n"
 
 
 def test_sheet_needs_a_queue_or_whole_and_a_known_city(seeded):

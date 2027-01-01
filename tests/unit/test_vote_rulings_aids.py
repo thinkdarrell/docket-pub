@@ -11,6 +11,7 @@ files and import `meeting_class` for the clip's split, which is arithmetic.
 from __future__ import annotations
 
 import importlib
+import shutil
 import sys
 from pathlib import Path
 
@@ -348,6 +349,29 @@ def test_view_prints_whole_rows_under_their_meeting_and_names_the_rows_not_shown
     assert out == "1 2 3\n"
     code, out, err = _aid("view", _g(run) + ["4"], capsys)
     assert code == 2 and "REFUSED: row 4 is not in the sheet" in err
+
+
+def test_the_aids_open_a_sheet_named_rather_than_dated_such_as_the_consent_sample(run_dir, capsys):
+    """M5, first part: `--year` is a four-digit year or the name of a sample sheet (`consent-sample`), and
+    the readings of a named sheet go under RUN/readings/<name>/<split>/."""
+    run, clip = run_dir
+    for name in ("2023-development.md", "2023-development-rows.tsv"):
+        shutil.copy(run / "sheets" / name, run / "sheets" / name.replace("2023", "consent-sample"))
+    g = ["--run", str(run), "--year", "consent-sample", "--split", "development", "--log", str(run.parent / "scratch" / "calls.log")]
+    code, out, err = _aid("view", [*g, "--rows-of", clip], capsys)
+    assert code == 0, err
+    assert out == "1 2 3\n"
+    code, out, err = _aid("put", [*g, "--reader", "A", "--batch", "s1", "--rows", "3", "--list"], capsys)
+    assert code == 0 and "asks about item 12" in out and "NOT READ" in out
+    code, out, err = _aid("put", [*g, "--reader", "A", "--batch", "s1", "--rows", "3", "3", "yes", "consent_block",
+                                  "agreement with HCL Contracting Inc.\nin the amount", "HCL Contracting Inc.", "consent"], capsys)
+    assert code == 0, err
+    written = (run / "readings" / "consent-sample" / "development" / "A-s1.tsv").read_text(encoding="utf-8").splitlines()
+    assert written[1].startswith(f"3\t{clip}/0/0123abcd\t\t{clip}\t2023-03-03\t0\tyes\tconsent_block\t")
+    # A year that is neither four digits nor such a name is refused before anything is read.
+    bad = ["--run", str(run), "--year", "Consent Sample", "--split", "development", "--log", str(run.parent / "scratch" / "calls.log")]
+    code, out, err = _aid("view", [*bad, "1"], capsys)
+    assert code == 2 and "a four-digit year" in err
 
 
 def test_items_lists_the_sheets_items_and_finds_words_at_a_word_start(run_dir, capsys):
