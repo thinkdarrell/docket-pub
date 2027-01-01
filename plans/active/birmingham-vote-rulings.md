@@ -50,7 +50,7 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
 - Decision: The rulings line forms, one Markdown list line per vote, any other line prose:
   `- vote <key> [id <id>] | item <printed number> | <role> | minutes "<quotation>" | agenda "<quotation>" | <note>` and
   `- vote <key> [id <id>] | none | procedural|off_agenda | <role> | minutes "<quotation>" | <note>`.
-  An approved item line becomes one `vote_agenda_items` row on the first row by position of the printed number's group (`is_manual` TRUE, `match_method` `ruling`, `association_type` `explicit`, `provisional` FALSE, `match_confidence` 1.0, `excerpt_context` the minutes quotation); an approved `none` line writes `votes.no_item_reason`. A vote with an active link is left alone and listed, unless the line's note begins `replaces link <item id>`, in which case that link is hidden with `deactivated_reason` `ruling` (migration 055 of plan `birmingham-vote-rematch` adds the value) in the same statement.
+  An approved item line becomes one `vote_agenda_items` row on the first row by position of the printed number's group (`is_manual` TRUE, `match_method` `ruling`, `association_type` `explicit`, `provisional` FALSE, `match_confidence` 1.0, `excerpt_context` the minutes quotation); an approved `none` line writes `votes.no_item_reason`. A vote with an active link is left alone and listed, unless the line's note begins `replaces link <item id>`, in which case that link is hidden with `deactivated_reason` `ruling` (migration `055_ruling_reasons.py`, this plan's M3, adds `ruling` and `ruling_undo` to the CHECK of `vote_agenda_items.deactivated_reason`; plan `birmingham-vote-rematch`'s no-vote migration is 056) in the same statement.
   Rationale: The form of the two existing rulings files (`docs/runbooks/birmingham-votes-no-item.md`, `birmingham-heading-links-kept.md`), with the quotations the brief asks for. A manual link is shielded from every program (decision `0008`). Replacing a link is a ruling the operator reads in the file.
   Date/Author: 2027-01-01, the author (Claude).
 - Decision: The order of years is the brief's: the first year is the one whose queue is smallest among the unspent years with cached minutes for every meeting (the page's first version), then newest first. A year's two files are written when both readers have read every row of the year and the third every differing row; the operator is asked and work on the next year does not wait.
@@ -153,7 +153,7 @@ M1: the classes file has one row per digit clip of the listing, the split counts
 
 ## Idempotence and Recovery
 
-Sheets, merges and files are regenerated from the readings, which are append-only TSVs. The apply is guarded and has nothing to do the second time; its save file is the undo (one UPDATE hiding the rows with `deactivated_reason` `ruling_undo`, added to the CHECK by migration 055, and one clearing the marks). A reader session that ends mid-batch leaves its TSV; the next session of that reader lists what is read and reads the rest. A session that ends inside a milestone splits it in `Progress`.
+Sheets, merges and files are regenerated from the readings, which are append-only TSVs. The apply is guarded and has nothing to do the second time; its save file is the undo (one UPDATE hiding the rows with `deactivated_reason` `ruling_undo`, added to the CHECK by this plan's migration 055, and one clearing the marks). A reader session that ends mid-batch leaves its TSV; the next session of that reader lists what is read and reads the rest. A session that ends inside a milestone splits it in `Progress`.
 
 ## Artifacts and Notes
 
@@ -207,3 +207,5 @@ The keyed table is tab-separated with a header; its first columns are `n`, `key`
 The aids' arguments, fixed the same way: every aid takes `--run RUN --year YEAR --split SPLIT --log FILE` first (all four required; the log may not lie under `RUN/sheets`, `RUN/cache` or `RUN/readings`), `view.py` then row numbers or `--rows-of CLIP` (`--most`, 24,000), `items.py` a clip, `--full` and words, `mins.py` a clip and a pattern or `--tallies`, `--at`, `--key-lines`, `--agenda`, `--agenda-at`, and `put.py` `--reader A|B|C --batch NAME --rows ROWS` and `--list` or `<n> <answer> <role> '<minutes quotation>' '<agenda quotation>' ['<note>']`.
 
 Revision note, 2027-01-01 (the author): written from the outline's step 5 and "Done when", the brief of 2027-01-01, decisions `0165`, `0175` and `0176`, `D263`, `D289` and the fixes plan's protocol files; nothing here is observed evidence yet.
+
+Revision note, 2027-01-01 (the directing session): migration 055 (`ruling`, `ruling_undo`) is this plan's, written in M3; plan `birmingham-vote-rematch`'s is 056.
