@@ -5,12 +5,13 @@ the text's order: where the vote's own stretch of the minutes begins and ends, t
 its document is printed in, the number and the opening of that document, the motion, what
 the presiding officer declared, the declared result, the part the vote played (a value of
 `votes.vote_role`) and the vote that opened its document. Pure: no database, no network.
-`parse_minutes` and `own_number` are not changed (plan `birmingham-vote-linking-pilot`, M4).
-`passage_columns(text)` is what the daily ingest and the operator's backfill store of each vote
-(plan `birmingham-vote-passages`, M1): the passage as `stored_text` gives it, its offsets, the
-caption, the motion, the declaration, the role, the index of the vote that opened its document
-and `READER_VERSION`, the name of the reader's rules as they stand, changed whenever a rule
-changes so that rows read by an older reader can be told.
+`parse_minutes` and `own_number` are not changed, and nothing in the daily path calls this
+module yet (plan `birmingham-vote-linking-pilot`, M4). `passage_columns(text)` is what is to be
+stored of each vote, the one reading the daily ingest and the operator's backfill share (plan
+`birmingham-vote-passages`: M1 builds it, M2 and M3 call it): the passage as `stored_text` gives
+it, its offsets, the caption, the motion, the declaration, the role, the index of the vote that
+opened its document and `READER_VERSION`, the name of the reader's rules as they stand, changed
+whenever a rule changes so that rows read by an older reader can be told.
 
 How the minutes print a vote. A document is introduced (`The following resolution was
 introduced by Councilmember ...:`), printed whole under its heading line (`RESOLUTION NO.
