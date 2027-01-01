@@ -1,5 +1,5 @@
 {
- "page_version": "v0.4, 2027-01-01 21:50 UTC",
+ "page_version": "v0.5, 2027-01-01 23:05 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -198,12 +198,12 @@
   {
    "name": "Step 3: each vote's own passage",
    "state": "running",
-   "note": "M1 and M2 done (migration 054; the reader's three mends; ingest writes the passage columns for every new meeting). M3, the backfill over every stored vote, running on the copy."
+   "note": "M1 to M3 done: migration 054, the reader's three mends, ingest writes the columns, the backfill rehearsed on the export's copy (10,079 of 10,091 votes paired and written; second run nothing to do). M4 (runbook, spec, decision) closing."
   },
   {
    "name": "Step 4: rematch behind the switch",
    "state": "running",
-   "note": "M1 and M2 done: the matcher reports candidates; the rematch service and its script exist with 16 tests (states, queue, guarded apply, hold-clips). Remaining: the dry run over every year on the copy once the passages are backfilled."
+   "note": "M1 and M2 done. The dry run over every year of the export: 1,664 new links by the three methods switched on, 2,787 existing links confirmed, 1,646 not confirmed (listed, never changed by a program), 5,634 votes to the readers; 61.0% would be linked after the apply, from 45.1%. Next: the not-confirmed list broken down by cause before any reading, then the vote's role on the item page."
   },
   {
    "name": "Step 5: rulings, year by year",

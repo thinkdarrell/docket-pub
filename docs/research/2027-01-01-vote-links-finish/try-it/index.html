@@ -67,6 +67,13 @@
     <details><summary>By year</summary><table class="stages" id="years"></table></details>
   </section>
 
+  <section id="rules">
+    <h2>What the rules would do (dry run on the export, nothing applied)</h2>
+    <div class="cards" id="rulecards"></div>
+    <p class="note" id="rulenote"></p>
+    <details><summary>By year, and the queue's make-up</summary><table class="stages" id="ruleyears"></table><p class="note" id="queuenote"></p></details>
+  </section>
+
   <section id="needs">
     <h2>What Claude needs from you</h2>
     <ol class="steps">
@@ -143,6 +150,24 @@ async function load() {
   const yl = STATUS.years_linked || [];
   document.getElementById("years").innerHTML = yl.length ? `<tr><td><b>Year</b></td><td><b>Votes</b></td><td><b>Linked</b></td><td><b>No item</b></td><td><b>Source missing</b></td><td><b>Waiting</b></td></tr>` +
     yl.map(y => `<tr><td>${y.year}</td><td>${fmt(y.votes)}</td><td>${fmt(y.linked)} (${pct(y.linked, y.votes)})</td><td>${fmt(y.no_item)}</td><td>${fmt(y.source_missing)}</td><td>${fmt(y.waiting)}</td></tr>`).join("") : `<tr><td class="note">no per-year counts yet</td></tr>`;
+  const rr = STATUS.rematch_dry_run;
+  if (rr) {
+    const t = rr.totals, nl = t.new_link_by_method || {}, q = t.queue || {};
+    document.getElementById("rulecards").innerHTML = [
+      ["Linked after the apply", fmt(t.linked_after_apply), pct(t.linked_after_apply, t.all_votes) + " of " + fmt(t.all_votes) + " (from " + pct(c.linked, c.votes) + ")"],
+      ["New links by rule", fmt(t.new_link), "text " + fmt(nl.text || 0) + " · case number " + fmt(nl.case_number || 0) + " · consent " + fmt(nl.consent_section || 0)],
+      ["Existing links confirmed", fmt(t.confirmed), "the matcher names the same item"],
+      ["Existing links not confirmed", fmt(t.contradicted), "listed, never changed by a program; read like any other queued vote"],
+      ["To the readers", fmt(q.lines || 0), "unlinked " + fmt(q.unlinked || 0) + " · not confirmed " + fmt(q.contradicted || 0) + " · suggestions " + fmt((q.suggestion || 0) + (q.no_item_suggestion || 0))],
+    ].map(([l, n, s2]) => `<div class="card"><div class="n">${n}</div><div class="l">${esc(l)}</div><div class="l">${esc(s2)}</div></div>`).join("");
+    document.getElementById("rulenote").textContent = `Dry run of ${rr.date} at commit ${rr.commit} on the copy of the export; only the three methods the operator switched on (decision 0175) would write a link; the others suggest. ${rr.note || ""}`;
+    const ur = t.unlinked_by_reason || {};
+    document.getElementById("queuenote").textContent = "Why votes stay unlinked: " + Object.entries(ur).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${fmt(v)}`).join(", ") + ".";
+    document.getElementById("ruleyears").innerHTML = `<tr><td><b>Year</b></td><td><b>Votes read</b></td><td><b>Linked before</b></td><td><b>New by rule</b></td><td><b>Would be linked</b></td><td><b>To the readers</b></td></tr>` +
+      rr.per_year.map(y => `<tr><td>${y.year}</td><td>${fmt(y.votes)}</td><td>${fmt(y.linked_before)}</td><td>${fmt(y.new_link)}</td><td>${y.would_link_pct}%</td><td>${fmt(y.queue.lines)}</td></tr>`).join("");
+  } else {
+    document.getElementById("rules").style.display = "none";
+  }
   document.getElementById("gatelist").innerHTML = GATES.map(([t, q, d]) =>
     `<div class="gate"><b>${esc(t)}</b>${esc(q)}<div class="d">${esc(d)}</div></div>`).join("");
   document.getElementById("stagetable").innerHTML = STATUS.stages.map(s =>
