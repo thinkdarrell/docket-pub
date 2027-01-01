@@ -1,5 +1,5 @@
 {
- "page_version": "v0.2, 2027-01-01 18:40 UTC",
+ "page_version": "v0.3, 2027-01-01 19:15 UTC",
  "export": {
   "date": null,
   "note": "No production export has reached this session yet. The counts below are the last ones recorded on production, from the Record of docs/runbooks/birmingham-heading-links.md (step 7, 2026-12-29)."
@@ -33,6 +33,11 @@
    "note": "Three ExecPlans committed under plans/active/: birmingham-vote-passages (step 3), birmingham-vote-rematch (steps 4 and 6), birmingham-vote-rulings (step 5 and the measurement). The meeting classes (held or development) and the readers' conventions are committed and hashed before any vote is read."
   },
   {
+   "name": "Twins (D263)",
+   "state": "done",
+   "note": "Proposals ready for you in docs/research/2027-01-01-vote-links-finish/twins.md: clips 953, 454, 1253, 605 and 511 hold another day's minutes (the heading's date against the stored date; four pairs byte-identical). The apply is yours: scripts/reread_minutes_votes.py remove --clip <clip>, from the re-read runbook. Until then the ten clips stay out of every apply."
+  },
+  {
    "name": "Step 3: each vote's own passage",
    "state": "running",
    "note": "M1 in a milestone session: migration 054, the reader's three mends, the shared passage_columns."
@@ -40,17 +45,17 @@
   {
    "name": "Step 4: rematch behind the switch",
    "state": "running",
-   "note": "M1 in a milestone session: the matcher reports its candidates without changing a rule."
+   "note": "M1 done: the matcher reports its five best candidates per vote; proposals identical before and after on 20 development meetings (0 lines differ). M2 (the dry run, the queue, the guarded apply) next."
   },
   {
    "name": "Step 5: rulings, year by year",
    "state": "running",
-   "note": "M2 in a milestone session: the readers' aids, which refuse a quotation not in the minutes or the agenda."
+   "note": "M2 done: the readers' aids refuse a quotation not in the minutes or the agenda (18 tests). M3 (the sheet, merge, file, apply, check and page commands) in a milestone session."
   },
   {
    "name": "Stand-in database",
-   "state": "running",
-   "note": "Built from the city's documents until the export arrives; its ids are its own and no figure from it is a score."
+   "state": "done",
+   "note": "docket_standin built from the city's documents (195 meetings, 1,793 votes of 2021 to 2026 at first load; re-run as the fetch adds files). Its ids are its own and no figure from it is a score."
   },
   {
    "name": "Step 6: no-vote marker on items",
