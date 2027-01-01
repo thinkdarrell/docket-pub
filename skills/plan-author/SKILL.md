@@ -206,6 +206,15 @@ constrains:
    never call a meeting re-run; a check on a count column that does not
    fall as the step says; and a resume that queues a meeting's finished
    rows again (mended on the branch before the merge).
+   A step whose print the runbook's Record will be written from sends it
+   to a file under the run directory as well as to the terminal (`| tee
+   "$OUT/<step>.txt"`, with the `exit=` line after it), and the Record
+   names the file; the Record of `birmingham-heading-links.md` could say
+   of the second `apply` only that it "was not shown to the session", and
+   six steps of `birmingham-item-text-2008-2023.md` (the `VACUUM`, the
+   36-hour statement and the `diff` among them) printed to the operator's
+   terminal and were saved nowhere, so the session that wrote each Record
+   could state them only as not recorded.
    When the work changes a rule that prose states, the research greps the
    words the old rule is stated with (`stays public`, `is never cleared`)
    across code and documents alike, docstrings and comments included, and
