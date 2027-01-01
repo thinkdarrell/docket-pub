@@ -15,7 +15,7 @@ milestones add their doors here.
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 from html.parser import HTMLParser
 
 import pytest
@@ -732,7 +732,12 @@ def test_said_full_with_resolved_speaker(client, seeded):
             ", during discussion of") in section
     assert (f'<a href="/al/birmingham/items/{seeded["items"]["A"]}/">'
             "$10.1 million contract for citywide road resurfacing</a>") in section
-    date_text = seeded["past_meeting_date"].strftime("%B ") + str(seeded["past_meeting_date"].day)
+    # The page gives the year when the meeting was not held this year, which
+    # the seed's meeting of a week ago is not during the first week of January.
+    held = seeded["past_meeting_date"]
+    date_text = held.strftime("%B ") + str(held.day)
+    if held.year != date.today().year:
+        date_text += f", {held.year}"
     assert f"at the {date_text} meeting." in section
     assert (f'<a href="/al/birmingham/meetings/{seeded["past_meeting_id"]}/transcript/#t-1">'
             "Read the transcript →</a>") in section
