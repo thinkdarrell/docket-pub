@@ -213,8 +213,10 @@ def test_a_prevailing_deferral_prints_its_role_before_the_result_and_the_sentenc
     assert f'<p class="vote-not-adoption t-meta">{SENTENCE}</p>' in banner
     # The sentence is under the banner, after the result and its source link.
     assert banner.index(SENTENCE) > banner.index("Read minutes, page 4")
-    # The role's words stay out of the result and its colour.
-    assert re.search(r'<div class="vote-block\s*">', banner)
+    # The role's words stay out of the result and its colour: the motion to defer carried,
+    # its declaration says neither failed nor tabled, so the block is a pass, as vote_tone
+    # reads the result and the declaration alone.
+    assert '<div class="vote-block is-pass">' in banner
 
 
 def test_a_consent_agenda_vote_prints_its_role_and_no_sentence(client, seeded):

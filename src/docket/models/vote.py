@@ -71,6 +71,11 @@ class Vote:
     motion_text: str | None = None
     declared_text: str | None = None
     minutes_page_url: str | None = None
+    # What Birmingham's passage reader stores of the vote's part (`votes.vote_role`; `role_label`
+    # below prints it) and the vote that opens its unit (`votes.unit_vote_id`; None for the opener
+    # itself); None on a row no passage reader read (plan `birmingham-vote-rematch`, M3).
+    vote_role: str | None = None
+    unit_vote_id: int | None = None
 
     @property
     def active_links(self) -> list[AgendaItemLink]:
@@ -115,6 +120,45 @@ def vote_tone(result: str, declared_text: str | None) -> str:
     if _SAYS_NOT_DECIDED.search(declared) or result != "passed":
         return ""
     return "pass"
+
+
+# What a page prints for `votes.vote_role`, the part a vote played for its item (plan
+# `birmingham-vote-rematch`, M3). The adoption is the vote the item's page is about and gets
+# no line; `unknown` (the reader could not tell) and NULL (no reader read the row) say
+# nothing, so nothing is printed. The words are the role's, never the result's: `vote_label`
+# and `vote_tone` above read `result` and `declared_text` alone.
+ROLE_LABELS = {
+    "unanimous_consent": "Motion for unanimous consent",
+    "amend": "Motion to amend",
+    "substitute": "Substitute motion",
+    "defer": "Motion to defer",
+    "reconsider": "Motion to reconsider",
+    "consent_block": "Consent agenda vote",
+    "procedural": "Procedural motion",
+}
+
+# The roles that say the vote was not the one that adopted the item. The consent agenda's
+# vote adopted its items, so it is not among them; neither is `adoption`, nor `unknown` or
+# NULL, which say nothing either way.
+NOT_THE_ADOPTION = frozenset({"unanimous_consent", "amend", "substitute", "defer", "reconsider", "procedural"})
+
+
+def role_label(vote_role: str | None) -> str:
+    """The words a page prints before a vote's result for the part it played.
+
+    '' for `adoption`, `unknown`, NULL and any role the mapping does not name.
+    """
+    return ROLE_LABELS.get(vote_role, "")
+
+
+def not_the_adoption(vote_role: str | None) -> bool:
+    """True when the role says this vote did not adopt the item: the item page then prints
+    "This was not the vote that adopted the item." under the banner of a prevailing vote.
+
+    False for `adoption` and `consent_block`, and for `unknown` and NULL, of which nothing
+    is said (source or silence).
+    """
+    return vote_role in NOT_THE_ADOPTION
 
 
 def page_link(url: str | None, page: int | None) -> str | None:

@@ -474,11 +474,10 @@ def test_a_reader_vote_carries_no_role_and_prints_no_role_line_and_no_adoption_s
     """Plan `birmingham-vote-rematch`, M3: the role line and the sentence are Birmingham's
     passage reader's (`votes.vote_role`); Mobile's reader stores no role, so both pages
     print a Mobile vote as before."""
-    with db() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT count(*) FROM votes v JOIN meetings m ON m.id = v.meeting_id "
-                        "WHERE m.external_id LIKE %s AND v.vote_role IS NOT NULL", (PREFIX + "%",))
-            assert cur.fetchone()[0] == 0
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM votes v JOIN meetings m ON m.id = v.meeting_id "
+                    "WHERE m.external_id LIKE %s AND v.vote_role IS NOT NULL", (PREFIX + "%",))
+        assert cur.fetchone()[0] == 0
     meeting = _main(client, seeded)
     section = _vote_result(client, seeded)
     for html in (meeting, section):
