@@ -17,3 +17,7 @@ The working record of steps 3 to 6 of the Birmingham vote-linking effort (`docs/
 ## Environment of the authoring session
 
 A cloud container with no production access, no export and none of the operator's run directories; Python 3.13 (the repository asks 3.10; `./tools/verify` passed all seven checks on the untouched tree at `f8e49ea` in 506 s on four cores, over the 480 s budget line, which changes no exit status), PostgreSQL 16, tesseract installed for the OCR tests. The operator was asked on the page for a read-only export (`scripts/pilot_snapshot.py export`) and a way to read it.
+
+## Found while fetching
+
+- Twenty clips' minutes links serve a Microsoft Word binary file (`.doc`, the OLE `bjbj` marker), not a PDF: clips 1556, 1607, 1614, 1616, 1626, 1631, 1633, 1635, 1637, 1639, 1640, 1642, 1644, 1662, 1666, 1667 (2022 and 2023) and 1844, 1855, 1859, 1883 (2024 to 2026). The adapter's `fetch_minutes_text` returns None for a body that does not begin `%PDF-`, so production holds no minutes votes for these meetings and no vote of theirs is in the 10,520; the site shows them with no votes unless the video pipeline read some. Outside this effort's scope; a debt row is owed when `docs/DEBT.md` is next edited (the highest id is `D294`; the three plans reserve `D295` to `D306`). Fifty-two clips have no minutes link at all (recent meetings, and 2023 meetings with no minutes posted).
