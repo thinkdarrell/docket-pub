@@ -1985,7 +1985,7 @@ _M5_BLOCK = (
 # resolution, a consent item pulled (4); a motion to recess (5); a resolution from the floor (6).
 M5_MINUTES = {
     "448": ("REGULAR MEETING\n" + _M5_BLOCK + _m5_document("2-10", _M5_PAVING, moved=_M5_UC, declared=_M5_UC_DECLARED)
-            + _M5_SAID + _m5_motion("to cut off debate", "the motion adopted") + _m5_document("3-10", _M5_SIGNS)
+            + _M5_SAID + _m5_motion("to hear from the applicant", "the motion adopted") + _m5_document("3-10", _M5_SIGNS)
             + _m5_motion("to go into recess", "the motion to go into recess adopted") + _m5_document("4-10", _M5_FLOOR)),
     "936": "REGULAR MEETING\n" + _m5_document("5-16", _M5_LIBRARY) + _m5_document("6-16", _M5_FLOOR),
     "443": "REGULAR MEETING\n" + _m5_document("7-10", _M5_LIBRARY),
@@ -2365,12 +2365,12 @@ def test_a_keyed_row_holds_the_proposal_and_a_blind_row_does_not(m5):
     asked = blind[(text_row["vote_id"], "")]
     assert (asked["index"], asked["item"], asked["quote"], asked["note"], asked["asked"]) == (1, "", "", "", None)
     assert asked["words"].startswith("The following resolution was introduced") and "RESOLUTION NO. 2-10" in asked["words"]
-    assert asked["words"].count("Ayes:") == 2 and "cut off debate" not in asked["words"]
+    assert asked["words"].count("Ayes:") == 2 and "hear from the applicant" not in asked["words"]
     assert asked["words"].endswith("said resolution adopted.")
     # The vote of role unknown: its unit's text, and after it its own words, which the unit's text leaves out.
     unknown = blind[(7000, "")]
     assert unknown["words"].startswith("The following resolution was introduced")
-    assert unknown["words"].endswith("to cut off debate" + _M5_ROLL + _M5_TALLY + _ANNOUNCED + "the motion adopted.")
+    assert unknown["words"].endswith("to hear from the applicant" + _M5_ROLL + _M5_TALLY + _ANNOUNCED + "the motion adopted.")
     # A procedural vote has no unit: its own words.
     (recess,) = _m5_sample(m5, lines=[line for line in _m5_proposed() if line["vote_id"] == 5000])["blind"]
     assert recess["words"] == ("\n" + _m5_motion("to go into recess", "the motion to go into recess adopted")).rstrip("\n")
