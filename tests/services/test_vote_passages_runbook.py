@@ -71,7 +71,7 @@ def _runbook_lines() -> list[list[str]]:
 
 def _undo_statement() -> str:
     """The one UPDATE of the undo file, with the rows' place ready for a driver parameter."""
-    lines = [line for line in UNDO_FILE.read_text().splitlines() if line.strip() and not line.startswith("\\")]
+    lines = [line for line in UNDO_FILE.read_text().splitlines() if line.strip() and not line.startswith(("\\", "--"))]
     statement = " ".join(lines)
     assert statement.count(";") == 1 and statement.startswith("UPDATE votes v SET passage = s.passage")
     assert ":'rows'::json" in statement
@@ -85,7 +85,7 @@ def _undo(save_path: Path) -> int:
         return cur.rowcount
 
 
-def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, monkeypatch):
+def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, monkeypatch):  # noqa: F811
     """The runbook's lines, read from the runbook: the check before, the dry run, the apply (refused
     by the database while `PGOPTIONS` is set, then written), the second run with nothing to write,
     the check after, and then the undo from the save file, after which the dry run shows the rows
@@ -119,9 +119,8 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
         return status, capsys.readouterr().out.splitlines()
 
     monkeypatch.setenv("PGOPTIONS", READ_ONLY)
-    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):
-        with db_cursor() as cur:
-            cur.execute("UPDATE votes SET yeas = yeas")
+    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction), db_cursor() as cur:
+        cur.execute("UPDATE votes SET yeas = yeas")
     before = _checksum()
     check_before, fetch, dry_run, apply, second_run, check_after = lines
 
@@ -189,7 +188,7 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
 def test_the_undo_is_one_statement_that_the_runbook_shows_in_full():
     """The undo file holds the `\\set` of the rows and one UPDATE of the nine columns, and the
     runbook quotes that statement word for word beside the line that runs the file."""
-    lines = [line for line in UNDO_FILE.read_text().splitlines() if line.strip()]
+    lines = [line for line in UNDO_FILE.read_text().splitlines() if line.strip() and not line.startswith("--")]
     assert lines[0].startswith("\\set rows `jq -c '[.meetings[].votes[]]' :'save'`")
     statement = " ".join(lines[1:])
     assert statement.count(";") == 1 and statement.endswith(";")
