@@ -128,3 +128,30 @@ def test_list_votes_carries_what_a_minutes_reader_stored(vote_with_two_links):
         "mobile", 5, "A CAPTION", "Councilmember A moved", "the resolution adopted"]
     # The page link is built by the page's query from the meeting's minutes link, in a later milestone.
     assert vote.minutes_page_url is None
+
+
+def test_list_votes_carries_the_votes_role_and_unit(vote_with_two_links):
+    """Plan `birmingham-vote-rematch`, M3: `vote_role` and `unit_vote_id`, what Birmingham's
+    passage reader stores, reach the `Vote`; None on a vote no reader read."""
+    opener = list_votes(vote_with_two_links["meeting_id"])[0]
+    assert (opener.vote_role, opener.unit_vote_id) == (None, None)
+
+    with db() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute("UPDATE votes SET vote_role = 'unanimous_consent' WHERE id = %s",
+                        (vote_with_two_links["vote_id"],))
+            cur.execute(
+                """INSERT INTO votes (meeting_id, source, result, yeas, nays, abstentions,
+                                       confidence, needs_review, vote_role, unit_vote_id)
+                   VALUES (%s, 'minutes_text', 'passed', 5, 0, 0, 'high', FALSE, 'adoption', %s)
+                   RETURNING id""",
+                (vote_with_two_links["meeting_id"], vote_with_two_links["vote_id"]),
+            )
+            adoption_id = cur.fetchone()["id"]
+        conn.commit()
+
+    opener, adoption = list_votes(vote_with_two_links["meeting_id"])
+    assert (opener.id, opener.vote_role, opener.unit_vote_id) == (
+        vote_with_two_links["vote_id"], "unanimous_consent", None)
+    assert (adoption.id, adoption.vote_role, adoption.unit_vote_id) == (
+        adoption_id, "adoption", vote_with_two_links["vote_id"])

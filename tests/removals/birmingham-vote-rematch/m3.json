@@ -1,0 +1,203 @@
+{
+  "tests": [
+    "tests/unit/test_vote_dataclass.py",
+    "tests/unit/test_query_get_vote_for_item.py",
+    "tests/unit/test_query_list_votes.py",
+    "tests/web/test_vote_roles.py",
+    "tests/web/test_mobile_minutes_votes.py"
+  ],
+  "removals": [
+    {
+      "label": "model: a motion to defer prints 'Motion to defer'",
+      "file": "src/docket/models/vote.py",
+      "find": "    \"defer\": \"Motion to defer\",\n",
+      "replace": "    \"defer\": \"Motion to postpone\",\n"
+    },
+    {
+      "label": "model: the consent agenda's vote prints 'Consent agenda vote'",
+      "file": "src/docket/models/vote.py",
+      "find": "    \"consent_block\": \"Consent agenda vote\",\n",
+      "replace": ""
+    },
+    {
+      "label": "model: a motion for unanimous consent prints 'Motion for unanimous consent'",
+      "file": "src/docket/models/vote.py",
+      "find": "    \"unanimous_consent\": \"Motion for unanimous consent\",\n",
+      "replace": "    \"unanimous_consent\": \"Unanimous consent\",\n"
+    },
+    {
+      "label": "model: a procedural motion prints 'Procedural motion'",
+      "file": "src/docket/models/vote.py",
+      "find": "    \"procedural\": \"Procedural motion\",\n",
+      "replace": "    \"procedural\": \"Procedural vote\",\n"
+    },
+    {
+      "label": "model: a motion to amend prints 'Motion to amend'",
+      "file": "src/docket/models/vote.py",
+      "find": "    \"amend\": \"Motion to amend\",\n",
+      "replace": "    \"amend\": \"Amendment\",\n"
+    },
+    {
+      "label": "model: a substitute motion prints 'Substitute motion'",
+      "file": "src/docket/models/vote.py",
+      "find": "    \"substitute\": \"Substitute motion\",\n",
+      "replace": "    \"substitute\": \"Motion to substitute\",\n"
+    },
+    {
+      "label": "model: a motion to reconsider prints 'Motion to reconsider'",
+      "file": "src/docket/models/vote.py",
+      "find": "    \"reconsider\": \"Motion to reconsider\",\n",
+      "replace": "    \"reconsider\": \"Reconsideration\",\n"
+    },
+    {
+      "label": "model: a role the reader could not tell (unknown) prints nothing",
+      "file": "src/docket/models/vote.py",
+      "find": "    \"procedural\": \"Procedural motion\",\n}",
+      "replace": "    \"procedural\": \"Procedural motion\",\n    \"unknown\": \"Motion of an unknown kind\",\n}"
+    },
+    {
+      "label": "model: the adoption prints nothing",
+      "file": "src/docket/models/vote.py",
+      "find": "    \"procedural\": \"Procedural motion\",\n}",
+      "replace": "    \"procedural\": \"Procedural motion\",\n    \"adoption\": \"Adoption\",\n}"
+    },
+    {
+      "label": "model: a role the mapping does not name prints nothing, not its name",
+      "file": "src/docket/models/vote.py",
+      "find": "    return ROLE_LABELS.get(vote_role, \"\")",
+      "replace": "    return ROLE_LABELS.get(vote_role, vote_role or \"\")"
+    },
+    {
+      "label": "model: the consent agenda's vote adopted its items (no sentence)",
+      "file": "src/docket/models/vote.py",
+      "find": "NOT_THE_ADOPTION = frozenset({\"unanimous_consent\", \"amend\", \"substitute\", \"defer\", \"reconsider\", \"procedural\"})",
+      "replace": "NOT_THE_ADOPTION = frozenset({\"unanimous_consent\", \"amend\", \"substitute\", \"defer\", \"reconsider\", \"procedural\", \"consent_block\"})"
+    },
+    {
+      "label": "model: unknown says nothing (no sentence)",
+      "file": "src/docket/models/vote.py",
+      "find": "NOT_THE_ADOPTION = frozenset({\"unanimous_consent\", \"amend\", \"substitute\", \"defer\", \"reconsider\", \"procedural\"})",
+      "replace": "NOT_THE_ADOPTION = frozenset({\"unanimous_consent\", \"amend\", \"substitute\", \"defer\", \"reconsider\", \"procedural\", \"unknown\"})"
+    },
+    {
+      "label": "model: a deferral was not the adoption",
+      "file": "src/docket/models/vote.py",
+      "find": "NOT_THE_ADOPTION = frozenset({\"unanimous_consent\", \"amend\", \"substitute\", \"defer\", \"reconsider\", \"procedural\"})",
+      "replace": "NOT_THE_ADOPTION = frozenset({\"unanimous_consent\", \"amend\", \"substitute\", \"reconsider\", \"procedural\"})"
+    },
+    {
+      "label": "model: a motion for unanimous consent was not the adoption",
+      "file": "src/docket/models/vote.py",
+      "find": "NOT_THE_ADOPTION = frozenset({\"unanimous_consent\", \"amend\", \"substitute\", \"defer\", \"reconsider\", \"procedural\"})",
+      "replace": "NOT_THE_ADOPTION = frozenset({\"amend\", \"substitute\", \"defer\", \"reconsider\", \"procedural\"})"
+    },
+    {
+      "label": "model: not_the_adoption reads the set, not the label",
+      "file": "src/docket/models/vote.py",
+      "find": "    return vote_role in NOT_THE_ADOPTION",
+      "replace": "    return bool(role_label(vote_role))"
+    },
+    {
+      "label": "model: a Vote's role is None by default",
+      "file": "src/docket/models/vote.py",
+      "find": "    vote_role: str | None = None\n    unit_vote_id: int | None = None\n",
+      "replace": "    vote_role: str | None = \"adoption\"\n    unit_vote_id: int | None = None\n"
+    },
+    {
+      "label": "query: get_vote_for_item reads vote_role",
+      "file": "src/docket/services/query.py",
+      "find": "            vote_role=r[\"vote_role\"],\n            motion_text=r[\"motion_text\"],\n",
+      "replace": "            vote_role=None,\n            motion_text=r[\"motion_text\"],\n"
+    },
+    {
+      "label": "query: get_vote_for_item reads motion_text",
+      "file": "src/docket/services/query.py",
+      "find": "            motion_text=r[\"motion_text\"],\n            unit_vote_id=r[\"unit_vote_id\"],\n",
+      "replace": "            motion_text=None,\n            unit_vote_id=r[\"unit_vote_id\"],\n"
+    },
+    {
+      "label": "query: get_vote_for_item reads unit_vote_id",
+      "file": "src/docket/services/query.py",
+      "find": "            motion_text=r[\"motion_text\"],\n            unit_vote_id=r[\"unit_vote_id\"],\n",
+      "replace": "            motion_text=r[\"motion_text\"],\n            unit_vote_id=None,\n"
+    },
+    {
+      "label": "query: list_votes reads vote_role",
+      "file": "src/docket/services/query.py",
+      "find": "            vote_role=r.get(\"vote_role\"),\n            unit_vote_id=r.get(\"unit_vote_id\"),\n",
+      "replace": "            vote_role=None,\n            unit_vote_id=r.get(\"unit_vote_id\"),\n"
+    },
+    {
+      "label": "query: list_votes reads unit_vote_id",
+      "file": "src/docket/services/query.py",
+      "find": "            vote_role=r.get(\"vote_role\"),\n            unit_vote_id=r.get(\"unit_vote_id\"),\n",
+      "replace": "            vote_role=r.get(\"vote_role\"),\n            unit_vote_id=None,\n"
+    },
+    {
+      "label": "web: role_label is a template global",
+      "file": "src/docket/web/__init__.py",
+      "find": "    app.jinja_env.globals[\"role_label\"] = role_label\n",
+      "replace": ""
+    },
+    {
+      "label": "web: not_the_adoption is a template global",
+      "file": "src/docket/web/__init__.py",
+      "find": "    app.jinja_env.globals[\"not_the_adoption\"] = not_the_adoption\n",
+      "replace": ""
+    },
+    {
+      "label": "item page: the banner prints the role line",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "        {% if role %}<div class=\"vote-block-role t-meta\">{{ role }}</div>{% endif %}\n",
+      "replace": ""
+    },
+    {
+      "label": "item page: the banner's role line comes before the result",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "        {% if role %}<div class=\"vote-block-role t-meta\">{{ role }}</div>{% endif %}\n        <div class=\"vote-block-head\">\n            <span class=\"vote-block-result{% if prevailing.declared_text %} vote-block-result--declared{% endif %}\">{{ vote_label(prevailing.result, prevailing.declared_text) }}</span>\n",
+      "replace": "        <div class=\"vote-block-head\">\n            <span class=\"vote-block-result{% if prevailing.declared_text %} vote-block-result--declared{% endif %}\">{{ vote_label(prevailing.result, prevailing.declared_text) }}</span>\n            {% if role %}<div class=\"vote-block-role t-meta\">{{ role }}</div>{% endif %}\n"
+    },
+    {
+      "label": "item page: the sentence under a prevailing vote that was not the adoption",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "    {% if not_the_adoption(prevailing.vote_role) %}\n    <p class=\"vote-not-adoption t-meta\">This was not the vote that adopted the item.</p>\n    {% endif %}\n",
+      "replace": ""
+    },
+    {
+      "label": "item page: the sentence's rule is not_the_adoption's, not the label's",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "    {% if not_the_adoption(prevailing.vote_role) %}\n    <p class=\"vote-not-adoption",
+      "replace": "    {% if role %}\n    <p class=\"vote-not-adoption"
+    },
+    {
+      "label": "item page: the sentence is under the banner, after its source link",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "            <span class=\"t-meta\">{{ vote_source_link(prevailing) }}</span>\n        </div>\n    </div>\n    {% if not_the_adoption(prevailing.vote_role) %}\n    <p class=\"vote-not-adoption t-meta\">This was not the vote that adopted the item.</p>\n    {% endif %}\n",
+      "replace": "            {% if not_the_adoption(prevailing.vote_role) %}\n            <p class=\"vote-not-adoption t-meta\">This was not the vote that adopted the item.</p>\n            {% endif %}\n            <span class=\"t-meta\">{{ vote_source_link(prevailing) }}</span>\n        </div>\n    </div>\n"
+    },
+    {
+      "label": "item page: each history row prints its role",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "                {% if h_role %}<span class=\"vote-history-role t-meta\">{{ h_role }}</span>{% endif %}\n",
+      "replace": ""
+    },
+    {
+      "label": "item page: a history row's role comes before its result",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "                {% if h_role %}<span class=\"vote-history-role t-meta\">{{ h_role }}</span>{% endif %}\n                <span class=\"vote-history-result t-mono{% if h.declared_text %} vote-block-result--declared{% endif %}\">{{ vote_label(h.result, h.declared_text) }}</span>\n",
+      "replace": "                <span class=\"vote-history-result t-mono{% if h.declared_text %} vote-block-result--declared{% endif %}\">{{ vote_label(h.result, h.declared_text) }}</span>\n                {% if h_role %}<span class=\"vote-history-role t-meta\">{{ h_role }}</span>{% endif %}\n"
+    },
+    {
+      "label": "meeting page: the vote block prints the role line",
+      "file": "src/docket/web/templates/meeting_detail.html",
+      "find": "            {% if role %}\n                <div class=\"vote-block-role t-meta\" style=\"padding: 0 10px;\">{{ role }}</div>\n            {% endif %}\n",
+      "replace": ""
+    },
+    {
+      "label": "meeting page: the role line comes before the motion",
+      "file": "src/docket/web/templates/meeting_detail.html",
+      "find": "            {% if role %}\n                <div class=\"vote-block-role t-meta\" style=\"padding: 0 10px;\">{{ role }}</div>\n            {% endif %}\n            {% if vote.motion_text %}\n                <div class=\"vote-block-motion t-meta\" style=\"padding: 0 10px;\">{{ vote.motion_text }}</div>\n            {% endif %}\n",
+      "replace": "            {% if vote.motion_text %}\n                <div class=\"vote-block-motion t-meta\" style=\"padding: 0 10px;\">{{ vote.motion_text }}</div>\n            {% endif %}\n            {% if role %}\n                <div class=\"vote-block-role t-meta\" style=\"padding: 0 10px;\">{{ role }}</div>\n            {% endif %}\n"
+    }
+  ]
+}
