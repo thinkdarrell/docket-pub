@@ -275,8 +275,14 @@ def test_the_whole_sheet_has_a_row_per_stored_vote_in_the_aids_format_and_nothin
     assert "ROLL CALL" not in text and "PLEDGE" not in text and "unnumbered" not in text and "None (" not in text
     for word in FORBIDDEN:
         assert word not in text.lower().replace("the following resolution", ""), word
-    for vote_id in s.votes:
-        assert f"\t{vote_id}\t" not in text and f" {vote_id}\n" not in text
+    # No vote id: every line that is not the words (indented) is one of the format's line forms.
+    import re
+
+    forms = re.compile(r"^(# Blind sheet |## Clip \S+ \(\d{4}-\d\d-\d\d\)$|### Row \d+$|Key: \S+$|Its tally is index \d+: |"
+                       r"Asks: which item$|Unit words \(offset \d+, \d+ characters\):$|Motion:$|### Items of clip \S+$|- \S+ \(.*?\): )")
+    for line in text.splitlines():
+        if line and not line.startswith("    "):
+            assert forms.match(line), line
     # The table names the same votes with their ids and carries the rules' columns, empty for a whole sheet.
     lines = table.read_text(encoding="utf-8").splitlines()
     assert lines[0] == "n\tkey\tid\tclip\tmeeting_date\tindex\tasks\tstate\tmethod\titem"
