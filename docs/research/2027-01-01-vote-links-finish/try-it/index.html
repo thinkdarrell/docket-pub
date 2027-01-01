@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birmingham vote linking: try it</title>
+<meta name="claude:search" content="A progress and review page for linking Birmingham City Council votes to the agenda items they decided. It shows how many votes are linked, ruled to have no item, missing their source, or still waiting; what the operator is asked to supply or approve; and, per year, a table of proposed rulings with the minutes' words, the agenda's words, and any disagreement between two blind readers, with filters and a search box.">
+<style>
+  :root { --ink:#1c1c1a; --muted:#6b6963; --line:#e3e1db; --bg:#fbfaf7; --card:#ffffff; --accent:#1f5e9c; --ok:#2e7d4f; --warn:#b26a00; --bad:#b3261e; --held:#6a4fb3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:28px 24px 12px; border-bottom:1px solid var(--line); background:var(--card); }
+  header h1 { margin:0 0 4px; font-size:22px; font-weight:650; }
+  header p { margin:0; color:var(--muted); }
+  main { max-width:1180px; margin:0 auto; padding:18px 24px 60px; }
+  section { margin:22px 0; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .card .n { font-size:26px; font-weight:650; letter-spacing:-0.5px; }
+  .card .l { color:var(--muted); font-size:13px; }
+  .bar { display:flex; height:14px; border-radius:7px; overflow:hidden; border:1px solid var(--line); margin:10px 0 6px; background:#eee; }
+  .bar div { height:100%; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; color:var(--muted); font-size:13px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+  .c-linked { background:#2e7d4f; } .c-ruling { background:#7bbf95; } .c-noitem { background:#8c8c8c; } .c-missing { background:#c9c9c9; } .c-waiting { background:#e0b36a; }
+  ol.steps, ul.plain { padding-left:20px; margin:6px 0; }
+  li { margin:6px 0; }
+  .note { color:var(--muted); font-size:13px; }
+  .stages { border-collapse:collapse; width:100%; font-size:14px; }
+  .stages td { padding:7px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; }
+  .s-done { background:#e4f3ea; color:var(--ok); } .s-running { background:#fff3e0; color:var(--warn); } .s-waiting { background:#eeeeee; color:#555; } .s-blocked { background:#fde7e5; color:var(--bad); }
+  .gate { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:8px 0; }
+  .gate b { display:block; }
+  .gate .d { color:var(--muted); font-size:13px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; }
+  select, input[type=search] { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); }
+  input[type=search] { min-width:260px; }
+  table.rulings { border-collapse:collapse; width:100%; font-size:13px; background:var(--card); }
+  table.rulings th { text-align:left; padding:8px; border-bottom:2px solid var(--line); position:sticky; top:0; background:var(--card); }
+  table.rulings td { padding:8px; border-top:1px solid var(--line); vertical-align:top; }
+  td.q { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; white-space:pre-wrap; max-width:380px; }
+  .tag { display:inline-block; padding:0 6px; border-radius:4px; font-size:11px; font-weight:600; border:1px solid var(--line); }
+  .t-agree { color:var(--ok); } .t-differ { color:var(--bad); } .t-held { color:var(--held); border-color:var(--held); } .t-rule { color:var(--accent); }
+  .empty { padding:18px; border:1px dashed var(--line); border-radius:8px; color:var(--muted); background:var(--card); }
+  code { background:#f1efe9; padding:1px 4px; border-radius:3px; font-size:13px; }
+  a { color:var(--accent); }
+  details summary { cursor:pointer; color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Birmingham vote linking: try it</h1>
+  <p id="subtitle">Every one of the city council's 10,520 votes, linked to the item it decided, ruled to have no item, or listed with a reason. Loading…</p>
+</header>
+<main>
+  <section id="counts">
+    <h2>Where the votes stand</h2>
+    <div class="cards" id="cards"></div>
+    <div class="bar" id="bar"></div>
+    <div class="legend">
+      <span><i class="c-linked"></i>linked by rule</span><span><i class="c-ruling"></i>linked by ruling</span>
+      <span><i class="c-noitem"></i>no item (ruled)</span><span><i class="c-missing"></i>source missing</span><span><i class="c-waiting"></i>waiting</span>
+    </div>
+    <p class="note" id="countsnote"></p>
+  </section>
+
+  <section id="needs">
+    <h2>What Claude needs from you</h2>
+    <ol class="steps">
+      <li><b>A fresh read-only export of production.</b> From the main checkout on your machine, with <code>DATABASE_URL</code> set to the public URL and <code>PGOPTIONS</code> unset, run
+        <code>venv/bin/python scripts/pilot_snapshot.py export --city birmingham --year 2008 … --year 2026 --out /home/thinkdarrell/docket-pub-runs/vote-links/export</code> (one <code>--year</code> per year, 2008 to 2026). It reads in one read-only transaction and writes nothing to production.</li>
+      <li><b>A way for this session to read that export</b>, and your cached minutes and agendas if you want them compared with the city's copies. Either: in the Claude desktop app, Settings → Claude Code → Remote Control, share the folder <code>/home/thinkdarrell/docket-pub-runs</code> and tell the session it is there; or upload the export folder to Google Drive and share the link in the session. The session is fetching the city's minutes and agenda PDFs itself meanwhile, at one request every two seconds.</li>
+      <li><b>The vote-numbers runbook</b> (<code>docs/runbooks/birmingham-vote-numbers.md</code>, row <code>D242</code>): none of its eight steps has run. The outline puts it before step 3 because it rewrites vote rows. Until it has run, step 3 is rehearsed on throwaway databases and on the export, and nothing is applied to production.</li>
+      <li><b>Approvals</b>: each per-year rulings file (below, when the first appears), and each production apply, run by you from its runbook.</li>
+    </ol>
+    <p class="note">To answer anything here, reply in the session or leave a comment on this page. Work on the next year never waits for an answer; only production waits.</p>
+  </section>
+
+  <section id="gates">
+    <h2>Gates, each with the default taken on silence</h2>
+    <div id="gatelist"></div>
+  </section>
+
+  <section id="stages">
+    <h2>Progress</h2>
+    <table class="stages" id="stagetable"></table>
+  </section>
+
+  <section id="rulings">
+    <h2>Rulings, year by year</h2>
+    <p class="note">Each row is one vote: the minutes' words the readers quoted, the agenda's words of the item they chose, the ruling, and whether the two blind readers agreed. Rows of held-out meetings are marked; they are sealed from the rule designers and scored once against the rules at a fixed commit. A file appears here when a year has been read twice; it becomes rulings when you approve it.</p>
+    <div class="controls">
+      <label>Year <select id="year"></select></label>
+      <label>Show <select id="filter">
+        <option value="all">all rows</option>
+        <option value="differ">disagreements only</option>
+        <option value="unsure">unsure only</option>
+        <option value="none">ruled no item</option>
+        <option value="link">ruled to an item</option>
+        <option value="held">held-out meetings</option>
+      </select></label>
+      <input type="search" id="search" placeholder="search the quotes, items, notes…">
+      <span class="note" id="rowcount"></span>
+    </div>
+    <div id="table"></div>
+  </section>
+</main>
+<script>
+const GATES = [
+  ["Twins (D263)", "May agents read the ten meetings' minutes and propose which of each pair is wrong?", "Default yes; an unsettled pair stays out of every apply."],
+  ["D293", "Insert the 2,078 items of the 43 meetings with none (about 20 dollars, new public pages)?", "Default no, as ruled twice; their votes are listed with that reason."],
+  ["D257", "Re-read the 61 held-back meetings?", "Default no; their member rows are not touched."],
+  ["Switching on a method", "A new or changed method is switched on when 20 or more sealed rows show 95% and the whole stays at 97%?", "Default yes, reported after."],
+  ["D270 and D273", "Correct stored results and write recovered numbers in step 3?", "Default no; both are listed."],
+  ["D278", "Merge the 771 groups of duplicate rows first?", "Default no; rows of one printed number are read as one item."],
+  ["Applies (D292)", "Applies in one day with a hand-run matching as the canary, as on 2026-12-31?", "Default yes."],
+  ["Rulings files", "A rulings file is applied only when approved.", "No default."],
+];
+const fmt = n => n.toLocaleString("en-US");
+const pct = (a, b) => (100 * a / b).toFixed(1) + "%";
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+let STATUS = null, RULINGS = {};
+
+async function load() {
+  STATUS = await (await fetch("data/status.json")).json();
+  const c = STATUS.counts;
+  document.getElementById("subtitle").textContent =
+    `Every one of the city council's ${fmt(c.votes)} votes, linked to the item it decided, ruled to have no item, or listed with a reason. Counts as of ${c.as_of}. Page ${STATUS.page_version}.`;
+  const cards = [
+    ["Linked", c.linked, pct(c.linked, c.votes) + " · " + fmt(c.linked_by_rule) + " by rule, " + fmt(c.linked_by_ruling) + " by ruling"],
+    ["No item (ruled)", c.no_item, "procedural or off the agenda"],
+    ["Source missing", c.source_missing, "the meeting holds no agenda row"],
+    ["Waiting", c.waiting, pct(c.waiting, c.votes) + " · not yet placed"],
+  ];
+  document.getElementById("cards").innerHTML = cards.map(([l, n, s]) =>
+    `<div class="card"><div class="n">${fmt(n)}</div><div class="l">${esc(l)}</div><div class="l">${esc(s)}</div></div>`).join("");
+  const segs = [["c-linked", c.linked_by_rule], ["c-ruling", c.linked_by_ruling], ["c-noitem", c.no_item], ["c-missing", c.source_missing], ["c-waiting", c.waiting]];
+  document.getElementById("bar").innerHTML = segs.map(([k, n]) => `<div class="${k}" style="width:${100 * n / c.votes}%" title="${fmt(n)}"></div>`).join("");
+  document.getElementById("countsnote").textContent = STATUS.export.note + (STATUS.export.date ? ` Export read: ${STATUS.export.date}.` : "");
+  document.getElementById("gatelist").innerHTML = GATES.map(([t, q, d]) =>
+    `<div class="gate"><b>${esc(t)}</b>${esc(q)}<div class="d">${esc(d)}</div></div>`).join("");
+  document.getElementById("stagetable").innerHTML = STATUS.stages.map(s =>
+    `<tr><td><span class="pill s-${esc(s.state)}">${esc(s.state)}</span></td><td><b>${esc(s.name)}</b></td><td>${esc(s.note)}</td></tr>`).join("");
+  const ysel = document.getElementById("year");
+  if (!STATUS.rulings_files.length) {
+    ysel.innerHTML = `<option>none yet</option>`;
+    document.getElementById("table").innerHTML = `<div class="empty">No year has been read yet. The first file appears here as soon as one year has been read twice, blind, with every quotation checked against the city's minutes and agenda.</div>`;
+    return;
+  }
+  ysel.innerHTML = STATUS.rulings_files.map(f => `<option value="${esc(f.year)}">${esc(f.year)} · ${esc(f.state)}</option>`).join("");
+  for (const f of STATUS.rulings_files) RULINGS[f.year] = await (await fetch(f.file)).json();
+  render();
+}
+function render() {
+  const year = document.getElementById("year").value, filter = document.getElementById("filter").value;
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const rows = (RULINGS[year] || []).filter(r => {
+    if (filter === "differ" && !r.differs) return false;
+    if (filter === "unsure" && !r.unsure) return false;
+    if (filter === "none" && r.ruling !== "none") return false;
+    if (filter === "link" && r.ruling === "none") return false;
+    if (filter === "held" && !r.held) return false;
+    if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById("rowcount").textContent = `${fmt(rows.length)} of ${fmt((RULINGS[year] || []).length)} rows`;
+  const head = `<tr><th>Vote</th><th>Meeting</th><th>Minutes' words</th><th>Ruling</th><th>Agenda's words</th><th>Readers</th><th>Note</th></tr>`;
+  const body = rows.map(r => `<tr>
+    <td>${esc(r.vote_key)}${r.held ? ' <span class="tag t-held">held</span>' : ''}${r.by_rule ? ' <span class="tag t-rule">' + esc(r.by_rule) + '</span>' : ''}</td>
+    <td>${esc(r.meeting_date)}<br><a href="${esc(r.minutes_url)}" rel="noopener">minutes</a></td>
+    <td class="q">${esc(r.minutes_quote)}</td>
+    <td><b>${esc(r.ruling === "none" ? "no item" : "item " + r.ruling)}</b>${r.role ? "<br>" + esc(r.role) : ""}</td>
+    <td class="q">${esc(r.agenda_quote)}</td>
+    <td>${r.differs ? '<span class="tag t-differ">differ</span><br>' + esc(r.reader_a) + ' / ' + esc(r.reader_b) + (r.reader_c ? ' → ' + esc(r.reader_c) : '') : '<span class="tag t-agree">agree</span>'}${r.unsure ? '<br><span class="tag">unsure</span>' : ''}</td>
+    <td>${esc(r.note)}</td></tr>`).join("");
+  document.getElementById("table").innerHTML = `<table class="rulings">${head}${body}</table>`;
+}
+for (const id of ["year", "filter"]) document.getElementById(id).addEventListener("change", render);
+document.getElementById("search").addEventListener("input", render);
+load();
+</script>
+</body>
+</html>

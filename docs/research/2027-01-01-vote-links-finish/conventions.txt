@@ -1,0 +1,184 @@
+How a row of a blind sheet of Birmingham votes is read (plan birmingham-vote-rulings).
+One file for every year batch of the plan. Written in M1, before any sheet was built and before any row
+was read, from the conventions of plan birmingham-vote-linking-fixes
+(docs/research/2026-12-29-vote-linking-fixes/conventions.txt) with the changes listed at its foot. Its
+sha256 is recorded in the plan before the first row is drawn; a change to it after that is a new file
+with a new hash, recorded the same way, and no row drawn before the change is read under the new file.
+
+The blind order
+  A reading is made from the blind sheet, the minutes of the row's own meeting, the items the sheet
+  lists for that meeting and, where those do not settle a row, the text of that meeting's agenda, and
+  from nothing else. Not opened, printed, listed, searched or run: any file whose name holds `rows`
+  beside the sheet (the keyed table), any file named queue*, plan*.json, listing*, proposed*,
+  passages* or items*, src/docket/analysis/vote_item_match.py and its tests,
+  src/docket/services/vote_passage_rematch.py, src/docket/services/vote_rulings.py, scripts/vote_rulings.py
+  (not run either), scripts/rematch_vote_passages.py, the plans/ directory, any figures file or README
+  of the research directories besides this file, the brief and the aids, any other reader's output file
+  or scratch directory, any merged table, any rulings file under docs/runbooks/, any database (no psql,
+  no DATABASE_URL), the stored links of any vote, git. A reader of development meetings opens no path
+  that holds `held`. Only the meetings that have a row in the sheet the reader was given are read; the
+  aids refuse any other.
+
+Two readers, each alone, of two models
+  Every row is read by two readers who do not see each other's work, and by a third where the two
+  differ. A reader is given: this file, the aids, the sheet, the numbers of the rows of its batch, an
+  output file that is its own and a scratch directory that is its own. It reads the rows of its batch
+  and no other, writes each reading through put.py into its own output file and into no other file,
+  keeps any note of its own in its own scratch directory, and does not open, list or search another
+  reader's output file or scratch directory, or the merged table. It does not ask or tell another
+  reader anything. The third reader is given, besides, the two answers, quotations and notes of each
+  row it is to read; it reads the minutes again and writes its own answer, which need be neither of
+  the two. A reader says at its end that it kept to this, and reports counts only: no answer, item
+  number, quotation, reason or anything told row by row.
+
+The tools (run from the worktree root with venv/bin/python; A is
+docs/research/2027-01-01-vote-links-finish/aids; every aid takes first the three arguments the reader
+was given, written here as G: --run RUN --year YEAR --split SPLIT, and after them --log FILE, a file in
+the reader's own scratch directory to which each call adds one line)
+  A/view.py G 3 5 18          rows 3, 5 and 18 as the sheet prints them; one call prints about 24,000
+                              characters at most, whole rows, and names on a last line (NOT SHOWN ...)
+                              the rows left, which are asked for in another call
+  A/view.py G --rows-of 957   the numbers of the rows of clip 957
+  A/items.py G 957            the items of the meeting, 170 characters each (--full: 300 of text)
+  A/items.py G 957 word word  the items that hold every word at the start of a word, in the first
+                              300 characters of an item's text: for words further on, search the
+                              agenda's text with mins.py --agenda
+  A/mins.py G 957 'pattern'   where a pattern of the reader's stands in the minutes, between which
+                              tallies; a space in a pattern stands for any white space
+  A/mins.py G 957 --tallies   each tally with the words before it, numbered by index as the sheet
+                              numbers them (`Its tally is index N`)
+  A/mins.py G 957 --at 41200 1500          the minutes from an offset
+  A/mins.py G 957 --key-lines 41200 60000  between two offsets, the lines with a heading, a motion,
+                              a tally, an amount or a case number
+  A/mins.py G 957 --agenda 'pattern'       where a pattern stands in the agenda's text
+  A/mins.py G 957 --agenda-at 0 3000       the agenda's text from an offset
+  A/put.py G --reader R --rows ROWS --list                    the rows of the batch and which are read
+  A/put.py G --reader R --rows ROWS n <answer> <role> '<minutes quotation>' '<agenda quotation>' '<note>'
+                              write the reading of row n
+  put.py writes nothing for a row outside ROWS, for an answer the row's question does not allow, for a
+  role outside the nine, for a quotation that is empty, over 200 characters or not in the source it is
+  from (the minutes quotation in the clip's minutes text; the agenda quotation in the clip's agenda
+  text, when the answer is an item), and says why. A reader runs the aids and no other program on the
+  sheet, the minutes or the agendas. The output of an aid may be passed through a plain filter that
+  only narrows what is shown (grep, head, tail, cut, sed -n, awk printing lines) and writes no file; a
+  row whose view was narrowed is still read whole before it is answered.
+
+What the sheet shows
+  For a row: the row's number, the vote's key, its index among the meeting's tallies, its tally, and
+  the minutes' own words about the vote: its unit (the document the vote is on, from its introduction
+  to the declaration of each vote on it) and, when the vote is a bare motion on that document, the
+  motion's own words after it; for the consent agenda's vote the words about its tally. Where the
+  words are long the sheet shows their first and their last part and says how many characters lie
+  between and at which offset of the meeting's minutes the words begin; the part between is read
+  with mins.py where the two ends do not settle the row. After the rows, once for each meeting, its
+  items by printed number with the first 300 characters of each one's text. The sheet shows nothing
+  of what any program proposed for the vote; a vote a rule linked looks like any other row.
+
+The answer: which item
+  The answer is the printed number of the item of the meeting whose matter the vote acted on, or
+  none. The matter is the resolution, ordinance or other business the vote's unit is about: the
+  document introduced before the vote, or the matter its motion names.
+  The operator's ruling on which votes take an item (2026-12-28), word for word: "Deferrals and
+  amendments directly change the ordinance—either its text or its timeline. They belong on the
+  item's page. Speaking time and cutting off debate ... only govern how the meeting is run", and
+  "floor-management motions shouldn't live alongside an ordinance's actual legislative history."
+  So:
+  - A motion for unanimous consent and the adoption after it are of the same document and take its item.
+  - A motion to amend, defer, delay, refer, table, continue, substitute or reconsider, and a motion to
+    override a veto, take the item of the document it is about.
+  - A motion that only governs how the meeting is run takes no item, even made during the debate of
+    a document: to suspend the rules, to let someone speak, on speaking time, to cut off or close
+    debate, to call the question, to challenge the chair, to recess, to adjourn, to go into executive
+    session, to approve minutes or the agenda's order. Answer none.
+  - A motion to close or to reopen the nominations for an appointment only governs how the meeting is
+    run: answer none, and name the appointment's item in the note. The vote that makes the appointment,
+    and a failed vote on appointing a nominee, take the appointment's item. (The operator's rulings,
+    2026-12-29.)
+  - The motion, at the virtual meetings of 2021, to affirm the status of the proposed actions
+    contained on the agenda only governs how the meeting is run: answer none. (The operator, 2026-12-29.)
+  - A document that is not on the agenda as listed (a resolution from the floor, an item added at the
+    meeting, a matter the items of the sheet do not hold) takes none; the note says `off agenda` and
+    what the document is.
+  - An item of an addendum that the sheet lists is on the agenda as listed: it is answered by the
+    number the sheet lists it under, and the note says `addendum`.
+  - An item the sheet lists with a marker and no text, or with a name and no words (an addendum row
+    holding only a name), is an item like any other. What it is about is read from the agenda's text
+    (mins.py --agenda, by its printed number or its marker); where that shows it is the vote's matter,
+    answer its number and quote the agenda; where the agenda's text does not show what it is about,
+    it is not answered on a guess: give the answer the other items and the minutes support and say
+    `unsure` and `item N has no text` in the note.
+  - The item must be the same matter, not a like one: the same party, address, case number, amount or
+    subject. Two demolitions at two addresses are two items. Where the agenda lists the same text
+    twice, or two items equally fit, give the one the reading holds likelier and name the other in the
+    note; where the words cannot settle it, give the likelier and say `unsure` in the note.
+  - The sheet prints only the first 300 characters of an item's text. Where two items begin alike and
+    the sheet cannot tell them apart, read the agenda's text (mins.py --agenda) before answering, and
+    quote the words that tell them apart.
+  - An item the agenda prints WITHDRAWN: if the minutes all the same print its document and a vote on
+    it, the vote took that item; the note says `agenda prints WITHDRAWN`.
+  - A meeting with no `Items of clip` section in the sheet has no listed items. Its rows are answered
+    from the minutes and the agenda's text: the printed number the agenda's text gives the matter (the
+    number after `ITEM`), where the vote's matter is found there; none where the vote is procedural or
+    its matter is not on the agenda. The note begins `no items in the sheet;` and says where the number
+    was read.
+  - A row whose vote is the consent agenda's own vote (the motion is to adopt the matters of the
+    consent agenda): the answer is the printed number of one item that vote adopted, the first the
+    reading finds whose words stand in the consent stretch with no roll call of its own, and the note
+    begins `consent vote;`. Answer none only where no listed item is among the matters that vote
+    adopted, and say so in the note.
+
+A row that asks about one item (the vote is the consent agenda's; drawn for the score's sample only)
+  yes: the item's document is among the matters the consent agenda's vote adopted. The minutes print
+  the consent resolutions before that vote's tally; the item's own words (party, address, amount, case
+  number) stand there, in the stretch between the tally before the consent vote (or the head of the
+  minutes) and the consent vote's tally, and no roll call of its own was taken on it.
+  no: the item was voted on by itself (its document is followed by a tally of its own, before or after
+  the consent vote), or was withdrawn, deferred or not taken up, or its words are nowhere in the
+  minutes. Several patterns are tried (an address, a name, an amount with and without commas) before
+  `nowhere` is concluded; the note says what was searched.
+  An item the agenda prints WITHDRAWN was not adopted by the consent vote: no, after the minutes are
+  checked; if the minutes print its document in the consent stretch all the same, yes, and the note
+  says so. The role of such a row is consent_block. The minutes quotation shows the item's document
+  where it stands (for no, the words that show why); the agenda quotation is the item's own words.
+
+The role
+  Beside the answer the reader says what the vote was, one of: adoption (a vote to adopt, approve,
+  grant or deny a document or an application, the roll call of a unanimous-consent pair that adopts),
+  unanimous_consent (the roll call that moves that unanimous consent be granted), amend, substitute,
+  defer (to defer, delay, refer, table, continue, hold or carry over), reconsider (to reconsider, and to
+  override a veto), consent_block (the consent agenda's own vote), procedural (a motion that only
+  governs how the meeting is run), unknown (the minutes do not say what was moved). The role is read
+  from the motion's words and the declaration, never from the item.
+
+The two quotations
+  The minutes quotation is at most 200 characters of the minutes (of the unit's own words) that show
+  the matter: the words that also stand in the item, or for none the motion or the title. The agenda
+  quotation is at most 200 characters of the agenda's text of the item answered, the words that show
+  it is the same matter (the same party, address, case number, amount or title); for none, the word
+  none, or the nearest item considered when the note names one. Each is the source's own words,
+  copied, on one line (line ends become spaces), with no tab; put.py refuses one that is not in its
+  source. A doubt is written in the note with the word `unsure`; a reading is never left empty.
+
+The key
+  A row names its vote by a key, <clip>/<index>/<eight hex characters>: the clip, the vote's index
+  among the tallies of the minutes, and part of a hash of the vote's stored text. The reader copies
+  it as the sheet prints it and reads nothing into it.
+
+What differs from the conventions of plan birmingham-vote-linking-fixes
+  1. The aids take a run directory, a year and a split, and a reader name; put.py writes the reader's
+     own file and checks both quotations.
+  2. A reading has an agenda quotation and a role beside the answer and the minutes quotation.
+  3. A motion to override a veto takes the document's item; a motion to cut off or close debate or to
+     call the question takes none (the reader of passages reads them so since plan
+     birmingham-vote-passages; the operator's ruling on floor-management motions covers them).
+  4. A failed vote on appointing a nominee takes the appointment's item, and a motion to reopen
+     nominations takes none (the operator's rulings of 2026-12-29, decision 0175).
+  5. An addendum row holding a name and no words is read from the agenda's text like a marker with no
+     text.
+  6. Held meetings are read whole: every vote of the meeting has a row, linked by a rule or not, and
+     the sheet shows nothing of that. A reader of development meetings opens no path that holds `held`.
+  7. The `yes`/`no` rows about one item of the consent agenda's vote are drawn only for the score's
+     sample of consent links (the held-out measurement), not for the year batches; their rule is the
+     fixes plan's, kept below unchanged.
+  8. The key names the vote; the sheet prints no vote id.
+  Nothing else of the fixes plan's rules for an answer is changed.

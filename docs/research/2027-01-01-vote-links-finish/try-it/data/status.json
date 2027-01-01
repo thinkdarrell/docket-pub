@@ -1,0 +1,19 @@
+{
+  "page_version": "v0, 2027-01-01",
+  "export": {"date": null, "note": "No production export has reached this session yet. The counts below are the last ones recorded on production, from the Record of docs/runbooks/birmingham-heading-links.md (step 7, 2026-12-29)."},
+  "counts": {"as_of": "2026-12-29 (production, after the daily matching)", "votes": 10520,
+             "linked": 4749, "no_item": 23, "source_missing": 305, "waiting": 5443,
+             "linked_by_rule": 4732, "linked_by_ruling": 17, "no_item_by_ruling": 23},
+  "years_linked": [],
+  "stages": [
+    {"name": "Orientation", "state": "done", "note": "Brief, outline, the five finished plans, code and research record read on 2027-01-01."},
+    {"name": "Document fetch", "state": "running", "note": "The city's minutes and agenda PDFs of 2008 to 2026, one request every two seconds, into a cache outside the repository."},
+    {"name": "Plan", "state": "running", "note": "Three ExecPlans under plans/active/: passages (step 3), rematch and no-vote marker (steps 4 and 6), rulings (step 5)."},
+    {"name": "Step 3: each vote's own passage", "state": "waiting", "note": ""},
+    {"name": "Step 4: rematch behind the switch", "state": "waiting", "note": ""},
+    {"name": "Step 5: rulings, year by year", "state": "waiting", "note": ""},
+    {"name": "Step 6: no-vote marker on items", "state": "waiting", "note": ""},
+    {"name": "Final check: 300 links, 100 unlinked", "state": "waiting", "note": ""}
+  ],
+  "rulings_files": []
+}
