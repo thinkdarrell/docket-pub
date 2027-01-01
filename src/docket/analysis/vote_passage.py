@@ -5,8 +5,12 @@ the text's order: where the vote's own stretch of the minutes begins and ends, t
 its document is printed in, the number and the opening of that document, the motion, what
 the presiding officer declared, the declared result, the part the vote played (a value of
 `votes.vote_role`) and the vote that opened its document. Pure: no database, no network.
-`parse_minutes` and `own_number` are not changed, and nothing in the daily path calls this
-module (plan `birmingham-vote-linking-pilot`, M4).
+`parse_minutes` and `own_number` are not changed (plan `birmingham-vote-linking-pilot`, M4).
+`passage_columns(text)` is what the daily ingest and the operator's backfill store of each vote
+(plan `birmingham-vote-passages`, M1): the passage as `stored_text` gives it, its offsets, the
+caption, the motion, the declaration, the role, the index of the vote that opened its document
+and `READER_VERSION`, the name of the reader's rules as they stand, changed whenever a rule
+changes so that rows read by an older reader can be told.
 
 How the minutes print a vote. A document is introduced (`The following resolution was
 introduced by Councilmember ...:`), printed whole under its heading line (`RESOLUTION NO.
@@ -52,11 +56,23 @@ of a vote that opens nothing begins where its span does. A passage ends at the v
 (`Nays Roberson`, with no colon); the passage then holds another vote's words, and
 `unread_tallies` counts such labels so that a reader of the passage can tell.
 
+A document the clerk printed with no introduction line, straight after the declaration before
+(plan `birmingham-vote-passages`, M1; clips 714 and 1008), opens a document all the same when
+its heading line is the first heading of the span, begins within 400 characters of the span's
+start, and what the span holds before it is nothing, or ends with a full stop and holds no
+motion words: a note of the clerk's may stand between (`Councilmember Scales returned and took
+her seat as a Councilmember.`), but not a motion, after which a printed document is the one
+the motion adopts as amended, and not the middle of a sentence, where a heading is a citation
+(`which had been printed as RESOLUTION NO. 9-15 in the agenda`). The passage of such a vote
+begins at its heading line, and it has no introduction.
+
 The number of a vote that opens a document is the first heading line of its passage: a
 document quotes other documents, and the last heading may be one it quotes. The consent
-agenda's vote has no number of its own. A heading the clerk printed with an underscore
-after its number (`ORDINANCE NO. 10-93_`) is read as the number without it: the line is
-cleaned before the headings are read, and the passage keeps the minutes' own words.
+agenda's vote has no number of its own. A heading the clerk printed with underscores after
+its number (`ORDINANCE NO. 10-93_`), or before it and after it (`ORDINANCE NO. _1896-G__`,
+`RESOLUTION NO. __2069-16___`; plan `birmingham-vote-passages`, M1), is read as the number
+without them: the line is cleaned before the headings are read, and the passage keeps the
+minutes' own words.
 
 A vote that opens nothing has a number in one case (plan
 `birmingham-vote-linking-pilot-rematch`, M2): its motion is `to adopt the resolution as
@@ -83,7 +99,10 @@ says `to amend` of the code and not of the motion: the earliest of unanimous con
 amend`, `to amended`, `be amended`), defer (to defer, delay, refer, table, continue, hold
 or carry, or be so), reconsider (`to reconsider`, `be reconsidered`, `to override`),
 substitute (`to substitute`) and procedural (`executive session`, `to go into`, `to
-recess`, `to adjourn`, `to suspend`). With no motion words, or none of these, it is None.
+recess`, `to adjourn`, `to suspend`, and the management of the floor, plan
+`birmingham-vote-passages`, M1: `to cut off debate`, `to close debate`, `to call the
+question`, `to challenge the ruling` of the chair). With no motion words, or none of these,
+it is None.
 
 The role, again. Where the declaration reads as an adoption (`the ordinance NOT adopted`)
 and the motion's kind is another, the role is the motion's: the clerk declares a failed
@@ -133,9 +152,15 @@ ROLES = ("adoption", "unanimous_consent", "amend", "substitute", "defer", "recon
          "consent_block", "procedural", "unknown")
 
 DECLARATION_REACH = 400
+HEADING_REACH = 400   # how far into its span a document printed with no introduction line may begin
 MOTION_REACH = 1500
 MOTION_MAX = 600
 CAPTION_MAX = 400
+# The name of the reader's rules as they stand, written to `votes.passage_reader`; changed
+# whenever a rule of this module changes.
+READER_VERSION = "vote_passage/2"
+# The consent agenda's block is stored as its first and last CONSENT_KEEP characters.
+CONSENT_KEEP = 3000
 
 
 @dataclass(frozen=True)
@@ -179,9 +204,10 @@ _AYES_LABEL_RE = re.compile(r"\bAyes?:", re.IGNORECASE)
 _INTRODUCTION_RE = re.compile(
     r"^[ \t]*The following (?:(?i:resolution|ordinance)s?\b|items? (?:was|were) picked up from the table)[^\n]*",
     re.MULTILINE)
-# A heading line whose number the clerk printed with an underscore after it (`ORDINANCE NO. 10-93_`).
+# A heading line whose number the clerk printed with underscores after it (`ORDINANCE NO. 10-93_`)
+# or on both sides of it (`ORDINANCE NO. _1896-G__`).
 _UNDERSCORED_HEADING_RE = re.compile(
-    r"^([ \t]*(?:RESOLUTION|ORDINANCE)[ \t]+NO\.[^\n]*?\d)_+[ \t]*$", re.MULTILINE)
+    r"^([ \t]*(?:RESOLUTION|ORDINANCE)[ \t]+NO\.[ \t]*)_*([^\n_]*?[\dA-Za-z])_*[ \t]*$", re.MULTILINE)
 # After these words the clerk prints the document again, under the number it was adopted by.
 _AS_AMENDED_RE = re.compile(r"as\s+amended\s+as\s+follows\s*:", re.IGNORECASE)
 _LEADING_WORDS_RE = re.compile(r"^(?:(?:the|said|above)\s+)+", re.IGNORECASE)
@@ -207,7 +233,9 @@ _MOTION_KINDS = (
     ("reconsider", re.compile(r"\bto\s+reconsider\b|\bbe\s+reconsidered\b|\bto\s+override\b", re.IGNORECASE)),
     ("substitute", re.compile(r"\bto\s+substitute\b", re.IGNORECASE)),
     ("procedural", re.compile(
-        r"\bexecutive\s+session\b|\bto\s+go\s+into\b|\bto\s+recess\b|\bto\s+adjourn\b|\bto\s+suspend\b",
+        r"\bexecutive\s+session\b|\bto\s+go\s+into\b|\bto\s+recess\b|\bto\s+adjourn\b|\bto\s+suspend\b"
+        r"|\bto\s+cut\s+off\s+debate\b|\bto\s+close\s+debate\b|\bto\s+call\s+the\s+question\b"
+        r"|\bto\s+challenge\s+the\s+ruling\b",
         re.IGNORECASE)),
 )
 _TITLE_RE = re.compile(r"\ban?\s+(?:resolution|ordinance)\b(?!\s+(?:be|as|was|is)\b)", re.IGNORECASE)
@@ -368,7 +396,7 @@ def _motion_kind(clause: str) -> str | None:
 
 def _headings(passage: str) -> tuple[str, ...]:
     """The numbers on the heading lines of a passage, an underscore after a number left out."""
-    return tuple(heading_numbers(_UNDERSCORED_HEADING_RE.sub(r"\1", passage)))
+    return tuple(heading_numbers(_UNDERSCORED_HEADING_RE.sub(r"\1\2", passage)))
 
 
 def _letters(text: str) -> str:
@@ -432,6 +460,13 @@ def read_passages(text: str) -> list[VotePassage]:
         begins = 0
         if opens:
             begins = (introductions[0] if declared_role == "consent_block" else introductions[-1]).start()
+        else:
+            # A document printed with no introduction line, straight after the declaration before.
+            heading = _HEADING_RE.search(span)
+            if heading and heading.start() <= HEADING_REACH:
+                before = span[:heading.start()].rstrip()
+                if (before == "" or before.endswith(".")) and not _MOTION_RE.search(before):
+                    opens, begins = True, heading.start()
         passage = span[begins:]
         start = _offset(begins, at, origins) if opens else span_start
 
@@ -497,3 +532,41 @@ def read_passages(text: str) -> list[VotePassage]:
         ))
         own_end = declared_end
     return passages
+
+
+def stored_text(passage: VotePassage) -> str:
+    """The passage's text as `votes.passage` stores it: whole, or for the consent agenda's block
+    its first and last `CONSENT_KEEP` characters with ` [... N characters ...] ` between, N the
+    characters left out, when the text is longer than twice `CONSENT_KEEP`."""
+    text = passage.text
+    if passage.role != "consent_block" or len(text) <= 2 * CONSENT_KEEP:
+        return text
+    left_out = len(text) - 2 * CONSENT_KEEP
+    return f"{text[:CONSENT_KEEP]} [... {left_out} characters ...] {text[-CONSENT_KEEP:]}"
+
+
+def passage_columns(text: str) -> list[dict]:
+    """What is stored of each vote of `read_passages(text)`, one dict per vote in the text's order.
+
+    The keys: `index`, `passage` (`stored_text`), `passage_start` and `passage_end` (the
+    passage's offsets into the minutes text, whole even where the stored text is capped),
+    `caption`, `motion_text`, `declared_text`, `vote_role` (the role), `unit_index` (the index
+    of the vote that opened this vote's document; None where the vote is its own unit or has
+    none) and `passage_reader` (`READER_VERSION`). The daily ingest and the backfill store these
+    and nothing else of a reading (plan `birmingham-vote-passages`, M1).
+    """
+    rows = []
+    for passage in read_passages(text):
+        rows.append({
+            "index": passage.index,
+            "passage": stored_text(passage),
+            "passage_start": passage.start,
+            "passage_end": passage.end,
+            "caption": passage.caption,
+            "motion_text": passage.motion_text,
+            "declared_text": passage.declared_text,
+            "vote_role": passage.role,
+            "unit_index": None if passage.unit < 0 or passage.unit == passage.index else passage.unit,
+            "passage_reader": READER_VERSION,
+        })
+    return rows

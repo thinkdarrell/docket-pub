@@ -283,20 +283,21 @@ def test_a_procedural_vote_whose_passage_introduces_a_document_takes_no_item_and
 
 
 # A floor motion in words the reader does not know: it is left `unknown`, in the unit of the
-# document under debate (rows 103 and 104 of the reader's second sample).
-CUT_OFF = motion("to cut off debate on Case No. ZAC2016-00009", "the motion adopted")
+# document under debate (rows 103 and 104 of the reader's second sample, `to cut off debate`, which plan
+# `birmingham-vote-passages`, M1, made procedural; the words here are ones the reader still has no kind for).
+HEARING = motion("to hear from the applicant on Case No. ZAC2016-00009", "the motion adopted")
 ZONING = item(14, 4, "An Ordinance to change zone district boundaries, Case No. ZAC2016-00009. (Submitted by the Mayor)")
 
 
 def test_a_vote_of_role_unknown_is_unlinked_and_the_other_votes_of_its_unit_take_the_units_item():
-    text = "REGULAR MEETING\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED) + CUT_OFF + SAID
+    text = "REGULAR MEETING\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED) + HEARING + SAID
     from docket.analysis.vote_passage import read_passages
 
     assert [(p.role, p.unit) for p in read_passages(text)] == [
         ("unanimous_consent", 0), ("unknown", 0), ("adoption", 0)]
-    consent, cut_off, adopted = _propose(text, [*AGENDA, ZONING])
-    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown")
-    assert cut_off.unit == 0
+    consent, hearing, adopted = _propose(text, [*AGENDA, ZONING])
+    assert _shape(hearing) == ("unlinked", None, (), "role_unknown")
+    assert hearing.unit == 0
     # The case number stands in the floor motion's words alone: they are no part of the unit's text.
     assert _shape(consent) == ("link", "text", (11,), None)
     assert _shape(adopted) == ("link", "text", (11,), None)
@@ -306,22 +307,22 @@ def test_the_words_of_an_opening_vote_of_role_unknown_stay_in_its_units_text():
     # The floor motion is the first vote after the introduction, so the document is in its passage.
     text = ("REGULAR MEETING\n"
             "The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n" + PAVING + "\n"
-            + motion("to cut off debate", "the motion adopted") + SAID)
+            + motion("to hear from the applicant", "the motion adopted") + SAID)
     from docket.analysis.vote_passage import read_passages
 
     assert [(p.role, p.unit, p.opens_document) for p in read_passages(text)] == [
         ("unknown", 0, True), ("adoption", 0, False)]
-    cut_off, adopted = _propose(text, AGENDA)
-    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown")
+    hearing, adopted = _propose(text, AGENDA)
+    assert _shape(hearing) == ("unlinked", None, (), "role_unknown")
     assert _shape(adopted) == ("link", "text", (11,), None)
 
 
 def test_a_unit_of_one_vote_of_role_unknown_is_not_matched():
     text = ("REGULAR MEETING\n"
             "The following resolution was introduced by Councilmember Abbott:\nRESOLUTION NO. 100-16\n" + PAVING + "\n"
-            + motion("to cut off debate", "the motion adopted"))
-    (cut_off,) = _propose(text, AGENDA)
-    assert _shape(cut_off) == ("unlinked", None, (), "role_unknown")
+            + motion("to hear from the applicant", "the motion adopted"))
+    (hearing,) = _propose(text, AGENDA)
+    assert _shape(hearing) == ("unlinked", None, (), "role_unknown")
 
 
 # --- The consent agenda ----------------------------------------------------------------------
@@ -884,13 +885,13 @@ def test_unit_text_joins_the_stretches_of_the_units_votes():
     from docket.analysis.vote_passage import read_passages
 
     text = ("REGULAR MEETING\nA communication was read.\n" + document("100-16", PAVING, moved=UC, declared=UC_DECLARED)
-            + CUT_OFF + document("101-16", LIBRARY) + SAID)
+            + HEARING + document("101-16", LIBRARY) + SAID)
     passages = read_passages(text)
     assert [(p.role, p.unit) for p in passages] == [
         ("unanimous_consent", 0), ("unknown", 0), ("adoption", 2), ("adoption", 2)]
     first = unit_text(passages, text, 0)
     assert first.startswith("The following resolution was introduced") and first.endswith(UC_DECLARED + ".")
-    assert "communication" not in first and "cut off debate" not in first and "Library" not in first
+    assert "communication" not in first and "hear from the applicant" not in first and "Library" not in first
     second = unit_text(passages, text, 2)
     assert second.startswith("The following resolution was introduced")
     assert second.count("declared") == 2 and second.endswith("said resolution adopted.")
@@ -2218,9 +2219,18 @@ def _anchor_refusals(monkeypatch, *names: str) -> None:
     monkeypatch.setattr(vote_item_match, "ANCHOR_REFUSALS", names)
 
 
+# A second document printed in the unit with no line of introduction, as clip 1440 prints one: a motion to pick
+# it up from the table, then its heading. The reader keeps it in the unit before because the motion's words
+# stand before the heading; a document printed bare, straight after the declaration before, opens its own unit
+# since plan `birmingham-vote-passages`, M1 (the shape of clip 714), so these texts no longer use that shape.
+PICKED_UP = ("Councilmember Abbott made a motion which was seconded by Councilmember Austin, and adopted, to pick up "
+             "the following resolution from the table:\n")
+
+
 def _joined(second: str, *more: str) -> str:
-    """The Library Board's resolution adopted, then a second resolution printed with no line of introduction."""
-    return "REGULAR MEETING\n" + document("100-16", LIBRARY) + "RESOLUTION NO. 101-16\n" + second + SECOND_MOVED + "".join(more)
+    """The Library Board's resolution adopted, then a second resolution picked up from the table in the same unit."""
+    return ("REGULAR MEETING\n" + document("100-16", LIBRARY) + PICKED_UP + "RESOLUTION NO. 101-16\n" + second
+            + SECOND_MOVED + "".join(more))
 
 
 def test_the_refusal_of_a_token_after_the_vote_has_its_reason_and_its_switch():
@@ -2285,7 +2295,7 @@ def test_a_token_that_first_stands_in_a_votes_own_stretch_names_the_item_for_tha
         "100-16", PLAIN, declared="the resolution rescinding Resolution No. 54-09 adopted"), [*OTHERS, RESCINDS])
     assert _why(proposal) == ("link", "cited_number", (44,), "54-09")
     # And a number that stands only in the second document's declaration is in the second's stretch.
-    declared = ("REGULAR MEETING\n" + document("100-16", LIBRARY) + "RESOLUTION NO. 101-16\n" + PLAIN
+    declared = ("REGULAR MEETING\n" + document("100-16", LIBRARY) + PICKED_UP + "RESOLUTION NO. 101-16\n" + PLAIN
                 + SECOND_MOVED.replace("the resolution adopted", "the resolution rescinding Resolution No. 54-09 adopted"))
     first, second = _propose(declared, [*AGENDA, RESCINDS])
     assert (first.unit, second.unit) == (0, 0)
@@ -2304,7 +2314,7 @@ def test_a_token_between_two_votes_under_no_heading_names_the_item_for_both(monk
     lower = text.replace(between, "The Clerk noted that Resolution No. 7-16 is of Case No. ZAC2016-00012.\n")
     assert [_why(p) for p in _propose(lower, [*OTHERS, REZONES])] == [("link", "case_number", (44,), "ZAC201600012")] * 2
     # The same note under a document's heading is read as a second document.
-    headed = text.replace(between, "ORDINANCE NO. 2046-G\n" + between)
+    headed = text.replace(between, PICKED_UP.replace("resolution", "ordinance") + "ORDINANCE NO. 2046-G\n" + between)
     first, second = _propose(headed, [*OTHERS, REZONES])
     assert (first.unit, second.unit) == (0, 0)
     assert _why(first) == ("unlinked", "token_after_vote", (), "item 44 by case_number: ZAC201600012")
@@ -2330,7 +2340,7 @@ def test_one_of_the_tokens_that_named_the_item_is_enough():
     pays = item(44, 4, "A Resolution approving payments of $7,250.40 and $411.07 to Vulcan Signs for street signs.")
     text = ("REGULAR MEETING\n" + document("100-16", "BE IT RESOLVED that payment to Vulcan Signs of $7,250.40 for street signs "
                                                      "be approved.")
-            + "RESOLUTION NO. 101-16\nBE IT RESOLVED that a further payment of $411.07 be approved." + SECOND_MOVED)
+            + PICKED_UP + "RESOLUTION NO. 101-16\nBE IT RESOLVED that a further payment of $411.07 be approved." + SECOND_MOVED)
     first, second = _propose(text, [*OTHERS, pays])
     assert (first.unit, second.unit) == (0, 0)
     assert _why(first) == _why(second) == ("link", "amount", (44,), "411.07 7250.40")
@@ -2339,7 +2349,7 @@ def test_one_of_the_tokens_that_named_the_item_is_enough():
 def test_a_token_of_another_method_before_the_vote_does_not_stand_for_the_one_that_named_the_item():
     # The first document prints an amount that names nothing; the case number of the second names the item.
     text = ("REGULAR MEETING\n" + document("100-16", f"{PLAIN} in the amount of $7,250.40")
-            + f"RESOLUTION NO. 101-16\nCase No. ZAC2016-00012\n{PLAIN}" + SECOND_MOVED)
+            + PICKED_UP + f"RESOLUTION NO. 101-16\nCase No. ZAC2016-00012\n{PLAIN}" + SECOND_MOVED)
     first, second = _propose(text, [*OTHERS, REZONES])
     assert _why(first) == ("unlinked", "token_after_vote", (), "item 44 by case_number: ZAC201600012")
     assert _why(second) == ("link", "case_number", (44,), "ZAC201600012")
@@ -2348,7 +2358,7 @@ def test_a_token_of_another_method_before_the_vote_does_not_stand_for_the_one_th
 def test_the_item_a_token_named_stays_out_of_the_consent_agendas_vote_though_a_vote_of_the_unit_is_refused():
     # The unit keeps its item: item 2 of the consent agenda was voted on by itself, in the second document.
     text = ("REGULAR MEETING\n" + _block("BE IT RESOLVED that a special assessment be fixed.")
-            + document("300-16", LIBRARY) + "RESOLUTION NO. 301-16\n" + SIGNS_PAID + SECOND_MOVED)
+            + document("300-16", LIBRARY) + PICKED_UP + "RESOLUTION NO. 301-16\n" + SIGNS_PAID + SECOND_MOVED)
     block, library, signs = _propose(text, CONSENT_AGENDA)
     assert _why(library) == ("unlinked", "token_after_vote", (), "item 22 by amount: 7250.40")
     assert _shape(signs) == ("link", "amount", (22,), None)
@@ -2360,7 +2370,7 @@ def test_a_unit_with_a_refused_vote_is_still_a_neighbour_that_agenda_order_reads
     # library item, where the Capital budget alone stands.
     agenda = [{**row, "printed_number": str(n), "position": n} for n, row in enumerate(
         [RESCINDS, _budget_item(61, 2, "Capital"), AGENDA[1], _budget_item(62, 4, "Grants")], start=1)]
-    text = ("REGULAR MEETING\n" + document("100-16", PLAIN) + "RESOLUTION NO. 101-16\n"
+    text = ("REGULAR MEETING\n" + document("100-16", PLAIN) + PICKED_UP + "RESOLUTION NO. 101-16\n"
             + f"{PLAIN}, and that Resolution No. 54-09 be rescinded" + SECOND_MOVED
             + document("102-16", SAME_BUDGET) + document("103-16", LIBRARY))
     first, second, budget, library = _propose(text, agenda)
@@ -2408,12 +2418,14 @@ def test_the_announce_party_of_clip_714_is_not_given_the_resolution_printed_afte
     # Indexes 14 and 15 (stored votes 7482 and 7483; rows 144 and 155 of the rehearsal sample, read items 52
     # and 53). Resolution No. 2342-13, the NCAA Championships Announce Party, is adopted; RESOLUTION NO. 2343-13,
     # `amending Resolution No. 718-13`, follows with no line of introduction and is adopted by the next vote.
+    # Until plan `birmingham-vote-passages`, M1, the reader kept the second document in the first vote's unit
+    # and the first vote was saved from item 53 by `token_after_vote` alone; the mended reader opens the
+    # second document, and each vote takes its own item, with the refusals on or off.
     text, _items = _fixture("714")
     assert "RESOLUTION NO. 2343-13" in text and "RESOLUTION NO. 2342-13" in text
-    assert _took("714", {14, 15}) == [(14, 14, "token_after_vote", None, "item 40452 by cited_number: 718-13"),
-                                      (15, 14, "cited_number", "53", "718-13")]
+    assert _took("714", {14, 15}) == [(14, 14, "text", "52", "0.866 over 0.416"), (15, 15, "cited_number", "53", "718-13")]
     _anchor_refusals(monkeypatch)
-    assert _took("714", {14, 15}) == [(14, 14, "cited_number", "53", "718-13"), (15, 14, "cited_number", "53", "718-13")]
+    assert _took("714", {14, 15}) == [(14, 14, "text", "52", "0.866 over 0.416"), (15, 15, "cited_number", "53", "718-13")]
 
 
 def test_the_license_of_clip_1440_a_hair_under_the_floor_stays_in_the_queue():
