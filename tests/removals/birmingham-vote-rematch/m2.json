@@ -1,0 +1,134 @@
+{
+ "tests": [
+  "tests/services/test_vote_passage_rematch.py"
+ ],
+ "removals": [
+  {
+   "label": "plan: a link by a method that is off is a suggestion, not a new link (the switch)",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "state = NEW_LINK if proposal.method in METHODS_ON else SUGGESTION",
+   "replace": "state = NEW_LINK"
+  },
+  {
+   "label": "plan: an active link to items the proposal does not name is contradicted, not confirmed",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "state = CONFIRMED if proposal.kind == LINK and proposed == linked else CONTRADICTED",
+   "replace": "state = CONFIRMED if proposal.kind == LINK else CONTRADICTED"
+  },
+  {
+   "label": "plan: a pair hidden on purpose is left out of the agreement that confirms a link",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "for item_id in proposal.item_ids\n                        if item_id not in vote[\"hidden\"]}",
+   "replace": "for item_id in proposal.item_ids}"
+  },
+  {
+   "label": "plan: a new link whose every pair is hidden is listed unlinked hidden_pair, not planned",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "if state == NEW_LINK and all(item_id in vote[\"hidden\"] for item_id in proposal.item_ids):",
+   "replace": "if False:"
+  },
+  {
+   "label": "plan: a vote with no passage_reader is unlinked with the reason no_passage",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "            lines.append(_line(vote, meeting, state=UNLINKED, reason=NO_PASSAGE))",
+   "replace": "            lines.append(_line(vote, meeting, state=UNLINKED, reason=READER_DIFFERS))"
+  },
+  {
+   "label": "plan: a meeting with no item gives every vote unlinked no_items before any text is read",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "    if not items:\n        return MEETING_NO_ITEMS, _unreached(votes, meeting, NO_ITEMS)",
+   "replace": "    if False:\n        return MEETING_NO_ITEMS, _unreached(votes, meeting, NO_ITEMS)"
+  },
+  {
+   "label": "plan: a meeting whose stored passages are not the text's is listed passages differ and skipped",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "        if index is None or index in paired:\n            return MEETING_PASSAGES_DIFFER, _unreached(votes, meeting, PASSAGES_DIFFER)",
+   "replace": "        if index is None or index in paired:\n            continue"
+  },
+  {
+   "label": "plan: a held clip's meeting is listed held and given no vote",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "        if meeting[\"clip\"] in held:",
+   "replace": "        if False:"
+  },
+  {
+   "label": "plan: video votes are counted per year",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "        counts[\"video\"] += video_of.get(meeting[\"id\"], 0)",
+   "replace": "        counts[\"video\"] += 0"
+  },
+  {
+   "label": "plan: a vote with a no_item_reason is no_item_ruled whatever the proposal",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "        if vote[\"no_item_reason\"]:\n            lines.append(_line(vote, meeting, index=index_of.get(vote[\"id\"]), state=NO_ITEM_RULED,\n                               reason=vote[\"no_item_reason\"]))\n            continue",
+   "replace": "        if False:\n            continue"
+  },
+  {
+   "label": "queue: only the votes left (suggestion, no_item_suggestion, unlinked, contradicted) are listed",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "        if line[\"state\"] in QUEUE_STATES:",
+   "replace": "        if True:"
+  },
+  {
+   "label": "apply: nothing to do takes precedence over the expected count",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "    if not with_writes:\n        return result\n    if expect != planned:",
+   "replace": "    if expect != planned:"
+  },
+  {
+   "label": "apply: an expected count that is not the plan's new_link count is refused",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "    if expect != planned:\n        raise Refused(",
+   "replace": "    if False:\n        raise Refused("
+  },
+  {
+   "label": "apply: a save file that exists is refused with the stated line, before anything is written",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "    if save_path.exists():\n        raise FileExistsError(",
+   "replace": "    if False:\n        raise FileExistsError("
+  },
+  {
+   "label": "apply: a vote that gained an active link after the plan is skipped at the lock, not refused by the statement",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "        if (row is not None and not row[\"linked\"] and row[\"no_item_reason\"] is None",
+   "replace": "        if (row is not None and row[\"no_item_reason\"] is None"
+  },
+  {
+   "label": "apply: a row count other than the planned pairs less the hidden ones rolls the meeting back",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "                    if cur.rowcount != len(pairs) - len(hidden):",
+   "replace": "                    if False:"
+  },
+  {
+   "label": "apply: the links are written provisional FALSE",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "       FALSE, FALSE, TRUE\n  FROM unnest(",
+   "replace": "       TRUE, FALSE, TRUE\n  FROM unnest("
+  },
+  {
+   "label": "apply: a consent link is consent_named, every other explicit",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "\"association_type\": \"consent_named\" if method == CONSENT_SECTION else \"explicit\",",
+   "replace": "\"association_type\": \"explicit\","
+  },
+  {
+   "label": "apply: the confidence is the method's measured rate",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "\"confidence\": CONFIDENCE[method], \"excerpt_context\": excerpt,",
+   "replace": "\"confidence\": 0.5, \"excerpt_context\": excerpt,"
+  },
+  {
+   "label": "apply: the match method says passage_ and the method",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "        \"match_method\": MATCH_METHOD_PREFIX + method,",
+   "replace": "        \"match_method\": method,"
+  },
+  {
+   "label": "apply: the planned votes are read under a row lock",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "\" FOR UPDATE OF v\" if lock else \"\"",
+   "replace": "\"\"",
+   "survives": "the row lock is told from its absence only by a second writer that changes a planned vote between the read and the statement, which no test runs; the statement repeats every condition and the row count check catches what the lock would have held off, so the tests see the same result either way"
+  }
+ ]
+}
