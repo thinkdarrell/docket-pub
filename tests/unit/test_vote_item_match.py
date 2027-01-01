@@ -950,13 +950,18 @@ def _importers(module: str) -> set[str]:
 
 def test_only_the_pilots_service_imports_the_matcher_and_the_passage_reader():
     assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py"}
-    # The matcher reads the reader's `VotePassage`; nothing else does.
+    # The matcher reads the reader's `VotePassage`; besides it, only the operator's two services of the
+    # vote-linking effort read the passages: the pilot's and the rulings' (plan `birmingham-vote-rulings`,
+    # M3, whose blind sheets print each vote's unit). Nothing the worker or a route calls does.
     assert _importers("docket.analysis.vote_passage") == {
-        "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py"}
+        "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py",
+        "src/docket/services/vote_rulings.py"}
 
 
 def test_only_the_pilots_script_imports_the_pilots_service():
-    assert _importers("docket.services.vote_pilot") == {"scripts/vote_pilot.py"}
+    # The rulings service reuses the pilot's pairing of stored votes with the minutes (`_pair`) and its
+    # order of items (`_place`) rather than copying them (plan `birmingham-vote-rulings`, M3).
+    assert _importers("docket.services.vote_pilot") == {"scripts/vote_pilot.py", "src/docket/services/vote_rulings.py"}
 
 
 def test_the_matcher_imports_nothing_of_the_matcher_the_database_or_the_web():
