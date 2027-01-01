@@ -20,7 +20,7 @@ def test_the_old_block_is_the_one_value():
     from docket.adapters.next_page import page_values
 
     data = {"props": {"pageProps": {"nodeResource": {"id": "1"}}}}
-    html = '<html><script id="__NEXT_DATA__" type="application/json">%s</script></html>' % json.dumps(data)
+    html = f'<html><script id="__NEXT_DATA__" type="application/json">{json.dumps(data)}</script></html>'
     assert page_values(html) == [data]
 
 
@@ -28,15 +28,18 @@ def test_chunk_rows_of_json_and_of_text_are_values_in_order():
     from docket.adapters.next_page import page_values
 
     text = "<h4>JANUARY 5</h4>\n<article>é</article>"
-    rows = '1:{"a":["x",{"b":2}]}\n' + "2:T%x,%s" % (len(text.encode("utf-8")), text) + '3:["$","div",null,{"c":"$2"}]\n'
+    length = len(text.encode("utf-8"))
+    rows = '1:{"a":["x",{"b":2}]}\n' + f"2:T{length:x},{text}" + '3:["$","div",null,{"c":"$2"}]\n'
     assert page_values(_pushes(rows)) == [{"a": ["x", {"b": 2}]}, text, ["$", "div", None, {"c": "$2"}]]
 
 
 def test_a_text_rows_length_is_in_bytes_not_characters():
     from docket.adapters.next_page import page_values
 
-    text = "née – ñ"  # 7 characters, 11 bytes
-    rows = "a:T%x,%s" % (len(text.encode("utf-8")), text) + 'b:{"after":1}\n'
+    text = "née – ñ"  # 7 characters, 10 bytes
+    length = len(text.encode("utf-8"))
+    assert (len(text), length) == (7, 10)
+    rows = f"a:T{length:x},{text}" + 'b:{"after":1}\n'
     assert page_values(_pushes(rows)) == [text, {"after": 1}]
 
 
