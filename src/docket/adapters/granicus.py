@@ -35,6 +35,7 @@ from docket.analysis.minutes_parser import (
     extract_text_from_pdf,
     parse_minutes,
 )
+from docket.analysis.vote_passage import passage_columns
 from docket.models.protocol import RawAgendaItem, RawMeeting, RawVote
 
 logger = logging.getLogger(__name__)
@@ -99,18 +100,46 @@ def parse_duration_cell(text: str) -> int | None:
     return hours * 3600 + minutes * 60 + seconds
 
 
+def _passage_columns(result: MinutesParseResult, meeting_external_id: str) -> list[dict] | None:
+    """The reader's columns for each vote of `result`, in its order (`passage_columns` on the
+    meeting's text, asked once), or None when the reader read another number of votes from the
+    text than the parse holds, which is logged as a warning and fills nothing: a reader fault
+    never loses a vote (plan `birmingham-vote-passages`, M2)."""
+    if not result.votes:
+        return None
+    columns = passage_columns(result.full_text)
+    if len(columns) != len(result.votes):
+        logger.warning(
+            "Passage reader read %d votes where the parse holds %d in the minutes of %s; "
+            "no passage columns stored for this meeting",
+            len(columns), len(result.votes), meeting_external_id,
+        )
+        return None
+    return columns
+
+
 def raw_votes_from_parse(result: MinutesParseResult, meeting_external_id: str) -> list[RawVote]:
     """What ingest stores for each parsed vote of a meeting's minutes, in the order of `result.votes`.
 
     One `RawVote` per vote: `external_id` `<meeting>-vote-<n>` with n the
     vote's place in the list from 1, the three counts, the last 200
-    characters of its context as `match_context`, its `raw_text`, and one
+    characters of its context as `match_context`, its `raw_text`, one
     member entry per name read (`yea`, `nay`, `abstain`) plus `absent` for
     each member the meeting's last roll call lists as absent and the vote
-    does not name. `fetch_votes` and the re-read of stored votes
-    (`docket.services.minutes_reread`) both call this, so a vote written
-    again is written as ingest writes it.
+    does not name, and what the reader of a vote's own passage read for it
+    (`docket.analysis.vote_passage.passage_columns`, asked once for the
+    meeting's text; plan `birmingham-vote-passages`, M2): `passage`,
+    `passage_start`, `passage_end`, `caption`, `motion_text`,
+    `declared_text`, `vote_role`, `unit_index` (the place, from 0, of the
+    vote that opened this vote's document) and `passage_reader`. The
+    reader reads the votes `parse_minutes` reads, so its list has the
+    length and order of `result.votes`; when it has not, a warning is
+    logged and the nine are None on every vote. `fetch_votes` and the
+    re-read of stored votes (`docket.services.minutes_reread`) both call
+    this, so a vote written again is written as ingest writes it (the
+    re-read's own INSERT leaves the nine to the backfill).
     """
+    columns = _passage_columns(result, meeting_external_id)
     raw_votes = []
     for i, vote in enumerate(result.votes):
         member_votes = []
@@ -130,6 +159,7 @@ def raw_votes_from_parse(result: MinutesParseResult, meeting_external_id: str) -
                 if name not in voted_names:
                     member_votes.append({"member": name, "vote": "absent"})
 
+        read = columns[i] if columns is not None else {}
         raw_votes.append(
             RawVote(
                 external_id=f"{meeting_external_id}-vote-{i + 1}",
@@ -145,6 +175,15 @@ def raw_votes_from_parse(result: MinutesParseResult, meeting_external_id: str) -
                 resolution_number=vote.resolution_number,
                 match_context=vote.context[-200:] if vote.context else None,
                 raw_text=vote.raw_text or None,
+                passage=read.get("passage"),
+                passage_start=read.get("passage_start"),
+                passage_end=read.get("passage_end"),
+                caption=read.get("caption"),
+                motion_text=read.get("motion_text"),
+                declared_text=read.get("declared_text"),
+                vote_role=read.get("vote_role"),
+                unit_index=read.get("unit_index"),
+                passage_reader=read.get("passage_reader"),
             )
         )
     return raw_votes

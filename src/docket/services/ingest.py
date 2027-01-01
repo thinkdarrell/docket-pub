@@ -10,7 +10,11 @@ Pipeline stages per meeting:
        vote_matching tasks)
     4. Votes from the minutes: each member vote is resolved to its
        council member at insert through docket.services.member_votes
-       (the roster rule; a name not on the roster stays NULL)
+       (the roster rule; a name not on the roster stays NULL); each
+       vote's own passage, caption, motion, declaration and role come
+       with it from the adapter (docket.analysis.vote_passage), and the
+       vote that opened its document is set in the insert's transaction
+       (plan birmingham-vote-passages, M2)
     4b. For a city whose settings name a minutes reader: its listed
        Minutes files are read, paired to their meetings and stored by
        docket.services.minutes_votes, and coded votes are attached to
@@ -1059,6 +1063,7 @@ def _ingest_votes(
 
     with db() as conn:
         with conn.cursor() as cur:
+            vote_ids: list[int] = []
             for rv in raw_votes:
                 cur.execute(
                     """
@@ -1066,8 +1071,12 @@ def _ingest_votes(
                         meeting_id, external_id, result,
                         yeas, nays, abstentions,
                         source, confidence,
-                        resolution_number, match_context, raw_text
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        resolution_number, match_context, raw_text,
+                        passage, passage_start, passage_end,
+                        caption, motion_text, declared_text,
+                        vote_role, passage_reader
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                              %s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING id
                     """,
                     (
@@ -1075,9 +1084,13 @@ def _ingest_votes(
                         rv.yeas, rv.nays, rv.abstentions,
                         rv.source, rv.confidence,
                         rv.resolution_number, rv.match_context, rv.raw_text,
+                        rv.passage, rv.passage_start, rv.passage_end,
+                        rv.caption, rv.motion_text, rv.declared_text,
+                        rv.vote_role, rv.passage_reader,
                     ),
                 )
                 vote_id = cur.fetchone()[0]
+                vote_ids.append(vote_id)
 
                 for mv in rv.member_votes:
                     cur.execute(
@@ -1093,6 +1106,10 @@ def _ingest_votes(
                             mv["vote"],
                         ),
                     )
+            # The vote that opened each vote's document, now that every vote of the
+            # meeting has its id: in the transaction of the inserts, so a meeting is
+            # stored whole or not at all (plan `birmingham-vote-passages`, M2).
+            _set_unit_votes(cur, raw_votes, vote_ids)
 
     _update_processing_status(meeting_id, votes_scanned=True)
     logger.info(
@@ -1100,6 +1117,24 @@ def _ingest_votes(
         raw_meeting.meeting_date, raw_meeting.title, len(raw_votes),
     )
     return len(raw_votes)
+
+
+def _set_unit_votes(cur, raw_votes, vote_ids: list[int]) -> None:
+    """Set `votes.unit_vote_id` for the votes of one meeting just inserted, on the cursor
+    that inserted them: each vote whose `unit_index` is the place in `raw_votes` of the vote
+    that opened its document points at the id inserted at that place (`vote_ids`, in the
+    same order). One UPDATE for the meeting; none when no vote has a unit."""
+    units = [(vote_id, vote_ids[rv.unit_index])
+             for vote_id, rv in zip(vote_ids, raw_votes) if rv.unit_index is not None]
+    if not units:
+        return
+    psycopg2.extras.execute_values(
+        cur,
+        "UPDATE votes v SET unit_vote_id = x.unit_vote_id "
+        "FROM (VALUES %s) AS x(id, unit_vote_id) WHERE v.id = x.id",
+        units,
+        page_size=len(units),
+    )
 
 
 def _update_processing_status(meeting_id: int, **fields) -> None:

@@ -72,6 +72,22 @@ class RawVote:
     resolution_number: str | None = None
     match_context: str | None = None
     raw_text: str | None = None
+    # The vote's own passage of the minutes as the reader of a vote's own passage read it
+    # (`docket.analysis.vote_passage.passage_columns`; plan `birmingham-vote-passages`, M2):
+    # the passage (the consent agenda's block capped), its offsets into the minutes text, the
+    # document's caption, the motion's words, the declaration's words, the role (a value of
+    # `votes.vote_role`), the place from 0 in the meeting's list of the vote that opened this
+    # vote's document (None where the vote opened its own or has none), and the reader's
+    # version. Each None where the reader gave nothing; only the Granicus adapter fills them.
+    passage: str | None = None
+    passage_start: int | None = None
+    passage_end: int | None = None
+    caption: str | None = None
+    motion_text: str | None = None
+    declared_text: str | None = None
+    vote_role: str | None = None
+    unit_index: int | None = None
+    passage_reader: str | None = None
 
 
 class AgendaNotReady(Exception):

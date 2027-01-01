@@ -169,9 +169,10 @@ def test_a_meetings_votes_are_stored_with_their_passages_roles_and_units(seeded,
         assert {key: row[key] for key in SCALAR} == {key: columns[key] for key in SCALAR}
     assert rows[0]["passage"].startswith("The following resolution was introduced")
     assert rows[0]["passage_reader"] == "vote_passage/2" and " [... " in rows[2]["passage"]
-    # What ingest stored before is stored still: the window, the context, the counts, the members.
+    # What ingest stored before is stored still: the window, the context, the counts, and the member
+    # rows (the eight or nine who voted, and Councilmember Roberson, whom the roll call listed absent).
     assert all(row["raw_text"] and row["match_context"] and row["yeas"] == 8 for row in rows if row is not rows[2])
-    assert [row["members"] for row in rows] == [8, 8, 9, 8, 8, 8, 8]
+    assert [row["members"] for row in rows] == [9, 9, 10, 9, 9, 9, 9]
     assert _votes_scanned(seeded["meeting_id"]) is True
     # One INSERT per vote and one statement for the units, on the same connection, before the commit.
     inserts = [s for s in statements if s.startswith("INSERT INTO votes (")]

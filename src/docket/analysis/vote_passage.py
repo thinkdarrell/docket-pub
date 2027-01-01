@@ -5,8 +5,10 @@ the text's order: where the vote's own stretch of the minutes begins and ends, t
 its document is printed in, the number and the opening of that document, the motion, what
 the presiding officer declared, the declared result, the part the vote played (a value of
 `votes.vote_role`) and the vote that opened its document. Pure: no database, no network.
-`parse_minutes` and `own_number` are not changed, and nothing in the daily path calls this
-module yet (plan `birmingham-vote-linking-pilot`, M4). `passage_columns(text)` is what is to be
+`parse_minutes` and `own_number` are not changed. The daily path calls this module in one
+place, `raw_votes_from_parse` in `docket.adapters.granicus`, which asks `passage_columns` once for
+each meeting's minutes text (plan `birmingham-vote-passages`, M2); the matcher of plan
+`birmingham-vote-linking-pilot` reads `VotePassage`. `passage_columns(text)` is what is to be
 stored of each vote, the one reading the daily ingest and the operator's backfill share (plan
 `birmingham-vote-passages`: M1 builds it, M2 and M3 call it): the passage as `stored_text` gives
 it, its offsets, the caption, the motion, the declaration, the role, the index of the vote that

@@ -929,7 +929,7 @@ def test_the_proposals_of_clip_1602():
     assert {number[i] for i in block.item_ids} == {row["printed_number"] for row in consent} - {"24", "12"}
 
 
-# --- Nothing in the daily path reads the pilot's modules ----------------------------------------
+# --- Nothing in the daily path reads the matcher; the daily adapter reads the passage reader ------
 
 def _imports(path: Path) -> set[str]:
     names: set[str] = set()
@@ -949,11 +949,15 @@ def _importers(module: str) -> set[str]:
             if "tests" not in path.parts and module in _imports(path)}
 
 
-def test_only_the_pilots_service_imports_the_matcher_and_the_passage_reader():
+def test_only_the_pilots_service_imports_the_matcher_and_beside_it_only_the_daily_adapter_the_reader():
     assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py"}
-    # The matcher reads the reader's `VotePassage`; nothing else does.
+    # The matcher reads the reader's `VotePassage`, and the Granicus adapter asks `passage_columns`
+    # once a meeting so that each new vote is stored with its own passage, caption, motion,
+    # declaration, role and the vote that opened its document (plan `birmingham-vote-passages`,
+    # M2); nothing else reads the reader until that plan's M3 gives the re-read its backfill.
     assert _importers("docket.analysis.vote_passage") == {
-        "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py"}
+        "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py",
+        "src/docket/adapters/granicus.py"}
 
 
 def test_only_the_pilots_script_imports_the_pilots_service():
