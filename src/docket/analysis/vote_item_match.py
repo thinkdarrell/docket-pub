@@ -12,6 +12,18 @@ are of plan `birmingham-vote-linking-fixes`, M2, M3 and M4, and the refusal of a
 token stands after the vote of its M8); nothing in the daily path calls it, and the daily
 matcher (`docket.analysis.vote_matcher`) is not changed by it.
 
+Beside its decision, each `Proposal` reports the unit's candidates (plan `birmingham-vote-rematch`,
+M1): the `CANDIDATES` best-scoring items by the `text` rule below, in the rule's order, each a
+`Candidate` with the item's id (the first row of its merge group), its printed number, its score and
+its lead, which is its score less the next item's (less nothing for the last item of the agenda,
+as the rule reads a second that is not there). They are read from the ranking `propose_links`
+builds for the rule and decide nothing: the rules, thresholds and refusals of this module are
+those decision `0175` pinned, unchanged. Every vote of a unit the rule scored carries the unit's
+candidates, a vote of role `unknown` in such a unit included; a procedural vote (the reader gives
+it no unit), the consent agenda's vote and a vote of a unit that was not scored (no unit, no
+items, a unit of one vote of role `unknown`) carry none. `candidates_for(passages, text, items,
+unit)` gives the same list for any unit, for the sheets a reader rules from.
+
 What is matched is the unit, not the vote. A unit is the votes that name one opening vote as
 their `unit`: a motion for unanimous consent and the adoption after it, an amendment, a
 deferral, a reconsideration of one document. Every vote of a unit gets the unit's item, but
@@ -175,8 +187,9 @@ consent agenda's long stretch also holds at the floor.
 from __future__ import annotations
 
 import re
+from collections import namedtuple
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from itertools import pairwise
 
@@ -218,10 +231,17 @@ SERIES_SHARE = 0.6
 SERIES_LEAD = 0.3
 THIN_SCORE = 0.60
 THIN_PAIRS = 3
+# How many best-scoring items a proposal reports beside its decision; they decide nothing.
+CANDIDATES = 5
 # The refusals of a link by words alone that are in force; the module's docstring says why `kind_differs` is not.
 REFUSALS = (THIN_TEXT, SERIES_DIFFERS)
 # The refusals of a link a token made that are in force.
 ANCHOR_REFUSALS = (TOKEN_AFTER_VOTE,)
+
+
+# One of the best-scoring items of a unit by the `text` rule: the item's id (the first row of its merge group),
+# its printed number, its score, and its lead over the next item (its score, when there is none).
+Candidate = namedtuple("Candidate", "item_id printed_number score lead")
 
 
 @dataclass(frozen=True)
@@ -236,6 +256,7 @@ class Proposal:
     method: str | None             # a value of METHODS for a link, else None
     evidence: str | None           # the tokens, or the scores, that decided a link; of a link refused, the item and why
     reason: str | None             # a value of REASONS for `no_item` and `unlinked`, else None
+    candidates: tuple[Candidate, ...] = ()   # the unit's CANDIDATES best-scoring items; none for a procedural or consent vote
 
 
 @dataclass(frozen=True)
@@ -245,6 +266,7 @@ class _Item:
     consent: bool
     text: str
     withdrawn: bool = False        # the agenda prints `WITHDRAWN` on one of its rows
+    number: object = None          # the rows' `printed_number`, as given; None for a row with none
 
 
 _AMOUNT_RE = re.compile(r"\$\s*(\d[\d,]*\.\d\d)(?!\d)")
@@ -336,7 +358,8 @@ def _items(rows: Sequence[Mapping]) -> list[_Item]:
         _Item(place=place, ids=tuple(row["item_id"] for row in group),
               consent=any(row.get("is_consent") or _CONSENT_RE.search(row.get("marker") or "") for row in group),
               text="\n".join(_row_text(row) for row in group),
-              withdrawn=any(_WITHDRAWN_RE.search(f"{row.get('title') or ''}\n{_row_text(row)}") for row in group))
+              withdrawn=any(_WITHDRAWN_RE.search(f"{row.get('title') or ''}\n{_row_text(row)}") for row in group),
+              number=group[0].get("printed_number"))
         for place, group in enumerate(groups.values())
     ]
 
@@ -401,6 +424,32 @@ def _scores(unit_words: set[str], item_words: Sequence[set[str]], weight: Mappin
     return scores
 
 
+def _weight(item_words: Sequence[set[str]]) -> dict[str, float]:
+    """Of each word of the meeting's items, one over the count of items that hold it."""
+    counts: dict[str, int] = {}
+    for words in item_words:
+        for word in words:
+            counts[word] = counts.get(word, 0) + 1
+    return {word: 1 / count for word, count in counts.items()}
+
+
+def _ranked(agenda: Sequence[_Item], item_words: Sequence[set[str]], weight: Mapping[str, float],
+            unit_words: set[str]) -> tuple[list[float], list[float], list[int]]:
+    """Each item's `text` score for a unit's words; the same with a withdrawn item's at 0.0; the places by that score."""
+    held_words = _scores(unit_words, item_words, weight)
+    scores = [0.0 if item.withdrawn else score for item, score in zip(agenda, held_words)]
+    ranked = sorted(range(len(agenda)), key=lambda place: (-scores[place], place))
+    return held_words, scores, ranked
+
+
+def _candidates(agenda: Sequence[_Item], scores: Sequence[float], ranked: Sequence[int]) -> tuple[Candidate, ...]:
+    """The `CANDIDATES` best-ranked items, each with its score and its lead over the next ranked item (its score for the last)."""
+    return tuple(
+        Candidate(item_id=agenda[place].ids[0], printed_number=agenda[place].number, score=scores[place],
+                  lead=scores[place] - (scores[ranked[rank + 1]] if rank + 1 < len(ranked) else 0.0))
+        for rank, place in enumerate(ranked[:CANDIDATES]))
+
+
 def _series(near: Sequence[int], item_words: Sequence[set[str]], unit_words: set[str]) -> tuple[int, str] | None:
     """Of the near items of one series, the one whose telling words the unit holds: its place, and the two highest shares."""
     common = set.intersection(*(item_words[place] for place in near))
@@ -444,11 +493,7 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
 
     held = {name: [tokens(item.text) for item in agenda] for name, tokens in _TOKENS.items()}
     item_words = [_words(item.text) for item in agenda]
-    counts: dict[str, int] = {}
-    for words in item_words:
-        for word in words:
-            counts[word] = counts.get(word, 0) + 1
-    weight = {word: 1 / count for word, count in counts.items()}
+    weight = _weight(item_words)
     item_pairs = [_pairs(item.text) for item in agenda]
     holders: dict[tuple[str, str], int] = {}
     for pairs in item_pairs:
@@ -463,6 +508,7 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
     series: dict[int, tuple[_Item, str, str]] = {}                # unit -> the item its telling words name
     refused: dict[int, tuple[str, str]] = {}                      # unit -> why its link by words is not proposed
     by_words: dict[int, tuple[str, list[float]]] = {}             # unit -> its text and each item's score
+    candidates: dict[int, tuple[Candidate, ...]] = {}             # unit -> its best-scoring items, reported, deciding nothing
 
     def by_words_alone(unit: int, place: int, method: str, evidence: str) -> tuple[_Item, str, str] | None:
         """The link by words of `unit` to the item at `place`, or None when a refusal takes it (and `refused` says why)."""
@@ -478,9 +524,8 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             continue
         words = unit_text(passages, text, unit)
         unit_words = _words(words)
-        held_words = _scores(unit_words, item_words, weight)
-        scores = [0.0 if item.withdrawn else score for item, score in zip(agenda, held_words)]
-        ranked = sorted(range(len(agenda)), key=lambda place: (-scores[place], place))
+        held_words, scores, ranked = _ranked(agenda, item_words, weight, unit_words)
+        candidates[unit] = _candidates(agenda, scores, ranked)
         top = ranked[0]
         own = {number.upper() for vote in _unit_votes(passages, unit) for number in vote.heading_numbers}
         for name in ANCHORS:
@@ -580,4 +625,23 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
                     other_rows=tuple(row for item in kept for row in item.ids[1:]),
                     method=CONSENT_SECTION, evidence=f"{len(kept)} consent items" + (f"; {why}" if why else ""),
                     reason=None)
-    return [proposals[passage.index] for passage in passages]
+    # The candidates, beside every decision of a vote whose unit the text rule scored. A procedural vote has
+    # no unit (the reader gives it -1), so it carries none, as the consent agenda's vote does.
+    return [replace(proposal, candidates=candidates[proposal.unit]) if proposal.unit in candidates else proposal
+            for proposal in (proposals[passage.index] for passage in passages)]
+
+
+def candidates_for(passages: Sequence[VotePassage], text: str, items: Sequence[Mapping],
+                   unit: int) -> tuple[Candidate, ...]:
+    """The `CANDIDATES` best-scoring items of the unit whose opening vote has the index `unit`, by the `text` rule.
+
+    The same items, scores and leads `propose_links` reports on the unit's votes, for any unit: the
+    sheets a reader rules from ask it for a vote the matcher left unlinked. Empty when no passage has the
+    index `unit` or no item is other than a heading. Pure, and it decides nothing.
+    """
+    agenda = _items(items)
+    if not agenda or unit not in {passage.index for passage in passages}:
+        return ()
+    item_words = [_words(item.text) for item in agenda]
+    _held, scores, ranked = _ranked(agenda, item_words, _weight(item_words), _words(unit_text(passages, text, unit)))
+    return _candidates(agenda, scores, ranked)
