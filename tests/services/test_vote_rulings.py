@@ -98,6 +98,12 @@ ITEM 10. A Resolution ordering the demolition of the structure at 1208 Pine Stre
 """
 
 FORBIDDEN = ("state", "method", "candidates", "evidence", "existing")
+# Item 9's stored description, over 300 characters: the sheet prints the first 300.
+LONG_NINE = ("A Resolution ordering the demolition of the structure at 1200 Pine Street, the owner having failed to "
+             "abate the nuisance after notice under Section 11-40-30 of the Code of Alabama, and directing the "
+             "Director of Planning, Engineering and Permits to proceed with the demolition and to assess the cost "
+             "against the property as provided by law, the cost not to exceed the amount bid.")
+assert len(LONG_NINE) > 300
 
 
 def _development_clip() -> str:
@@ -134,17 +140,19 @@ def seeded(tmp_path, monkeypatch):
             (city_id, clip, date(2024, 3, 5), f"https://example.test/minutes/{clip}"))
         meeting_id = cur.fetchone()["id"]
         items = {}
-        for key, title, description in (
-            ("heading", "ROLL CALL", None),
+        for key, title, description, number in (
+            ("heading", "ROLL CALL", None, None),
+            ("heading2", "PLEDGE OF ALLEGIANCE", None, "2"),     # a player row: an item_number, no marker, no text
             ("7", "Item 7. A Resolution authorizing the Mayor to execute an agreement",
              "A Resolution authorizing the Mayor to execute an agreement with HCL Contracting Inc. in the amount of "
-             "$2,300,000 for paving services on 9th Avenue North (Project No. 2024-014)."),
-            ("9", "Item 9. A Resolution ordering the demolition of the structure at 1200 Pine Street.", None),
-            ("10", "Item 10. A Resolution ordering the demolition of the structure at 1208 Pine Street.", None),
-            ("10b", "Item 10. (second row of the pair)", "The second stored row of item 10."),
+             "$2,300,000 for paving services on 9th Avenue North (Project No. 2024-014).", None),
+            ("10", "Item 10. A Resolution ordering the demolition of the structure at 1208 Pine Street.", None, None),
+            ("10b", "Item 10. (second row of the pair)", "The second stored row of item 10.", None),
+            ("9", "Item 9. A Resolution ordering the demolition of the structure at 1200 Pine Street.", LONG_NINE, None),
+            ("nonumber", "A Resolution with no marker and no item number", "An unnumbered stored row with text.", None),
         ):
-            cur.execute("INSERT INTO agenda_items (meeting_id, title, description) VALUES (%s, %s, %s) RETURNING id",
-                        (meeting_id, title, description))
+            cur.execute("INSERT INTO agenda_items (meeting_id, title, description, item_number) VALUES (%s, %s, %s, %s) "
+                        "RETURNING id", (meeting_id, title, description, number))
             items[key] = cur.fetchone()["id"]
         votes = []
         for n, vote in enumerate(parsed, 1):
@@ -260,11 +268,11 @@ def test_the_whole_sheet_has_a_row_per_stored_vote_in_the_aids_format_and_nothin
     assert items[s.clip] == [
         "- 7 (Item 7.): A Resolution authorizing the Mayor to execute an agreement with HCL Contracting Inc. in the "
         "amount of $2,300,000 for paving services on 9th Avenue North (Project No. 2024-014).",
-        "- 9 (Item 9.): Item 9. A Resolution ordering the demolition of the structure at 1200 Pine Street.",
+        "- 9 (Item 9.): " + LONG_NINE[:300],
         "- 10 (Item 10.): Item 10. A Resolution ordering the demolition of the structure at 1208 Pine Street. "
         "The second stored row of item 10.",
     ]
-    assert "ROLL CALL" not in text
+    assert "ROLL CALL" not in text and "PLEDGE" not in text and "unnumbered" not in text and "None (" not in text
     for word in FORBIDDEN:
         assert word not in text.lower().replace("the following resolution", ""), word
     for vote_id in s.votes:
@@ -357,7 +365,7 @@ def _rulings_file(path: Path, keys: list[str], s: _Seeded) -> Path:
         f'- vote {keys[2]} | item 7 | amend | minutes "be amended by striking" | agenda "HCL Contracting Inc." | amendment of the paving resolution',
         f'- vote 453/0/abcdef01 | item 3 | adoption | minutes "q" | agenda "q" | a twin',
         f'- vote {wrong_md5} | item 7 | adoption | minutes "q" | agenda "q" | changed text',
-        f'- vote {keys[0]} id 1 | none | procedural | unknown | minutes "minutes of the meeting" | the minutes',
+        f'- vote {keys[0]} id {s.votes[0]} | none | procedural | unknown | minutes "minutes of the meeting" | the minutes',
         f'- vote {keys[0].replace("/0/", "/9/")} | item 7 | adoption | minutes "q" | agenda "q" | no such tally',
         f'- vote 9999/0/abcdef01 | item 7 | adoption | minutes "q" | agenda "q" | no such meeting',
     ]) + "\n", encoding="utf-8")
@@ -369,9 +377,11 @@ def with_rulings(seeded):
     vr = _service()
     s = _Seeded(seeded)
     keys = [vr.vote_key(s.clip, i, v.raw_text) for i, v in enumerate(s.parsed)]
-    # Vote 3 (the deferral) is linked by a rule to item 10, the wrong address; vote 2 (the amendment) to item 7.
+    # Vote 3 (the deferral) is linked by a rule to item 10, the wrong address; vote 2 (the amendment) to item 7;
+    # vote 0 (the minutes' approval) to item 9, and the file rules it `none`.
     s.wrong_link = _link(s.votes[3], s.items["10"])
     s.right_link = _link(s.votes[2], s.items["7"])
+    s.minutes_link = _link(s.votes[0], s.items["9"])
     s.rulings = _rulings_file(s.run / "2024.md", keys, s)
     s.keys = keys
     return s
@@ -395,7 +405,7 @@ def test_the_dry_run_resolves_every_line_and_writes_nothing(with_rulings, capsys
     assert states[s.keys[2]] == "left alone: has an active link"
     assert states["453/0/abcdef01"] == "refused: twin clip"
     assert states[s.keys[0].rsplit("/", 1)[0] + "/00000000"].startswith("not found: the vote at index 0 of clip") and "md5" in states[s.keys[0].rsplit("/", 1)[0] + "/00000000"]
-    assert states[s.keys[0]] == f"not found: id 1 and the key name two rows (the key's vote is id {s.votes[0]})"
+    assert states[s.keys[0]] == "left alone: has an active link"
     assert states[s.keys[0].replace("/0/", "/9/")] == f"not found: the minutes of clip {s.clip} have 5 tallies, no index 9"
     assert states["9999/0/abcdef01"] == "not found: no meeting with clip 9999"
     assert (result["outcome"], result["would_link"], result["would_mark"], result["would_hide"]) == ("dry run", 2, 1, 1)
@@ -456,7 +466,7 @@ def test_the_apply_writes_two_links_one_mark_hides_one_link_saves_first_and_has_
     assert [(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in three] == [
         (s.items["10"], False, "ruling"), (s.items["9"], True, None)]
     assert three[1]["is_manual"] and three[1]["match_method"] == "ruling" and three[1]["excerpt_context"] == "1200 Pine Street"
-    assert _mark(s.votes[4]) == "procedural" and _mark(s.votes[0]) is None
+    assert _mark(s.votes[4]) == "procedural" and _mark(s.votes[0]) is None and _links(s.votes[0])[0]["is_active"]
     assert _links(s.votes[2]) == [{
         "agenda_item_id": s.items["7"], "is_active": True, "is_manual": False, "match_method": "text_similarity",
         "association_type": "explicit", "provisional": False, "match_confidence": 0.75, "excerpt_context": None,
@@ -478,10 +488,15 @@ def test_the_apply_writes_two_links_one_mark_hides_one_link_saves_first_and_has_
     assert lines[1] == f"{s.keys[4]}: left alone: marked procedural"
     assert lines[2] == f"{s.keys[3]}: left alone: has an active link"
     assert lines[-1] == "nothing to do" and _checksum() == before
+    # An item line for the marked vote is left alone too: a vote is never both linked and marked.
+    other = s.run / "other.md"
+    other.write_text(f'- vote {s.keys[4]} | item 7 | adoption | minutes "q" | agenda "q" | n\n', encoding="utf-8")
+    result = vr.apply_rulings(SLUG, vr.read_rulings(other), s.run / "cache", write=False, expect=None, save_path=None)
+    assert [st["state"] for st in result["states"]] == ["left alone: marked procedural"]
     # The check counts the rulings' links and the hidden link, and finds no fault.
     check = vr.check_rulings(SLUG)
     assert (check["ruling_links"], check["ruling_votes"], check["ruling_hidden"], check["ruling_undone"]) == (2, 2, 1, 0)
-    assert (check["votes"], check["linked"], check["no_item"], check["waiting"]) == (5, 3, 1, 1)
+    assert (check["votes"], check["linked"], check["no_item"], check["waiting"]) == (5, 4, 1, 0)
     assert check["ok"]
     code = _main()(["check", "--city", SLUG])
     out, err = capsys.readouterr()
@@ -505,6 +520,97 @@ def test_a_ruling_reactivates_a_hidden_row_of_the_same_pair_as_the_manual_link(s
         "agenda_item_id": s.items["7"], "is_active": True, "is_manual": True, "match_method": "ruling",
         "association_type": "explicit", "provisional": False, "match_confidence": 1.0,
         "excerpt_context": "agreement with HCL", "deactivated_reason": None}]
+
+
+def test_a_database_whose_check_does_not_admit_ruling_takes_a_dry_run_with_a_warning_and_refuses_a_write(with_rulings, monkeypatch, capsys):
+    vr = _service()
+    s = with_rulings
+    from docket.services.heading_links import Refused
+
+    monkeypatch.setattr(vr, "_constraint_admits", lambda cur, value: False)
+    result = vr.apply_rulings(SLUG, vr.read_rulings(s.rulings), s.run / "cache", write=False, expect=None, save_path=None)
+    assert result["outcome"] == "dry run" and result["would_link"] == 2
+    assert result["warnings"] == ["the CHECK on vote_agenda_items.deactivated_reason does not admit 'ruling' "
+                                  "(migration 055_ruling_reasons is not applied): a writing run would be refused"]
+    before = _checksum()
+    with pytest.raises(Refused, match=r"migration 055_ruling_reasons is not applied\); nothing written"):
+        vr.apply_rulings(SLUG, vr.read_rulings(s.rulings), s.run / "cache", write=True, expect=3, save_path=s.run / "s.json")
+    assert _checksum() == before and not (s.run / "s.json").exists()
+    code = _main()(["apply", "--city", SLUG, "--rulings", str(s.rulings), "--cache", str(s.run / "cache"),
+                    "--expect", "3", "--save", str(s.run / "s.json"), "--yes"])
+    out, err = capsys.readouterr()
+    assert code == 3 and "nothing written" in err
+
+
+def test_an_id_that_is_not_the_keys_vote_and_a_replaces_note_on_a_vote_with_two_links_are_not_written(seeded):
+    vr = _service()
+    s = _Seeded(seeded)
+    keys = [vr.vote_key(s.clip, i, v.raw_text) for i, v in enumerate(s.parsed)]
+    _link(s.votes[3], s.items["10"])
+    _link(s.votes[3], s.items["7"])
+    path = s.run / "r.md"
+    path.write_text(
+        f'- vote {keys[1]} id 1 | item 7 | adoption | minutes "q" | agenda "q" | the id is another row\n'
+        f'- vote {keys[3]} | item 9 | defer | minutes "q" | agenda "q" | replaces link {s.items["10"]} one of two links\n',
+        encoding="utf-8")
+    result = vr.apply_rulings(SLUG, vr.read_rulings(path), s.run / "cache", write=False, expect=None, save_path=None)
+    states = [st["state"] for st in result["states"]]
+    assert states[0] == f"not found: id 1 and the key name two rows (the key's vote is id {s.votes[1]})"
+    assert states[1] == "left alone: has an active link"
+    assert result["outcome"] == "nothing to do"
+
+
+@pytest.mark.parametrize("statement, broken", [
+    ("_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active"),
+    ("_LINK_SQL", " WHERE v.no_item_reason IS NULL"),
+    ("_MARK_SQL", " WHERE v.id = r.vote_id"),
+])
+def test_a_statement_whose_row_count_is_not_the_one_resolved_is_refused_and_the_save_file_removed(
+        with_rulings, monkeypatch, statement, broken):
+    """Each statement's row count is checked; a mismatch rolls the transaction back and removes the save file."""
+    vr = _service()
+    s = with_rulings
+    from docket.services.heading_links import Refused
+
+    sql = getattr(vr, statement)
+    assert broken in sql
+    monkeypatch.setattr(vr, statement, sql.replace(broken, broken.replace("WHERE ", "WHERE FALSE AND ", 1)))
+    before = _checksum()
+    save = s.run / "save.json"
+    with pytest.raises(Refused, match="rolled back"):
+        vr.apply_rulings(SLUG, vr.read_rulings(s.rulings), s.run / "cache", write=True, expect=3, save_path=save)
+    assert not save.exists() and _checksum() == before
+
+
+@pytest.mark.parametrize("vote, state, why", [
+    (2, "would link", "an active link"),
+    (2, "would mark", "an active link"),
+    (0, "would link", "a mark"),
+    (0, "would mark", "a mark"),
+])
+def test_the_statements_repeat_their_conditions_and_write_nothing_a_lying_resolution_asks_for(seeded, monkeypatch, vote, state, why):
+    """The link and mark statements carry `no active link` and `no mark` themselves: a resolution that says
+    otherwise (here, patched to lie) writes no row and is refused on the row count."""
+    vr = _service()
+    s = _Seeded(seeded)
+    from docket.services.heading_links import Refused
+
+    _link(s.votes[2], s.items["7"])
+    with db_cursor() as cur:
+        cur.execute("UPDATE votes SET no_item_reason = 'procedural' WHERE id = %s", (s.votes[0],))
+    keys = [vr.vote_key(s.clip, i, v.raw_text) for i, v in enumerate(s.parsed)]
+    path = s.run / "r.md"
+    path.write_text(f'- vote {keys[vote]} | item 9 | adoption | minutes "q" | agenda "q" | n\n', encoding="utf-8")
+    rulings = vr.read_rulings(path)
+
+    def lying(cur, city_id, given, cache):
+        return [{"ruling": rulings[0], "state": state, "vote_id": s.votes[vote], "item_id": s.items["9"], "hide_link_id": None}]
+
+    monkeypatch.setattr(vr, "resolve_rulings", lying)
+    before = _checksum()
+    with pytest.raises(Refused, match="rolled back"):
+        vr.apply_rulings(SLUG, rulings, s.run / "cache", write=True, expect=1, save_path=s.run / "s.json")
+    assert _checksum() == before and not (s.run / "s.json").exists()
 
 
 # --- the page --------------------------------------------------------------------------------------
@@ -537,6 +643,13 @@ def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_pri
     merged = vr.merge_readings([readings / "A-b1.tsv"], [readings / "B-b1.tsv"], [readings / "C-b1.tsv"],
                                readings / "merged.tsv", table=table)
     assert merged["rows"] == 2 and merged["differed"] == 1
+    # A held year's merged table, written as merge writes one, for a clip no row of this database names.
+    held_clip = next(c for c in map(str, range(1600, 9000)) if vr.split_of(c) == "held")
+    held = s.run / "readings" / "2024" / "held"
+    held.mkdir()
+    (held / "merged.tsv").write_text("\t".join(vr.MERGED_COLUMNS) + "\n" + "\t".join([
+        "1", f"{held_clip}/0/0123abcd", "", held_clip, "2024-03-12", "0", "none", "procedural", "moved to adjourn", "none",
+        "adjournment", "no", "no", "none", "none", "", "procedural", "procedural", ""]) + "\n", encoding="utf-8")
     out = s.run / "page"
     out.mkdir()
     (out / "status.json").write_text(json.dumps({
@@ -545,8 +658,8 @@ def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_pri
     code = _main()(["page", "--run", str(s.run), "--city", SLUG, "--out", str(out)])
     printed, err = capsys.readouterr()
     assert code == 0, err
-    assert printed == f"status={out / 'status.json'}\n2024: rows=2 held=0\n"
-    for word in ("HCL", "Pine", s.keys[1], "adoption"):
+    assert printed == f"status={out / 'status.json'}\n2024: rows=3 held=1\n"
+    for word in ("HCL", "Pine", s.keys[1], "adoption", "adjourn", held_clip):
         assert word not in printed
     status = json.loads((out / "status.json").read_text())
     assert status["stages"] == [{"name": "Step 5", "state": "running", "note": "M3"}]
@@ -554,12 +667,14 @@ def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_pri
     counts = status["counts"]
     assert {k: counts[k] for k in ("votes", "linked", "no_item", "source_missing", "waiting", "linked_by_rule",
                                    "linked_by_ruling", "no_item_by_ruling")} == {
-        "votes": 5, "linked": 2, "no_item": 0, "source_missing": 0, "waiting": 3, "linked_by_rule": 2,
+        "votes": 5, "linked": 3, "no_item": 0, "source_missing": 0, "waiting": 2, "linked_by_rule": 3,
         "linked_by_ruling": 0, "no_item_by_ruling": 0}
     assert counts["as_of"].endswith(")") and "T" in counts["as_of"]
-    assert status["rulings_files"] == [{"year": 2024, "state": "merged: development", "file": "data/rulings-2024.json"}]
+    assert status["rulings_files"] == [{"year": 2024, "state": "merged: development, held", "file": "data/rulings-2024.json"}]
     records = json.loads((out / "rulings-2024.json").read_text())
-    assert [r["vote_key"] for r in records] == [s.keys[1], s.keys[3]]
+    assert [r["vote_key"] for r in records] == [s.keys[1], s.keys[3], f"{held_clip}/0/0123abcd"]
+    assert records[2]["held"] is True and records[2]["minutes_url"] is None and records[2]["ruling"] == "none"
+    assert all(r["held"] is False for r in records[:2])
     assert records[0] == {
         "vote_key": s.keys[1], "meeting_date": "2024-03-05", "minutes_url": f"https://example.test/minutes/{s.clip}",
         "minutes_quote": "agreement with HCL", "agenda_quote": "HCL Contracting", "ruling": "7", "role": "adoption",

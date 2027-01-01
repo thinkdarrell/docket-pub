@@ -1,0 +1,387 @@
+{
+  "tests": [
+    "tests/unit/test_vote_rulings.py",
+    "tests/services/test_vote_rulings.py",
+    "tests/integration/test_055_migration.py"
+  ],
+  "removals": [
+    {
+      "label": "apply: a line of a twin clip (D263) is refused before any lookup",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if clip in TWIN_CLIPS:\n            record[\"state\"] = REFUSED_TWIN\n",
+      "replace": "        if False:\n            record[\"state\"] = REFUSED_TWIN\n"
+    },
+    {
+      "label": "apply: the key's md5 must be the stored text's",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if hex8 != ruling[\"hex8\"]:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "apply: an id given on a line must be the key's vote",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if ruling[\"id\"] is not None and ruling[\"id\"] != vote[\"id\"]:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "apply: an item line for a vote with an active link is left alone",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            record[\"item_id\"] = group[\"item_ids\"][0]\n            if active and (replacing is None or len(active) > 1):\n",
+      "replace": "            record[\"item_id\"] = group[\"item_ids\"][0]\n            if False:\n"
+    },
+    {
+      "label": "apply: a replaces-link note is honoured only when the named link is the vote's only active link",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            record[\"item_id\"] = group[\"item_ids\"][0]\n            if active and (replacing is None or len(active) > 1):\n",
+      "replace": "            record[\"item_id\"] = group[\"item_ids\"][0]\n            if active and replacing is None:\n"
+    },
+    {
+      "label": "apply: a none line for a vote with an active link is left alone",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        else:\n            if active and (replacing is None or len(active) > 1):\n",
+      "replace": "        else:\n            if False:\n"
+    },
+    {
+      "label": "apply: an item line for a marked vote is left alone",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if marks.get(vote[\"id\"]) is not None:\n                record[\"state\"] = f\"left alone: marked {marks[vote['id']]}\"\n                continue\n            record[\"state\"] = WOULD_LINK\n",
+      "replace": "            if False:\n                record[\"state\"] = f\"left alone: marked {marks[vote['id']]}\"\n                continue\n            record[\"state\"] = WOULD_LINK\n"
+    },
+    {
+      "label": "apply: a none line for a marked vote is left alone (a mark is never written over)",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if marks.get(vote[\"id\"]) is not None:\n                record[\"state\"] = f\"left alone: marked {marks[vote['id']]}\"\n                continue\n            record[\"state\"] = WOULD_MARK\n",
+      "replace": "            if False:\n                record[\"state\"] = f\"left alone: marked {marks[vote['id']]}\"\n                continue\n            record[\"state\"] = WOULD_MARK\n"
+    },
+    {
+      "label": "apply: --expect must be the count of lines that would write",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if expect is not None and len(to_link) + len(to_mark) != expect:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "apply: a dry run stops before the save file and the statements",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if not write:\n            result[\"outcome\"] = DRY_RUN\n            return result\n\n        save_path = Path(save_path)\n",
+      "replace": "        if not write:\n            result[\"outcome\"] = DRY_RUN\n\n        save_path = Path(save_path)\n"
+    },
+    {
+      "label": "apply: the save file is opened with x, never written over",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            handle = open(save_path, \"x\")\n",
+      "replace": "            handle = open(save_path, \"w\")\n"
+    },
+    {
+      "label": "apply: the hide statement's row count is checked",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                if cur.rowcount != len(hide_ids):\n",
+      "replace": "                if False:\n"
+    },
+    {
+      "label": "apply: the link statement's row count is checked",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                if cur.rowcount != len(to_link):\n",
+      "replace": "                if False:\n"
+    },
+    {
+      "label": "apply: the mark statement's row count is checked",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                if cur.rowcount != len(to_mark):\n",
+      "replace": "                if False:\n"
+    },
+    {
+      "label": "apply: a failed write removes the save file",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            save_path.unlink()\n            raise\n",
+      "replace": "            raise\n"
+    },
+    {
+      "label": "apply: a writing run is refused when the CHECK does not admit ruling (migration 055)",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if write:\n                raise Refused(f\"refused: {message}; nothing written\")\n",
+      "replace": "            if False:\n                raise Refused(f\"refused: {message}; nothing written\")\n"
+    },
+    {
+      "label": "apply: a dry run on such a database carries the warning",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            result[\"warnings\"].append(message + \": a writing run would be refused\")\n",
+      "replace": "            pass\n"
+    },
+    {
+      "label": "link statement: a hidden row of the same pair becomes the manual link (DO UPDATE, not DO NOTHING)",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "ON CONFLICT (vote_id, agenda_item_id) DO UPDATE\n   SET is_active = TRUE, is_manual = TRUE, match_method = EXCLUDED.match_method,\n       association_type = 'explicit', provisional = FALSE, match_confidence = 1.0,\n       excerpt_context = EXCLUDED.excerpt_context, deactivated_reason = NULL, updated_at = NOW()",
+      "replace": "ON CONFLICT (vote_id, agenda_item_id) DO NOTHING"
+    },
+    {
+      "label": "link statement: is_manual TRUE",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NULL\n",
+      "replace": "SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, r.quote, FALSE, FALSE, TRUE, NULL\n"
+    },
+    {
+      "label": "link statement: match_confidence 1.0",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NULL\n",
+      "replace": "SELECT r.vote_id, r.item_id, 'explicit', %s, 0.5, r.quote, FALSE, TRUE, TRUE, NULL\n"
+    },
+    {
+      "label": "link statement: provisional FALSE",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NULL\n",
+      "replace": "SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, r.quote, TRUE, TRUE, TRUE, NULL\n"
+    },
+    {
+      "label": "link statement: excerpt_context is the minutes quotation",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NULL\n",
+      "replace": "SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, NULL, FALSE, TRUE, TRUE, NULL\n"
+    },
+    {
+      "label": "link statement: repeats the no-active-link condition itself",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "   AND NOT EXISTS (SELECT 1 FROM vote_agenda_items x WHERE x.vote_id = v.id AND x.is_active)\nON CONFLICT",
+      "replace": "\nON CONFLICT"
+    },
+    {
+      "label": "link statement: repeats the no-mark condition itself",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": " WHERE v.no_item_reason IS NULL\n   AND NOT EXISTS",
+      "replace": " WHERE TRUE\n   AND NOT EXISTS"
+    },
+    {
+      "label": "mark statement: repeats the no-active-link condition itself",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "   AND v.minutes_reader IS NULL\n   AND NOT EXISTS (SELECT 1 FROM vote_agenda_items x WHERE x.vote_id = v.id AND x.is_active)\"\"\"",
+      "replace": "   AND v.minutes_reader IS NULL\"\"\""
+    },
+    {
+      "label": "mark statement: repeats the no-mark condition itself",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "   AND v.no_item_reason IS NULL\n   AND v.minutes_reader IS NULL\n",
+      "replace": "   AND v.minutes_reader IS NULL\n"
+    },
+    {
+      "label": "sheet: prints nothing of the rules' state or method",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                f\"Asks: {row['asks']}\",\n",
+      "replace": "                f\"Asks: {row['asks']} {row['state']} {row['method']}\",\n"
+    },
+    {
+      "label": "sheet: a queue line of the other split is left out",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if split_of(line[\"clip\"]) != split:\n                skip(\"other split\")\n",
+      "replace": "            if False:\n                skip(\"other split\")\n"
+    },
+    {
+      "label": "sheet: a queue line whose index is not the pairing's is left out, never shown with a guessed index",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                if index != line[\"index\"]:\n                    skip(\"index differs from the queue\")\n",
+      "replace": "                if False:\n                    skip(\"index differs from the queue\")\n"
+    },
+    {
+      "label": "sheet: Motion is printed only when the shown passage is another vote's",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if unit == index:\n        return shown.start, shown.text, None\n",
+      "replace": "    if unit == index:\n        return shown.start, shown.text, passage.motion_text\n"
+    },
+    {
+      "label": "sheet: the consent block's row shows the words about its tally, not its passage",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if passage.role == \"consent_block\":\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "sheet: the consent block's words begin 600 characters before its tally",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        start = max(0, vote.tally_start - CONSENT_BEFORE)\n",
+      "replace": "        start = max(0, vote.tally_start - 2 * CONSENT_BEFORE)\n"
+    },
+    {
+      "label": "sheet: words over 3,000 characters are printed at both ends",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if len(words) > WORDS_MAX:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "sheet: the two-ends mark counts the characters left out",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        left_out = len(words) - 2 * WORDS_END\n",
+      "replace": "        left_out = len(words)\n"
+    },
+    {
+      "label": "items: a heading (is_heading) is left out, an item_number notwithstanding",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if is_heading(row):\n            continue\n",
+      "replace": "        if False:\n            continue\n"
+    },
+    {
+      "label": "items: a row with neither a marker nor an item_number is left out",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if number is None:\n            continue\n",
+      "replace": "        if False:\n            continue\n"
+    },
+    {
+      "label": "items: an item's text is cut at 300 characters",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "{group['text'][:ITEM_TEXT]}",
+      "replace": "{group['text']}"
+    },
+    {
+      "label": "items: groups stand in the order of the printed number (the pilot's _place), not of the ids",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        ordered = sorted(by_number.values(), key=lambda g: _place({\"printed_number\": g[\"printed_number\"],\n                                                                   \"item_id\": g[\"item_ids\"][0]}))\n",
+      "replace": "        ordered = list(by_number.values())\n"
+    },
+    {
+      "label": "listing: held clips are left out",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if split_of(line[\"clip\"]) != \"development\":\n                held += 1\n                continue\n",
+      "replace": "            if False:\n                held += 1\n                continue\n"
+    },
+    {
+      "label": "queue: a line without vote_id, clip and index is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        missing = [name for name in QUEUE_REQUIRED if record.get(name) is None]\n",
+      "replace": "        missing = []\n"
+    },
+    {
+      "label": "merge: none is none in any letter case",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    return \"none\" if answer.lower() == \"none\" else answer\n",
+      "replace": "    return answer\n"
+    },
+    {
+      "label": "merge: nothing is written while a differing row has no third reading",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if unsettled:\n        return result\n    out = Path(out)\n",
+      "replace": "    out = Path(out)\n"
+    },
+    {
+      "label": "merge: a C reading of a row A and B agree on is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if n not in differ:\n            raise ValueError(f\"row {n} of C: A and B do not differ on it\")\n",
+      "replace": "        if False:\n            raise ValueError(f\"row {n} of C: A and B do not differ on it\")\n"
+    },
+    {
+      "label": "merge: a row of A that is not in B is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if only_a:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "merge: A and B must name the same vote on a row",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if any(read_a[n][column] != read_b[n][column] for column in same_row):\n            raise ValueError(f\"row {n} is not the same row in A and in B\")\n",
+      "replace": "        if False:\n            raise ValueError(f\"row {n} is not the same row in A and in B\")\n"
+    },
+    {
+      "label": "merge: unsure is the word in any reader's note of the row",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        row[\"unsure\"] = \"yes\" if any(_UNSURE_RE.search(note or \"\") for note in notes) else \"no\"\n",
+      "replace": "        row[\"unsure\"] = \"no\"\n"
+    },
+    {
+      "label": "merge: the id comes from the keyed table",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        row[\"id\"] = ids.get(n, \"\")\n",
+      "replace": "        row[\"id\"] = \"\"\n"
+    },
+    {
+      "label": "merge: roles that differ on an agreed row are noted",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if own_a[\"role\"] != own_b[\"role\"]:\n",
+      "replace": "            if False:\n"
+    },
+    {
+      "label": "file: a none line's reason is procedural only when the role is procedural",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        reason = \"procedural\" if row[\"role\"] == \"procedural\" else \"off_agenda\"\n",
+      "replace": "        reason = \"off_agenda\"\n"
+    },
+    {
+      "label": "file: a none row's agenda quotation goes into the note unless it is the word none",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if agenda and agenda.lower() != \"none\":\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "read_rulings: a role outside the nine is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if found[\"role\"] not in ROLES:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "read_rulings: a none reason outside procedural and off_agenda is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if kind == \"none\" and found[\"reason\"] not in NO_ITEM_REASONS:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "read_rulings: a key ruled on twice is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if found[\"key\"] in seen:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "read_rulings: a note beginning replaces link <id> names the link to hide",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        replaces = _REPLACES_RE.match(note)\n",
+      "replace": "        replaces = None\n"
+    },
+    {
+      "label": "page: an existing status.json's keys (stages, export) are kept",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    status = json.loads(status_path.read_text(encoding=\"utf-8\")) if status_path.is_file() else {}\n",
+      "replace": "    status = {}\n"
+    },
+    {
+      "label": "page: by_rule only where the rules' item is the ruled number",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "keyed.get(\"item\", \"\") == _said(row[\"answer\"])",
+      "replace": "True"
+    },
+    {
+      "label": "page: a held row is flagged held",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "\"held\": split == \"held\"",
+      "replace": "\"held\": False"
+    },
+    {
+      "label": "page: minutes_url from the meeting row",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "\"minutes_url\": urls.get(row[\"clip\"])",
+      "replace": "\"minutes_url\": None"
+    },
+    {
+      "label": "script: a refused write exits 3",
+      "file": "scripts/vote_rulings.py",
+      "find": "    except Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 3\n",
+      "replace": "    except Refused as exc:\n        print(str(exc), file=sys.stderr)\n        return 0\n"
+    },
+    {
+      "label": "script: a wrong expect exits 3",
+      "file": "scripts/vote_rulings.py",
+      "find": "        print(\"refused: the count is not the one expected; nothing written\", file=sys.stderr)\n        return 3\n",
+      "replace": "        print(\"refused: the count is not the one expected; nothing written\", file=sys.stderr)\n        return 0\n"
+    },
+    {
+      "label": "script: a merge with unsettled rows exits 2",
+      "file": "scripts/vote_rulings.py",
+      "find": "        print(\"unsettled rows: \" + \", \".join(map(str, result[\"unsettled\"])), file=sys.stderr)\n        return 2\n",
+      "replace": "        print(\"unsettled rows: \" + \", \".join(map(str, result[\"unsettled\"])), file=sys.stderr)\n        return 0\n"
+    },
+    {
+      "label": "migration 055: ruling_undo is admitted too",
+      "file": "src/docket/migrations/055_ruling_reasons.py",
+      "find": "'ruling', 'ruling_undo'));",
+      "replace": "'ruling'));"
+    },
+    {
+      "label": "migration 055: the down clears the two reasons before restoring the five-value CHECK",
+      "file": "src/docket/migrations/055_ruling_reasons.py",
+      "find": "UPDATE vote_agenda_items SET deactivated_reason = NULL WHERE deactivated_reason IN ('ruling', 'ruling_undo');\n",
+      "replace": ""
+    }
+  ]
+}

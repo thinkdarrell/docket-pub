@@ -88,6 +88,54 @@ def test_the_words_are_indented_and_over_3000_characters_printed_at_both_ends():
     assert s.format_words(whole) == ["    " + whole]
 
 
+CONSENT_MINUTES = """CITY COUNCIL MINUTES
+March 5, 2024
+
+The following resolutions and ordinances were introduced as consent agenda matters:
+
+RESOLUTION NO. 201-24
+
+BE IT RESOLVED that the travel of Jane Doe, Clerk, to Montgomery, AL, $412.00, be approved.
+
+RESOLUTION NO. 202-24
+
+BE IT RESOLVED that the contract with Acme Paving for $90,000.00 be approved.
+
+The resolutions and ordinances introduced as consent agenda matters were read by the City
+Clerk, all public hearings having been announced, and unanimous consent having been
+previously granted, Councilmember Moore moved their adoption which motion was seconded by
+Councilmember Smitherman, and upon the roll being called, the vote was as follows:
+Ayes: Alexander, Smitherman, Williams, O'Quinn, Tate
+Nays: None
+The vote was then announced by the City Clerk, whereupon the Presiding Officer declared said
+resolutions and ordinances adopted.
+
+Councilmember O'Quinn moved to adjourn, which motion was seconded by Councilmember Tate,
+and upon the roll being called, the vote was as follows:
+Ayes: Alexander, Smitherman, Williams, O'Quinn, Tate
+Nays: None
+The vote was then announced by the City Clerk, whereupon the Presiding Officer declared the
+motion adopted.
+"""
+
+
+def test_the_consent_blocks_row_shows_the_600_characters_before_its_tally_through_its_declaration():
+    s = _service()
+    from docket.analysis.minutes_parser import parse_minutes
+    from docket.analysis.vote_passage import read_passages
+
+    parsed = parse_minutes(CONSENT_MINUTES).votes
+    passages = read_passages(CONSENT_MINUTES)
+    assert passages[0].role == "consent_block" and passages[1].role == "procedural"
+    offset, words, motion = s._words_of(CONSENT_MINUTES, parsed, passages, 0)
+    assert offset == parsed[0].tally_start - 600 and motion is None
+    assert words == CONSENT_MINUTES[offset:passages[0].declared_end]
+    assert words.endswith("declared said\nresolutions and ordinances adopted.") and "$412.00" in words
+    # The adjournment has no unit: its own passage, no motion line.
+    offset, words, motion = s._words_of(CONSENT_MINUTES, parsed, passages, 1)
+    assert (offset, words, motion) == (passages[1].start, passages[1].text, None)
+
+
 # --- the merge -------------------------------------------------------------------------------------
 
 
