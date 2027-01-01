@@ -14,5 +14,6 @@ Public records of the Birmingham City Council's committees, downloaded unchanged
 | `pz_agenda_2026-01-27_with_minutes_appended.pdf` | planning-zoning-committee | JANUARY 27, 2026 | PLANNING AND ZONING COMMITTEE MEETING AGENDA, January 27, 2026.pdf | An agenda with an earlier meeting's minutes appended; it must read as an agenda. |
 | `ps_agenda_2026-09-22_scanned.pdf` | public-safety-committee | SEPTEMBER 22, 2026 | PUBLIC SAFETY COMMITTEE MEETING AGENDA, September 22, 2026.pdf | A scanned image with no text layer. |
 | `page_planning_zoning.html` | | | | The Planning and Zoning committee page as served: 27 documents under 15 date headings, inside the page's `__NEXT_DATA__` script. |
+| `page_planning_zoning_2027-01-01.html` | | | | The same page as served on 2027-01-01, after the city's site was rebuilt, unchanged (173,671 bytes): no `__NEXT_DATA__` script; 31 documents under 18 date headings, in rows of the page's `self.__next_f.push` chunks. |
 
 The public address of each PDF is `https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/<yyyy-mm>/<file name, percent-encoded>`; the committee page fixture holds the exact addresses for the Planning and Zoning files.

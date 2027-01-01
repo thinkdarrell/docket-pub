@@ -6,6 +6,13 @@ its ``<script id="__NEXT_DATA__">`` element inside a minimal html wrapper. It
 holds the four events the plan quotes in Context, so the assertions name
 them verbatim.
 
+Three more fixtures are pages as served on 2027-01-01, after the city's site
+was rebuilt, saved unchanged: ``birmingham_council_page_2027-01-01.html``
+(94,545 bytes), ``birmingham_event_council_2027-01-01.html`` (46,028 bytes)
+and ``birmingham_event_other_department_2027-01-01.html`` (46,871 bytes).
+None has a ``__NEXT_DATA__`` element; each holds the same objects in rows of
+``self.__next_f.push`` chunks, which ``docket.adapters.next_page`` reads.
+
 The symbols under test are imported inside each test, so the file collects
 and reads as failing, not as a collection error, before the module exists.
 
