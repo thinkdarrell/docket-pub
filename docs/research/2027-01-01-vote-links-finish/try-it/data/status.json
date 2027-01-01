@@ -182,8 +182,8 @@
   },
   {
    "name": "Document fetch",
-   "state": "running",
-   "note": "Minutes done: 836 texts; 125 clips have no minutes link and 70 serve a non-PDF body (Word files), which production never read either. Agendas more than half fetched."
+   "state": "done",
+   "note": "Done 22:17 UTC: 837 minutes texts and 985 agenda texts, one request every two seconds. Found: 62 meetings' minutes are served as HTML pages and 8 as Word files, which the site's reader never read, so those 70 meetings have no votes on docket.pub at all (outside this job; recorded for a debt row)."
   },
   {
    "name": "Plans",
