@@ -13,6 +13,7 @@ What is here:
 - `m3b-figures.txt`: the guard on the eight local-copy years once it counts different stored numbers and not rows, beside what M3's rule gave, written by `m3b-scripts/run.sh`. Counts, dates, clip ids, row ids and item numbers only.
 - `m3b-scripts/`: `run.sh` runs the command itself on 2009 and 2014 (the second copy, read-only) and `figures.py`, M3's script with the count of numbers, over the plan saved before each year's apply and the cached texts; a second run writes the same bytes. `m3-scripts/figures.py` names a constant M3b renamed and runs as it did only at M3's commits.
 - `m0-scripts/`: the programs behind the figures. `run.sh` runs them all from the worktree root and writes `m0-figures.txt`; a second run writes the same bytes. `consent_votes.py`, `section_figures.py`, `plan_figures.py` and `copy_counts.sql` read the two local copies and their run directories. `waiting_votes_listing.py` is for the directing session to run read-only on production (section 6).
+- `m7-figures.txt` and `m7-scripts/record_figures.py`: the figures of the operator's apply of 2026-12-31, read from the saved outputs under `/home/thinkdarrell/docket-pub-runs/item-text/out/apply` and held to the table of `docs/runbooks/birmingham-item-text-2008-2023.md`; the script opens no database and writes no file, and a second run prints the same bytes while those outputs stand. Counts, years, clips, times and sizes only. The runbook's Record is written from it.
 
 ## M0: the read-only audit (2026-12-30)
 

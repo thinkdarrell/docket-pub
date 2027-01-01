@@ -1,0 +1,324 @@
+A. Each year's dry run (dry-run-<year>.txt) against the runbook's table, and plan-<year>.jsonl against agenda-plan-<year>.jsonl of 2026-12-31
+  2023: meetings=27 planned=16 skipped=11 rows that would change=857 unmatched=9 of 866 (1.04%) unexplained=3 (0.35%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=0 | as the table: yes | plan lines old=27 new=27 differing=0
+  2022: meetings=53 planned=48 skipped=5 rows that would change=2360 unmatched=58 of 2418 (2.40%) unexplained=7 (0.29%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=0 | as the table: yes | plan lines old=53 new=53 differing=0
+  2021: meetings=52 planned=42 skipped=10 rows that would change=2202 unmatched=104 of 2306 (4.51%) unexplained=7 (0.30%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=1 exit=0 | as the table: yes | plan lines old=52 new=52 differing=1
+      < 2021-03-09 clip 1422 planned changes=43 unmatched=8
+      > 2021-03-09 clip 1422 skipped changes=0 unmatched=0
+  2020: meetings=59 planned=52 skipped=7 rows that would change=2573 unmatched=162 of 2812 (5.76%) unexplained=9 (0.32%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=4 | as the table: yes | plan lines old=59 new=59 differing=0
+  2019: meetings=54 planned=50 skipped=4 rows that would change=3177 unmatched=37 of 3214 (1.15%) unexplained=3 (0.09%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=0 | as the table: yes | plan lines old=54 new=54 differing=0
+  2018: meetings=52 planned=49 skipped=3 rows that would change=3012 unmatched=50 of 3062 (1.63%) unexplained=9 (0.29%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=0 | as the table: yes | plan lines old=52 new=52 differing=0
+  2017: meetings=56 planned=48 skipped=8 rows that would change=3164 unmatched=127 of 3331 (3.81%) unexplained=31 (0.93%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=0 | as the table: yes | plan lines old=56 new=56 differing=0
+  2016: meetings=53 planned=49 skipped=4 rows that would change=3169 unmatched=141 of 3310 (4.26%) unexplained=16 (0.48%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=0 | as the table: yes | plan lines old=53 new=53 differing=0
+  2015: meetings=55 planned=48 skipped=7 rows that would change=2165 unmatched=160 of 2354 (6.80%) unexplained=19 (0.81%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=4 | as the table: yes | plan lines old=55 new=55 differing=0
+  2014: meetings=55 planned=47 skipped=8 rows that would change=2443 unmatched=135 of 2589 (5.21%) unexplained=6 (0.23%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=4 | as the table: yes | plan lines old=55 new=55 differing=0
+  2013: meetings=54 planned=50 skipped=4 rows that would change=2635 unmatched=82 of 2724 (3.01%) unexplained=13 (0.48%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=0 | as the table: yes | plan lines old=54 new=54 differing=0
+  2012: meetings=56 planned=51 skipped=5 rows that would change=2399 unmatched=55 of 2454 (2.24%) unexplained=21 (0.86%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=0 | as the table: yes | plan lines old=56 new=56 differing=0
+  2011: meetings=56 planned=47 skipped=9 rows that would change=1864 unmatched=173 of 2077 (8.33%) unexplained=73 (3.51%) items to insert=0 guard: version_mismatch meetings=1 withheld=0 hold: named=3 held=0 exit=4 | as the table: yes | plan lines old=56 new=56 differing=0
+  2010: meetings=52 planned=50 skipped=2 rows that would change=2018 unmatched=85 of 2103 (4.04%) unexplained=22 (1.05%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=0 | as the table: yes | plan lines old=52 new=52 differing=0
+  2009: meetings=54 planned=48 skipped=6 rows that would change=2018 unmatched=190 of 2219 (8.56%) unexplained=12 (0.54%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=0 exit=4 | as the table: yes | plan lines old=54 new=54 differing=0
+  2008: meetings=47 planned=34 skipped=13 rows that would change=1299 unmatched=196 of 1566 (12.52%) unexplained=52 (3.32%) items to insert=0 guard: version_mismatch meetings=0 withheld=0 hold: named=3 held=2 exit=4 | as the table: yes | plan lines old=47 new=47 differing=2
+      < 2008-12-02 clip 256 planned changes=36 unmatched=3
+      > 2008-12-02 clip 256 skipped changes=0 unmatched=0
+      < 2008-11-12 clip 243 planned changes=15 unmatched=5
+      > 2008-11-12 clip 243 skipped changes=0 unmatched=0
+  years whose dry run is not as the table: none
+  all years: meetings=835 planned=729 skipped=106 rows that would change=37355 unmatched=1764 of 39405 (4.48%) unexplained=303 (0.77%)
+  the table's own sums: meetings=835 planned=729 skipped=106 rows=37355 writes=725
+
+B. Each year's apply without --yes (apply-dry-<year>.txt)
+  2023: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2022: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2021: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2020: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2019: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2018: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2017: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2016: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2015: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2014: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2013: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2012: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2011: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2010: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2009: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+  2008: figures as the dry run's: yes | 'nothing written; --yes writes' | exit=0
+
+C. Each year's apply with --yes: apply-<year>.txt, record-<year>.jsonl, applied-<year>.jsonl
+  2023: runs in apply-2023.txt=1 (20261231T153537Z-3dedd7d9) | meetings applied=16 faulted=0 rows updated=857 items inserted=0 left alone by the guard=0 | meeting lines=16 their updated sum=857 | as the table (writes=16, rows=857): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=461379263 after=461403839 bytes
+        record: lines=32 pending=16 committed=16 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=857 rows in committed lines' updated=857 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T15:35:38.601286+00:00 last line 2026-12-31T15:36:07.584599+00:00
+        against plan-2023.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2023.jsonl: lines=16 updated=857 inserted=0 refused=0
+  2022: runs in apply-2022.txt=1 (20261231T180730Z-88409d28) | meetings applied=48 faulted=0 rows updated=2360 items inserted=0 left alone by the guard=0 | meeting lines=48 their updated sum=2360 | as the table (writes=48, rows=2360): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=461403839 after=463058623 bytes
+        record: lines=96 pending=48 committed=48 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=2360 rows in committed lines' updated=2360 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:07:31.448960+00:00 last line 2026-12-31T18:09:00.464222+00:00
+        against plan-2022.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2022.jsonl: lines=48 updated=2360 inserted=0 refused=0
+  2021: runs in apply-2021.txt=1 (20261231T181439Z-32c316c7) | meetings applied=42 faulted=0 rows updated=2202 items inserted=0 left alone by the guard=0 | meeting lines=42 their updated sum=2202 | as the table (writes=42, rows=2202): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=463058623 after=467318463 bytes
+        record: lines=84 pending=42 committed=42 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=2202 rows in committed lines' updated=2202 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:14:40.393574+00:00 last line 2026-12-31T18:15:58.224782+00:00
+        against plan-2021.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2021.jsonl: lines=42 updated=2202 inserted=0 refused=0
+  2020: runs in apply-2020.txt=1 (20261231T181608Z-31c04edd) | meetings applied=51 faulted=0 rows updated=2573 items inserted=0 left alone by the guard=0 | meeting lines=51 their updated sum=2573 | as the table (writes=51, rows=2573): yes | ALLOWED line: yes (expected yes) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=467318463 after=473495231 bytes
+        record: lines=102 pending=51 committed=51 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=2573 rows in committed lines' updated=2573 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:16:09.049577+00:00 last line 2026-12-31T18:17:43.917680+00:00
+        against plan-2020.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2020.jsonl: lines=51 updated=2573 inserted=0 refused=0
+  2019: runs in apply-2019.txt=1 (20261231T181752Z-8d67754a) | meetings applied=50 faulted=0 rows updated=3177 items inserted=0 left alone by the guard=0 | meeting lines=50 their updated sum=3177 | as the table (writes=50, rows=3177): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=473495231 after=478885567 bytes
+        record: lines=100 pending=50 committed=50 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=3177 rows in committed lines' updated=3177 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:17:53.741344+00:00 last line 2026-12-31T18:19:27.365405+00:00
+        against plan-2019.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2019.jsonl: lines=50 updated=3177 inserted=0 refused=0
+  2018: runs in apply-2018.txt=1 (20261231T181936Z-4d1054a9) | meetings applied=49 faulted=0 rows updated=3012 items inserted=0 left alone by the guard=0 | meeting lines=49 their updated sum=3012 | as the table (writes=49, rows=3012): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=478885567 after=484112063 bytes
+        record: lines=98 pending=49 committed=49 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=3012 rows in committed lines' updated=3012 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:19:37.706339+00:00 last line 2026-12-31T18:21:10.300673+00:00
+        against plan-2018.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2018.jsonl: lines=49 updated=3012 inserted=0 refused=0
+  2017: runs in apply-2017.txt=1 (20261231T182119Z-bd9b97cc) | meetings applied=48 faulted=0 rows updated=3164 items inserted=0 left alone by the guard=0 | meeting lines=48 their updated sum=3164 | as the table (writes=48, rows=3164): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=484112063 after=490723007 bytes
+        record: lines=96 pending=48 committed=48 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=3164 rows in committed lines' updated=3164 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:21:20.251065+00:00 last line 2026-12-31T18:22:51.270167+00:00
+        against plan-2017.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2017.jsonl: lines=48 updated=3164 inserted=0 refused=0
+  2016: runs in apply-2016.txt=1 (20261231T182300Z-9ea69ea4) | meetings applied=49 faulted=0 rows updated=3169 items inserted=0 left alone by the guard=0 | meeting lines=49 their updated sum=3169 | as the table (writes=49, rows=3169): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=490723007 after=497489599 bytes
+        record: lines=98 pending=49 committed=49 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=3169 rows in committed lines' updated=3169 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:23:01.435844+00:00 last line 2026-12-31T18:24:31.726725+00:00
+        against plan-2016.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2016.jsonl: lines=49 updated=3169 inserted=0 refused=0
+  2015: runs in apply-2015.txt=1 (20261231T182440Z-a577bfc3) | meetings applied=47 faulted=0 rows updated=2165 items inserted=0 left alone by the guard=0 | meeting lines=47 their updated sum=2165 | as the table (writes=47, rows=2165): yes | ALLOWED line: yes (expected yes) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=497489599 after=503404223 bytes
+        record: lines=94 pending=47 committed=47 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=2165 rows in committed lines' updated=2165 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:24:41.293857+00:00 last line 2026-12-31T18:26:08.538938+00:00
+        against plan-2015.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2015.jsonl: lines=47 updated=2165 inserted=0 refused=0
+  2014: runs in apply-2014.txt=1 (20261231T182617Z-73dc3097) | meetings applied=47 faulted=0 rows updated=2443 items inserted=0 left alone by the guard=0 | meeting lines=47 their updated sum=2443 | as the table (writes=47, rows=2443): yes | ALLOWED line: yes (expected yes) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=503404223 after=508393151 bytes
+        record: lines=94 pending=47 committed=47 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=2443 rows in committed lines' updated=2443 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:26:18.339773+00:00 last line 2026-12-31T18:27:45.040775+00:00
+        against plan-2014.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2014.jsonl: lines=47 updated=2443 inserted=0 refused=0
+  2013: runs in apply-2013.txt=1 (20261231T182754Z-9dd1e551) | meetings applied=50 faulted=0 rows updated=2635 items inserted=0 left alone by the guard=0 | meeting lines=50 their updated sum=2635 | as the table (writes=50, rows=2635): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=508393151 after=513955519 bytes
+        record: lines=100 pending=50 committed=50 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=2635 rows in committed lines' updated=2635 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:27:54.978907+00:00 last line 2026-12-31T18:29:26.738613+00:00
+        against plan-2013.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2013.jsonl: lines=50 updated=2635 inserted=0 refused=0
+  2012: runs in apply-2012.txt=1 (20261231T182935Z-3cfade5b) | meetings applied=51 faulted=0 rows updated=2399 items inserted=0 left alone by the guard=0 | meeting lines=51 their updated sum=2399 | as the table (writes=51, rows=2399): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=513955519 after=519247551 bytes
+        record: lines=102 pending=51 committed=51 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=2399 rows in committed lines' updated=2399 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:29:36.686363+00:00 last line 2026-12-31T18:31:11.689335+00:00
+        against plan-2012.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2012.jsonl: lines=51 updated=2399 inserted=0 refused=0
+  2011: runs in apply-2011.txt=1 (20261231T184907Z-586c9f06) | meetings applied=46 faulted=0 rows updated=1864 items inserted=0 left alone by the guard=0 | meeting lines=46 their updated sum=1864 | as the table (writes=46, rows=1864): yes | ALLOWED line: yes (expected yes) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=519247551 after=524179135 bytes
+        record: lines=92 pending=46 committed=46 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=1864 rows in committed lines' updated=1864 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T18:49:08.306357+00:00 last line 2026-12-31T18:50:32.443402+00:00
+        against plan-2011.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2011.jsonl: lines=46 updated=1864 inserted=0 refused=0
+  2010: runs in apply-2010.txt=1 (20261231T190825Z-51494b92) | meetings applied=50 faulted=0 rows updated=2018 items inserted=0 left alone by the guard=0 | meeting lines=50 their updated sum=2018 | as the table (writes=50, rows=2018): yes | ALLOWED line: no (expected no) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=524064447 after=526816959 bytes
+        record: lines=100 pending=50 committed=50 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=2018 rows in committed lines' updated=2018 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T19:08:26.359184+00:00 last line 2026-12-31T19:09:57.742962+00:00
+        against plan-2010.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2010.jsonl: lines=50 updated=2018 inserted=0 refused=0
+  2009: runs in apply-2009.txt=1 (20261231T191006Z-a9c6c62d) | meetings applied=47 faulted=0 rows updated=2018 items inserted=0 left alone by the guard=0 | meeting lines=47 their updated sum=2018 | as the table (writes=47, rows=2018): yes | ALLOWED line: yes (expected yes) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=526816959 after=530224831 bytes
+        record: lines=94 pending=47 committed=47 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=2018 rows in committed lines' updated=2018 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T19:10:07.208759+00:00 last line 2026-12-31T19:11:32.305987+00:00
+        against plan-2009.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2009.jsonl: lines=47 updated=2018 inserted=0 refused=0
+  2008: runs in apply-2008.txt=1 (20261231T191141Z-ce8dd2e2) | meetings applied=34 faulted=0 rows updated=1299 items inserted=0 left alone by the guard=0 | meeting lines=34 their updated sum=1299 | as the table (writes=34, rows=1299): yes | ALLOWED line: yes (expected yes) | FAULT/STOPPED/REFUSED lines=0 | exit=0
+        size printed by the apply: before=530224831 after=532272831 bytes
+        record: lines=68 pending=34 committed=34 other=0 runs=1 pending with no committed line=0 committed with no pending line=0 rows in pending lines=1299 rows in committed lines' updated=1299 same ids=yes left_alone=0 inserted=0 inserts in pending=0 first line 2026-12-31T19:11:41.882996+00:00 last line 2026-12-31T19:12:43.533697+00:00
+        against plan-2008.jsonl: the plan's changed ids are the record's=yes the plan's meetings with a change are the record's=yes record rows whose new values are not the plan's=0 | applied-2008.jsonl: lines=34 updated=1299 inserted=0 refused=0
+  all years: meetings applied=725 rows updated=37355
+
+D. Each year's check (check-<year>.txt)
+  2023: rows with a marker=866 holding agenda text=857 (98.96%) still to change=0 withheld by the guard=0 addendum=6 clerk_note=0 gap=0 differs=3 no text to write=0 in skipped meetings=0 | rows without a marker still to change=0 items to insert=0
+        record year 2023: committed rows=857 hold what the apply wrote=857 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2022: rows with a marker=2418 holding agenda text=2360 (97.60%) still to change=0 withheld by the guard=0 addendum=51 clerk_note=0 gap=0 differs=7 no text to write=0 in skipped meetings=0 | rows without a marker still to change=0 items to insert=0
+        record year 2022: committed rows=2360 hold what the apply wrote=2360 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2021: rows with a marker=2408 holding agenda text=2202 (91.45%) still to change=0 withheld by the guard=0 addendum=96 clerk_note=1 gap=0 differs=7 no text to write=0 in skipped meetings=102 | rows without a marker still to change=0 items to insert=0
+        record year 2021: committed rows=2202 hold what the apply wrote=2202 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0 | skipped, held by ruling: meetings=1 rows with a marker=51
+  2020: rows with a marker=2812 holding agenda text=2573 (91.50%) still to change=0 withheld by the guard=0 addendum=109 clerk_note=0 gap=2 differs=4 no text to write=0 in skipped meetings=124 | rows without a marker still to change=0 items to insert=0
+        record year 2020: committed rows=2573 hold what the apply wrote=2573 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2019: rows with a marker=3214 holding agenda text=3177 (98.85%) still to change=0 withheld by the guard=0 addendum=32 clerk_note=2 gap=1 differs=2 no text to write=0 in skipped meetings=0 | rows without a marker still to change=0 items to insert=0
+        record year 2019: committed rows=3177 hold what the apply wrote=3177 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2018: rows with a marker=3062 holding agenda text=3012 (98.37%) still to change=0 withheld by the guard=0 addendum=40 clerk_note=1 gap=3 differs=6 no text to write=0 in skipped meetings=0 | rows without a marker still to change=0 items to insert=0
+        record year 2018: committed rows=3012 hold what the apply wrote=3012 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2017: rows with a marker=3335 holding agenda text=3164 (94.87%) still to change=0 withheld by the guard=0 addendum=92 clerk_note=1 gap=1 differs=12 no text to write=0 in skipped meetings=65 | rows without a marker still to change=0 items to insert=0
+        record year 2017: committed rows=3164 hold what the apply wrote=3164 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2016: rows with a marker=3310 holding agenda text=3169 (95.74%) still to change=0 withheld by the guard=0 addendum=125 clerk_note=0 gap=0 differs=16 no text to write=0 in skipped meetings=0 | rows without a marker still to change=0 items to insert=0
+        record year 2016: committed rows=3169 hold what the apply wrote=3169 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2015: rows with a marker=2354 holding agenda text=2165 (91.97%) still to change=0 withheld by the guard=0 addendum=128 clerk_note=3 gap=0 differs=18 no text to write=0 in skipped meetings=40 | rows without a marker still to change=0 items to insert=0
+        record year 2015: committed rows=2165 hold what the apply wrote=2165 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2014: rows with a marker=2633 holding agenda text=2443 (92.78%) still to change=0 withheld by the guard=0 addendum=112 clerk_note=4 gap=0 differs=6 no text to write=0 in skipped meetings=68 | rows without a marker still to change=0 items to insert=0
+        record year 2014: committed rows=2443 hold what the apply wrote=2443 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2013: rows with a marker=2792 holding agenda text=2635 (94.38%) still to change=0 withheld by the guard=0 addendum=57 clerk_note=6 gap=0 differs=12 no text to write=0 in skipped meetings=82 | rows without a marker still to change=0 items to insert=0
+        record year 2013: committed rows=2635 hold what the apply wrote=2635 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2012: rows with a marker=2522 holding agenda text=2399 (95.12%) still to change=0 withheld by the guard=0 addendum=31 clerk_note=3 gap=0 differs=21 no text to write=0 in skipped meetings=68 | rows without a marker still to change=0 items to insert=0
+        record year 2012: committed rows=2399 hold what the apply wrote=2399 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2011: rows with a marker=2147 holding agenda text=1864 (86.82%) still to change=0 withheld by the guard=0 addendum=28 clerk_note=10 gap=0 differs=16 no text to write=0 in skipped meetings=229 | rows without a marker still to change=0 items to insert=0
+        record year 2011: committed rows=1864 hold what the apply wrote=1864 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2010: rows with a marker=2103 holding agenda text=2018 (95.96%) still to change=0 withheld by the guard=0 addendum=26 clerk_note=37 gap=0 differs=22 no text to write=0 in skipped meetings=0 | rows without a marker still to change=0 items to insert=0
+        record year 2010: committed rows=2018 hold what the apply wrote=2018 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2009: rows with a marker=2221 holding agenda text=2018 (90.86%) still to change=0 withheld by the guard=0 addendum=129 clerk_note=39 gap=0 differs=11 no text to write=0 in skipped meetings=24 | rows without a marker still to change=0 items to insert=0
+        record year 2009: committed rows=2018 hold what the apply wrote=2018 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0
+  2008: rows with a marker=1701 holding agenda text=1299 (76.37%) still to change=0 withheld by the guard=0 addendum=95 clerk_note=21 gap=0 differs=11 no text to write=0 in skipped meetings=275 | rows without a marker still to change=0 items to insert=0
+        record year 2008: committed rows=1299 hold what the apply wrote=1299 hold what they held before=0 hold neither=0 missing=0 | pending-with-no-committed lines=0 | last line: 'record: every committed row holds what the apply wrote' | exit=0 | skipped, held by ruling: meetings=2 rows with a marker=59
+  all years: rows with a marker=39898 holding agenda text=37355 (93.63%)
+
+E. The files of each year and their times (UTC), in the order of the first line of each record
+  order of the applies by the records' first lines: 2023 2022 2021 2020 2019 2018 2017 2016 2015 2014 2013 2012 2011 2010 2009 2008
+  2023: dry-run-2023.txt 15:29:47Z | plan-2023.jsonl 15:29:47Z | apply-dry-2023.txt 15:29:49Z | apply-2023.txt 15:36:08Z | record-2023.jsonl 15:36:07Z | applied-2023.jsonl 15:36:07Z | check-2023.txt 15:36:52Z | read-ten-2023.txt 15:36:53Z | rows-2023-after.txt 15:37:05Z
+  2022: dry-run-2022.txt 17:56:39Z | plan-2022.jsonl 17:56:39Z | apply-dry-2022.txt 17:56:42Z | apply-2022.txt 18:09:01Z | record-2022.jsonl 18:09:00Z | applied-2022.jsonl 18:09:00Z | check-2022.txt 18:10:54Z | read-ten-2022.txt 18:10:55Z | rows-2022-after.txt 18:10:55Z
+  2021: dry-run-2021.txt 15:29:56Z | plan-2021.jsonl 15:29:56Z | apply-dry-2021.txt 15:29:58Z | apply-2021.txt 18:15:59Z | record-2021.jsonl 18:15:58Z | applied-2021.jsonl 18:15:58Z | check-2021.txt 18:16:03Z | read-ten-2021.txt 18:45:26Z | rows-2021-after.txt 18:45:10Z
+  2020: dry-run-2020.txt 15:30:01Z | plan-2020.jsonl 15:30:01Z | apply-dry-2020.txt 15:30:03Z | apply-2020.txt 18:17:44Z | record-2020.jsonl 18:17:43Z | applied-2020.jsonl 18:17:43Z | check-2020.txt 18:17:48Z | read-ten-2020.txt 18:45:28Z | rows-2020-after.txt 18:45:10Z
+  2019: dry-run-2019.txt 15:30:05Z | plan-2019.jsonl 15:30:05Z | apply-dry-2019.txt 15:30:08Z | apply-2019.txt 18:19:28Z | record-2019.jsonl 18:19:27Z | applied-2019.jsonl 18:19:27Z | check-2019.txt 18:19:32Z | read-ten-2019.txt 18:45:29Z | rows-2019-after.txt 18:45:11Z
+  2018: dry-run-2018.txt 15:30:11Z | plan-2018.jsonl 15:30:11Z | apply-dry-2018.txt 15:30:14Z | apply-2018.txt 18:21:11Z | record-2018.jsonl 18:21:10Z | applied-2018.jsonl 18:21:10Z | check-2018.txt 18:21:15Z | read-ten-2018.txt 18:45:31Z | rows-2018-after.txt 18:45:12Z
+  2017: dry-run-2017.txt 15:30:16Z | plan-2017.jsonl 15:30:16Z | apply-dry-2017.txt 15:30:19Z | apply-2017.txt 18:22:52Z | record-2017.jsonl 18:22:51Z | applied-2017.jsonl 18:22:51Z | check-2017.txt 18:22:56Z | read-ten-2017.txt 18:45:33Z | rows-2017-after.txt 18:45:13Z
+  2016: dry-run-2016.txt 15:30:21Z | plan-2016.jsonl 15:30:21Z | apply-dry-2016.txt 15:30:24Z | apply-2016.txt 18:24:32Z | record-2016.jsonl 18:24:31Z | applied-2016.jsonl 18:24:31Z | check-2016.txt 18:24:36Z | read-ten-2016.txt 18:45:34Z | rows-2016-after.txt 18:45:13Z
+  2015: dry-run-2015.txt 15:30:26Z | plan-2015.jsonl 15:30:26Z | apply-dry-2015.txt 15:30:28Z | apply-2015.txt 18:26:09Z | record-2015.jsonl 18:26:08Z | applied-2015.jsonl 18:26:08Z | check-2015.txt 18:26:13Z | read-ten-2015.txt 18:45:36Z | rows-2015-after.txt 18:45:14Z
+  2014: dry-run-2014.txt 15:30:31Z | plan-2014.jsonl 15:30:31Z | apply-dry-2014.txt 15:30:33Z | apply-2014.txt 18:27:45Z | record-2014.jsonl 18:27:45Z | applied-2014.jsonl 18:27:45Z | check-2014.txt 18:27:49Z | read-ten-2014.txt 18:45:37Z | rows-2014-after.txt 18:45:15Z
+  2013: dry-run-2013.txt 15:30:36Z | plan-2013.jsonl 15:30:36Z | apply-dry-2013.txt 15:30:38Z | apply-2013.txt 18:29:27Z | record-2013.jsonl 18:29:26Z | applied-2013.jsonl 18:29:26Z | check-2013.txt 18:29:31Z | read-ten-2013.txt 18:45:39Z | rows-2013-after.txt 18:45:15Z
+  2012: dry-run-2012.txt 15:30:41Z | plan-2012.jsonl 15:30:41Z | apply-dry-2012.txt 15:30:43Z | apply-2012.txt 18:31:12Z | record-2012.jsonl 18:31:11Z | applied-2012.jsonl 18:31:11Z | check-2012.txt 18:31:16Z | read-ten-2012.txt 18:45:41Z | rows-2012-after.txt 18:45:16Z
+  2011: dry-run-2011.txt 15:30:46Z | plan-2011.jsonl 15:30:46Z | apply-dry-2011.txt 15:30:48Z | apply-2011.txt 18:50:33Z | record-2011.jsonl 18:50:32Z | applied-2011.jsonl 18:50:32Z | check-2011.txt 18:50:38Z | read-ten-2011.txt absent | rows-2011-after.txt 18:53:22Z
+  2010: dry-run-2010.txt 15:30:50Z | plan-2010.jsonl 15:30:50Z | apply-dry-2010.txt 15:30:52Z | apply-2010.txt 19:09:58Z | record-2010.jsonl 19:09:57Z | applied-2010.jsonl 19:09:57Z | check-2010.txt 19:10:02Z | read-ten-2010.txt absent | rows-2010-after.txt 19:14:36Z
+  2009: dry-run-2009.txt 15:30:54Z | plan-2009.jsonl 15:30:54Z | apply-dry-2009.txt 15:30:56Z | apply-2009.txt 19:11:33Z | record-2009.jsonl 19:11:32Z | applied-2009.jsonl 19:11:32Z | check-2009.txt 19:11:37Z | read-ten-2009.txt absent | rows-2009-after.txt 19:14:37Z
+  2008: dry-run-2008.txt 15:30:58Z | plan-2008.jsonl 15:30:58Z | apply-dry-2008.txt 15:31:00Z | apply-2008.txt 19:12:44Z | record-2008.jsonl 19:12:43Z | applied-2008.jsonl 19:12:43Z | check-2008.txt 19:12:48Z | read-ten-2008.txt absent | rows-2008-after.txt 19:14:38Z
+  day of every file above: ['2026-12-31']
+  lists/: files=64 first 2026-12-31 15:29 last 2026-12-31 17:56
+  2023->2022: last line of 2023 2026-12-31T15:36:07.584599+00:00, first line of 2022 2026-12-31T18:07:31.448960+00:00
+  2022->2021: last line of 2022 2026-12-31T18:09:00.464222+00:00, first line of 2021 2026-12-31T18:14:40.393574+00:00
+  2021->2020: last line of 2021 2026-12-31T18:15:58.224782+00:00, first line of 2020 2026-12-31T18:16:09.049577+00:00
+  2020->2019: last line of 2020 2026-12-31T18:17:43.917680+00:00, first line of 2019 2026-12-31T18:17:53.741344+00:00
+  2019->2018: last line of 2019 2026-12-31T18:19:27.365405+00:00, first line of 2018 2026-12-31T18:19:37.706339+00:00
+  2018->2017: last line of 2018 2026-12-31T18:21:10.300673+00:00, first line of 2017 2026-12-31T18:21:20.251065+00:00
+  2017->2016: last line of 2017 2026-12-31T18:22:51.270167+00:00, first line of 2016 2026-12-31T18:23:01.435844+00:00
+  2016->2015: last line of 2016 2026-12-31T18:24:31.726725+00:00, first line of 2015 2026-12-31T18:24:41.293857+00:00
+  2015->2014: last line of 2015 2026-12-31T18:26:08.538938+00:00, first line of 2014 2026-12-31T18:26:18.339773+00:00
+  2014->2013: last line of 2014 2026-12-31T18:27:45.040775+00:00, first line of 2013 2026-12-31T18:27:54.978907+00:00
+  2013->2012: last line of 2013 2026-12-31T18:29:26.738613+00:00, first line of 2012 2026-12-31T18:29:36.686363+00:00
+  2012->2011: last line of 2012 2026-12-31T18:31:11.689335+00:00, first line of 2011 2026-12-31T18:49:08.306357+00:00
+  2011->2010: last line of 2011 2026-12-31T18:50:32.443402+00:00, first line of 2010 2026-12-31T19:08:26.359184+00:00
+  2010->2009: last line of 2010 2026-12-31T19:09:57.742962+00:00, first line of 2009 2026-12-31T19:10:07.208759+00:00
+  2009->2008: last line of 2009 2026-12-31T19:11:32.305987+00:00, first line of 2008 2026-12-31T19:11:41.882996+00:00
+  seconds from a record's first line to its last, and from the last writing of dry-run-<year>.txt to the record's first line:
+      2023: apply 29.0 s | dry run to apply 0h05m50s
+      2022: apply 89.0 s | dry run to apply 0h10m51s
+      2021: apply 77.8 s | dry run to apply 2h44m44s
+      2020: apply 94.9 s | dry run to apply 2h46m07s
+      2019: apply 93.6 s | dry run to apply 2h47m47s
+      2018: apply 92.6 s | dry run to apply 2h49m26s
+      2017: apply 91.0 s | dry run to apply 2h51m03s
+      2016: apply 90.3 s | dry run to apply 2h52m39s
+      2015: apply 87.2 s | dry run to apply 2h54m14s
+      2014: apply 86.7 s | dry run to apply 2h55m47s
+      2013: apply 91.8 s | dry run to apply 2h57m18s
+      2012: apply 95.0 s | dry run to apply 2h58m55s
+      2011: apply 84.1 s | dry run to apply 3h18m22s
+      2010: apply 91.4 s | dry run to apply 3h37m35s
+      2009: apply 85.1 s | dry run to apply 3h39m12s
+      2008: apply 61.7 s | dry run to apply 3h40m43s
+
+F. sizes.txt and links.txt, every line
+  sizes.txt (2026-12-31 19:28:22Z):
+      2026-12-31 15:29 database=461371071 bytes agenda_items=186417152 bytes
+      2026-12-31 15:36 database=461403839 bytes agenda_items=186441728 bytes
+      2026-12-31 18:10 database=463058623 bytes agenda_items=188096512 bytes
+      2026-12-31 18:16 database=467318463 bytes agenda_items=192356352 bytes
+      2026-12-31 18:17 database=473495231 bytes agenda_items=198533120 bytes
+      2026-12-31 18:19 database=478885567 bytes agenda_items=203923456 bytes
+      2026-12-31 18:21 database=484112063 bytes agenda_items=209149952 bytes
+      2026-12-31 18:22 database=490723007 bytes agenda_items=215678976 bytes
+      2026-12-31 18:24 database=497489599 bytes agenda_items=222445568 bytes
+      2026-12-31 18:26 database=503404223 bytes agenda_items=228360192 bytes
+      2026-12-31 18:27 database=508393151 bytes agenda_items=233349120 bytes
+      2026-12-31 18:29 database=513955519 bytes agenda_items=238911488 bytes
+      2026-12-31 18:31 database=519247551 bytes agenda_items=244203520 bytes
+      2026-12-31 18:50 database=524179135 bytes agenda_items=249135104 bytes
+      2026-12-31 19:10 database=526816959 bytes agenda_items=251887616 bytes
+      2026-12-31 19:11 database=530224831 bytes agenda_items=255295488 bytes
+      2026-12-31 19:12 database=532272831 bytes agenda_items=257343488 bytes
+      2026-12-31 19:28 database=532272831 bytes agenda_items=257343488 bytes (after vacuum)
+  links.txt (2026-12-31 19:14:39Z):
+      2026-12-31 15:29 vote links in meetings before 2024: all=35715 active=31990; of the nine waiting consent votes, linked=0; hearings tied to an item before 2024=0
+      2026-12-31 17:55 vote links in meetings before 2024: all=35715 active=31990; of the nine waiting consent votes, linked=0; hearings tied to an item before 2024=0
+      2026-12-31 17:56 vote links in meetings before 2024: all=35715 active=31990; of the nine waiting consent votes, linked=0; hearings tied to an item before 2024=0
+      2026-12-31 18:45 vote links in meetings before 2024: all=35715 active=31990; of the nine waiting consent votes, linked=0; hearings tied to an item before 2024=0
+      2026-12-31 18:53 vote links in meetings before 2024: all=35715 active=31990; of the nine waiting consent votes, linked=0; hearings tied to an item before 2024=0
+      2026-12-31 19:14 vote links in meetings before 2024: all=35715 active=31990; of the nine waiting consent votes, linked=0; hearings tied to an item before 2024=0
+  size lines=18 marked '(after vacuum)'=1 largest database=532272831 bytes (507.6 MiB) first=461371071 last=532272831 growth=70901760 bytes; 750 MB is 786432000 bytes and 800 MB is 838860800
+  the size line that follows each apply (the first size line at or after the apply's last record line, by the minute):
+      2023: record's last line 2026-12-31T15:36:07.584599+00:00 | size line 2026-12-31 15:36 database=461403839 agenda_items=186441728 | the apply's own after=461403839
+      2022: record's last line 2026-12-31T18:09:00.464222+00:00 | size line 2026-12-31 18:10 database=463058623 agenda_items=188096512 | the apply's own after=463058623
+      2021: record's last line 2026-12-31T18:15:58.224782+00:00 | size line 2026-12-31 18:16 database=467318463 agenda_items=192356352 | the apply's own after=467318463
+      2020: record's last line 2026-12-31T18:17:43.917680+00:00 | size line 2026-12-31 18:17 database=473495231 agenda_items=198533120 | the apply's own after=473495231
+      2019: record's last line 2026-12-31T18:19:27.365405+00:00 | size line 2026-12-31 18:19 database=478885567 agenda_items=203923456 | the apply's own after=478885567
+      2018: record's last line 2026-12-31T18:21:10.300673+00:00 | size line 2026-12-31 18:21 database=484112063 agenda_items=209149952 | the apply's own after=484112063
+      2017: record's last line 2026-12-31T18:22:51.270167+00:00 | size line 2026-12-31 18:22 database=490723007 agenda_items=215678976 | the apply's own after=490723007
+      2016: record's last line 2026-12-31T18:24:31.726725+00:00 | size line 2026-12-31 18:24 database=497489599 agenda_items=222445568 | the apply's own after=497489599
+      2015: record's last line 2026-12-31T18:26:08.538938+00:00 | size line 2026-12-31 18:26 database=503404223 agenda_items=228360192 | the apply's own after=503404223
+      2014: record's last line 2026-12-31T18:27:45.040775+00:00 | size line 2026-12-31 18:27 database=508393151 agenda_items=233349120 | the apply's own after=508393151
+      2013: record's last line 2026-12-31T18:29:26.738613+00:00 | size line 2026-12-31 18:29 database=513955519 agenda_items=238911488 | the apply's own after=513955519
+      2012: record's last line 2026-12-31T18:31:11.689335+00:00 | size line 2026-12-31 18:31 database=519247551 agenda_items=244203520 | the apply's own after=519247551
+      2011: record's last line 2026-12-31T18:50:32.443402+00:00 | size line 2026-12-31 18:50 database=524179135 agenda_items=249135104 | the apply's own after=524179135
+      2010: record's last line 2026-12-31T19:09:57.742962+00:00 | size line 2026-12-31 19:10 database=526816959 agenda_items=251887616 | the apply's own after=526816959
+      2009: record's last line 2026-12-31T19:11:32.305987+00:00 | size line 2026-12-31 19:11 database=530224831 agenda_items=255295488 | the apply's own after=530224831
+      2008: record's last line 2026-12-31T19:12:43.533697+00:00 | size line 2026-12-31 19:12 database=532272831 agenda_items=257343488 | the apply's own after=532272831
+  links lines=6 distinct after the time=1
+
+G. The pauses, the ten items, and check-all.txt
+  pause after 2023: rows-2023-after.txt 2026-12-31 15:37:05Z lines=17 | rows-2023-morning.txt 2026-12-31 17:56:19Z lines=17 | byte for byte the same: yes | check-2023-morning.txt 2026-12-31 17:56:22Z
+      check-2023-morning.txt: last line 'record: every committed row holds what the apply wrote' exit=0 | same lines as check-2023.txt: yes
+  pause after 2011: rows-2011-after.txt 2026-12-31 18:53:22Z lines=56 | rows-2011-morning.txt absent lines=0 | byte for byte the same: no morning file | check-2011-morning.txt absent
+  rows-2023-after-matching.txt 2026-12-31 17:55:57Z lines=17 same bytes as rows-2023-after.txt: yes
+  read-ten-2023.txt 2026-12-31 15:36:53Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2022.txt 2026-12-31 18:10:55Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2021.txt 2026-12-31 18:45:26Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2020.txt 2026-12-31 18:45:28Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2019.txt 2026-12-31 18:45:29Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2018.txt 2026-12-31 18:45:31Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2017.txt 2026-12-31 18:45:33Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2016.txt 2026-12-31 18:45:34Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2015.txt 2026-12-31 18:45:36Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2014.txt 2026-12-31 18:45:37Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2013.txt 2026-12-31 18:45:39Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2012.txt 2026-12-31 18:45:41Z: lines=10 distinct items=10 all written by the year's apply: yes
+  read-ten-2011.txt: absent
+  read-ten-2010.txt: absent
+  read-ten-2009.txt: absent
+  read-ten-2008.txt: absent
+  check-all.txt 2026-12-31 19:14:59Z: lines=86 first line 'check city=birmingham window=2008-01-01..2023-12-31 meetings=835' exit lines=[]
+      years whose 'year <y>: meetings=' line is the line of check-<year>.txt: 16 of 16; not the same: none
+      'still to change' over the sixteen year lines: ['0']; 'rows without a marker still to change' and 'items to insert': [('0', '0')]; record lines in it: 0
+      skipped, agenda file is the minutes: meetings=1 rows with a marker=0
+      skipped, fetch failed: meetings=3 rows with a marker=40
+      skipped, held by ruling: meetings=3 rows with a marker=110
+      skipped, no agenda: meetings=27 rows with a marker=187
+      skipped, no marker found in the text: meetings=11 rows with a marker=44
+      skipped, no stored items: meetings=43 rows with a marker=0
+      skipped, number twice in PDF: meetings=2 rows with a marker=112
+      skipped, unmatched share above 25%: meetings=16 rows with a marker=584
+
+H. The old values in the records against items-before.csv
+  items-before.csv 2026-12-31 15:29:44Z | first pending line of any record: 2026-12-31T15:35:38.601286+00:00
+  columns: id,meeting_id,title,description,is_consent,sponsor,dollars_amount,topic,section | rows=49639
+  2023: record rows=857 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2022: record rows=2360 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2021: record rows=2202 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2020: record rows=2573 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2019: record rows=3177 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2018: record rows=3012 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2017: record rows=3164 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2016: record rows=3169 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2015: record rows=2165 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2014: record rows=2443 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2013: record rows=2635 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2012: record rows=2399 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2011: record rows=1864 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2010: record rows=2018 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2009: record rows=2018 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+  2008: record rows=1299 not in the export=0 rows with an old value that is not the export's=0 by column: title=0 description=0 is_consent=0 sponsor=0 dollars_amount=0 topic=0
+
+I. Files the runbook's Record names, and what the directory holds beyond them
+  named and absent: ['check-2011-morning.txt', 'rows-2011-morning.txt']
+  present and not named: ['read-ten-2012.txt', 'read-ten-2013.txt', 'read-ten-2014.txt', 'read-ten-2015.txt', 'read-ten-2016.txt', 'read-ten-2017.txt', 'read-ten-2018.txt', 'read-ten-2019.txt', 'read-ten-2020.txt', 'read-ten-2021.txt', 'read-ten-2022.txt', 'read-ten-2023.txt', 'rows-2008-after.txt', 'rows-2009-after.txt', 'rows-2010-after.txt', 'rows-2012-after.txt', 'rows-2013-after.txt', 'rows-2014-after.txt', 'rows-2015-after.txt', 'rows-2016-after.txt', 'rows-2017-after.txt', 'rows-2018-after.txt', 'rows-2019-after.txt', 'rows-2020-after.txt', 'rows-2021-after.txt', 'rows-2022-after.txt', 'rows-2023-after-matching.txt']
+  undo files (undo-*.txt): none
+  directories: ['lists']
+  apply-years.sh in the run directory: 2026-12-31 18:11:19Z lines=49
+
+J. The rows of the runbook's Record table (markdown), from sections A, C, D, F and G
+| 2023 | 2026-12-31, 15:35:38Z to 15:36:07Z | yes: planned 16, skipped 11, 857 rows, unmatched 9 of 866 (1.04%), unexplained 3 (0.35%), `exit=0`; the `diff` prints nothing; file of 15:29Z | 16 / 857 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 857 of 866 (98.96%) | 461403839 (the line of 15:36Z) | ten pages listed at 15:36Z; no file says they were read | `exit=0`; items inserted=0 |
+| 2022 | 2026-12-31, 18:07:31Z to 18:09:00Z | yes: planned 48, skipped 5, 2360 rows, unmatched 58 of 2418 (2.40%), unexplained 7 (0.29%), `exit=0`; the `diff` prints nothing; file of 17:56Z | 48 / 2360 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 2360 of 2418 (97.60%) | 463058623 (the line of 18:10Z) | ten pages listed at 18:10Z; no file says they were read | `exit=0`; items inserted=0 |
+| 2021 | 2026-12-31, 18:14:40Z to 18:15:58Z | yes: planned 42, skipped 10, 2202 rows, unmatched 104 of 2306 (4.51%), unexplained 7 (0.30%), `exit=0`; the `diff` prints only the held clip 1422; file of 15:29Z | 42 / 2202 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 2202 of 2408 (91.45%) | 467318463 (the line of 18:16Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0; held by ruling: meetings=1 rows with a marker=51 |
+| 2020 | 2026-12-31, 18:16:09Z to 18:17:43Z | yes: planned 52, skipped 7, 2573 rows, unmatched 162 of 2812 (5.76%), unexplained 9 (0.32%), `exit=4`; the `diff` prints nothing; file of 15:30Z | 51 / 2573 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 2573 of 2812 (91.50%) | 473495231 (the line of 18:17Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0; `ALLOWED: unmatched share 5.76% is above 5%; unexplained share 0.32% is not` |
+| 2019 | 2026-12-31, 18:17:53Z to 18:19:27Z | yes: planned 50, skipped 4, 3177 rows, unmatched 37 of 3214 (1.15%), unexplained 3 (0.09%), `exit=0`; the `diff` prints nothing; file of 15:30Z | 50 / 3177 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 3177 of 3214 (98.85%) | 478885567 (the line of 18:19Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0 |
+| 2018 | 2026-12-31, 18:19:37Z to 18:21:10Z | yes: planned 49, skipped 3, 3012 rows, unmatched 50 of 3062 (1.63%), unexplained 9 (0.29%), `exit=0`; the `diff` prints nothing; file of 15:30Z | 49 / 3012 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 3012 of 3062 (98.37%) | 484112063 (the line of 18:21Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0 |
+| 2017 | 2026-12-31, 18:21:20Z to 18:22:51Z | yes: planned 48, skipped 8, 3164 rows, unmatched 127 of 3331 (3.81%), unexplained 31 (0.93%), `exit=0`; the `diff` prints nothing; file of 15:30Z | 48 / 3164 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 3164 of 3335 (94.87%) | 490723007 (the line of 18:22Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0 |
+| 2016 | 2026-12-31, 18:23:01Z to 18:24:31Z | yes: planned 49, skipped 4, 3169 rows, unmatched 141 of 3310 (4.26%), unexplained 16 (0.48%), `exit=0`; the `diff` prints nothing; file of 15:30Z | 49 / 3169 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 3169 of 3310 (95.74%) | 497489599 (the line of 18:24Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0 |
+| 2015 | 2026-12-31, 18:24:41Z to 18:26:08Z | yes: planned 48, skipped 7, 2165 rows, unmatched 160 of 2354 (6.80%), unexplained 19 (0.81%), `exit=4`; the `diff` prints nothing; file of 15:30Z | 47 / 2165 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 2165 of 2354 (91.97%) | 503404223 (the line of 18:26Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0; `ALLOWED: unmatched share 6.80% is above 5%; unexplained share 0.81% is not` |
+| 2014 | 2026-12-31, 18:26:18Z to 18:27:45Z | yes: planned 47, skipped 8, 2443 rows, unmatched 135 of 2589 (5.21%), unexplained 6 (0.23%), `exit=4`; the `diff` prints nothing; file of 15:30Z | 47 / 2443 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 2443 of 2633 (92.78%) | 508393151 (the line of 18:27Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0; `ALLOWED: unmatched share 5.21% is above 5%; unexplained share 0.23% is not` |
+| 2013 | 2026-12-31, 18:27:54Z to 18:29:26Z | yes: planned 50, skipped 4, 2635 rows, unmatched 82 of 2724 (3.01%), unexplained 13 (0.48%), `exit=0`; the `diff` prints nothing; file of 15:30Z | 50 / 2635 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 2635 of 2792 (94.38%) | 513955519 (the line of 18:29Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0 |
+| 2012 | 2026-12-31, 18:29:36Z to 18:31:11Z | yes: planned 51, skipped 5, 2399 rows, unmatched 55 of 2454 (2.24%), unexplained 21 (0.86%), `exit=0`; the `diff` prints nothing; file of 15:30Z | 51 / 2399 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 2399 of 2522 (95.12%) | 519247551 (the line of 18:31Z) | ten pages listed at 18:45Z; no file says they were read | `exit=0`; items inserted=0 |
+| 2011 | 2026-12-31, 18:49:08Z to 18:50:32Z | yes: planned 47, skipped 9, 1864 rows, unmatched 173 of 2077 (8.33%), unexplained 73 (3.51%), `exit=4`; the `diff` prints nothing; file of 15:30Z | 46 / 1864 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 1864 of 2147 (86.82%) | 524179135 (the line of 18:50Z) | no list saved; no file says any was read | `exit=0`; items inserted=0; `ALLOWED: unmatched share 8.33% is above 5%; unexplained share 3.51% is not` |
+| 2010 | 2026-12-31, 19:08:26Z to 19:09:57Z | yes: planned 50, skipped 2, 2018 rows, unmatched 85 of 2103 (4.04%), unexplained 22 (1.05%), `exit=0`; the `diff` prints nothing; file of 15:30Z | 50 / 2018 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 2018 of 2103 (95.96%) | 526816959 (the line of 19:10Z) | no list saved; no file says any was read | `exit=0`; items inserted=0 |
+| 2009 | 2026-12-31, 19:10:07Z to 19:11:32Z | yes: planned 48, skipped 6, 2018 rows, unmatched 190 of 2219 (8.56%), unexplained 12 (0.54%), `exit=4`; the `diff` prints nothing; file of 15:30Z | 47 / 2018 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 2018 of 2221 (90.86%) | 530224831 (the line of 19:11Z) | no list saved; no file says any was read | `exit=0`; items inserted=0; `ALLOWED: unmatched share 8.56% is above 5%; unexplained share 0.54% is not` |
+| 2008 | 2026-12-31, 19:11:41Z to 19:12:43Z | yes: planned 34, skipped 13, 1299 rows, unmatched 196 of 1566 (12.52%), unexplained 52 (3.32%), `exit=4`; the `diff` prints only the held clips 256, 243; file of 15:30Z | 34 / 1299 / 0 / 0 | `record: every committed row holds what the apply wrote`, `exit=0` | 1299 of 1701 (76.37%) | 532272831 (the line of 19:12Z) | no list saved; no file says any was read | `exit=0`; items inserted=0; `ALLOWED: unmatched share 12.52% is above 5%; unexplained share 3.32% is not`; held by ruling: meetings=2 rows with a marker=59 |
