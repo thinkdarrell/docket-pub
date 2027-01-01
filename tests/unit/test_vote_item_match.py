@@ -953,22 +953,26 @@ def _importers(module: str) -> set[str]:
 
 
 REMATCH = "src/docket/services/vote_passage_rematch.py"
+RULINGS = "src/docket/services/vote_rulings.py"
 
 
-def test_only_the_pilots_service_and_the_rematch_import_the_matcher_and_beside_them_only_the_daily_adapter_the_reader():
+def test_only_the_pilots_service_and_the_rematch_import_the_matcher_and_beside_them_only_the_daily_adapter_and_the_rulings_service_the_reader():
     assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py", REMATCH}
-    # The matcher reads the reader's `VotePassage`, and the Granicus adapter asks `passage_columns`
-    # once a meeting so that each new vote is stored with its own passage, caption, motion,
-    # declaration, role and the vote that opened its document (plan `birmingham-vote-passages`,
-    # M2); the rematch service reads both; nothing else reads the reader until that plan's M3
-    # gives the re-read its backfill.
+    # The matcher reads the reader's `VotePassage`; the Granicus adapter asks `passage_columns` once
+    # a meeting so that each new vote is stored with its own passage, caption, motion, declaration,
+    # role and the vote that opened its document (plan `birmingham-vote-passages`, M2); the rematch
+    # service reads both (plan `birmingham-vote-rematch`, M2); and the rulings service reads the
+    # passages for its blind sheets, which print each vote's unit (plan `birmingham-vote-rulings`,
+    # M3). Nothing the worker or a route calls does.
     assert _importers("docket.analysis.vote_passage") == {
         "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py",
-        "src/docket/adapters/granicus.py", REMATCH}
+        "src/docket/adapters/granicus.py", REMATCH, RULINGS}
 
 
 def test_only_the_pilots_script_imports_the_pilots_service():
-    assert _importers("docket.services.vote_pilot") == {"scripts/vote_pilot.py", REMATCH}
+    # The rematch and the rulings services reuse the pilot's pairing of stored votes with the minutes
+    # (`_pair`) and its order of items (`_place`) rather than copying them.
+    assert _importers("docket.services.vote_pilot") == {"scripts/vote_pilot.py", REMATCH, RULINGS}
 
 
 def test_the_matcher_imports_nothing_of_the_matcher_the_database_or_the_web():

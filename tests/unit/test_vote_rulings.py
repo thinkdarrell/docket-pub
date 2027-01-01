@@ -1,0 +1,307 @@
+"""Tests of docket.services.vote_rulings that need no database (plan `birmingham-vote-rulings`, M3):
+the key, the queue reader, the words' two-ends rule, the merge of two readers and a third, the rulings
+file's two line forms and their reader.
+
+The module is imported inside each test, so the file collects before it exists and each test fails on
+its own. The database tests (the sheet from stored votes, the apply, the check, the page) are in
+tests/services/test_vote_rulings.py.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+
+import pytest
+
+CLIP = "1681"
+KEY0 = f"{CLIP}/0/" + hashlib.md5(b"first vote").hexdigest()[:8]
+KEY1 = f"{CLIP}/1/" + hashlib.md5(b"second vote").hexdigest()[:8]
+KEY2 = f"{CLIP}/2/" + hashlib.md5(b"third vote").hexdigest()[:8]
+HEADER = "n\tkey\tid\tclip\tmeeting_date\tindex\tanswer\trole\tminutes_quote\tagenda_quote\tnote"
+
+
+def _service():
+    from docket.services import vote_rulings
+
+    return vote_rulings
+
+
+def _reading(path, rows):
+    lines = [HEADER]
+    for n, key, answer, role, minutes, agenda, note in rows:
+        index = key.split("/")[1]
+        lines.append(f"{n}\t{key}\t\t{CLIP}\t2024-01-02\t{index}\t{answer}\t{role}\t{minutes}\t{agenda}\t{note}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
+# --- the key and the queue -------------------------------------------------------------------------
+
+
+def test_the_key_is_clip_index_and_eight_hex_of_the_md5_of_the_stored_text():
+    s = _service()
+    assert s.vote_key("1681", 3, "first vote") == "1681/3/" + hashlib.md5(b"first vote").hexdigest()[:8]
+    assert s.vote_key("1681", 0, None) == "1681/0/" + hashlib.md5(b"").hexdigest()[:8]
+    assert s.parse_key(KEY1) == (CLIP, 1, KEY1.split("/")[2])
+    with pytest.raises(ValueError):
+        s.parse_key("1681/x/abcd")
+
+
+def test_the_queue_reader_takes_the_rematchs_line_shape_and_refuses_a_line_without_the_three(tmp_path):
+    s = _service()
+    line = {"vote_id": 597, "clip": "1681", "meeting_date": "2024-01-02", "index": 0, "role": "adoption",
+            "unit_vote_id": 597, "state": "suggestion", "method": "text", "item_ids": [12], "printed_numbers": ["7"],
+            "evidence": "0.61", "reason": None, "candidates": [[12, "7", 0.61, 0.2]], "neighbours": [], "existing": []}
+    queue = tmp_path / "queue-2024.jsonl"
+    queue.write_text(json.dumps(line) + "\n\n" + json.dumps({"vote_id": "598", "clip": 1681, "index": "1"}) + "\n")
+    lines = s.read_queue(queue)
+    assert [(l["vote_id"], l["clip"], l["index"]) for l in lines] == [(597, "1681", 0), (598, "1681", 1)]
+    assert lines[0]["state"] == "suggestion" and lines[0]["candidates"] == [[12, "7", 0.61, 0.2]]
+    assert lines[1]["state"] is None and lines[1]["candidates"] == [] and lines[1]["printed_numbers"] == []
+    queue.write_text(json.dumps({"vote_id": 1, "clip": "1681"}) + "\n")
+    with pytest.raises(ValueError, match="line 1 lacks index"):
+        s.read_queue(queue)
+    queue.write_text("not json\n")
+    with pytest.raises(ValueError, match="line 1 is not JSON"):
+        s.read_queue(queue)
+
+
+def test_the_split_of_a_clip_is_the_pilots_arithmetic():
+    s = _service()
+    from docket.services.pilot_snapshot import meeting_class
+
+    for clip in ("1681", "62", "953"):
+        assert s.split_of(clip) == {"held_out": "held", "reserve": "held", "tuning": "development"}[meeting_class(clip)]
+
+
+# --- the words -------------------------------------------------------------------------------------
+
+
+def test_the_words_are_indented_and_over_3000_characters_printed_at_both_ends():
+    s = _service()
+    assert s.format_words("one\ntwo") == ["    one", "    two"]
+    words = "a" * 1500 + "b" * 200 + "c" * 1500
+    lines = s.format_words(words)
+    assert lines == ["    " + "a" * 1500, "    [... 200 characters ...]", "    " + "c" * 1500]
+    whole = "x" * 3000
+    assert s.format_words(whole) == ["    " + whole]
+
+
+CONSENT_MINUTES = """CITY COUNCIL MINUTES
+March 5, 2024
+
+The following resolutions and ordinances were introduced as consent agenda matters:
+
+RESOLUTION NO. 201-24
+
+BE IT RESOLVED that the travel of Jane Doe, Clerk, to Montgomery, AL, $412.00, be approved.
+
+RESOLUTION NO. 202-24
+
+BE IT RESOLVED that the contract with Acme Paving for $90,000.00 be approved.
+
+The resolutions and ordinances introduced as consent agenda matters were read by the City
+Clerk, all public hearings having been announced, and unanimous consent having been
+previously granted, Councilmember Moore moved their adoption which motion was seconded by
+Councilmember Smitherman, and upon the roll being called, the vote was as follows:
+Ayes: Alexander, Smitherman, Williams, O'Quinn, Tate
+Nays: None
+The vote was then announced by the City Clerk, whereupon the Presiding Officer declared said
+resolutions and ordinances adopted.
+
+Councilmember O'Quinn moved to adjourn, which motion was seconded by Councilmember Tate,
+and upon the roll being called, the vote was as follows:
+Ayes: Alexander, Smitherman, Williams, O'Quinn, Tate
+Nays: None
+The vote was then announced by the City Clerk, whereupon the Presiding Officer declared the
+motion adopted.
+"""
+
+
+def test_the_consent_blocks_row_shows_the_600_characters_before_its_tally_through_its_declaration():
+    s = _service()
+    from docket.analysis.minutes_parser import parse_minutes
+    from docket.analysis.vote_passage import read_passages
+
+    parsed = parse_minutes(CONSENT_MINUTES).votes
+    passages = read_passages(CONSENT_MINUTES)
+    assert passages[0].role == "consent_block" and passages[1].role == "procedural"
+    offset, words, motion = s._words_of(CONSENT_MINUTES, parsed, passages, 0)
+    assert offset == parsed[0].tally_start - 600 and motion is None
+    assert words == CONSENT_MINUTES[offset:passages[0].declared_end]
+    assert words.endswith("declared said\nresolutions and ordinances adopted.") and "$412.00" in words
+    # The adjournment has no unit: its own passage, no motion line.
+    offset, words, motion = s._words_of(CONSENT_MINUTES, parsed, passages, 1)
+    assert (offset, words, motion) == (passages[1].start, passages[1].text, None)
+
+
+# --- the merge -------------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def readings(tmp_path):
+    a = _reading(tmp_path / "A-b1.tsv", [
+        (1, KEY0, "7", "adoption", "agreement with HCL", "HCL Contracting", ""),
+        (2, KEY1, "none", "procedural", "moved to adjourn", "none", "adjournment"),
+        (3, KEY2, "9", "defer", "said resolution be deferred", "1200 Pine", "unsure: two demolitions"),
+    ])
+    b = _reading(tmp_path / "B-b1.tsv", [
+        (1, KEY0, "7", "adoption", "agreement with HCL Contracting", "HCL", "the paving contract"),
+        (2, KEY1, "None", "procedural", "moved to adjourn", "none", "adjournment"),
+        (3, KEY2, "10", "defer", "said resolution be deferred", "1201 Pine", ""),
+    ])
+    c = _reading(tmp_path / "C-b1.tsv", [
+        (3, KEY2, "9", "defer", "resolution be deferred for two weeks", "1200 Pine Street", "B misread the address"),
+    ])
+    return tmp_path, a, b, c
+
+
+def test_merge_agrees_rows_takes_c_on_differing_rows_and_flags_unsure(readings):
+    s = _service()
+    tmp_path, a, b, c = readings
+    table = tmp_path / "2024-development-rows.tsv"
+    table.write_text("n\tkey\tid\tclip\tmeeting_date\tindex\tasks\tstate\tmethod\titem\n"
+                     f"1\t{KEY0}\t597\t{CLIP}\t2024-01-02\t0\t\tsuggestion\ttext\t7\n"
+                     f"2\t{KEY1}\t598\t{CLIP}\t2024-01-02\t1\t\tunlinked\t\t\n"
+                     f"3\t{KEY2}\t599\t{CLIP}\t2024-01-02\t2\t\tsuggestion\ttext\t10\n")
+    out = tmp_path / "merged.tsv"
+    result = s.merge_readings([a], [b], [c], out, table=table)
+    assert result["rows"] == 3 and result["same"] == 2 and result["differed"] == 1 and result["unsure"] == 1
+    assert result["unsettled"] == [] and result["path"] == out
+    assert result["third"] == {"with_a": 1, "with_b": 0, "with_neither": 0}
+    rows = s.read_merged(out)
+    assert [row["n"] for row in rows] == ["1", "2", "3"]
+    assert rows[0]["id"] == "597" and rows[0]["answer"] == "7" and rows[0]["differs"] == "no"
+    assert rows[0]["minutes_quote"] == "agreement with HCL" and rows[0]["note"] == "the paving contract"
+    assert rows[0]["a"] == "7" and rows[0]["b"] == "7" and rows[0]["c"] == ""
+    assert rows[1]["answer"] == "none" and rows[1]["note"] == "adjournment" and rows[1]["differs"] == "no"
+    assert rows[2]["answer"] == "9" and rows[2]["differs"] == "yes" and rows[2]["unsure"] == "yes"
+    assert rows[2]["minutes_quote"] == "resolution be deferred for two weeks" and rows[2]["agenda_quote"] == "1200 Pine Street"
+    assert rows[2]["note"] == "readers differed: A 9, B 10; B misread the address"
+    assert rows[2]["a"] == "9" and rows[2]["b"] == "10" and rows[2]["c"] == "9" and rows[2]["c_role"] == "defer"
+
+
+def test_merge_writes_nothing_while_a_differing_row_has_no_third_reading(readings):
+    s = _service()
+    tmp_path, a, b, _ = readings
+    out = tmp_path / "merged.tsv"
+    result = s.merge_readings([a], [b], [], out)
+    assert result["unsettled"] == [3] and result["path"] is None and result["differed"] == 1
+    assert not out.exists()
+    # The script says so and exits 2.
+    from scripts.vote_rulings import main
+
+    code = main(["merge", "--a", str(a), "--b", str(b), "--out", str(out)])
+    assert code == 2 and not out.exists()
+
+
+def test_merge_refuses_rows_the_readers_do_not_share_or_c_on_an_agreed_row(readings):
+    s = _service()
+    tmp_path, a, b, c = readings
+    short = _reading(tmp_path / "B-short.tsv", [(1, KEY0, "7", "adoption", "q", "q", "")])
+    with pytest.raises(ValueError, match="rows 2, 3 are in A and not in B"):
+        s.merge_readings([a], [short], [], tmp_path / "m.tsv")
+    c_agreed = _reading(tmp_path / "C-agreed.tsv", [(1, KEY0, "8", "adoption", "q", "q", "")])
+    with pytest.raises(ValueError, match="row 1 of C: A and B do not differ"):
+        s.merge_readings([a], [b], [c_agreed], tmp_path / "m.tsv")
+    other_key = _reading(tmp_path / "B-key.tsv", [
+        (1, KEY1, "7", "adoption", "q", "q", ""), (2, KEY1, "none", "procedural", "q", "none", ""),
+        (3, KEY2, "10", "defer", "q", "q", "")])
+    with pytest.raises(ValueError, match="row 1 is not the same row in A and in B"):
+        s.merge_readings([a], [other_key], [c], tmp_path / "m.tsv")
+
+
+def test_merge_notes_roles_that_differ_on_an_agreed_row(tmp_path):
+    s = _service()
+    a = _reading(tmp_path / "A.tsv", [(1, KEY0, "7", "adoption", "q", "q", "")])
+    b = _reading(tmp_path / "B.tsv", [(1, KEY0, "7", "amend", "q", "q", "")])
+    s.merge_readings([a], [b], [], tmp_path / "m.tsv")
+    row = s.read_merged(tmp_path / "m.tsv")[0]
+    assert row["role"] == "adoption" and row["note"] == "roles differed: A adoption, B amend"
+    assert row["a_role"] == "adoption" and row["b_role"] == "amend"
+
+
+# --- the rulings file ------------------------------------------------------------------------------
+
+
+def _merged(path, s, readings):
+    tmp_path, a, b, c = readings
+    s.merge_readings([a], [b], [c], path)
+    return path
+
+
+def test_the_rulings_file_has_the_two_line_forms_and_a_head_with_the_merged_hash(readings):
+    s = _service()
+    tmp_path = readings[0]
+    merged = _merged(tmp_path / "merged.tsv", s, readings)
+    out = tmp_path / "2024.md"
+    result = s.write_rulings_file(merged, out, held=False)
+    text = out.read_text(encoding="utf-8")
+    assert result["lines"] == 3 and result["items"] == 2 and result["none"] == 1 and result["year"] == 2024
+    assert text.startswith("# Birmingham vote rulings, 2024: development meetings\n")
+    assert result["sha256"] == hashlib.sha256(merged.read_bytes()).hexdigest() and result["sha256"] in text
+    lines = [line for line in text.splitlines() if line.startswith("- vote ")]
+    assert lines[0] == f'- vote {KEY0} | item 7 | adoption | minutes "agreement with HCL" | agenda "HCL Contracting" | the paving contract'
+    assert lines[1] == f'- vote {KEY1} | none | procedural | procedural | minutes "moved to adjourn" | adjournment'
+    assert lines[2] == (f'- vote {KEY2} | item 9 | defer | minutes "resolution be deferred for two weeks" | '
+                        'agenda "1200 Pine Street" | readers differed: A 9, B 10; B misread the address')
+    held = s.write_rulings_file(merged, tmp_path / "2024-held.md", held=True)
+    assert (tmp_path / "2024-held.md").read_text().startswith("# Birmingham vote rulings, 2024: held meetings\n")
+    assert held["lines"] == 3
+
+
+def test_a_none_line_is_off_agenda_unless_the_role_is_procedural_and_carries_the_nearest_item(tmp_path):
+    s = _service()
+    row = {"key": KEY1, "id": "598", "answer": "none", "role": "adoption", "minutes_quote": "a resolution from the floor",
+           "agenda_quote": "ITEM 9. demolition", "note": "off agenda; a resolution from the floor"}
+    assert s.ruling_line(row) == (f'- vote {KEY1} id 598 | none | off_agenda | adoption | minutes "a resolution from the floor" | '
+                                  'off agenda; a resolution from the floor (agenda: "ITEM 9. demolition")')
+    row.update(role="procedural", agenda_quote="none", note="", id="")
+    assert s.ruling_line(row) == f'- vote {KEY1} | none | procedural | procedural | minutes "a resolution from the floor" | (no note)'
+
+
+def test_read_rulings_reads_both_forms_the_id_and_a_replaces_note_and_refuses_the_rest(tmp_path):
+    s = _service()
+    path = tmp_path / "2024.md"
+    path.write_text(
+        "# head\n\nprose about a vote\n\n"
+        f'- vote {KEY0} id 597 | item 7 | adoption | minutes "agreement with HCL" | agenda "HCL Contracting" | replaces link 44 wrong item\n'
+        f'- vote {KEY1} | none | procedural | procedural | minutes "moved to adjourn" | adjournment\n'
+        f'- vote {KEY2} | item 9A | defer | minutes "a" | agenda "b" | addendum\n',
+        encoding="utf-8")
+    rulings = s.read_rulings(path)
+    assert [r["kind"] for r in rulings] == ["item", "none", "item"]
+    first = rulings[0]
+    assert first["key"] == KEY0 and first["clip"] == CLIP and first["index"] == 0 and first["hex8"] == KEY0.split("/")[2]
+    assert first["id"] == 597 and first["item"] == "7" and first["role"] == "adoption" and first["replaces"] == 44
+    assert first["minutes_quote"] == "agreement with HCL" and first["agenda_quote"] == "HCL Contracting"
+    assert first["note"] == "replaces link 44 wrong item" and first["line"] == 5
+    second = rulings[1]
+    assert second["id"] is None and second["item"] is None and second["reason"] == "procedural"
+    assert second["agenda_quote"] is None and second["replaces"] is None and second["note"] == "adjournment"
+    assert rulings[2]["item"] == "9A" and rulings[2]["replaces"] is None
+    for bad, why in (
+        (f"- vote {KEY0} | item 7 | adoption | minutes \"q\" | agenda \"q\"\n", "not a ruling in either line form"),
+        (f"- vote {KEY0} | item 7 | nonsense | minutes \"q\" | agenda \"q\" | n\n", "not one of the nine"),
+        (f"- vote {KEY0} | none | heading | procedural | minutes \"q\" | n\n", "not procedural or off_agenda"),
+        (f"- vote {KEY0} | item 7 | adoption | minutes \"q\" | agenda \"q\" | n\n"
+         f"- vote {KEY0} | none | procedural | procedural | minutes \"q\" | n\n", "rules again on vote"),
+        ("- vote 1681/0/zzzz | item 7 | adoption | minutes \"q\" | agenda \"q\" | n\n", "not a ruling in either line form"),
+    ):
+        path.write_text(bad, encoding="utf-8")
+        with pytest.raises(ValueError, match=why):
+            s.read_rulings(path)
+
+
+def test_the_script_exits_2_on_a_rulings_file_that_does_not_parse_before_the_database_is_read(tmp_path, monkeypatch):
+    from scripts.vote_rulings import main
+
+    path = tmp_path / "bad.md"
+    path.write_text("- vote 1681/0/abcdef01 | item\n", encoding="utf-8")
+    opened = []
+    monkeypatch.setattr("docket.services.vote_rulings.db", lambda: opened.append(1))
+    code = main(["apply", "--city", "birmingham", "--rulings", str(path), "--cache", str(tmp_path)])
+    assert code == 2 and opened == []
+    code = main(["apply", "--city", "birmingham", "--rulings", str(path), "--cache", str(tmp_path), "--yes"])
+    assert code == 2 and opened == []

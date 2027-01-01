@@ -65,6 +65,7 @@ MIGRATIONS = [
     "docket.migrations.052_agenda_item_redirects",
     "docket.migrations.053_vote_link_reasons",
     "docket.migrations.054_vote_passages",
+    "docket.migrations.055_ruling_reasons",
 ]
 
 
