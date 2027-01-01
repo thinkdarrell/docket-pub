@@ -60,6 +60,18 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
 - Decision: Reserved ids for this plan: `D302` to `D306`, decisions `0186` to `0189`.
   Rationale: See plan `birmingham-vote-passages`.
   Date/Author: 2027-01-01, the author (Claude).
+- Decision: The M2 session made the baseline `./tools/verify` run rather than reading one from the plan: the plan names no passing run on `310a3f2` (the research README's run is on `f8e49ea`, and `git diff --stat f8e49ea HEAD -- . ':(exclude)plans'` is not empty). The first attempt, started 17:38 UTC, was stopped at the session's 25-minute background limit at 99% of the first tier, two other sessions' verifies (`close-finished-plans`, `birmingham-vote-rematch`) running on the same four cores; its five throwaway databases were dropped with `tools/test-db --drop` and the run made again: 18:04:44 to 18:39:40 UTC, `verify: all 7 checks passed in 2089s`, exit 0 (unit+web+services 1795 s, 6437 passed, 5 skipped, 4 xfailed; integration 161 s, 1234 passed; judge-fixtures, workflows, transcriber 147 passed, plans, removal-check-fixtures 102 passed), `OVER BUDGET: 2089s against the 480 s budget`, which changes no exit status.
+  Rationale: `skills/plan-execute/SKILL.md`: the run is read from the plan only when the plan names a passing run on this tree; and no edit before the exit line.
+  Date/Author: 2027-01-01, the M2 session (Claude).
+- Decision: M2 lands its tests first, failing, in their own commit: `tests/unit/test_vote_rulings_aids.py` imports each aid inside the test (the aids directory is put on `sys.path` by a fixture and the modules are dropped from `sys.modules` after), calls its `main(argv)` in process and reads the exit from `SystemExit`, rather than starting `venv/bin/python` for each call. Observed before any aid existed, on `DATABASE_URL=$(tools/test-db)`: `18 failed, 1 warning in 0.30s`, the file collected.
+  Rationale: The skill asks the before state to be readable from git; the in-process form keeps the file under a second where a subprocess per call costs the import of `pdfplumber` each time, and `./tools/verify` is already over its budget on this machine.
+  Date/Author: 2027-01-01, the M2 session (Claude).
+- Decision: The sheet's format, the keyed table's first columns, the reading file's columns and the aids' arguments are fixed in M2, in "The sheet's format" under Interfaces and Dependencies and as the module docstring of `aids/common.py` (the docstring governs where the two differ), because the aids must read what M3's `sheet` writes: `## Clip <clip> (<date>)`, `### Row <n>` with `Key:`, `Its tally is index N:`, `Asks:`, `Unit words (offset o, k characters):` and `Motion:`, the words indented four spaces, the two-ends mark `[... N characters ...]` over 3,000 characters (1,500 each end), `### Items of clip <clip>` with `- <printed number> (<marker>): <300 characters>`; the table's first columns `n key id clip meeting_date index asks`; readings `n key id clip meeting_date index answer role minutes_quote agenda_quote note` under `RUN/readings/<year>/<split>/<reader>-<batch>.tsv`; the texts under `RUN/cache/minutes/` and `RUN/cache/agendas/`; the reader's scratch under `RUN/scratch/<year>/<split>/<reader>-<batch>/`.
+  Rationale: Indenting the words makes the sheet unambiguous to parse (no line of the minutes can open a heading or an item line) and costs a quotation nothing, since put.py compares with white space made single. The clip pattern admits decision `0033`'s `yt-` and `archive-` ids, which have no minutes and so no rows, but need not break the parser.
+  Date/Author: 2027-01-01, the M2 session (Claude).
+- Decision: Beyond the refusals the milestone lists, `put.py` refuses: a printed number that the sheet does not list for the meeting when the sheet lists items for it (the conventions: a matter the sheet's items do not hold takes `none`), and any but a whole number when the sheet lists none (the number after `ITEM` in the agenda's text); for `none`, an agenda quotation that is neither the word `none` nor in the agenda's text (the Decision Log: the nearest item considered); a batch whose rows' key, clip or index differ between the sheet and the table (`Given.table_keys`, which keeps the four columns `n key clip index` of each line and drops the rest before anything else happens; the `id` column of a reading is always empty, M3's merge fills it); a `--batch` name outside letters, digits, `_ . -`. Every aid, before it reads anything, refuses a sheet holding a clip whose split by `meeting_class` arithmetic (`held_out`/`reserve` held, `tuning` development, as `make_classes.py` maps them) is not the split given, and a `--log` under `RUN/sheets`, `RUN/cache` or `RUN/readings`; `--log` is required, since the conventions say every call adds a line.
+  Rationale: Each is a rule the conventions or this plan's Decision Log already state; checking it in the aid costs the reader nothing and the merge a surprise less. The split check uses the arithmetic rather than `meeting-classes.tsv` so that a clip not in the listing is classed the same way (the README's note on the 2023 ids).
+  Date/Author: 2027-01-01, the M2 session (Claude).
 
 ## Outcomes & Retrospective
 
@@ -104,6 +116,18 @@ M1:
     venv/bin/python docs/research/2027-01-01-vote-links-finish/make_classes.py docs/research/2027-01-01-vote-links-finish/granicus-listing-2027-01-01.json > docs/research/2027-01-01-vote-links-finish/meeting-classes.tsv
     sha256sum docs/research/2027-01-01-vote-links-finish/meeting-classes.tsv docs/research/2027-01-01-vote-links-finish/conventions.txt
 
+M2 (the M2 session, 2027-01-01; the throwaway database is built and dropped around the test run because `tests/conftest.py` refuses any other):
+
+    DATABASE_URL=$(tools/test-db) venv/bin/python -m pytest tests/unit/test_vote_rulings_aids.py -q -p no:cacheprovider; tools/test-db --drop
+    tools/removal-check tests/removals/birmingham-vote-rulings/m2.json
+
+A reader's calls, from the worktree root (G is `--run RUN --year 2023 --split development --log SCR/calls.log`; the brief `docs/research/2027-01-01-vote-links-finish/reader-brief.txt` gives the order):
+
+    venv/bin/python docs/research/2027-01-01-vote-links-finish/aids/view.py G 3 5
+    venv/bin/python docs/research/2027-01-01-vote-links-finish/aids/mins.py G 957 --tallies
+    venv/bin/python docs/research/2027-01-01-vote-links-finish/aids/items.py G 957 lyric theatre
+    venv/bin/python docs/research/2027-01-01-vote-links-finish/aids/put.py G --reader A --batch b1 --rows 1-40 3 12 adoption 'minutes words' 'agenda words' 'note'
+
 M5, per year (RUN is the run directory outside the repository):
 
     venv/bin/python scripts/vote_rulings.py sheet --run $RUN --year 2023 --split development --queue $RUN/rematch/queue/queue-2023.jsonl
@@ -145,5 +169,30 @@ In `src/docket/services/vote_rulings.py`:
     def page_data(run: Path, slug: str, out: Path) -> dict: ...
 
 `scripts/vote_rulings.py` with the subcommands above. The aids under the research directory. No new dependency.
+
+### The sheet's format
+
+Fixed in M2 (decision in the Decision Log of 2027-01-01, M2), because the aids must read what M3's `sheet` writes; the same text, with the run directory's layout and the reading file's columns, is the module docstring of `docs/research/2027-01-01-vote-links-finish/aids/common.py`, which governs where the two differ.
+
+A run directory `RUN` (outside the repository) holds `RUN/sheets/<year>-<split>.md` (the blind sheet), `RUN/sheets/<year>-<split>-rows.tsv` (the keyed table a reader never opens; no aid reads it but `put.py`, which keeps of each line the cells of the columns `n`, `key`, `clip` and `index` and drops every other cell before anything else happens), `RUN/cache/minutes/minutes-<clip>.txt` and `RUN/cache/agendas/<clip>.txt` (the texts), `RUN/readings/<year>/<split>/<reader>-<batch>.tsv` (a reader's own file, written by `put.py` alone) and `RUN/scratch/<year>/<split>/<reader>-<batch>/` (the reader's notes and its `calls.log`).
+
+The sheet is Markdown. Its first line is the head and begins `# `: the year, the split, the count of rows and of meetings, when and by what it was built, and the sha256 of the conventions file. Then, for each meeting in the order of its date and then its clip, a heading `## Clip <clip> (<meeting_date>)`, and under it one section per vote to be read, in the order of the vote's index:
+
+    ### Row <n>
+    Key: <clip>/<index>/<hex8>
+    Its tally is index <index>: <tally words>
+    Asks: which item
+    Unit words (offset <o>, <k> characters):
+        <the words, every line indented four spaces>
+        [... <N> characters ...]
+        <the words' last part>
+    Motion:
+        <the motion's words, every line indented four spaces>
+
+`n` counts the rows of the whole sheet from 1 in the order printed and no number is used twice. The key is the Decision Log's: the clip, the vote's index among the tallies of the cached minutes text in the order `parse_minutes` (`docket.analysis.minutes_parser`) returns them, counted from 0, and the first eight hex characters of the md5 of the vote's stored `raw_text`. The tally line repeats the index and gives the tally's own `Ayes:` and `Nays:` lines made one line. `Asks:` is `which item` for a row of a year batch, or `item <printed number>` for a yes/no row of the score's sample. `Unit words` names the offset in the minutes text at which the unit's words begin and their length; the words follow as the minutes print them, every line indented four spaces (so no line of the words begins a heading or an item line, and a quotation copied from the sheet, white space made single, is found in the minutes); over 3,000 characters, the first 1,500 and the last 1,500 are printed with `[... N characters ...]` on its own indented line between, N the characters left out. `Motion:` and the motion's words, indented the same, are printed only when the vote is a bare motion on the unit's document. After a meeting's rows, `### Items of clip <clip>` and one line per printed number in agenda order, `- <printed number> (<marker>): <the first 300 characters of the item's text, white space made single>`, the marker the agenda's own label of the item (`Item 12`; an addendum's marker; may be empty); a meeting whose items are not known has no such section. The sheet prints no vote id and nothing of what any program proposed (no `state`, `method`, `candidates`, `evidence` or `existing`; M3's test greps it).
+
+The keyed table is tab-separated with a header; its first columns are `n`, `key`, `id`, `clip`, `meeting_date`, `index`, `asks`, and M3 may add `state`, `method` and `item` after them, which no aid reads. A line of the table and the row of the sheet with the same `n` name the same vote; `put.py` refuses a batch in which the key, clip or index of the two disagree. A reader's file is tab-separated with the header `n key id clip meeting_date index answer role minutes_quote agenda_quote note`, one line per row read so far in the order of the batch, `id` empty (M3's `merge` fills it from the table where the table has one), and a second reading of a row replaces the first.
+
+The aids' arguments, fixed the same way: every aid takes `--run RUN --year YEAR --split SPLIT --log FILE` first (all four required; the log may not lie under `RUN/sheets`, `RUN/cache` or `RUN/readings`), `view.py` then row numbers or `--rows-of CLIP` (`--most`, 24,000), `items.py` a clip, `--full` and words, `mins.py` a clip and a pattern or `--tallies`, `--at`, `--key-lines`, `--agenda`, `--agenda-at`, and `put.py` `--reader A|B|C --batch NAME --rows ROWS` and `--list` or `<n> <answer> <role> '<minutes quotation>' '<agenda quotation>' ['<note>']`.
 
 Revision note, 2027-01-01 (the author): written from the outline's step 5 and "Done when", the brief of 2027-01-01, decisions `0165`, `0175` and `0176`, `D263`, `D289` and the fixes plan's protocol files; nothing here is observed evidence yet.
