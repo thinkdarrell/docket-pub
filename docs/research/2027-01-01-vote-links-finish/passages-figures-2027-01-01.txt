@@ -1,0 +1,200 @@
+Per-year figures of the backfill of each Birmingham minutes vote's own passage (plan birmingham-vote-passages, M3), 2027-01-01 (UTC).
+
+Two databases, neither production. The first is the STAND-IN docket_standin (docs/research/2027-01-01-vote-links-finish/standin/README.md): built from the city's documents by today's parser, so its ids are its own and no figure from it is a score; its votes came from the same parse_minutes as the texts, which is why every stored vote pairs. The second is the COPY docket_pilot_links, the operator's read-only export of production loaded locally (exported from Railway 2027-01-01T21:02:38Z; 10,241 minutes votes, all with minutes_reader NULL and the passage columns empty; schema at migration 054): its rows are production's as the re-read left them, and its figures are the ones that matter. Both ran with the worktree's code at commit f549c37, the cache /home/user/docket-pub-runs/vote-links/cache/minutes (836 minutes texts fetched 2027-01-01), read-only (PGOPTIONS='-c default_transaction_read_only=on'), one run per year and one run for all years; every run printed 'nothing written' and exited 0. No year printed a STOP line on either database. The plan files and these lines are under /home/user/docket-pub-runs/vote-links/passages/{standin,copy}/ (plan-<year>.json, figures-<year>.txt, plan-all.json, figures-all.txt).
+
+The line: meetings of the year (archived clips); read = meetings with a cached text, a minutes link and no other day's twin; votes = stored minutes votes of the meetings read; paired = found in their minutes; to write / same = paired rows not yet holding / already holding the nine values; number, opens, motion-only, declared, unknown = shares of the paired; median, p90, max = passage lengths in characters; bytes = the text to store (the consent block capped at 3,000 + 3,000 characters). The stop rule: paired or declared more than 2 points under the pilot's 99.8%, or unknown more than 2 points over its 0.4%.
+
+== STAND-IN docket_standin, the dry run per year (21:39Z to 21:44Z) ==
+year=2008 meetings=47 read=47 votes=746 paired=746 to write=746 same=0 number=69.0% opens=80.4% motion-only=15.8% declared=99.5% unknown=1.5% median=1131 p90=8383 max=159548 bytes=1.8MB
+year=2009 meetings=44 read=44 votes=762 paired=762 to write=762 same=0 number=62.9% opens=84.5% motion-only=14.3% declared=99.2% unknown=1.3% median=1017 p90=7214 max=190521 bytes=1.7MB
+year=2010 meetings=33 read=31 votes=369 paired=369 to write=369 same=0 number=68.0% opens=72.4% motion-only=27.1% declared=100.0% unknown=0.0% median=876 p90=10551 max=213388 bytes=0.8MB
+year=2011 meetings=51 read=50 votes=680 paired=680 to write=680 same=0 number=67.8% opens=72.8% motion-only=26.6% declared=100.0% unknown=0.1% median=1124 p90=7126 max=142679 bytes=1.3MB
+year=2012 meetings=50 read=47 votes=616 paired=616 to write=616 same=0 number=68.8% opens=74.8% motion-only=25.0% declared=100.0% unknown=0.2% median=1105 p90=11331 max=182343 bytes=1.9MB
+year=2013 meetings=44 read=44 votes=583 paired=583 to write=583 same=0 number=67.6% opens=73.6% motion-only=24.4% declared=99.8% unknown=0.2% median=1231 p90=8698 max=196989 bytes=1.6MB
+year=2014 meetings=49 read=49 votes=754 paired=754 to write=754 same=0 number=72.8% opens=74.8% motion-only=25.1% declared=100.0% unknown=0.0% median=1116 p90=7663 max=281995 bytes=2.2MB
+year=2015 meetings=51 read=51 votes=778 paired=778 to write=778 same=0 number=73.4% opens=78.0% motion-only=21.2% declared=100.0% unknown=0.0% median=1170 p90=7834 max=218162 bytes=2.0MB
+year=2016 meetings=50 read=48 votes=663 paired=663 to write=663 same=0 number=72.9% opens=77.1% motion-only=22.0% declared=99.8% unknown=0.0% median=1071 p90=9122 max=284577 bytes=1.8MB
+year=2017 meetings=50 read=50 votes=580 paired=580 to write=580 same=0 number=75.3% opens=81.0% motion-only=18.3% declared=99.8% unknown=0.3% median=1106 p90=12657 max=266585 bytes=1.6MB
+year=2018 meetings=48 read=48 votes=545 paired=545 to write=545 same=0 number=72.7% opens=75.6% motion-only=24.4% declared=100.0% unknown=0.4% median=1321 p90=17457 max=231760 bytes=1.6MB
+year=2019 meetings=48 read=46 votes=462 paired=462 to write=462 same=0 number=71.0% opens=74.2% motion-only=25.1% declared=99.6% unknown=0.0% median=1799 p90=30649 max=188623 bytes=1.5MB
+year=2020 meetings=44 read=42 votes=438 paired=438 to write=438 same=0 number=75.8% opens=76.5% motion-only=22.1% declared=100.0% unknown=0.0% median=1949 p90=33317 max=194686 bytes=1.8MB
+year=2021 meetings=44 read=44 votes=416 paired=416 to write=416 same=0 number=63.5% opens=84.1% motion-only=11.3% declared=100.0% unknown=0.0% median=1635 p90=14549 max=210544 bytes=1.3MB
+year=2022 meetings=44 read=44 votes=440 paired=440 to write=440 same=0 number=75.9% opens=77.0% motion-only=22.3% declared=100.0% unknown=0.0% median=1656 p90=21835 max=203214 bytes=1.4MB
+year=2023 meetings=10 read=10 votes=104 paired=104 to write=104 same=0 number=75.0% opens=75.0% motion-only=25.0% declared=100.0% unknown=0.0% median=2591 p90=12226 max=138165 bytes=0.3MB
+year=2024 meetings=46 read=46 votes=440 paired=440 to write=440 same=0 number=68.9% opens=76.1% motion-only=22.7% declared=100.0% unknown=0.2% median=1513 p90=33850 max=287093 bytes=2.1MB
+year=2025 meetings=49 read=46 votes=410 paired=410 to write=410 same=0 number=82.4% opens=82.7% motion-only=15.6% declared=100.0% unknown=0.0% median=1632 p90=35076 max=228417 bytes=1.4MB
+year=2026 meetings=52 read=37 votes=306 paired=306 to write=306 same=0 number=76.1% opens=79.1% motion-only=20.3% declared=100.0% unknown=0.0% median=967 p90=37033 max=304520 bytes=0.6MB
+
+== STAND-IN, one run over all years (figures-all.txt; its per-year lines are identical to the above) ==
+all meetings=854 read=824 votes=10092 paired=10092 to write=10092 same=0 number=71.0% opens=77.5% motion-only=21.3% declared=99.9% unknown=0.3% median=1231 p90=11673 max=304520 bytes=28.6MB
+not read: no cached text=3 no minutes link=15 shares its minutes=12 reader disagrees=0; stored votes not read=148 not found=0 units whose opening vote is not paired=0
+roles: adoption=6795 unanimous_consent=1940 amend=115 substitute=3 defer=233 reconsider=17 consent_block=801 procedural=159 unknown=29
+
+== STAND-IN, the not-read line of each year ==
+2008 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2009 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2010 not read: no cached text=0 no minutes link=0 shares its minutes=2 reader disagrees=0; stored votes not read=36 not found=0 units whose opening vote is not paired=0
+2011 not read: no cached text=0 no minutes link=0 shares its minutes=1 reader disagrees=0; stored votes not read=3 not found=0 units whose opening vote is not paired=0
+2012 not read: no cached text=0 no minutes link=0 shares its minutes=3 reader disagrees=0; stored votes not read=23 not found=0 units whose opening vote is not paired=0
+2013 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2014 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2015 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2016 not read: no cached text=0 no minutes link=0 shares its minutes=2 reader disagrees=0; stored votes not read=42 not found=0 units whose opening vote is not paired=0
+2017 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2018 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2019 not read: no cached text=0 no minutes link=0 shares its minutes=2 reader disagrees=0; stored votes not read=14 not found=0 units whose opening vote is not paired=0
+2020 not read: no cached text=0 no minutes link=0 shares its minutes=2 reader disagrees=0; stored votes not read=30 not found=0 units whose opening vote is not paired=0
+2021 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2022 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2023 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2024 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2025 not read: no cached text=3 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2026 not read: no cached text=0 no minutes link=15 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+
+== COPY docket_pilot_links, the dry run per year (21:41Z to 21:44Z) ==
+year=2008 meetings=47 read=47 votes=746 paired=744 to write=744 same=0 number=69.2% opens=80.6% motion-only=15.6% declared=99.5% unknown=1.5% median=1135 p90=8383 max=159548 bytes=1.8MB
+year=2009 meetings=57 read=44 votes=764 paired=762 to write=762 same=0 number=62.9% opens=84.5% motion-only=14.3% declared=99.2% unknown=1.3% median=1017 p90=7214 max=190521 bytes=1.7MB
+year=2010 meetings=53 read=31 votes=369 paired=367 to write=367 same=0 number=68.4% opens=72.8% motion-only=26.7% declared=100.0% unknown=0.0% median=890 p90=10551 max=213388 bytes=0.8MB
+year=2011 meetings=60 read=50 votes=680 paired=680 to write=680 same=0 number=67.8% opens=72.8% motion-only=26.6% declared=100.0% unknown=0.1% median=1124 p90=7126 max=142679 bytes=1.3MB
+year=2012 meetings=58 read=47 votes=615 paired=615 to write=615 same=0 number=68.8% opens=74.8% motion-only=25.0% declared=100.0% unknown=0.2% median=1096 p90=9498 max=182343 bytes=1.9MB
+year=2013 meetings=55 read=44 votes=585 paired=583 to write=583 same=0 number=67.6% opens=73.6% motion-only=24.4% declared=99.8% unknown=0.2% median=1231 p90=8698 max=196989 bytes=1.6MB
+year=2014 meetings=56 read=49 votes=754 paired=754 to write=754 same=0 number=72.8% opens=74.8% motion-only=25.1% declared=100.0% unknown=0.0% median=1116 p90=7663 max=281995 bytes=2.2MB
+year=2015 meetings=58 read=51 votes=776 paired=776 to write=776 same=0 number=73.5% opens=78.0% motion-only=21.3% declared=100.0% unknown=0.0% median=1170 p90=7834 max=218162 bytes=2.0MB
+year=2016 meetings=53 read=48 votes=664 paired=663 to write=663 same=0 number=72.9% opens=77.1% motion-only=22.0% declared=99.8% unknown=0.0% median=1071 p90=9122 max=284577 bytes=1.8MB
+year=2017 meetings=58 read=50 votes=579 paired=578 to write=578 same=0 number=75.6% opens=81.3% motion-only=18.0% declared=99.8% unknown=0.3% median=1125 p90=13408 max=266585 bytes=1.6MB
+year=2018 meetings=52 read=48 votes=544 paired=543 to write=543 same=0 number=72.7% opens=75.5% motion-only=24.5% declared=100.0% unknown=0.4% median=1321 p90=17457 max=231760 bytes=1.6MB
+year=2019 meetings=56 read=48 votes=461 paired=461 to write=461 same=0 number=71.1% opens=73.8% motion-only=25.6% declared=99.6% unknown=0.0% median=1754 p90=41421 max=188623 bytes=1.5MB
+year=2020 meetings=59 read=42 votes=438 paired=437 to write=437 same=0 number=75.7% opens=76.4% motion-only=22.2% declared=100.0% unknown=0.0% median=1945 p90=33317 max=194686 bytes=1.8MB
+year=2021 meetings=54 read=44 votes=416 paired=416 to write=416 same=0 number=63.5% opens=84.1% motion-only=11.3% declared=100.0% unknown=0.0% median=1635 p90=14549 max=210544 bytes=1.3MB
+year=2022 meetings=53 read=44 votes=440 paired=440 to write=440 same=0 number=75.9% opens=77.0% motion-only=22.3% declared=100.0% unknown=0.0% median=1656 p90=21835 max=203214 bytes=1.4MB
+year=2023 meetings=27 read=10 votes=104 paired=104 to write=104 same=0 number=75.0% opens=75.0% motion-only=25.0% declared=100.0% unknown=0.0% median=2591 p90=12226 max=138165 bytes=0.3MB
+year=2024 meetings=70 read=46 votes=440 paired=440 to write=440 same=0 number=68.9% opens=76.1% motion-only=22.7% declared=100.0% unknown=0.2% median=1513 p90=33850 max=287093 bytes=2.1MB
+year=2025 meetings=52 read=46 votes=410 paired=410 to write=410 same=0 number=82.4% opens=82.7% motion-only=15.6% declared=100.0% unknown=0.0% median=1632 p90=35076 max=228417 bytes=1.4MB
+year=2026 meetings=89 read=37 votes=306 paired=306 to write=306 same=0 number=76.1% opens=79.1% motion-only=20.3% declared=100.0% unknown=0.0% median=967 p90=37033 max=304520 bytes=0.6MB
+
+== COPY, one run over all years (figures-all.txt; its per-year lines are identical to the above) ==
+all meetings=1067 read=826 votes=10091 paired=10079 to write=10079 same=0 number=71.1% opens=77.5% motion-only=21.3% declared=99.9% unknown=0.3% median=1231 p90=11770 max=304520 bytes=28.6MB
+not read: no cached text=72 no minutes link=159 shares its minutes=10 reader disagrees=0; stored votes not read=150 not found=12 units whose opening vote is not paired=1
+roles: adoption=6782 unanimous_consent=1941 amend=115 substitute=3 defer=233 reconsider=16 consent_block=801 procedural=159 unknown=29
+
+== COPY, the not-read line and the roles of each year ==
+2008 not read: no cached text=0 no minutes link=0 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=2 units whose opening vote is not paired=0
+2008 roles: adoption=513 unanimous_consent=71 amend=16 substitute=1 defer=42 reconsider=7 consent_block=45 procedural=38 unknown=11
+2009 not read: no cached text=1 no minutes link=12 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=2 units whose opening vote is not paired=0
+2009 roles: adoption=513 unanimous_consent=76 amend=14 substitute=1 defer=90 reconsider=2 consent_block=43 procedural=13 unknown=10
+2010 not read: no cached text=17 no minutes link=3 shares its minutes=2 reader disagrees=0; stored votes not read=36 not found=2 units whose opening vote is not paired=0
+2010 roles: adoption=227 unanimous_consent=84 amend=12 substitute=0 defer=11 reconsider=0 consent_block=31 procedural=2 unknown=0
+2011 not read: no cached text=2 no minutes link=7 shares its minutes=1 reader disagrees=0; stored votes not read=3 not found=0 units whose opening vote is not paired=0
+2011 roles: adoption=440 unanimous_consent=155 amend=7 substitute=0 defer=19 reconsider=1 consent_block=48 procedural=9 unknown=1
+2012 not read: no cached text=2 no minutes link=6 shares its minutes=3 reader disagrees=0; stored votes not read=23 not found=0 units whose opening vote is not paired=0
+2012 roles: adoption=410 unanimous_consent=130 amend=11 substitute=0 defer=12 reconsider=1 consent_block=46 procedural=4 unknown=1
+2013 not read: no cached text=6 no minutes link=5 shares its minutes=0 reader disagrees=0; stored votes not read=10 not found=2 units whose opening vote is not paired=0
+2013 roles: adoption=375 unanimous_consent=137 amend=6 substitute=0 defer=8 reconsider=2 consent_block=41 procedural=13 unknown=1
+2014 not read: no cached text=1 no minutes link=6 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2014 roles: adoption=514 unanimous_consent=180 amend=10 substitute=0 defer=0 reconsider=0 consent_block=48 procedural=2 unknown=0
+2015 not read: no cached text=0 no minutes link=7 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2015 roles: adoption=553 unanimous_consent=159 amend=5 substitute=1 defer=1 reconsider=0 consent_block=50 procedural=7 unknown=0
+2016 not read: no cached text=2 no minutes link=1 shares its minutes=2 reader disagrees=0; stored votes not read=42 not found=1 units whose opening vote is not paired=0
+2016 roles: adoption=457 unanimous_consent=128 amend=14 substitute=0 defer=8 reconsider=2 consent_block=47 procedural=7 unknown=0
+2017 not read: no cached text=0 no minutes link=8 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=1 units whose opening vote is not paired=0
+2017 roles: adoption=404 unanimous_consent=97 amend=3 substitute=0 defer=18 reconsider=0 consent_block=49 procedural=5 unknown=2
+2018 not read: no cached text=1 no minutes link=3 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=1 units whose opening vote is not paired=0
+2018 roles: adoption=357 unanimous_consent=125 amend=4 substitute=0 defer=0 reconsider=1 consent_block=47 procedural=7 unknown=2
+2019 not read: no cached text=2 no minutes link=6 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=1
+2019 roles: adoption=292 unanimous_consent=119 amend=1 substitute=0 defer=0 reconsider=0 consent_block=45 procedural=4 unknown=0
+2020 not read: no cached text=10 no minutes link=5 shares its minutes=2 reader disagrees=0; stored votes not read=30 not found=1 units whose opening vote is not paired=0
+2020 roles: adoption=293 unanimous_consent=91 amend=9 substitute=0 defer=1 reconsider=0 consent_block=37 procedural=6 unknown=0
+2021 not read: no cached text=7 no minutes link=3 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2021 roles: adoption=306 unanimous_consent=43 amend=2 substitute=0 defer=1 reconsider=0 consent_block=43 procedural=21 unknown=0
+2022 not read: no cached text=5 no minutes link=4 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2022 roles: adoption=293 unanimous_consent=99 amend=0 substitute=0 defer=0 reconsider=0 consent_block=44 procedural=4 unknown=0
+2023 not read: no cached text=11 no minutes link=6 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2023 roles: adoption=68 unanimous_consent=26 amend=0 substitute=0 defer=0 reconsider=0 consent_block=10 procedural=0 unknown=0
+2024 not read: no cached text=0 no minutes link=24 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2024 roles: adoption=268 unanimous_consent=97 amend=0 substitute=0 defer=21 reconsider=0 consent_block=45 procedural=8 unknown=1
+2025 not read: no cached text=4 no minutes link=2 shares its minutes=0 reader disagrees=0; stored votes not read=0 not found=0 units whose opening vote is not paired=0
+2025 roles: adoption=293 unanimous_consent=64 amend=0 substitute=0 defer=0 reconsider=0 consent_block=46 procedural=7 unknown=0
+2026 not read: no cached text=1 no minutes link=51 shares its minutes=0 reader disagrees=0; stored votes not read=6 not found=0 units whose opening vote is not paired=0
+2026 roles: adoption=206 unanimous_consent=60 amend=1 substitute=0 defer=1 reconsider=0 consent_block=36 procedural=2 unknown=0
+
+== COPY, the 12 stored votes not found in their minutes and the one vote whose opening vote is not paired (from plan-<year>.json) ==
+2008 clip 230 (2008-09-23): votes 10716 (230-vote-6), 10717 (230-vote-7)
+2009 clip 302 (2009-05-05): vote 10297 (302-vote-9); clip 338 (2009-09-22): vote 9989 (338-vote-13)
+2010 clip 447 (2010-02-09): votes 9719 (447-vote-3), 9721 (447-vote-5)
+2013 clip 646 (2013-03-12): vote 7959 (646-vote-26); clip 687 (2013-10-01): vote 7618 (687-vote-31)
+2016 clip 985 (2016-06-28): vote 5510 (985-vote-5)
+2017 clip 1025 (2017-03-07): vote 5080 (1025-vote-5)
+2018 clip 1133 (2018-10-09): vote 4195 (1133-vote-3)
+2020 clip 1376 (2020-09-22): vote 3267 (1376-vote-4)
+2019 clip 1152 (2019-01-22): vote 4056 (1152-vote-4) is paired by text, and the vote that opened its document is not paired, so its unit_vote_id is NULL.
+Each keeps NULL in the nine columns after the apply; they are for plan birmingham-vote-rulings to list with a reason.
+
+== STAND-IN, the apply per year (21:44Z to 21:46Z; --apply --save standin/saved-<year>.json --expect <the year's to write>; each printed the year's line, 'written=<n> refused=0 saved=<path>', exit 0) ==
+2008 written=746 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2008.json
+2009 written=762 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2009.json
+2010 written=369 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2010.json
+2011 written=680 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2011.json
+2012 written=616 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2012.json
+2013 written=583 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2013.json
+2014 written=754 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2014.json
+2015 written=778 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2015.json
+2016 written=663 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2016.json
+2017 written=580 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2017.json
+2018 written=545 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2018.json
+2019 written=462 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2019.json
+2020 written=438 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2020.json
+2021 written=416 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2021.json
+2022 written=440 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2022.json
+2023 written=104 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2023.json
+2024 written=440 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2024.json
+2025 written=410 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2025.json
+2026 written=306 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/standin/saved-2026.json
+sum written=10092 refused=0
+
+== STAND-IN, the second run over all years (read-only; standin/second-run-all.txt) ==
+all meetings=854 read=824 votes=10092 paired=10092 to write=0 same=10092 number=71.0% opens=77.5% motion-only=21.3% declared=99.9% unknown=0.3% median=1231 p90=11673 max=304520 bytes=28.6MB
+not read: no cached text=3 no minutes link=15 shares its minutes=12 reader disagrees=0; stored votes not read=148 not found=0 units whose opening vote is not paired=0
+roles: adoption=6795 unanimous_consent=1940 amend=115 substitute=3 defer=233 reconsider=17 consent_block=801 procedural=159 unknown=29
+nothing written
+The second run with --apply --expect 0 on 2010 ended 'nothing written', exit 0, and wrote no save file.
+
+== STAND-IN, SELECTs after the apply (PGOPTIONS read-only) ==
+vote_role histogram of Birmingham minutes votes: adoption 6795, unanimous_consent 1940, consent_block 801, defer 233, procedural 159, NULL 148 (the votes of the 30 meetings not read), amend 115, unknown 29, reconsider 17, substitute 3.
+votes 10240, with passage 10092, with passage_reader 10092 (all 'vote_passage/2'), with unit_vote_id 2148 (every unit in the vote's own meeting), consent blocks stored capped 798, passage characters stored 28,509,821.
+A unanimous-consent pair: vote 6 (1510-vote-6, adoption) has unit_vote_id 5 (1510-vote-5, unanimous_consent), whose passage begins 'The following resolution was introduced by'.
+
+== COPY, the apply per year (21:46Z to 21:48Z; the same command on docket_pilot_links; each printed 'written=<n> refused=0 saved=copy/saved-<year>.json', exit 0) ==
+2008 written=744 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2008.json
+2009 written=762 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2009.json
+2010 written=367 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2010.json
+2011 written=680 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2011.json
+2012 written=615 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2012.json
+2013 written=583 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2013.json
+2014 written=754 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2014.json
+2015 written=776 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2015.json
+2016 written=663 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2016.json
+2017 written=578 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2017.json
+2018 written=543 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2018.json
+2019 written=461 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2019.json
+2020 written=437 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2020.json
+2021 written=416 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2021.json
+2022 written=440 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2022.json
+2023 written=104 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2023.json
+2024 written=440 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2024.json
+2025 written=410 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2025.json
+2026 written=306 refused=0 saved=/home/user/docket-pub-runs/vote-links/passages/copy/saved-2026.json
+sum written=10079 refused=0
+
+== COPY, the second run over all years (read-only; copy/second-run-all.txt) ==
+all meetings=1067 read=826 votes=10091 paired=10079 to write=0 same=10079 number=71.1% opens=77.5% motion-only=21.3% declared=99.9% unknown=0.3% median=1231 p90=11770 max=304520 bytes=28.6MB
+not read: no cached text=72 no minutes link=159 shares its minutes=10 reader disagrees=0; stored votes not read=150 not found=12 units whose opening vote is not paired=1
+roles: adoption=6782 unanimous_consent=1941 amend=115 substitute=3 defer=233 reconsider=16 consent_block=801 procedural=159 unknown=29
+nothing written
+The second run with --apply --expect 0 on 2010 ended 'nothing written', exit 0, and wrote no save file.
+
+== COPY, SELECTs after the apply (PGOPTIONS read-only) ==
+vote_role histogram of Birmingham minutes votes: adoption 6782, unanimous_consent 1941, consent_block 801, defer 233, NULL 162 (150 votes of meetings not read and the 12 not found), procedural 159, amend 115, unknown 29, reconsider 16, substitute 3.
+votes 10241, with passage 10079, with passage_reader 10079 (all 'vote_passage/2'), with unit_vote_id 2143 (every unit in the vote's own meeting), consent blocks stored capped 798, passage characters stored 28,473,060.
+A unanimous-consent pair: vote 1374 (1922-vote-2, adoption) has unit_vote_id 1373 (1922-vote-1, unanimous_consent), whose passage begins 'The following resolution was introduced by'; the 12 votes not found keep NULL in the nine columns; vote 4056 (1152-vote-4) holds its passage and role with unit_vote_id NULL.
+
+These are figures of a stand-in and of a local copy; production has not been written (the apply on production is M4's runbook, after the vote-numbers runbook).
