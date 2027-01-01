@@ -136,6 +136,13 @@ production dry run, wrote the operator three lines, and the third,
 machine (uutils coreutils 0.10.0 takes `-1` before one file and wants
 `-n 1` before two); the next session saw that in one run on two files of
 the checkout, after the operator's terminal had shown it.
+An exit status that is evidence is read from a command run with no pipe
+after it: write the output to a file (`> FILE 2>&1; echo "exit=$?"`) and
+read the file. The development machine's shell is zsh, which does not set
+bash's `PIPESTATUS`, and `$?` after a pipe is the last command's. Two
+plans' sessions piped the check and asked `PIPESTATUS`: one recorded a
+closing verify with no exit status, the other ran an eighteen-removal
+check a second time to get one.
 
 ## Write the evidence back
 
