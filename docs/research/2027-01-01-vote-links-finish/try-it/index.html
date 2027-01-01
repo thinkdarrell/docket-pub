@@ -157,8 +157,8 @@ async function load() {
       ["Linked after the apply", fmt(t.linked_after_apply), pct(t.linked_after_apply, t.all_votes) + " of " + fmt(t.all_votes) + " (from " + pct(c.linked, c.votes) + ")"],
       ["New links by rule", fmt(t.new_link), "text " + fmt(nl.text || 0) + " · case number " + fmt(nl.case_number || 0) + " · consent " + fmt(nl.consent_section || 0)],
       ["Existing links confirmed", fmt(t.confirmed), "the matcher names the same item"],
-      ["Existing links not confirmed", fmt(t.contradicted), "listed, never changed by a program; read like any other queued vote"],
-      ["To the readers", fmt(q.lines || 0), "unlinked " + fmt(q.unlinked || 0) + " · not confirmed " + fmt(q.contradicted || 0) + " · suggestions " + fmt((q.suggestion || 0) + (q.no_item_suggestion || 0))],
+      ["Existing links not confirmed", fmt(t.not_confirmed ?? t.contradicted), "no proposal " + fmt(t.unconfirmed || 0) + " · another item " + fmt(t.contradicted || 0) + " · consent set differs " + fmt(t.consent_differs || 0) + "; listed, never changed by a program"],
+      ["Rows to the readers", fmt(q.lines || 0), fmt(q.votes || 0) + " votes: unlinked " + fmt(q.unlinked || 0) + " · suggestions " + fmt((q.suggestion || 0) + (q.no_item_suggestion || 0)) + " · not confirmed " + fmt((q.unconfirmed || 0) + (q.contradicted || 0)) + " · consent items to check one by one " + fmt(q.consent_differs || 0)],
     ].map(([l, n, s2]) => `<div class="card"><div class="n">${n}</div><div class="l">${esc(l)}</div><div class="l">${esc(s2)}</div></div>`).join("");
     document.getElementById("rulenote").textContent = `Dry run of ${rr.date} at commit ${rr.commit} on the copy of the export; only the three methods the operator switched on (decision 0175) would write a link; the others suggest. ${rr.note || ""}`;
     const ur = t.unlinked_by_reason || {};

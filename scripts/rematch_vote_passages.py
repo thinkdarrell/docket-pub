@@ -12,15 +12,19 @@ directory). `--year` and `--clip` choose the archived meetings; neither means ev
 listed `held` and given no vote: kept out of the apply and the queue alike. It prints one
 line per year and one for the total,
 
-    year=2010 meetings=53 read=52 votes=405 linked_before=74 no_item_ruled=2 new_link=181 (consent_section=37 case_number=21 text=123) confirmed=70 contradicted=4 (manual=1) suggestion=33 (amount=20 cited_number=3 text+order=8 text+series=2) no_item_suggestion=12 unlinked=105 (no_candidate=61 two_or_more=18 ...) video=0 held=0 would_link=63.0%
+    year=2010 meetings=53 read=52 votes=405 linked_before=74 no_item_ruled=2 new_link=181 (consent_section=37 case_number=21 text=123) confirmed=70 unconfirmed=2 (manual=0) contradicted=1 (manual=1) consent_differs=1 (manual=0 items=12) suggestion=33 (amount=20 cited_number=3 text+order=8 text+series=2) no_item_suggestion=12 unlinked=105 (no_candidate=61 two_or_more=18 ...) video=0 held=0 would_link=63.0%
 
 where `votes` are the minutes votes read, `linked_before` those with an active link,
-`would_link` the share `linked_before` and `new_link` make together, the bracket after
-`unlinked` each reason (the matcher's, and `no_passage`, `reader_differs`, `passages_differ`,
-`no_cached_text` for a vote the rules did not reach), and then `nothing written`. `--out
-FILE` saves the whole plan as JSON, `--queue DIR` writes `queue-<year>.jsonl` (the votes left
-for a ruling: `suggestion`, `no_item_suggestion`, `unlinked`, `contradicted`) and `--figures
-FILE` saves the printed lines; each is written over.
+`would_link` the share `linked_before` and `new_link` make together, `unconfirmed`,
+`contradicted` and `consent_differs` the active links the matcher does not confirm (it
+proposes nothing; it would replace a one-to-one link; a consent vote's set differs, item by
+item, `items` the differing items), the bracket after `unlinked` each reason (the matcher's,
+and `no_passage`, `reader_differs`, `passages_differ`, `no_cached_text` for a vote the rules
+did not reach), and then `nothing written`. `--out FILE` saves the whole plan as JSON,
+`--queue DIR` writes `queue-<year>.jsonl` (the votes left for a ruling: `suggestion`,
+`no_item_suggestion`, `unlinked`, `unconfirmed`, `contradicted`, and `consent_differs` as one
+yes/no line per differing item; the printed count is the lines written) and `--figures FILE`
+saves the printed lines; each is written over.
 
     python scripts/rematch_vote_passages.py --city birmingham --cache DIR --year 2010 --apply --save FILE --expect N
     python scripts/rematch_vote_passages.py --city birmingham --plan FILE --apply --save FILE --expect N
@@ -36,7 +40,7 @@ prints `nothing to do`, or
 Exit 0; 1 for an unknown city; 2 for a file or an argument that is wrong (a cache or plan
 that is not there, a save file that exists, `--apply` without `--save` and `--expect`); 3 for
 a refused write (`--expect` not the plan's count, a meeting whose row count was not the
-planned one and was rolled back). Plan `birmingham-vote-rematch`, M2.
+planned one and was rolled back). Plan `birmingham-vote-rematch`, M2 and M2b.
 """
 
 from __future__ import annotations
@@ -128,7 +132,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"plan: {args.out}")
     if args.queue is not None:
         paths = write_queue(plan, args.queue)
-        print(f"queue: {len(paths)} files in {args.queue} ({sum(1 for line in plan['lines'] if line['state'] in ('suggestion', 'no_item_suggestion', 'unlinked', 'contradicted'))} lines)")
+        written = sum(len(path.read_text(encoding="utf-8").splitlines()) for path in paths)
+        print(f"queue: {len(paths)} files in {args.queue} ({written} lines)")
     if args.figures is not None:
         args.figures.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
         print(f"figures: {args.figures}")

@@ -1,0 +1,85 @@
+{
+ "tests": [
+  "tests/services/test_vote_passage_rematch.py"
+ ],
+ "removals": [
+  {
+   "label": "plan: a link the matcher proposes nothing for (unlinked or no_item) is unconfirmed, not contradicted",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "            elif proposal.kind != LINK:\n                state = UNCONFIRMED",
+   "replace": "            elif proposal.kind != LINK:\n                state = CONTRADICTED"
+  },
+  {
+   "label": "plan: the consent agenda's own vote (role consent_block) is consent_differs by its role alone",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "            elif (vote[\"vote_role\"] == CONSENT_BLOCK_ROLE\n                  or any(",
+   "replace": "            elif (False\n                  or any("
+  },
+  {
+   "label": "plan: a vote whose links are consent links (association_type beginning consent) is consent_differs by them alone",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "                  or any((link[\"association_type\"] or \"\").startswith(CONSENT_ASSOCIATION_PREFIX)\n                         for link in vote[\"links\"])):",
+   "replace": "                  or False):"
+  },
+  {
+   "label": "plan: a link to a row that is not among the items (a heading) is left aside in the comparison",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "            linked_rows = [link for link in vote[\"links\"] if link[\"agenda_item_id\"] in groups]",
+   "replace": "            linked_rows = list(vote[\"links\"])"
+  },
+  {
+   "label": "plan: the three lists of a consent_differs vote name their items in agenda order",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "for row in sorted(rows, key=position.__getitem__)]",
+   "replace": "for row in rows]"
+  },
+  {
+   "label": "plan: the differing items of a consent_differs vote are counted (the queue's per-item lines)",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "            counts[\"consent_differs_items\"] += len(line[\"only_in_links\"]) + len(line[\"only_in_proposal\"])",
+   "replace": "            counts[\"consent_differs_items\"] += len(line[\"only_in_links\"])"
+  },
+  {
+   "label": "plan: a manual link is counted under the state it is in, not under contradicted for all three",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "        counts[f\"{line['state']}_manual\"] += any(link[\"is_manual\"] for link in line[\"existing\"])",
+   "replace": "        counts[\"contradicted_manual\"] += any(link[\"is_manual\"] for link in line[\"existing\"])"
+  },
+  {
+   "label": "figures: the line prints the unconfirmed count as its own",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "            f\"unconfirmed={states[UNCONFIRMED]} (manual={counts['unconfirmed_manual']}) \"",
+   "replace": "            f\"unconfirmed={states[CONTRADICTED]} (manual={counts['unconfirmed_manual']}) \""
+  },
+  {
+   "label": "queue: a consent_differs vote gets one line per differing item, not one line",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "            for side, key in ((SIDE_LINKS, \"only_in_links\"), (SIDE_PROPOSAL, \"only_in_proposal\")):\n                year.extend(_queue_line(line, item, side) for item in line[key])",
+   "replace": "            year.append(_queue_line(line))"
+  },
+  {
+   "label": "queue: an item in both the links and the proposal is asked about nowhere",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "((SIDE_LINKS, \"only_in_links\"), (SIDE_PROPOSAL, \"only_in_proposal\")):",
+   "replace": "((SIDE_LINKS, \"only_in_links\"), (SIDE_PROPOSAL, \"only_in_proposal\"), (SIDE_LINKS, \"in_both\")):"
+  },
+  {
+   "label": "queue: a per-item line asks the item's printed number",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "    queued[\"asks\"] = None if item is None else item[\"printed_number\"]",
+   "replace": "    queued[\"asks\"] = None"
+  },
+  {
+   "label": "queue: a per-item line says which side its item came from",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "    queued[\"side\"] = side",
+   "replace": "    queued[\"side\"] = None"
+  },
+  {
+   "label": "queue: a per-item line's item_ids and printed_numbers are that one item's",
+   "file": "src/docket/services/vote_passage_rematch.py",
+   "find": "        queued[\"item_ids\"], queued[\"printed_numbers\"] = [item[\"item_id\"]], [item[\"printed_number\"]]",
+   "replace": "        pass"
+  }
+ ]
+}
