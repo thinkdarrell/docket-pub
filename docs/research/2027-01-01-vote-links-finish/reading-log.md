@@ -221,3 +221,191 @@ Development and held are the meeting classes of `meeting-classes.tsv`; a held ba
 | 2018 | held | 2018-held-4 | B | Opus | 39 of 39 | 2 | kept | Reader-B-opus-2018-held-4.txt | 2027-01-02 02:29 |
 | 2018 | held | 2018-held-5 | A | Sonnet | 46 | 1 | kept | Reader-A-sonnet-2018-held-5.txt | 2027-01-02 02:35 |
 | 2018 | held | 2018-held-5 | B | Opus | 46 of 46 | 3 | kept | Reader-B-opus-2018-held-5.txt | 2027-01-02 02:29 |
+
+## 2008 to 2017, and rows read again
+
+Run as workflows from 2027-01-02 05:45 UTC: reader A is Sonnet, B is Opus, C reads the rows they differ on. Each reader's report is structured: counts, times, lapses in words, and the numbers of the rows written before their minutes were looked at, answered from an item list cut short, or whose left-out middle was not read; the reports stand under `RUN/readings/reports/<reader>-<batch>.json`. Batches ending `-r` and `-v1` hold the older years' rows so named, or found by program, read again by a fresh reader of the same letter; batches ending `-u` are the 69 rows of 2018 to 2026 whose middle neither reader had opened. The merges are in the plan's Progress.
+
+| year | split | batch | reader | model | rows read | unsure | what was done | launched (UTC) |
+|---|---|---|---|---|---|---|---|---|
+| 2025 | development | 2025-dev-u | B | Opus | 3 of 3 | 0 | kept | 2027-01-02 06:32 |
+| 2025 | held | 2025-held-u | B | Opus | 13 of 13 | 0 | kept | 2027-01-02 06:33 |
+| 2024 | development | 2024-dev-u | B | Opus | 2 of 2 | 0 | kept | 2027-01-02 06:32 |
+| 2024 | held | 2024-held-u | B | Opus | 3 of 3 | 0 | kept | 2027-01-02 06:32 |
+| 2023 | held | 2023-held-u | B | Opus | 8 of 8 | 0 | kept | 2027-01-02 06:31 |
+| 2022 | held | 2022-held-u | B | Opus | 6 of 6 | 0 | kept | 2027-01-02 06:31 |
+| 2021 | held | 2021-held-u | B | Opus | 5 of 5 | 0 | kept | 2027-01-02 06:31 |
+| 2020 | development | 2020-dev-u | B | Opus | 7 of 7 | 0 | kept | 2027-01-02 06:31 |
+| 2020 | held | 2020-held-u | B | Opus | 15 of 15 | 0 | kept | 2027-01-02 06:31 |
+| 2019 | held | 2019-held-u | B | Opus | 3 of 3 | 0 | kept | 2027-01-02 06:31 |
+| 2018 | development | 2018-dev-u | B | Opus | 2 of 2 | 0 | kept | 2027-01-02 06:31 |
+| 2018 | held | 2018-held-u | B | Opus | 2 of 2 | 0 | kept | 2027-01-02 06:31 |
+| 2017 | development | 2017-dev-1 | A | Sonnet | 48 of 48 | 6 | rows it named read again: 6 | 2027-01-02 05:49 |
+| 2017 | development | 2017-dev-1 | B | Opus | 48 of 48 | 0 | kept | 2027-01-02 05:49 |
+| 2017 | development | 2017-dev-2 | A | Sonnet | 49 of 49 | 0 | rows it named read again: 1 | 2027-01-02 05:51 |
+| 2017 | development | 2017-dev-2 | B | Opus | 49 of 49 | 0 | kept | 2027-01-02 05:52 |
+| 2017 | development | 2017-dev-3 | A | Sonnet | 12 of 12 | 1 | kept | 2027-01-02 05:52 |
+| 2017 | development | 2017-dev-3 | B | Opus | 12 of 12 | 0 | kept | 2027-01-02 05:52 |
+| 2017 | development | 2017-dev-r | A | Sonnet | 10 of 10 | 0 | kept | 2027-01-02 06:26 |
+| 2017 | development | 2017-dev-v1 | A | Sonnet | no report |  |  | 2027-01-02 06:38 |
+| 2017 | held | 2017-held-1 | A | Sonnet | 42 of 42 | 1 | rows it named read again: 2 | 2027-01-02 05:45 |
+| 2017 | held | 2017-held-1 | B | Opus | 42 of 42 | 0 | kept | 2027-01-02 05:45 |
+| 2017 | held | 2017-held-2 | A | Sonnet | 50 of 50 | 11 | kept | 2027-01-02 05:45 |
+| 2017 | held | 2017-held-2 | B | Opus | 50 of 50 | 5 | rows it named read again: 2 | 2027-01-02 05:45 |
+| 2017 | held | 2017-held-3 | A | Sonnet | 44 of 44 | 4 | rows it named read again: 1 | 2027-01-02 05:45 |
+| 2017 | held | 2017-held-3 | B | Opus | 44 of 44 | 5 | kept | 2027-01-02 05:45 |
+| 2017 | held | 2017-held-4 | A | Sonnet | 29 of 29 | 0 | kept | 2027-01-02 05:45 |
+| 2017 | held | 2017-held-4 | B | Opus | 29 of 29 | 0 | kept | 2027-01-02 05:45 |
+| 2017 | held | 2017-held-r | A | Sonnet | 6 of 6 | 0 | kept | 2027-01-02 06:26 |
+| 2017 | held | 2017-held-r | B | Opus | 2 of 2 | 0 | kept | 2027-01-02 06:26 |
+| 2016 | development | 2016-dev-1 | A | Sonnet | 45 of 45 | 7 | kept | 2027-01-02 05:46 |
+| 2016 | development | 2016-dev-1 | B | Opus | 45 of 45 | 6 | kept | 2027-01-02 05:46 |
+| 2016 | development | 2016-dev-2 | A | Sonnet | 47 of 47 | 1 | rows it named read again: 3 | 2027-01-02 05:54 |
+| 2016 | development | 2016-dev-2 | B | Opus | 47 of 47 | 0 | kept | 2027-01-02 05:54 |
+| 2016 | development | 2016-dev-3 | A | Sonnet | 19 of 19 | 1 | kept | 2027-01-02 05:54 |
+| 2016 | development | 2016-dev-3 | B | Opus | 19 of 19 | 0 | kept | 2027-01-02 05:54 |
+| 2016 | development | 2016-dev-v1 | A | Sonnet | no report |  |  | 2027-01-02 06:38 |
+| 2016 | held | 2016-held-1 | A | Sonnet | 46 of 46 | 3 | rows it named read again: 4 | 2027-01-02 05:46 |
+| 2016 | held | 2016-held-1 | B | Opus | 46 of 46 | 5 | kept | 2027-01-02 05:46 |
+| 2016 | held | 2016-held-2 | A | Sonnet | 50 of 50 | 3 | kept | 2027-01-02 05:46 |
+| 2016 | held | 2016-held-2 | B | Opus | 50 of 50 | 3 | kept | 2027-01-02 05:46 |
+| 2016 | held | 2016-held-3 | A | Sonnet | 52 of 52 | 3 | kept | 2027-01-02 05:46 |
+| 2016 | held | 2016-held-3 | B | Opus | 52 of 52 | 2 | kept | 2027-01-02 05:46 |
+| 2016 | held | 2016-held-v1 | A | Sonnet | no report |  |  | 2027-01-02 06:38 |
+| 2015 | development | 2015-dev-1 | A | Sonnet | 44 of 44 | 0 | kept | 2027-01-02 05:53 |
+| 2015 | development | 2015-dev-1 | B | Opus | 44 of 44 | 0 | kept | 2027-01-02 05:53 |
+| 2015 | development | 2015-dev-2 | A | Sonnet | 50 of 50 | 3 | rows it named read again: 3 | 2027-01-02 05:53 |
+| 2015 | development | 2015-dev-2 | B | Opus | 50 of 50 | 1 | kept | 2027-01-02 05:54 |
+| 2015 | development | 2015-dev-3 | A | Sonnet | 45 of 45 | 4 | kept | 2027-01-02 05:54 |
+| 2015 | development | 2015-dev-3 | B | Opus | 45 of 45 | 2 | kept | 2027-01-02 05:54 |
+| 2015 | development | 2015-dev-4 | A | Sonnet | 25 of 25 | 0 | kept | 2027-01-02 05:58 |
+| 2015 | development | 2015-dev-4 | B | Opus | 25 of 25 | 1 | kept | 2027-01-02 06:00 |
+| 2015 | development | 2015-dev-v1 | A | Sonnet | no report |  |  | 2027-01-02 06:38 |
+| 2015 | held | 2015-held-1 | A | Sonnet | 46 of 46 | 2 | rows it named read again: 5 | 2027-01-02 05:46 |
+| 2015 | held | 2015-held-1 | B | Opus | 46 of 46 | 0 | kept | 2027-01-02 05:46 |
+| 2015 | held | 2015-held-2 | A | Sonnet | 39 of 39 | 0 | kept | 2027-01-02 05:46 |
+| 2015 | held | 2015-held-2 | B | Opus | 39 of 39 | 0 | kept | 2027-01-02 05:46 |
+| 2015 | held | 2015-held-3 | A | Sonnet | 43 of 43 | 0 | rows it named read again: 6 | 2027-01-02 05:46 |
+| 2015 | held | 2015-held-3 | B | Opus | 43 of 43 | 0 | kept | 2027-01-02 05:46 |
+| 2015 | held | 2015-held-4 | A | Sonnet | 46 of 46 | 3 | kept | 2027-01-02 05:46 |
+| 2015 | held | 2015-held-4 | B | Opus | 46 of 46 | 2 | kept | 2027-01-02 05:46 |
+| 2015 | held | 2015-held-5 | A | Sonnet | 34 of 34 | 0 | rows it named read again: 11 | 2027-01-02 05:52 |
+| 2015 | held | 2015-held-5 | B | Opus | 34 of 34 | 1 | kept | 2027-01-02 05:52 |
+| 2015 | held | 2015-held-v1 | A | Sonnet | no report |  |  | 2027-01-02 06:38 |
+| 2014 | development | 2014-dev-1 | A | Sonnet | 48 of 48 | 0 | rows it named read again: 4 | 2027-01-02 06:02 |
+| 2014 | development | 2014-dev-1 | B | Opus | 48 of 48 | 0 | kept | 2027-01-02 06:02 |
+| 2014 | development | 2014-dev-2 | A | Sonnet | 43 of 43 | 4 | rows it named read again: 24 | 2027-01-02 06:02 |
+| 2014 | development | 2014-dev-2 | B | Opus | 43 of 43 | 4 | kept | 2027-01-02 06:02 |
+| 2014 | development | 2014-dev-3 | A | Sonnet | 40 of 40 | 3 | kept | 2027-01-02 06:04 |
+| 2014 | development | 2014-dev-3 | B | Opus | 40 of 40 | 4 | kept | 2027-01-02 06:05 |
+| 2014 | development | 2014-dev-4 | A | Sonnet | 41 of 41 | 3 | kept | 2027-01-02 06:07 |
+| 2014 | development | 2014-dev-4 | B | Opus | 41 of 41 | 1 | kept | 2027-01-02 06:08 |
+| 2014 | development | 2014-dev-5 | A | Sonnet | 43 of 43 | 1 | kept | 2027-01-02 06:09 |
+| 2014 | development | 2014-dev-5 | B | Opus | 43 of 43 | 5 | kept | 2027-01-02 06:09 |
+| 2014 | development | 2014-dev-6 | A | Sonnet | 50 of 50 | 0 | rows it named read again: 2 | 2027-01-02 06:10 |
+| 2014 | development | 2014-dev-6 | B | Opus | 50 of 50 | 0 | kept | 2027-01-02 06:10 |
+| 2014 | development | 2014-dev-v1 | A | Sonnet | no report |  |  | 2027-01-02 06:38 |
+| 2014 | held | 2014-held-1 | A | Sonnet | 49 of 49 | 4 | kept | 2027-01-02 05:55 |
+| 2014 | held | 2014-held-1 | B | Opus | 49 of 49 | 0 | kept | 2027-01-02 05:55 |
+| 2014 | held | 2014-held-2 | A | Sonnet | 39 of 39 | 1 | kept | 2027-01-02 05:55 |
+| 2014 | held | 2014-held-2 | B | Opus | 39 of 39 | 0 | kept | 2027-01-02 05:55 |
+| 2014 | held | 2014-held-3 | A | Sonnet | 48 of 48 | 7 | rows it named read again: 3 | 2027-01-02 05:57 |
+| 2014 | held | 2014-held-3 | B | Opus | 48 of 48 | 1 | kept | 2027-01-02 05:57 |
+| 2014 | held | 2014-held-4 | A | Sonnet | 40 of 40 | 0 | rows it named read again: 10 | 2027-01-02 06:01 |
+| 2014 | held | 2014-held-4 | B | Opus | 40 of 40 | 1 | kept | 2027-01-02 06:01 |
+| 2014 | held | 2014-held-v1 | A | Sonnet | no report |  |  | 2027-01-02 06:38 |
+| 2013 | development | 2013-dev-1 | A | Sonnet | 49 of 49 | 0 | kept | 2027-01-02 06:02 |
+| 2013 | development | 2013-dev-1 | B | Opus | 49 of 49 | 1 | kept | 2027-01-02 06:03 |
+| 2013 | development | 2013-dev-2 | A | Sonnet | 25 of 25 | 0 | rows it named read again: 5 | 2027-01-02 06:03 |
+| 2013 | development | 2013-dev-2 | B | Opus | 25 of 25 | 0 | kept | 2027-01-02 06:04 |
+| 2013 | development | 2013-dev-r | A | Sonnet | 5 of 5 | 0 | kept | 2027-01-02 06:26 |
+| 2013 | held | 2013-held-1 | A | Sonnet | 34 of 34 | 0 | kept | 2027-01-02 05:54 |
+| 2013 | held | 2013-held-1 | B | Opus | 34 of 34 | 0 | kept | 2027-01-02 05:54 |
+| 2013 | held | 2013-held-2 | A | Sonnet | 50 of 50 | 0 | rows it named read again: 1 | 2027-01-02 05:55 |
+| 2013 | held | 2013-held-2 | B | Opus | 50 of 50 | 0 | kept | 2027-01-02 05:55 |
+| 2013 | held | 2013-held-3 | A | Sonnet | 42 of 42 | 0 | rows it named read again: 2 | 2027-01-02 05:57 |
+| 2013 | held | 2013-held-3 | B | Opus | 42 of 42 | 0 | kept | 2027-01-02 05:57 |
+| 2013 | held | 2013-held-4 | A | Sonnet | 49 of 49 | 0 | rows it named read again: 2 | 2027-01-02 05:59 |
+| 2013 | held | 2013-held-4 | B | Opus | 49 of 49 | 0 | kept | 2027-01-02 06:00 |
+| 2013 | held | 2013-held-5 | A | Sonnet | 29 of 29 | 0 | kept | 2027-01-02 06:00 |
+| 2013 | held | 2013-held-5 | B | Opus | 29 of 29 | 0 | kept | 2027-01-02 06:01 |
+| 2013 | held | 2013-held-r | A | Sonnet | 5 of 5 | 0 | kept | 2027-01-02 06:26 |
+| 2012 | development | 2012-dev-1 | A | Sonnet | 37 of 37 | 1 | kept | 2027-01-02 06:06 |
+| 2012 | development | 2012-dev-1 | B | Opus | 37 of 37 | 1 | kept | 2027-01-02 06:06 |
+| 2012 | development | 2012-dev-2 | A | Sonnet | 43 of 43 | 2 | rows it named read again: 3 | 2027-01-02 06:08 |
+| 2012 | development | 2012-dev-2 | B | Opus | 43 of 43 | 0 | kept | 2027-01-02 06:08 |
+| 2012 | development | 2012-dev-3 | A | Sonnet | 45 of 45 | 0 | kept | 2027-01-02 06:09 |
+| 2012 | development | 2012-dev-3 | B | Opus | 45 of 45 | 0 | kept | 2027-01-02 06:09 |
+| 2012 | development | 2012-dev-4 | A | Sonnet | 56 of 56 | 0 | rows it named read again: 1 | 2027-01-02 06:10 |
+| 2012 | development | 2012-dev-4 | B | Opus | 56 of 56 | 1 | kept | 2027-01-02 06:12 |
+| 2012 | held | 2012-held-1 | A | Sonnet | 40 of 40 | 0 | kept | 2027-01-02 06:00 |
+| 2012 | held | 2012-held-1 | B | Opus | 40 of 40 | 0 | kept | 2027-01-02 06:00 |
+| 2012 | held | 2012-held-2 | A | Sonnet | 49 of 49 | 4 | kept | 2027-01-02 06:01 |
+| 2012 | held | 2012-held-2 | B | Opus | 49 of 49 | 1 | kept | 2027-01-02 06:01 |
+| 2012 | held | 2012-held-3 | A | Sonnet | 43 of 43 | 0 | rows it named read again: 1 | 2027-01-02 06:01 |
+| 2012 | held | 2012-held-3 | B | Opus | 43 of 43 | 0 | kept | 2027-01-02 06:02 |
+| 2012 | held | 2012-held-4 | A | Sonnet | 51 of 51 | 0 | kept | 2027-01-02 06:02 |
+| 2012 | held | 2012-held-4 | B | Opus | 51 of 51 | 0 | kept | 2027-01-02 06:04 |
+| 2012 | held | 2012-held-v1 | A | Sonnet | no report |  |  | 2027-01-02 06:38 |
+| 2011 | development | 2011-dev-1 | A | Sonnet | 40 of 40 | 4 | kept | 2027-01-02 06:11 |
+| 2011 | development | 2011-dev-1 | B | Opus | 40 of 40 | 4 | kept | 2027-01-02 06:11 |
+| 2011 | development | 2011-dev-2 | A | Sonnet | 41 of 41 | 0 | kept | 2027-01-02 06:13 |
+| 2011 | development | 2011-dev-2 | B | Opus | 41 of 41 | 12 | kept | 2027-01-02 06:14 |
+| 2011 | development | 2011-dev-3 | A | Sonnet | 31 of 31 | 2 | kept | 2027-01-02 06:15 |
+| 2011 | development | 2011-dev-3 | B | Opus | 31 of 31 | 0 | kept | 2027-01-02 06:15 |
+| 2011 | development | 2011-dev-4 | A | Sonnet | 44 of 44 | 1 | kept | 2027-01-02 06:16 |
+| 2011 | development | 2011-dev-4 | B | Opus | 44 of 44 | 1 | kept | 2027-01-02 06:17 |
+| 2011 | development | 2011-dev-5 | A | Sonnet | 49 of 49 | 0 | rows it named read again: 1 | 2027-01-02 06:18 |
+| 2011 | development | 2011-dev-5 | B | Opus | 49 of 49 | 0 | kept | 2027-01-02 06:18 |
+| 2011 | development | 2011-dev-6 | A | Sonnet | 37 of 37 | 0 | kept | 2027-01-02 06:19 |
+| 2011 | development | 2011-dev-6 | B | Opus | 37 of 37 | 0 | kept | 2027-01-02 06:20 |
+| 2011 | development | 2011-dev-r | A | Sonnet | 1 of 1 | 0 | kept | 2027-01-02 06:26 |
+| 2011 | held | 2011-held-1 | A | Sonnet | 42 of 42 | 0 | kept | 2027-01-02 06:05 |
+| 2011 | held | 2011-held-1 | B | Opus | 42 of 42 | 0 | kept | 2027-01-02 06:05 |
+| 2011 | held | 2011-held-2 | A | Sonnet | 49 of 49 | 0 | kept | 2027-01-02 06:06 |
+| 2011 | held | 2011-held-2 | B | Opus | 49 of 49 | 0 | kept | 2027-01-02 06:07 |
+| 2011 | held | 2011-held-3 | A | Sonnet | 38 of 38 | 1 | rows it named read again: 6 | 2027-01-02 06:08 |
+| 2011 | held | 2011-held-3 | B | Opus | 38 of 38 | 0 | kept | 2027-01-02 06:09 |
+| 2011 | held | 2011-held-4 | A | Sonnet | 48 of 48 | 1 | rows it named read again: 6 | 2027-01-02 06:09 |
+| 2011 | held | 2011-held-4 | B | Opus | 48 of 48 | 1 | kept | 2027-01-02 06:11 |
+| 2011 | held | 2011-held-r | A | Sonnet | 11 of 11 | 0 | kept | 2027-01-02 06:26 |
+| 2010 | development | 2010-dev-1 | A | Sonnet | 48 of 48 | 0 | rows it named read again: 3 | 2027-01-02 06:14 |
+| 2010 | development | 2010-dev-1 | B | Opus | 48 of 48 | 2 | kept | 2027-01-02 06:15 |
+| 2010 | development | 2010-dev-2 | A | Sonnet | 46 of 46 | 4 | kept | 2027-01-02 06:15 |
+| 2010 | development | 2010-dev-2 | B | Opus | 46 of 46 | 4 | kept | 2027-01-02 06:16 |
+| 2010 | development | 2010-dev-3 | A | Sonnet | 28 of 28 | 1 | kept | 2027-01-02 06:17 |
+| 2010 | development | 2010-dev-3 | B | Opus | 28 of 28 | 9 | kept | 2027-01-02 06:17 |
+| 2010 | held | 2010-held-1 | A | Sonnet | 49 of 49 | 0 | kept | 2027-01-02 06:11 |
+| 2010 | held | 2010-held-1 | B | Opus | 49 of 49 | 0 | kept | 2027-01-02 06:12 |
+| 2010 | held | 2010-held-2 | A | Sonnet | 8 of 8 | 0 | kept | 2027-01-02 06:13 |
+| 2010 | held | 2010-held-2 | B | Opus | 8 of 8 | 0 | kept | 2027-01-02 06:14 |
+| 2009 | development | 2009-dev-1 | A | Sonnet | 49 of 49 | 2 | rows it named read again: 1 | 2027-01-02 06:21 |
+| 2009 | development | 2009-dev-1 | B | Opus | 49 of 49 | 3 | kept | 2027-01-02 06:22 |
+| 2009 | development | 2009-dev-2 | A | Sonnet | 39 of 39 | 7 | kept | 2027-01-02 06:23 |
+| 2009 | development | 2009-dev-2 | B | Opus | 39 of 39 | 1 | kept | 2027-01-02 06:23 |
+| 2009 | held | 2009-held-1 | A | Sonnet | 40 of 40 | 1 | rows it named read again: 3 | 2027-01-02 06:12 |
+| 2009 | held | 2009-held-1 | B | Opus | 40 of 40 | 2 | kept | 2027-01-02 06:13 |
+| 2009 | held | 2009-held-2 | A | Sonnet | 45 of 45 | 3 | kept | 2027-01-02 06:14 |
+| 2009 | held | 2009-held-2 | B | Opus | 45 of 45 | 5 | kept | 2027-01-02 06:15 |
+| 2009 | held | 2009-held-3 | A | Sonnet | 38 of 38 | 9 | kept | 2027-01-02 06:15 |
+| 2009 | held | 2009-held-3 | B | Opus | 38 of 38 | 5 | kept | 2027-01-02 06:16 |
+| 2009 | held | 2009-held-4 | A | Sonnet | 40 of 40 | 8 | rows it named read again: 3 | 2027-01-02 06:18 |
+| 2009 | held | 2009-held-4 | B | Opus | 40 of 40 | 3 | kept | 2027-01-02 06:18 |
+| 2009 | held | 2009-held-5 | A | Sonnet | 35 of 35 | 4 | rows it named read again: 3 | 2027-01-02 06:19 |
+| 2009 | held | 2009-held-5 | B | Opus | 35 of 35 | 6 | kept | 2027-01-02 06:20 |
+| 2008 | development | 2008-dev-1 | A | Sonnet | 37 of 37 | 4 | rows it named read again: 3 | 2027-01-02 06:25 |
+| 2008 | development | 2008-dev-1 | B | Opus | 37 of 37 | 3 | kept | 2027-01-02 06:28 |
+| 2008 | development | 2008-dev-2 | A | Sonnet | 41 of 41 | 5 | kept | 2027-01-02 06:28 |
+| 2008 | development | 2008-dev-2 | B | Opus | 41 of 41 | 1 | kept | 2027-01-02 06:28 |
+| 2008 | development | 2008-dev-3 | A | Sonnet | 41 of 41 | 4 | kept | 2027-01-02 06:28 |
+| 2008 | development | 2008-dev-3 | B | Opus | 41 of 41 | 4 | kept | 2027-01-02 06:29 |
+| 2008 | development | 2008-dev-4 | A | Sonnet | 39 of 39 | 5 | kept | 2027-01-02 06:29 |
+| 2008 | development | 2008-dev-4 | B | Opus | 39 of 39 | 11 | kept | 2027-01-02 06:31 |
+| 2008 | held | 2008-held-1 | A | Sonnet | 49 of 49 | 26 | kept | 2027-01-02 06:18 |
+| 2008 | held | 2008-held-1 | B | Opus | 49 of 49 | 20 | kept | 2027-01-02 06:20 |
+| 2008 | held | 2008-held-2 | A | Sonnet | 47 of 47 | 0 | rows it named read again: 8 | 2027-01-02 06:21 |
+| 2008 | held | 2008-held-2 | B | Opus | 47 of 47 | 0 | kept | 2027-01-02 06:22 |
+| 2008 | held | 2008-held-3 | A | Sonnet | 40 of 40 | 3 | kept | 2027-01-02 06:22 |
+| 2008 | held | 2008-held-3 | B | Opus | 40 of 40 | 1 | kept | 2027-01-02 06:22 |
+| 2008 | held | 2008-held-4 | A | Sonnet | 40 of 40 | 8 | rows it named read again: 3 | 2027-01-02 06:22 |
+| 2008 | held | 2008-held-4 | B | Opus | 40 of 40 | 6 | kept | 2027-01-02 06:23 |

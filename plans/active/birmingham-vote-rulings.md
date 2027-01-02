@@ -408,6 +408,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: a reader may be right from the two ends, and was each time here; but a row no reader read whole is not read twice. Where the middle is over 40,000 characters (a whole consent stretch) the reader takes its key lines and opens what bears on the matter.
   Date/Author: 2027-01-02 06:37 UTC, the directing session (Claude).
 
+- Decision (the second run on `held_out`, written before it): once the readings of 2008 to 2017 are merged, `score` is run a second time on `held_out`, for the plan `rematch/rules1/plan-all.json`, and the rule of 04:13 UTC decides with no further choice, for the five new rules (`text+fact`, `text+motion`, `text+body`, `amount+fund`, `text+account`) and again for `cited_number`, `text+series` and `text+order`, which now have older years to be judged on. The rates are the weighted ones, since the older unspent years hold a sample of the links. A rule with fewer than 20 right-or-wrong rows stays off whatever its rate, and rules are not pooled to reach twenty. A method on today that falls under 95% with 20 rows or more is switched off. What is switched on then goes into a last dry run, and `reserve` is opened once, for that dry run's links, by `--final`.
+  Rationale: `held_out` was scored once before, for another plan and with no rule changed from what its rows showed: the five rules were designed on development readings by a session that saw only the counts.
+  Date/Author: 2027-01-02 06:38 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
