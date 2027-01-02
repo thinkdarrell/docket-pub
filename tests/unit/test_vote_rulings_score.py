@@ -364,12 +364,13 @@ def test_the_consent_sample_judges_the_proposal_one_item_at_a_time_in_a_table_of
 def test_the_side_of_a_sample_row_is_the_plans_and_not_the_one_it_was_drawn_for(world):
     """A rule changed since the draw may take an item in or drop it: what is scored is the plan given."""
     clip = world.meeting(2024)
-    world.vote(clip, "consent_differs", "consent_section", ["8801"], "yes", asks="8801", side="links", sheet=CONSENT)
+    for _ in range(2):
+        world.vote(clip, "consent_differs", "consent_section", ["8801"], "yes", asks="8801", side="links", sheet=CONSENT)
     world.vote(clip, "consent_differs", "consent_section", ["8802"], "no", asks="8801", side="proposal", sheet=CONSENT)
     lines = world.score()
-    assert _with(lines, "item proposed all: ")[0].startswith("item proposed all: rows=1 right=1 ")
+    assert _with(lines, "item proposed all: ")[0].startswith("item proposed all: rows=2 right=2 ")
     assert _with(lines, "item left out all: ")[0].startswith("item left out all: rows=1 right=1 ")
-    assert "consent sample: rows whose side the plan has changed since the draw=2" in lines
+    assert "consent sample: rows whose side the plan has changed since the draw=3" in lines
 
 
 def test_a_one_item_row_of_a_year_batch_is_counted_and_scored_in_no_table(world):
@@ -820,10 +821,12 @@ def test_the_command_exits_2_on_a_class_or_a_commit_it_refuses_and_logs_the_comm
     _everything(world)
     world.write()
     for words in (["--class", "reserve"], ["--class", "held_out", "--final", "--seed", "s"], ["--class", "tuning", "--final"],
-                  ["--class", "spent"], [], ["--class", "held_out", "--commit", "0" * 40]):
+                  ["--class", "spent"], [], ["--class", "held_out", "--commit", "0" * 40],
+                  ["--class", "reserve", "--final", "--seed", "s", "--links", "199"]):
         assert command(*words)[0] == 2
     assert world.log() == []
-    assert command("--class", "reserve", "--final", "--seed", "s 1", "--links", "250", "--unlinked", "3")[0] == 0
+    status, printed = command("--class", "reserve", "--final", "--seed", "s 1", "--links", "250", "--unlinked", "3")
+    assert status == 0 and "\ndrawn by the seed s 1: links=36 of 36, unlinked=3 of 4\n" in printed
     (_, line) = world.log()
     assert line[4] == "s 1"
     assert line[5].startswith("vote_rulings.py score --run ") and line[5].endswith("--final --seed 's 1' --links 250 --unlinked 3")

@@ -724,7 +724,13 @@
       "replace": "        final=False, links=args.links,"
     },
     {
-      "label": "command: --links and --unlinked",
+      "label": "command: --links",
+      "file": "scripts/vote_rulings.py",
+      "find": "links=args.links, unlinked=args.unlinked, seed=args.seed)",
+      "replace": "links=None, unlinked=args.unlinked, seed=args.seed)"
+    },
+    {
+      "label": "command: --unlinked",
       "file": "scripts/vote_rulings.py",
       "find": "links=args.links, unlinked=args.unlinked, seed=args.seed)",
       "replace": "links=args.links, unlinked=None, seed=args.seed)"
