@@ -10,7 +10,8 @@ database, no network, and it writes nothing. It is a pilot's tool (plan
 three refusals of a link by words alone and the consent items the minutes dispose of otherwise
 are of plan `birmingham-vote-linking-fixes`, M2, M3 and M4, and the refusal of a link whose
 token stands after the vote of its M8; the rules of an item's matter, at the end, of the rules
-milestone of plan `birmingham-vote-rulings`); nothing in the daily path calls it, and the daily
+milestone of plan `birmingham-vote-rulings`, and the consent vote's stretch with the three
+conditions on like documents of its second); nothing in the daily path calls it, and the daily
 matcher (`docket.analysis.vote_matcher`) is not changed by it.
 
 Beside its decision, each `Proposal` reports the unit's candidates (plan `birmingham-vote-rematch`,
@@ -74,7 +75,8 @@ that names exactly one item gives the link:
   of an emergency can be held better than the contract the amount stands in. Where the
   unit's amounts so name two or more items, the one whose amount stands last in the unit's
   text is taken: matters referred with no roll call are printed before the one the roll was
-  called on;
+  called on. An amount that many items of the city print (`COMMON_AMOUNTS`: `$10,000.00`) names
+  an item only when the unit's text also holds a name of the item's own (`no_own_name`, below);
 - `case_number`: a planning or zoning case number (`ZAC2016-00012`, `SUB2010-00031`)
   likewise;
 - `cited_number`: a resolution or ordinance number the unit's text cites (`Resolution No.
@@ -110,10 +112,29 @@ nothing from order. A neighbour is a unit a token or `text` alone gave its item:
 placed by order or by the series rule is none. A unit no method names an item for is
 `unlinked`: `two_or_more` when some method named several, else `no_candidate`.
 
+An item a token named by an amount, or words alone by their lead (`text`), gives way to the one
+the rules of an item's matter name (`text+body`, `text+fact`, at the foot), where they name
+another: the votes of the unit then have that item and that method. A passage holds most of the
+words of a like item whose notes the agenda prints fewer of, and its sum stands in the budget
+ordinance that pays for it; what is the item's own stands in one.
+
 A link by words alone (`text`, `text+order`, `text+series`) is not proposed when one of the
 refusals named in `REFUSALS` takes it; they are asked in this order, and the unit is then
 `unlinked` with the refusal's name as its reason and, as its evidence, the item and what
-showed it. A link a token made is never refused by these.
+showed it. A link a token made is never refused by these, but for a common amount's (above).
+The first two are asked of the rules of an item's matter too.
+
+- `no_own_name`: the item prints names of its own and the unit's text holds none. A name is a word
+  of the item's matter begun with a capital that few items of the city print: it is not among
+  `COMMON_WORDS` (`docket.analysis.item_words`, counted by a script over the items of the
+  development meetings). It stands in a text when a word there begins with it, a plural's `s` left
+  off. A resolution from the floor that finds one event a public purpose shares forty words with
+  the agenda's resolution on another, and neither the event's name nor its place. An item that
+  prints no such name is asked for none;
+- `consent_document`: a document the consent agenda's vote adopted holds the item's matter better
+  than the unit's text does, by `TEXT_LEAD`: the item is that document, and the unit's is one like
+  it. Not asked of a unit that introduces no document, since a bare motion names an item it does
+  not print;
 
 - `thin_text`: the score of the item the link is to is under `THIN_SCORE` and the unit's text
   holds fewer than `THIN_PAIRS` of the item's own pairs. A pair is two words side by side in a
@@ -153,8 +174,8 @@ amended is read as a second document: where only it holds the token, the vote on
 amendment is left unlinked.
 
 The consent agenda's vote takes every consent item of the meeting, less each item another
-unit took (an item voted on by itself was pulled from the consent agenda), less each
-withdrawn item, and less each item the minutes dispose of otherwise (`disposed`). Method
+unit took by whatever method (an item voted on by itself was pulled from the consent agenda),
+less each withdrawn item, and less each item the minutes dispose of otherwise (`disposed`). Method
 `consent_section`; the evidence is the count of items taken and, when any were left out as
 disposed, `; disposed:` and their ids. With no consent item left it is `unlinked`, reason
 `no_consent_items` (and the evidence `disposed:` and the ids, when that is why). A vote that
@@ -183,6 +204,24 @@ from a resolution the consent agenda adopted. Not reached, and left to the vote:
 on the table or deferred by a motion printed under no heading, an item only `read by the City
 Clerk`, a heading printed inside a vote's passage, and an item under a heading whose words the
 consent agenda's long stretch also holds at the floor.
+
+The council takes up items the agenda does not mark consent with those it does, and the clerk
+prints their documents among the others, before the one roll call. They are `Proposal.stretch`,
+method `consent_stretch`, beside the vote's own proposal and no part of it, so that each method is
+judged and switched on alone; a consent vote with no consent item left is `unlinked` and may
+carry them all the same. The vote's own stretch is cut at the clerk's heading lines
+(`RESOLUTION NO. 1355-09`) into `documents`, and each document is asked which item it is, over every
+item of the meeting: the one the rules `text+body` and `text+fact` name in its words; failing
+them, the one whose own amount (none of `COMMON_AMOUNTS`) or case number the document prints and no
+other item does, when its matter's score there is at least `TEXT_FLOOR` and it is not nameless there.
+Where two items could be the one document, neither is. The items so named are the vote's, less
+each consent item (the other method's), each withdrawn item, each item another unit took, each
+item the minutes list as deferred, referred or withdrawn (its matter's score is at least
+`TEXT_FLOOR` in a disposing stretch, read up to the first document printed whole in it, for the
+minutes of 2026 print every document again behind that list), and each item whose matter another
+unit's text holds as well as the document does, to within `TEXT_LEAD`: the minutes may then hold a
+roll call of its own that no rule read. Each carries its evidence: the heading of the document
+and what named it.
 
 The rules of an item's matter are asked last, for each unit that no token and no lead by `text`
 gave an item, and what they find stands in place of what agenda order or the series rule chose.
@@ -220,7 +259,7 @@ force, in the order they are asked; the first that names an item gives the unit'
 
 None takes an item the agenda prints withdrawn, and none of the last two, nor `text+motion`, an
 item when it and the passage each print a case number, or each a series designation, and share
-none. The consent agenda's vote takes its items as if these rules were not there (`D303`).
+none, nor one whose names the passage lacks.
 """
 
 from __future__ import annotations
@@ -233,6 +272,7 @@ from fractions import Fraction
 from itertools import pairwise
 
 from docket.analysis.agenda_match import is_heading
+from docket.analysis.item_words import COMMON_AMOUNTS, COMMON_WORDS
 from docket.analysis.vote_passage import VotePassage
 
 LINK = "link"
@@ -240,6 +280,7 @@ NO_ITEM = "no_item"
 UNLINKED = "unlinked"
 
 CONSENT_SECTION = "consent_section"
+CONSENT_STRETCH = "consent_stretch"
 AMOUNT = "amount"
 CASE_NUMBER = "case_number"
 CITED_NUMBER = "cited_number"
@@ -254,7 +295,7 @@ FACT = "+fact"
 ANCHORS = (AMOUNT, CASE_NUMBER, CITED_NUMBER)
 # The rules of an item's matter that are in force, in the order a unit is asked them.
 MATTER_RULES = (TEXT + MOTION, AMOUNT + FUND, TEXT + ACCOUNT, TEXT + BODY, TEXT + FACT)
-METHODS = (CONSENT_SECTION, *ANCHORS, TEXT, *(name + ORDER for name in (*ANCHORS, TEXT)), TEXT + SERIES,
+METHODS = (CONSENT_SECTION, CONSENT_STRETCH, *ANCHORS, TEXT, *(name + ORDER for name in (*ANCHORS, TEXT)), TEXT + SERIES,
            TEXT + MOTION, AMOUNT + FUND, TEXT + ACCOUNT, TEXT + BODY, TEXT + FACT)
 
 PROCEDURAL = "procedural"
@@ -269,8 +310,10 @@ THIN_TEXT = "thin_text"
 KIND_DIFFERS = "kind_differs"
 SERIES_DIFFERS = "series_differs"
 TOKEN_AFTER_VOTE = "token_after_vote"
+NO_OWN_NAME = "no_own_name"
+CONSENT_DOCUMENT = "consent_document"
 REASONS = (PROCEDURAL, ROLE_UNKNOWN, NO_UNIT, NO_ITEMS, NO_CANDIDATE, TWO_OR_MORE, NO_CONSENT_ITEMS, CONSENT_UNIT,
-           THIN_TEXT, KIND_DIFFERS, SERIES_DIFFERS, TOKEN_AFTER_VOTE)
+           THIN_TEXT, KIND_DIFFERS, SERIES_DIFFERS, TOKEN_AFTER_VOTE, NO_OWN_NAME, CONSENT_DOCUMENT)
 
 TEXT_FLOOR = 0.5
 TEXT_LEAD = 0.15
@@ -281,7 +324,7 @@ THIN_PAIRS = 3
 # How many best-scoring items a proposal reports beside its decision; they decide nothing.
 CANDIDATES = 5
 # The refusals of a link by words alone that are in force; the module's docstring says why `kind_differs` is not.
-REFUSALS = (THIN_TEXT, SERIES_DIFFERS)
+REFUSALS = (NO_OWN_NAME, CONSENT_DOCUMENT, THIN_TEXT, SERIES_DIFFERS)
 # The refusals of a link a token made that are in force.
 ANCHOR_REFUSALS = (TOKEN_AFTER_VOTE,)
 
@@ -289,6 +332,10 @@ ANCHOR_REFUSALS = (TOKEN_AFTER_VOTE,)
 # One of the best-scoring items of a unit by the `text` rule: the item's id (the first row of its merge group),
 # its printed number, its score, and its lead over the next item (its score, when there is none).
 Candidate = namedtuple("Candidate", "item_id printed_number score lead")
+
+# An item the agenda does not mark consent whose own document the consent agenda's vote adopted: the item's id (the first row
+# of its merge group), the group's other rows, and the heading of the document with what named the item in it.
+StretchItem = namedtuple("StretchItem", "item_id other_rows evidence")
 
 
 @dataclass(frozen=True)
@@ -304,6 +351,7 @@ class Proposal:
     evidence: str | None           # the tokens, or the scores, that decided a link; of a link refused, the item and why
     reason: str | None             # a value of REASONS for `no_item` and `unlinked`, else None
     candidates: tuple[Candidate, ...] = ()   # the unit's CANDIDATES best-scoring items; none for a procedural or consent vote
+    stretch: tuple[StretchItem, ...] = ()    # of the consent agenda's vote, whatever its kind: the items by `consent_stretch`
 
 
 @dataclass(frozen=True)
@@ -315,6 +363,7 @@ class _Item:
     withdrawn: bool = False        # the agenda prints `WITHDRAWN` on one of its rows
     number: object = None          # the rows' `printed_number`, as given; None for a row with none
     matter: str = ""               # its text less its marker, the agenda's notes on it and the section after it
+    names: frozenset[str] = frozenset()   # the names its matter prints that few items of the city do
 
 
 @dataclass(frozen=True)
@@ -326,6 +375,10 @@ class _Matters:
     weight: Mapping[str, float]                  # of each word, one over the count of matters that hold it
     pairs: tuple[set[tuple[str, str]], ...]      # of each item, its matter's pairs
     own: tuple[set[tuple[str, str]], ...]        # of each item, its matter's pairs that stand in no other matter
+
+    def scores(self, text: str) -> list[float]:
+        """Of each item, the share of its matter's words a text holds, each word by its weight."""
+        return _scores(_words(text), self.words, self.weight)
 
 
 _AMOUNT_RE = re.compile(r"\$\s*(\d[\d,]*\.\d\d)(?!\d)")
@@ -378,6 +431,11 @@ _UNIT_ACCOUNTS_RE = re.compile(
 _ITEM_ACCOUNTS_RE = re.compile(
     r"\bapproving\s+the\s+(itemized|estimated|advanced)?\s*(?:employee\s+)?expense\s+accounts?\s+of\s+(?:city\s+)?employees\b",
     re.IGNORECASE)
+# A name as an item prints it, a word begun with a capital; and a note cut short at the end of an item's text (`(Subm`).
+_NAME_RE = re.compile(r"\b[A-Z][A-Za-z]+\b")
+_CUT_NOTE_RE = re.compile(r"\([^()]*\Z")
+# The heading line of a document in the consent agenda's stretch; the number may be missing (`RESOLUTION NO. ______`).
+_DOCUMENT_RE = re.compile(r"^[ \t]*(?:RESOLUTION|ORDINANCE)[ \t]+NO\.?[^\n]*$", re.MULTILINE)
 
 
 def _amounts(text: str) -> set[str]:
@@ -410,8 +468,26 @@ def _designations(text: str) -> set[str]:
     return {year + letter for year, letter in _DESIGNATION_RE.findall(text)}
 
 
+def _base(word: str) -> str:
+    """A word without a plural's `s`."""
+    return word[:-1] if len(word) > 3 and word.endswith("s") else word
+
+
+def _names(matter: str) -> frozenset[str]:
+    """The names a matter prints that few items of the city do, in small letters, without a plural's `s`."""
+    return frozenset(_base(name.lower()) for name in _NAME_RE.findall(_CUT_NOTE_RE.sub("", matter))) - COMMON_WORDS
+
+
+def _nameless(words: str, item: _Item) -> bool:
+    """Whether an item prints names of its own and a passage holds none: no word of it begins with one (a name cut short
+    at the end of the item's text, `Maintena`, begins the word)."""
+    return bool(item.names) and not any(word.startswith(tuple(item.names)) for word in _words(words))
+
+
 def _refused(score: float, words: str, item: _Item, own: set[tuple[str, str]]) -> tuple[str, str] | None:
     """Why a link by words alone of a unit's text (`words`) to `item` is not proposed, and what shows it; or None."""
+    if NO_OWN_NAME in REFUSALS and _nameless(words, item):
+        return NO_OWN_NAME, f"item {item.ids[0]}: none of {' '.join(sorted(item.names))}"
     if THIN_TEXT in REFUSALS and score < THIN_SCORE:
         shared = len(own & _pairs(words))
         if shared < THIN_PAIRS:
@@ -450,7 +526,8 @@ def _items(rows: Sequence[Mapping]) -> list[_Item]:
               text="\n".join(_row_text(row) for row in group),
               withdrawn=any(_WITHDRAWN_RE.search(f"{row.get('title') or ''}\n{_row_text(row)}") for row in group),
               number=group[0].get("printed_number"),
-              matter="\n".join(_matter(_row_text(row)) for row in group))
+              matter="\n".join(_matter(_row_text(row)) for row in group),
+              names=frozenset().union(*(_names(_matter(_row_text(row))) for row in group)))
         for place, group in enumerate(groups.values())
     ]
 
@@ -573,14 +650,15 @@ def _another_number(words: str, item: _Item) -> bool:
         (_cases(words), _cases(item.matter)), (_designations(words), _designations(item.matter))))
 
 
-def _by_matter(matters: _Matters, words: str) -> tuple[_Item, str, str] | None:
-    """The item whose matter a passage's words name: the item, `BODY` or `FACT`, and what showed it; or None."""
-    held = _pairs(words)
-    scores = _scores(_words(words), matters.words, matters.weight)
+def _by_matter(matters: _Matters, words: str, scores: Sequence[float] | None = None) -> tuple[_Item, str, str] | None:
+    """The item whose matter a passage's words name: the item, `BODY` or `FACT`, and what showed it; or None. `scores`:
+    each item's score by its matter in the passage, when it is at hand."""
+    scores = scores or matters.scores(words)
     ranked = sorted(range(len(scores)), key=lambda place: (-scores[place], place))
     top = ranked[0]
     if scores[top] < TEXT_FLOOR:
         return None
+    held = _pairs(words)
     near = [place for place in ranked if scores[top] - scores[place] < TEXT_LEAD]
     if len(near) == 1:
         # One item leads: its own pairs must stand too, `THIN_PAIRS` of them or more than half of fewer.
@@ -604,7 +682,9 @@ def _by_matter(matters: _Matters, words: str) -> tuple[_Item, str, str] | None:
         if first < SERIES_SHARE or first - second < SERIES_LEAD:
             return None
     item = matters.items[place]
-    return None if item.withdrawn or _another_number(words, item) else (item, rule, evidence)
+    if item.withdrawn or _another_number(words, item) or (NO_OWN_NAME in REFUSALS and _nameless(words, item)):
+        return None
+    return item, rule, evidence
 
 
 def _by_fund(matters: _Matters, words: str) -> tuple[_Item, str] | None:
@@ -632,6 +712,30 @@ def _accounts(pattern: re.Pattern, text: str) -> str | None:
     if not found:
         return None
     return "advance" if (found.group(1) or "").lower().startswith(("advance", "estimated")) else "expense"
+
+
+def documents(stretch: str) -> list[tuple[str, str]]:
+    """The documents the clerk prints in a stretch of the minutes: each one's heading line, and its words from that line to
+    the next heading or the end. What stands before the first heading is no document's."""
+    headings = list(_DOCUMENT_RE.finditer(stretch))
+    return [(" ".join(heading.group(0).split()), stretch[heading.start():following.start() if following else len(stretch)])
+            for heading, following in zip(headings, [*headings[1:], None])]
+
+
+def _document_item(matters: _Matters, own: Mapping[str, Sequence[set[str]]], words: str) -> tuple[int, float, str] | None:
+    """The one item a document of the consent agenda's stretch is: its place, its score there by its matter, and what named
+    it. The rules of the matter name it; failing them, an amount or a case number that no other item prints (`own`)."""
+    scores = matters.scores(words)
+    found = _by_matter(matters, words, scores)
+    if found:
+        return found[0].place, scores[found[0].place], found[2]
+    for name, held in own.items():
+        named = {place: tokens for place, tokens in _named(_TOKENS[name](words), held).items()
+                 if scores[place] >= TEXT_FLOOR and not matters.items[place].withdrawn and not _nameless(words, matters.items[place])}
+        if len(named) == 1:
+            (place, tokens), = named.items()
+            return place, scores[place], f"{' '.join(tokens)}, {scores[place]:.3f}"
+    return None
 
 
 def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Mapping]) -> list[Proposal]:
@@ -671,6 +775,19 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             holders[pair] = holders.get(pair, 0) + 1
     own_pairs = [{pair for pair in pairs if holders[pair] == 1} for pairs in item_pairs]
     opening = {vote.index: vote for vote in passages}
+    consent_units = [unit for unit in members if opening[unit].role == "consent_block"]
+
+    # The documents the consent agenda's vote adopted: of each item one of them is, its best score there, the document's
+    # heading and what named the item in it.
+    matters = _matters(agenda)
+    own_tokens = {AMOUNT: [_amounts(item.matter) - COMMON_AMOUNTS for item in agenda],
+                  CASE_NUMBER: [_cases(item.matter) for item in agenda]}
+    adopted: dict[int, dict[int, tuple[float, str]]] = {unit: {} for unit in consent_units}
+    for unit, of_unit in adopted.items():
+        for heading, document in documents(text[opening[unit].start:opening[unit].declared_end]):
+            named = _document_item(matters, own_tokens, document)
+            if named and named[1] > of_unit.get(named[0], (0.0, ""))[0]:
+                of_unit[named[0]] = named[1], f"{heading}: {named[2]}"
 
     taken: dict[int, tuple[_Item, str, str]] = {}                 # unit -> its item, the method, the evidence
     named_by: dict[int, set[str]] = {}                            # unit -> the tokens that named its item
@@ -680,15 +797,26 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
     by_words: dict[int, tuple[str, list[float]]] = {}             # unit -> its text and each item's score
     candidates: dict[int, tuple[Candidate, ...]] = {}             # unit -> its best-scoring items, reported, deciding nothing
 
+    def printed_better(unit: int, item: _Item, words: str) -> tuple[str, str] | None:
+        """Why a unit that introduces a document is not the vote on `item`: a document the consent agenda's vote adopted
+        holds the item's matter better than the unit's words do, by `TEXT_LEAD`; or None."""
+        if CONSENT_DOCUMENT not in REFUSALS or opening[unit].introductions == 0:
+            return None
+        score = matters.scores(words)[item.place]
+        for best, evidence in (of_unit[item.place] for of_unit in adopted.values() if item.place in of_unit):
+            if best - score >= TEXT_LEAD:
+                return CONSENT_DOCUMENT, f"item {item.ids[0]} at {score:.3f}, and {best:.3f} in the consent vote's {evidence}"
+        return None
+
     def by_words_alone(unit: int, place: int, method: str, evidence: str) -> tuple[_Item, str, str] | None:
         """The link by words of `unit` to the item at `place`, or None when a refusal takes it (and `refused` says why)."""
         words, scores = by_words[unit]
-        found = _refused(scores[place], words, agenda[place], own_pairs[place])
+        found = _refused(scores[place], words, agenda[place], own_pairs[place]) or printed_better(unit, agenda[place], words)
         if found:
             refused[unit] = found
             return None
         return agenda[place], method, evidence
-    consent_units = [unit for unit in members if opening[unit].role == "consent_block"]
+
     for unit in sorted(members):
         if unit in consent_units:
             continue
@@ -703,7 +831,9 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             named = _named(tokens - own if name == CITED_NUMBER else tokens, held[name])
             if name == AMOUNT:
                 named = {place: found for place, found in named.items()
-                         if held_words[place] >= TEXT_FLOOR or held_words[place] == max(held_words)}
+                         if (held_words[place] >= TEXT_FLOOR or held_words[place] == max(held_words))
+                         and not (NO_OWN_NAME in REFUSALS and COMMON_AMOUNTS.issuperset(found)
+                                  and _nameless(words, agenda[place]))}
                 if len(named) > 1:
                     last = {found.group(1).replace(",", ""): found.start() for found in _AMOUNT_RE.finditer(words)}
                     place = max(named, key=lambda place: max(last[token] for token in named[place]))
@@ -734,6 +864,13 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
                     if link:
                         series[unit] = link
 
+    # An item an amount or a lead by words named gives way to the one the rules of the matter name.
+    for unit, (item, method, _evidence) in list(taken.items()):
+        named = _by_matter(matters, unit_text(passages, text, unit)) if method in (AMOUNT, TEXT) else None
+        if named and named[0] is not item and TEXT + named[1] in MATTER_RULES:
+            taken[unit] = named[0], TEXT + named[1], named[2]
+            named_by.pop(unit, None)
+
     # Agenda order, among the items a method left and the series rule did not settle: between the
     # items of the units on either side.
     firm = sorted(taken)
@@ -755,12 +892,9 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
                     chosen[unit] = link
                 break
     taken.update(chosen)
-    # The consent agenda's vote is read against these alone: a rule of an item's matter takes nothing from it (`D303`).
-    pulled = {item.place for item, _method, _evidence in taken.values()}
 
     # The rules of an item's matter, for each unit that no token and no lead by words gave an item: what agenda
     # order or the series rule chose gives way to them.
-    matters = _matters(agenda)
     left = {unit: unit_text(passages, text, unit) for unit in members if unit not in consent_units and unit not in firm}
     accounts = {unit: _accounts(_UNIT_ACCOUNTS_RE, words) for unit, words in left.items()
                 if all(vote.role != "unanimous_consent" for vote in _unit_votes(passages, unit))}
@@ -782,7 +916,11 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             if not found:
                 named = _by_matter(matters, words)
                 found = named and TEXT + named[1] in MATTER_RULES and (named[0], TEXT + named[1], named[2])
-        if found:
+        why = found and printed_better(unit, found[0], words)
+        if why:
+            taken.pop(unit, None)
+            refused[unit] = why
+        elif found:
             taken[unit] = found
 
     for unit, votes in members.items():
@@ -801,8 +939,15 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             else:
                 settle(vote, UNLINKED, TWO_OR_MORE if unit in several else NO_CANDIDATE)
 
+    # An item another unit took was pulled from the consent agenda, by whatever method.
+    pulled = {item.place for item, _method, _evidence in taken.values()}
     block = [item for item in agenda if item.consent and not item.withdrawn and item.place not in pulled]
-    disposing = [_scores(_words(stretch), item_words, weight) for stretch in disposing_stretches(passages, text)]
+    stretches = disposing_stretches(passages, text)
+    disposing = [_scores(_words(stretch), item_words, weight) for stretch in stretches]
+    # What the minutes list under a heading of disposition, before the first document printed whole after it; and the
+    # words of every roll call but the consent agenda's: both by the items' matter.
+    listed = [matters.scores(_DOCUMENT_RE.split(stretch, maxsplit=1)[0]) for stretch in stretches]
+    rolls = [matters.scores(unit_text(passages, text, unit)) for unit in members if unit not in consent_units]
     for unit in consent_units:
         for vote in members[unit]:
             if vote.index != unit:
@@ -813,6 +958,12 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             disposed = [item for item in block
                         if own[item.place] < TEXT_FLOOR and any(scores[item.place] >= TEXT_FLOOR for scores in disposing)]
             kept = [item for item in block if item not in disposed]
+            stretch = tuple(
+                StretchItem(item_id=agenda[place].ids[0], other_rows=agenda[place].ids[1:], evidence=evidence)
+                for place, (score, evidence) in sorted(adopted[unit].items())
+                if not agenda[place].consent and place not in pulled
+                and not any(scores[place] >= TEXT_FLOOR for scores in listed)
+                and not any(score - scores[place] < TEXT_LEAD for scores in rolls))
             why = "disposed: " + " ".join(str(item.ids[0]) for item in disposed) if disposed else None
             if not kept:
                 settle(vote, UNLINKED, NO_CONSENT_ITEMS, why=why)
@@ -823,6 +974,7 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
                     other_rows=tuple(row for item in kept for row in item.ids[1:]),
                     method=CONSENT_SECTION, evidence=f"{len(kept)} consent items" + (f"; {why}" if why else ""),
                     reason=None)
+            proposals[vote.index] = replace(proposals[vote.index], stretch=stretch)
     # The candidates, beside every decision of a vote whose unit the text rule scored. A procedural vote has
     # no unit (the reader gives it -1), so it carries none, as the consent agenda's vote does.
     return [replace(proposal, candidates=candidates[proposal.unit]) if proposal.unit in candidates else proposal

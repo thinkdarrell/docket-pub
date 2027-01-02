@@ -40,6 +40,7 @@ from tests.services.test_no_vote_items import seeded as no_vote_seeded  # noqa: 
 from tests.services.test_vote_passage_rematch import (  # noqa: F401  (seeded is a fixture)
     CASE_ITEM,
     CASE_VOTE,
+    CONSENT_VOTE,
     OTHER_ITEM,
     SLUG,
     _link_count,
@@ -94,6 +95,7 @@ NO_VOTE_LINES = [
 YEAR_980 = "2016"
 NEW_LINK_980 = "12"      # the dry run's new_link for the seeded meeting: vote 1, seven amount and four text votes
 ROWS_980 = 12            # the rows the apply writes, one a vote
+DAILY_980 = 68           # the links the daily matcher gives the consent vote the rematch leaves: its marked items, one pair hidden
 # The queue lines of the seeded year: 1 no_item_suggestion, 5 unlinked, 1 contradicted, and the consent vote's 74 items one by one.
 QUEUE_980 = 81
 
@@ -246,12 +248,17 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     assert "linked=14 (53.8%)" in checked_after and "an active link that carries a reason=0" in checked_after
     assert any(line.startswith(f"{YEAR_980}: votes=23 linked=14 ") for line in checked_after)
 
-    # Step 6: the matching run by hand, then the check: the daily matcher moves nothing of the rematch's.
+    # Step 6: the matching run by hand, then the check: the daily matcher moves nothing of the rematch's, and links the
+    # one vote here the rematch leaves to it, the consent agenda's (`consent_section` is off, decision `0188`).
     status, out = run(matching, writes=True)
     assert status == 0 and any(line.startswith("Matched across ") for line in out)
-    assert _link_count() == before + ROWS_980
+    of_the_consent_vote = [link for link in _links_of(s["votes"][CONSENT_VOTE]) if link["is_active"]]
+    assert len(of_the_consent_vote) == DAILY_980 and not any(
+        link["match_method"].startswith("passage_") for link in of_the_consent_vote)
+    assert _link_count() == before + ROWS_980 + DAILY_980
     assert all(row["is_active"] for row in _active_rows(save_path))
-    assert run(check_morning) == (0, checked_after)
+    status, morning = run(check_morning)
+    assert status == 0 and morning[-1] == "check: ok" and "linked=15 (57.7%)" in morning
 
     # The undo, from the save file: every saved row but the one the operator locked as manual meanwhile is
     # hidden with the reason migration 056 admits (a link another writer made on one of the votes is not a
@@ -267,7 +274,7 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
                     (s["votes"][12], s["items"][OTHER_ITEM]))
     assert _undo(save_path) == ROWS_980 - 1
     rows = _active_rows(save_path)
-    assert len(rows) == ROWS_980 and _link_count() == before + ROWS_980 + 1
+    assert len(rows) == ROWS_980 and _link_count() == before + ROWS_980 + DAILY_980 + 1
     (kept,) = [row for row in rows if row["is_manual"]]
     assert (kept["vote_id"], kept["is_active"], kept["deactivated_reason"]) == (s["votes"][CASE_VOTE], True, None)
     assert all(not row["is_active"] and row["deactivated_reason"] == "rematch_undo"
@@ -276,14 +283,14 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     monkeypatch.setenv("PGOPTIONS", READ_ONLY)
     status, checked_undone = run(check_after)
     assert status == 0 and checked_undone[-1] == "check: ok"
-    assert "linked=4 (15.4%)" in checked_undone and "an active link that carries a reason=0" in checked_undone
+    assert "linked=5 (19.2%)" in checked_undone and "an active link that carries a reason=0" in checked_undone
     status, out = run(dry_run)
     assert status == 0 and out[-1] == "nothing written"
-    assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=4 no_item_ruled=1 "
-                             "new_link=0 (amount=0 case_number=0 text=0) confirmed=2 ")
-    # Eleven of the twelve votes undone have no active pair left, and join the vote whose only pair was
+    assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=5 no_item_ruled=1 "
+                             "new_link=0 (amount=0 case_number=0 text=0) confirmed=3 ")
+    # Ten of the eleven votes undone have no active pair left, and join the vote whose only pair was
     # seeded hidden; the fifth keeps the other writer's link and reads contradicted.
-    assert " contradicted=2 " in out[0] and " hidden_pair=12" in out[0]
+    assert " contradicted=2 " in out[0] and " hidden_pair=11" in out[0]
     assert [link["is_manual"] for link in _links_of(s["votes"][CASE_VOTE])] == [True]
     assert sorted((link["match_method"], link["is_active"]) for link in _links_of(s["votes"][12])) == [
         ("passage_text", False), ("text_similarity", True)]

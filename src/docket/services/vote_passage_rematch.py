@@ -5,11 +5,17 @@ The matcher is `docket.analysis.vote_item_match.propose_links`, pure and pinned 
 items, it proposes for each vote a link by one of its methods, no item, or unlinked with a
 reason, and reports the unit's best-scoring candidates beside its decision. This service
 decides what is done with a proposal. `METHODS_ON` names the methods whose links the apply
-writes: `consent_section`, `case_number` and `text`, the three the operator switched on (196 of
-200 right in the blind reading of 2026-12-29), and `amount`, switched on by decision `0186` (103
-of 104 right on the sealed readings of 2027-01-02). A link by any other method is a suggestion
-for the reader of plan `birmingham-vote-rulings`, and no vote is marked "no item" on the
-matcher's word. `CONFIDENCE` is the measured rate each method's link is written with.
+writes: `case_number` and `text`, which the operator switched on (decision `0175`), and `amount`,
+switched on by decision `0186` (103 of 104 right on the sealed readings of 2027-01-02).
+`consent_section`, the third the operator had switched on, is off since decision `0188`. A link by
+any other method is a suggestion for the reader of plan `birmingham-vote-rulings`, and no vote is
+marked "no item" on the matcher's word. `CONFIDENCE` is the measured rate each method's link is
+written with.
+
+The consent agenda's vote is one to many and has two methods (`CONSENT_METHODS`; decision `0189`):
+`consent_section`, the items the agenda marks consent, and `consent_stretch`, the items it does not
+mark whose documents the vote's stretch of the minutes prints. Its line names every item of both,
+each beside its own method, and a method is switched on for its own items alone.
 
 `items_of(cur, meeting_ids)` gives each meeting's rows of `agenda_items` that are not headings
 in the shape `propose_links` wants, by the rule of `list_items` in
@@ -39,20 +45,28 @@ by `propose_links`.
 
 Each vote's line holds `vote_id`, `clip`, `meeting_date`, `index` (the vote's place among the
 passages; None where it was not paired), `role` (`vote_role`), `unit_vote_id`, `state`,
-`method`, `item_ids`, `printed_numbers` (of `item_ids`), `evidence`, `reason`, `candidates`
+`method` (of a consent vote, the first of its items' methods that is switched on, else the first),
+`item_ids`, `printed_numbers` and `item_methods` (of `item_ids`, in their order: the printed number
+of each and the method that proposes it, the line's own but for the items of a consent vote by
+`consent_stretch`, which stand last), `evidence`, `reason`, `candidates`
 (the unit's five best-scoring items, each `{"item_id", "printed_number", "score", "lead"}`),
 `neighbours` (`{"before", "after"}`: the items, each `{"item_id", "printed_number"}`, of the
 nearest unit before and after in the minutes that has items: its active links, or the link
 this run would write), `existing` (the active links: `{"item_id", "method", "is_manual"}`),
-and, filled for a `consent_differs` vote and empty otherwise, `only_in_links`,
+and, filled for a `consent_differs` vote and for every vote with a proposal by a consent method,
+and empty otherwise, `only_in_links`,
 `only_in_proposal` and `in_both` (each a list of `{"item_id", "printed_number"}`, in agenda
 order: the comparison of the links with the proposal item by item, rows of one printed
 number read as one item, named by the linked row on the links' side and in both and by the
-proposal's row on its side). The state is one of `STATES`: `no_item_ruled` (the vote has a
+proposal's row on its side, where an entry also holds the item's `method` and, of an item by
+`consent_stretch`, its `evidence`; a pair whose row is hidden is in none of the three). The state is
+one of `STATES`: `no_item_ruled` (the vote has a
 `no_item_reason`, which is the line's `reason`; nothing is proposed); `confirmed` (an active
 link, and the proposal names the same items, rows of one printed number read as one item, a
 pair whose row is hidden left out of the proposal, and a link to a row that is not among the
-items, a heading, left out of the links); `unconfirmed` (an active link, and the proposal is
+items, a heading, left out of the links; an item only `consent_stretch` proposes may be missing
+from the links, so that a method switched off unsettles no vote: it is in `only_in_proposal` and
+asked about in the queue, and a link to one is confirmed by it); `unconfirmed` (an active link, and the proposal is
 `unlinked` or `no_item`: the matcher proposes nothing, and the line carries `existing` and the
 matcher's `reason`); `consent_differs` (an active link, a proposal of other items, and the vote
 is the consent agenda's (`vote_role` `consent_block`) or its links are consent links
@@ -61,7 +75,8 @@ the three lists above); `contradicted` (an active link and a proposal of other i
 of the two: a one-to-one link the matcher would replace, by a method switched on or off; the
 line carries the proposal and `existing`); in each of the three a manual link is included,
 and `existing` says it is manual; `new_link` (no active link; a link by a method in
-`METHODS_ON`); `suggestion` (no active link; a link by another method); `no_item_suggestion`
+`METHODS_ON`, of a consent vote one of whose items' methods is there); `suggestion` (no active
+link; a link by another method); `no_item_suggestion`
 (no active link; `no_item`); `unlinked` (the proposal is `unlinked`, or the rules did not
 reach the vote, with the reason; a vote the rules did not reach keeps its links in
 `existing`). A `new_link` whose every pair
@@ -75,14 +90,16 @@ stands, and the apply leaves those pairs alone. The plan is `{"slug",
 meeting in date order, `state` one of `read`, `held`, `no items`, `no cached text`,
 `passages differ`, and `writes` the rows the apply would insert for the meeting's `new_link`
 votes (`vote_id`, `item_ids`, `method`, `match_method`, `association_type`, `confidence`,
-`excerpt_context`, and the `passage_reader`, `passage_start`, `passage_end` the row held);
+`excerpt_context`, and the `passage_reader`, `passage_start`, `passage_end` the row held; one for
+each method switched on, with the items that are its own, so that a consent vote may have two);
 `lines` every vote's line in the meetings' order then the minutes' order; `years` the counts
 of each year (a string key) and `counts` their sums: `meetings`, `read`, `votes` (the lines),
 `linked_before` (votes with an active link), `video`, `held` (meetings), `states` (each of
 `STATES`), `new_link_by_method`, `suggestion_by_method`, `unconfirmed_manual`,
 `contradicted_manual` and `consent_differs_manual` (the votes of each state with a manual
-link), `consent_differs_items` (the differing items of the `consent_differs` votes: the lines
-the queue gives them), `unlinked_by_reason`, `new_rows` (the link rows the apply would insert)
+link), `consent_differs_items` (the differing items of the `consent_differs` votes, those by
+`consent_stretch` left out), `stretch_items` (the items `consent_stretch` proposes that are not
+linked, of votes in every state), `unlinked_by_reason`, `new_rows` (the link rows the apply would insert)
 and `would_link`, the share of `votes` that `linked_before` and `new_link` make, as a
 percentage with one decimal. `figures_line(label, counts)` is the one line the script prints
 for a year and for the total. An unknown city raises ValueError; nothing is written.
@@ -90,11 +107,16 @@ for a year and for the total. An unknown city raises ValueError; nothing is writ
 `write_queue(plan, queue_dir)` writes `queue-<year>.jsonl` for every year of the plan, in the
 plan's order, for every vote whose state is in `QUEUE_STATES` (`suggestion`,
 `no_item_suggestion`, `unlinked`, `unconfirmed`, `contradicted`, `consent_differs`): the
-`LINE_KEYS` above in order and then `asks` and `side` (`QUEUE_KEYS`). A `consent_differs` vote
-gets one line per item of `only_in_links` and of `only_in_proposal` (an item in both is asked
+`LINE_KEYS` above in order and then `asks` and `side` (`QUEUE_KEYS`). A vote whose links and
+proposal are compared item by item, whatever its state, gets one line per item of `only_in_links`
+and of `only_in_proposal`, less the items the apply would write (an item in both is asked
 about nowhere), the line the vote's with `item_ids` and `printed_numbers` that one item's,
-`asks` its printed number (the reader's row asks `yes` or `no` about it) and `side` `links`
-or `proposal`, which says whether a `yes` confirms the existing link or proposes one; every
+`asks` its printed number (the reader's row asks `yes` or `no` about it), `side` `links`
+or `proposal`, which says whether a `yes` confirms the existing link or proposes one, `state`
+`consent_differs` whatever the vote's own is, since that is the state whose lines are so read,
+and, on the proposal's side, `method`, `item_methods` and `evidence` the item's own: the lines by
+`consent_stretch` are told from those by `consent_section` by their `method`. So a consent vote with no
+link is asked about by its items and never which one item it is on. Every
 other queued vote gets one line with `asks` and `side` None. Returns the paths; a year with
 nothing left gets an empty file. The files are written over.
 
@@ -117,14 +139,17 @@ meetings go on. A vote that gained an active link or a ruling between the plan a
 counted `skipped`. The outcome is `written` when a row was written, else `refused` when a
 meeting was, else `nothing to do`; in the last two the save file is removed, since it would
 describe a write that was not made. The
-columns written: `association_type` `consent_named` for a `consent_section` link and
+columns written: `association_type` `consent_named` for a link by either consent method and
 `explicit` otherwise, `match_method` `passage_<method>`, `match_confidence` from
 `CONFIDENCE`, `excerpt_context` the method's evidence and the motion's words cut at
 `EXCERPT_MAX`, `provisional` FALSE, `is_manual` FALSE, `is_active` TRUE. Returns `{"slug",
 "outcome", "planned_votes", "planned_rows", "written_rows", "written_votes", "hidden",
 "skipped", "refused", "meetings", "save_path"}`. A second run over the same plan finds every
-planned vote linked and is `nothing to do`. Plan `birmingham-vote-rematch`, M2; the three
-states of a link the matcher does not confirm and the queue's per-item lines are its M2b.
+planned vote linked and is `nothing to do`. A vote with an active link is written nothing, so a
+consent vote that has its marked items is not given those of its stretch by switching
+`consent_stretch` on (`D304`). Plan `birmingham-vote-rematch`, M2; the three
+states of a link the matcher does not confirm and the queue's per-item lines are its M2b; the two
+methods of a consent vote are of plan `birmingham-vote-rulings`, its second rules milestone.
 """
 
 from __future__ import annotations
@@ -141,12 +166,13 @@ from docket.analysis.vote_item_match import (
     AMOUNT,
     CASE_NUMBER,
     CONSENT_SECTION,
-    LINK,
+    CONSENT_STRETCH,
     METHODS,
     NO_ITEM,
     NO_ITEMS,
     REASONS,
     TEXT,
+    Proposal,
     propose_links,
 )
 from docket.analysis.vote_passage import READER_VERSION, read_passages
@@ -161,10 +187,13 @@ from docket.services.heading_links import (
 from docket.services.vote_pilot import _place
 
 # The methods whose links the apply writes; every other method's link is a suggestion.
-METHODS_ON = frozenset({CONSENT_SECTION, AMOUNT, CASE_NUMBER, TEXT})
-# The measured rate of each method switched on, written as `match_confidence`: 97 of 100, 40 of 40 and 59 of 60 (decision
-# `0175`); `amount` 140 of 144, its two blind readings together (decision `0186`: 37 of 40, then 103 of 104).
-CONFIDENCE = {CONSENT_SECTION: 0.97, AMOUNT: 0.97, CASE_NUMBER: 0.99, TEXT: 0.98}
+METHODS_ON = frozenset({AMOUNT, CASE_NUMBER, TEXT})
+# The measured rate of each method switched on, written as `match_confidence`: `case_number` 40 of 40 and `text` 59 of 60
+# (decision `0175`); `amount` 140 of 144, its two blind readings together (decision `0186`: 37 of 40, then 103 of 104).
+CONFIDENCE = {AMOUNT: 0.97, CASE_NUMBER: 0.99, TEXT: 0.98}
+# The two methods that give the consent agenda's vote its items, each item its own: the marked items, and the items the
+# agenda does not mark whose documents the vote's stretch prints.
+CONSENT_METHODS = frozenset({CONSENT_SECTION, CONSENT_STRETCH})
 
 NO_ITEM_RULED = "no_item_ruled"
 CONFIRMED = "confirmed"
@@ -205,7 +234,7 @@ MEETING_NO_TEXT = "no cached text"
 MEETING_PASSAGES_DIFFER = "passages differ"
 
 LINE_KEYS = ("vote_id", "clip", "meeting_date", "index", "role", "unit_vote_id", "state", "method", "item_ids",
-             "printed_numbers", "evidence", "reason", "candidates", "neighbours", "existing",
+             "printed_numbers", "item_methods", "evidence", "reason", "candidates", "neighbours", "existing",
              "only_in_links", "only_in_proposal", "in_both")
 QUEUE_KEYS = (*LINE_KEYS, "asks", "side")
 WRITE_KEYS = ("vote_id", "item_ids", "method", "match_method", "association_type", "confidence", "excerpt_context",
@@ -278,6 +307,7 @@ def _new_counts() -> dict:
         "new_link_by_method": {method: 0 for method in METHODS if method in METHODS_ON},
         "suggestion_by_method": {method: 0 for method in METHODS if method not in METHODS_ON},
         "unconfirmed_manual": 0, "contradicted_manual": 0, "consent_differs_manual": 0, "consent_differs_items": 0,
+        "stretch_items": 0,
         "unlinked_by_reason": {reason: 0 for reason in (*REASONS, *STATE_REASONS)},
         "new_rows": 0, "would_link": None,
     }
@@ -287,15 +317,17 @@ def _count(counts: dict, line: dict) -> None:
     counts["votes"] += 1
     counts["linked_before"] += bool(line["existing"])
     counts["states"][line["state"]] += 1
+    counts["stretch_items"] += sum(item["method"] == CONSENT_STRETCH for item in line["only_in_proposal"])
     if line["state"] == NEW_LINK:
         counts["new_link_by_method"][line["method"]] += 1
-        counts["new_rows"] += len(line["item_ids"])
+        counts["new_rows"] += sum(method in METHODS_ON for method in line["item_methods"])
     elif line["state"] == SUGGESTION:
         counts["suggestion_by_method"][line["method"]] += 1
     elif line["state"] in NOT_CONFIRMED:
         counts[f"{line['state']}_manual"] += any(link["is_manual"] for link in line["existing"])
         if line["state"] == CONSENT_DIFFERS:
-            counts["consent_differs_items"] += len(line["only_in_links"]) + len(line["only_in_proposal"])
+            counts["consent_differs_items"] += len(line["only_in_links"]) + sum(
+                item["method"] != CONSENT_STRETCH for item in line["only_in_proposal"])
     elif line["state"] == UNLINKED:
         counts["unlinked_by_reason"][line["reason"]] += 1
 
@@ -330,7 +362,7 @@ def figures_line(label: str, counts: dict) -> str:
             f"unconfirmed={states[UNCONFIRMED]} (manual={counts['unconfirmed_manual']}) "
             f"contradicted={states[CONTRADICTED]} (manual={counts['contradicted_manual']}) "
             f"consent_differs={states[CONSENT_DIFFERS]} (manual={counts['consent_differs_manual']} "
-            f"items={counts['consent_differs_items']}) "
+            f"items={counts['consent_differs_items']}) stretch_items={counts['stretch_items']} "
             f"suggestion={states[SUGGESTION]}" + (f" ({off})" if off else "") +
             f" no_item_suggestion={states[NO_ITEM_SUGGESTION]} unlinked={states[UNLINKED]}" +
             (f" ({reasons})" if reasons else "") +
@@ -338,13 +370,14 @@ def figures_line(label: str, counts: dict) -> str:
 
 
 def _line(vote: dict, meeting: dict, *, index=None, state: str, method=None, item_ids=(), evidence=None,
-          reason=None, candidates=(), numbers: dict | None = None, differs: dict | None = None) -> dict:
+          reason=None, candidates=(), numbers: dict | None = None, differs: dict | None = None, item_methods=None) -> dict:
     numbers = numbers or {}
     differs = differs or {}
     return {
         "vote_id": vote["id"], "clip": meeting["clip"], "meeting_date": meeting["meeting_date"], "index": index,
         "role": vote["vote_role"], "unit_vote_id": vote.get("unit_vote_id"), "state": state, "method": method,
         "item_ids": list(item_ids), "printed_numbers": [numbers.get(item_id) for item_id in item_ids],
+        "item_methods": [method] * len(item_ids) if item_methods is None else list(item_methods),
         "evidence": evidence, "reason": reason, "candidates": [candidate._asdict() for candidate in candidates],
         "neighbours": {"before": [], "after": []},
         "existing": [{"item_id": link["agenda_item_id"], "method": link["match_method"], "is_manual": link["is_manual"]}
@@ -354,12 +387,13 @@ def _line(vote: dict, meeting: dict, *, index=None, state: str, method=None, ite
     }
 
 
-def _differs(proposed: set[frozenset[int]], linked_rows: Sequence[dict], proposal_item_ids: Sequence[int],
-             groups: dict[int, frozenset[int]], items: Sequence[dict]) -> dict:
+def _differs(proposed: dict[frozenset[int], tuple[str, str | None]], linked_rows: Sequence[dict],
+             proposal_item_ids: Sequence[int], groups: dict[int, frozenset[int]], items: Sequence[dict]) -> dict:
     """The comparison of a vote's links with its proposal item by item: `only_in_links`, `only_in_proposal`
     and `in_both`, each a list of `{"item_id", "printed_number"}` in agenda order, rows of one printed
     number read as one item. An item is named by its linked row on the links' side and in both, and by
-    the proposal's row on its side."""
+    the proposal's row on its side, where the entry also holds the `method` that proposes the item and its
+    `evidence`. `proposed` gives both for each item proposed."""
     position = {item["item_id"]: item["position"] for item in items}
     numbers = {item["item_id"]: item["printed_number"] for item in items}
     linked_row: dict[frozenset[int], int] = {}
@@ -372,7 +406,9 @@ def _differs(proposed: set[frozenset[int]], linked_rows: Sequence[dict], proposa
 
     return {
         "only_in_links": entries([row for group, row in linked_row.items() if group not in proposed]),
-        "only_in_proposal": entries([row for group, row in proposal_row.items() if group not in linked_row]),
+        "only_in_proposal": [
+            {**entry, "method": proposed[groups[entry["item_id"]]][0], "evidence": proposed[groups[entry["item_id"]]][1]}
+            for entry in entries([row for group, row in proposal_row.items() if group not in linked_row])],
         "in_both": entries([row for group, row in linked_row.items() if group in proposed]),
     }
 
@@ -383,18 +419,18 @@ def _unreached(votes: Sequence[dict], meeting: dict, reason: str) -> list[dict]:
             else _line(vote, meeting, state=UNLINKED, reason=reason) for vote in votes]
 
 
-def _write_of(vote: dict, line: dict) -> dict:
-    method = line["method"]
+def _writes_of(vote: dict, line: dict) -> list[dict]:
+    """What the apply would write for a `new_link` line: one write a method switched on, with the items that are its own."""
     motion = vote.get("motion_text") or ""
-    excerpt = f"{method}: {line['evidence'] or ''}; {motion}"[:EXCERPT_MAX]
-    return {
-        "vote_id": vote["id"], "item_ids": list(line["item_ids"]), "method": method,
+    return [{
+        "vote_id": vote["id"], "method": method,
+        "item_ids": [item_id for item_id, its in zip(line["item_ids"], line["item_methods"]) if its == method],
         "match_method": MATCH_METHOD_PREFIX + method,
-        "association_type": "consent_named" if method == CONSENT_SECTION else "explicit",
-        "confidence": CONFIDENCE[method], "excerpt_context": excerpt,
+        "association_type": "consent_named" if method in CONSENT_METHODS else "explicit",
+        "confidence": CONFIDENCE[method], "excerpt_context": f"{method}: {line['evidence'] or ''}; {motion}"[:EXCERPT_MAX],
         "passage_reader": vote["passage_reader"], "passage_start": vote["passage_start"],
         "passage_end": vote["passage_end"],
-    }
+    } for method in dict.fromkeys(line["item_methods"]) if method in METHODS_ON]
 
 
 def _neighbours(lines: list[dict], by_vote: dict[int, dict], numbers: dict) -> None:
@@ -403,7 +439,9 @@ def _neighbours(lines: list[dict], by_vote: dict[int, dict], numbers: dict) -> N
         return line["unit_vote_id"] or line["vote_id"]
 
     def items_of_line(line: dict) -> list[dict]:
-        ids = [link["item_id"] for link in line["existing"]] or (line["item_ids"] if line["state"] == NEW_LINK else [])
+        ids = [link["item_id"] for link in line["existing"]] or [
+            item_id for item_id, method in zip(line["item_ids"], line["item_methods"])
+            if line["state"] == NEW_LINK and method in METHODS_ON]
         return [{"item_id": item_id, "printed_number": numbers.get(item_id)} for item_id in ids]
 
     settled = [items_of_line(line) for line in lines]
@@ -413,6 +451,13 @@ def _neighbours(lines: list[dict], by_vote: dict[int, dict], numbers: dict) -> N
                 if unit_of(lines[other]) != unit_of(line) and settled[other]:
                     line["neighbours"][side] = settled[other]
                     break
+
+
+def _proposed_items(proposal: Proposal) -> list[tuple[int, str, str | None]]:
+    """Every item proposed for a vote, with the method that proposes it and, of an item by `consent_stretch`, its evidence:
+    the proposal's own items, then those of the consent agenda's stretch."""
+    return ([(item_id, proposal.method, None) for item_id in proposal.item_ids]
+            + [(found.item_id, CONSENT_STRETCH, found.evidence) for found in proposal.stretch])
 
 
 def _classify(meeting: dict, votes: list[dict], items: list[dict], text: str | None) -> tuple[str, list[dict]]:
@@ -448,37 +493,49 @@ def _classify(meeting: dict, votes: list[dict], items: list[dict], text: str | N
             lines.append(_line(vote, meeting, state=UNLINKED, reason=READER_DIFFERS))
             continue
         index = index_of[vote["id"]]
-        proposal, reason = proposals[index], proposals[index].reason
-        differs = None
+        proposal = proposals[index]
+        items_proposed = _proposed_items(proposal)
+        # The vote's method is the first switched on of its items' methods, else the first.
+        methods = list(dict.fromkeys(method for _item, method, _evidence in items_proposed))
+        method = next((name for name in methods if name in METHODS_ON), methods[0] if methods else None)
+        reason = None if methods else proposal.reason
+        # A pair hidden on purpose is no part of what the proposal asks for.
+        proposed = {groups.get(item_id, frozenset({item_id})): (its, evidence) for item_id, its, evidence in items_proposed
+                    if item_id not in vote["hidden"]}
+        # A link to a row that is not among the items (a heading) is left aside: the matcher never proposes one.
+        linked_rows = [link for link in vote["links"] if link["agenda_item_id"] in groups]
+        linked = {groups[link["agenda_item_id"]] for link in linked_rows}
+        # What a vote's links must hold to be confirmed: an item only `consent_stretch` proposes may be missing.
+        asked = {group for group, (its, _evidence) in proposed.items() if its != CONSENT_STRETCH}
         if vote["links"]:
-            # A pair hidden on purpose is no part of what the proposal asks for.
-            proposed = {groups.get(item_id, frozenset({item_id})) for item_id in proposal.item_ids
-                        if item_id not in vote["hidden"]}
-            # A link to a row that is not among the items (a heading) is left aside: the matcher never proposes one.
-            linked_rows = [link for link in vote["links"] if link["agenda_item_id"] in groups]
-            linked = {groups[link["agenda_item_id"]] for link in linked_rows}
-            if proposal.kind == LINK and proposed == linked:
+            if methods and asked <= linked <= set(proposed) and (linked or not proposed):
                 state = CONFIRMED
-            elif proposal.kind != LINK:
+            elif not methods:
                 state = UNCONFIRMED
             elif (vote["vote_role"] == CONSENT_BLOCK_ROLE
                   or any((link["association_type"] or "").startswith(CONSENT_ASSOCIATION_PREFIX)
                          for link in vote["links"])):
                 state = CONSENT_DIFFERS
-                differs = _differs(proposed, linked_rows, proposal.item_ids, groups, items)
             else:
                 state = CONTRADICTED
-        elif proposal.kind == LINK:
-            state = NEW_LINK if proposal.method in METHODS_ON else SUGGESTION
-            if state == NEW_LINK and all(item_id in vote["hidden"] for item_id in proposal.item_ids):
+        elif methods:
+            state = NEW_LINK if method in METHODS_ON else SUGGESTION
+            if state == NEW_LINK and all(item_id in vote["hidden"] for item_id, its, _evidence in items_proposed
+                                         if its in METHODS_ON):
                 state, reason = UNLINKED, HIDDEN_PAIR
         elif proposal.kind == NO_ITEM:
             state = NO_ITEM_SUGGESTION
         else:
             state = UNLINKED
-        lines.append(_line(vote, meeting, index=index, state=state, method=proposal.method, item_ids=proposal.item_ids,
-                           evidence=proposal.evidence, reason=reason, candidates=proposal.candidates,
-                           numbers=numbers, differs=differs))
+        # A consent vote is compared item by item in every state, any other vote only where its consent links differ.
+        differs = (_differs(proposed, linked_rows, [item_id for item_id, _its, _evidence in items_proposed], groups, items)
+                   if state == CONSENT_DIFFERS or CONSENT_METHODS & set(methods) else None)
+        found = f"{len(proposal.stretch)} items of its stretch" if proposal.stretch else None
+        lines.append(_line(vote, meeting, index=index, state=state, method=method,
+                           item_ids=[item_id for item_id, _its, _evidence in items_proposed],
+                           item_methods=[its for _item, its, _evidence in items_proposed],
+                           evidence="; ".join(filter(None, (proposal.evidence, found))) or None, reason=reason,
+                           candidates=proposal.candidates, numbers=numbers, differs=differs))
     lines.sort(key=lambda line: (line["index"] is None, line["index"] if line["index"] is not None else line["vote_id"]))
     _neighbours(lines, {vote["id"]: vote for vote in votes}, numbers)
     return READ, lines
@@ -578,7 +635,7 @@ def plan_rematch(slug: str, cache_dir: Path, *, years: Sequence[int] | None = No
             for line in lines:
                 _count(counts, line)
                 if line["state"] == NEW_LINK:
-                    entry["writes"].append(_write_of(by_id[line["vote_id"]], line))
+                    entry["writes"].extend(_writes_of(by_id[line["vote_id"]], line))
             plan["lines"].extend(lines)
         plan["meetings"].append(entry)
     plan["years"] = dict(sorted(plan["years"].items()))
@@ -593,32 +650,44 @@ def plan_rematch(slug: str, cache_dir: Path, *, years: Sequence[int] | None = No
 
 
 def _queue_line(line: dict, item: dict | None = None, side: str | None = None) -> dict:
-    """A queue line: the vote's line and `asks`, `side`; for one differing item of a `consent_differs` vote,
-    the line's `item_ids` and `printed_numbers` are that item's and `asks` its printed number."""
+    """A queue line: the vote's line and `asks`, `side`; for one item a consent vote's links and its proposal
+    differ on, the line's `item_ids` and `printed_numbers` are that item's, `asks` is its printed number, `state` is
+    `consent_differs` whatever the vote's is and, where the proposal names the item, `method`, `item_methods` and
+    `evidence` are the item's own."""
     queued = {key: line[key] for key in LINE_KEYS}
     if item is not None:
         queued["item_ids"], queued["printed_numbers"] = [item["item_id"]], [item["printed_number"]]
+        queued["state"] = CONSENT_DIFFERS
+        queued["method"] = item.get("method", line["method"])
+        queued["item_methods"] = [queued["method"]]
+        queued["evidence"] = item.get("evidence") or line["evidence"]
     queued["asks"] = None if item is None else item["printed_number"]
     queued["side"] = side
     return {key: queued[key] for key in QUEUE_KEYS}
 
 
+def _asked(line: dict) -> list[tuple[str, dict]]:
+    """The items a vote is asked about one by one, each with its side: those its links and its proposal differ on, less the
+    items the apply would write. None for a vote whose items are not compared."""
+    return ([(SIDE_LINKS, item) for item in line["only_in_links"]]
+            + [(SIDE_PROPOSAL, item) for item in line["only_in_proposal"]
+               if not (line["state"] == NEW_LINK and item["method"] in METHODS_ON)])
+
+
 def write_queue(plan: dict, queue_dir: Path) -> list[Path]:
     """One `queue-<year>.jsonl` per year of the plan with the lines whose state is in `QUEUE_STATES`, each
-    line the `QUEUE_KEYS` in order, a `consent_differs` vote as one line per differing item (the module
-    docstring); written over. Returns the paths, in year order."""
+    line the `QUEUE_KEYS` in order, and one line per item for a consent vote whose links and proposal differ
+    (the module docstring); written over. Returns the paths, in year order."""
     queue_dir = Path(queue_dir)
     queue_dir.mkdir(parents=True, exist_ok=True)
     by_year: dict[str, list[dict]] = {year: [] for year in plan["years"]}
     for line in plan["lines"]:
-        if line["state"] not in QUEUE_STATES:
-            continue
         year = by_year.setdefault(line["meeting_date"][:4], [])
-        if line["state"] == CONSENT_DIFFERS:
-            # One yes/no row per item the links and the proposal disagree on; an item in both is asked about nowhere.
-            for side, key in ((SIDE_LINKS, "only_in_links"), (SIDE_PROPOSAL, "only_in_proposal")):
-                year.extend(_queue_line(line, item, side) for item in line[key])
-        else:
+        # One yes/no row per item the links and the proposal disagree on; an item in both is asked about nowhere.
+        asked = _asked(line)
+        if asked:
+            year.extend(_queue_line(line, item, side) for side, item in asked)
+        elif line["state"] in QUEUE_STATES:
             year.append(_queue_line(line))
     paths = []
     for year in sorted(by_year):
@@ -674,6 +743,11 @@ def _standing(cur, writes: Sequence[dict], city_id: int, *, lock: bool) -> list[
     return standing
 
 
+def _votes(writes: Sequence[dict]) -> int:
+    """How many votes the writes are of: a consent vote may have two, one a method."""
+    return len({write["vote_id"] for write in writes})
+
+
 def _pairs(writes: Sequence[dict]) -> list[tuple[dict, int]]:
     return [(write, item_id) for write in writes for item_id in write["item_ids"]]
 
@@ -716,7 +790,7 @@ def apply_rematch(slug: str, plan: dict, save_path: Path, *, expect: int) -> dic
             for writes in standing.values() for write, item_id in _pairs(writes)
             if (write["vote_id"], item_id) not in existing]
     if not rows:
-        result["skipped"] = sum(len(meeting["writes"]) for meeting in with_writes)
+        result["skipped"] = sum(_votes(meeting["writes"]) for meeting in with_writes)
         return result
     with open(save_path, "x", encoding="utf-8") as handle:
         json.dump({"slug": slug, "expect": expect, "reader": READER_VERSION, "rows": rows}, handle, indent=1)
@@ -726,12 +800,12 @@ def apply_rematch(slug: str, plan: dict, save_path: Path, *, expect: int) -> dic
     result["save_path"] = save_path
 
     for meeting in with_writes:
-        entry = {"meeting_id": meeting["meeting_id"], "clip": meeting["clip"], "planned": len(meeting["writes"]),
+        entry = {"meeting_id": meeting["meeting_id"], "clip": meeting["clip"], "planned": _votes(meeting["writes"]),
                  "written_rows": 0, "written_votes": 0, "hidden": 0, "skipped": 0, "outcome": WRITTEN}
         try:
             with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
                 writes = _standing(cur, meeting["writes"], city_id, lock=True)
-                entry["skipped"] = len(meeting["writes"]) - len(writes)
+                entry["skipped"] = _votes(meeting["writes"]) - _votes(writes)
                 pairs = _pairs(writes)
                 if not pairs:
                     entry["outcome"] = NOTHING_TO_DO

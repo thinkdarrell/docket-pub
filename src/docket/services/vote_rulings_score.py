@@ -4,9 +4,10 @@ the `score` command of `scripts/vote_rulings.py`).
 
 What it reads. `RUN/readings/<year>/<split>/merged.tsv` (the readings, `read_merged`) with the keyed
 table of the same sheet, `RUN/sheets/<year>-<split>-rows.tsv` (`read_table`), for every year in which the
-class has a meeting to score; the consent sample's two files of the same split; the plan file of a
-rematch dry run (`docket.services.vote_passage_rematch`, one line per vote with its `state`, `method`
-and `printed_numbers`); and the classes file (`CLASSES`: clip, year, class, `spent`), whose class column
+class has a meeting to score; the two files of the same split of each sample of items, the consent sample and the
+stretch sample (`ITEM_SAMPLES`); the plan file of a
+rematch dry run (`docket.services.vote_passage_rematch`, one line per vote with its `state`, `method`,
+`printed_numbers`, `item_methods` and `only_in_proposal`); and the classes file (`CLASSES`: clip, year, class, `spent`), whose class column
 is checked against the arithmetic of `meeting_class` before anything else is believed. It reads no
 database and writes one thing, the log line below.
 
@@ -38,10 +39,17 @@ reach) is counted by state and scored in no table: the rules neither make its li
 
 A consent vote. The rules link the consent agenda's vote to many items, and the conventions have a
 reader answer its `which item` row with one of the items it adopted. So it is one row among the links,
-under its method, right when the item named is among the line's: that shows the set holds one right item and
-nothing about the rest. The items are judged one at a time by the consent sample's rows (`asks` a printed
-number, answered yes or no), in a table of their own: an item the plan's line holds is right on yes, an
-item it leaves out is right on no. Which of the two an item is comes from the plan given, not from the
+under its line's method, right when the item named is among those the vote is linked to or would be: that shows
+the set holds one right item and nothing about the rest. An item the rules propose beside those and do not link
+(`only`: by `consent_stretch` while it is off, decision `0189`) is no link of the vote's: a row that names one is wrong
+among the links, since the set as made lacks an item the vote adopted, and right among the suggestions, under the
+method that proposes the item. A line says how many votes' named item is linked, only proposed, or neither.
+
+The items are judged one at a time by the samples' rows (`asks` a printed
+number, answered yes or no), in tables of their own, each item under the method that proposes it: an item the plan's
+line holds is right on yes, an item it leaves out is right on no. The consent sample is drawn from the items on which
+the rules and the stored links differ, and the stretch sample from those `consent_stretch` proposes; each judges its
+own method (`SAMPLE_OF`). Which of the two sides an item is on comes from the plan given, not from the
 `side` the row was drawn for, since a rule may have changed since the draw; the rows where the two
 disagree are counted. One-item rows of the year batches are every differing item of a few votes, not a
 draw, and stand in no table.
@@ -50,13 +58,15 @@ The gate (decision `0175`'s bar): a method passes with at least `MIN_ROWS` right
 at least `METHOD_BAR`; the whole, all the links the rules make, with a rate of at least `WHOLE_BAR`. Both
 are said for both rates, and the count of rows is the right or wrong ones either way: a row that cannot be
 told measures nothing. A method's rows are its links and its suggestions together; a method switched off
-also gets the whole as it would be with its suggestions linked. `consent_section` also takes the consent
-sample's items that its lines hold (the whole does not: the sample is drawn from the items on which the
-rules and the stored links differ, not from the links).
+also gets the whole as it would be with its suggestions linked. A consent vote's row is its two methods' by the item it
+names: right for the method that proposes the item, no matter to the other, and wrong, where neither proposes it, for
+the method of the line; the whole counts every vote whose linked set lacks the item named as wrong. Each consent method
+also takes the items of its own sample that its lines hold (the whole does not: a sample is no draw from the links).
 
 Weights. A year of which only a sample of the linked votes was read has
 `RUN/sheets/<year>-held-weights.tsv`: a row number of the sheet and its chance of being drawn, tab-separated,
-with or without a header. A row weighs one over its chance, a row not named weighs 1, and rates are of
+with or without a header; the stretch sample has `RUN/sheets/stretch-sample-<split>-weights.tsv`, of either split.
+A row weighs one over its chance, a row not named weighs 1, and rates are of
 weights where counts are of rows. Every rate has Wilson's 95% interval; with unequal weights the number of
 rows it is computed on is the effective one, the square of the sum of the weights over the sum of their squares
 (Kish), which is the plain count when they are equal. Rows are taken as independent, which the rows of one
@@ -64,7 +74,8 @@ meeting are not quite, so the intervals are if anything too narrow.
 
 The final check draws from the class's rows `links` links and `unlinked` votes of the unlinked side, by
 the seed. The links are stratified by method and year: each method gets `MIN_ROWS` rows, or all it has, and
-the rest of the draw in proportion to its rows; within a method the years share in proportion, each at
+the rest of the draw in proportion to its rows, so `links` is at least `MIN_ROWS` for each method the plan makes a link
+by; within a method the years share in proportion, each at
 least one row. A drawn row's weight is multiplied by its stratum's rows over the rows drawn from it. The same
 seed, readings and plan draw the same rows. A suggestion is no part of it.
 """
@@ -78,6 +89,7 @@ import subprocess
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from fractions import Fraction
+from functools import partial
 from math import sqrt
 from pathlib import Path
 from typing import NamedTuple
@@ -85,7 +97,9 @@ from typing import NamedTuple
 from docket.services.pilot_snapshot import meeting_class
 from docket.services.vote_passage_rematch import (
     CONFIRMED,
+    CONSENT_METHODS,
     CONSENT_SECTION,
+    CONSENT_STRETCH,
     METHODS,
     NEW_LINK,
     NO_ITEM_SUGGESTION,
@@ -111,7 +125,10 @@ CLASS_COLUMNS = ("clip", "year", "class", "spent")      # the columns read; the 
 CLASS_NAMES = ("held_out", "reserve", "tuning")
 SEALED = ("held_out", "reserve")
 FINAL_CLASS = "reserve"
-CONSENT_SAMPLE = "consent-sample"
+CONSENT_SAMPLE = "consent-sample"                         # items the links and the proposals differ on, both sides
+STRETCH_SAMPLE = "stretch-sample"                         # items the method `consent_stretch` proposes
+ITEM_SAMPLES = (CONSENT_SAMPLE, STRETCH_SAMPLE)
+SAMPLE_OF = {CONSENT_SECTION: CONSENT_SAMPLE, CONSENT_STRETCH: STRETCH_SAMPLE}     # the sample that judges each
 LOG_COLUMNS = ("time", "class", "commit", "plan_sha256", "seed", "command")
 
 LINK_STATES = (CONFIRMED, NEW_LINK)
@@ -158,10 +175,16 @@ def _check_request(name: str, final: bool, links: int | None, unlinked: int | No
         return
     if not (seed or "").strip():
         raise ValueError("--final needs --seed")
-    if links is not None and links < MIN_ROWS * len(METHODS):
-        raise ValueError(f"--links is at least {MIN_ROWS * len(METHODS)}: {MIN_ROWS} for each of the {len(METHODS)} methods")
     if unlinked is not None and unlinked < 1:
         raise ValueError("--unlinked is at least 1")
+
+
+def _check_links(links: int, by_vote: dict[int, dict]) -> None:
+    """The final draw gives `MIN_ROWS` rows to each method the plan makes a link by, so it must hold them."""
+    methods = {line["method"] for line in by_vote.values() if line["state"] in LINK_STATES}
+    if links < MIN_ROWS * len(methods):
+        raise ValueError(f"--links is at least {MIN_ROWS * len(methods)}: {MIN_ROWS} for each of the {len(methods)} methods "
+                         "the plan links by")
 
 
 def _git(checkout: Path, *words: str) -> str:
@@ -186,16 +209,26 @@ def check_commit(commit: str, checkout: Path) -> str:
 
 
 def read_plan(path: Path) -> tuple[dict[int, dict], list[str]]:
-    """Of the rematch plan, each line's fields the score uses by vote id (`numbers` its printed numbers,
-    `linked` whether a stored link stands), and the methods it was made with switched on."""
+    """Of the rematch plan, each line's fields the score uses by vote id, and the methods it was made with switched on.
+    `numbers` is the line's printed numbers, each with the method that proposes it; `only` those the rules propose and
+    neither find linked nor would write, each with its method (a consent vote's items by a method switched off);
+    `linked` whether a stored link stands. A plan made before `item_methods` has the line's method for every number."""
     try:
         plan = json.loads(Path(path).read_text(encoding="utf-8"))
         methods_on = [str(method) for method in plan["methods_on"]]
-        lines = [{"vote_id": int(line["vote_id"]), "clip": str(line["clip"]), "state": line["state"], "method": line["method"],
-                  "role": line["role"], "reason": line["reason"], "linked": bool(line["existing"]),
-                  "numbers": {str(number) for number in line["printed_numbers"]}}
-                 for line in plan["lines"]]
-        if any(line["state"] not in STATES or line["method"] not in (None, *METHODS) for line in lines):
+        lines = []
+        for line in plan["lines"]:
+            numbers = [str(number) for number in line["printed_numbers"]]
+            methods = line.get("item_methods", [line["method"]] * len(numbers))
+            written = methods_on if line["state"] == NEW_LINK else ()
+            lines.append({
+                "vote_id": int(line["vote_id"]), "clip": str(line["clip"]), "state": line["state"], "method": line["method"],
+                "role": line["role"], "reason": line["reason"], "linked": bool(line["existing"]),
+                "numbers": dict(zip(numbers, methods, strict=True)),
+                "only": {str(item["printed_number"]): item["method"] for item in line["only_in_proposal"]
+                         if line["state"] in LINK_STATES and item["method"] not in written}})
+        if any(line["state"] not in STATES or not {line["method"], *line["numbers"].values()} <= {None, *METHODS}
+               for line in lines):
             raise ValueError("a state or a method the rematch does not have")
     except (ValueError, KeyError, TypeError, AttributeError):
         raise ValueError(f"{path}: not a rematch plan (lines and methods_on, as rematch_vote_passages writes them)") from None
@@ -289,9 +322,10 @@ class _Joined:
 
     def __init__(self):
         self.votes: list[Row] = []           # the which-item rows with a plan line
-        self.items: list[Row] = []           # the consent sample's one-item rows with one
+        self.items: dict[str, list[Row]] = {name: [] for name in ITEM_SAMPLES}   # each sample's one-item rows with one
         self.left_out: Counter = Counter()
-        self.no_line = self.sample_no_line = self.batch_items = 0
+        self.sample_no_line: Counter = Counter()
+        self.no_line = self.batch_items = 0
         self.read: set[int] = set()          # the votes with a which-item row
 
 
@@ -319,19 +353,19 @@ def _join(joined: _Joined, scope: Scope, name: str, path: Path, table: dict[int,
         if line is not None and line["clip"] != cells["clip"]:
             faults["plan"] += 1
             continue
-        if asks and name != CONSENT_SAMPLE:
+        if asks and name not in ITEM_SAMPLES:
             joined.batch_items += 1
             continue
         if not asks and line is not None:
             faults["twice"] += vote in joined.read
             joined.read.add(vote)
         if line is None:
-            joined.sample_no_line += bool(asks)
+            joined.sample_no_line[name] += bool(asks)
             joined.no_line += not asks
             continue
         row = Row(year=scope.clips[cells["clip"]][0], line=line, answer=answer, role=cells["role"],
                   unsure=cells["unsure"] == "yes", asks=asks, side=keyed["side"], weight=weights.get(n, Fraction(1)))
-        (joined.items if asks else joined.votes).append(row)
+        (joined.items[name] if asks else joined.votes).append(row)
     for fault, one, many in (
             ("keyed", "row that is not the keyed table's", "rows that are not the keyed table's"),
             ("answer", "row whose answer its question does not allow", "rows whose answer their question does not allow"),
@@ -344,13 +378,24 @@ def _join(joined: _Joined, scope: Scope, name: str, path: Path, table: dict[int,
 # --- the figures ----------------------------------------------------------------------------------------
 
 
-def _verdict(row: Row) -> str:
-    """A link or a suggestion against the item read; for a one-item row, the plan's holding the item or not."""
+def _method(row: Row) -> str:
+    """The method that proposes the item a row names; where the plan proposes it by none, the line's own."""
+    return row.line["numbers"].get(row.asks or row.answer) or row.line["method"] or NOTHING_PROPOSED
+
+
+def _verdict(row: Row, on: str | None = None) -> str:
+    """A link or a suggestion against the item read; for a one-item row, the plan's holding the item or not. An item the
+    rules only propose beside the links they make (`only`) is no link of the vote's, unless its method is the one given."""
     if row.unsure:
         return CANNOT_TELL
     if row.asks:
         return RIGHT if (row.asks in row.line["numbers"]) == (row.answer == "yes") else WRONG
-    return RIGHT if row.answer in row.line["numbers"] else WRONG
+    return RIGHT if row.answer in row.line["numbers"] and row.line["only"].get(row.answer, on) == on else WRONG
+
+
+def _proposed(row: Row) -> str:
+    """The same with every item the plan proposes, by a method switched on or off."""
+    return _verdict(row, _method(row))
 
 
 def _linked_by_reader(row: Row) -> str:
@@ -389,8 +434,8 @@ class _Tally:
         self.strict = _rate(right + cannot, wrong) if worse == RIGHT else _rate(right, wrong + cannot)
 
 
-def _links_line(label: str, rows: Iterable[Row]) -> str:
-    tally = _Tally(rows)
+def _links_line(label: str, rows: Iterable[Row], verdict: Callable[[Row], str] = _verdict) -> str:
+    tally = _Tally(rows, verdict)
     return (f"{label}: rows={tally.rows} right={tally.right} wrong={tally.wrong} cannot tell={tally.cannot} | "
             f"rate={tally.settled[1]} | cannot tell as wrong={tally.strict[1]}")
 
@@ -415,12 +460,19 @@ def _groups(rows: Iterable[Row], key: Callable[[Row], str], order: Sequence[str]
     return sorted(groups.items(), key=lambda group: (order.index(group[0]) if group[0] in order else len(order), group[0]))
 
 
-def _method(row: Row) -> str:
+def _own_method(row: Row) -> str:
+    """The method the line makes its links by, whatever item the row names."""
     return row.line["method"] or NOTHING_PROPOSED
 
 
-def _gate_line(label: str, rows: Sequence[Row], bar: Fraction, parts: str = "") -> str:
-    tally = _Tally(rows)
+def _only_proposed(row: Row) -> bool:
+    """Whether the rules propose the item a which-item row names beside the links they make, and do not link it."""
+    return row.answer in row.line["only"]
+
+
+def _gate_line(label: str, rows: Sequence[Row], bar: Fraction, parts: str = "",
+               verdict: Callable[[Row], str] = _verdict) -> str:
+    tally = _Tally(rows, verdict)
     settled = tally.right + tally.wrong
 
     def says(rate: tuple[Fraction | None, str]) -> str:
@@ -431,27 +483,35 @@ def _gate_line(label: str, rows: Sequence[Row], bar: Fraction, parts: str = "") 
             f"cannot tell as wrong={says(tally.strict)}")
 
 
-def _gate(links: list[Row], suggestions: list[Row], items: list[Row], methods_on: Sequence[str]) -> list[str]:
+def _gate(links: list[Row], suggestions: list[Row], items: dict[str, list[Row]], methods_on: Sequence[str]) -> list[str]:
     def settled(rows: Iterable[Row]) -> int:
         return sum(1 for row in rows if not row.unsure)
 
     lines = []
+    links_of, would = [row for row in links if not _only_proposed(row)], _would(links, suggestions)
     seen = {_method(row) for row in (*links, *suggestions)}
     for method in METHODS:
-        if method not in seen and method not in methods_on:
+        own, more = ([row for row in rows if _method(row) == method] for rows in (links_of, would))
+        sample = [row for row in items[SAMPLE_OF[method]] if row.asks in row.line["numbers"] and _method(row) == method
+                  ] if method in SAMPLE_OF else []
+        if method not in seen and method not in methods_on and not sample:
             continue
-        own, would = ([row for row in rows if _method(row) == method] for rows in (links, suggestions))
-        parts = f"links {settled(own)}, suggestions {settled(would)}"
-        sample: list[Row] = []
-        if method == CONSENT_SECTION:
-            sample = [row for row in items if _method(row) == method and row.asks in row.line["numbers"]]
-            parts += f", consent sample items {settled(sample)}"
-        lines.append(_gate_line(f"{method} ({'on' if method in methods_on else 'off'})", own + would + sample, METHOD_BAR,
-                                f" ({parts})"))
+        parts = f"links {settled(own)}, suggestions {settled(more)}"
+        if method in SAMPLE_OF:
+            parts += f", {SAMPLE_OF[method].replace('-', ' ')} items {settled(sample)}"
+        lines.append(_gate_line(f"{method} ({'on' if method in methods_on else 'off'})", own + more + sample, METHOD_BAR,
+                                f" ({parts})", _proposed))
     lines.append(_gate_line("whole", links, WHOLE_BAR))
-    for method, rows in _groups(suggestions, _method, METHODS):
-        lines.append(_gate_line(f"whole with {method} on", links + rows, WHOLE_BAR))
+    for method in METHODS:
+        if any(_method(row) == method for row in would):
+            lines.append(_gate_line(f"whole with {method} on", links + [row for row in suggestions if _method(row) == method],
+                                    WHOLE_BAR, verdict=partial(_verdict, on=method)))
     return lines
+
+
+def _would(links: Iterable[Row], suggestions: Iterable[Row]) -> list[Row]:
+    """What the rules only propose: the suggestions, and the consent votes linked whose named item they do not link."""
+    return [*suggestions, *(row for row in links if _only_proposed(row))]
 
 
 # --- the final draw --------------------------------------------------------------------------------------
@@ -476,7 +536,7 @@ def _draw(rows: Sequence[Row], count: int, seed: str) -> list[Row]:
 
 
 def _draw_links(links: Sequence[Row], total: int, seed: str) -> list[Row]:
-    methods = dict(_groups(links, _method, METHODS))
+    methods = dict(_groups(links, _own_method, METHODS))
     drawn = []
     for method, share in allocate({name: len(rows) for name, rows in methods.items()}, total, MIN_ROWS).items():
         years = dict(_groups(methods[method], lambda row: row.year))
@@ -498,16 +558,19 @@ def score(run: Path, plan: Path, name: str, *, commit: str, command: str, final:
     _check_request(name, final, links, unlinked, seed)
     head = check_commit(commit, Path(checkout or CHECKOUT))
     by_vote, methods_on = read_plan(plan)
+    if final:
+        _check_links(FINAL_LINKS if links is None else links, by_vote)
     plan_sha256 = _sha256(plan)
     scope = Scope(Path(classes or CLASSES), name)
 
     found = [year for year in scope.open_years if _merged_path(run, year, scope.split).is_file()]
-    sample = [CONSENT_SAMPLE] if _merged_path(run, CONSENT_SAMPLE, scope.split).is_file() else []
+    sample = [name for name in ITEM_SAMPLES if _merged_path(run, name, scope.split).is_file()]
     if not found and not sample:
         raise ValueError(f"{run}: no merged table of class {name}")
     tables = {sheet: _parsed(read_table, sheet_paths(run, sheet, scope.split)[1]) for sheet in found + sample}
-    weights = {year: _read_weights(path, tables[year]) for year in found
-               if scope.sealed and (path := run / "sheets" / f"{year}-held-weights.tsv").is_file()}
+    weights = {sheet: _read_weights(path, tables[sheet]) for sheet in found + sample
+               if (scope.sealed or sheet == STRETCH_SAMPLE)
+               and (path := run / "sheets" / f"{sheet}-{scope.split}-weights.tsv").is_file()}
 
     on = ",".join(method for method in METHODS if method in methods_on)
     said = [f"score: class={name} commit={head} plan sha256={plan_sha256} methods on={on}"]
@@ -521,12 +584,12 @@ def score(run: Path, plan: Path, name: str, *, commit: str, command: str, final:
     for sheet in found + sample:
         _join(joined, scope, sheet, _merged_path(run, sheet, scope.split), tables[sheet], weights.get(sheet, {}), by_vote)
 
-    said += _said_of_rows(joined, scope, found, bool(sample), by_vote)
+    said += _said_of_rows(joined, scope, found, sample, by_vote)
     said += [f"weights: {year} rows named={len(named)} of {len(tables[year])}, the rest weigh 1"
              for year, named in weights.items()] or ["weights: every row weighs 1"]
 
     made = [row for row in joined.votes if row.line["state"] in LINK_STATES]
-    would = [row for row in joined.votes if row.line["state"] == SUGGESTION]
+    would = _would(made, [row for row in joined.votes if row.line["state"] == SUGGESTION])
     left = [row for row in joined.votes if row.line["state"] == NO_ITEM_SUGGESTION
             or (row.line["state"] == UNLINKED and not row.line["linked"])]
     roles = joined.votes
@@ -542,23 +605,31 @@ def score(run: Path, plan: Path, name: str, *, commit: str, command: str, final:
 
     said += ["", "Counts are of rows. A rate weighs each row by one over its chance of being drawn; the interval is Wilson's at 95%",
              "on the effective count of the rows. A consent vote is one row, right when the one item the reader named is among its",
-             "items; its items are judged one at a time in the consent sample's table."]
-    for title, rows in (("links", made), ("suggestions", would)):
+             "items; its items are judged one at a time in the samples' tables."]
+    for title, rows, method_of, verdict in (("links", made, _own_method, _verdict), ("suggestions", would, _method, _proposed)):
         said.append("")
         if final and title == "suggestions":
             said.append("suggestions: no part of the final check")
             continue
-        said += [_links_line(f"{title} {named(method)}", group)
-                 for method, group in _groups(rows, _method, METHODS)]
-        said += [_links_line(f"{title} {year}", group) for year, group in _groups(rows, lambda row: row.year)]
-        said.append(_links_line(f"{title} all", rows))
+        said += [_links_line(f"{title} {named(method)}", group, verdict)
+                 for method, group in _groups(rows, method_of, METHODS)]
+        said += [_links_line(f"{title} {year}", group, verdict) for year, group in _groups(rows, lambda row: row.year)]
+        said.append(_links_line(f"{title} all", rows, verdict))
+        consent = [row for row in rows if title == "links" and _own_method(row) in CONSENT_METHODS and not row.unsure]
+        if consent:
+            held, only = sum(_verdict(row) == RIGHT for row in consent), sum(map(_only_proposed, consent))
+            said.append(f"consent votes by the item the reader named: linked={held} only proposed={only} "
+                        f"neither={len(consent) - held - only}")
 
-    said.append("")
-    for title, holds in (("item proposed", True), ("item left out", False)):
-        rows = [row for row in joined.items if (row.asks in row.line["numbers"]) == holds]
-        said += [_links_line(f"{title} {named(method)}", group)
-                 for method, group in _groups(rows, _method, METHODS)]
-        said.append(_links_line(f"{title} all", rows))
+    for sheet, words in ((CONSENT_SAMPLE, "item"), (STRETCH_SAMPLE, "stretch item")):
+        if sheet == STRETCH_SAMPLE and sheet not in sample:
+            continue
+        said.append("")
+        for title, holds in (("proposed", True), ("left out", False)):
+            rows = [row for row in joined.items[sheet] if (row.asks in row.line["numbers"]) == holds]
+            said += [_links_line(f"{words} {title} {named(method)}", group)
+                     for method, group in _groups(rows, _method, METHODS)]
+            said.append(_links_line(f"{words} {title} all", rows))
 
     said.append("")
     for title, state in (("unlinked", UNLINKED), ("no item suggested", NO_ITEM_SUGGESTION)):
@@ -575,10 +646,11 @@ def score(run: Path, plan: Path, name: str, *, commit: str, command: str, final:
     said.append("")
     said.append(f"The gate: at least {MIN_ROWS} right or wrong rows, and {float(100 * METHOD_BAR):g}% of a method's or "
                 f"{float(100 * WHOLE_BAR):g}% of the whole's.")
-    return said + _gate(made, would, joined.items, methods_on)
+    return said + _gate(made, [row for row in would if row.line["state"] == SUGGESTION], joined.items, methods_on)
 
 
-def _said_of_rows(joined: _Joined, scope: Scope, found: Sequence[str], sample: bool, by_vote: dict[int, dict]) -> list[str]:
+def _said_of_rows(joined: _Joined, scope: Scope, found: Sequence[str], samples: Sequence[str],
+                  by_vote: dict[int, dict]) -> list[str]:
     """What was read and what was not, as counts."""
     unread = [line for line in by_vote.values() if line["vote_id"] not in joined.read and scope.left_out(line["clip"]) is None]
     in_read = Counter(line["state"] for line in unread if scope.clips[line["clip"]][0] in found)
@@ -596,13 +668,14 @@ def _said_of_rows(joined: _Joined, scope: Scope, found: Sequence[str], sample: b
                 f"no plan line={joined.no_line}")
     said.append("left out by clip: " + " ".join(f"{reason}={joined.left_out[reason]}" for reason in LEFT_OUT))
     said.append(f"one-item rows of the year batches={joined.batch_items}, in no table: the consent sample is the drawn one")
-    if sample:
-        moved = sum(1 for row in joined.items if (row.asks in row.line["numbers"]) != (row.side == "proposal"))
-        said.append(f"consent sample: one-item rows={len(joined.items) + joined.sample_no_line} "
-                    f"joined to a plan line={len(joined.items)} no plan line={joined.sample_no_line}")
-        said.append(f"consent sample: rows whose side the plan has changed since the draw={moved}")
-    else:
-        said.append("consent sample: no merged table")
+    for name in ITEM_SAMPLES:
+        words, rows, lost = name.replace("-", " "), joined.items[name], joined.sample_no_line[name]
+        if name not in samples:
+            said.append(f"{words}: no merged table")
+            continue
+        moved = sum(1 for row in rows if (row.asks in row.line["numbers"]) != (row.side == "proposal"))
+        said.append(f"{words}: one-item rows={len(rows) + lost} joined to a plan line={len(rows)} no plan line={lost}")
+        said.append(f"{words}: rows whose side the plan has changed since the draw={moved}")
     said.append(f"plan lines with no reading: {len(unread)} (years with no merged table={len(unread) - in_read.total()}, "
                 f"years read={in_read.total()}" +
                 (": " + " ".join(f"{state}={in_read[state]}" for state in STATES if in_read[state]) if in_read else "") + ")")
