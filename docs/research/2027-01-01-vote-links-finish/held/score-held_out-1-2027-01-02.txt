@@ -1,0 +1,71 @@
+score: class=held_out commit=ff5dbd7d9b1bf2956c281dc838f2c3ba610d1d3e plan sha256=389828cc88517a0e884d9e601e79ec5d8c7430ac16923b931bb504ab31074aa3 methods on=consent_section,case_number,text
+sealed readings (held_out); times this class was scored before: 0
+years read: 2019 2020 2023 2024 2025 2026
+no merged table: 2008 2009 2011 2012 2014 2015 2017
+every meeting spent, not opened: 2010 2013 2016 2018 2021 2022
+rows: which item=421 joined to a plan line=421 no plan line=0
+left out by clip: other class=518 spent=21 twin clip=15 not in the classes file=0
+one-item rows of the year batches=0, in no table: the consent sample is the drawn one
+consent sample: one-item rows=33 joined to a plan line=33 no plan line=0
+consent sample: rows whose side the plan has changed since the draw=0
+plan lines with no reading: 1157 (years with no merged table=1157, years read=0)
+in no table, by state: unconfirmed=21 contradicted=21 consent_differs=36
+weights: every row weighs 1
+
+Counts are of rows. A rate weighs each row by one over its chance of being drawn; the interval is Wilson's at 95%
+on the effective count of the rows. A consent vote is one row, right when the one item the reader named is among its
+items; its items are judged one at a time in the consent sample's table.
+
+links consent_section (on): rows=14 right=14 wrong=0 cannot tell=0 | rate=100.00% (78.47 to 100.00) | cannot tell as wrong=100.00% (78.47 to 100.00)
+links amount (off): rows=96 right=95 wrong=0 cannot tell=1 | rate=100.00% (96.11 to 100.00) | cannot tell as wrong=98.96% (94.33 to 99.82)
+links case_number (on): rows=38 right=38 wrong=0 cannot tell=0 | rate=100.00% (90.82 to 100.00) | cannot tell as wrong=100.00% (90.82 to 100.00)
+links cited_number (off): rows=18 right=18 wrong=0 cannot tell=0 | rate=100.00% (82.41 to 100.00) | cannot tell as wrong=100.00% (82.41 to 100.00)
+links text (on): rows=93 right=91 wrong=0 cannot tell=2 | rate=100.00% (95.95 to 100.00) | cannot tell as wrong=97.85% (92.49 to 99.41)
+links text+series (off): rows=4 right=4 wrong=0 cannot tell=0 | rate=100.00% (51.01 to 100.00) | cannot tell as wrong=100.00% (51.01 to 100.00)
+links 2019: rows=44 right=44 wrong=0 cannot tell=0 | rate=100.00% (91.97 to 100.00) | cannot tell as wrong=100.00% (91.97 to 100.00)
+links 2020: rows=21 right=21 wrong=0 cannot tell=0 | rate=100.00% (84.54 to 100.00) | cannot tell as wrong=100.00% (84.54 to 100.00)
+links 2023: rows=9 right=9 wrong=0 cannot tell=0 | rate=100.00% (70.09 to 100.00) | cannot tell as wrong=100.00% (70.09 to 100.00)
+links 2024: rows=74 right=73 wrong=0 cannot tell=1 | rate=100.00% (95.00 to 100.00) | cannot tell as wrong=98.65% (92.73 to 99.76)
+links 2025: rows=68 right=66 wrong=0 cannot tell=2 | rate=100.00% (94.50 to 100.00) | cannot tell as wrong=97.06% (89.90 to 99.19)
+links 2026: rows=47 right=47 wrong=0 cannot tell=0 | rate=100.00% (92.44 to 100.00) | cannot tell as wrong=100.00% (92.44 to 100.00)
+links all: rows=263 right=260 wrong=0 cannot tell=3 | rate=100.00% (98.54 to 100.00) | cannot tell as wrong=98.86% (96.70 to 99.61)
+
+suggestions amount (off): rows=9 right=8 wrong=1 cannot tell=0 | rate=88.89% (56.50 to 98.01) | cannot tell as wrong=88.89% (56.50 to 98.01)
+suggestions cited_number (off): rows=6 right=4 wrong=2 cannot tell=0 | rate=66.67% (30.00 to 90.32) | cannot tell as wrong=66.67% (30.00 to 90.32)
+suggestions 2019: rows=6 right=5 wrong=1 cannot tell=0 | rate=83.33% (43.65 to 96.99) | cannot tell as wrong=83.33% (43.65 to 96.99)
+suggestions 2020: rows=5 right=3 wrong=2 cannot tell=0 | rate=60.00% (23.07 to 88.24) | cannot tell as wrong=60.00% (23.07 to 88.24)
+suggestions 2024: rows=4 right=4 wrong=0 cannot tell=0 | rate=100.00% (51.01 to 100.00) | cannot tell as wrong=100.00% (51.01 to 100.00)
+suggestions all: rows=15 right=12 wrong=3 cannot tell=0 | rate=80.00% (54.81 to 92.95) | cannot tell as wrong=80.00% (54.81 to 92.95)
+
+item proposed consent_section (on): rows=4 right=4 wrong=0 cannot tell=0 | rate=100.00% (51.01 to 100.00) | cannot tell as wrong=100.00% (51.01 to 100.00)
+item proposed amount (off): rows=1 right=1 wrong=0 cannot tell=0 | rate=100.00% (20.65 to 100.00) | cannot tell as wrong=100.00% (20.65 to 100.00)
+item proposed text (on): rows=10 right=10 wrong=0 cannot tell=0 | rate=100.00% (72.25 to 100.00) | cannot tell as wrong=100.00% (72.25 to 100.00)
+item proposed all: rows=15 right=15 wrong=0 cannot tell=0 | rate=100.00% (79.61 to 100.00) | cannot tell as wrong=100.00% (79.61 to 100.00)
+item left out consent_section (on): rows=8 right=7 wrong=1 cannot tell=0 | rate=87.50% (52.91 to 97.76) | cannot tell as wrong=87.50% (52.91 to 97.76)
+item left out amount (off): rows=1 right=1 wrong=0 cannot tell=0 | rate=100.00% (20.65 to 100.00) | cannot tell as wrong=100.00% (20.65 to 100.00)
+item left out text (on): rows=9 right=9 wrong=0 cannot tell=0 | rate=100.00% (70.09 to 100.00) | cannot tell as wrong=100.00% (70.09 to 100.00)
+item left out all: rows=18 right=17 wrong=1 cannot tell=0 | rate=94.44% (74.24 to 99.01) | cannot tell as wrong=94.44% (74.24 to 99.01)
+
+unlinked no_candidate: rows=53 should have been linked=1 rightly left=51 cannot tell=1 | rate=1.92% (0.34 to 10.12) | cannot tell as should have been linked=3.77% (1.04 to 12.75)
+unlinked no_items: rows=11 should have been linked=8 rightly left=3 cannot tell=0 | rate=72.73% (43.44 to 90.25) | cannot tell as should have been linked=72.73% (43.44 to 90.25)
+unlinked all: rows=64 should have been linked=9 rightly left=54 cannot tell=1 | rate=14.29% (7.70 to 24.97) | cannot tell as should have been linked=15.62% (8.71 to 26.43)
+no item suggested procedural: rows=1 should have been linked=0 rightly left=1 cannot tell=0 | rate=0.00% (0.00 to 79.35) | cannot tell as should have been linked=0.00% (0.00 to 79.35)
+no item suggested all: rows=1 should have been linked=0 rightly left=1 cannot tell=0 | rate=0.00% (0.00 to 79.35) | cannot tell as should have been linked=0.00% (0.00 to 79.35)
+
+role adoption: rows=278 agree=278 | rate=100.00% (98.64 to 100.00)
+role consent_block: rows=47 agree=47 | rate=100.00% (92.44 to 100.00)
+role defer: rows=5 agree=5 | rate=100.00% (56.55 to 100.00)
+role procedural: rows=6 agree=6 | rate=100.00% (60.97 to 100.00)
+role unanimous_consent: rows=85 agree=84 | rate=98.82% (93.63 to 99.79)
+role all: rows=421 agree=420 | rate=99.76% (98.67 to 99.96)
+
+The gate: at least 20 right or wrong rows, and 95% of a method's or 97% of the whole's.
+gate consent_section (on): right or wrong=18 (links 14, suggestions 0, consent sample items 4) | rate=100.00% (82.41 to 100.00): too few rows | cannot tell as wrong=100.00% (82.41 to 100.00): too few rows
+gate amount (off): right or wrong=104 (links 95, suggestions 9) | rate=99.04% (94.75 to 99.83): passes | cannot tell as wrong=98.10% (93.32 to 99.48): passes
+gate case_number (on): right or wrong=38 (links 38, suggestions 0) | rate=100.00% (90.82 to 100.00): passes | cannot tell as wrong=100.00% (90.82 to 100.00): passes
+gate cited_number (off): right or wrong=24 (links 18, suggestions 6) | rate=91.67% (74.15 to 97.68): fails | cannot tell as wrong=91.67% (74.15 to 97.68): fails
+gate text (on): right or wrong=91 (links 91, suggestions 0) | rate=100.00% (95.95 to 100.00): passes | cannot tell as wrong=97.85% (92.49 to 99.41): passes
+gate text+series (off): right or wrong=4 (links 4, suggestions 0) | rate=100.00% (51.01 to 100.00): too few rows | cannot tell as wrong=100.00% (51.01 to 100.00): too few rows
+gate whole: right or wrong=260 | rate=100.00% (98.54 to 100.00): passes | cannot tell as wrong=98.86% (96.70 to 99.61): passes
+gate whole with amount on: right or wrong=269 | rate=99.63% (97.92 to 99.93): passes | cannot tell as wrong=98.53% (96.28 to 99.43): passes
+gate whole with cited_number on: right or wrong=266 | rate=99.25% (97.30 to 99.79): passes | cannot tell as wrong=98.14% (95.72 to 99.20): passes
