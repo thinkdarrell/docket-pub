@@ -428,12 +428,12 @@ def test_read_rulings_reads_both_forms_the_id_and_a_replaces_note_and_refuses_th
     assert second["agenda_quote"] is None and second["replaces"] is None and second["note"] == "adjournment"
     assert rulings[2]["item"] == "9A" and rulings[2]["replaces"] is None
     for bad, why in (
-        (f"- vote {KEY0} | item 7 | adoption | minutes \"q\" | agenda \"q\"\n", "not a ruling in either line form"),
+        (f"- vote {KEY0} | item 7 | adoption | minutes \"q\" | agenda \"q\"\n", "not a ruling in any of the three line forms"),
         (f"- vote {KEY0} | item 7 | nonsense | minutes \"q\" | agenda \"q\" | n\n", "not one of the nine"),
         (f"- vote {KEY0} | none | heading | procedural | minutes \"q\" | n\n", "not procedural or off_agenda"),
         (f"- vote {KEY0} | item 7 | adoption | minutes \"q\" | agenda \"q\" | n\n"
          f"- vote {KEY0} | none | procedural | procedural | minutes \"q\" | n\n", "rules again on vote"),
-        ("- vote 1681/0/zzzz | item 7 | adoption | minutes \"q\" | agenda \"q\" | n\n", "not a ruling in either line form"),
+        ("- vote 1681/0/zzzz | item 7 | adoption | minutes \"q\" | agenda \"q\" | n\n", "not a ruling in any of the three line forms"),
     ):
         path.write_text(bad, encoding="utf-8")
         with pytest.raises(ValueError, match=why):
@@ -451,3 +451,129 @@ def test_the_script_exits_2_on_a_rulings_file_that_does_not_parse_before_the_dat
     assert code == 2 and opened == []
     code = main(["apply", "--city", "birmingham", "--rulings", str(path), "--cache", str(tmp_path), "--yes"])
     assert code == 2 and opened == []
+
+
+# --- the per-item line form (M5, tooling: the second entry) ----------------------------------------
+
+CONSENT_KEY = f"{CLIP}/5/" + hashlib.md5(b"the consent vote").hexdigest()[:8]
+TABLE_HEADER = "n\tkey\tid\tclip\tmeeting_date\tindex\tasks\tstate\tmethod\titem\tside"
+
+
+def _consent_run(tmp_path, s):
+    """A run directory in the layout `page_data` reads: a merged table of two per-item rows of one consent
+    vote (`yes` about item 12, `no` about item 14) and one which-item row under RUN/readings/2024/
+    development/, and the keyed table RUN/sheets/2024-development-rows.tsv, which alone says which item
+    each per-item row asked about (`asks`) and from which side."""
+    run = tmp_path / "run"
+    readings = run / "readings" / "2024" / "development"
+    readings.mkdir(parents=True)
+    (run / "sheets").mkdir()
+    merged = readings / "merged.tsv"
+    merged.write_text("\t".join(s.MERGED_COLUMNS) + "\n" + "\n".join("\t".join(cells) for cells in [
+        ["1", CONSENT_KEY, "2280", CLIP, "2024-01-02", "5", "yes", "consent_block", "Purchase and Sale Agreement",
+         "A Resolution authorizing a Purchase and Sale Agreement", "in the consent stretch", "no", "no", "yes", "yes", "",
+         "consent_block", "consent_block", ""],
+        ["2", CONSENT_KEY, "2280", CLIP, "2024-01-02", "5", "no", "consent_block", "RESOLUTION NO. 48-23",
+         "Event Sponsorship Agreement", "its own roll call at tally 3", "yes", "no", "yes", "no", "no",
+         "consent_block", "consent_block", "consent_block"],
+        ["3", KEY0, "597", CLIP, "2024-01-02", "0", "7", "adoption", "agreement with HCL", "HCL Contracting", "",
+         "no", "no", "7", "7", "", "adoption", "adoption", ""],
+    ]) + "\n", encoding="utf-8")
+    table = run / "sheets" / "2024-development-rows.tsv"
+    table.write_text(TABLE_HEADER + "\n"
+                     f"1\t{CONSENT_KEY}\t2280\t{CLIP}\t2024-01-02\t5\t12\tconsent_differs\tconsent_section\t12\tproposal\n"
+                     f"2\t{CONSENT_KEY}\t2280\t{CLIP}\t2024-01-02\t5\t14\tconsent_differs\tconsent_section\t14\tlinks\n"
+                     f"3\t{KEY0}\t597\t{CLIP}\t2024-01-02\t0\t\tsuggestion\ttext\t7\t\n", encoding="utf-8")
+    return run, merged, table
+
+
+def test_a_yes_no_row_is_a_consent_item_line_naming_the_item_the_keyed_table_says_it_asked_about(tmp_path, capsys):
+    """M5, tooling, the per-item line form. A merged row that answered `yes` or `no` about one item is written
+    `| consent item <N> | yes|no |`, N from the keyed table's `asks` (the merged table does not carry it),
+    the side in the note; the table is found beside the merged table by the run's layout, or given."""
+    s = _service()
+    run, merged, table = _consent_run(tmp_path, s)
+    row = {"n": "2", "key": CONSENT_KEY, "id": "2280", "answer": "no", "role": "consent_block", "asks": "14", "side": "links",
+           "minutes_quote": "RESOLUTION NO. 48-23", "agenda_quote": "Event Sponsorship Agreement", "note": "its own roll call"}
+    assert s.ruling_line(row) == (f'- vote {CONSENT_KEY} id 2280 | consent item 14 | no | consent_block | minutes "RESOLUTION NO. 48-23" | '
+                                  'agenda "Event Sponsorship Agreement" | its own roll call (side: links)')
+    row.update(answer="Yes", side="", note="")
+    assert s.ruling_line(row).split(" | ")[1:4] == ["consent item 14", "yes", "consent_block"] and s.ruling_line(row).endswith("| (no note)")
+    with pytest.raises(ValueError, match="answers yes about one item and nothing says which"):
+        s.ruling_line({**row, "asks": ""})
+    # The file: the table found by the layout; the head names the third form and that a vote may have several.
+    out = tmp_path / "2024.md"
+    result = s.write_rulings_file(merged, out, held=False)
+    assert (result["lines"], result["items"], result["none"], result["consent_items"]) == (3, 1, 0, 2)
+    text = out.read_text(encoding="utf-8")
+    lines = [line for line in text.splitlines() if line.startswith("- vote ")]
+    assert lines[0] == (f'- vote {CONSENT_KEY} id 2280 | consent item 12 | yes | consent_block | minutes "Purchase and Sale Agreement" | '
+                        'agenda "A Resolution authorizing a Purchase and Sale Agreement" | in the consent stretch (side: proposal)')
+    assert lines[1] == (f'- vote {CONSENT_KEY} id 2280 | consent item 14 | no | consent_block | minutes "RESOLUTION NO. 48-23" | '
+                        'agenda "Event Sponsorship Agreement" | its own roll call at tally 3 (side: links)')
+    assert lines[2].startswith(f"- vote {KEY0} id 597 | item 7 | adoption | ")
+    assert ('    - vote <key> [id <id>] | consent item <printed number> | yes|no | <role> | minutes "<quotation>" | '
+            'agenda "<quotation>" | <note>') in text
+    assert "several such lines, one per item asked, beside at most one `item` or `none` line" in text
+    assert "`confirmed`" in text and "`consent_named`" in text and "left alone" in text
+    # A merged table outside the layout needs the table given; without it the row is named.
+    elsewhere = tmp_path / "elsewhere.tsv"
+    elsewhere.write_bytes(merged.read_bytes())
+    with pytest.raises(ValueError, match="row 1 answers yes about one item and no keyed table says which"):
+        s.write_rulings_file(elsewhere, tmp_path / "x.md", held=False)
+    given = s.write_rulings_file(elsewhere, tmp_path / "given.md", held=True, table=table)
+    given_lines = [line for line in (tmp_path / "given.md").read_text(encoding="utf-8").splitlines() if line.startswith("- vote ")]
+    assert given["consent_items"] == 2 and sum("| consent item " in line for line in given_lines) == 2
+    # A table whose row is another vote's is refused.
+    other = tmp_path / "other-rows.tsv"
+    other.write_text(TABLE_HEADER + f"\n1\t{KEY1}\t\t{CLIP}\t2024-01-02\t1\t12\t\t\t\tlinks\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="row 1 of the table is not the row the readings name"):
+        s.write_rulings_file(elsewhere, tmp_path / "y.md", held=False, table=other)
+    assert s.table_beside(merged) == table and s.table_beside(elsewhere) is None
+    # The script prints the count and takes --table.
+    from scripts.vote_rulings import main
+
+    code = main(["file", "--merged", str(merged), "--out", str(tmp_path / "s.md")])
+    printed = capsys.readouterr().out
+    assert code == 0 and printed.startswith(f"wrote {tmp_path / 's.md'}: lines=3 item=1 none=0 consent item=2 merged sha256=")
+    code = main(["file", "--merged", str(elsewhere), "--out", str(tmp_path / "t.md"), "--table", str(table)])
+    assert code == 0 and "consent item=2" in capsys.readouterr().out
+    code = main(["file", "--merged", str(elsewhere), "--out", str(tmp_path / "u.md")])
+    assert code == 2 and "no keyed table says which" in capsys.readouterr().err
+
+
+def test_read_rulings_reads_consent_item_lines_several_per_vote_beside_one_item_line_and_refuses_the_rest(tmp_path):
+    s = _service()
+    path = tmp_path / "2024.md"
+    path.write_text(
+        "# head\n\n"
+        f'- vote {KEY0} id 597 | consent item 12 | yes | consent_block | minutes "Purchase and Sale" | agenda "Purchase and Sale Agreement" | in the stretch (side: proposal)\n'
+        f'- vote {KEY0} | consent item 14 | no | consent_block | minutes "own roll call" | agenda "Event Sponsorship" | replaces link 3 is only words here\n'
+        f'- vote {KEY0} | item 7 | adoption | minutes "agreement with HCL" | agenda "HCL Contracting" | the which-item line of the same vote\n'
+        f'- vote {KEY1} | consent item 12 | no | adoption | minutes "q" | agenda "q" | another vote, the same item\n',
+        encoding="utf-8")
+    rulings = s.read_rulings(path)
+    assert [r["kind"] for r in rulings] == ["consent_item", "consent_item", "item", "consent_item"]
+    first = rulings[0]
+    assert first["key"] == KEY0 and first["id"] == 597 and first["item"] == "12" and first["answer"] == "yes"
+    assert first["role"] == "consent_block" and first["reason"] is None and first["replaces"] is None
+    assert first["minutes_quote"] == "Purchase and Sale" and first["agenda_quote"] == "Purchase and Sale Agreement"
+    assert first["note"] == "in the stretch (side: proposal)" and first["line"] == 3
+    assert rulings[1]["answer"] == "no" and rulings[1]["replaces"] is None     # a consent-item line replaces nothing
+    assert rulings[2]["kind"] == "item" and rulings[2]["answer"] is None and rulings[2]["item"] == "7"
+    assert rulings[3]["key"] == KEY1 and rulings[3]["item"] == "12"
+    for bad, why in (
+        (f'- vote {KEY0} | consent item 12 | yes | consent_block | minutes "q" | agenda "q" | n\n'
+         f'- vote {KEY0} | consent item 12 | no | consent_block | minutes "q" | agenda "q" | n\n', "line 2 asks again about item 12 of vote"),
+        (f'- vote {KEY0} | consent item 12 | maybe | consent_block | minutes "q" | agenda "q" | n\n', "not a ruling in any of the three line forms"),
+        (f'- vote {KEY0} | consent item 12 | yes | consent_block | minutes "q" | n\n', "not a ruling in any of the three line forms"),
+        (f'- vote {KEY0} | consent item 12 | yes | nonsense | minutes "q" | agenda "q" | n\n', "not one of the nine"),
+        (f'- vote {KEY0} | item yes | consent_block | minutes "q" | agenda "q" | n\n', "`item yes` names no item"),
+        (f'- vote {KEY0} | item no | consent_block | minutes "q" | agenda "q" | n\n', "`item no` names no item"),
+        (f'- vote {KEY0} | item 7 | adoption | minutes "q" | agenda "q" | n\n'
+         f'- vote {KEY0} | consent item 7 | yes | consent_block | minutes "q" | agenda "q" | n\n'
+         f'- vote {KEY0} | none | procedural | procedural | minutes "q" | n\n', "line 3 rules again on vote"),
+    ):
+        path.write_text(bad, encoding="utf-8")
+        with pytest.raises(ValueError, match=why):
+            s.read_rulings(path)

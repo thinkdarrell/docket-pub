@@ -268,6 +268,264 @@
       "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
       "find": "                 % (row.clip, \"\" if stored is None else \", nor in agendas-from-items/%s.txt\" % row.clip))\n",
       "replace": "                 % (row.clip, \"\"))\n"
+    },
+    {
+      "label": "line form: ruling_line writes `consent item <N>` for a yes/no row",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        return (f'{head} | consent item {asks} | {said.lower()} | {row[\"role\"]} | minutes \"{minutes}\" | '\n",
+      "replace": "        return (f'{head} | item {said.lower()} | {row[\"role\"]} | minutes \"{minutes}\" | '\n"
+    },
+    {
+      "label": "line form: ruling_line ends the note with the row's side",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if side:\n            note += f\" (side: {side})\"\n",
+      "replace": "        if side:\n            pass\n"
+    },
+    {
+      "label": "line form: ruling_line refuses a yes/no row with no asks",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if not asks:\n            raise ValueError(f\"row {row.get('n', '?')} ({row['key']}) answers {said.lower()} about one item and nothing \"\n                             \"says which: the keyed table's `asks` is empty\")\n",
+      "replace": "        if not asks:\n            asks = \"?\"\n"
+    },
+    {
+      "label": "line form: table_beside names the keyed table by the run's layout",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    return sheet_paths(parents[3], year, split)[1]\n",
+      "replace": "    return None\n"
+    },
+    {
+      "label": "line form: write_rulings_file refuses a yes/no row no keyed table explains",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if found is None or not found.is_file():\n                where = \"none beside it by the run layout\" if found is None else f\"{found} is not there\"\n                raise ValueError(f\"{merged}: row {row['n']} answers {answer} about one item and no keyed table says which item \"\n                                 f\"({where}; give the table)\")\n            keyed = read_table(found)\n",
+      "replace": "            keyed = read_table(found) if found is not None and found.is_file() else {}\n"
+    },
+    {
+      "label": "line form: write_rulings_file refuses a table row that names another vote",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if table_row[\"key\"] != row[\"key\"]:\n            raise ValueError(f\"row {row['n']} of the table is not the row the readings name\")\n",
+      "replace": "        # (the table's row is trusted)\n"
+    },
+    {
+      "label": "line form: write_rulings_file counts the consent-item lines apart",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        elif said.lower() in YES_NO:\n            consent_items += 1\n",
+      "replace": "        elif said.lower() in YES_NO:\n            items += 1\n"
+    },
+    {
+      "label": "line form: the head names the third form",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        '    - vote <key> [id <id>] | consent item <printed number> | yes|no | <role> | minutes \"<quotation>\" | agenda \"<quotation>\" | <note>',\n",
+      "replace": "        '',\n"
+    },
+    {
+      "label": "line form: the head says a vote may have several consent-item lines beside one item or none line",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "\"vote may have several such lines, one per item asked, beside at most one `item` or `none` line, and the \"",
+      "replace": "\"vote may have such lines, and the \""
+    },
+    {
+      "label": "line form: read_rulings reads the third form",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        for kind, pattern in ((CONSENT_ITEM, _CONSENT_LINE_RE), (\"item\", _ITEM_LINE_RE), (\"none\", _NONE_LINE_RE)):\n",
+      "replace": "        for kind, pattern in ((\"item\", _ITEM_LINE_RE), (\"none\", _NONE_LINE_RE)):\n"
+    },
+    {
+      "label": "line form: a consent-item line's answer is yes or no",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "(?P<answer>yes|no)",
+      "replace": "(?P<answer>[a-z]+)"
+    },
+    {
+      "label": "line form: read_rulings refuses the same item asked twice of one vote",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if pair in asked:\n",
+      "replace": "            if False:  # removed\n"
+    },
+    {
+      "label": "line form: read_rulings refuses `item yes` and `item no` by name",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if kind == \"item\" and found[\"item\"].lower() in YES_NO:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "line form: consent-item lines stand beside the vote's one item or none line",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if kind == CONSENT_ITEM:\n            pair = (found[\"key\"], found[\"item\"])\n",
+      "replace": "        if False:\n            pair = (found[\"key\"], found[\"item\"])\n"
+    },
+    {
+      "label": "line form: a consent-item line replaces no link",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        replaces = _REPLACES_RE.match(note) if kind != CONSENT_ITEM else None\n",
+      "replace": "        replaces = _REPLACES_RE.match(note)\n"
+    },
+    {
+      "label": "line form: the record carries the consent-item line's answer",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            \"answer\": found[\"answer\"] if kind == CONSENT_ITEM else None,\n",
+      "replace": "            \"answer\": None,\n"
+    },
+    {
+      "label": "line form: resolve: a yes whose vote has an active link to the item is confirmed",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if ruling[\"answer\"] == \"yes\":\n                if to_item:\n                    record[\"state\"] = CONFIRMED\n",
+      "replace": "            if ruling[\"answer\"] == \"yes\":\n                if False:\n                    record[\"state\"] = CONFIRMED\n"
+    },
+    {
+      "label": "line form: resolve: a yes with no such link would link",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                else:\n                    record[\"state\"] = WOULD_LINK\n            elif not to_item:\n",
+      "replace": "                else:\n                    record[\"state\"] = CONFIRMED\n            elif not to_item:\n"
+    },
+    {
+      "label": "line form: resolve: a no with no such link is confirmed",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            elif not to_item:\n                record[\"state\"] = CONFIRMED\n",
+      "replace": "            elif not to_item:\n                record[\"state\"] = WOULD_HIDE\n"
+    },
+    {
+      "label": "line form: resolve: a no naming a manual link is left alone",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            elif any(link[\"is_manual\"] for link in to_item):\n                record[\"state\"] = LEFT_ALONE_MANUAL\n",
+      "replace": "            elif False:\n                record[\"state\"] = LEFT_ALONE_MANUAL\n"
+    },
+    {
+      "label": "line form: resolve: a no hides every active link to the item",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                record[\"state\"] = WOULD_HIDE\n                record[\"hide_link_ids\"] = [link[\"id\"] for link in to_item]\n",
+      "replace": "                record[\"state\"] = WOULD_HIDE\n                record[\"hide_link_ids\"] = [to_item[0][\"id\"]]\n"
+    },
+    {
+      "label": "line form: resolve: a link to any row of the printed number's group counts",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            to_item = [link for link in active if link[\"agenda_item_id\"] in group[\"item_ids\"]]\n",
+      "replace": "            to_item = [link for link in active if link[\"agenda_item_id\"] == group[\"item_ids\"][0]]\n"
+    },
+    {
+      "label": "line form: resolve: a yes on a marked vote is left alone",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                elif marks.get(vote[\"id\"]) is not None:\n                    record[\"state\"] = f\"left alone: marked {marks[vote['id']]}\"\n",
+      "replace": "                elif False:\n                    record[\"state\"] = f\"left alone: marked {marks[vote['id']]}\"\n"
+    },
+    {
+      "label": "line form: the consent link's association_type is consent_named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "SELECT r.vote_id, r.item_id, 'consent_named', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NULL\n",
+      "replace": "SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NULL\n"
+    },
+    {
+      "label": "line form: the consent link is manual",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "SELECT r.vote_id, r.item_id, 'consent_named', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NULL\n",
+      "replace": "SELECT r.vote_id, r.item_id, 'consent_named', %s, 1.0, r.quote, FALSE, FALSE, TRUE, NULL\n"
+    },
+    {
+      "label": "line form: a reactivated pair becomes consent_named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "       association_type = 'consent_named', provisional = FALSE, match_confidence = 1.0,\n",
+      "replace": "       association_type = 'explicit', provisional = FALSE, match_confidence = 1.0,\n"
+    },
+    {
+      "label": "line form: the consent link statement writes only where the vote has no active link to the item",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "   AND NOT EXISTS (SELECT 1 FROM vote_agenda_items x\n                    WHERE x.vote_id = v.id AND x.agenda_item_id = r.item_id AND x.is_active)\n",
+      "replace": "   AND TRUE\n"
+    },
+    {
+      "label": "line form: the consent hide statement hides no manual link",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": " WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual\"\"\"",
+      "replace": " WHERE vai.id = ANY(%s) AND vai.is_active\"\"\""
+    },
+    {
+      "label": "line form: the consent hide statement's row count is checked",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                if cur.rowcount != len(consent_hide_ids):\n",
+      "replace": "                if False:\n"
+    },
+    {
+      "label": "line form: the consent link statement's row count is checked",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                if cur.rowcount != len(to_consent_link):\n",
+      "replace": "                if False:\n"
+    },
+    {
+      "label": "line form: --expect counts the consent links hidden",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        writes = len(to_link) + len(to_mark) + len(to_consent_link) + len(consent_hide_ids)\n",
+      "replace": "        writes = len(to_link) + len(to_mark) + len(to_consent_link)\n"
+    },
+    {
+      "label": "line form: would_hide counts the consent links hidden",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                      would_hide=len(to_hide) + len(consent_hide_ids),\n",
+      "replace": "                      would_hide=len(to_hide),\n"
+    },
+    {
+      "label": "line form: confirmed is counted",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                      confirmed=sum(r[\"state\"] == CONFIRMED for r in consent))\n",
+      "replace": "                      confirmed=0)\n"
+    },
+    {
+      "label": "line form: a file of consent-item writes alone is not nothing to do",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if not to_link and not to_mark and not to_consent_link and not to_consent_hide:\n",
+      "replace": "        if not to_link and not to_mark:\n"
+    },
+    {
+      "label": "line form: the save file lists the consent links written",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                        \"line\": r[\"ruling\"][\"line\"]} for r in (*to_link, *to_consent_link)],\n",
+      "replace": "                        \"line\": r[\"ruling\"][\"line\"]} for r in to_link],\n"
+    },
+    {
+      "label": "line form: the consent links to hide are locked and saved",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        cur.execute(\"SELECT * FROM vote_agenda_items WHERE id = ANY(%s) ORDER BY id FOR UPDATE\",\n                    (hide_ids + consent_hide_ids,))\n",
+      "replace": "        cur.execute(\"SELECT * FROM vote_agenda_items WHERE id = ANY(%s) ORDER BY id FOR UPDATE\",\n                    (hide_ids,))\n"
+    },
+    {
+      "label": "line form: the page prints a yes/no row's ruling as item <N>: yes|no",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                ruling = f\"item {asks}: {said.lower()}\" if said.lower() in YES_NO and asks else said\n",
+      "replace": "                ruling = said\n"
+    },
+    {
+      "label": "line form: the page carries the keyed table's asks",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                asks = keyed.get(\"asks\", \"\") if keyed else \"\"\n",
+      "replace": "                asks = \"\"\n"
+    },
+    {
+      "label": "line form: script: would hide reads hidden after a write",
+      "file": "scripts/vote_rulings.py",
+      "find": "                vote_rulings.WOULD_MARK, vote_rulings.MARKED, 1).replace(vote_rulings.WOULD_HIDE, vote_rulings.HIDDEN, 1)\n",
+      "replace": "                vote_rulings.WOULD_MARK, vote_rulings.MARKED, 1)\n"
+    },
+    {
+      "label": "line form: script: a consent-item line's state names the item asked about",
+      "file": "scripts/vote_rulings.py",
+      "find": "        if state[\"kind\"] == vote_rulings.CONSENT_ITEM:     # several lines may share a key: name the item asked about\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "line form: script: the figures line prints confirmed",
+      "file": "scripts/vote_rulings.py",
+      "find": "                 f\"confirmed={result['confirmed']}\" + (\"\" if args.expect is None else f\" expected={args.expect}\"))\n",
+      "replace": "                 + (\"\" if args.expect is None else f\" expected={args.expect}\"))\n"
+    },
+    {
+      "label": "line form: script: file prints the consent-item count",
+      "file": "scripts/vote_rulings.py",
+      "find": "          f\"consent item={result['consent_items']} merged sha256={result['sha256']}\")\n",
+      "replace": "          f\"merged sha256={result['sha256']}\")\n"
+    },
+    {
+      "label": "line form: script: file passes --table",
+      "file": "scripts/vote_rulings.py",
+      "find": "    result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held, table=args.table)\n",
+      "replace": "    result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held)\n"
     }
   ]
 }

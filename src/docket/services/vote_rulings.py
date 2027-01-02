@@ -29,7 +29,7 @@ a sheet's rows into batches of at most `BATCH_LIMIT` rows, a meeting's rows neve
 candidates and neighbours for development rows only. `merge_readings` puts reader A's and reader B's
 files together with reader C's readings of the rows they differ on, into one table; a row only one of
 the two read differs, the missing side empty, until C reads it. `write_rulings_file`
-writes that table as the Markdown rulings file of the year, one list line per vote, in the two line forms
+writes that table as the Markdown rulings file of the year, one list line per row, in the three line forms
 below, which the operator approves by merging. `read_rulings` parses such a file, and `apply_rulings`
 writes what it says, behind the guards every writer of this repository has (dry run by default, the
 expected count, a save file opened with "x", one statement per kind whose row count is checked, a
@@ -46,6 +46,17 @@ The line forms of a rulings file (any other line is prose):
 
     - vote <key> [id <id>] | item <printed number> | <role> | minutes "<quotation>" | agenda "<quotation>" | <note>
     - vote <key> [id <id>] | none | procedural|off_agenda | <role> | minutes "<quotation>" | <note>
+    - vote <key> [id <id>] | consent item <printed number> | yes|no | <role> | minutes "<quotation>" | agenda "<quotation>" | <note>
+
+The third is a row that asked about one item (`Asks: item <N>`: whether the item's document was among the
+matters a consent vote adopted); a vote may have several, one per item asked, beside at most one `item` or
+`none` line. The printed number is the keyed table's `asks` (the merged table does not carry it), and the
+note ends `(side: links)` or `(side: proposal)`, the side of the difference the row was drawn for. An
+approved `yes` whose vote has an active link to the item is `confirmed` and writes nothing; a `yes` with no
+such link writes one manual link (`is_manual` TRUE, `match_method` `ruling`, `association_type`
+`consent_named`, `provisional` FALSE, `match_confidence` 1.0, the minutes quotation as its context); a `no`
+whose vote has an active link to the item that is not manual hides it (`deactivated_reason` `ruling`); a
+`no` with no such link is `confirmed`; a manual link a `no` names is left alone (decision `0008`).
 
 An approved item line becomes one `vote_agenda_items` row on the first row (by id) of the printed
 number's group of the meeting's items: `is_manual` TRUE, `match_method` `ruling`, `association_type`
@@ -156,6 +167,12 @@ WOULD_LINK = "would link"
 WOULD_MARK = "would mark"
 LINKED = "linked"
 MARKED = "marked"
+CONSENT_ITEM = "consent_item"      # the kind of a line that answers yes or no about one item of a consent vote
+YES_NO = ("yes", "no")
+CONFIRMED = "confirmed"            # a consent-item line the database already agrees with: nothing to write
+WOULD_HIDE = "would hide"          # a consent-item `no` whose vote has an active link to the item that is not manual
+HIDDEN = "hidden"
+LEFT_ALONE_MANUAL = "left alone: manual link"
 
 CLIP = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
 _KEY_RE = re.compile(r"^(%s)/(\d+)/([0-9a-f]{8})$" % CLIP)
@@ -166,6 +183,9 @@ _ITEM_LINE_RE = re.compile(
 _NONE_LINE_RE = re.compile(
     r"^- vote (?P<key>%s/\d+/[0-9a-f]{8})(?: id (?P<id>\d+))? \| none \| (?P<reason>[a-z_]+) \| (?P<role>[a-z_]+) \| "
     r"minutes \"(?P<minutes>.*?)\" \| (?P<note>.*)$" % CLIP)
+_CONSENT_LINE_RE = re.compile(
+    r"^- vote (?P<key>%s/\d+/[0-9a-f]{8})(?: id (?P<id>\d+))? \| consent item (?P<item>\S+) \| (?P<answer>yes|no) \| "
+    r"(?P<role>[a-z_]+) \| minutes \"(?P<minutes>.*?)\" \| agenda \"(?P<agenda>.*?)\" \| (?P<note>.*)$" % CLIP)
 _REPLACES_RE = re.compile(r"^replaces link (\d+)\b")
 _UNSURE_RE = re.compile(r"\bunsure\b", re.IGNORECASE)
 _SPACE_RE = re.compile(r"\s+")
@@ -945,32 +965,81 @@ def _quoted(text: str) -> str:
 
 
 def ruling_line(row: dict) -> str:
-    """One merged row as a rulings line, in the form the answer takes."""
+    """One merged row as a rulings line, in the form the answer takes: `none`; `consent item <N>` for a
+    `yes` or `no` answer, N the row's `asks` (the printed number the row asked about, which the keyed table
+    gives and the merged table does not), the row's `side`, when given, ending the note as `(side: links)`;
+    else `item <N>`. Raises ValueError for a `yes`/`no` row with no `asks`."""
     head = f"- vote {row['key']}" + (f" id {row['id']}" if str(row.get('id') or '').strip() else "")
     note = _flat(row.get("note")) or "(no note)"
     minutes = _quoted(row["minutes_quote"])
-    if _said(row["answer"]) == "none":
+    said = _said(row["answer"])
+    if said == "none":
         reason = "procedural" if row["role"] == "procedural" else "off_agenda"
         agenda = _quoted(row.get("agenda_quote", ""))
         if agenda and agenda.lower() != "none":
             note += f' (agenda: "{agenda}")'
         return f'{head} | none | {reason} | {row["role"]} | minutes "{minutes}" | {note}'
-    return (f'{head} | item {_said(row["answer"])} | {row["role"]} | minutes "{minutes}" | '
+    if said.lower() in YES_NO:
+        asks = str(row.get("asks") or "").strip()
+        if not asks:
+            raise ValueError(f"row {row.get('n', '?')} ({row['key']}) answers {said.lower()} about one item and nothing "
+                             "says which: the keyed table's `asks` is empty")
+        side = str(row.get("side") or "").strip()
+        if side:
+            note += f" (side: {side})"
+        return (f'{head} | consent item {asks} | {said.lower()} | {row["role"]} | minutes "{minutes}" | '
+                f'agenda "{_quoted(row["agenda_quote"])}" | {note}')
+    return (f'{head} | item {said} | {row["role"]} | minutes "{minutes}" | '
             f'agenda "{_quoted(row["agenda_quote"])}" | {note}')
 
 
-def write_rulings_file(merged: Path, out: Path, *, held: bool) -> dict:
+def table_beside(merged: Path) -> Path | None:
+    """The keyed table of the sheet whose readings a merged table holds, by the run directory's layout:
+    `RUN/readings/<year>/<split>/<file>` names `RUN/sheets/<year>-<split>-rows.tsv` (the path, whether or
+    not the file exists). None when the merged table does not lie in that layout."""
+    parents = Path(merged).parents
+    if len(parents) < 4:
+        return None
+    split, year, readings = parents[0].name, parents[1].name, parents[2].name
+    if readings != "readings" or split not in SPLITS or not _BATCH_NAME_RE.fullmatch(year):
+        return None
+    return sheet_paths(parents[3], year, split)[1]
+
+
+def write_rulings_file(merged: Path, out: Path, *, held: bool, table: Path | None = None) -> dict:
     """Write the per-year rulings file from a merged table; return `{"path", "lines", "items", "none",
-    "year", "sha256"}`, the hash that of the merged table.
+    "consent_items", "year", "sha256"}`, the hash that of the merged table.
 
     The head says the year, the split, how the file was made (the merged table and its hash, the
-    conventions and their hash), the two line forms and that the operator's approval by merging is
+    conventions and their hash), the three line forms and that the operator's approval by merging is
     what makes the lines rulings. Every row of the merged table becomes one line, in the table's
     order. A `none` row's reason is `procedural` when its role is `procedural`, else `off_agenda`;
-    its agenda quotation, when not the word `none`, goes into the note. Raises ValueError when the
-    rows' meeting dates span two years.
+    its agenda quotation, when not the word `none`, goes into the note. A `yes`/`no` row (a row that
+    asked about one item) is a `consent item <N>` line, N and the side from the keyed table, `table`
+    or, when None, the one beside the merged table by the run's layout (`table_beside`). Raises
+    ValueError when the rows' meeting dates span two years, when a `yes`/`no` row has no keyed table
+    or no row in it, or when the table's row names another vote.
     """
     rows = read_merged(merged)
+    keyed: dict[int, dict] | None = None
+    found = None
+    for row in rows:
+        answer = _said(row["answer"]).lower()
+        if answer not in YES_NO:
+            continue
+        if keyed is None:
+            found = Path(table) if table is not None else table_beside(merged)
+            if found is None or not found.is_file():
+                where = "none beside it by the run layout" if found is None else f"{found} is not there"
+                raise ValueError(f"{merged}: row {row['n']} answers {answer} about one item and no keyed table says which item "
+                                 f"({where}; give the table)")
+            keyed = read_table(found)
+        table_row = keyed.get(int(row["n"]))
+        if table_row is None:
+            raise ValueError(f"{merged}: row {row['n']} answers {answer} about one item and the keyed table {found} has no row {row['n']}")
+        if table_row["key"] != row["key"]:
+            raise ValueError(f"row {row['n']} of the table is not the row the readings name")
+        row["asks"], row["side"] = table_row.get("asks", ""), table_row.get("side", "")
     years = sorted({row["meeting_date"][:4] for row in rows})
     if len(years) != 1:
         raise ValueError(f"{merged}: the rows are of {len(years)} years ({', '.join(years)}), not one")
@@ -988,13 +1057,15 @@ def write_rulings_file(merged: Path, out: Path, *, held: bool) -> dict:
         f"the merged table `{Path(merged).name}` (sha256 `{digest}`), {len(rows)} rows. A line's note says "
         "`readers differed` where the third reader settled it and `unsure` where a reader was.",
         "",
-        "The line forms, one Markdown list line per vote; any line that does not begin `- vote ` is prose, "
-        "and a vote is ruled on once. The key is `<clip>/<index>/<hex8>`: the clip, the vote's index among "
+        "The line forms, one Markdown list line per ruling; any line that does not begin `- vote ` is prose, "
+        "and a vote is ruled on once by an `item` or `none` line and asked once about each item by consent-item "
+        "lines. The key is `<clip>/<index>/<hex8>`: the clip, the vote's index among "
         "the tallies of the cached minutes, and the first eight hex characters of the md5 of its stored text; "
         "the id, where given, is the vote's id on the database the readings were made on.",
         "",
         '    - vote <key> [id <id>] | item <printed number> | <role> | minutes "<quotation>" | agenda "<quotation>" | <note>',
         '    - vote <key> [id <id>] | none | procedural|off_agenda | <role> | minutes "<quotation>" | <note>',
+        '    - vote <key> [id <id>] | consent item <printed number> | yes|no | <role> | minutes "<quotation>" | agenda "<quotation>" | <note>',
         "",
         "An approved item line becomes one manual link (`is_manual` TRUE, `match_method` `ruling`) from the "
         "vote to the first row of the printed number's group of the meeting's items, with the minutes "
@@ -1005,61 +1076,89 @@ def write_rulings_file(merged: Path, out: Path, *, held: bool) -> dict:
         "read it. `scripts/vote_rulings.py apply --city birmingham --rulings <this file> --cache <cache>` "
         "applies it, as a dry run without `--yes`.",
         "",
+        "A consent-item line answers whether one item's document was among the matters the vote adopted (a row "
+        "that asked `item <N>`, drawn where a vote's consent links and the rules' proposal differ on the item); a "
+        "vote may have several such lines, one per item asked, beside at most one `item` or `none` line, and the "
+        "note ends `(side: links)` where the existing links named the item and `(side: proposal)` where the rules' "
+        "proposal did. An approved `yes` whose vote has an active link to the item changes nothing (`confirmed`); "
+        "a `yes` with no such link writes one manual link (`is_manual` TRUE, `match_method` `ruling`, "
+        "`association_type` `consent_named`, `provisional` FALSE, `match_confidence` 1.0, the minutes quotation as "
+        "its context); a `no` whose vote has an active link to the item that is not manual hides it "
+        "(`deactivated_reason` `ruling`); a `no` with no such link changes nothing (`confirmed`). A manual link a "
+        "`no` line names is left alone (decision `0008`).",
+        "",
     ]
-    items = none = 0
+    items = none = consent_items = 0
     for row in rows:
         lines.append(ruling_line(row))
-        if _said(row["answer"]) == "none":
+        said = _said(row["answer"])
+        if said == "none":
             none += 1
+        elif said.lower() in YES_NO:
+            consent_items += 1
         else:
             items += 1
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return {"path": out, "lines": len(rows), "items": items, "none": none, "year": int(year), "sha256": digest}
+    return {"path": out, "lines": len(rows), "items": items, "none": none, "consent_items": consent_items,
+            "year": int(year), "sha256": digest}
 
 
 def read_rulings(path: Path) -> list[dict]:
     """Read a rulings file: one record per `- vote ` line, in file order.
 
-    A record is `{"line", "key", "clip", "index", "hex8", "id", "kind", "item", "reason", "role",
-    "minutes_quote", "agenda_quote", "note", "replaces"}`: `kind` is `item` or `none`; `item` the
-    printed number (None for `none`); `reason` one of `NO_ITEM_REASONS` (None for an item line);
-    `id` an int or None; `replaces` the item id a note beginning `replaces link <id>` names, else
-    None. Every line that begins `- vote ` must be one of the two forms with a role of the nine and,
-    for `none`, a reason of the two, and a key is ruled on once: anything else raises ValueError
-    naming the line. Other lines are prose and are ignored.
+    A record is `{"line", "key", "clip", "index", "hex8", "id", "kind", "item", "answer", "reason", "role",
+    "minutes_quote", "agenda_quote", "note", "replaces"}`: `kind` is `item`, `none` or `consent_item`;
+    `item` the printed number (None for `none`); `answer` `yes` or `no` for a consent-item line, else None;
+    `reason` one of `NO_ITEM_REASONS` (None but for `none`); `id` an int or None; `replaces` the item id a
+    note beginning `replaces link <id>` names on an item or `none` line, else None. Every line that begins
+    `- vote ` must be one of the three forms with a role of the nine and, for `none`, a reason of the two;
+    a vote is ruled on once by an `item` or `none` line and asked once about each item by consent-item
+    lines, which may stand beside that one line; `item yes` and `item no` name no item and are refused:
+    anything else raises ValueError naming the line. Other lines are prose and are ignored.
     """
     rulings: list[dict] = []
     seen: dict[str, int] = {}
+    asked: dict[tuple[str, str], int] = {}
     for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         if not line.startswith("- vote "):
             continue
-        match = _ITEM_LINE_RE.match(line)
-        kind = "item"
-        if match is None:
-            match = _NONE_LINE_RE.match(line)
-            kind = "none"
-        if match is None:
-            raise ValueError(f"{path}: line {number} is not a ruling in either line form: " + line)
+        for kind, pattern in ((CONSENT_ITEM, _CONSENT_LINE_RE), ("item", _ITEM_LINE_RE), ("none", _NONE_LINE_RE)):
+            match = pattern.match(line)
+            if match is not None:
+                break
+        else:
+            raise ValueError(f"{path}: line {number} is not a ruling in any of the three line forms: " + line)
         found = match.groupdict()
         if found["role"] not in ROLES:
             raise ValueError(f"{path}: line {number}: the role {found['role']!r} is not one of the nine")
         if kind == "none" and found["reason"] not in NO_ITEM_REASONS:
             raise ValueError(f"{path}: line {number}: the reason {found['reason']!r} is not procedural or off_agenda")
+        if kind == "item" and found["item"].lower() in YES_NO:
+            raise ValueError(f"{path}: line {number}: `item {found['item']}` names no item; a row that answered yes or no "
+                             "about one item is a `consent item <printed number>` line")
         clip, index, hex8 = parse_key(found["key"])
-        if found["key"] in seen:
-            raise ValueError(f"{path}: line {number} rules again on vote {found['key']}, ruled on at line {seen[found['key']]}")
-        seen[found["key"]] = number
+        if kind == CONSENT_ITEM:
+            pair = (found["key"], found["item"])
+            if pair in asked:
+                raise ValueError(f"{path}: line {number} asks again about item {found['item']} of vote {found['key']}, "
+                                 f"asked at line {asked[pair]}")
+            asked[pair] = number
+        else:
+            if found["key"] in seen:
+                raise ValueError(f"{path}: line {number} rules again on vote {found['key']}, ruled on at line {seen[found['key']]}")
+            seen[found["key"]] = number
         note = found["note"].rstrip()
-        replaces = _REPLACES_RE.match(note)
+        replaces = _REPLACES_RE.match(note) if kind != CONSENT_ITEM else None
         rulings.append({
             "line": number, "key": found["key"], "clip": clip, "index": index, "hex8": hex8,
             "id": int(found["id"]) if found.get("id") else None, "kind": kind,
-            "item": found.get("item") if kind == "item" else None,
+            "item": found.get("item") if kind != "none" else None,
+            "answer": found["answer"] if kind == CONSENT_ITEM else None,
             "reason": found.get("reason") if kind == "none" else None,
             "role": found["role"], "minutes_quote": found["minutes"],
-            "agenda_quote": found.get("agenda") if kind == "item" else None,
+            "agenda_quote": found.get("agenda") if kind != "none" else None,
             "note": note, "replaces": int(replaces.group(1)) if replaces else None,
         })
     return rulings
@@ -1072,6 +1171,10 @@ _HIDE_SQL = """UPDATE vote_agenda_items vai
    SET is_active = FALSE, deactivated_reason = %s, updated_at = NOW()
  WHERE vai.id = ANY(%s) AND vai.is_active"""
 
+_CONSENT_HIDE_SQL = """UPDATE vote_agenda_items vai
+   SET is_active = FALSE, deactivated_reason = %s, updated_at = NOW()
+ WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"""
+
 _LINK_SQL = """INSERT INTO vote_agenda_items
        (vote_id, agenda_item_id, association_type, match_method, match_confidence, excerpt_context,
         provisional, is_manual, is_active, deactivated_reason)
@@ -1083,6 +1186,20 @@ SELECT r.vote_id, r.item_id, 'explicit', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NU
 ON CONFLICT (vote_id, agenda_item_id) DO UPDATE
    SET is_active = TRUE, is_manual = TRUE, match_method = EXCLUDED.match_method,
        association_type = 'explicit', provisional = FALSE, match_confidence = 1.0,
+       excerpt_context = EXCLUDED.excerpt_context, deactivated_reason = NULL, updated_at = NOW()"""
+
+_CONSENT_LINK_SQL = """INSERT INTO vote_agenda_items
+       (vote_id, agenda_item_id, association_type, match_method, match_confidence, excerpt_context,
+        provisional, is_manual, is_active, deactivated_reason)
+SELECT r.vote_id, r.item_id, 'consent_named', %s, 1.0, r.quote, FALSE, TRUE, TRUE, NULL
+  FROM unnest(%s::int[], %s::int[], %s::text[]) AS r(vote_id, item_id, quote)
+  JOIN votes v ON v.id = r.vote_id
+ WHERE v.no_item_reason IS NULL
+   AND NOT EXISTS (SELECT 1 FROM vote_agenda_items x
+                    WHERE x.vote_id = v.id AND x.agenda_item_id = r.item_id AND x.is_active)
+ON CONFLICT (vote_id, agenda_item_id) DO UPDATE
+   SET is_active = TRUE, is_manual = TRUE, match_method = EXCLUDED.match_method,
+       association_type = 'consent_named', provisional = FALSE, match_confidence = 1.0,
        excerpt_context = EXCLUDED.excerpt_context, deactivated_reason = NULL, updated_at = NOW()"""
 
 _MARK_SQL = """UPDATE votes v
@@ -1118,14 +1235,18 @@ def _active_links(cur, vote_ids: Sequence[int]) -> dict[int, list[dict]]:
 def resolve_rulings(cur, city_id: int, rulings: Sequence[dict], cache: Path) -> list[dict]:
     """Each ruling with the vote and item it names on this database and its state before any write.
 
-    Per ruling, `{"ruling", "state", "vote_id", "item_id", "hide_link_id"}`. The state is
+    Per ruling, `{"ruling", "state", "vote_id", "item_id", "hide_link_id", "hide_link_ids"}`. The state is
     `refused: twin clip`; `not found: <why>` (no meeting with the clip, two meetings, no cached
     minutes, no such index, no stored vote at that index, the md5 of the vote there is another, the
     id and the key name two rows, no item of that printed number); `left alone: has an active link`
     (an item line whose vote is linked, to that item or another, with no `replaces link` note naming
     one of its links; or a `none` line whose vote is linked); `left alone: marked <reason>` (the vote
     carries a mark already); `would link`, `would link (replacing link <item id>)`, `would mark`, or
-    `would mark (replacing link <item id>)`.
+    `would mark (replacing link <item id>)`. For a consent-item line (the item the printed number's
+    group names; an active link to any row of the group counts): `confirmed` (a `yes` with such a link,
+    a `no` without one), `would link` (a `yes` without one and no mark; `left alone: marked <reason>`
+    with one), `would hide` (a `no` whose links to the item are active and none manual; `hide_link_ids`
+    names them), `left alone: manual link` (a `no` naming a manual link, decision `0008`).
     """
     states: list[dict] = []
     wanted_clips = sorted({ruling["clip"] for ruling in rulings if ruling["clip"] not in TWIN_CLIPS})
@@ -1145,7 +1266,8 @@ def resolve_rulings(cur, city_id: int, rulings: Sequence[dict], cache: Path) -> 
     paired: dict[str, dict[int, dict] | None] = {}
 
     for ruling in rulings:
-        record = {"ruling": ruling, "state": None, "vote_id": None, "item_id": None, "hide_link_id": None}
+        record = {"ruling": ruling, "state": None, "vote_id": None, "item_id": None, "hide_link_id": None,
+                  "hide_link_ids": []}
         states.append(record)
         clip = ruling["clip"]
         if clip in TWIN_CLIPS:
@@ -1188,6 +1310,28 @@ def resolve_rulings(cur, city_id: int, rulings: Sequence[dict], cache: Path) -> 
         replacing = None
         if ruling["replaces"] is not None:
             replacing = next((link for link in active if link["agenda_item_id"] == ruling["replaces"]), None)
+        if ruling["kind"] == CONSENT_ITEM:
+            group = next((g for g in items.get(meeting["id"], []) if g["printed_number"] == ruling["item"]), None)
+            if group is None:
+                record["state"] = f"not found: no item {ruling['item']} among the items of clip {clip}"
+                continue
+            record["item_id"] = group["item_ids"][0]
+            to_item = [link for link in active if link["agenda_item_id"] in group["item_ids"]]
+            if ruling["answer"] == "yes":
+                if to_item:
+                    record["state"] = CONFIRMED
+                elif marks.get(vote["id"]) is not None:
+                    record["state"] = f"left alone: marked {marks[vote['id']]}"
+                else:
+                    record["state"] = WOULD_LINK
+            elif not to_item:
+                record["state"] = CONFIRMED
+            elif any(link["is_manual"] for link in to_item):
+                record["state"] = LEFT_ALONE_MANUAL
+            else:
+                record["state"] = WOULD_HIDE
+                record["hide_link_ids"] = [link["id"] for link in to_item]
+            continue
         if ruling["kind"] == "item":
             group = next((g for g in items.get(meeting["id"], []) if g["printed_number"] == ruling["item"]), None)
             if group is None:
@@ -1219,26 +1363,31 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
                   save_path: Path | None) -> dict:
     """Say how each ruling stands and, with `write`, write those that may be written.
 
-    Returns `{"slug", "outcome", "states", "would_link", "would_mark", "would_hide", "linked",
-    "marked", "hidden", "save_path", "warnings"}`. `states` is one `{"line", "key", "state"}` per
-    ruling in file order, the state as `resolve_rulings` gives it before any write. `outcome` is
-    `nothing to do` (no line would write), `not as expected` (`expect` is given and is not
-    `would_link + would_mark`), `dry run` (`write` is false) or `written`. In the first three nothing
-    is written, the save file included.
+    Returns `{"slug", "outcome", "states", "would_link", "would_mark", "would_hide", "confirmed",
+    "linked", "marked", "hidden", "save_path", "warnings"}`. `states` is one `{"line", "key", "kind",
+    "item", "state"}` per ruling in file order, the state as `resolve_rulings` gives it before any
+    write. `would_link` and `would_hide` count the consent-item lines' links too, `confirmed` the
+    consent-item lines that change nothing. `outcome` is `nothing to do` (no line would write), `not
+    as expected` (`expect` is given and is not the count of lines that would write: `would_link` +
+    `would_mark` + the consent-item links that would be hidden; the hide a `replaces link` note asks
+    for is part of its line's link and is not counted), `dry run` (`write` is false) or `written`. In
+    the first three nothing is written, the save file included.
 
     One transaction, read-only by declaration unless `write`, which needs `expect` and `save_path`
     (ValueError otherwise) and a CHECK on `deactivated_reason` that admits `ruling` (migration 055;
     `Refused` otherwise, and a dry run carries a warning). A writing run locks the votes and the links
     to hide (`FOR UPDATE`), saves to `save_path`, opened with "x" (FileExistsError before any row is
     written), `{"slug", "linked": [{vote_id, item_id, key, line}], "marked": [votes rows], "hidden":
-    [link rows]}`, then runs one statement per kind: the links to hide, the links to write, the marks,
-    each repeating its conditions. When a statement's row count is not the count resolved, `Refused`
-    is raised, the transaction rolled back and the save file removed.
+    [link rows]}`, then runs one statement per kind: the links to hide, the consent-item links to hide
+    (active and not manual), the links to write, the consent-item links to write (`consent_named`, where
+    the vote has no active link to the item), the marks, each repeating its conditions. When a
+    statement's row count is not the count resolved, `Refused` is raised, the transaction rolled back
+    and the save file removed.
     """
     if write and (expect is None or save_path is None):
         raise ValueError("a writing run needs the number of lines expected and a save file")
     result = {"slug": slug, "outcome": NOTHING_TO_DO, "states": [], "would_link": 0, "would_mark": 0,
-              "would_hide": 0, "linked": 0, "marked": 0, "hidden": 0, "save_path": None, "warnings": []}
+              "would_hide": 0, "confirmed": 0, "linked": 0, "marked": 0, "hidden": 0, "save_path": None, "warnings": []}
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         if not write:
             cur.execute("SET TRANSACTION READ ONLY")
@@ -1250,15 +1399,22 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
                 raise Refused(f"refused: {message}; nothing written")
             result["warnings"].append(message + ": a writing run would be refused")
         resolved = resolve_rulings(cur, city_id, rulings, Path(cache))
-        to_link = [r for r in resolved if r["state"].startswith(WOULD_LINK)]
+        consent = [r for r in resolved if r["ruling"]["kind"] == CONSENT_ITEM]
+        to_link = [r for r in resolved if r["state"].startswith(WOULD_LINK) and r["ruling"]["kind"] != CONSENT_ITEM]
         to_mark = [r for r in resolved if r["state"].startswith(WOULD_MARK)]
         to_hide = [r for r in resolved if r["hide_link_id"] is not None]
-        result["states"] = [{"line": r["ruling"]["line"], "key": r["ruling"]["key"], "state": r["state"]}
-                            for r in resolved]
-        result.update(would_link=len(to_link), would_mark=len(to_mark), would_hide=len(to_hide))
-        if not to_link and not to_mark:
+        to_consent_link = [r for r in consent if r["state"] == WOULD_LINK]
+        to_consent_hide = [r for r in consent if r["state"] == WOULD_HIDE]
+        consent_hide_ids = sorted(link_id for r in to_consent_hide for link_id in r["hide_link_ids"])
+        result["states"] = [{"line": r["ruling"]["line"], "key": r["ruling"]["key"], "kind": r["ruling"]["kind"],
+                             "item": r["ruling"]["item"], "state": r["state"]} for r in resolved]
+        result.update(would_link=len(to_link) + len(to_consent_link), would_mark=len(to_mark),
+                      would_hide=len(to_hide) + len(consent_hide_ids),
+                      confirmed=sum(r["state"] == CONFIRMED for r in consent))
+        if not to_link and not to_mark and not to_consent_link and not to_consent_hide:
             return result
-        if expect is not None and len(to_link) + len(to_mark) != expect:
+        writes = len(to_link) + len(to_mark) + len(to_consent_link) + len(consent_hide_ids)
+        if expect is not None and writes != expect:
             result["outcome"] = NOT_AS_EXPECTED
             return result
         if not write:
@@ -1266,15 +1422,16 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
             return result
 
         save_path = Path(save_path)
-        vote_ids = sorted({r["vote_id"] for r in (*to_link, *to_mark)})
+        vote_ids = sorted({r["vote_id"] for r in (*to_link, *to_mark, *to_consent_link, *to_consent_hide)})
         cur.execute("SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id FOR UPDATE", (vote_ids,))
         vote_rows = {row["id"]: dict(row) for row in cur.fetchall()}
         hide_ids = sorted(r["hide_link_id"] for r in to_hide)
-        cur.execute("SELECT * FROM vote_agenda_items WHERE id = ANY(%s) ORDER BY id FOR UPDATE", (hide_ids,))
+        cur.execute("SELECT * FROM vote_agenda_items WHERE id = ANY(%s) ORDER BY id FOR UPDATE",
+                    (hide_ids + consent_hide_ids,))
         document = {
             "slug": slug,
             "linked": [{"vote_id": r["vote_id"], "item_id": r["item_id"], "key": r["ruling"]["key"],
-                        "line": r["ruling"]["line"]} for r in to_link],
+                        "line": r["ruling"]["line"]} for r in (*to_link, *to_consent_link)],
             "marked": [vote_rows[r["vote_id"]] for r in to_mark],
             "hidden": [dict(row) for row in cur.fetchall()],
         }
@@ -1292,12 +1449,26 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
                 if cur.rowcount != len(hide_ids):
                     raise Refused(f"refused: {cur.rowcount} links would be hidden where {len(hide_ids)} were resolved; rolled back")
                 result["hidden"] = cur.rowcount
+            if consent_hide_ids:
+                cur.execute(_CONSENT_HIDE_SQL, (RULING_REASON, consent_hide_ids))
+                if cur.rowcount != len(consent_hide_ids):
+                    raise Refused(f"refused: {cur.rowcount} consent links would be hidden where {len(consent_hide_ids)} "
+                                  "were resolved; rolled back")
+                result["hidden"] += cur.rowcount
             if to_link:
                 cur.execute(_LINK_SQL, (RULING_METHOD, [r["vote_id"] for r in to_link], [r["item_id"] for r in to_link],
                                         [r["ruling"]["minutes_quote"] for r in to_link]))
                 if cur.rowcount != len(to_link):
                     raise Refused(f"refused: {cur.rowcount} links would be written where {len(to_link)} were resolved; rolled back")
                 result["linked"] = cur.rowcount
+            if to_consent_link:
+                cur.execute(_CONSENT_LINK_SQL, (RULING_METHOD, [r["vote_id"] for r in to_consent_link],
+                                                [r["item_id"] for r in to_consent_link],
+                                                [r["ruling"]["minutes_quote"] for r in to_consent_link]))
+                if cur.rowcount != len(to_consent_link):
+                    raise Refused(f"refused: {cur.rowcount} consent links would be written where {len(to_consent_link)} "
+                                  "were resolved; rolled back")
+                result["linked"] += cur.rowcount
             if to_mark:
                 cur.execute(_MARK_SQL, ([r["vote_id"] for r in to_mark], [r["ruling"]["reason"] for r in to_mark]))
                 if cur.rowcount != len(to_mark):
@@ -1370,8 +1541,9 @@ def page_data(run: Path, slug: str, out: Path) -> dict:
     written anew. `rulings-<year>.json`: one record per merged row of both splits, `vote_key`,
     `meeting_date`, `minutes_url`, `minutes_quote`, `agenda_quote`, `ruling`, `role`, `differs`,
     `unsure`, `reader_a`, `reader_b`, `reader_c`, `note`, `held`, `by_rule` (the keyed table's method
-    where its item is the ruled number, else ""). Returns counts only: `{"status_path", "years":
-    {year: {"rows", "held"}}}` in the order written; no row is returned.
+    where its item is the ruled number, else ""), `asks` (the keyed table's `asks`: the printed number
+    a `yes`/`no` row asked about, else ""; such a row's `ruling` is `item <N>: yes|no`). Returns counts
+    only: `{"status_path", "years": {year: {"rows", "held"}}}` in the order written; no row is returned.
     """
     run, out = Path(run), Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -1408,13 +1580,17 @@ def page_data(run: Path, slug: str, out: Path) -> dict:
             urls = _minutes_urls(slug, sorted({row["clip"] for row in rows}))
             for row in rows:
                 keyed = table.get(int(row["n"]) if row["n"].isdigit() else -1, {})
-                by_rule = keyed.get("method", "") if keyed and keyed.get("item", "") == _said(row["answer"]) and keyed.get("method") else ""
+                said = _said(row["answer"])
+                by_rule = keyed.get("method", "") if keyed and keyed.get("item", "") == said and keyed.get("method") else ""
+                asks = keyed.get("asks", "") if keyed else ""
+                ruling = f"item {asks}: {said.lower()}" if said.lower() in YES_NO and asks else said
                 records.append({
                     "vote_key": row["key"], "meeting_date": row["meeting_date"], "minutes_url": urls.get(row["clip"]),
                     "minutes_quote": row["minutes_quote"], "agenda_quote": row["agenda_quote"],
-                    "ruling": _said(row["answer"]), "role": row["role"], "differs": row["differs"] == "yes",
+                    "ruling": ruling, "role": row["role"], "differs": row["differs"] == "yes",
                     "unsure": row["unsure"] == "yes", "reader_a": row["a"], "reader_b": row["b"],
                     "reader_c": row["c"], "note": row["note"], "held": split == "held", "by_rule": by_rule,
+                    "asks": asks,
                 })
                 held_rows += split == "held"
         records.sort(key=lambda r: (r["meeting_date"], r["vote_key"]))
