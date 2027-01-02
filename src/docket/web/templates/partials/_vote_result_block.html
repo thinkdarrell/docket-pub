@@ -34,6 +34,15 @@
    "(no sound)" after it when the link opens the Granicus player where the
    clip was measured silent (the link's no_sound; plan
    `silent-granicus-says-so`, M5).
+   The part a vote played for its item (v.vote_role, what Birmingham's
+   passage reader stored) is printed before its result, in the banner and
+   in each history row, in role_label's words (docket.models.vote): nothing
+   for an adoption, for a role the reader could not tell, or for a vote no
+   reader read, so Mobile's votes print as before. Where
+   not_the_adoption(prevailing.vote_role) (every role with a label but the
+   consent agenda's vote), the sentence "This was not the vote that adopted
+   the item." is printed under the banner (plan `birmingham-vote-rematch`,
+   M3). The role's words never enter vote_label or vote_tone.
 #}
 {% macro vote_source_link(v) -%}
   {%- if v.video_link -%}
@@ -75,6 +84,8 @@
 <section class="item-vote-result">
     {% set tone = vote_tone(prevailing.result, prevailing.declared_text) %}
     <div class="vote-block {{ 'is-pass' if tone == 'pass' else 'is-fail' if tone == 'fail' else '' }}">
+        {% set role = role_label(prevailing.vote_role) %}
+        {% if role %}<div class="vote-block-role t-meta">{{ role }}</div>{% endif %}
         <div class="vote-block-head">
             <span class="vote-block-result{% if prevailing.declared_text %} vote-block-result--declared{% endif %}">{{ vote_label(prevailing.result, prevailing.declared_text) }}</span>
             <span class="t-mono" style="font-size: 18px; font-weight: 500;">
@@ -95,6 +106,9 @@
             <span class="t-meta">{{ vote_source_link(prevailing) }}</span>
         </div>
     </div>
+    {% if not_the_adoption(prevailing.vote_role) %}
+    <p class="vote-not-adoption t-meta">This was not the vote that adopted the item.</p>
+    {% endif %}
 
     {% if vote_data.history %}
     <details class="vote-history">
@@ -103,6 +117,8 @@
             {% for h in vote_data.history %}
             {% set h_tone = vote_tone(h.result, h.declared_text) %}
             <li class="vote-history-row {{ 'is-pass' if h_tone == 'pass' else 'is-fail' if h_tone == 'fail' else '' }}">
+                {% set h_role = role_label(h.vote_role) %}
+                {% if h_role %}<span class="vote-history-role t-meta">{{ h_role }}</span>{% endif %}
                 <span class="vote-history-result t-mono{% if h.declared_text %} vote-block-result--declared{% endif %}">{{ vote_label(h.result, h.declared_text) }}</span>
                 <span class="t-mono">{{ h.yeas }}–{{ h.nays }}</span>
                 {% if h.meeting_date %}<span class="t-meta">{{ h.meeting_date.strftime('%b %-d, %Y') }}</span>{% endif %}

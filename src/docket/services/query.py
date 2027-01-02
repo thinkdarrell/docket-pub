@@ -518,7 +518,10 @@ def list_votes(meeting_id: int, *, include_excerpts: bool = False) -> list[Vote]
     A vote a minutes reader wrote carries the page it is printed on
     (``source_page``); its ``minutes_page_url`` is the meeting's minutes link at
     that page (:func:`docket.models.vote.page_link`), and None on a vote with no
-    page or a meeting with no minutes link.
+    page or a meeting with no minutes link. A vote Birmingham's passage reader
+    read carries its ``vote_role`` and ``unit_vote_id`` (plan
+    `birmingham-vote-rematch`, M3); the meeting page prints the role's label
+    (:func:`docket.models.vote.role_label`) beside the motion.
 
     include_excerpts: when False (default), excerpt_context is NULL'd out in the
     SELECT to keep payloads small. Templates and audit views that need the
@@ -608,6 +611,8 @@ def list_votes(meeting_id: int, *, include_excerpts: bool = False) -> list[Vote]
             motion_text=r.get("motion_text"),
             declared_text=r.get("declared_text"),
             minutes_page_url=page_link(r.get("meeting_minutes_url"), r.get("source_page")),
+            vote_role=r.get("vote_role"),
+            unit_vote_id=r.get("unit_vote_id"),
         )
         for r in vote_rows
     ]
@@ -4132,6 +4137,14 @@ class VoteEntry:
     on a vote that has both a ``video_timestamp`` and a ``video_url``, and
     None on every other; :func:`get_vote_for_item` sets it. The template
     prints its ``url`` and ``label`` and builds no video URL of its own.
+
+    ``vote_role``, ``motion_text`` and ``unit_vote_id`` are what Birmingham's
+    passage reader stores (plan `birmingham-vote-rematch`, M3): the part the
+    vote played for its item (:func:`docket.models.vote.role_label` prints
+    it, and :func:`docket.models.vote.not_the_adoption` says when the page
+    adds that it was not the adoption), the motion's words, and the vote that
+    opens its unit (None for the opener itself); None on a vote no passage
+    reader read.
     """
     vote_id: int
     meeting_id: int
@@ -4151,6 +4164,9 @@ class VoteEntry:
     declared_text: str | None = None
     source_page: int | None = None
     minutes_page_url: str | None = None
+    vote_role: str | None = None
+    motion_text: str | None = None
+    unit_vote_id: int | None = None
 
     @property
     def is_consent_block(self) -> bool:
@@ -4200,6 +4216,9 @@ def get_vote_for_item(item_id: int) -> ItemVoteData | None:
               v.video_timestamp,
               v.declared_text,
               v.source_page,
+              v.vote_role,
+              v.motion_text,
+              v.unit_vote_id,
               m.meeting_date,
               m.video_url,
               m.minutes_url,
@@ -4248,6 +4267,9 @@ def get_vote_for_item(item_id: int) -> ItemVoteData | None:
             declared_text=r["declared_text"],
             source_page=r["source_page"],
             minutes_page_url=page_link(r["minutes_url"], r["source_page"]),
+            vote_role=r["vote_role"],
+            motion_text=r["motion_text"],
+            unit_vote_id=r["unit_vote_id"],
         )
         for r in rows
     ]

@@ -138,10 +138,17 @@ def create_app() -> Flask:
     # result and how it colours it: the declaration a minutes reader stored
     # when the row has one, the stored result otherwise. The meeting, item and
     # member templates call them and decide neither.
-    from docket.models.vote import vote_label, vote_tone
+    from docket.models.vote import not_the_adoption, role_label, vote_label, vote_tone
 
     app.jinja_env.globals["vote_label"] = vote_label
     app.jinja_env.globals["vote_tone"] = vote_tone
+    # ``role_label`` and ``not_the_adoption`` own what a page prints of the part
+    # a vote played for its item (``votes.vote_role``, Birmingham's passage
+    # reader's): the role line before the result, and the item page's sentence
+    # under a prevailing vote that was not the adoption (plan
+    # `birmingham-vote-rematch`, M3). A vote with no role prints neither.
+    app.jinja_env.globals["role_label"] = role_label
+    app.jinja_env.globals["not_the_adoption"] = not_the_adoption
 
     # ``today`` — re-evaluated per request so templates can flag meetings
     # as upcoming via ``{% if meeting.meeting_date >= today %}``. Used by

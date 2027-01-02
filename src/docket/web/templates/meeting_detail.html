@@ -274,6 +274,15 @@
                     {% if vote.caption %}<span>{{ vote.caption }}</span>{% endif %}
                 </div>
             {% endif %}
+            {# The part the vote played for its item, as Birmingham's passage reader read
+               it (votes.vote_role; role_label in docket.models.vote owns the words):
+               printed before the motion, and not at all for an adoption, for a role the
+               reader could not tell, or for a vote no reader read (Mobile's votes print
+               as before). Plan `birmingham-vote-rematch`, M3. #}
+            {% set role = role_label(vote.vote_role) %}
+            {% if role %}
+                <div class="vote-block-role t-meta" style="padding: 0 10px;">{{ role }}</div>
+            {% endif %}
             {% if vote.motion_text %}
                 <div class="vote-block-motion t-meta" style="padding: 0 10px;">{{ vote.motion_text }}</div>
             {% endif %}
