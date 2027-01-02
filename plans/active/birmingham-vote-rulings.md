@@ -404,6 +404,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: the five new rules cannot be judged on the sealed readings there are (8 votes), and the years before 2018 are where they propose; a rule switched on before that would rest on the development meetings alone. The merged tree with the rules passed `./tools/verify`: `verify: all 7 checks passed in 414s.`, EXIT=0.
   Date/Author: 2027-01-02 05:43 UTC, the directing session (Claude).
 
+- Decision (the middle of a long unit): the sheet prints a unit over 3,000 characters at both ends, and the brief has the reader open the rest with `mins.py --at`. A program now measures, from the call logs and the sheet's own offsets, how much of that middle a reader had opened before the row's last write. In the files of 2018 to 2026 neither reader had opened more than six tenths of it on 69 rows; they were lifted from reader B's files and read whole by fresh Opus readers (`<year>-<split>-u`, 12 readers), and none of the 69 changed its answer or its role, so the files' rulings stand; the twelve files are written again with the new notes, their dry-run totals the same. In the years 2008 to 2017 reader B opened the middle of every row measured; reader A's rows under six tenths are read again there, with every row a reader named.
+  Rationale: a reader may be right from the two ends, and was each time here; but a row no reader read whole is not read twice. Where the middle is over 40,000 characters (a whole consent stretch) the reader takes its key lines and opens what bears on the matter.
+  Date/Author: 2027-01-02 06:37 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
