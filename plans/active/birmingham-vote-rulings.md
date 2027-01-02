@@ -467,6 +467,14 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: the seal is the stricter of the two, and the count can be had without breaking it. It was broken all the same, by an earlier script of this session that opened the tables and whose count was never looked at: the correction in Progress says how. No figure in this plan comes from it.
   Date/Author: 2027-01-02 08:13Z, the second rules session (Claude).
 
+- Decision (the sealed sample of the consent stretch): the items `consent_stretch` proposes in the sealed meetings of unspent years are sampled by `draw_consent_sample.py RUN/rematch/rules2/queue --stretch --split held --seed stretch-sealed-1 --rows 180 --least 3`, both classes in one draw, and read twice, blind, as the sheet `stretch-sample`. `score` on `held_out` uses that class's rows; the rows of `reserve` wait for `--final`. The seed is committed here before the draw.
+  Rationale: the rule is new, 60 of 60 by the eye of the session that wrote it is no blind figure, and a consent vote's own row asks about one item only.
+  Date/Author: 2027-01-02 09:28 UTC, the directing session (Claude).
+
+- Decision (the third run on `held_out`, written before it): for the plan `rematch/rules2/plan-all.json`. (1) `amount`, `text` and `case_number` stay on if each is 95% right, weighted, on 20 rows or more. (2) `text+fact`, and any other method off today, is switched on if it has 20 rows or more, is 95% right on them, and its suggestions alone are 95% right where they are 20 or more. (3) The consent vote's two methods are switched on together or not at all: `consent_stretch` must be 95% right on 20 or more rows of its own sealed sample, and `consent_section` 95% right on its gate line. That line no longer counts against `consent_section` an item that only `consent_stretch` proposes, which the second run did; the two are one set, and the whole below still counts a set that lacks the reader's item as wrong. (4) A last dry run is then made with the methods so chosen, and the whole of it must be 97% right, weighted, on `held_out`. Only then is `reserve` opened, once, by `--final`. If (4) fails, `reserve` stays shut and the years that fail are read instead. No rule is changed between (1) and (4).
+  Rationale: as for the second run. The rules were changed on development meetings by a session that saw only counts; it opened the `id` and `asks` columns of the held sheets' keyed tables by a script whose output was cut before they were used (its own correction in Progress), and those columns hold no reading, so the run stands. The merged tree passed `./tools/verify`: `verify: all 7 checks passed in 543s.`, EXIT=0.
+  Date/Author: 2027-01-02 09:28 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
