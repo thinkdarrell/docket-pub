@@ -505,10 +505,10 @@ def test_a_weights_file_that_is_not_one_chance_a_row_of_the_sheet_is_refused_bef
 
 
 def _pool(world) -> None:
-    """A `reserve` pool: text 300 rows in two years, amount 24, case_number 12, consent_section 1; 130 left unlinked."""
+    """A `reserve` pool: text 600 rows in two years, amount 24, case_number 12, consent_section 1; 130 left unlinked."""
     first, second = world.meeting(2019, "reserve"), world.meeting(2020, "reserve")
-    _many(world, first, "confirmed", "text", right=100)
-    _many(world, second, "confirmed", "text", wrong=200)
+    _many(world, first, "confirmed", "text", right=200)
+    _many(world, second, "confirmed", "text", wrong=400)
     _many(world, first, "confirmed", "amount", right=12)
     _many(world, second, "confirmed", "amount", right=12)
     _many(world, second, "new_link", "case_number", right=12)
@@ -522,17 +522,17 @@ def _pool(world) -> None:
 
 def test_the_final_check_draws_by_year_and_method_gives_each_method_its_twenty_and_weighs_the_strata_back(world):
     _pool(world)
-    lines = world.score("reserve", final=True, seed="s1", links=200, unlinked=100)
-    assert "drawn by the seed s1: links=200 of 337, unlinked=100 of 130" in lines
+    lines = world.score("reserve", final=True, seed="s1", links=300, unlinked=100)
+    assert "drawn by the seed s1: links=300 of 637, unlinked=100 of 130" in lines
     (text,), (amount,) = _with(lines, "links text (on): "), _with(lines, "links amount (off): ")
-    # the two small methods give all they have, amount its twenty (14 in proportion), and text the rest
+    # the two small methods give all they have, amount its twenty (11 in proportion), and text the rest
     rows = {line.split(":")[0]: int(re.search(r"rows=(\d+)", line).group(1)) for line in _with(lines, "links ")}
     assert rows["links case_number (on)"] == 12 and rows["links consent_section (on)"] == 1
-    assert rows["links amount (off)"] == 20 and rows["links text (on)"] == 167 and rows["links all"] == 200
+    assert rows["links amount (off)"] == 20 and rows["links text (on)"] == 267 and rows["links all"] == 300
     assert amount.split(" | ")[1].startswith("rate=100.00%")
-    # the strata are all right or all wrong, so the weighted rate is the pool's, whatever was drawn: 100 of 300
+    # the strata are all right or all wrong, so the weighted rate is the pool's, whatever was drawn: 200 of 600
     assert text.split(" | ")[1].startswith("rate=33.33% (")
-    assert _with(lines, "links all: ")[0].split(" | ")[1].startswith("rate=40.65% (")     # 137 of 337
+    assert _with(lines, "links all: ")[0].split(" | ")[1].startswith("rate=37.21% (")     # 237 of 637
     both = [int(re.search(r"rows=(\d+)", _with(lines, label)[0]).group(1)) for label in
             ("unlinked all: ", "no item suggested all: ")]
     assert sum(both) == 100 and both[1] > 0
@@ -571,7 +571,7 @@ def test_the_final_check_takes_all_there_is_when_the_class_has_less(world):
     ("tuning", {"final": True, "seed": "s"}, "class reserve alone"),
     ("reserve", {"final": True}, "needs --seed"),
     ("reserve", {"final": True, "seed": " "}, "needs --seed"),
-    ("reserve", {"final": True, "seed": "s", "links": 199}, "at least 200"),
+    ("reserve", {"final": True, "seed": "s", "links": 299}, "at least 300: 20 for each of the 15 methods"),
     ("reserve", {"final": True, "seed": "s", "unlinked": 0}, "at least 1"),
     ("held_out", {"seed": "s"}, "belong to --final"),
     ("held_out", {"links": 300}, "belong to --final"),
@@ -822,11 +822,11 @@ def test_the_command_exits_2_on_a_class_or_a_commit_it_refuses_and_logs_the_comm
     world.write()
     for words in (["--class", "reserve"], ["--class", "held_out", "--final", "--seed", "s"], ["--class", "tuning", "--final"],
                   ["--class", "spent"], [], ["--class", "held_out", "--commit", "0" * 40],
-                  ["--class", "reserve", "--final", "--seed", "s", "--links", "199"]):
+                  ["--class", "reserve", "--final", "--seed", "s", "--links", "299"]):
         assert command(*words)[0] == 2
     assert world.log() == []
-    status, printed = command("--class", "reserve", "--final", "--seed", "s 1", "--links", "250", "--unlinked", "3")
+    status, printed = command("--class", "reserve", "--final", "--seed", "s 1", "--links", "350", "--unlinked", "3")
     assert status == 0 and "\ndrawn by the seed s 1: links=36 of 36, unlinked=3 of 4\n" in printed
     (_, line) = world.log()
     assert line[4] == "s 1"
-    assert line[5].startswith("vote_rulings.py score --run ") and line[5].endswith("--final --seed 's 1' --links 250 --unlinked 3")
+    assert line[5].startswith("vote_rulings.py score --run ") and line[5].endswith("--final --seed 's 1' --links 350 --unlinked 3")

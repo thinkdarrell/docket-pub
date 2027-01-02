@@ -7,6 +7,10 @@ item file holds for the meeting (`tests/fixtures/items/pilot/`). The expected it
 checked against the words of each passage and of each item. Everything else is a
 constructed text, built from the sentences the clerk writes, with items built beside it.
 The matcher is imported inside each test, so the file collects before the module exists.
+
+The rules of an item's matter, which are asked after these (plan `birmingham-vote-rulings`, the rules
+milestone), are switched off for every test here: `tests/unit/test_vote_item_matter.py` tests them, and that
+with them on nothing these rules propose changes.
 """
 
 from __future__ import annotations
@@ -145,6 +149,13 @@ BYTES = {"470": (120326, 10822), "945": (103151, 61873), "993": (246277, 114431)
          "1597": (64155, 57205), "1599": (114143, 80540), "1605": (163332, 69099), "1609": (132869, 83104),
          # M8 of the same plan.
          "1440": (102879, 74459), "714": (180209, 84348)}
+
+
+@pytest.fixture(autouse=True)
+def _without_the_rules_of_an_items_matter(monkeypatch) -> None:
+    from docket.analysis import vote_item_match
+
+    monkeypatch.setattr(vote_item_match, "MATTER_RULES", (), raising=False)
 
 
 def _fixture(clip: str) -> tuple[str, list[dict]]:
@@ -615,7 +626,8 @@ def test_every_method_named_is_one_of_the_methods():
 
     assert vote_item_match.METHODS == (
         "consent_section", "amount", "case_number", "cited_number", "text",
-        "amount+order", "case_number+order", "cited_number+order", "text+order", "text+series")
+        "amount+order", "case_number+order", "cited_number+order", "text+order", "text+series",
+        "text+motion", "amount+fund", "text+account", "text+body", "text+fact")
     for clip in FIXTURES:
         for proposal in _propose(*_fixture(clip)):
             if proposal.kind == "link":
