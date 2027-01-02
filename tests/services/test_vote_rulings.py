@@ -650,7 +650,7 @@ def test_the_dry_run_resolves_every_line_and_writes_nothing(with_rulings, capsys
     assert code == 0 and err == ""
     lines = out.splitlines()
     assert lines[0] == f"{s.keys[1]}: would link" and lines[1] == f"{s.keys[4]}: would mark"
-    assert lines[-2] == "would link=2 would mark=1 would hide=1" and lines[-1] == "nothing written; --yes writes"
+    assert lines[-2] == "would link=2 would mark=1 would hide=1 confirmed=0" and lines[-1] == "nothing written; --yes writes"
     assert _checksum() == before
 
 
@@ -666,7 +666,7 @@ def test_a_wrong_expect_is_refused_with_nothing_written(with_rulings, capsys):
                     "--expect", "2", "--save", str(save), "--yes"])
     out, err = capsys.readouterr()
     assert code == 3 and "refused: the count is not the one expected; nothing written" in err
-    assert "would link=2 would mark=1 would hide=1 expected=2" in out
+    assert "would link=2 would mark=1 would hide=1 confirmed=0 expected=2" in out
     assert not save.exists() and _checksum() == before
     with pytest.raises(ValueError):
         vr.apply_rulings(SLUG, vr.read_rulings(s.rulings), s.run / "cache", write=True, expect=None, save_path=save)
@@ -915,6 +915,11 @@ def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_pri
     (sample / "merged.tsv").write_text("\t".join(vr.MERGED_COLUMNS) + "\n" + "\t".join([
         "1", s.keys[1], "", s.clip, "2024-03-05", "1", "yes", "consent_block", "agreement with HCL", "HCL Contracting",
         "consent", "no", "no", "yes", "yes", "", "consent_block", "consent_block", ""]) + "\n", encoding="utf-8")
+    # The consent sample's keyed table says its row 1 asked about item 7 from the links' side (M5, tooling: the
+    # per-item line form); the page names the item in the ruling and carries `asks`.
+    (s.run / "sheets" / "consent-sample-development-rows.tsv").write_text(
+        "n\tkey\tid\tclip\tmeeting_date\tindex\tasks\tstate\tmethod\titem\tside\n"
+        f"1\t{s.keys[1]}\t{s.votes[1]}\t{s.clip}\t2024-03-05\t1\t7\tconsent_differs\tconsent_section\t7\tlinks\n", encoding="utf-8")
     aside = s.run / "readings" / "set-aside" / "development"
     aside.mkdir(parents=True)
     (aside / "merged.tsv").write_text((sample / "merged.tsv").read_text(encoding="utf-8"), encoding="utf-8")
@@ -931,7 +936,8 @@ def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_pri
         assert word not in printed
     assert not (out / "rulings-set-aside.json").exists()
     sample_records = json.loads((out / "rulings-consent-sample.json").read_text())
-    assert [(r["vote_key"], r["ruling"], r["held"], r["by_rule"]) for r in sample_records] == [(s.keys[1], "yes", False, "")]
+    assert [(r["vote_key"], r["ruling"], r["held"], r["by_rule"]) for r in sample_records] == [(s.keys[1], "item 7: yes", False, "")]
+    assert sample_records[0]["asks"] == "7" and sample_records[0]["reader_a"] == "yes"
     status = json.loads((out / "status.json").read_text())
     assert status["stages"] == [{"name": "Step 5", "state": "running", "note": "M3"}]
     assert status["export"] == {"date": None, "note": "no export"} and status["page_version"] == "v0.2"
@@ -952,10 +958,193 @@ def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_pri
         "vote_key": s.keys[1], "meeting_date": "2024-03-05", "minutes_url": f"https://example.test/minutes/{s.clip}",
         "minutes_quote": "agreement with HCL", "agenda_quote": "HCL Contracting", "ruling": "7", "role": "adoption",
         "differs": False, "unsure": False, "reader_a": "7", "reader_b": "7", "reader_c": "", "note": "", "held": False,
-        "by_rule": "text"}
+        "by_rule": "text", "asks": ""}
+    assert all(r["asks"] == "" for r in records)     # a which-item row and a held `none` row asked about no one item
     assert records[1]["ruling"] == "9" and records[1]["differs"] is True and records[1]["unsure"] is True
     assert records[1]["reader_a"] == "9" and records[1]["reader_b"] == "10" and records[1]["reader_c"] == "9"
     assert records[1]["by_rule"] == "" and records[1]["note"] == "readers differed: A 9, B 10; the address is 1200"
     # The rulings file from the same table, then the page says so.
     vr.write_rulings_file(readings / "merged.tsv", s.run / "docs-2024.md", held=False)
     assert (s.run / "docs-2024.md").read_text().count("\n- vote ") == 2
+
+
+# --- the per-item line form (M5, tooling: the second entry) ----------------------------------------
+
+
+def _consent_rulings_file(path: Path, keys: list[str], s: _Seeded) -> Path:
+    """Consent-item lines of the test. Vote 1 carries an active consent link to item 7 (not manual) and a
+    manual link to item 10; vote 2 has no link; vote 3 has an active link to item 9; vote 4 is marked."""
+    path.write_text("\n".join([
+        "# the consent-item lines of the test",
+        "",
+        f'- vote {keys[1]} id {s.votes[1]} | consent item 7 | no | consent_block | minutes "agreement with HCL Contracting Inc." | agenda "HCL Contracting Inc." | voted on by itself (side: links)',
+        f'- vote {keys[1]} | consent item 9 | yes | consent_block | minutes "1200 Pine Street" | agenda "1200 Pine Street" | in the consent stretch (side: proposal)',
+        f'- vote {keys[1]} | consent item 10 | no | consent_block | minutes "1208 Pine Street" | agenda "1208 Pine Street" | nowhere (side: links)',
+        f'- vote {keys[1]} | item 7 | adoption | minutes "agreement with HCL" | agenda "HCL Contracting Inc." | the which-item line beside them',
+        f'- vote {keys[2]} | consent item 7 | no | consent_block | minutes "be amended by striking" | agenda "HCL Contracting Inc." | nowhere in the stretch',
+        f'- vote {keys[3]} | consent item 9 | yes | consent_block | minutes "1200 Pine Street" | agenda "1200 Pine Street" | in the stretch',
+        f'- vote {keys[3]} | consent item 99 | yes | consent_block | minutes "q" | agenda "q" | no such item',
+        f'- vote {keys[4]} | consent item 7 | yes | consent_block | minutes "q" | agenda "q" | a marked vote',
+        '- vote 453/0/abcdef01 | consent item 3 | yes | consent_block | minutes "q" | agenda "q" | a twin',
+    ]) + "\n", encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def with_consent_rulings(seeded):
+    vr = _service()
+    s = _Seeded(seeded)
+    s.keys = [vr.vote_key(s.clip, i, v.raw_text) for i, v in enumerate(s.parsed)]
+    s.consent_link = _link(s.votes[1], s.items["7"], method="consent_section")
+    s.manual_link = _link(s.votes[1], s.items["10"], manual=True)
+    s.three_link = _link(s.votes[3], s.items["9"])
+    with db_cursor() as cur:
+        cur.execute("UPDATE votes SET no_item_reason = 'procedural' WHERE id = %s", (s.votes[4],))
+    s.rulings = _consent_rulings_file(s.run / "2024.md", s.keys, s)
+    return s
+
+
+def _consent_states(result) -> dict:
+    return {(st["key"], st["item"] if st["kind"] == "consent_item" else None): st["state"] for st in result["states"]}
+
+
+def test_a_consent_item_line_is_confirmed_linked_hidden_or_left_alone_and_the_apply_writes_the_link_and_the_hide(with_consent_rulings, capsys):
+    """M5, tooling, the per-item line form: the four outcomes of an approved consent-item line, the manual
+    case (decision 0008), the dry run's per-line outcomes, `--expect` counting the links written and
+    hidden, the save file, and `nothing to do` the second time."""
+    vr = _service()
+    s = with_consent_rulings
+    before = _checksum()
+    rulings = vr.read_rulings(s.rulings)
+    result = vr.apply_rulings(SLUG, rulings, s.run / "cache", write=False, expect=None, save_path=None)
+    states = _consent_states(result)
+    assert states[(s.keys[1], "7")] == "would hide"
+    assert states[(s.keys[1], "9")] == "would link"
+    assert states[(s.keys[1], "10")] == "left alone: manual link"
+    assert states[(s.keys[1], None)] == "left alone: has an active link"
+    assert states[(s.keys[2], "7")] == "confirmed"
+    assert states[(s.keys[3], "9")] == "confirmed"
+    assert states[(s.keys[3], "99")] == f"not found: no item 99 among the items of clip {s.clip}"
+    assert states[(s.keys[4], "7")] == "left alone: marked procedural"
+    assert states[("453/0/abcdef01", "3")] == "refused: twin clip"
+    assert (result["outcome"], result["would_link"], result["would_mark"], result["would_hide"], result["confirmed"]) == (
+        "dry run", 1, 0, 1, 2)
+    assert _checksum() == before
+    # The script prints each line's outcome with the item asked about, and the figures with the confirmed count.
+    main = _main()
+    code = main(["apply", "--city", SLUG, "--rulings", str(s.rulings), "--cache", str(s.run / "cache")])
+    out, err = capsys.readouterr()
+    assert code == 0 and err == ""
+    lines = out.splitlines()
+    assert lines[0] == f"{s.keys[1]} consent item 7: would hide" and lines[1] == f"{s.keys[1]} consent item 9: would link"
+    assert lines[2] == f"{s.keys[1]} consent item 10: left alone: manual link"
+    assert lines[3] == f"{s.keys[1]}: left alone: has an active link" and lines[4] == f"{s.keys[2]} consent item 7: confirmed"
+    assert lines[-2] == "would link=1 would mark=0 would hide=1 confirmed=2" and lines[-1] == "nothing written; --yes writes"
+    # --expect counts the link and the hide: 1 is refused, 2 writes.
+    save = s.run / "consent.json"
+    code = main(["apply", "--city", SLUG, "--rulings", str(s.rulings), "--cache", str(s.run / "cache"),
+                 "--expect", "1", "--save", str(save), "--yes"])
+    _, err = capsys.readouterr()
+    assert code == 3 and "refused: the count is not the one expected" in err and not save.exists() and _checksum() == before
+    code = main(["apply", "--city", SLUG, "--rulings", str(s.rulings), "--cache", str(s.run / "cache"),
+                 "--expect", "2", "--save", str(save), "--yes"])
+    out, err = capsys.readouterr()
+    assert code == 0, err
+    lines = out.splitlines()
+    assert lines[0] == f"{s.keys[1]} consent item 7: hidden" and lines[1] == f"{s.keys[1]} consent item 9: linked"
+    assert lines[-1] == f"linked=1 marked=0 hidden=1 saved={save}"
+    one = _links(s.votes[1])
+    assert [(l["agenda_item_id"], l["is_active"], l["is_manual"], l["deactivated_reason"]) for l in one] == [
+        (s.items["7"], False, False, "ruling"), (s.items["10"], True, True, None), (s.items["9"], True, True, None)]
+    assert one[2] == {
+        "agenda_item_id": s.items["9"], "is_active": True, "is_manual": True, "match_method": "ruling",
+        "association_type": "consent_named", "provisional": False, "match_confidence": 1.0,
+        "excerpt_context": "1200 Pine Street", "deactivated_reason": None}
+    assert one[0]["match_method"] == "consent_section" and one[1]["match_method"] == "text_similarity"
+    assert _links(s.votes[2]) == [] and _links(s.votes[3])[0]["is_manual"] is False and _mark(s.votes[4]) == "procedural"
+    saved = json.loads(save.read_text())
+    assert [(l["vote_id"], l["item_id"], l["key"], l["line"]) for l in saved["linked"]] == [(s.votes[1], s.items["9"], s.keys[1], 4)]
+    assert saved["marked"] == []
+    assert [(h["id"], h["is_active"], h["agenda_item_id"], h["is_manual"]) for h in saved["hidden"]] == [
+        (s.consent_link, True, s.items["7"], False)]
+    # The second run: the `no` whose link is hidden and the `yes` whose link exists are confirmed; nothing to do.
+    before = _checksum()
+    code = main(["apply", "--city", SLUG, "--rulings", str(s.rulings), "--cache", str(s.run / "cache")])
+    out, err = capsys.readouterr()
+    lines = out.splitlines()
+    assert code == 0 and lines[0] == f"{s.keys[1]} consent item 7: confirmed" and lines[1] == f"{s.keys[1]} consent item 9: confirmed"
+    assert lines[2] == f"{s.keys[1]} consent item 10: left alone: manual link" and lines[-1] == "nothing to do"
+    assert _checksum() == before
+    check = vr.check_rulings(SLUG)
+    assert (check["ruling_links"], check["ruling_votes"], check["ruling_hidden"], check["ruling_undone"]) == (1, 1, 1, 0)
+    assert check["ok"]
+
+
+def test_a_consent_no_hides_every_active_link_of_the_printed_numbers_group_and_a_yes_reactivates_a_hidden_pair(seeded):
+    vr = _service()
+    s = _Seeded(seeded)
+    keys = [vr.vote_key(s.clip, i, v.raw_text) for i, v in enumerate(s.parsed)]
+    first, second = _link(s.votes[1], s.items["10"]), _link(s.votes[1], s.items["10b"])    # the two rows of item 10
+    _link(s.votes[2], s.items["7"], active=False)     # a hidden row of the pair a `yes` names
+    path = s.run / "r.md"
+    path.write_text(f'- vote {keys[1]} | consent item 10 | no | consent_block | minutes "q" | agenda "q" | n\n'
+                    f'- vote {keys[2]} | consent item 7 | yes | consent_block | minutes "amended" | agenda "q" | n\n', encoding="utf-8")
+    result = vr.apply_rulings(SLUG, vr.read_rulings(path), s.run / "cache", write=False, expect=None, save_path=None)
+    assert [st["state"] for st in result["states"]] == ["would hide", "would link"] and result["would_hide"] == 2
+    result = vr.apply_rulings(SLUG, vr.read_rulings(path), s.run / "cache", write=True, expect=3, save_path=s.run / "s.json")
+    assert (result["outcome"], result["hidden"], result["linked"]) == ("written", 2, 1)
+    assert [(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in _links(s.votes[1])] == [
+        (s.items["10"], False, "ruling"), (s.items["10b"], False, "ruling")]
+    assert _links(s.votes[2]) == [{
+        "agenda_item_id": s.items["7"], "is_active": True, "is_manual": True, "match_method": "ruling",
+        "association_type": "consent_named", "provisional": False, "match_confidence": 1.0,
+        "excerpt_context": "amended", "deactivated_reason": None}]
+    assert [h["id"] for h in json.loads((s.run / "s.json").read_text())["hidden"]] == [first, second]
+
+
+@pytest.mark.parametrize("statement, broken", [
+    ("_CONSENT_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"),
+    ("_CONSENT_LINK_SQL", " WHERE v.no_item_reason IS NULL"),
+])
+def test_a_consent_statement_whose_row_count_is_not_the_one_resolved_is_refused_and_the_save_file_removed(
+        with_consent_rulings, monkeypatch, statement, broken):
+    vr = _service()
+    s = with_consent_rulings
+    from docket.services.heading_links import Refused
+
+    sql = getattr(vr, statement)
+    assert broken in sql
+    monkeypatch.setattr(vr, statement, sql.replace(broken, broken.replace("WHERE ", "WHERE FALSE AND ", 1)))
+    before = _checksum()
+    save = s.run / "save.json"
+    with pytest.raises(Refused, match="rolled back"):
+        vr.apply_rulings(SLUG, vr.read_rulings(s.rulings), s.run / "cache", write=True, expect=2, save_path=save)
+    assert not save.exists() and _checksum() == before
+
+
+@pytest.mark.parametrize("vote, item, state, hide", [
+    (3, "9", "would link", None),       # vote 3 has that link active already
+    (1, "10", "would hide", "manual"),  # the link is manual
+])
+def test_the_consent_statements_repeat_their_conditions_and_write_nothing_a_lying_resolution_asks_for(
+        with_consent_rulings, monkeypatch, vote, item, state, hide):
+    """The consent link statement writes only where the vote has no active link to the item; the consent hide
+    statement hides only a link that is active and not manual (decision 0008)."""
+    vr = _service()
+    s = with_consent_rulings
+    from docket.services.heading_links import Refused
+
+    path = s.run / "lie.md"
+    path.write_text(f'- vote {s.keys[vote]} | consent item {item} | {"yes" if hide is None else "no"} | consent_block | '
+                    f'minutes "q" | agenda "q" | n\n', encoding="utf-8")
+    rulings = vr.read_rulings(path)
+
+    def lying(cur, city_id, given, cache):
+        return [{"ruling": rulings[0], "state": state, "vote_id": s.votes[vote], "item_id": s.items[item],
+                 "hide_link_id": None, "hide_link_ids": [s.manual_link] if hide else []}]
+
+    monkeypatch.setattr(vr, "resolve_rulings", lying)
+    before = _checksum()
+    with pytest.raises(Refused, match="rolled back"):
+        vr.apply_rulings(SLUG, rulings, s.run / "cache", write=True, expect=1, save_path=s.run / "s.json")
+    assert _checksum() == before and not (s.run / "s.json").exists()
