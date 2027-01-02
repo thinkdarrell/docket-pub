@@ -1,5 +1,5 @@
 {
- "page_version": "v0.8, 2027-01-02 02:45 UTC",
+ "page_version": "v0.8, 2027-01-02 02:30 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -1169,7 +1169,7 @@
   }
  },
  "reading": {
-  "note": "Every row is read twice, blind, by two readers of two models, each quotation checked by program against the city's minutes and agenda; a third reader settles rows they differ on. The first reader was Fable until its allowance ran out on 2 January at 02:21 UTC, and is Sonnet since; the second is Opus. Development rows are shown on this page when a year's file is written; held rows are sealed: only their counts are known to the session. Second readings written before the row's minutes were looked at were set aside or the rows re-read, and a program now checks that order in every batch's call log: of 5,791 rows first written by 02:35 UTC, none was written before its meeting's minutes were opened, and the seven written too early were written again after.",
+  "note": "Every row is read twice, blind, by two readers of two models, each quotation checked by program against the city's minutes and agenda; a third reader settles rows they differ on. The first reader was Fable until its allowance ran out on 2 January at 02:21 UTC, and is Sonnet since; the second is Opus. Development rows are shown on this page when a year's file is written; held rows are sealed: only their counts are known to the session. Second readings written before the row's minutes were looked at were set aside or the rows re-read, and a program now checks that order in every batch's call log: of 5,791 rows first written by 02:26 UTC, none was written before its meeting's minutes were opened, and the seven written too early were written again after.",
   "years": [
    {
     "year": "2023",
@@ -1177,7 +1177,7 @@
      "rows": 132,
      "agree": 132,
      "differed": 0,
-     "unsure": 1
+     "unsure": 0
     },
     "held": {
      "rows": 70,
@@ -1193,7 +1193,7 @@
      "rows": 497,
      "agree": 496,
      "differed": 1,
-     "unsure": 16
+     "unsure": 11
     },
     "held": {
      "rows": 129,
@@ -1201,7 +1201,7 @@
      "differed": 0,
      "unsure": 0
     },
-    "state": "read; one row is being read again under the later wording of the conventions"
+    "state": "read; one row read again under the later wording of the conventions"
    },
    {
     "year": "2025",
@@ -1289,7 +1289,7 @@
      "rows": 110,
      "agree": 109,
      "differed": 1,
-     "unsure": 5
+     "unsure": 9
     },
     "held": {
      "rows": 102,
