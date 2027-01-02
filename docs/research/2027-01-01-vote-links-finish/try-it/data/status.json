@@ -1,5 +1,5 @@
 {
- "page_version": "v0.7, 2027-01-02 02:15 UTC",
+ "page_version": "v0.8, 2027-01-02 02:45 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -208,7 +208,7 @@
   {
    "name": "Step 5: rulings, year by year",
    "state": "running",
-   "note": "Aids, sheet/merge/file/apply/check/page commands, migration 055, the conventions (hashed) all done. Six years read twice, blind: 2023, 2026, 2025, 2024, 2022, 2021 (1,148 development rows, 1,041 held rows) plus the consent sample; 2020 under way. The per-item line form of the rulings file is being finished; the first files (2023 on) appear below when it lands."
+   "note": "Aids, sheet/merge/file/apply/check/page commands, migration 055, the conventions and the per-item line form all done. Seven years read twice, blind: 2023, 2026, 2025, 2024, 2022, 2021, 2020, and both consent samples. 2019 and 2018 under way; 2017 to 2008 to come. The first rulings files appear below once one last fix to their heading lands (which version of the readers' conventions each year was read under)."
   },
   {
    "name": "Stand-in database",
@@ -218,7 +218,7 @@
   {
    "name": "Step 6: no-vote marker on items",
    "state": "running",
-   "note": "M5, the diagnosis, is closing: of 52,130 agenda rows on the export, 6,964 have no vote, in 23 kinds; 2,877 (41%) are unmarked items whose words stand inside a consent vote's stretch (votes taken whose link is missing: input for a rule, gated on the sealed score); withdrawn/deferred/tabled by the agenda 293, by the minutes 743; communications, presentations and other no-vote sections 287; duplicate rows 255; no text 258. M6 (the no_vote_reason column, its mark script and runbook) is next."
+   "note": "M5, the diagnosis, is done: of 52,130 agenda rows on the export, 6,964 have no vote, in 23 kinds; 2,877 (41%) are unmarked items whose words stand inside a consent vote's stretch (votes taken whose link is missing: input for a rule, gated on the sealed score); withdrawn/deferred/tabled by the agenda 293, by the minutes 743; communications, presentations and other no-vote sections 287; duplicate rows 255; no text 258. M6 (the no_vote_reason column, its mark script and runbook) is being built."
   },
   {
    "name": "Final check: 300 links, 100 unlinked",
@@ -1169,7 +1169,7 @@
   }
  },
  "reading": {
-  "note": "Every row is read twice, blind, by two readers of two models (A: the directing session's model; B: Opus), each quotation checked by program against the city's minutes and agenda; a third reader settles rows they differ on. Development rows are shown on this page when a year's file is written; held rows are sealed: only their counts are known to the session. Second readings that a reader reported writing before looking at that row's minutes were set aside or the rows re-read (the plan's Decision Log, 2027-01-02).",
+  "note": "Every row is read twice, blind, by two readers of two models, each quotation checked by program against the city's minutes and agenda; a third reader settles rows they differ on. The first reader was Fable until its allowance ran out on 2 January at 02:21 UTC, and is Sonnet since; the second is Opus. Development rows are shown on this page when a year's file is written; held rows are sealed: only their counts are known to the session. Second readings written before the row's minutes were looked at were set aside or the rows re-read, and a program now checks that order in every batch's call log: of 5,791 rows first written by 02:35 UTC, none was written before its meeting's minutes were opened, and the seven written too early were written again after.",
   "years": [
    {
     "year": "2023",
@@ -1201,7 +1201,7 @@
      "differed": 0,
      "unsure": 0
     },
-    "state": "read"
+    "state": "read; one row is being read again under the later wording of the conventions"
    },
    {
     "year": "2025",
@@ -1270,12 +1270,18 @@
    {
     "year": "2020",
     "development": {
-     "rows": 146
+     "rows": 146,
+     "agree": 146,
+     "differed": 0,
+     "unsure": 24
     },
     "held": {
-     "rows": 149
+     "rows": 149,
+     "agree": 149,
+     "differed": 0,
+     "unsure": 3
     },
-    "state": "being read (18 readers)"
+    "state": "read"
    },
    {
     "year": "consent sample",
@@ -1286,12 +1292,35 @@
      "unsure": 5
     },
     "held": {
-     "rows": 102
+     "rows": 102,
+     "agree": 102,
+     "differed": 0,
+     "unsure": 0
     },
-    "state": "development read (60 of 60 dropped items right, 48 of 50 added items right); held sample being read"
+    "state": "read: in the development sample 60 of 60 dropped items right, 48 of 50 added items right; the held sample is scored with the rules"
+   },
+   {
+    "year": "2019",
+    "development": {
+     "rows": 141
+    },
+    "held": {
+     "rows": 153
+    },
+    "state": "second readings done; 93 rows first-read before the model change, 201 to go"
+   },
+   {
+    "year": "2018",
+    "development": {
+     "rows": 91
+    },
+    "held": {
+     "rows": 190
+    },
+    "state": "being read (second reader)"
    }
   ],
-  "rows_read_twice": 2299,
+  "rows_read_twice": 2696,
   "set_aside": "Sonnet second readings of 2023 and the consent sample (5 batches); Opus second readings that wrote 3 to 8 rows before the minutes (2025-held-5, 2022-held-1, 2022-held-3, 2021-held-5, 2021-held-6, 2021-dev-1); rows 3 and 4 of 2022-held-1's second re-read alone."
  }
 }
