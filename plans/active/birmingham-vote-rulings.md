@@ -400,6 +400,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: the brief's line is 19 of 20, and what was read must be what the committed rule proposes.
   Date/Author: 2027-01-02 05:18Z, the rules session (Claude).
 
+- Decision (the reading of 2008 to 2017, its queue and its draw): every year is read from `RUN/rematch/rules1` (the dry run with `amount` on and the five new rules suggesting), by `docs/research/2027-01-01-vote-links-finish/draw_held_links.py`, seed `held-links-1`, committed before the draw is made: all the votes the rules leave, consent votes' per-item lines apart, and 20 links of each held class for each of the seven unspent years, with their chances in `RUN/sheets/<year>-held-weights.tsv`. The script was tried first in a directory of its own with another seed. Readers as since 02:27 UTC: A is Sonnet, B is Opus, batches of up to 50 rows, newest year first.
+  Rationale: the five new rules cannot be judged on the sealed readings there are (8 votes), and the years before 2018 are where they propose; a rule switched on before that would rest on the development meetings alone. The merged tree with the rules passed `./tools/verify`: `verify: all 7 checks passed in 414s.`, EXIT=0.
+  Date/Author: 2027-01-02 05:43 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
