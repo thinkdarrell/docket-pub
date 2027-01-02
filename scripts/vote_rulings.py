@@ -19,9 +19,20 @@ minutes text (no listed file); ``--clip`` narrows either to the clips named. ``-
 year, or, with ``--lines FILE`` (a file of queue lines of any years, such as the consent sample's draw),
 the name of the sheet (``consent-sample``), whose meetings are the lines' clips. ``--city`` defaults to
 ``birmingham`` and ``--cache`` to ``RUN/cache``. It prints the sheet's head line, then ``sheet=<path>
-table=<path>``, with ``--queue`` or ``--lines`` ``listed=<path> rows=<n>``, and, for whatever was left out,
-``skipped: <reason>=<n>``. The sheet prints no vote id and nothing of what any program proposed; the table
-does (its last column is the line's ``side``).
+table=<path>``, with ``--queue`` or ``--lines`` ``listed=<path> rows=<n>``, ``agendas-from-items=<dir> files=<n>``, and, for
+whatever was left out, ``skipped: <reason>=<n>``. The sheet prints no vote id and nothing of what any program
+proposed; the table does (its last column is the line's ``side``). For every meeting of the sheet it also
+writes ``RUN/cache/agendas-from-items/<clip>.txt``, the meeting's stored items as the copy has them (one
+block per printed number: ``ITEM <N>``, the title, the description), which the aids search after the
+agenda's text and accept a quotation from, for an item whose words are not in the agenda's text (an
+addendum the video player listed, a meeting with no cached agenda; conventions, item 9).
+
+    python scripts/vote_rulings.py agendas-from-items --run RUN --year 2023 --split held [--city birmingham] [--cache RUN/cache]
+
+``agendas-from-items`` writes those files for an existing sheet without rebuilding or touching it: the clips
+are read from the keyed table's ``clip`` column alone, the items from the database. It prints
+``agendas-from-items=<dir> files=<n> clips=<n>`` and, for a clip of the table with no meeting on this database,
+``no meeting: <clips>``.
 
     python scripts/vote_rulings.py batches --run RUN [--out RUN/readings/batches.tsv] [--limit 40]
 
@@ -39,10 +50,12 @@ are left out. Default ``RUN/listing/<year>-development.jsonl``. The development 
 
     python scripts/vote_rulings.py merge --a A-*.tsv --b B-*.tsv [--c C-*.tsv] --out merged.tsv [--table ROWS.tsv]
 
-``merge`` puts the readers' files together: every row read by A and B, a differing row settled by C. It
-prints ``rows=<n> same=<n> differed=<n> unsure=<n> third: with A=<n> with B=<n> neither=<n>`` and writes the
-table; a differing row with no C reading prints ``unsettled rows: <n, n, ...>``, writes nothing and exits 2.
-``--table`` fills the ``id`` column from the keyed table.
+``merge`` puts the readers' files together: every row read by A or B, a differing row settled by C; a row
+only one of the two read differs, the missing side empty, until C reads it (the files named are all it
+takes: a reading set aside is simply not named). It prints ``rows=<n> same=<n> differed=<n> unsure=<n>
+third: with A=<n> with B=<n> neither=<n>`` and writes the table; a differing row with no C reading prints
+``unsettled rows: <n, n, ...>``, writes nothing and exits 2. ``--table`` fills the ``id`` column from the
+keyed table.
 
     python scripts/vote_rulings.py file --merged merged.tsv --out docs/runbooks/birmingham-vote-rulings/2023.md [--held]
 
@@ -64,7 +77,8 @@ transaction declared read-only; ``--yes`` needs ``--expect`` and ``--save``.
 
 ``check`` prints the lines of ``scripts/hide_heading_links.py check`` and then ``linked by ruling=<votes>
 (<links> links) hidden by ruling=<n> undone rulings=<n>``. ``page`` writes ``status.json`` and
-``rulings-<year>.json`` and prints ``status=<path>`` and one ``<year>: rows=<n> held=<n>`` per year, no row.
+``rulings-<year>.json`` and prints ``status=<path>`` and one ``<year>: rows=<n> held=<n>`` per batch with a
+merged table (the years newest first, then a named batch such as ``consent-sample``), no row.
 
 Exit status: 0 done (a dry run, ``nothing to do`` and ``check: ok`` included); 1 an unknown city; 2 a
 file that is missing or does not parse, a save file that exists, ``--yes`` without ``--expect`` and
@@ -115,8 +129,18 @@ def _sheet(args) -> int:
         listed = vote_rulings.listed_path(args.run, args.year, args.split)
         listed.write_text(vote_rulings.listed_text(planned), encoding="utf-8")
         print(f"listed={listed} rows={len(planned['listed'])}")
+    texts = vote_rulings.write_items_texts(cache, planned)
+    print(f"agendas-from-items={vote_rulings.items_texts_dir(cache)} files={len(texts)}")
     for reason, n in sorted(planned["skipped"].items()):
         print(f"skipped: {reason}={n}")
+    return 0
+
+
+def _agendas_from_items(args) -> int:
+    result = vote_rulings.items_texts_for_sheet(args.run, args.year, args.split, slug=args.city, cache=args.cache)
+    print(f"agendas-from-items={result['directory']} files={len(result['written'])} clips={result['clips']}")
+    if result["no_meeting"]:
+        print("no meeting: " + " ".join(result["no_meeting"]))
     return 0
 
 
@@ -205,7 +229,7 @@ def _check(args) -> int:
 def _page(args) -> int:
     result = vote_rulings.page_data(args.run, args.city, args.out)
     print(f"status={result['status_path']}")
-    for year, counts in sorted(result["years"].items(), reverse=True):
+    for year, counts in result["years"].items():    # the years newest first, then the named batches
         print(f"{year}: rows={counts['rows']} held={counts['held']}")
     return 0
 
@@ -225,6 +249,14 @@ def main(argv: list[str] | None = None) -> int:
     sheet.add_argument("--clip", action="append", default=None, metavar="CLIP", help="only this clip (repeatable)")
     sheet.add_argument("--city", default="birmingham", help="municipality slug")
     sheet.add_argument("--cache", type=Path, default=None, metavar="DIR", help="the cache directory; RUN/cache")
+
+    texts = commands.add_parser("agendas-from-items",
+                                help="write RUN/cache/agendas-from-items/<clip>.txt for the meetings of an existing sheet")
+    texts.add_argument("--run", required=True, type=Path, metavar="RUN")
+    texts.add_argument("--year", required=True, type=_year, help="a four-digit year, or the sheet's name")
+    texts.add_argument("--split", required=True, choices=vote_rulings.SPLITS)
+    texts.add_argument("--city", default="birmingham", help="municipality slug")
+    texts.add_argument("--cache", type=Path, default=None, metavar="DIR", help="the cache directory; RUN/cache")
 
     batches = commands.add_parser("batches", help="write RUN/readings/batches.tsv: the reader batches of every sheet")
     batches.add_argument("--run", required=True, type=Path, metavar="RUN")
@@ -283,6 +315,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "sheet":
             return _sheet(args)
+        if args.command == "agendas-from-items":
+            return _agendas_from_items(args)
         if args.command == "batches":
             return _batches(args)
         if args.command == "listing":
@@ -298,7 +332,7 @@ def main(argv: list[str] | None = None) -> int:
         return _page(args)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
-        return 1 if args.command in ("apply", "check", "page", "sheet") and "municipality" in str(exc) else 2
+        return 1 if args.command in ("apply", "check", "page", "sheet", "agendas-from-items") and "municipality" in str(exc) else 2
     except OSError as exc:
         print(str(exc), file=sys.stderr)
         return 2

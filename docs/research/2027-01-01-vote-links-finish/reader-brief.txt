@@ -43,7 +43,10 @@ How each row is read. For every row, in this order:
      number) to confirm the matter and where it stands; mins.py --agenda where the conventions call
      for the agenda's text (an item with a marker or a name and no words, two items that begin alike,
      a meeting with no items in the sheet, an item the agenda prints WITHDRAWN, and the agenda
-     quotation of every item answered).
+     quotation of every item answered). Where the item's words are not in the agenda's text (an
+     addendum item, or a meeting with no cached agenda), mins.py --agenda searches the meeting's stored
+     items after it and says so, and a quotation taken from them carries `item not in agenda text` in
+     the note (conventions, item 9).
   Then put.py: the answer (the printed number of the item, or none; yes or no on a row that asks about
   one item), the role (one of the nine the conventions list), a quotation of at most 200 characters
   copied from the minutes, a quotation of at most 200 characters copied from the agenda's text of the

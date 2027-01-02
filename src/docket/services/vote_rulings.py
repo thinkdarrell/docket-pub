@@ -17,11 +17,18 @@ the matcher's proposal disagree on, `side` which of the two names it) is a row w
 passage, no cached text, a meeting with no items) is not a row but a line of the listed-with-a-reason
 file beside the sheet, `RUN/sheets/<year>-<split>-listed.tsv`; every other line is a `which item` row.
 A sheet may be named rather than dated (`year` a name such as `consent-sample`, built from a file of
-queue lines of any years, the meetings found by clip): the consent sample of M5. `reader_batches` cuts
+queue lines of any years, the meetings found by clip): the consent sample of M5. Beside the sheet, for
+every meeting in it, `write_items_texts` writes `RUN/cache/agendas-from-items/<clip>.txt`, the meeting's
+stored items as the copy has them (`items_text`: one block per printed number, `ITEM <N>`, the title, the
+description), which the aids search after the agenda's text and accept a quotation from, for an item
+whose words are not in the agenda's text (an addendum row the video player listed, a meeting with no
+cached agenda; conventions, item 9); `items_texts_for_sheet` writes them for an existing sheet from its
+table's clip column without touching the sheet. `reader_batches` cuts
 a sheet's rows into batches of at most `BATCH_LIMIT` rows, a meeting's rows never split, and
 `write_batches` writes `RUN/readings/batches.tsv`. `write_listing` gives the designers the queue's
 candidates and neighbours for development rows only. `merge_readings` puts reader A's and reader B's
-files together with reader C's readings of the rows they differ on, into one table. `write_rulings_file`
+files together with reader C's readings of the rows they differ on, into one table; a row only one of
+the two read differs, the missing side empty, until C reads it. `write_rulings_file`
 writes that table as the Markdown rulings file of the year, one list line per vote, in the two line forms
 below, which the operator approves by merging. `read_rulings` parses such a file, and `apply_rulings`
 writes what it says, behind the guards every writer of this repository has (dry run by default, the
@@ -113,6 +120,9 @@ HIDDEN_FROM_READER = ("state", "method", "candidates", "evidence", "existing", "
 
 TABLE_COLUMNS = ("n", "key", "id", "clip", "meeting_date", "index", "asks", "state", "method", "item", "side")
 LISTED_COLUMNS = ("vote_id", "clip", "meeting_date", "state", "reason")   # the listed-with-a-reason file
+ITEMS_TEXTS = "agendas-from-items"         # under RUN/cache: the stored items of each meeting of a sheet, <clip>.txt
+SET_ASIDE = "set-aside"                    # under RUN/readings: readings set aside by the directing session; no page reads it
+_BATCH_NAME_RE = re.compile(r"\d{4}|[a-z][a-z0-9-]*")   # a readings directory: a year, or a sheet's name
 BATCH_LIMIT = 40                           # rows in a reader's batch, at most, unless one meeting alone has more
 BATCH_COLUMNS = ("sheet", "split", "batch", "rows")
 READING_COLUMNS = ("n", "key", "id", "clip", "meeting_date", "index", "answer", "role",
@@ -257,9 +267,10 @@ def _pair_votes(rows: Sequence[dict], text: str, parsed: list) -> dict[int, dict
 def items_of(cur, meeting_ids: Sequence[int]) -> dict[int, list[dict]]:
     """The agenda items of the meetings that are not headings, grouped by printed number, per meeting.
 
-    Each group is `{"printed_number", "marker", "item_ids", "text"}`: the rows' ids in id order (the
-    first is the row a ruling links), the first row's marker (the agenda's own label, or an empty
-    string) and the rows' texts (description, else title) made one line. The groups stand in the
+    Each group is `{"printed_number", "marker", "item_ids", "text", "stored"}`: the rows' ids in id order
+    (the first is the row a ruling links), the first row's marker (the agenda's own label, or an empty
+    string), the rows' texts (description, else title) made one line, and `stored`, each row's title and
+    description as the copy has them (for `items_text`). The groups stand in the
     order of `docket.services.vote_pilot._place` (the printed number as a whole number, then the id).
     `printed_number` is the number of the title's leading marker, else the row's `item_number`; a row
     with neither is left out, since no reader can name it and no line can link it.
@@ -287,9 +298,10 @@ def items_of(cur, meeting_ids: Sequence[int]) -> dict[int, list[dict]]:
             continue
         group = groups.setdefault(row["meeting_id"], {}).setdefault(number, {
             "printed_number": number, "marker": marker.marker if marker is not None else "",
-            "item_ids": [], "texts": []})
+            "item_ids": [], "texts": [], "stored": []})
         group["item_ids"].append(row["id"])
         group["texts"].append(_flat(row["description"] or row["title"]))
+        group["stored"].append({"title": row["title"], "description": row["description"]})
     out: dict[int, list[dict]] = {}
     for meeting_id, by_number in groups.items():
         ordered = sorted(by_number.values(), key=lambda g: _place({"printed_number": g["printed_number"],
@@ -572,7 +584,8 @@ def build_sheet(run: Path, year: int | str, split: str, *, queue: Path | None, w
     `sheet_rows` reads the rows; `sheet_text` and `table_text` are the two files' contents. Both files
     are written over. With `queue`, `RUN/sheets/<year>-<split>-listed.tsv` (`listed_text`) is written
     beside them too; a whole sheet lists nothing and writes none. `cache` is the run's cache directory
-    (`minutes/minutes-<clip>.txt` under it).
+    (`minutes/minutes-<clip>.txt` under it); for every meeting of the sheet the stored items' file
+    `agendas-from-items/<clip>.txt` is written under it too (`write_items_texts`).
     """
     planned = sheet_rows(slug, year, split, queue=queue, whole=whole, cache=cache, clips=clips)
     sheet, table = sheet_paths(run, year, split)
@@ -581,7 +594,89 @@ def build_sheet(run: Path, year: int | str, split: str, *, queue: Path | None, w
     table.write_text(table_text(planned), encoding="utf-8")
     if queue is not None:
         listed_path(run, year, split).write_text(listed_text(planned), encoding="utf-8")
+    write_items_texts(cache, planned)
     return sheet, table
+
+
+# --- the stored items beside the agendas (M5, tooling) ---------------------------------------------
+
+
+def items_texts_dir(cache: Path) -> Path:
+    return Path(cache) / ITEMS_TEXTS
+
+
+def items_texts_path(cache: Path, clip: str) -> Path:
+    """`RUN/cache/agendas-from-items/<clip>.txt`: the meeting's stored items, which the aids search after the
+    agenda's text and accept a quotation from (conventions, item 9)."""
+    return items_texts_dir(cache) / f"{clip}.txt"
+
+
+def items_text(groups: Sequence[dict]) -> str:
+    """The stored items of one meeting as a text a reader may search and quote: one block per printed number
+    of the groups the items section prints (`items_of`), `ITEM <N>` then each stored row's title and
+    description as the copy has them (ends trimmed, inner line ends kept), blocks a blank line apart, and no
+    head line, so that nothing in the file but the city's words can be quoted. For an item whose words are
+    not in the agenda's text: an addendum row the video player listed (`D278` (a)), or a meeting with no
+    cached agenda (39 clips have no agenda link). Empty for a meeting with no stored item."""
+    blocks: list[str] = []
+    for group in groups:
+        lines = [f"ITEM {group['printed_number']}"]
+        for row in group.get("stored", []):
+            for text in (row.get("title"), row.get("description")):
+                if text and text.strip():
+                    lines.append(text.strip())
+        blocks.append("\n".join(lines) + "\n")
+    return "\n".join(blocks)
+
+
+def write_items_texts(cache: Path, planned: dict) -> list[Path]:
+    """Write `items_texts_path` for every meeting of `planned` (`sheet_rows`' result, or any `{"meetings",
+    "items"}` of the same shape), each written over; return the paths."""
+    paths: list[Path] = []
+    for meeting in planned["meetings"]:
+        path = items_texts_path(cache, meeting["clip"])
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(items_text(planned["items"].get(meeting["id"], [])), encoding="utf-8")
+        paths.append(path)
+    return paths
+
+
+def _table_clips(path: Path) -> list[str]:
+    """The distinct clips of a keyed table in its order, from its `clip` column alone; no other cell is used."""
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    if not lines:
+        raise ValueError(f"{path}: empty")
+    header = lines[0].split("\t")
+    if "clip" not in header:
+        raise ValueError(f"{path}: no column clip")
+    at = header.index("clip")
+    clips: list[str] = []
+    for line in lines[1:]:
+        cells = line.split("\t")
+        if len(cells) > at and cells[at] and cells[at] not in clips:
+            clips.append(cells[at])
+    return clips
+
+
+def items_texts_for_sheet(run: Path, year: int | str, split: str, *, slug: str = "birmingham",
+                          cache: Path | None = None) -> dict:
+    """Write the stored items' files for the meetings of an existing sheet without touching the sheet or the
+    table beside it: the clips are read from the table's `clip` column (`_table_clips`), the meetings and
+    their items from the database in one transaction declared read-only. Returns `{"directory", "clips",
+    "written", "no_meeting"}`, the last the clips of the table with no meeting on this database, which get
+    no file."""
+    run = Path(run)
+    cache = Path(cache) if cache is not None else run / "cache"
+    clips = _table_clips(sheet_paths(run, year, split)[1])
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SET TRANSACTION READ ONLY")
+        city_id = _city_id(cur, slug)
+        meetings = _meetings_of(cur, city_id, None, clips)
+        items = items_of(cur, [m["id"] for m in meetings])
+    written = write_items_texts(cache, {"meetings": meetings, "items": items})
+    found = {m["clip"] for m in meetings}
+    return {"directory": items_texts_dir(cache), "clips": len(clips), "written": written,
+            "no_meeting": [clip for clip in clips if clip not in found]}
 
 
 # --- the reader batches ----------------------------------------------------------------------------
@@ -738,52 +833,55 @@ def _said(answer: str) -> str:
 def merge_readings(a: list[Path], b: list[Path], c: list[Path], out: Path, *, table: Path | None = None) -> dict:
     """One table from reader A's and reader B's files and reader C's readings of the rows they differ on.
 
-    Every row of A must be in B and every row of B in A, with the same `key`, `clip` and `index`; a
-    row of C must be one they differ on, with the same three. A row is agreed when both answers are
-    the same printed number or both `none`. An agreed row takes A's answer, role, quotations and the
-    notes of both (`<A's> | <B's>` where both wrote one and they differ; where the roles differ the
-    note says so); a differing row takes C's answer, role and quotations, and its note is `readers
-    differed: A <a>, B <b>`, then `; ` and C's note. `unsure` is set when the word stands in any
-    reader's note of the row. `id` is filled from `table` (the keyed table) where it has one. The
-    output, `MERGED_COLUMNS` tab-separated, is written only when every differing row has a C reading;
-    otherwise nothing is written and `unsettled` names the rows.
+    The rows are those A or B read. A row both read must be the same row in both (`key`, `clip`,
+    `index`); a row of C must be one that differs, the same row as in the file that holds it. A row is
+    agreed when both answers are the same printed number or both `none`; a row only one of the two
+    read differs, the missing side's answer and role empty (M5, tooling: two readers may leave
+    different rows unwritten, a reader stopped short or a reading set aside; `merge` takes only the
+    files named). An agreed row takes A's answer, role, quotations and the notes of both (`<A's> |
+    <B's>` where both wrote one and they differ; where the roles differ the note says so); a differing
+    row takes C's answer, role and quotations, and its note is `readers differed: A <a>, B <b>` (`(no
+    reading)` for a side that did not read it), then `; ` and C's note. `unsure` is set when the word
+    stands in any reader's note of the row. `id` is filled from `table` (the keyed table) where it has
+    one. The output, `MERGED_COLUMNS` tab-separated, is written only when every differing row has a C
+    reading; otherwise nothing is written and `unsettled` names the rows.
 
     Returns `{"rows", "same", "differed", "unsure", "unsettled", "third": {"with_a", "with_b",
     "with_neither"}, "path"}`. Raises ValueError for the faults above.
     """
     read_a, read_b, read_c = _read_readings(a, "A"), _read_readings(b, "B"), _read_readings(c, "C")
-    only_a, only_b = sorted(set(read_a) - set(read_b)), sorted(set(read_b) - set(read_a))
-    if only_a:
-        raise ValueError(f"rows {', '.join(map(str, only_a))} are in A and not in B")
-    if only_b:
-        raise ValueError(f"rows {', '.join(map(str, only_b))} are in B and not in A")
+    rows_read = sorted(set(read_a) | set(read_b))
     same_row = ("key", "clip", "index")
-    for n in sorted(read_a):
-        if any(read_a[n][column] != read_b[n][column] for column in same_row):
+    for n in rows_read:
+        if n in read_a and n in read_b and any(read_a[n][column] != read_b[n][column] for column in same_row):
             raise ValueError(f"row {n} is not the same row in A and in B")
-    differ = [n for n in sorted(read_a) if _said(read_a[n]["answer"]) != _said(read_b[n]["answer"])]
+    differ = [n for n in rows_read
+              if n not in read_a or n not in read_b or _said(read_a[n]["answer"]) != _said(read_b[n]["answer"])]
     for n in sorted(read_c):
         if n not in differ:
             raise ValueError(f"row {n} of C: A and B do not differ on it")
-        if any(read_a[n][column] != read_c[n][column] for column in same_row):
-            raise ValueError(f"row {n} is not the same row in A and in C")
+        held_by, name = (read_a[n], "A") if n in read_a else (read_b[n], "B")
+        if any(held_by[column] != read_c[n][column] for column in same_row):
+            raise ValueError(f"row {n} is not the same row in {name} and in C")
     ids: dict[int, str] = {}
     if table is not None:
         for n, row in read_table(table).items():
-            if n in read_a and row["key"] != read_a[n]["key"]:
+            first = read_a.get(n) or read_b.get(n)
+            if first is not None and row["key"] != first["key"]:
                 raise ValueError(f"row {n} of the table is not the row the readings name")
             ids[n] = row["id"]
 
     third = {"with_a": 0, "with_b": 0, "with_neither": 0}
     merged: list[dict] = []
     unsure = 0
-    for n in sorted(read_a):
-        own_a, own_b, own_c = read_a[n], read_b[n], read_c.get(n)
-        row = {column: own_a[column] for column in READING_COLUMNS}
+    for n in rows_read:
+        own_a, own_b, own_c = read_a.get(n), read_b.get(n), read_c.get(n)
+        first = own_a if own_a is not None else own_b
+        row = {column: first[column] for column in READING_COLUMNS}
         row["id"] = ids.get(n, "")
-        notes = [_flat(own_a["note"]), _flat(own_b["note"])]
-        row.update(differs="no", a=_said(own_a["answer"]), b=_said(own_b["answer"]), c="",
-                   a_role=own_a["role"], b_role=own_b["role"], c_role="")
+        notes = [_flat(own_a["note"]) if own_a else "", _flat(own_b["note"]) if own_b else ""]
+        row.update(differs="no", a=_said(own_a["answer"]) if own_a else "", b=_said(own_b["answer"]) if own_b else "",
+                   c="", a_role=own_a["role"] if own_a else "", b_role=own_b["role"] if own_b else "", c_role="")
         if n in differ:
             if own_c is None:
                 continue
@@ -791,8 +889,9 @@ def merge_readings(a: list[Path], b: list[Path], c: list[Path], out: Path, *, ta
                        agenda_quote=own_c["agenda_quote"], differs="yes", c=_said(own_c["answer"]),
                        c_role=own_c["role"])
             said = _said(own_c["answer"])
-            third["with_a" if said == row["a"] else "with_b" if said == row["b"] else "with_neither"] += 1
-            note = f"readers differed: A {row['a']}, B {row['b']}"
+            third["with_a" if own_a and said == row["a"] else "with_b" if own_b and said == row["b"]
+                  else "with_neither"] += 1
+            note = f"readers differed: A {row['a'] or '(no reading)'}, B {row['b'] or '(no reading)'}"
             if _flat(own_c["note"]):
                 note += "; " + _flat(own_c["note"])
             notes.append(_flat(own_c["note"]))
@@ -807,7 +906,7 @@ def merge_readings(a: list[Path], b: list[Path], c: list[Path], out: Path, *, ta
         unsure += row["unsure"] == "yes"
         merged.append(row)
     unsettled = [n for n in differ if n not in read_c]
-    result = {"rows": len(read_a), "same": len(read_a) - len(differ), "differed": len(differ), "unsure": unsure,
+    result = {"rows": len(rows_read), "same": len(rows_read) - len(differ), "differed": len(differ), "unsure": unsure,
               "unsettled": unsettled, "third": third, "path": None}
     if unsettled:
         return result
@@ -1254,18 +1353,25 @@ def _minutes_urls(slug: str, clips: Sequence[str]) -> dict[str, str | None]:
         return {row["clip"]: row["minutes_url"] for row in cur.fetchall()}
 
 
+def _batch_order(year: int | str) -> tuple:
+    """The years first, newest first, then the named batches in their order."""
+    return (1, 0, year) if isinstance(year, str) else (0, -year, "")
+
+
 def page_data(run: Path, slug: str, out: Path) -> dict:
     """Write the try-it page's `status.json` and `rulings-<year>.json` under `out`; print nothing.
 
     `status.json`: the keys an existing file holds are kept (`export`, `stages`, `page_version`,
     anything else), and `counts` (`votes`, `linked`, `no_item`, `source_missing`, `waiting`,
     `linked_by_rule`, `linked_by_ruling`, `no_item_by_ruling`, `as_of`), `rulings_files` (one
-    `{"year", "state", "file"}` per year with a merged table under `RUN/readings/<year>/<split>/
-    merged.tsv`) and `data_written` are written anew. `rulings-<year>.json`: one record per merged
-    row of both splits, `vote_key`, `meeting_date`, `minutes_url`, `minutes_quote`, `agenda_quote`,
-    `ruling`, `role`, `differs`, `unsure`, `reader_a`, `reader_b`, `reader_c`, `note`, `held`,
-    `by_rule` (the keyed table's method where its item is the ruled number, else ""). Returns counts
-    only: `{"status_path", "years": {year: {"rows", "held"}}}`; no row is returned.
+    `{"year", "state", "file"}` per batch with a merged table under `RUN/readings/<year>/<split>/
+    merged.tsv`, `year` a year or, for a named batch such as the consent sample, its name; the years
+    first, newest first, then the names in order; `set-aside` is never read) and `data_written` are
+    written anew. `rulings-<year>.json`: one record per merged row of both splits, `vote_key`,
+    `meeting_date`, `minutes_url`, `minutes_quote`, `agenda_quote`, `ruling`, `role`, `differs`,
+    `unsure`, `reader_a`, `reader_b`, `reader_c`, `note`, `held`, `by_rule` (the keyed table's method
+    where its item is the ruled number, else ""). Returns counts only: `{"status_path", "years":
+    {year: {"rows", "held"}}}` in the order written; no row is returned.
     """
     run, out = Path(run), Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -1279,19 +1385,20 @@ def page_data(run: Path, slug: str, out: Path) -> dict:
         "linked_by_rule": check["linked"] - check["ruling_votes"], "linked_by_ruling": check["ruling_votes"],
         "no_item_by_ruling": check["no_item"],
     }
-    years: dict[int, dict] = {}
+    years: dict[int | str, dict] = {}
     readings = run / "readings"
     if readings.is_dir():
-        for year_dir in sorted(readings.iterdir()):
-            if not (year_dir.is_dir() and year_dir.name.isdigit()):
+        for batch_dir in sorted(readings.iterdir()):
+            name = batch_dir.name
+            if not batch_dir.is_dir() or name == SET_ASIDE or not _BATCH_NAME_RE.fullmatch(name):
                 continue
-            splits = {split: year_dir / split / "merged.tsv" for split in SPLITS}
+            splits = {split: batch_dir / split / "merged.tsv" for split in SPLITS}
             merged = {split: path for split, path in splits.items() if path.is_file()}
             if merged:
-                years[int(year_dir.name)] = merged
+                years[int(name) if name.isdigit() else name] = merged
     files: list[dict] = []
-    written: dict[int, dict] = {}
-    for year in sorted(years, reverse=True):
+    written: dict[int | str, dict] = {}
+    for year in sorted(years, key=_batch_order):
         records: list[dict] = []
         held_rows = 0
         for split, merged in years[year].items():
