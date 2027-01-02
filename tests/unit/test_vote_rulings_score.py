@@ -22,7 +22,7 @@ import pytest
 TWIN = "953"        # a `reserve` clip of the twins of `D263`
 HEX8 = "feedface"   # stands for the vote's part of a key: printed nowhere
 QUOTE, NOTE = "SECRETQUOTE", "SECRETNOTE"
-CONSENT = "consent-sample"
+CONSENT, STRETCH = "consent-sample", "stretch-sample"
 LOG_COLUMNS = ["time", "class", "commit", "plan_sha256", "seed", "command"]
 
 
@@ -84,8 +84,10 @@ class World:
 
     def vote(self, clip, state=None, method=None, numbers=(), answer="none", *, unsure=False, role="adoption",
              rules_role="adoption", reason=None, existing=(), asks="", side="", sheet=None, read=True, year=None,
-             **cells) -> int:
-        """One vote: its plan line (none when `state` is None) and, when `read`, its row and its reading."""
+             stretch=(), only=(), **cells) -> int:
+        """One vote: its plan line (none when `state` is None) and, when `read`, its row and its reading. `stretch`: the
+        printed numbers the method `consent_stretch` proposes beside `numbers`; `only`: those of all that are not linked.
+        Without either the line is as a plan made before the method has it."""
         from docket.services.vote_rulings import split_of
 
         self._vote += 1
@@ -97,6 +99,10 @@ class World:
                 "printed_numbers": list(numbers), "evidence": QUOTE, "reason": reason, "candidates": [],
                 "neighbours": {"before": [], "after": []}, "only_in_links": [], "only_in_proposal": [], "in_both": [],
                 "existing": [{"item_id": 1, "method": "text_similarity", "is_manual": False} for _ in existing]})
+            if stretch or only:
+                line, its = self.lines[-1], dict.fromkeys(numbers, method) | dict.fromkeys(stretch, "consent_stretch")
+                line.update(printed_numbers=list(its), item_methods=list(its.values()), item_ids=list(range(len(its))))
+                line["only_in_proposal"] = [{"item_id": 1, "printed_number": n, "method": its[n], "evidence": None} for n in only]
         if read:
             rows = self.sheets.setdefault((sheet or str(year), split_of(clip)), [])
             row = {"n": str(len(rows) + 1), "key": f"{clip}/0/{HEX8}", "id": str(self._vote), "clip": clip,
@@ -125,7 +131,8 @@ class World:
             if name not in self.no_merged:
                 table(self.run / "readings" / name / split / "merged.tsv", MERGED_COLUMNS, rows)
         for year, text in self.weights.items():
-            (self.run / "sheets" / f"{year}-held-weights.tsv").write_text(text, encoding="utf-8")
+            name = year if "/" in year else f"{year}/held"
+            (self.run / "sheets" / f"{name.replace('/', '-')}-weights.tsv").write_text(text, encoding="utf-8")
         return self
 
     def merged(self, name, split="held"):
@@ -457,6 +464,128 @@ def test_the_consent_gate_takes_the_samples_proposed_items_too_and_the_whole_doe
     assert _gate(lines, "whole")[0] == "right or wrong=2"
 
 
+# --- a consent vote's two methods ---------------------------------------------------------------------
+
+
+def _consent(world, clip, answer, *, state="confirmed", only=("8811", "8812"), **more):
+    """A consent vote of two marked items and two of its stretch, the latter proposed and not linked."""
+    return world.vote(clip, state, "consent_section", ["8801", "8802"], answer, stretch=["8811", "8812"], only=only,
+                      role="consent_block", rules_role="consent_block", **more)
+
+
+def test_an_item_the_rules_only_propose_is_no_link_of_the_vote_and_the_method_that_proposes_it_is_right(world):
+    clip = world.meeting(2024)
+    for answer in ("8801", "8811", "8812", "8899"):
+        _consent(world, clip, answer)
+    _consent(world, clip, "8811", unsure=True)
+    lines = world.score()
+    # The set as it is linked holds one of the items named; what switching the method on would add is a suggestion.
+    assert [line.split(" | ")[0] for line in _with(lines, "links ")] == [
+        "links consent_section (on): rows=5 right=1 wrong=3 cannot tell=1",
+        "links 2024: rows=5 right=1 wrong=3 cannot tell=1", "links all: rows=5 right=1 wrong=3 cannot tell=1"]
+    assert "consent votes by the item the reader named: linked=1 only proposed=2 neither=1" in lines
+    assert [line.split(" | ")[0] for line in _with(lines, "suggestions ")] == [
+        "suggestions consent_stretch (off): rows=3 right=2 wrong=0 cannot tell=1",
+        "suggestions 2024: rows=3 right=2 wrong=0 cannot tell=1", "suggestions all: rows=3 right=2 wrong=0 cannot tell=1"]
+
+
+def test_each_consent_method_is_judged_by_the_items_it_names_and_the_whole_by_what_is_linked(world):
+    clip = world.meeting(2024)
+    for answer, votes in (("8801", 15), ("8811", 4), ("8899", 1)):
+        for _ in range(votes):
+            _consent(world, clip, answer)
+    lines = world.score()
+    # The item no method names is counted against the vote's first method, and an item the other names against neither.
+    assert _gate(lines, "consent_section (on)")[0] == "right or wrong=16 (links 16, suggestions 0, consent sample items 0)"
+    assert " | rate=93.75% (" in _with(lines, "gate consent_section (on): ")[0]
+    assert _gate(lines, "consent_stretch (off)")[0] == "right or wrong=4 (links 0, suggestions 4, stretch sample items 0)"
+    assert " | rate=100.00% (" in _with(lines, "gate consent_stretch (off): ")[0]
+    assert " | rate=75.00% (" in _with(lines, "gate whole: ")[0]
+    assert " | rate=95.00% (" in _with(lines, "gate whole with consent_stretch on: ")[0]
+    assert _gate(lines, "whole with consent_stretch on")[0] == "right or wrong=20"
+
+
+def test_a_consent_votes_new_link_holds_the_items_of_the_methods_switched_on(world):
+    clip = world.meeting(2024)
+    world.methods_on = ["consent_stretch", "text"]
+    for answer in ("8801", "8811"):
+        _consent(world, clip, answer, state="new_link", only=("8801", "8802", "8811", "8812"))
+    lines = world.score()
+    assert "consent votes by the item the reader named: linked=1 only proposed=1 neither=0" in lines
+    assert [line.split(" | ")[0] for line in _with(lines, "suggestions consent")] == [
+        "suggestions consent_section (off): rows=1 right=1 wrong=0 cannot tell=0"]
+    # Found linked already, each item that is not in the links is only proposed, whatever is switched on.
+    world.lines[1]["state"] = "confirmed"
+    assert "consent votes by the item the reader named: linked=0 only proposed=2 neither=0" in world.score()
+
+
+def test_a_suggested_consent_vote_is_judged_by_every_item_proposed(world):
+    clip = world.meeting(2024)
+    for answer in ("8801", "8811", "8899"):
+        _consent(world, clip, answer, state="suggestion", only=("8801", "8802", "8811", "8812"))
+    lines = world.score()
+    assert [line.split(" | ")[0] for line in _with(lines, "suggestions consent")] == [
+        "suggestions consent_section (on): rows=2 right=1 wrong=1 cannot tell=0",
+        "suggestions consent_stretch (off): rows=1 right=1 wrong=0 cannot tell=0"]
+    assert not _with(lines, "consent votes by")
+
+
+def _stretch_rows(world, clip, answers, **more):
+    for letter in answers:
+        world.vote(clip, "confirmed", "consent_section", ["8801"], "no" if letter == "n" else "yes", stretch=["8811"],
+                   only=["8811"], asks="8811", side="proposal", sheet=STRETCH, role="consent_block",
+                   rules_role="consent_block", **more)
+
+
+def test_the_stretch_sample_judges_its_method_alone_and_the_consent_sample_the_other(world):
+    clip = world.meeting(2024)
+    _stretch_rows(world, clip, "y" * 19 + "n")
+    world.vote(clip, "confirmed", "consent_section", ["8801"], "no", asks="8811", side="proposal", sheet=STRETCH)   # proposed no more
+    world.vote(clip, "confirmed", "consent_section", ["8801"], "no", stretch=["8811"], only=["8811"], asks="8811", side="links",
+               sheet=CONSENT)
+    world.vote(clip, "confirmed", "consent_section", ["8801"], "yes", stretch=["8811"], asks="8801", side="links", sheet=CONSENT)
+    lines = world.score()
+    assert [line.split(" | ")[0] for line in _with(lines, "stretch item ")] == [
+        "stretch item proposed consent_stretch (off): rows=20 right=19 wrong=1 cannot tell=0",
+        "stretch item proposed all: rows=20 right=19 wrong=1 cannot tell=0",
+        "stretch item left out consent_section (on): rows=1 right=1 wrong=0 cannot tell=0",
+        "stretch item left out all: rows=1 right=1 wrong=0 cannot tell=0"]
+    assert [line.split(" | ")[0] for line in _with(lines, "item proposed ")] == [
+        "item proposed consent_section (on): rows=1 right=1 wrong=0 cannot tell=0",
+        "item proposed consent_stretch (off): rows=1 right=0 wrong=1 cannot tell=0",
+        "item proposed all: rows=2 right=1 wrong=1 cannot tell=0"]
+    assert _gate(lines, "consent_stretch (off)") == (
+        "right or wrong=20 (links 0, suggestions 0, stretch sample items 20)", ["passes", "passes"])
+    assert _gate(lines, "consent_section (on)")[0] == "right or wrong=1 (links 0, suggestions 0, consent sample items 1)"
+    assert "stretch sample: one-item rows=21 joined to a plan line=21 no plan line=0" in lines
+    assert "stretch sample: rows whose side the plan has changed since the draw=1" in lines
+
+
+def test_with_no_stretch_sample_the_output_says_so_and_has_no_table_of_it(world):
+    world.vote(world.meeting(2024), "confirmed", "text", ["8801"], "8801")
+    lines = world.score()
+    assert "stretch sample: no merged table" in lines and not _with(lines, "stretch item")
+
+
+@pytest.mark.parametrize(("name", "split"), [("held_out", "held"), ("tuning", "development")])
+def test_the_stretch_samples_rows_weigh_by_the_chances_they_were_drawn_with(world, name, split):
+    clip = world.meeting(2024, name)
+    _stretch_rows(world, clip, "yn")
+    world.weights[f"stretch-sample/{split}"] = "1\t0.25\n2\t1\n"
+    lines = world.score(name)
+    assert _with(lines, "stretch item proposed consent_stretch")[0].split(" | ")[1].startswith("rate=80.00% (")
+    assert "weights: stretch-sample rows named=2 of 2, the rest weigh 1" in lines
+
+
+def test_a_plan_whose_items_have_a_method_the_matcher_does_not_or_too_few_methods_is_refused(world):
+    clip = world.meeting(2024)
+    _consent(world, clip, "8801")
+    for methods in (["consent_section"] * 3 + ["guess"], ["consent_section"]):
+        world.lines[0]["item_methods"] = methods
+        with pytest.raises(ValueError, match="not a rematch plan"):
+            world.score()
+
+
 # --- the weights -------------------------------------------------------------------------------------
 
 
@@ -571,7 +700,7 @@ def test_the_final_check_takes_all_there_is_when_the_class_has_less(world):
     ("tuning", {"final": True, "seed": "s"}, "class reserve alone"),
     ("reserve", {"final": True}, "needs --seed"),
     ("reserve", {"final": True, "seed": " "}, "needs --seed"),
-    ("reserve", {"final": True, "seed": "s", "links": 299}, "at least 300: 20 for each of the 15 methods"),
+    ("reserve", {"final": True, "seed": "s", "links": 39}, "at least 40: 20 for each of the 2 methods the plan links by"),
     ("reserve", {"final": True, "seed": "s", "unlinked": 0}, "at least 1"),
     ("held_out", {"seed": "s"}, "belong to --final"),
     ("held_out", {"links": 300}, "belong to --final"),
@@ -581,6 +710,8 @@ def test_the_final_check_takes_all_there_is_when_the_class_has_less(world):
 def test_a_class_scored_the_wrong_way_is_refused_and_nothing_is_logged(world, name, more, said):
     for held in ("held_out", "reserve", "tuning"):
         world.vote(world.meeting(2024, held), "confirmed", "text", ["8801"], "8801")
+    world.vote(world.meeting(2024), "new_link", "amount", ["8801"], "8801")
+    world.vote(world.meeting(2024), "suggestion", "cited_number", ["8801"], "8801")          # no link: it asks for no rows
     with pytest.raises(ValueError, match=said):
         world.score(name, **more)
     assert world.log() == []
@@ -780,13 +911,15 @@ def _everything(world) -> None:
             world.vote(clip, "new_link", "text", ["8801"], read=False)
             world.vote(clip, "consent_differs", "text", ["8801"], "yes", asks="8801")
             _items(world, clip, "consent_section", "ynu", "ynu")
+            _consent(world, clip, "8811")
+            _stretch_rows(world, clip, "yn")
         world.vote(world.meeting(2024, name, spent="yes"), "confirmed", "text", ["8801"], "8801")
 
 
 def _names_no_row(world, printed: str) -> None:
     """No vote key or its part, vote id, clip, printed number, quotation or note, whole or beside other words."""
     bare = re.sub(r"\b[0-9a-f]{40,64}\b", "", printed).replace(str(world.root), "")
-    secrets = {HEX8, QUOTE, NOTE, "8801", "8802", "8803", *(meeting[0] for meeting in world.meetings),
+    secrets = {HEX8, QUOTE, NOTE, "8801", "8802", "8803", "8811", "8812", *(meeting[0] for meeting in world.meetings),
                *(str(line["vote_id"]) for line in world.lines)}
     assert [word for word in secrets if word in bare] == []
 
@@ -798,7 +931,7 @@ def test_the_command_prints_counts_and_rates_and_never_a_key_a_clip_a_quotation_
     world.write()
     status, printed = command(*words)
     assert status == 0
-    for start in ("links text", "item proposed", "item left out", "unlinked no_candidate", "role adoption", "gate whole: "):
+    for start in ("links text", "consent votes by", "item proposed", "item left out", "stretch item proposed", "unlinked no_candidate", "role adoption", "gate whole: "):
         assert f"\n{start}" in printed
     _names_no_row(world, printed)
     assert len(world.log()) == (0 if "tuning" in words else 2)
@@ -822,11 +955,11 @@ def test_the_command_exits_2_on_a_class_or_a_commit_it_refuses_and_logs_the_comm
     world.write()
     for words in (["--class", "reserve"], ["--class", "held_out", "--final", "--seed", "s"], ["--class", "tuning", "--final"],
                   ["--class", "spent"], [], ["--class", "held_out", "--commit", "0" * 40],
-                  ["--class", "reserve", "--final", "--seed", "s", "--links", "299"]):
+                  ["--class", "reserve", "--final", "--seed", "s", "--links", "39"]):
         assert command(*words)[0] == 2
     assert world.log() == []
     status, printed = command("--class", "reserve", "--final", "--seed", "s 1", "--links", "350", "--unlinked", "3")
-    assert status == 0 and "\ndrawn by the seed s 1: links=36 of 36, unlinked=3 of 4\n" in printed
+    assert status == 0 and "\ndrawn by the seed s 1: links=38 of 38, unlinked=3 of 4\n" in printed
     (_, line) = world.log()
     assert line[4] == "s 1"
     assert line[5].startswith("vote_rulings.py score --run ") and line[5].endswith("--final --seed 's 1' --links 350 --unlinked 3")

@@ -435,13 +435,13 @@ def test_what_order_and_the_series_rule_chose_gives_way(monkeypatch):
     assert _shape(_one(fuel, FUNDS[:2], kind="ordinance")) == ("link", "text+series", (92,), None)
 
 
-def test_the_consent_agendas_vote_keeps_an_item_a_rule_of_the_matter_names():
-    # While the rules are off their items are suggestions, and the consent agenda's proposal, which is on, is what it was.
+def test_an_item_a_rule_of_the_matter_names_is_taken_from_the_consent_agendas_vote():
+    # It has a roll call of its own, whichever rule says so: none of the two methods of the consent vote names it.
     consent = [{**row, "is_consent": True} for row in (LICENSE, item(53, 6, "A Resolution accepting a bid for mowers."))]
     text = "REGULAR MEETING\n" + _block("BE IT RESOLVED that a bid for mowers be accepted.") + document("300-16", CTOWN)
     block, license_vote = _propose(text, [*AGENDA, *consent])
     assert _shape(license_vote) == ("link", "text+body", (51,), None)
-    assert _shape(block) == ("link", "consent_section", (51, 53), None) and block.evidence == "2 consent items"
+    assert _shape(block) == ("link", "consent_section", (53,), None) and block.evidence == "1 consent items"
 
 
 def test_no_proposal_by_a_token_by_text_or_of_the_consent_vote_changes(monkeypatch):

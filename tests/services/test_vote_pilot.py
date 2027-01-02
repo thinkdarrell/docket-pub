@@ -2204,12 +2204,13 @@ NO_MATTER = " ".join(f"{method}=0" for method in MATTER_METHODS)
 
 M5_PRINTED_ALL = [
     "all: votes=9 link=5 no_item=1 unlinked=3",
-    ("all: votes linked by method: consent_section=1 amount=1 case_number=0 cited_number=0 text=3 amount+order=0 "
+    ("all: votes linked by method: consent_section=1 consent_stretch=0 amount=1 case_number=0 cited_number=0 text=3 amount+order=0 "
      "case_number+order=0 cited_number+order=0 text+order=0 text+series=0 " + NO_MATTER),
-    ("all: links by method: consent_section=2 amount=1 case_number=0 cited_number=0 text=3 amount+order=0 "
+    ("all: links by method: consent_section=2 consent_stretch=0 amount=1 case_number=0 cited_number=0 text=3 amount+order=0 "
      "case_number+order=0 cited_number+order=0 text+order=0 text+series=0 " + NO_MATTER),
     ("all: no link by reason: procedural=1 role_unknown=1 no_unit=0 no_items=0 no_candidate=2 two_or_more=0 "
-     "no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0"),
+     "no_consent_items=0 consent_unit=0 thin_text=0 kind_differs=0 series_differs=0 token_after_vote=0 no_own_name=0 "
+     "consent_document=0"),
     "all: against the stored active links: proposed links=6 agree=3 differ=2 new=1 | stored links=7 with no proposal=4",
     "all: against the stored, consent_section: links=2 agree=1 differ=1 new=0",
     "all: against the stored, amount: links=1 agree=0 differ=0 new=1",
@@ -2306,15 +2307,15 @@ def test_the_sample_of_links_takes_thirty_of_each_method_and_twenty_votes_with_n
     assert {row["vote_id"] for row in by_stratum["consent_section"]} == {2000}
     assert sample["counts"] == {
         "lines": 76, "left_out": 0,
-        "links": {"consent_section": 3, "amount": 3, "case_number": 0, "cited_number": 0, "text": 40,
+        "links": {"consent_section": 3, "consent_stretch": 0, "amount": 3, "case_number": 0, "cited_number": 0, "text": 40,
                   "amount+order": 0, "case_number+order": 0, "cited_number+order": 0, "text+order": 0, "text+series": 0,
                   **dict.fromkeys(MATTER_METHODS, 0)},
-        "drawn": {"consent_section": 3, "amount": 3, "case_number": 0, "cited_number": 0, "text": 30,
+        "drawn": {"consent_section": 3, "consent_stretch": 0, "amount": 3, "case_number": 0, "cited_number": 0, "text": 30,
                   "amount+order": 0, "case_number+order": 0, "cited_number+order": 0, "text+order": 0, "text+series": 0,
                   **dict.fromkeys(MATTER_METHODS, 0)},
         "unlinked": {"2010": 28, "2016": 4}, "unlinked_drawn": {"2010": 20, "2016": 4},
         "other_years": 0, "passed_over": 0,
-        "sizes": {"consent_section": 30, "amount": 30, "case_number": 30, "cited_number": 30, "text": 30,
+        "sizes": {"consent_section": 30, "consent_stretch": 30, "amount": 30, "case_number": 30, "cited_number": 30, "text": 30,
                   "amount+order": 30, "case_number+order": 30, "cited_number+order": 30, "text+order": 30,
                   "text+series": 30, **dict.fromkeys(MATTER_METHODS, 30)},
         "consent_votes": 1, "consent_votes_drawn": 1, "consent_most": 3,
@@ -2485,6 +2486,7 @@ def test_script_sample_links_writes_the_blind_pair_and_the_keyed_file(m5, capsys
     assert capsys.readouterr().out.splitlines() == [
         "lines=76 of clips left out=0 of years not named=0 of votes passed over=0",
         "consent_section: links=3 drawn=3 short of 30=27",
+        "consent_stretch: links=0 drawn=0 short of 30=30",
         "amount: links=3 drawn=3 short of 30=27",
         "case_number: links=0 drawn=0 short of 30=30",
         "cited_number: links=0 drawn=0 short of 30=30",
@@ -2573,10 +2575,10 @@ def test_script_sample_links_takes_its_limits_and_the_clips_to_leave_out(m5, cap
                    "--leave-out", "936", "--out", m5["prefix"]) == 0
     printed = capsys.readouterr().out.splitlines()
     assert printed[0] == "lines=76 of clips left out=4 of years not named=0 of votes passed over=0"
-    assert printed[5] == "text: links=40 drawn=2 short of 2=0"
-    assert printed[10] == "text+series: links=0 drawn=0 short of 2=2"
-    assert printed[15] == "text+fact: links=0 drawn=0 short of 2=2"
-    assert printed[16:20] == ["consent_section: votes=1 with a link drawn=1 most links drawn of one vote=2",
+    assert printed[6] == "text: links=40 drawn=2 short of 2=0"
+    assert printed[11] == "text+series: links=0 drawn=0 short of 2=2"
+    assert printed[16] == "text+fact: links=0 drawn=0 short of 2=2"
+    assert printed[17:21] == ["consent_section: votes=1 with a link drawn=1 most links drawn of one vote=2",
                               "2010: votes with no link=28 drawn=3 short of 3=0",
                               "tuning: meetings=1 with a row=1", "rows=9 links=6 votes with no link=3"]
 
@@ -2771,7 +2773,7 @@ def test_a_method_takes_its_own_size_where_one_is_given(m5):
     # A size over what there is draws all there is; a size of none draws none.
     sample = _m5_sample(m5, per_method=2, method_sizes={"text": 100, "consent_section": 0}, unlinked_per_year=0)
     assert _m6_strata(sample) == {"amount": 2, "text": 40}
-    with pytest.raises(ValueError, match="method words: a method is one of consent_section, amount"):
+    with pytest.raises(ValueError, match="method words: a method is one of consent_section, consent_stretch, amount"):
         _m5_sample(m5, method_sizes={"words": 5})
 
 
@@ -2968,6 +2970,7 @@ def test_script_sample_links_takes_the_sizes_the_cap_the_votes_and_the_years(m5,
     assert capsys.readouterr().out.splitlines() == [
         "lines=152 of clips left out=0 of years not named=76 of votes passed over=3",
         "consent_section: links=3 drawn=1 short of 2=1",
+        "consent_stretch: links=0 drawn=0 short of 4=4",
         "amount: links=3 drawn=3 short of 4=1",
         "case_number: links=0 drawn=0 short of 4=4",
         "cited_number: links=0 drawn=0 short of 4=4",
@@ -3034,7 +3037,7 @@ def test_script_sample_links_draws_one_sample_from_two_files_of_two_classes(m5, 
     assert _script(*argv) == 0
     printed = capsys.readouterr().out.splitlines()
     assert printed[0] == "lines=3 of clips left out=0 of years not named=0 of votes passed over=0"
-    assert printed[16:21] == ["consent_section: votes=0 with a link drawn=0 most links drawn of one vote=0",
+    assert printed[17:22] == ["consent_section: votes=0 with a link drawn=0 most links drawn of one vote=0",
                               "2010: votes with no link=1 drawn=1 short of 20=19",
                               "held_out: meetings=1 with a row=1", "reserve: meetings=1 with a row=1",
                               "rows=3 links=2 votes with no link=1"]

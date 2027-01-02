@@ -625,7 +625,7 @@ def test_every_method_named_is_one_of_the_methods():
     from docket.analysis import vote_item_match
 
     assert vote_item_match.METHODS == (
-        "consent_section", "amount", "case_number", "cited_number", "text",
+        "consent_section", "consent_stretch", "amount", "case_number", "cited_number", "text",
         "amount+order", "case_number+order", "cited_number+order", "text+order", "text+series",
         "text+motion", "amount+fund", "text+account", "text+body", "text+fact")
     for clip in FIXTURES:
@@ -996,6 +996,8 @@ def test_the_matcher_imports_nothing_of_the_matcher_the_database_or_the_web():
     imports = _imports(ROOT / "src" / "docket" / "analysis" / "vote_item_match.py")
     assert {name for name in imports if name.startswith("docket")} == {
         "docket.analysis.agenda_match", "docket.analysis.agenda_match.is_heading",
+        # The words many of the city's items share, a module of data that a script writes.
+        "docket.analysis.item_words", "docket.analysis.item_words.COMMON_AMOUNTS", "docket.analysis.item_words.COMMON_WORDS",
         "docket.analysis.vote_passage", "docket.analysis.vote_passage.VotePassage"}
 
 
@@ -1468,11 +1470,11 @@ def test_the_three_refusals_have_their_reasons_their_thresholds_and_their_switch
     from docket.analysis import vote_item_match
 
     assert (vote_item_match.THIN_TEXT, vote_item_match.KIND_DIFFERS, vote_item_match.SERIES_DIFFERS) == EVERY_REFUSAL
-    assert vote_item_match.REASONS[-4:-1] == EVERY_REFUSAL
+    assert vote_item_match.REASONS[-6:-3] == EVERY_REFUSAL
     assert (vote_item_match.THIN_SCORE, vote_item_match.THIN_PAIRS) == (0.60, 3)
     # `kind_differs` is built and is not in force: on the old years it took one right link (final-sample
     # row 150) and no link not right that `thin_text` had left (the plan's Decision Log, M3).
-    assert vote_item_match.REFUSALS == ("thin_text", "series_differs")
+    assert vote_item_match.REFUSALS[-2:] == ("thin_text", "series_differs")
 
 
 # Eight words of an item's own: seven own pairs. A unit that holds four of the words scores a half.
@@ -2269,10 +2271,9 @@ def test_the_refusal_of_a_token_after_the_vote_has_its_reason_and_its_switch():
     from docket.analysis import vote_item_match
 
     assert vote_item_match.TOKEN_AFTER_VOTE == "token_after_vote"
-    assert vote_item_match.REASONS[-1] == "token_after_vote"
+    assert vote_item_match.REASONS[-3] == "token_after_vote"
     assert vote_item_match.ANCHOR_REFUSALS == ("token_after_vote",)
-    # The refusals of a link by words alone are as they were.
-    assert vote_item_match.REFUSALS == ("thin_text", "series_differs")
+    assert "token_after_vote" not in vote_item_match.REFUSALS
 
 
 @pytest.mark.parametrize("second, printed, named, method, evidence", [

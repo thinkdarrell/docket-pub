@@ -33,7 +33,7 @@ from tests.support import no_vote_meeting as meeting
 SLUG, OTHER_SLUG = "test_no_vote_items", "test_no_vote_items_other"
 READ_ONLY = "-c default_transaction_read_only=on"
 # What the rematch would link in the meeting, by its own rules: the consent vote's marked item, and the roll calls'.
-PLANNED = {"consent", "orchestra", "mowing", "picked up", "referred and adopted"}
+PLANNED = {"mowing", "picked up", "referred and adopted"}
 LINKED, DUPLICATE = {"paving"}, {"paving again"}
 # The values the listing gives, by the item's key.
 VALUES = {key: said[0] for key, said in meeting.EXPECTED.items() if said[0] is not None}
@@ -208,9 +208,9 @@ def test_the_script_lists_applies_once_and_checks(seeded, capsys, monkeypatch):
             "ITEM 8. WITHDRAWN PER CITY ATTORNEY") in out
     assert out[-7:] == [
         f"city={SLUG} year=2019 meetings=3 held=2 without agenda text=0 without minutes text=0",
-        "items=30 linked=1 the rematch would link=5 duplicate rows=1 asked=23",
+        "items=30 linked=1 the rematch would link=3 duplicate rows=1 asked=25",
         " ".join(f"{reason}={values.get(reason, 0)}" for reason in json.loads(listing.read_text())["counts"]["by_reason"]),
-        "no value=7 (no_text=2 no_minutes=0 consent_vote=2 roll_call=0 elsewhere=1 nowhere=2) withheld=1",
+        "no value=9 (no_text=2 no_minutes=0 consent_vote=4 roll_call=0 elsewhere=1 nowhere=2) withheld=1",
         "would mark=16 already marked=0 marked otherwise=0",
         f"list: {listing}", "nothing written"]
     assert len(out) == len(VALUES) + 7

@@ -23,6 +23,12 @@ whose one-to-one links the text rule and the case-number rule would each replace
 and `9103`, whose consent agenda's vote is linked to three of the 69 items its `consent_section`
 proposal names, to one other item and to a heading, and whose vote 2 carries two consent links the
 text rule would replace with one item (`consent_differs`, read item by item in the queue).
+
+The consent agenda's vote has two methods (the second rules milestone of plan `birmingham-vote-rulings`): its 69 marked items by
+`consent_section`, and by `consent_stretch` the six unmarked items whose documents its stretch prints (`STRETCH_ITEMS`).
+Decision `0188` switched `consent_section` off, and the vote of many links is still the longest way through the plan and the
+apply; so every test here runs with it switched on again, but for those under "the switch as it is", which run with
+`METHODS_ON` as the service has it.
 """
 
 from __future__ import annotations
@@ -48,9 +54,10 @@ CASE_ITEM = 31633
 NO_CANDIDATE_VOTES, THIN_VOTES = (17, 18), (19, 20)
 CONFIRMED_VOTE, CONTRADICTED_VOTE, RULED_VOTE, HIDDEN_VOTE = 3, 4, 17, 11
 FIRST_CONSENT_ITEM = 31555      # the first of the consent vote's 69 items; its pair is seeded hidden
+STRETCH_ITEMS = ("7", "8", "78", "84", "85", "91")   # printed numbers: unmarked, and printed in the consent vote's stretch
 SEEDED_LINKS = 4                # the confirmed, the contradicted, and the two hidden pairs
 LINE_KEYS = ("vote_id", "clip", "meeting_date", "index", "role", "unit_vote_id", "state", "method", "item_ids",
-             "printed_numbers", "evidence", "reason", "candidates", "neighbours", "existing",
+             "printed_numbers", "item_methods", "evidence", "reason", "candidates", "neighbours", "existing",
              "only_in_links", "only_in_proposal", "in_both")
 QUEUE_KEYS = (*LINE_KEYS, "asks", "side")
 
@@ -59,6 +66,15 @@ UNCONFIRMED_CLIP, CONTRADICTED_CLIP, CONSENT_CLIP = "9101", "9102", "9103"
 LINKED_CONSENT_ITEMS = (31555, 31556, 31557)   # three of the consent vote's 69 items, printed 4, 14 and 16
 OTHER_ITEM = 31636                              # printed 5: an item no proposal of the linked votes names
 SECOND_OTHER_ITEM = 31639                       # printed 9
+
+
+@pytest.fixture(autouse=True)
+def _the_marked_items_switched_on(monkeypatch):
+    """`consent_section` among the methods that write, at the rate it was written with (the module docstring)."""
+    import docket.services.vote_passage_rematch as module
+
+    monkeypatch.setattr(module, "METHODS_ON", module.METHODS_ON | {"consent_section"})
+    monkeypatch.setattr(module, "CONFIDENCE", {**module.CONFIDENCE, "consent_section": 0.97})
 
 
 # --- rows -----------------------------------------------------------------------------------------
@@ -268,9 +284,14 @@ def test_the_plan_puts_each_vote_of_the_meeting_in_its_state(seeded):
     assert [m["clip"] for m in plan["meetings"]] == ["980"] and plan["meetings"][0]["state"] == "read"
     assert plan["meetings"][0]["votes"] == 22 and plan["meetings"][0]["items"] == len(items)
     assert len(lines) == 21
-    # The consent agenda's vote: a new link by consent_section, 69 items, the first by position.
+    # The consent agenda's vote: a new link by consent_section, 69 items, the first by position; and after them the six
+    # items by consent_stretch, each beside its method, which is off and so is asked about item by item.
     consent = lines[CONSENT_VOTE]
-    assert (consent["state"], consent["method"], len(consent["item_ids"])) == ("new_link", "consent_section", 69)
+    assert (consent["state"], consent["method"], len(consent["item_ids"])) == ("new_link", "consent_section", 75)
+    assert consent["item_methods"] == ["consent_section"] * 69 + ["consent_stretch"] * 6
+    assert consent["printed_numbers"][69:] == list(STRETCH_ITEMS)
+    assert consent["evidence"] == "69 consent items; 6 items of its stretch"
+    assert consent["only_in_links"] == consent["in_both"] == [] and len(consent["only_in_proposal"]) == 74    # one pair is hidden
     assert consent["role"] == "consent_block" and consent["candidates"] == [] and consent["existing"] == []
     # The case number's vote, the text rule's votes and the amounts' votes: new links.
     assert (lines[CASE_VOTE]["state"], lines[CASE_VOTE]["method"], lines[CASE_VOTE]["item_ids"]) == (
@@ -279,8 +300,8 @@ def test_the_plan_puts_each_vote_of_the_meeting_in_its_state(seeded):
     for index, fixture_item in TEXT_VOTES.items():
         if index == HIDDEN_VOTE:
             continue
-        assert (lines[index]["state"], lines[index]["method"], lines[index]["item_ids"]) == (
-            "new_link", "text", [items[fixture_item]]), index
+        assert (lines[index]["state"], lines[index]["method"], lines[index]["item_ids"], lines[index]["item_methods"]) == (
+            "new_link", "text", [items[fixture_item]], ["text"]), index
     for index, fixture_item in AMOUNT_VOTES.items():
         if index in (CONFIRMED_VOTE, CONTRADICTED_VOTE):
             continue
@@ -338,11 +359,12 @@ def test_the_plan_counts_each_year_and_the_whole(seeded):
     assert {r: n for r, n in year["unlinked_by_reason"].items() if n} == {"no_candidate": 1, "thin_text": 2,
                                                                           "no_passage": 1, "hidden_pair": 1}
     assert (year["contradicted_manual"], year["new_rows"], year["would_link"]) == (1, 81, 68.2)
-    assert (year["unconfirmed_manual"], year["consent_differs_manual"], year["consent_differs_items"]) == (0, 0, 0)
+    assert (year["unconfirmed_manual"], year["consent_differs_manual"], year["consent_differs_items"],
+            year["stretch_items"]) == (0, 0, 0, 6)
     assert figures_line("year=2016", year) == (
         "year=2016 meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 new_link=13 (consent_section=1 "
         "amount=7 case_number=1 text=4) confirmed=1 unconfirmed=0 (manual=0) contradicted=1 (manual=1) consent_differs=0 "
-        "(manual=0 items=0) suggestion=0 no_item_suggestion=1 "
+        "(manual=0 items=0) stretch_items=6 suggestion=0 no_item_suggestion=1 "
         "unlinked=5 (no_candidate=1 thin_text=2 no_passage=1 hidden_pair=1) video=1 held=0 would_link=68.2%")
     # 2017: the meeting with no item and the meeting with no cached text.
     later = plan["years"]["2017"]
@@ -418,7 +440,8 @@ def test_the_neighbours_are_the_items_of_the_units_on_either_side(seeded):
     assert [n["item_id"] for n in lines[9]["neighbours"]["after"]] == [items[TEXT_VOTES[12]]]
     assert lines[9]["neighbours"]["after"][0]["printed_number"] == s["numbers"][items[TEXT_VOTES[12]]]
     assert lines[CONSENT_VOTE]["neighbours"]["before"] == []
-    assert [n["item_id"] for n in lines[1]["neighbours"]["before"]] == lines[CONSENT_VOTE]["item_ids"]
+    # Of the consent vote's items, those it would be linked to.
+    assert [n["item_id"] for n in lines[1]["neighbours"]["before"]] == lines[CONSENT_VOTE]["item_ids"][:69]
 
 
 def test_an_unknown_city_raises(seeded):
@@ -438,17 +461,25 @@ def test_the_queue_lists_the_votes_left_in_the_line_shape_the_rulings_plan_reads
     paths = write_queue(plan, tmp_path / "queue")
     assert [p.name for p in paths] == ["queue-2016.jsonl", "queue-2017.jsonl"]
     lines = [json.loads(line) for line in paths[0].read_text(encoding="utf-8").splitlines()]
-    assert len(lines) == 7           # 1 no-item suggestion, 5 unlinked, 1 contradicted
+    assert len(lines) == 13          # 1 no-item suggestion, 5 unlinked, 1 contradicted; 6 items of the consent vote's stretch
     assert all(tuple(line) == QUEUE_KEYS for line in lines)
-    assert {line["state"] for line in lines} == {"no_item_suggestion", "unlinked", "contradicted"}
-    assert all(line["asks"] is None and line["side"] is None for line in lines)
+    stretch, whole = [line for line in lines if line["asks"]], [line for line in lines if not line["asks"]]
+    assert {line["state"] for line in whole} == {"no_item_suggestion", "unlinked", "contradicted"}
+    assert all(line["asks"] is None and line["side"] is None for line in whole)
+    # The consent vote is a new link, and its items by a method switched off are asked about one by one, each by its own
+    # method and evidence, in the state whose lines are so asked.
+    assert [(line["asks"], line["printed_numbers"], line["side"]) for line in stretch] == [
+        (number, [number], "proposal") for number in STRETCH_ITEMS]
+    assert {(line["state"], line["method"], *line["item_methods"]) for line in stretch} == {
+        ("consent_differs", "consent_stretch", "consent_stretch")}
+    assert stretch[0]["evidence"] == "ORDINANCE NO. 16-115: 0.868 over 0.420, 8 of its 13 own pairs"
     assert [line["index"] for line in lines if line["index"] is not None] == sorted(
         line["index"] for line in lines if line["index"] is not None)
     later = [json.loads(line) for line in paths[1].read_text(encoding="utf-8").splitlines()]
     assert len(later) == 3 and {line["reason"] for line in later} == {"no_items", "no_cached_text"}
     # Written over, not appended.
     write_queue(plan, tmp_path / "queue")
-    assert len(paths[0].read_text(encoding="utf-8").splitlines()) == 7
+    assert len(paths[0].read_text(encoding="utf-8").splitlines()) == 13
 
 
 # --- M2b: the links the matcher does not confirm, one meeting per state --------------------------
@@ -503,11 +534,14 @@ def test_a_consent_vote_whose_links_differ_from_its_proposal_is_consent_differs_
     lines = _by_index(plan, CONSENT_CLIP)
     consent = lines[CONSENT_VOTE]
     assert (consent["state"], consent["method"], len(consent["item_ids"]), len(consent["existing"])) == (
-        "consent_differs", "consent_section", 69, 5)
+        "consent_differs", "consent_section", 75, 5)
     # The heading's link is left aside; the one other item is only in the links; the three are in both.
     assert consent["only_in_links"] == [{"item_id": items[CASE_ITEM], "printed_number": "1"}]
     assert consent["in_both"] == [{"item_id": items[i], "printed_number": number_of[items[i]]} for i in LINKED_CONSENT_ITEMS]
-    assert len(consent["only_in_proposal"]) == 66
+    assert len(consent["only_in_proposal"]) == 72 and {
+        e["printed_number"] for e in consent["only_in_proposal"] if e["method"] == "consent_stretch"} == set(STRETCH_ITEMS)
+    assert {(e["method"], e["evidence"]) for e in consent["only_in_proposal"] if e["printed_number"] not in STRETCH_ITEMS} == {
+        ("consent_section", None)}
     assert {e["item_id"] for e in consent["only_in_proposal"]} | {e["item_id"] for e in consent["in_both"]} == set(
         consent["item_ids"])
     assert all(e["printed_number"] == number_of[e["item_id"]] for e in consent["only_in_proposal"])
@@ -519,12 +553,13 @@ def test_a_consent_vote_whose_links_differ_from_its_proposal_is_consent_differs_
                                                                               [items[TEXT_VOTES[2]]])
     assert adoption["only_in_links"] == [{"item_id": items[OTHER_ITEM], "printed_number": "5"},
                                          {"item_id": items[SECOND_OTHER_ITEM], "printed_number": "9"}]
-    assert adoption["only_in_proposal"] == [{"item_id": items[TEXT_VOTES[2]], "printed_number": "2"}]
+    assert adoption["only_in_proposal"] == [{"item_id": items[TEXT_VOTES[2]], "printed_number": "2", "method": "text",
+                                             "evidence": None}]
     assert adoption["in_both"] == []
     year = plan["years"]["2018"]
     assert (year["states"]["consent_differs"], year["consent_differs_items"], year["consent_differs_manual"],
-            year["states"]["contradicted"], year["states"]["unconfirmed"], year["states"]["confirmed"]) == (
-        2, 70, 0, 0, 0, 0)
+            year["states"]["contradicted"], year["states"]["unconfirmed"], year["states"]["confirmed"],
+            year["stretch_items"]) == (2, 70, 0, 0, 0, 0, 6)
     assert plan["meetings"][0]["writes"] and all(w["vote_id"] not in (k["votes"][CONSENT_VOTE], k["votes"][2])
                                                  for w in plan["meetings"][0]["writes"])
 
@@ -538,10 +573,13 @@ def test_the_queue_gives_a_consent_differs_vote_one_line_per_differing_item(diff
     paths = write_queue(plan, tmp_path / "queue")
     assert [p.name for p in paths] == ["queue-2018.jsonl"]
     lines = [json.loads(line) for line in paths[0].read_text(encoding="utf-8").splitlines()]
-    # 2 no-item suggestions, 11 unlinked, 2 unconfirmed, 2 contradicted, and 70 per-item lines.
-    assert len(lines) == 87
+    # 2 no-item suggestions, 11 unlinked, 2 unconfirmed, 2 contradicted, 70 per-item lines, and the six items of the
+    # stretch of each of the three meetings' consent votes.
+    assert len(lines) == 105
     assert all(tuple(line) == QUEUE_KEYS for line in lines)
     consent = [line for line in lines if line["vote_id"] == k["votes"][CONSENT_VOTE]]
+    assert sum(line["method"] == "consent_stretch" for line in consent) == 6
+    consent = [line for line in consent if line["method"] != "consent_stretch"]
     assert len(consent) == 67 and all(line["state"] == "consent_differs" and line["index"] == 0 for line in consent)
     assert [(line["side"], line["asks"], line["item_ids"], line["printed_numbers"]) for line in consent
             if line["side"] == "links"] == [("links", "1", [k["items"][CASE_ITEM]], ["1"])]
@@ -549,7 +587,8 @@ def test_the_queue_gives_a_consent_differs_vote_one_line_per_differing_item(diff
     assert len(proposal) == 66
     assert all(len(line["item_ids"]) == 1 and line["asks"] == line["printed_numbers"][0] == number_of[line["item_ids"][0]]
                for line in proposal)
-    assert {line["item_ids"][0] for line in proposal} == {e["item_id"] for e in consent[0]["only_in_proposal"]}
+    assert {line["item_ids"][0] for line in proposal} == {
+        e["item_id"] for e in consent[0]["only_in_proposal"] if e["method"] == "consent_section"}
     # The items in both are asked about nowhere; every line of the vote carries the whole comparison and every link.
     assert not any(line["item_ids"][0] in {e["item_id"] for e in line["in_both"]} for line in consent)
     assert all(len(line["existing"]) == 5 and len(line["in_both"]) == 3 and line["method"] == "consent_section"
@@ -563,7 +602,7 @@ def test_the_queue_gives_a_consent_differs_vote_one_line_per_differing_item(diff
     assert sum(line["state"] == "contradicted" for line in others) == 2
     # The script counts the lines the readers get, the per-item lines included.
     code = _main()(["--city", SLUG, "--cache", str(s["cache"]), "--year", "2018", "--queue", str(tmp_path / "q2")])
-    assert code == 0 and f"queue: 1 files in {tmp_path / 'q2'} (87 lines)" in capsys.readouterr().out
+    assert code == 0 and f"queue: 1 files in {tmp_path / 'q2'} (105 lines)" in capsys.readouterr().out
 
 
 def test_the_figures_line_carries_the_three_states(differing):
@@ -573,7 +612,7 @@ def test_the_figures_line_carries_the_three_states(differing):
     assert figures_line("year=2018", plan["years"]["2018"]) == (
         "year=2018 meetings=3 read=3 votes=63 linked_before=6 no_item_ruled=0 new_link=44 (consent_section=2 "
         "amount=27 case_number=2 text=13) confirmed=0 unconfirmed=2 (manual=1) contradicted=2 (manual=0) consent_differs=2 "
-        "(manual=0 items=70) suggestion=0 no_item_suggestion=2 unlinked=11 (no_candidate=5 thin_text=6) "
+        "(manual=0 items=70) stretch_items=18 suggestion=0 no_item_suggestion=2 unlinked=11 (no_candidate=5 thin_text=6) "
         "video=0 held=0 would_link=79.4%")
 
 
@@ -704,6 +743,152 @@ def test_a_meeting_whose_rows_do_not_all_insert_is_rolled_back_and_refused(seede
     assert _links_of(votes[2]) == []      # the text link of the same meeting was rolled back with it
 
 
+# --- the switch as it is, and the two methods of a consent vote ------------------------------------
+
+
+def _switch(monkeypatch, *methods: str, **rates: float):
+    """`METHODS_ON` as the service has it less the two consent methods, with those named; and the rates."""
+    import docket.services.vote_passage_rematch as module
+
+    monkeypatch.setattr(module, "METHODS_ON", (module.METHODS_ON - module.CONSENT_METHODS) | set(methods))
+    monkeypatch.setattr(module, "CONFIDENCE", {**module.CONFIDENCE, **rates})
+    return module
+
+
+def _reloaded() -> dict:
+    """The switch and its rates as the module's source has them, whatever a test has set."""
+    import importlib.util
+
+    import docket.services.vote_passage_rematch as module
+
+    spec = importlib.util.spec_from_file_location("rematch_as_shipped", module.__file__)
+    shipped = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(shipped)
+    return {"on": shipped.METHODS_ON, "rates": shipped.CONFIDENCE}
+
+
+def test_three_methods_write_and_each_has_its_rate():
+    assert _reloaded() == {"on": {"amount", "case_number", "text"}, "rates": {"amount": 0.97, "case_number": 0.99, "text": 0.98}}
+
+
+def test_a_consent_vote_with_no_link_is_a_suggestion_asked_about_item_by_item(seeded, monkeypatch, tmp_path):
+    """As the service stands: neither consent method writes, and a reader is never asked which one item a vote of 75 is on."""
+    module = _switch(monkeypatch)
+    s = seeded
+    plan = _plan(s, years=[2016])
+    consent, year = _by_index(plan)[CONSENT_VOTE], plan["years"]["2016"]
+    assert plan["methods_on"] == ["amount", "case_number", "text"]
+    assert (consent["state"], consent["method"], len(consent["item_ids"])) == ("suggestion", "consent_section", 75)
+    assert (year["states"]["new_link"], year["new_rows"], year["suggestion_by_method"]["consent_section"]) == (12, 12, 1)
+    assert "consent_section" not in year["new_link_by_method"] and year["stretch_items"] == 6
+    assert s["votes"][CONSENT_VOTE] not in {write["vote_id"] for write in plan["meetings"][0]["writes"]}
+    (path,) = module.write_queue(plan, tmp_path / "queue")
+    asked = [line for line in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if line["index"] == CONSENT_VOTE]
+    # Every item but the one whose pair is hidden, and no line that asks which item.
+    assert len(asked) == 74 and all(line["asks"] and line["side"] == "proposal" and line["state"] == "consent_differs" for line in asked)
+    assert [sum(line["method"] == method for line in asked) for method in ("consent_section", "consent_stretch")] == [68, 6]
+    assert s["items"][FIRST_CONSENT_ITEM] not in {line["item_ids"][0] for line in asked}
+    result = module.apply_rematch(SLUG, plan, tmp_path / "save.json", expect=12)
+    assert (result["written_votes"], result["written_rows"]) == (12, 12) and _links_of(s["votes"][CONSENT_VOTE])[0]["is_active"] is False
+
+
+def test_the_items_of_the_stretch_are_switched_on_alone(seeded, monkeypatch, tmp_path):
+    module = _switch(monkeypatch, "consent_stretch", consent_stretch=0.96)
+    s = seeded
+    plan = _plan(s, years=[2016])
+    consent, year = _by_index(plan)[CONSENT_VOTE], plan["years"]["2016"]
+    assert (consent["state"], consent["method"], year["new_link_by_method"]["consent_stretch"], year["new_rows"]) == (
+        "new_link", "consent_stretch", 1, 18)
+    (path,) = module.write_queue(plan, tmp_path / "queue")
+    asked = [line for line in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if line["index"] == CONSENT_VOTE]
+    assert len(asked) == 68 and {line["method"] for line in asked} == {"consent_section"}
+    result = module.apply_rematch(SLUG, plan, tmp_path / "save.json", expect=13)
+    assert (result["outcome"], result["written_votes"], result["written_rows"]) == ("written", 13, 18)
+    written = [link for link in _links_of(s["votes"][CONSENT_VOTE]) if link["is_active"]]
+    assert {s["numbers"][link["agenda_item_id"]] for link in written} == set(STRETCH_ITEMS)
+    assert {(link["association_type"], link["match_method"], round(link["match_confidence"], 2)) for link in written} == {
+        ("consent_named", "passage_consent_stretch", 0.96)}
+    assert written[0]["excerpt_context"].startswith("consent_stretch: 69 consent items; 6 items of its stretch; ")
+    # The next dry run finds those links, and asks about the marked items, which they are not.
+    line = _by_index(_plan(s, years=[2016]))[CONSENT_VOTE]
+    assert (line["state"], line["only_in_links"], len(line["in_both"]), len(line["only_in_proposal"])) == ("consent_differs", [], 6, 68)
+
+
+def test_with_both_switched_on_a_vote_is_written_once_by_each_and_counted_once(seeded, monkeypatch, tmp_path):
+    module = _switch(monkeypatch, "consent_section", "consent_stretch", consent_stretch=0.96)
+    s = seeded
+    plan = _plan(s, years=[2016])
+    writes = [write for write in plan["meetings"][0]["writes"] if write["vote_id"] == s["votes"][CONSENT_VOTE]]
+    assert [(write["method"], len(write["item_ids"]), write["confidence"]) for write in writes] == [
+        ("consent_section", 69, 0.97), ("consent_stretch", 6, 0.96)]
+    assert plan["counts"]["new_rows"] == 87
+    result = module.apply_rematch(SLUG, plan, tmp_path / "save.json", expect=13)
+    assert (result["written_votes"], result["written_rows"], result["hidden"], result["meetings"][0]["planned"]) == (13, 86, 1, 13)
+    again = module.apply_rematch(SLUG, plan, tmp_path / "save-2.json", expect=13)
+    assert (again["outcome"], again["skipped"]) == ("nothing to do", 13)
+    (path,) = module.write_queue(plan, tmp_path / "queue")
+    assert not [line for line in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if line["index"] == CONSENT_VOTE]
+
+
+def test_a_vote_of_two_writes_that_was_linked_after_the_plan_is_skipped_once(seeded, monkeypatch, tmp_path):
+    module = _switch(monkeypatch, "consent_section", "consent_stretch", consent_stretch=0.96)
+    s = seeded
+    plan = _plan(s, years=[2016])
+    with db_cursor() as cur:
+        _link(cur, s["votes"][CONSENT_VOTE], s["items"][CASE_ITEM])
+    result = module.apply_rematch(SLUG, plan, tmp_path / "save.json", expect=13)
+    assert (result["written_votes"], result["written_rows"], result["skipped"]) == (12, 12, 1)
+
+
+def _link_consent(s, numbers) -> None:
+    """Link the seeded meeting's consent vote to the items of these printed numbers."""
+    row = {number: item_id for item_id, number in s["numbers"].items()}
+    with db_cursor() as cur:
+        for number in numbers:
+            _link(cur, s["votes"][CONSENT_VOTE], row[number], method="consent_block_default")
+
+
+def test_the_links_of_a_consent_vote_are_confirmed_with_the_items_of_its_stretch_or_without_them(seeded, tmp_path):
+    from docket.services.vote_passage_rematch import write_queue
+
+    s = seeded
+    marked = [number for number, method in zip(*(_by_index(_plan(s, years=[2016]))[CONSENT_VOTE][key] for key in (
+        "printed_numbers", "item_methods"))) if method == "consent_section"]
+    _link_consent(s, marked[1:])           # the first's pair is hidden
+    for linked, left in ((STRETCH_ITEMS[:1], list(STRETCH_ITEMS[1:])), (STRETCH_ITEMS[1:], [])):
+        # Every marked item linked, and of the stretch's none, then one, then all: confirmed each time, the rest asked about.
+        plan = _plan(s, years=[2016])
+        line = _by_index(plan)[CONSENT_VOTE]
+        before = [*linked, *left]
+        assert (line["state"], [entry["printed_number"] for entry in line["only_in_proposal"]], line["only_in_links"]) == (
+            "confirmed", before, [])
+        (path,) = write_queue(plan, tmp_path / "queue")
+        queued = [json.loads(raw) for raw in path.read_text(encoding="utf-8").splitlines()]
+        assert [(q["asks"], q["state"]) for q in queued if q["index"] == CONSENT_VOTE] == [(n, "consent_differs") for n in before]
+        assert plan["years"]["2016"]["stretch_items"] == len(before) and plan["years"]["2016"]["consent_differs_items"] == 0
+        _link_consent(s, linked)
+    line = _by_index(_plan(s, years=[2016]))[CONSENT_VOTE]
+    assert (line["state"], line["only_in_proposal"], len(line["in_both"])) == ("confirmed", [], 74)
+
+
+def test_a_marked_item_that_is_not_linked_still_makes_the_vote_differ(seeded):
+    _link_consent(seeded, STRETCH_ITEMS)
+    line = _by_index(_plan(seeded, years=[2016]))[CONSENT_VOTE]
+    assert (line["state"], len(line["in_both"]), len(line["only_in_proposal"])) == ("consent_differs", 6, 68)
+
+
+def test_a_consent_vote_linked_to_a_heading_alone_is_not_confirmed(seeded, monkeypatch):
+    """With no marked item, the vote's proposal is the stretch's alone, which a link to no item does not confirm."""
+    s = seeded
+    with db_cursor() as cur:
+        cur.execute("UPDATE agenda_items SET is_consent = FALSE, title = replace(title, 'CONSENT', '') WHERE meeting_id = %s",
+                    (s["meeting_id"],))
+        _link(cur, s["votes"][CONSENT_VOTE], _item(cur, s["meeting_id"], "CONSENT AGENDA"), method="consent_block_default")
+    line = _by_index(_plan(s, years=[2016]))[CONSENT_VOTE]
+    assert (line["state"], line["method"], line["reason"]) == ("consent_differs", "consent_stretch", None)
+    assert set(line["item_methods"]) == {"consent_stretch"} and len(line["only_in_proposal"]) == len(line["item_ids"]) - 1
+
+
 # --- the script -----------------------------------------------------------------------------------
 
 
@@ -723,7 +908,7 @@ def test_the_script_prints_the_year_lines_and_writes_the_files(seeded, tmp_path,
     assert out[0].startswith("year=2016 meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 new_link=13 (")
     assert out[1].startswith("year=2017 meetings=2 read=0 votes=3 ")
     assert out[2].startswith("total meetings=3 read=1 votes=25 ") and out[2].endswith("would_link=60.0%")
-    assert out[3:] == [f"plan: {tmp_path / 'plan.json'}", f"queue: 2 files in {tmp_path / 'queue'} (10 lines)",
+    assert out[3:] == [f"plan: {tmp_path / 'plan.json'}", f"queue: 2 files in {tmp_path / 'queue'} (16 lines)",
                        f"figures: {tmp_path / 'figures.txt'}", "nothing written"]
     plan = json.loads((tmp_path / "plan.json").read_text(encoding="utf-8"))
     assert plan["slug"] == SLUG and len(plan["lines"]) == 25
