@@ -109,6 +109,7 @@ def test_a_name_stands_in_a_passage_as_the_beginning_of_a_word_without_a_plurals
     ("An Ordinance “TO FURTHER AMEND THE GENERAL FUND BUDGET” for the fiscal year ending June 30, 2016", set()),
     ("A Resolution on the Vulcan Statue (Subm", {"vulcan", "statue"}),            # a note cut short at the end of the text
     ("CORRECTION: 4 MEMBERS REVISED A Resolution on the Vulcan Statue", {"vulcan", "statue"}),    # the agenda's note before it
+    ("A Resolution on Gus and the Statues", {"gus", "statue"}),                    # three letters are left whole
     ("Vulcan Statue", {"vulcan", "statue"}),                                       # an addendum item that is a name
     ("A Resolution on vulcan statues and Case No. ZAC2016-00012", set()),          # no capital; a case number is no name
     ("A Resolution on the Vulcan (the “Statue”) and the EPA. (Submitted by Councilor Quimby)", {"vulcan", "statue", "epa"}),
@@ -118,6 +119,13 @@ def test_an_items_names_are_the_words_with_a_capital_that_few_items_print(printe
 
     (only,) = _items([item(1, 1, printed)])
     assert only.names == names
+
+
+def test_the_rows_of_one_item_print_its_names_together():
+    from docket.analysis.vote_item_match import _items
+
+    (only,) = _items([item(1, 1, "A Resolution on the Vulcan Statue"), {**item(2, 1, "A Resolution on the Sheraton"), "position": 2}])
+    assert only.names == {"vulcan", "statue", "sheraton"}
 
 
 def test_an_item_that_prints_no_name_of_its_own_is_asked_for_none():
@@ -201,7 +209,8 @@ def test_an_amount_of_a_second_document_in_the_unit_names_that_documents_votes_s
 
 
 def test_a_case_number_gives_way_to_nothing():
-    zoned = [item(68, 1, "A public hearing, Case No. ZAC2016-00012."), SUMMIT]
+    zoned = [item(68, 1, "An Ordinance to change zone district boundaries from low density residential to commercial, filed by the "
+                         "owner of both lots, Case No. ZAC2016-00012."), SUMMIT]
     body = FLOOR.format("Economic Development Summit at the Sheraton") + " Case No. ZAC2016-00012."
     assert _shape(_one(body, zoned)) == ("link", "case_number", (68,), None)
 

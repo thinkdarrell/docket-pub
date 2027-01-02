@@ -1,0 +1,996 @@
+{
+  "tests": [
+    "tests/unit/test_vote_consent_stretch.py",
+    "tests/unit/test_vote_look_alikes.py"
+  ],
+  "removals": [
+    {
+      "label": "names: a word begun with a capital",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "_NAME_RE = re.compile(r\"\\b[A-Z][A-Za-z]+\\b\")",
+      "replace": "_NAME_RE = re.compile(r\"\\b[A-Za-z]+\\b\")"
+    },
+    {
+      "label": "names: a case number is no name",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "_NAME_RE = re.compile(r\"\\b[A-Z][A-Za-z]+\\b\")",
+      "replace": "_NAME_RE = re.compile(r\"\\b[A-Z][A-Za-z]+\")"
+    },
+    {
+      "label": "names: a note cut short at the end is no name",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "printed = _CUT_NOTE_RE.sub(\"\", matter[opening.start():] if opening else matter)",
+      "replace": "printed = matter[opening.start():] if opening else matter"
+    },
+    {
+      "label": "names: read from the opening words on",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "matter[opening.start():] if opening else matter)",
+      "replace": "matter)"
+    },
+    {
+      "label": "names: an item with no opening words has them all",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "matter[opening.start():] if opening else matter)",
+      "replace": "matter[opening.start():] if opening else \"\")"
+    },
+    {
+      "label": "names: the words many items print are none",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "_NAME_RE.findall(printed)) - COMMON_WORDS",
+      "replace": "_NAME_RE.findall(printed))"
+    },
+    {
+      "label": "names: without a plural's s",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "return word[:-1] if len(word) > 3 and word.endswith(\"s\") else word",
+      "replace": "return word"
+    },
+    {
+      "label": "names: a word of three letters keeps its s",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if len(word) > 3 and word.endswith(\"s\")",
+      "replace": "if word.endswith(\"s\")"
+    },
+    {
+      "label": "names: in small letters",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "frozenset(_base(name.lower()) for name in",
+      "replace": "frozenset(_base(name) for name in"
+    },
+    {
+      "label": "names: an item that prints none is asked for none",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "return bool(item.names) and not any(",
+      "replace": "return not any("
+    },
+    {
+      "label": "names: a name begins the word",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "any(word.startswith(tuple(item.names)) for word in _words(words))",
+      "replace": "any(word in item.names for word in _words(words))"
+    },
+    {
+      "label": "names: every row of the item has its own",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "names=frozenset().union(*(_names(_matter(_row_text(row))) for row in group)))",
+      "replace": "names=_names(_matter(_row_text(group[0]))))"
+    },
+    {
+      "label": "no_own_name: refuses a link by words",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    if NO_OWN_NAME in REFUSALS and _nameless(words, item):\n        return NO_OWN_NAME,",
+      "replace": "    if False:\n        return NO_OWN_NAME,"
+    },
+    {
+      "label": "no_own_name: its switch, for a link by words",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    if NO_OWN_NAME in REFUSALS and _nameless(words, item):\n        return NO_OWN_NAME,",
+      "replace": "    if _nameless(words, item):\n        return NO_OWN_NAME,"
+    },
+    {
+      "label": "no_own_name: refuses what the matter names",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if item.withdrawn or _another_number(words, item) or (NO_OWN_NAME in REFUSALS and _nameless(words, item)):",
+      "replace": "if item.withdrawn or _another_number(words, item):"
+    },
+    {
+      "label": "no_own_name: its switch, for the rules of the matter",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "or (NO_OWN_NAME in REFUSALS and _nameless(words, item)):",
+      "replace": "or _nameless(words, item):"
+    },
+    {
+      "label": "no_own_name: refuses a common amount",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "                         and not (NO_OWN_NAME in REFUSALS and COMMON_AMOUNTS.issuperset(found)\n                                  and _nameless(words, agenda[place]))}",
+      "replace": "                         }"
+    },
+    {
+      "label": "no_own_name: its switch, for an amount",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "and not (NO_OWN_NAME in REFUSALS and COMMON_AMOUNTS.issuperset(found)",
+      "replace": "and not (COMMON_AMOUNTS.issuperset(found)"
+    },
+    {
+      "label": "no_own_name: an amount of the item's own needs no name",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "and not (NO_OWN_NAME in REFUSALS and COMMON_AMOUNTS.issuperset(found)\n",
+      "replace": "and not (NO_OWN_NAME in REFUSALS\n"
+    },
+    {
+      "label": "no_own_name: one own amount among common ones is enough",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "COMMON_AMOUNTS.issuperset(found)",
+      "replace": "COMMON_AMOUNTS.intersection(found)"
+    },
+    {
+      "label": "the amounts: the count is of 20 items or more",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "from docket.analysis.item_words import COMMON_AMOUNTS, COMMON_WORDS",
+      "replace": "from docket.analysis.item_words import COMMON_WORDS\nCOMMON_AMOUNTS = frozenset()"
+    },
+    {
+      "label": "the matter decides over an amount and a lead by words",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "            taken[unit] = named[0], TEXT + named[1], named[2]\n            named_by.pop(unit, None)",
+      "replace": "            pass"
+    },
+    {
+      "label": "the matter decides: the amount's tokens go with it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "            named_by.pop(unit, None)\n",
+      "replace": ""
+    },
+    {
+      "label": "the matter decides: only while its rule is in force",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if named and named[0] is not item and TEXT + named[1] in MATTER_RULES:",
+      "replace": "if named and named[0] is not item:"
+    },
+    {
+      "label": "the matter decides: the same item keeps its method",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if named and named[0] is not item and TEXT + named[1] in MATTER_RULES:",
+      "replace": "if named and TEXT + named[1] in MATTER_RULES:"
+    },
+    {
+      "label": "the matter decides: not over a case number",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if method not in (AMOUNT, TEXT) or (unit in named_by",
+      "replace": "if method not in (AMOUNT, CASE_NUMBER, TEXT) or (unit in named_by"
+    },
+    {
+      "label": "the matter decides: over an amount",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if method not in (AMOUNT, TEXT) or (unit in named_by",
+      "replace": "if method not in (TEXT,) or (unit in named_by"
+    },
+    {
+      "label": "the matter decides: over a lead by words",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if method not in (AMOUNT, TEXT) or (unit in named_by",
+      "replace": "if method not in (AMOUNT,) or (unit in named_by"
+    },
+    {
+      "label": "the matter decides: not over a second document's amount",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "(unit in named_by and any(\n                _token_after(passages, text, unit, vote, method, named_by[unit]) for vote in members[unit])):",
+      "replace": "False:"
+    },
+    {
+      "label": "consent_document: refuses a link by words",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": " or printed_better(unit, agenda[place], words)\n",
+      "replace": "\n"
+    },
+    {
+      "label": "consent_document: refuses what the matter names",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "why = found and printed_better(unit, found[0], words)",
+      "replace": "why = None"
+    },
+    {
+      "label": "consent_document: what order or the series chose goes too",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "            taken.pop(unit, None)\n            refused[unit] = why",
+      "replace": "            refused[unit] = why",
+      "survives": "In `propose_links` a unit this loop refuses can hold an item only by agenda order or the series rule, which by_words_alone refuses for the same document when the item is the same; kept so that a refused unit never holds another."
+    },
+    {
+      "label": "consent_document: its switch",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if CONSENT_DOCUMENT not in REFUSALS or opening[unit].introductions == 0:",
+      "replace": "if opening[unit].introductions == 0:"
+    },
+    {
+      "label": "consent_document: a bare motion keeps its item",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if CONSENT_DOCUMENT not in REFUSALS or opening[unit].introductions == 0:",
+      "replace": "if CONSENT_DOCUMENT not in REFUSALS:"
+    },
+    {
+      "label": "consent_document: better by the lead",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "            if best - score >= TEXT_LEAD:\n                return CONSENT_DOCUMENT",
+      "replace": "            if best - score >= 0:\n                return CONSENT_DOCUMENT"
+    },
+    {
+      "label": "stretch: the items are the consent vote's",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "            proposals[vote.index] = replace(proposals[vote.index], stretch=stretch)\n",
+      "replace": ""
+    },
+    {
+      "label": "stretch: cut at the heading lines",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "headings = list(_DOCUMENT_RE.finditer(stretch))",
+      "replace": "headings = list(_DOCUMENT_RE.finditer(stretch))[:1]"
+    },
+    {
+      "label": "stretch: a heading is a line begun with it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "_DOCUMENT_RE = re.compile(r\"^[ \\t]*(?:RESOLUTION|ORDINANCE)[ \\t]+NO\\.?[^\\n]*$\", re.MULTILINE)",
+      "replace": "_DOCUMENT_RE = re.compile(r\"(?:RESOLUTION|ORDINANCE)[ \\t]+NO\\.?[^\\n]*$\", re.MULTILINE | re.IGNORECASE)"
+    },
+    {
+      "label": "stretch: a heading's full stop may be another mark",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "(?:RESOLUTION|ORDINANCE)[ \\t]+NO\\.?[^\\n]*$\", re.MULTILINE)",
+      "replace": "(?:RESOLUTION|ORDINANCE)[ \\t]+NO\\.[^\\n]*$\", re.MULTILINE)"
+    },
+    {
+      "label": "stretch: only the consent vote's own words",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "documents(text[opening[unit].start:opening[unit].declared_end])",
+      "replace": "documents(text[opening[unit].start:])"
+    },
+    {
+      "label": "stretch: the better of two documents",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if named and named[1] > of_unit.get(named[0], (0.0, \"\"))[0]:",
+      "replace": "if named:"
+    },
+    {
+      "label": "stretch: the first of two as good is not kept over a better",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if named and named[1] > of_unit.get(named[0], (0.0, \"\"))[0]:",
+      "replace": "if named and named[0] not in of_unit:"
+    },
+    {
+      "label": "stretch: the matter's rules name a document",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    found = _by_matter(matters, words, scores)\n    if found:",
+      "replace": "    found = None\n    if found:"
+    },
+    {
+      "label": "stretch: an own amount names a document",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    own_tokens = {AMOUNT: [_amounts(item.matter) - COMMON_AMOUNTS for item in agenda],\n                  CASE_NUMBER",
+      "replace": "    own_tokens = {CASE_NUMBER"
+    },
+    {
+      "label": "stretch: a case number names a document",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": ",\n                  CASE_NUMBER: [_cases(item.matter) for item in agenda]}",
+      "replace": "}"
+    },
+    {
+      "label": "stretch: a common amount names none",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "{AMOUNT: [_amounts(item.matter) - COMMON_AMOUNTS for item in agenda]",
+      "replace": "{AMOUNT: [_amounts(item.matter) for item in agenda]"
+    },
+    {
+      "label": "stretch: a token needs the words at the floor",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if scores[place] >= TEXT_FLOOR and not matters.items[place].withdrawn and not",
+      "replace": "if not matters.items[place].withdrawn and not"
+    },
+    {
+      "label": "stretch: a token names no withdrawn item",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if scores[place] >= TEXT_FLOOR and not matters.items[place].withdrawn and not",
+      "replace": "if scores[place] >= TEXT_FLOOR and not"
+    },
+    {
+      "label": "stretch: a token names no nameless item",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": ".withdrawn and not _nameless(words, matters.items[place])}",
+      "replace": ".withdrawn}"
+    },
+    {
+      "label": "stretch: two tokens of two items name neither",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if len(named) == 1:\n            (place, tokens), = named.items()\n            return place, scores[place]",
+      "replace": "        if named:\n            place, tokens = next(iter(named.items()))\n            return place, scores[place]"
+    },
+    {
+      "label": "stretch: a marked item is the other method's",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "                if not agenda[place].consent and place not in pulled\n",
+      "replace": "                if place not in pulled\n"
+    },
+    {
+      "label": "stretch: an item another unit took is not added",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "                if not agenda[place].consent and place not in pulled\n",
+      "replace": "                if not agenda[place].consent\n"
+    },
+    {
+      "label": "stretch: an item listed as disposed of is not added",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "                and not any(scores[place] >= TEXT_FLOOR for scores in listed)\n",
+      "replace": ""
+    },
+    {
+      "label": "stretch: the list ends at the first document printed whole",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "matters.scores(_DOCUMENT_RE.split(stretch, maxsplit=1)[0])",
+      "replace": "matters.scores(stretch)"
+    },
+    {
+      "label": "stretch: an item a roll call holds as well is not added",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "\n                and not any(score - scores[place] < TEXT_LEAD for scores in rolls))",
+      "replace": ")"
+    },
+    {
+      "label": "stretch: as well is to within the lead",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "any(score - scores[place] < TEXT_LEAD for scores in rolls)",
+      "replace": "any(score - scores[place] <= 0 for scores in rolls)"
+    },
+    {
+      "label": "stretch: the other rows are named",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "other_rows=agenda[place].ids[1:], evidence=evidence)",
+      "replace": "other_rows=(), evidence=evidence)"
+    },
+    {
+      "label": "stretch: in the agenda's order",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "for place, (score, evidence) in sorted(adopted[unit].items())",
+      "replace": "for place, (score, evidence) in adopted[unit].items()"
+    },
+    {
+      "label": "the consent vote: an item a rule of the matter names is pulled",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    pulled = {item.place for item, _method, _evidence in taken.values()}\n",
+      "replace": "    pulled = {taken[unit][0].place for unit in firm if unit in taken}\n",
+      "tests": [
+        "tests/unit/test_vote_item_matter.py"
+      ]
+    },
+    {
+      "label": "switch: `consent_section` is off",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "METHODS_ON = frozenset({AMOUNT, CASE_NUMBER, TEXT})",
+      "replace": "METHODS_ON = frozenset({CONSENT_SECTION, AMOUNT, CASE_NUMBER, TEXT})",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "switch: a rate for each method on and no other",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "CONFIDENCE = {AMOUNT: 0.97,",
+      "replace": "CONFIDENCE = {CONSENT_SECTION: 0.97, AMOUNT: 0.97,",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: the stretch is proposed",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "            + [(found.item_id, CONSENT_STRETCH, found.evidence) for found in proposal.stretch])",
+      "replace": "            )",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: a method switched on is the method of the line",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "method = next((name for name in methods if name in METHODS_ON), methods[0] if methods else None)",
+      "replace": "method = methods[0] if methods else None",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: items of the stretch may be missing from a confirmed vote",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "if its != CONSENT_STRETCH}\n        if vote[\"links\"]:",
+      "replace": "}\n        if vote[\"links\"]:",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: a marked item may not",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "if methods and asked <= linked <= set(proposed) and (linked or not proposed):",
+      "replace": "if methods and linked <= set(proposed) and (linked or not proposed):",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: a link no method proposes unsettles the vote",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "if methods and asked <= linked <= set(proposed) and (linked or not proposed):",
+      "replace": "if methods and asked <= linked and (linked or not proposed):",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: a link to a heading alone confirms nothing",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": " and (linked or not proposed):",
+      "replace": ":",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: a vote with a proposal has no reason",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "reason = None if methods else proposal.reason",
+      "replace": "reason = proposal.reason",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: a hidden pair is asked of the methods switched on",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "for item_id, its, _evidence in items_proposed\n                                         if its in METHODS_ON):",
+      "replace": "for item_id, its, _evidence in items_proposed[:1]):",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: a consent vote is compared in every state",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "if state == CONSENT_DIFFERS or CONSENT_METHODS & set(methods) else None)",
+      "replace": "if state == CONSENT_DIFFERS else None)",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: each item beside its method",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "item_methods=[its for _item, its, _evidence in items_proposed],",
+      "replace": "item_methods=None,",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: the line says how many the stretch has",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "found = f\"{len(proposal.stretch)} items of its stretch\" if proposal.stretch else None",
+      "replace": "found = None",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: one write a method switched on",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "for method in dict.fromkeys(line[\"item_methods\"]) if method in METHODS_ON]",
+      "replace": "for method in dict.fromkeys(line[\"item_methods\"])]",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: a write holds the items of its method",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "for item_id, its in zip(line[\"item_ids\"], line[\"item_methods\"]) if its == method],",
+      "replace": "for item_id, its in zip(line[\"item_ids\"], line[\"item_methods\"])],",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: the stretch is written as consent_named",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "\"consent_named\" if method in CONSENT_METHODS else \"explicit\"",
+      "replace": "\"consent_named\" if method == CONSENT_SECTION else \"explicit\"",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "plan: a neighbour has the items the vote would be linked to",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "            if line[\"state\"] == NEW_LINK and method in METHODS_ON]",
+      "replace": "            if line[\"state\"] == NEW_LINK]",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "counts: new rows are of the methods switched on",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "counts[\"new_rows\"] += sum(method in METHODS_ON for method in line[\"item_methods\"])",
+      "replace": "counts[\"new_rows\"] += len(line[\"item_methods\"])",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "counts: the items of the stretch",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "sum(item[\"method\"] == CONSENT_STRETCH for item in line[\"only_in_proposal\"])",
+      "replace": "0",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "counts: and not among the differing ones",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "                item[\"method\"] != CONSENT_STRETCH for item in line[\"only_in_proposal\"])",
+      "replace": "                True for item in line[\"only_in_proposal\"])",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "figures: the items of the stretch",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "stretch_items={counts['stretch_items']} ",
+      "replace": "",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "queue: an item that would be written is not asked about",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "               if not (line[\"state\"] == NEW_LINK and item[\"method\"] in METHODS_ON)])",
+      "replace": "               ])",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "queue: a confirmed vote has its items asked about",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "        if asked:\n            year.extend",
+      "replace": "        if asked and line[\"state\"] in QUEUE_STATES:\n            year.extend",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "queue: an item line has the state that is read item by item",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "        queued[\"state\"] = CONSENT_DIFFERS\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "queue: an item line has the item's own method",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "        queued[\"method\"] = item.get(\"method\", line[\"method\"])\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "queue: and its methods",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "        queued[\"item_methods\"] = [queued[\"method\"]]\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "queue: and its evidence",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "        queued[\"evidence\"] = item.get(\"evidence\") or line[\"evidence\"]\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "apply: votes are counted and not writes",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "return len({write[\"vote_id\"] for write in writes})",
+      "replace": "return len(writes)",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "score: the draw holds twenty of each method that links",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if links < MIN_ROWS * len(methods):",
+      "replace": "    if False:",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: a method that only suggests asks for none",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "for line in by_vote.values() if line[\"state\"] in LINK_STATES}",
+      "replace": "for line in by_vote.values() if line[\"method\"]}",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: an item only proposed is no link",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "row.line[\"only\"].get(row.answer, on) == on else WRONG",
+      "replace": "True else WRONG",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: a new link holds what its methods write",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "written = methods_on if line[\"state\"] == NEW_LINK else ()",
+      "replace": "written = ()",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: a confirmed one holds what is linked",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "written = methods_on if line[\"state\"] == NEW_LINK else ()",
+      "replace": "written = methods_on",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: only of a vote the rules link",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "if line[\"state\"] in LINK_STATES and item[\"method\"] not in written}})",
+      "replace": "if item.get(\"method\") not in written}})",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: an item's method is one of the matcher's",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "not {line[\"method\"], *line[\"numbers\"].values()} <= {None, *METHODS}",
+      "replace": "line[\"method\"] not in (None, *METHODS)",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: every item has a method",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "dict(zip(numbers, methods, strict=True))",
+      "replace": "dict(zip(numbers, methods))",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: a row is of the method that proposes its item",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "return row.line[\"numbers\"].get(row.asks or row.answer) or row.line[\"method\"] or NOTHING_PROPOSED",
+      "replace": "return row.line[\"method\"] or NOTHING_PROPOSED",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: what is only proposed is a suggestion",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "return [*suggestions, *(row for row in links if _only_proposed(row))]",
+      "replace": "return [*suggestions]",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: and no link of its method's",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "[row for row in links if not _only_proposed(row)], _would(links, suggestions)",
+      "replace": "links, _would(links, suggestions)",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: the links table is by the line's method",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "(\"links\", made, _own_method, _verdict)",
+      "replace": "(\"links\", made, _method, _verdict)",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: the whole with a method on holds its items",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "verdict=partial(_verdict, on=method)))",
+      "replace": "))",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: a method is judged by its own sample",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "if row.asks in row.line[\"numbers\"] and _method(row) == method\n",
+      "replace": "if row.asks in row.line[\"numbers\"]\n",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: each method its sample",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "CONSENT_STRETCH: STRETCH_SAMPLE}",
+      "replace": "CONSENT_STRETCH: CONSENT_SAMPLE}",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: a method with rows in its sample alone has a gate",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": " and method not in methods_on and not sample:",
+      "replace": " and method not in methods_on:",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: the consent votes by the item named",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if consent:\n            held, only",
+      "replace": "        if False:\n            held, only",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: the unsure are not among them",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": " in CONSENT_METHODS and not row.unsure]",
+      "replace": " in CONSENT_METHODS]",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: the stretch sample's rows are read",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "ITEM_SAMPLES = (CONSENT_SAMPLE, STRETCH_SAMPLE)",
+      "replace": "ITEM_SAMPLES = (CONSENT_SAMPLE,)",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: and weighed",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "if (scope.sealed or sheet == STRETCH_SAMPLE)\n",
+      "replace": "if scope.sealed and sheet != STRETCH_SAMPLE\n",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: in either split",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "if (scope.sealed or sheet == STRETCH_SAMPLE)\n",
+      "replace": "if scope.sealed\n",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "score: no table of a sample that is not there",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if sheet == STRETCH_SAMPLE and sheet not in sample:\n            continue\n",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_vote_rulings_score.py"
+      ]
+    },
+    {
+      "label": "draw: the items of the stretch alone",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "if line.get(\"method\") == STRETCH and str(line[\"clip\"]) not in spent]",
+      "replace": "if str(line[\"clip\"]) not in spent]",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: no spent meeting",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "if line.get(\"method\") == STRETCH and str(line[\"clip\"]) not in spent]",
+      "replace": "if line.get(\"method\") == STRETCH]",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: no twin",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": " and str(line[\"clip\"]) not in TWIN_CLIPS:",
+      "replace": ":",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: of one class",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "classes = (args.name,) if args.name else CLASSES_OF[args.split]",
+      "replace": "classes = CLASSES_OF[args.split]",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: the least of each stratum",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "for stratum, keys in sorted(strata.items())}, rows, least)",
+      "replace": "for stratum, keys in sorted(strata.items())}, rows, 0)",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: a year is a stratum",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "strata[meeting_class(str(line[\"clip\"])), str(line[\"meeting_date\"])[:4]].append(key)",
+      "replace": "strata[meeting_class(str(line[\"clip\"])), \"all\"].append(key)",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: by the seed",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "random.Random(f\"{seed}/{name}/{year}\")",
+      "replace": "random.Random(f\"{name}/{year}\")",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: fewer rows than the floors are refused",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "    if rows < floors:",
+      "replace": "    if False:",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: the chance is drawn over pool",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "name, year, len(taken), len(keys)) for key",
+      "replace": "name, year, len(taken), len(taken)) for key",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: in the queue's order",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "for key in sorted(drawn, key=lambda key: order[key][0])]",
+      "replace": "for key in drawn]",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: the consent sample has no item of the stretch",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "for pair in lines if pair[1].get(\"method\") != STRETCH)]",
+      "replace": "for pair in lines)]",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: a weight is the chance",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "Fraction(int(row[\"drawn\"]), int(row[\"pool\"]))",
+      "replace": "Fraction(1, 1)",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: a row with no partner is said",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "len(rows.keys() ^ chance.keys()))",
+      "replace": "0)",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: and is an exit status",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "return 1 if alone else 0",
+      "replace": "return 0",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "draw: a stretch draw needs its seed",
+      "file": "docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py",
+      "find": "if not (args.seed and args.chances):",
+      "replace": "if not args.chances:",
+      "tests": [
+        "tests/unit/test_draw_consent_sample.py"
+      ]
+    },
+    {
+      "label": "count: by the matter",
+      "file": "docs/research/2027-01-01-vote-links-finish/count_item_words.py",
+      "find": "words.update({_base(word) for word in _words(item.matter)})",
+      "replace": "words.update({_base(word) for word in _words(item.text)})",
+      "tests": [
+        "tests/unit/test_vote_look_alikes.py"
+      ]
+    },
+    {
+      "label": "count: without a plural's s",
+      "file": "docs/research/2027-01-01-vote-links-finish/count_item_words.py",
+      "find": "words.update({_base(word) for word in _words(item.matter)})",
+      "replace": "words.update(_words(item.matter))",
+      "tests": [
+        "tests/unit/test_vote_look_alikes.py"
+      ]
+    },
+    {
+      "label": "count: the words in as many items as asked",
+      "file": "docs/research/2027-01-01-vote-links-finish/count_item_words.py",
+      "find": "if n >= words_floor and not any",
+      "replace": "if not any",
+      "tests": [
+        "tests/unit/test_vote_look_alikes.py"
+      ]
+    },
+    {
+      "label": "count: no word with a digit",
+      "file": "docs/research/2027-01-01-vote-links-finish/count_item_words.py",
+      "find": " and not any(c.isdigit() for c in word)]",
+      "replace": "]",
+      "tests": [
+        "tests/unit/test_vote_look_alikes.py"
+      ]
+    },
+    {
+      "label": "count: the amounts in as many items as asked",
+      "file": "docs/research/2027-01-01-vote-links-finish/count_item_words.py",
+      "find": "[a for a, n in amounts.items() if n >= amounts_floor]",
+      "replace": "list(amounts)",
+      "tests": [
+        "tests/unit/test_vote_look_alikes.py"
+      ]
+    }
+  ]
+}
