@@ -173,6 +173,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: the directing session's brief; the M2 Decision Log on what the aids check; `skills/plan-execute/SKILL.md` (the before state readable from git; the run read from the plan only when nothing but the plan differs from the tree it measured).
   Date/Author: 2027-01-02, the M5 tooling session (Claude).
 
+- Decision: The conventions are revised a third time, on 2027-01-02 at 01:40 UTC, after 2023, 2026 and the consent sample were read and before 2024 or 2025 began: on a row that asks about one item, the role is the vote's own (`consent_block` only where the vote is the consent agenda's), and for a vote that is not the consent agenda's own, `yes` means the vote acted on that item's document whether or not it adopted it (item 10 at the file's foot; new sha256 `8bfad09f113eaa939a7c990fe2ae4fe8b033eeb9a0acd947f1b81aa67463ba02`). The readers of 2026 and of the consent sample marked the earlier wording's two tensions in their notes and followed the fixed rule; their rows keep their readings, and one consent-sample row (100) went to a third reader over exactly this point.
+  Rationale: The per-item rows came from the rematch plan's M2b after the conventions were written for the consent agenda's own vote; 86 of the 541 votes with differing consent sets are other votes, where "the matters the vote adopted" misreads a failed vote on its own item. The apply's four outcomes (the per-item line form) are about whether the link is right, which is whether the vote acted on the item.
+  Date/Author: 2027-01-02, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)

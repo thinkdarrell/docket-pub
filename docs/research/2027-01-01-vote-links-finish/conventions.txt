@@ -132,7 +132,10 @@ A row that asks about one item (`Asks: item N`)
   propose (one row per item that differs; the vote is usually the consent agenda's own, and is sometimes
   another vote that carries consent links), and in the score's sample. Whichever the vote, the question
   is whether that item's document was among the matters the vote adopted.
-  yes: the item's document is among the matters the consent agenda's vote adopted. The minutes print
+  yes: the item's document is among the matters the consent agenda's vote adopted; or, where the vote
+  is not the consent agenda's own (a vote on one document that carries consent links), the vote acted
+  on that item's document, whether it adopted it or not.
+  no: otherwise (for a vote that is not the consent agenda's own: the vote did not act on that item). The minutes print
   the consent resolutions before that vote's tally; the item's own words (party, address, amount, case
   number) stand there, in the stretch between the tally before the consent vote (or the head of the
   minutes) and the consent vote's tally, and no roll call of its own was taken on it.
@@ -142,7 +145,8 @@ A row that asks about one item (`Asks: item N`)
   `nowhere` is concluded; the note says what was searched.
   An item the agenda prints WITHDRAWN was not adopted by the consent vote: no, after the minutes are
   checked; if the minutes print its document in the consent stretch all the same, yes, and the note
-  says so. The role of such a row is consent_block. The minutes quotation shows the item's document
+  says so. The role of such a row is the vote's own role, read from the motion's words as the section
+  below says (consent_block where the vote is the consent agenda's). The minutes quotation shows the item's document
   where it stands (for no, the words that show why); the agenda quotation is the item's own words.
 
 The role
@@ -196,4 +200,9 @@ What differs from the conventions of plan birmingham-vote-linking-fixes
      taken from the stored items and not from the agenda's text carries `item not in agenda text` in the
      note. (Added 2027-01-02, after the first readers met such items: a rule for the source of a
      quotation, not for an answer, so the rows read before it stand.)
+  10. On a row that asks about one item, the role is the vote's own (consent_block only where the vote
+     is the consent agenda's), and for a vote that is not the consent agenda's own, `yes` means the vote
+     acted on that item's document, adopted or not. Added by the directing session on 2027-01-02 after
+     the readers of 2026 and the consent sample marked the earlier wording's two tensions in their notes;
+     the rows read before this change keep their readings and their notes say which rule they followed.
   Nothing else of the fixes plan's rules for an answer is changed.
