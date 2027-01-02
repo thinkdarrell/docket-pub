@@ -1,5 +1,5 @@
 {
- "page_version": "v1.4, 2027-01-02 05:46 UTC",
+ "page_version": "v1.5, 2027-01-02 06:53 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -208,7 +208,7 @@
   {
    "name": "Step 5: rulings, year by year",
    "state": "running",
-   "note": "Nine years, 2018 to 2026, are read twice and their eighteen files are ready for your approval: 3,059 rulings that would write 768 new links, mark 739 votes as having no item, and hide 2,140 wrong links (1,391 that a ruling replaces, 749 consent-agenda links on votes they do not belong to). Links made by hand, and rulings a reader was unsure of, are listed at each file's foot for you. Files: docs/runbooks/birmingham-vote-rulings/. The runbook to apply them, docs/runbooks/birmingham-vote-rulings.md, is written, and was rehearsed on the copy for 2024 with its undo. The method `amount` is switched on, and five new rules are written from what the readings showed; each only suggests until sealed readings have judged it. The reading of 2017 to 2008 began on 2 January at 05:45 UTC: 3,206 votes, each read twice."
+   "note": "All nineteen years are read twice, blind, and merged. The files of 2018 to 2026 (3,059 rulings) and of 2008 to 2017 (3,206) are ready for your approval, in docs/runbooks/birmingham-vote-rulings/, with the runbook to apply them rehearsed on the copy. Still open: the links the rules make in 2008 to 2017 (see the final check)."
   },
   {
    "name": "Stand-in database",
@@ -222,8 +222,8 @@
   },
   {
    "name": "Final check: 300 links, 100 unlinked",
-   "state": "waiting",
-   "note": "The final check is drawn from sealed meetings that no score has been run on. On the other half of the sealed meetings, used to decide which methods to switch on, the rules were scored once on 2 January: of 263 votes they link, the readers could judge 260, and all 260 links were right. The method `amount` passed (103 of 104) and is being switched on; `cited_number` did not (22 of 24) and stays a suggestion. Where the rules find nothing, 51 of 52 votes really had no item."
+   "state": "running",
+   "note": "Not yet run: the rules are not good enough on the older years. On the sealed meetings kept for these decisions, the links they make were right on 269 of 270 votes of 2018 to 2026, but on 123 of 135 drawn from 2008 to 2017; weighted over all years that is 94.5%, and your bar is 97%. So the consent-agenda method is being switched off, the new rules stay off, and 315 of the older links are being read, in meetings that may be studied, to find out why. The meetings kept for the final check stay unopened until the rules pass."
   }
  ],
  "rulings_files": [
@@ -271,6 +271,56 @@
    "year": "2018",
    "state": "ready for your approval",
    "file": "data/rulings-2018.json"
+  },
+  {
+   "year": "2017",
+   "state": "ready for your approval",
+   "file": "data/rulings-2017.json"
+  },
+  {
+   "year": "2016",
+   "state": "ready for your approval",
+   "file": "data/rulings-2016.json"
+  },
+  {
+   "year": "2015",
+   "state": "ready for your approval",
+   "file": "data/rulings-2015.json"
+  },
+  {
+   "year": "2014",
+   "state": "ready for your approval",
+   "file": "data/rulings-2014.json"
+  },
+  {
+   "year": "2013",
+   "state": "ready for your approval",
+   "file": "data/rulings-2013.json"
+  },
+  {
+   "year": "2012",
+   "state": "ready for your approval",
+   "file": "data/rulings-2012.json"
+  },
+  {
+   "year": "2011",
+   "state": "ready for your approval",
+   "file": "data/rulings-2011.json"
+  },
+  {
+   "year": "2010",
+   "state": "ready for your approval",
+   "file": "data/rulings-2010.json"
+  },
+  {
+   "year": "2009",
+   "state": "ready for your approval",
+   "file": "data/rulings-2009.json"
+  },
+  {
+   "year": "2008",
+   "state": "ready for your approval",
+   "file": "data/rulings-2008.json"
   },
   {
    "year": "consent-sample",
@@ -1385,105 +1435,165 @@
    {
     "year": "2017",
     "development": {
-     "rows": 109
+     "rows": 109,
+     "agree": 109,
+     "differed": 0,
+     "unsure": 7
     },
     "held": {
-     "rows": 165
+     "rows": 165,
+     "agree": 163,
+     "differed": 2,
+     "unsure": 19
     },
-    "state": "being read"
+    "state": "read"
    },
    {
     "year": "2016",
     "development": {
-     "rows": 111
+     "rows": 111,
+     "agree": 109,
+     "differed": 2,
+     "unsure": 11
     },
     "held": {
-     "rows": 148
+     "rows": 148,
+     "agree": 138,
+     "differed": 10,
+     "unsure": 14
     },
-    "state": "being read"
+    "state": "read"
    },
    {
     "year": "2015",
     "development": {
-     "rows": 164
+     "rows": 164,
+     "agree": 163,
+     "differed": 1,
+     "unsure": 8
     },
     "held": {
-     "rows": 208
+     "rows": 208,
+     "agree": 208,
+     "differed": 0,
+     "unsure": 6
     },
-    "state": "being read"
+    "state": "read"
    },
    {
     "year": "2014",
     "development": {
-     "rows": 265
+     "rows": 265,
+     "agree": 263,
+     "differed": 2,
+     "unsure": 16
     },
     "held": {
-     "rows": 176
+     "rows": 176,
+     "agree": 173,
+     "differed": 3,
+     "unsure": 13
     },
-    "state": "being read"
+    "state": "read"
    },
    {
     "year": "2013",
     "development": {
-     "rows": 74
+     "rows": 74,
+     "agree": 74,
+     "differed": 0,
+     "unsure": 1
     },
     "held": {
-     "rows": 204
+     "rows": 204,
+     "agree": 204,
+     "differed": 0,
+     "unsure": 0
     },
-    "state": "being read"
+    "state": "read"
    },
    {
     "year": "2012",
     "development": {
-     "rows": 181
+     "rows": 181,
+     "agree": 181,
+     "differed": 0,
+     "unsure": 4
     },
     "held": {
-     "rows": 183
+     "rows": 183,
+     "agree": 181,
+     "differed": 2,
+     "unsure": 4
     },
-    "state": "being read"
+    "state": "read"
    },
    {
     "year": "2011",
     "development": {
-     "rows": 242
+     "rows": 242,
+     "agree": 242,
+     "differed": 0,
+     "unsure": 19
     },
     "held": {
-     "rows": 177
+     "rows": 177,
+     "agree": 176,
+     "differed": 1,
+     "unsure": 1
     },
-    "state": "being read"
+    "state": "read"
    },
    {
     "year": "2010",
     "development": {
-     "rows": 122
+     "rows": 122,
+     "agree": 122,
+     "differed": 0,
+     "unsure": 15
     },
     "held": {
-     "rows": 57
+     "rows": 57,
+     "agree": 57,
+     "differed": 0,
+     "unsure": 0
     },
-    "state": "being read"
+    "state": "read"
    },
    {
     "year": "2009",
     "development": {
-     "rows": 88
+     "rows": 88,
+     "agree": 87,
+     "differed": 1,
+     "unsure": 10
     },
     "held": {
-     "rows": 198
+     "rows": 198,
+     "agree": 192,
+     "differed": 6,
+     "unsure": 30
     },
-    "state": "being read"
+    "state": "read"
    },
    {
     "year": "2008",
     "development": {
-     "rows": 158
+     "rows": 158,
+     "agree": 158,
+     "differed": 0,
+     "unsure": 22
     },
     "held": {
-     "rows": 176
+     "rows": 176,
+     "agree": 170,
+     "differed": 6,
+     "unsure": 38
     },
-    "state": "being read"
+    "state": "read"
    }
   ],
-  "rows_read_twice": 3271,
+  "rows_read_twice": 6477,
   "set_aside": "Sonnet second readings of 2023 and the consent sample (5 batches); Opus second readings that wrote 3 to 8 rows before the minutes (2025-held-5, 2022-held-1, 2022-held-3, 2021-held-5, 2021-held-6, 2021-dev-1); rows 3 and 4 of 2022-held-1's second re-read alone."
  }
 }
