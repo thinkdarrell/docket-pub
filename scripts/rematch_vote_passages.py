@@ -12,18 +12,19 @@ directory). `--year` and `--clip` choose the archived meetings; neither means ev
 listed `held` and given no vote: kept out of the apply and the queue alike. It prints one
 line per year and one for the total,
 
-    year=2010 meetings=53 read=52 votes=405 linked_before=74 no_item_ruled=2 new_link=201 (consent_section=37 amount=20 case_number=21 text=123) confirmed=70 unconfirmed=2 (manual=0) contradicted=1 (manual=1) consent_differs=1 (manual=0 items=12) suggestion=13 (cited_number=3 text+order=8 text+series=2) no_item_suggestion=12 unlinked=105 (no_candidate=61 two_or_more=18 ...) video=0 held=0 would_link=67.9%
+    year=2010 meetings=53 read=52 votes=405 linked_before=74 no_item_ruled=2 new_link=164 (amount=20 case_number=21 text=123) confirmed=70 unconfirmed=2 (manual=0) contradicted=1 (manual=1) consent_differs=1 (manual=0 items=12) stretch_items=84 suggestion=50 (consent_section=37 cited_number=3 text+order=8 text+series=2) no_item_suggestion=12 unlinked=105 (no_candidate=61 two_or_more=18 ...) video=0 held=0 would_link=58.8%
 
 where `votes` are the minutes votes read, `linked_before` those with an active link,
 `would_link` the share `linked_before` and `new_link` make together, `unconfirmed`,
 `contradicted` and `consent_differs` the active links the matcher does not confirm (it
 proposes nothing; it would replace a one-to-one link; a consent vote's set differs, item by
-item, `items` the differing items), the bracket after `unlinked` each reason (the matcher's,
+item, `items` the differing items), `stretch_items` the items the agenda does not mark consent
+whose documents the consent vote adopted and no link names, the bracket after `unlinked` each reason (the matcher's,
 and `no_passage`, `reader_differs`, `passages_differ`, `no_cached_text` for a vote the rules
 did not reach), and then `nothing written`. `--out FILE` saves the whole plan as JSON,
 `--queue DIR` writes `queue-<year>.jsonl` (the votes left for a ruling: `suggestion`,
-`no_item_suggestion`, `unlinked`, `unconfirmed`, `contradicted`, and `consent_differs` as one
-yes/no line per differing item; the printed count is the lines written) and `--figures FILE`
+`no_item_suggestion`, `unlinked`, `unconfirmed`, `contradicted`, and a consent vote in any state
+as one yes/no line per item its links and the proposals differ on; the printed count is the lines written) and `--figures FILE`
 saves the printed lines; each is written over.
 
     python scripts/rematch_vote_passages.py --city birmingham --cache DIR --year 2010 --apply --save FILE --expect N

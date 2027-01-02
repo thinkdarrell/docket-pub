@@ -194,6 +194,22 @@ def test_a_hidden_link_leaves_an_item_to_be_asked_about(seeded):
 # --- the write ---------------------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("method, left_to_it", [("consent_section", {"orchestra"}), ("consent_stretch", {"consent"})])
+def test_only_what_the_rematch_would_write_is_left_to_it(seeded, monkeypatch, method, left_to_it):
+    """A consent vote's items stand beside their methods (decision `0189`): one method switched on is left its own items, and
+    the other's are asked about still, the consent vote that holds their words being no reason of theirs."""
+    import docket.services.vote_passage_rematch as rematch
+
+    with db_cursor() as cur:          # the agenda marks one of the consent vote's two matters, and not the other
+        cur.execute("UPDATE agenda_items SET is_consent = FALSE, title = replace(title, 'CONSENT ', '') WHERE id = %s",
+                    (seeded["items"]["9501"]["consent"],))
+    monkeypatch.setattr(rematch, "METHODS_ON", rematch.METHODS_ON | {method})
+    monkeypatch.setattr(rematch, "CONFIDENCE", {**rematch.CONFIDENCE, method: 0.97})
+    counts = _list(seeded)["counts"]
+    assert counts["planned"] == len(PLANNED | left_to_it)
+    assert counts["no_value"]["consent_vote"] == sum(said == "consent_vote" for said in NO_VALUE.values()) - len(left_to_it)
+
+
 def test_the_script_lists_applies_once_and_checks(seeded, capsys, monkeypatch):
     s = seeded
     before = _rows(s)

@@ -65,7 +65,6 @@ from docket.services.heading_links import (
 )
 from docket.services.vote_passage_rematch import (
     MINUTES_SOURCE,
-    NEW_LINK,
     _groups,
     items_of,
     plan_rematch,
@@ -103,7 +102,8 @@ def list_no_vote_items(slug: str, year: int, *, minutes_dir: Path, agendas_dir: 
     """The items of the city's meetings of `year` whose documents say why no vote was taken; the module's
     docstring states the record. Reads only. Raises ValueError for an unknown slug."""
     plan = plan_rematch(slug, minutes_dir, years=[year], hold_clips=hold_clips)
-    planned = {item_id for line in plan["lines"] if line["state"] == NEW_LINK for item_id in line["item_ids"]}
+    # What the apply would write, and no item a method switched off proposes beside it for a consent vote.
+    planned = {item_id for meeting in plan["meetings"] for write in meeting["writes"] for item_id in write["item_ids"]}
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         city_id = _city_id(cur, slug)

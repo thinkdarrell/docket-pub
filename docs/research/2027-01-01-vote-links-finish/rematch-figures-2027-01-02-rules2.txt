@@ -127,7 +127,7 @@ The consent votes' marked items: 14 items added to 13 development votes, each fr
 stretch; 15 items taken from 8, each with a roll call of its own by a rule of the matter.
 
 Votes the rules now leave that no reader has read. A vote is read when it is a which-item row of its year's sheet; for the held meetings
-no sheet was opened: which votes stand on it is worked out from the plan it was built from (2019 to 2026 every vote with a cached text; 2018
+the figure takes nothing from a sheet: which votes stand on it is worked out from the plan it was built from (2019 to 2026 every vote with a cached text; 2018
 the votes m2b left; before 2018 the votes rules1 left and the seeded sample of its links), and the same working-out gives the development
 tables vote for vote in all nineteen years. The link sample's votes count as read. Not counted: votes with no passage, no cached text or
 no stored item, which stand on no sheet (development 128, held 163). Every one of the 77 was linked by rules1.
