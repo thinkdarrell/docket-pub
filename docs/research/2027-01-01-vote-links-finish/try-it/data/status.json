@@ -1,5 +1,5 @@
 {
- "page_version": "v1.1, 2027-01-02 03:58 UTC",
+ "page_version": "v1.2, 2027-01-02 04:23 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -208,7 +208,7 @@
   {
    "name": "Step 5: rulings, year by year",
    "state": "running",
-   "note": "Nine years, 2018 to 2026, are read twice and their eighteen files are ready for your approval: 3,059 rulings that would write 768 new links, mark 739 votes as having no item, and hide 2,140 wrong links (1,391 that a ruling replaces, 749 consent-agenda links on votes they do not belong to). Links made by hand, and rulings a reader was unsure of, are listed at each file's foot for you. Files: docs/runbooks/birmingham-vote-rulings/. The reading of 2017 to 2008 waits for the scoring tool and a pass over the matching rules."
+   "note": "Nine years, 2018 to 2026, are read twice and their eighteen files are ready for your approval: 3,059 rulings that would write 768 new links, mark 739 votes as having no item, and hide 2,140 wrong links (1,391 that a ruling replaces, 749 consent-agenda links on votes they do not belong to). Links made by hand, and rulings a reader was unsure of, are listed at each file's foot for you. Files: docs/runbooks/birmingham-vote-rulings/. The scoring tool is done. A pass over the matching rules is under way, and the reading of 2017 to 2008 follows it."
   },
   {
    "name": "Stand-in database",
@@ -223,7 +223,7 @@
   {
    "name": "Final check: 300 links, 100 unlinked",
    "state": "waiting",
-   "note": ""
+   "note": "The final check is drawn from sealed meetings that no score has been run on. On the other half of the sealed meetings, used to decide which methods to switch on, the rules were scored once on 2 January: of 263 votes they link, the readers could judge 260, and all 260 links were right. The method `amount` passed (103 of 104) and is being switched on; `cited_number` did not (22 of 24) and stays a suggestion. Where the rules find nothing, 51 of 52 votes really had no item."
   }
  ],
  "rulings_files": [
