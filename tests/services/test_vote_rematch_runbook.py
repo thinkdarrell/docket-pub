@@ -273,7 +273,8 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
         assert status == 0 and out[-1] == "nothing written"
         assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=3 no_item_ruled=1 "
                                  "new_link=0 (consent_section=0 case_number=0 text=0) confirmed=2 ")
-        assert " hidden_pair=5" in out[0]
+        # The five votes undone, and the vote whose only pair was seeded hidden.
+        assert " hidden_pair=6" in out[0]
         assert [link["is_manual"] for link in _links_of(s["votes"][CASE_VOTE])] == [True]
     finally:
         monkeypatch.delenv("PGOPTIONS", raising=False)
