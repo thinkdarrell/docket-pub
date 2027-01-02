@@ -92,9 +92,9 @@ NO_VOTE_LINES = [
     NO_VOTE_CHECK_LINE,
 ]
 YEAR_980 = "2016"
-NEW_LINK_980 = "6"       # the dry run's new_link for the seeded meeting: the consent vote, vote 1 and four text votes
-ROWS_980 = 73            # the rows the apply writes: 68 consent rows (one pair hidden) and five one-to-one
-QUEUE_980 = 14           # the queue lines of the seeded year: 7 suggestions, 1 no_item_suggestion, 5 unlinked, 1 contradicted
+NEW_LINK_980 = "13"      # the dry run's new_link for the seeded meeting: the consent vote, vote 1, seven amount and four text votes
+ROWS_980 = 80            # the rows the apply writes: 68 consent rows (one pair hidden) and twelve one-to-one
+QUEUE_980 = 7            # the queue lines of the seeded year: 1 no_item_suggestion, 5 unlinked, 1 contradicted
 
 
 def _runbook_lines() -> list[list[str]]:
@@ -193,7 +193,7 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     status, out = run(dry_run)
     assert status == 0 and out[-1] == "nothing written"
     assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 "
-                             f"new_link={NEW_LINK_980} (consent_section=1 case_number=1 text=4) confirmed=1 ")
+                             f"new_link={NEW_LINK_980} (consent_section=1 amount=7 case_number=1 text=4) confirmed=1 ")
     assert " held=0 " in out[0] and out[1].startswith("total meetings=1 read=1 votes=22 ")
     assert out[2:5] == [f"plan: {run_dir / f'plan-{YEAR_980}.json'}",
                         f"queue: 1 files in {run_dir / 'queue'} ({QUEUE_980} lines)",
@@ -233,8 +233,8 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     assert capsys.readouterr().err.rstrip().endswith("exists and is not written over; name a save file that does not exist")
     status, out = run(after)
     assert status == 0 and out[-1] == "nothing written"
-    assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=8 no_item_ruled=1 "
-                             "new_link=0 (consent_section=0 case_number=0 text=0) confirmed=7 ")
+    assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=15 no_item_ruled=1 "
+                             "new_link=0 (consent_section=0 amount=0 case_number=0 text=0) confirmed=14 ")
     assert out[3] == f"queue: 1 files in {run_dir / 'queue-after'} ({QUEUE_980} lines)"
     assert (run_dir / f"plan-{YEAR_980}-after.json").exists()
     assert (run_dir / f"figures-{YEAR_980}-after.txt").read_text().splitlines() == out[:2]
@@ -242,8 +242,8 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     # Step 5: the check after: linked up by the votes written, no fault.
     status, checked_after = run(check_after)
     assert status == 0 and checked_after[-1] == "check: ok"
-    assert "linked=8 (30.8%)" in checked_after and "an active link that carries a reason=0" in checked_after
-    assert any(line.startswith(f"{YEAR_980}: votes=23 linked=8 ") for line in checked_after)
+    assert "linked=15 (57.7%)" in checked_after and "an active link that carries a reason=0" in checked_after
+    assert any(line.startswith(f"{YEAR_980}: votes=23 linked=15 ") for line in checked_after)
 
     # Step 6: the matching run by hand, then the check: the daily matcher moves nothing of the rematch's.
     status, out = run(matching, writes=True)
@@ -279,10 +279,10 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     status, out = run(dry_run)
     assert status == 0 and out[-1] == "nothing written"
     assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=4 no_item_ruled=1 "
-                             "new_link=0 (consent_section=0 case_number=0 text=0) confirmed=2 ")
-    # Four of the five votes undone have no active pair left, and join the vote whose only pair was
+                             "new_link=0 (consent_section=0 amount=0 case_number=0 text=0) confirmed=2 ")
+    # Eleven of the twelve votes undone have no active pair left, and join the vote whose only pair was
     # seeded hidden; the fifth keeps the other writer's link and reads contradicted.
-    assert " contradicted=2 " in out[0] and " hidden_pair=5" in out[0]
+    assert " contradicted=2 " in out[0] and " hidden_pair=12" in out[0]
     assert [link["is_manual"] for link in _links_of(s["votes"][CASE_VOTE])] == [True]
     assert sorted((link["match_method"], link["is_active"]) for link in _links_of(s["votes"][12])) == [
         ("passage_text", False), ("text_similarity", True)]
