@@ -1,5 +1,5 @@
 {
- "page_version": "v0.9, 2027-01-02 02:43 UTC",
+ "page_version": "v1.1, 2027-01-02 03:58 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -208,7 +208,7 @@
   {
    "name": "Step 5: rulings, year by year",
    "state": "running",
-   "note": "Nine years read twice, blind, and merged: 2018 to 2026, and both consent samples. The reading pauses there: a scoring tool comes next, then a pass over the matching rules with what these readings show, so that fewer votes of 2017 to 2008 are left to read. The first rulings files appear below once one last fix to their heading lands (which version of the readers' conventions each year was read under)."
+   "note": "Nine years, 2018 to 2026, are read twice and their eighteen files are ready for your approval: 3,059 rulings that would write 768 new links, mark 739 votes as having no item, and hide 2,140 wrong links (1,391 that a ruling replaces, 749 consent-agenda links on votes they do not belong to). Links made by hand, and rulings a reader was unsure of, are listed at each file's foot for you. Files: docs/runbooks/birmingham-vote-rulings/. The reading of 2017 to 2008 waits for the scoring tool and a pass over the matching rules."
   },
   {
    "name": "Stand-in database",
@@ -217,8 +217,8 @@
   },
   {
    "name": "Step 6: no-vote marker on items",
-   "state": "running",
-   "note": "M5, the diagnosis, is done: of 52,130 agenda rows on the export, 6,964 have no vote, in 23 kinds; 2,877 (41%) are unmarked items whose words stand inside a consent vote's stretch (votes taken whose link is missing: input for a rule, gated on the sealed score); withdrawn/deferred/tabled by the agenda 293, by the minutes 743; communications, presentations and other no-vote sections 287; duplicate rows 255; no text 258. M6 (the no_vote_reason column, its mark script and runbook) is being built."
+   "state": "done (code)",
+   "note": "An item's page can say why it has no vote (withdrawn, deferred, referred, a communication, a hearing and others), in the city's own terms and with a link to the document that says so. Over every year 1,189 items would get a reason; the rules were narrowed from the diagnosis's 1,364 because some of its statements were untrue. Rehearsed on the copy for 2026 (12 items) and undone. The production pass is yours, step 8 of docs/runbooks/birmingham-vote-rematch.md."
   },
   {
    "name": "Final check: 300 links, 100 unlinked",
@@ -226,7 +226,58 @@
    "note": ""
   }
  ],
- "rulings_files": [],
+ "rulings_files": [
+  {
+   "year": "2026",
+   "state": "ready for your approval",
+   "file": "data/rulings-2026.json"
+  },
+  {
+   "year": "2025",
+   "state": "ready for your approval",
+   "file": "data/rulings-2025.json"
+  },
+  {
+   "year": "2024",
+   "state": "ready for your approval",
+   "file": "data/rulings-2024.json"
+  },
+  {
+   "year": "2023",
+   "state": "ready for your approval",
+   "file": "data/rulings-2023.json"
+  },
+  {
+   "year": "2022",
+   "state": "ready for your approval",
+   "file": "data/rulings-2022.json"
+  },
+  {
+   "year": "2021",
+   "state": "ready for your approval",
+   "file": "data/rulings-2021.json"
+  },
+  {
+   "year": "2020",
+   "state": "ready for your approval",
+   "file": "data/rulings-2020.json"
+  },
+  {
+   "year": "2019",
+   "state": "ready for your approval",
+   "file": "data/rulings-2019.json"
+  },
+  {
+   "year": "2018",
+   "state": "ready for your approval",
+   "file": "data/rulings-2018.json"
+  },
+  {
+   "year": "consent-sample",
+   "state": "read: a sample, for the rules",
+   "file": "data/rulings-consent-sample.json"
+  }
+ ],
  "rematch_dry_run": {
   "date": "2027-01-01 23:01 UTC",
   "commit": "6e2ea98",
@@ -1185,7 +1236,7 @@
      "differed": 0,
      "unsure": 1
     },
-    "state": "read; the first rulings file, waiting on the fix to its heading"
+    "state": "read"
    },
    {
     "year": "2026",

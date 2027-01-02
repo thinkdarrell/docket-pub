@@ -46,7 +46,13 @@
   .empty { padding:18px; border:1px dashed var(--line); border-radius:8px; color:var(--muted); background:var(--card); }
   code { background:#f1efe9; padding:1px 4px; border-radius:3px; font-size:13px; }
   a { color:var(--accent); }
+  @media (max-width: 900px) { main { padding:14px 14px 50px; } header { padding:20px 14px 10px; } .scroll { overflow-x:auto; } .scroll table.rulings { min-width:860px; } .stages { display:block; overflow-x:auto; } input[type=search] { min-width:0; width:100%; } select { max-width:100%; } }
   details summary { cursor:pointer; color:var(--accent); }
+  @media (max-width: 640px) {
+    .scroll table.rulings { min-width:0; display:block; background:none; } .scroll table.rulings tbody { display:block; } .scroll table.rulings tr { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:10px 12px; }
+    .scroll table.rulings tr:has(th) { display:none; } .scroll table.rulings td { border:0; padding:3px 0; max-width:none; } .scroll table.rulings td br { display:none; } .scroll table.rulings td:nth-child(4) { order:-1; font-size:15px; } .scroll table.rulings td:nth-child(4) b { margin-right:8px; }
+    .scroll table.rulings td:nth-child(2) a { margin-left:8px; } .scroll table.rulings td:nth-child(3)::before { content:"Minutes: "; color:var(--muted); font-family:inherit; } .scroll table.rulings td:nth-child(5)::before { content:"Agenda: "; color:var(--muted); font-family:inherit; } .scroll table.rulings td:nth-child(7) { color:var(--muted); }
+  }
 </style>
 </head>
 <body>
@@ -77,11 +83,8 @@
   <section id="needs">
     <h2>What Claude needs from you</h2>
     <ol class="steps">
-      <li><b>A fresh read-only export of production.</b> From the main checkout on your machine, with <code>DATABASE_URL</code> set to the public URL and <code>PGOPTIONS</code> unset, run
-        <code>venv/bin/python scripts/pilot_snapshot.py export --city birmingham --year 2008 … --year 2026 --out /home/thinkdarrell/docket-pub-runs/vote-links/export</code> (one <code>--year</code> per year, 2008 to 2026). It reads in one read-only transaction and writes nothing to production.</li>
-      <li><b>A way for this session to read that export</b>, and your cached minutes and agendas if you want them compared with the city's copies. Either: in the Claude desktop app, Settings → Claude Code → Remote Control, share the folder <code>/home/thinkdarrell/docket-pub-runs</code> and tell the session it is there; or upload the export folder to Google Drive and share the link in the session. The session is fetching the city's minutes and agenda PDFs itself meanwhile, at one request every two seconds.</li>
       <li><b>The vote-numbers runbook</b> (<code>docs/runbooks/birmingham-vote-numbers.md</code>, row <code>D242</code>): none of its eight steps has run. The outline puts it before step 3 because it rewrites vote rows. Until it has run, step 3 is rehearsed on throwaway databases and on the export, and nothing is applied to production.</li>
-      <li><b>Approvals</b>: each per-year rulings file (below, when the first appears), and each production apply, run by you from its runbook.</li>
+      <li><b>Your approval of the nine years' rulings</b>, 2018 to 2026 (look through them below). Reply "approved", or name the years or votes you want changed. Approving applies nothing: you run each production step from its runbook, after the vote-numbers runbook above.</li>
     </ol>
     <p class="note">To answer anything here, reply in the session or leave a comment on this page. Work on the next year never waits for an answer; only production waits.</p>
   </section>
@@ -113,12 +116,14 @@
         <option value="unsure">unsure only</option>
         <option value="none">ruled no item</option>
         <option value="link">ruled to an item</option>
+        <option value="refused">an item on a vote, refused</option>
+        <option value="dev">development meetings</option>
         <option value="held">held-out meetings</option>
       </select></label>
       <input type="search" id="search" placeholder="search the quotes, items, notes…">
       <span class="note" id="rowcount"></span>
     </div>
-    <div id="table"></div>
+    <div id="table" class="scroll"></div>
   </section>
 </main>
 <script>
@@ -197,6 +202,8 @@ async function load() {
   for (const f of STATUS.rulings_files) RULINGS[f.year] = await (await fetch(f.file)).json();
   render();
 }
+const refused = r => /: no$/.test(r.ruling);
+const says = r => r.ruling === "none" ? "no item" : refused(r) ? "not " + r.ruling.replace(/: no$/, "") : /: yes$/.test(r.ruling) ? r.ruling.replace(/: yes$/, "") : "item " + r.ruling;
 function render() {
   const year = document.getElementById("year").value, filter = document.getElementById("filter").value;
   const q = document.getElementById("search").value.trim().toLowerCase();
@@ -204,7 +211,9 @@ function render() {
     if (filter === "differ" && !r.differs) return false;
     if (filter === "unsure" && !r.unsure) return false;
     if (filter === "none" && r.ruling !== "none") return false;
-    if (filter === "link" && r.ruling === "none") return false;
+    if (filter === "link" && (r.ruling === "none" || refused(r))) return false;
+    if (filter === "refused" && !refused(r)) return false;
+    if (filter === "dev" && r.held) return false;
     if (filter === "held" && !r.held) return false;
     if (q && !JSON.stringify(r).toLowerCase().includes(q)) return false;
     return true;
@@ -215,7 +224,7 @@ function render() {
     <td>${esc(r.vote_key)}${r.held ? ' <span class="tag t-held">held</span>' : ''}${r.by_rule ? ' <span class="tag t-rule">' + esc(r.by_rule) + '</span>' : ''}</td>
     <td>${esc(r.meeting_date)}<br><a href="${esc(r.minutes_url)}" rel="noopener">minutes</a></td>
     <td class="q">${esc(r.minutes_quote)}</td>
-    <td><b>${esc(r.ruling === "none" ? "no item" : "item " + r.ruling)}</b>${r.role ? "<br>" + esc(r.role) : ""}</td>
+    <td><b>${esc(says(r))}</b>${r.role ? "<br>" + esc(r.role.replace(/_/g, " ")) : ""}</td>
     <td class="q">${esc(r.agenda_quote)}</td>
     <td>${r.differs ? '<span class="tag t-differ">differ</span><br>' + esc(r.reader_a) + ' / ' + esc(r.reader_b) + (r.reader_c ? ' → ' + esc(r.reader_c) : '') : '<span class="tag t-agree">agree</span>'}${r.unsure ? '<br><span class="tag">unsure</span>' : ''}</td>
     <td>${esc(r.note)}</td></tr>`).join("");

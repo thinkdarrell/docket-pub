@@ -43,6 +43,13 @@
    consent agenda's vote), the sentence "This was not the vote that adopted
    the item." is printed under the banner (plan `birmingham-vote-rematch`,
    M3). The role's words never enter vote_label or vote_tone.
+   An item with no vote may carry item.no_vote_reason, written where the
+   agenda or the minutes say in words why no vote was taken on it
+   (docket.analysis.no_vote_reason). no_vote_line(docket.models.no_vote)
+   gives the one sentence and which of the two documents says it, and the
+   sentence is printed with a link to that document, or not at all when
+   the meeting has no safe address for it: the older branches then apply
+   (plan `birmingham-vote-rematch`, M6).
 #}
 {% macro vote_source_link(v) -%}
   {%- if v.video_link -%}
@@ -135,13 +142,16 @@
 {% else %}
 {# No vote linked to this item. Branches, priority order:
      1. is_upcoming(meeting) is True          → "hasn't happened yet"
-     2. processing_status == 'withdrawn'      → withdrawn copy
-     3. processing_status == 'procedural_*'   → procedural copy
-     4. processing_status in pending/completed → "couldn't match"
-     5. NULL / unrecognized                   → generic fallback
+     2. item.no_vote_reason, its source linked → the document's reason
+     3. processing_status == 'withdrawn'      → withdrawn copy
+     4. processing_status == 'procedural_*'   → procedural copy
+     5. processing_status in pending/completed → "couldn't match"
+     6. NULL / unrecognized                   → generic fallback
    The upcoming check comes first because for a future meeting,
    processing_status is typically 'pending' and the "couldn't match"
    copy would be misleading (the vote hasn't been cast yet). #}
+{% set said = no_vote_line(item.no_vote_reason, item.title, item.description) %}
+{% set said_url = (meeting.agenda_url if said.source == 'agenda' else meeting.minutes_url) if said else none %}
 <section class="item-vote-result">
     <div class="no-vote-block">
         {% if is_upcoming(meeting) %}
@@ -149,6 +159,11 @@
             <strong>This meeting hasn't happened yet.</strong>
             Vote results will appear here after the council meets
             {% if today is defined and meeting.meeting_date > today %}on {{ meeting.meeting_date.strftime('%B %-d, %Y') }}{% else %}later today{% endif %}.
+        </p>
+        {% elif is_source_url_safe(said_url) %}
+        <p class="no-vote-reason t-meta">
+            {{ said.sentence }}
+            <a class="link" href="{{ said_url }}" target="_blank" rel="noreferrer">{{ 'View the agenda' if said.source == 'agenda' else 'Read minutes' }} ↗</a>
         </p>
         {% elif item.processing_status == 'withdrawn' %}
         <p class="t-meta">No vote — this item was <strong>withdrawn</strong> before the council voted on it.</p>

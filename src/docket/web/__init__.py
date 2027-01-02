@@ -149,6 +149,13 @@ def create_app() -> Flask:
     # `birmingham-vote-rematch`, M3). A vote with no role prints neither.
     app.jinja_env.globals["role_label"] = role_label
     app.jinja_env.globals["not_the_adoption"] = not_the_adoption
+    # ``no_vote_line`` owns what the item page prints for an item with no vote
+    # whose own documents say why (``agenda_items.no_vote_reason``): the
+    # sentence, and which of the meeting's documents says it, so that the page
+    # links that one (plan `birmingham-vote-rematch`, M6).
+    from docket.models.no_vote import no_vote_line
+
+    app.jinja_env.globals["no_vote_line"] = no_vote_line
 
     # ``today`` — re-evaluated per request so templates can flag meetings
     # as upcoming via ``{% if meeting.meeting_date >= today %}``. Used by

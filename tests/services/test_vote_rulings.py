@@ -641,7 +641,8 @@ def test_the_dry_run_resolves_every_line_and_writes_nothing(with_rulings, capsys
     assert states[s.keys[0]] == "left alone: has an active link"
     assert states[s.keys[0].replace("/0/", "/9/")] == f"not found: the minutes of clip {s.clip} have 5 tallies, no index 9"
     assert states["9999/0/abcdef01"] == "not found: no meeting with clip 9999"
-    assert (result["outcome"], result["would_link"], result["would_mark"], result["would_hide"]) == ("dry run", 2, 1, 1)
+    assert (result["outcome"], result["would_link"], result["would_mark"], result["would_replace"], result["would_hide"]) == (
+        "dry run", 2, 1, 1, 0)
     assert result["linked"] == 0 and result["save_path"] is None and result["warnings"] == []
     assert _checksum() == before
     # The script prints the states in file order and the figures, and exits 0.
@@ -650,7 +651,7 @@ def test_the_dry_run_resolves_every_line_and_writes_nothing(with_rulings, capsys
     assert code == 0 and err == ""
     lines = out.splitlines()
     assert lines[0] == f"{s.keys[1]}: would link" and lines[1] == f"{s.keys[4]}: would mark"
-    assert lines[-2] == "would link=2 would mark=1 would hide=1 confirmed=0" and lines[-1] == "nothing written; --yes writes"
+    assert lines[-2] == "would link=2 would mark=1 would replace=1 would hide=0 confirmed=0" and lines[-1] == "nothing written; --yes writes"
     assert _checksum() == before
 
 
@@ -666,7 +667,7 @@ def test_a_wrong_expect_is_refused_with_nothing_written(with_rulings, capsys):
                     "--expect", "2", "--save", str(save), "--yes"])
     out, err = capsys.readouterr()
     assert code == 3 and "refused: the count is not the one expected; nothing written" in err
-    assert "would link=2 would mark=1 would hide=1 confirmed=0 expected=2" in out
+    assert "would link=2 would mark=1 would replace=1 would hide=0 confirmed=0 expected=2" in out
     assert not save.exists() and _checksum() == before
     with pytest.raises(ValueError):
         vr.apply_rulings(SLUG, vr.read_rulings(s.rulings), s.run / "cache", write=True, expect=None, save_path=save)
@@ -689,7 +690,7 @@ def test_the_apply_writes_two_links_one_mark_hides_one_link_saves_first_and_has_
     assert lines[0] == f"{s.keys[1]}: linked" and lines[1] == f"{s.keys[4]}: marked"
     assert lines[2] == f"{s.keys[3]}: linked (replacing link {s.items['10']})"
     assert lines[3] == f"{s.keys[2]}: left alone: has an active link"
-    assert lines[-1] == f"linked=2 marked=1 hidden=1 saved={save}"
+    assert lines[-1] == f"linked=2 marked=1 replaced=1 hidden=0 saved={save}"
     # The links, whole: manual, by ruling, explicit, not provisional, confidence 1, the minutes quotation as context.
     assert _links(s.votes[1]) == [{
         "agenda_item_id": s.items["7"], "is_active": True, "is_manual": True, "match_method": "ruling",
@@ -789,12 +790,12 @@ def test_an_id_that_is_not_the_keys_vote_and_a_replaces_note_on_a_vote_with_two_
     result = vr.apply_rulings(SLUG, vr.read_rulings(path), s.run / "cache", write=False, expect=None, save_path=None)
     states = [st["state"] for st in result["states"]]
     assert states[0] == f"not found: id 1 and the key name two rows (the key's vote is id {s.votes[1]})"
-    assert states[1] == "left alone: has an active link"
+    assert states[1] == f"refused: the vote has an active link the line does not name ({s.items['7']})"
     assert result["outcome"] == "nothing to do"
 
 
 @pytest.mark.parametrize("statement, broken", [
-    ("_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active"),
+    ("_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"),
     ("_LINK_SQL", " WHERE v.no_item_reason IS NULL"),
     ("_MARK_SQL", " WHERE v.id = r.vote_id"),
 ])
@@ -815,29 +816,34 @@ def test_a_statement_whose_row_count_is_not_the_one_resolved_is_refused_and_the_
     assert not save.exists() and _checksum() == before
 
 
-def test_a_link_another_writer_hid_between_the_resolution_and_the_statements_is_refused_on_the_hide_count(with_rulings, monkeypatch):
-    """The hide statement's own row count: when the link a `replaces link` note names was hidden by someone
-    else after the lines were resolved, the statement hides nothing, and the apply is refused rather than
-    writing the new link as if it had replaced the old."""
+@pytest.mark.parametrize("change, left", [
+    ("is_active = FALSE", (False, False)),
+    ("is_manual = TRUE", (True, True)),     # decision 0008: the statement itself hides no manual link
+])
+def test_a_link_another_writer_hid_or_made_manual_between_the_resolution_and_the_statements_is_refused_on_the_hide_count(
+        with_rulings, monkeypatch, change, left):
+    """The hide statement's own conditions and row count: when the link a `replaces link` note names was
+    hidden, or made manual, by someone else after the lines were resolved, the statement hides nothing, and
+    the apply is refused rather than writing the new link as if it had replaced the old."""
     vr = _service()
     s = with_rulings
     from docket.services.heading_links import Refused
 
     real = vr.resolve_rulings
 
-    def resolve_then_someone_hides(cur, city_id, rulings, cache):
+    def resolve_then_someone_writes(cur, city_id, rulings, cache):
         resolved = real(cur, city_id, rulings, cache)
         with db_cursor() as other:     # another connection, committed before the locks are taken
-            other.execute("UPDATE vote_agenda_items SET is_active = FALSE WHERE id = %s", (s.wrong_link,))
+            other.execute(f"UPDATE vote_agenda_items SET {change} WHERE id = %s", (s.wrong_link,))
         return resolved
 
-    monkeypatch.setattr(vr, "resolve_rulings", resolve_then_someone_hides)
+    monkeypatch.setattr(vr, "resolve_rulings", resolve_then_someone_writes)
     save = s.run / "save.json"
     with pytest.raises(Refused, match="0 links would be hidden where 1 were resolved; rolled back"):
         vr.apply_rulings(SLUG, vr.read_rulings(s.rulings), s.run / "cache", write=True, expect=3, save_path=save)
     assert not save.exists()
     assert _links(s.votes[1]) == [] and _mark(s.votes[4]) is None
-    assert [(l["agenda_item_id"], l["is_active"]) for l in _links(s.votes[3])] == [(s.items["10"], False)]
+    assert [(l["agenda_item_id"], l["is_active"], l["is_manual"]) for l in _links(s.votes[3])] == [(s.items["10"], *left)]
 
 
 @pytest.mark.parametrize("vote, state, why", [
@@ -862,7 +868,7 @@ def test_the_statements_repeat_their_conditions_and_write_nothing_a_lying_resolu
     rulings = vr.read_rulings(path)
 
     def lying(cur, city_id, given, cache):
-        return [{"ruling": rulings[0], "state": state, "vote_id": s.votes[vote], "item_id": s.items["9"], "hide_link_id": None}]
+        return [{"ruling": rulings[0], "state": state, "vote_id": s.votes[vote], "item_id": s.items["9"], "hide_link_ids": []}]
 
     monkeypatch.setattr(vr, "resolve_rulings", lying)
     before = _checksum()
@@ -1040,7 +1046,7 @@ def test_a_consent_item_line_is_confirmed_linked_hidden_or_left_alone_and_the_ap
     assert lines[0] == f"{s.keys[1]} consent item 7: would hide" and lines[1] == f"{s.keys[1]} consent item 9: would link"
     assert lines[2] == f"{s.keys[1]} consent item 10: left alone: manual link"
     assert lines[3] == f"{s.keys[1]}: left alone: has an active link" and lines[4] == f"{s.keys[2]} consent item 7: confirmed"
-    assert lines[-2] == "would link=1 would mark=0 would hide=1 confirmed=2" and lines[-1] == "nothing written; --yes writes"
+    assert lines[-2] == "would link=1 would mark=0 would replace=0 would hide=1 confirmed=2" and lines[-1] == "nothing written; --yes writes"
     # --expect counts the link and the hide: 1 is refused, 2 writes.
     save = s.run / "consent.json"
     code = main(["apply", "--city", SLUG, "--rulings", str(s.rulings), "--cache", str(s.run / "cache"),
@@ -1053,7 +1059,7 @@ def test_a_consent_item_line_is_confirmed_linked_hidden_or_left_alone_and_the_ap
     assert code == 0, err
     lines = out.splitlines()
     assert lines[0] == f"{s.keys[1]} consent item 7: hidden" and lines[1] == f"{s.keys[1]} consent item 9: linked"
-    assert lines[-1] == f"linked=1 marked=0 hidden=1 saved={save}"
+    assert lines[-1] == f"linked=1 marked=0 replaced=0 hidden=1 saved={save}"
     one = _links(s.votes[1])
     assert [(l["agenda_item_id"], l["is_active"], l["is_manual"], l["deactivated_reason"]) for l in one] == [
         (s.items["7"], False, False, "ruling"), (s.items["10"], True, True, None), (s.items["9"], True, True, None)]
@@ -1104,7 +1110,7 @@ def test_a_consent_no_hides_every_active_link_of_the_printed_numbers_group_and_a
 
 
 @pytest.mark.parametrize("statement, broken", [
-    ("_CONSENT_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"),
+    ("_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"),
     ("_CONSENT_LINK_SQL", " WHERE v.no_item_reason IS NULL"),
 ])
 def test_a_consent_statement_whose_row_count_is_not_the_one_resolved_is_refused_and_the_save_file_removed(
@@ -1142,10 +1148,269 @@ def test_the_consent_statements_repeat_their_conditions_and_write_nothing_a_lyin
 
     def lying(cur, city_id, given, cache):
         return [{"ruling": rulings[0], "state": state, "vote_id": s.votes[vote], "item_id": s.items[item],
-                 "hide_link_id": None, "hide_link_ids": [s.manual_link] if hide else []}]
+                 "hide_link_ids": [s.manual_link] if hide else []}]
 
     monkeypatch.setattr(vr, "resolve_rulings", lying)
     before = _checksum()
     with pytest.raises(Refused, match="rolled back"):
         vr.apply_rulings(SLUG, rulings, s.run / "cache", write=True, expect=1, save_path=s.run / "s.json")
     assert _checksum() == before and not (s.run / "s.json").exists()
+
+
+# --- the links a ruling replaces (M5, tooling: the fourth entry) -----------------------------------
+
+
+def _merged_table(s: _Seeded, rows: list[tuple]) -> Path:
+    """A merged table of the run's layout and the keyed table beside it. A row is (vote index or key,
+    answer, role, note, unsure, the item a yes/no row asked about)."""
+    vr = _service()
+    merged = s.run / "readings" / "2024" / "development" / "merged.tsv"
+    table = s.run / "sheets" / "2024-development-rows.tsv"
+    lines, keyed = ["\t".join(vr.MERGED_COLUMNS)], ["\t".join(vr.TABLE_COLUMNS)]
+    for n, (vote, answer, role, note, unsure, asks) in enumerate(rows, 1):
+        key = _keys(vr_seeded(s))[vote] if isinstance(vote, int) else vote
+        clip, index, _ = key.split("/")
+        cells = {"n": n, "key": key, "clip": clip, "meeting_date": "2024-03-05", "index": index, "answer": answer, "role": role,
+                 "minutes_quote": "m", "agenda_quote": "none" if answer == "none" else "a", "note": note, "differs": "no",
+                 "unsure": unsure, "a": answer, "b": answer, "a_role": role, "b_role": role}
+        lines.append("\t".join(str(cells.get(name, "")) for name in vr.MERGED_COLUMNS))
+        keyed.append("\t".join(str({**cells, "asks": asks, "side": ""}.get(name, "")) for name in vr.TABLE_COLUMNS))
+    for path, text in ((merged, lines), (table, keyed)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(text) + "\n", encoding="utf-8")
+    return merged
+
+
+def vr_seeded(s: _Seeded) -> _Seeded:
+    """`_keys` reads the key's function off the object it is given."""
+    s.vote_key = _service().vote_key
+    return s
+
+
+def _vote_lines(path: Path) -> list[str]:
+    return [line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("- vote ")]
+
+
+def _foot(path: Path) -> list[str]:
+    """The lines after the last ruling."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    last = max(i for i, line in enumerate(lines) if line.startswith("- vote "))
+    return lines[last + 1:]
+
+
+def test_file_names_every_link_of_a_vote_whose_links_the_ruling_all_contradicts_and_reads_only(seeded, monkeypatch, capsys):
+    """An `item` ruling contradicts a link to an item outside the printed number's group and a `none` ruling
+    contradicts every link; only such a vote's line names links, all of them, before the reader's note."""
+    vr = _service()
+    s = _Seeded(seeded)
+    _link(s.votes[0], s.items["9"])
+    _link(s.votes[0], s.items["7"])
+    _link(s.votes[2], s.items["10b"])      # the second stored row of item 10, which the ruling names
+    _link(s.votes[3], s.items["10"])
+    _link(s.votes[3], s.items["7"], active=False)       # a hidden link is no link of the vote's
+    _link(s.votes[4], s.items["7"])
+    merged = _merged_table(s, [
+        (0, "none", "procedural", "the minutes", "no", ""),
+        (1, "7", "adoption", "no link yet", "no", ""),
+        (2, "10", "amend", "linked as ruled", "no", ""),
+        (3, "9", "defer", "the other address", "no", ""),
+        (4, "no", "consent_block", "asked about one item", "no", "7"),
+    ])
+    before = _checksum()
+    real, read_only = vr.resolve_rulings, []
+
+    def resolve_and_ask(cur, *given):
+        cur.execute("SHOW transaction_read_only")
+        read_only.append(cur.fetchone()["transaction_read_only"])
+        return real(cur, *given)
+
+    monkeypatch.setattr(vr, "resolve_rulings", resolve_and_ask)
+    out = s.run / "2024.md"
+    result = vr.write_rulings_file(merged, out, held=False, slug=SLUG)
+    assert read_only == ["on"]
+    monkeypatch.setattr(vr, "resolve_rulings", real)
+    lines = _vote_lines(out)
+    assert [line.split(" | ")[-1] for line in lines] == [
+        f"replaces link {s.items['9']}, {s.items['7']}; the minutes", "no link yet", "linked as ruled",
+        f"replaces link {s.items['10']}; the other address", "asked about one item"]
+    assert (result["replacing"], result["replaced"]) == (2, 3)
+    assert result["not_named"] == {"by_hand": [], "unsure": [], "consent_vote": [], "some_agree": [], "not_placed": []}
+    assert _checksum() == before
+    # The apply reads the same ids back, and would hide exactly those.
+    rulings = vr.read_rulings(out)
+    assert [r["replaces"] for r in rulings] == [[s.items["9"], s.items["7"]], [], [], [s.items["10"]], []]
+    dry = vr.apply_rulings(SLUG, rulings, s.run / "cache", write=False, expect=None, save_path=None)
+    assert [st["state"] for st in dry["states"]] == [
+        f"would mark (replacing link {s.items['9']}, {s.items['7']})", "would link", "left alone: has an active link",
+        f"would link (replacing link {s.items['10']})", "would hide"]
+    assert (dry["would_link"], dry["would_mark"], dry["would_replace"], dry["would_hide"]) == (2, 1, 3, 1)
+    # The head says where the links were read and what an apply does with them; the foot has nothing to list.
+    text = out.read_text(encoding="utf-8")
+    with db_cursor() as cur:
+        cur.execute("SELECT current_database() AS name")
+        database = cur.fetchone()["name"]
+    assert f"were read from the database `{database}` on 20" in text and "2 lines name 3 links" in text
+    assert "`replaces link <item id>[, <item id>...]`" in text
+    assert [line for line in _foot(out) if line.startswith("- ")] == [
+        "- " + words + ": 0" for words in vr.NOT_NAMED.values()]
+    # The script: the option, the cache found by the run's layout or given, and the figures.
+    code = _main()(["file", "--merged", str(merged), "--out", str(s.run / "b.md"), "--city", SLUG, "--name-replaced-links"])
+    printed, err = capsys.readouterr()
+    assert code == 0 and err == "" and _vote_lines(s.run / "b.md") == lines
+    assert printed.splitlines()[1] == ("replaced links=3 of 2 votes; listed, not named: by hand=0 unsure=0 consent vote=0 "
+                                       "some agree=0 not placed=0")
+    (s.run / "cache").rename(s.run / "elsewhere")
+    code = _main()(["file", "--merged", str(merged), "--out", str(s.run / "c.md"), "--city", SLUG, "--name-replaced-links",
+                    "--cache", str(s.run / "elsewhere")])
+    assert code == 0 and _vote_lines(s.run / "c.md") == lines
+    capsys.readouterr()
+    code = _main()(["file", "--merged", str(merged), "--out", str(s.run / "d.md"), "--city", "no_such_city",
+                    "--name-replaced-links", "--cache", str(s.run / "elsewhere")])
+    assert code == 1 and "municipality" in capsys.readouterr().err and not (s.run / "d.md").exists()
+
+
+def test_file_lists_and_does_not_name_a_manual_link_an_unsure_ruling_a_consent_vote_and_a_vote_one_of_whose_links_agrees(
+        seeded, capsys):
+    vr = _service()
+    s = _Seeded(seeded)
+    _link(s.votes[0], s.items["9"])
+    _link(s.votes[0], s.items["7"], manual=True)        # one of its two links is made by hand, and a reader was unsure too
+    _link(s.votes[1], s.items["9"])
+    _link(s.votes[2], s.items["9"])
+    _link(s.votes[3], s.items["10b"])
+    _link(s.votes[3], s.items["9"])
+    _link(s.votes[4], s.items["7"])
+    merged = _merged_table(s, [
+        (0, "none", "procedural", "unsure", "yes", ""),
+        (1, "7", "adoption", "the third reader was sure", "yes", ""),     # `unsure` stands in the column alone
+        (2, "7", "consent_block", "consent vote; item 7", "no", ""),
+        (3, "10", "adoption", "two items taken up together", "no", ""),
+        (4, "99", "adoption", "no such item here", "no", ""),
+        ("9999/0/abcdef01", "7", "adoption", "no such meeting", "no", ""),
+        ("453/0/abcdef01", "none", "adoption", "a twin of D263, which the apply refuses", "no", ""),
+    ])
+    out = s.run / "2024.md"
+    result = vr.write_rulings_file(merged, out, held=False, slug=SLUG)
+    keys = _keys(vr_seeded(s))
+    assert (result["replacing"], result["replaced"]) == (0, 0)
+    assert result["not_named"] == {"by_hand": [keys[0]], "unsure": [keys[1]], "consent_vote": [keys[2]], "some_agree": [keys[3]],
+                                   "not_placed": [keys[4], "9999/0/abcdef01", "453/0/abcdef01"]}
+    assert not any("replaces link" in line for line in _vote_lines(out)) and len(_vote_lines(out)) == 7
+    words = vr.NOT_NAMED
+    assert [line for line in _foot(out) if line.startswith("- ")] == [
+        f"- {words['by_hand']}: 1: `{keys[0]}`", f"- {words['unsure']}: 1: `{keys[1]}`", f"- {words['consent_vote']}: 1: `{keys[2]}`",
+        f"- {words['some_agree']}: 1: `{keys[3]}`", f"- {words['not_placed']}: 3: `{keys[4]}`, `9999/0/abcdef01`, `453/0/abcdef01`"]
+    assert len(vr.read_rulings(out)) == 7
+    # An apply of the file as written leaves each of the four as it is.
+    dry = vr.apply_rulings(SLUG, vr.read_rulings(out), s.run / "cache", write=False, expect=None, save_path=None)
+    assert [st["state"] for st in dry["states"]][:4] == ["left alone: has an active link"] * 4 and dry["outcome"] == "nothing to do"
+    code = _main()(["file", "--merged", str(merged), "--out", str(s.run / "b.md"), "--city", SLUG, "--name-replaced-links"])
+    assert code == 0 and capsys.readouterr().out.splitlines()[1] == (
+        "replaced links=0 of 0 votes; listed, not named: by hand=1 unsure=1 consent vote=1 some agree=1 not placed=3")
+
+
+def _replacing_file(s: _Seeded, *lines: tuple[int, str, str, str]) -> Path:
+    path = s.run / "replacing.md"
+    keys = _keys(vr_seeded(s))
+    path.write_text("".join(f'- vote {keys[vote]} | {form} | {role} | minutes "q" | {"" if form.startswith("none") else "agenda " + chr(34) + "q" + chr(34) + " | "}'
+                            f'{note}\n' for vote, form, role, note in lines), encoding="utf-8")
+    return path
+
+
+# The undo of an apply, from its save file: the statements `docs/specs/votes.md` describes, in that order.
+UNDO_LINKED = """UPDATE vote_agenda_items SET is_active = FALSE, deactivated_reason = 'ruling_undo', updated_at = NOW()
+ WHERE vote_id = %s AND agenda_item_id = %s AND is_active AND match_method = 'ruling'"""
+UNDO_MARKED = "UPDATE votes SET no_item_reason = NULL WHERE id = ANY(%s) AND no_item_reason IS NOT NULL"
+UNDO_HIDDEN = """UPDATE vote_agenda_items v
+   SET is_active = TRUE, deactivated_reason = NULL, is_manual = s.is_manual, match_method = s.match_method,
+       association_type = s.association_type, provisional = s.provisional, match_confidence = s.match_confidence,
+       excerpt_context = s.excerpt_context, updated_at = NOW()
+  FROM json_populate_recordset(NULL::vote_agenda_items, %s::json) s
+ WHERE v.id = s.id AND NOT v.is_active"""
+
+
+def test_the_apply_hides_every_link_a_line_names_before_it_writes_and_the_save_file_undoes_them_all(seeded, capsys):
+    """Two links replaced by one link, two by a mark, and two of which one agrees with the ruling, which is
+    written again as the ruling's own; the undo brings back all six as they stood."""
+    vr = _service()
+    s = _Seeded(seeded)
+    i = s.items
+    named = [_link(s.votes[3], i["10"]), _link(s.votes[3], i["7"]), _link(s.votes[0], i["9"]), _link(s.votes[0], i["10b"]),
+             _link(s.votes[1], i["7"]), _link(s.votes[1], i["9"])]
+    stands = {vote: _links(vote) for vote in s.votes}
+    path = _replacing_file(s, (3, "item 9", "defer", f"replaces link {i['10']}, {i['7']}; the other address"),
+                           (0, "none | procedural", "procedural", f"replaces link {i['9']}, {i['10b']}; the minutes"),
+                           (1, "item 7", "adoption", f"replaces link {i['7']}, {i['9']}; the second was not taken up"))
+    args = ["apply", "--city", SLUG, "--rulings", str(path), "--cache", str(s.run / "cache")]
+    save = s.run / "save.json"
+    # The links named are not counted by --expect: two links and one mark are three.
+    assert _main()([*args, "--expect", "9", "--save", str(save), "--yes"]) == 3 and not save.exists()
+    capsys.readouterr()
+    code = _main()([*args, "--expect", "3", "--save", str(save), "--yes"])
+    out, err = capsys.readouterr()
+    keys = _keys(vr_seeded(s))
+    assert code == 0, err
+    assert out.splitlines() == [
+        f"{keys[3]}: linked (replacing link {i['10']}, {i['7']})", f"{keys[0]}: marked (replacing link {i['9']}, {i['10b']})",
+        f"{keys[1]}: linked (replacing link {i['7']}, {i['9']})",
+        "would link=2 would mark=1 would replace=6 would hide=0 confirmed=0 expected=3",
+        f"linked=2 marked=1 replaced=6 hidden=0 saved={save}"]
+    assert [[(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in _links(s.votes[v])] for v in (3, 0, 1)] == [
+        [(i["10"], False, "ruling"), (i["7"], False, "ruling"), (i["9"], True, None)],
+        [(i["9"], False, "ruling"), (i["10b"], False, "ruling")],
+        [(i["7"], True, None), (i["9"], False, "ruling")]]
+    assert _mark(s.votes[0]) == "procedural" and _links(s.votes[1])[0]["is_manual"] and _links(s.votes[1])[0]["match_method"] == "ruling"
+    saved = json.loads(save.read_text())
+    assert [h["id"] for h in saved["hidden"]] == named and all(h["is_active"] for h in saved["hidden"])
+    # The second run finds the rulings standing and has nothing to do.
+    before = _checksum()
+    assert _main()(args) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines == [f"{keys[3]}: left alone: has an active link", f"{keys[0]}: left alone: marked procedural",
+                     f"{keys[1]}: left alone: has an active link", "nothing to do"]
+    assert _checksum() == before
+    # The undo: the links written are hidden, the marks cleared, and every link that was hidden stands as it stood.
+    with db_cursor() as cur:
+        for link in saved["linked"]:
+            cur.execute(UNDO_LINKED, (link["vote_id"], link["item_id"]))
+            assert cur.rowcount == 1
+        cur.execute(UNDO_MARKED, ([v["id"] for v in saved["marked"]],))
+        assert cur.rowcount == 1
+        cur.execute(UNDO_HIDDEN, (json.dumps(saved["hidden"]),))
+        assert cur.rowcount == 6
+    assert _links(s.votes[0]) == stands[s.votes[0]] and _links(s.votes[1]) == stands[s.votes[1]] and _mark(s.votes[0]) is None
+    three = _links(s.votes[3])
+    assert three[:2] == stands[s.votes[3]]
+    assert [(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in three[2:]] == [(i["9"], False, "ruling_undo")]
+    check = vr.check_rulings(SLUG)
+    assert check["ok"] and (check["ruling_links"], check["ruling_hidden"], check["ruling_undone"]) == (0, 0, 1)
+
+
+@pytest.mark.parametrize("links, names, why", [
+    ([("10", False, False), ("7", True, False)], ["10", "7"], "link {10} is no longer active"),
+    ([("10", True, True), ("7", True, False)], ["10", "7"], "link {10} is manual"),
+    ([("7", True, False)], ["10", "7"], "link {10} is not this vote's"),
+    ([("10", True, False), ("7", True, False), ("10b", True, False)], ["10"], "the vote has an active link the line does not name ({7}, {10b})"),
+    ([("10", False, False)], ["10"], "link {10} is no longer active"),
+    ([("10", False, False), ("7", True, False)], ["10"],
+     "link {10} is no longer active; the vote has an active link the line does not name ({7})"),
+])
+def test_the_apply_refuses_a_line_whose_named_links_are_not_the_votes_active_links_and_writes_the_others(
+        seeded, capsys, links, names, why):
+    """Nothing of a refused line is written, the links it names rightly included; the file's other lines are."""
+    s = _Seeded(seeded)
+    for item, active, manual in links:
+        _link(s.votes[3], s.items[item], active=active, manual=manual)
+    stands = _links(s.votes[3])
+    for key, item_id in s.items.items():
+        why = why.replace("{" + key + "}", str(item_id))
+    path = _replacing_file(s, (3, "item 9", "defer", f"replaces link {', '.join(str(s.items[n]) for n in names)}; n"),
+                           (1, "item 7", "adoption", "the paving contract"))
+    code = _main()(["apply", "--city", SLUG, "--rulings", str(path), "--cache", str(s.run / "cache"),
+                    "--expect", "1", "--save", str(s.run / "save.json"), "--yes"])
+    out, err = capsys.readouterr()
+    keys = _keys(vr_seeded(s))
+    assert code == 0, err
+    assert out.splitlines()[:2] == [f"{keys[3]}: refused: {why}", f"{keys[1]}: linked"]
+    assert out.splitlines()[-1].startswith("linked=1 marked=0 replaced=0 hidden=0 ")
+    assert _links(s.votes[3]) == stands and [l["agenda_item_id"] for l in _links(s.votes[1])] == [s.items["7"]]

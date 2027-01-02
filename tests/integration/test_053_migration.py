@@ -53,11 +53,16 @@ def fresh_053():
     _delete_city()
     with db() as conn:
         runner.apply_migrations(conn)
-        runner.rollback_migration(conn, 55)   # 055 replaced 053's CHECK: down first, back with it
+        runner.rollback_migration(conn, 56)   # 056 and 055 replaced 053's CHECK: down first, back with it
+        runner.rollback_migration(conn, 55)
         runner.rollback_migration(conn, VERSION)
         runner.apply_migrations(conn)
     yield
     with db() as conn:
+        # A test that runs 053's own statements leaves its CHECK; the later two taken down and up put theirs back.
+        runner.apply_migrations(conn)
+        runner.rollback_migration(conn, 56)
+        runner.rollback_migration(conn, 55)
         runner.apply_migrations(conn)
     _delete_city()
 
@@ -215,7 +220,8 @@ def test_the_down_drops_the_columns_and_the_up_puts_them_back(seeded):
         for table in ("votes", "vote_agenda_items")}
     try:
         with db() as conn:
-            runner.rollback_migration(conn, 55)   # 055 replaced 053's CHECK: down first, back with it
+            runner.rollback_migration(conn, 56)   # 056 and 055 replaced 053's CHECK: down first, back with it
+            runner.rollback_migration(conn, 55)
             runner.rollback_migration(conn, VERSION)
         with db() as conn:
             assert VERSION not in runner.applied_versions(conn)

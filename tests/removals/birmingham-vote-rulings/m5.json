@@ -458,8 +458,8 @@
     {
       "label": "line form: would_hide counts the consent links hidden",
       "file": "src/docket/services/vote_rulings.py",
-      "find": "                      would_hide=len(to_hide) + len(consent_hide_ids),\n",
-      "replace": "                      would_hide=len(to_hide),\n"
+      "find": "                      would_replace=len(hide_ids), would_hide=len(consent_hide_ids),\n",
+      "replace": "                      would_replace=len(hide_ids), would_hide=0,\n"
     },
     {
       "label": "line form: confirmed is counted",
@@ -590,14 +590,266 @@
     {
       "label": "conventions hash: script: file passes --conventions-sha256",
       "file": "scripts/vote_rulings.py",
-      "find": "conventions_sha256=args.conventions_sha256)\n",
-      "replace": "conventions_sha256=None)\n"
+      "find": "conventions_sha256=args.conventions_sha256, slug=args.city, cache=args.cache)\n",
+      "replace": "conventions_sha256=None, slug=args.city, cache=args.cache)\n"
     },
     {
       "label": "conventions hash: script: the option takes several, commas between",
       "file": "scripts/vote_rulings.py",
       "find": "type=lambda word: word.split(\",\"), default=None",
       "replace": "type=lambda word: [word], default=None"
+    },
+    {
+      "label": "replaced links: read_rulings reads every id a note names",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "[int(word) for word in replaces.group(1).split(\",\")] if replaces else []",
+      "replace": "[int(word) for word in replaces.group(1).split(\",\")][:1] if replaces else []"
+    },
+    {
+      "label": "replaced links: read_rulings reads the ids of a note that begins `replaces link`",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        replaces = _REPLACES_RE.match(note) if kind != CONSENT_ITEM else None\n",
+      "replace": "        replaces = None\n"
+    },
+    {
+      "label": "replaced links: ruling_line names the links in front of the reader's note",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if row.get(\"replaces\"):\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "replaced links: resolve: an item's rows are all the rows of the printed number's group",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "record[\"item_id\"], record[\"item_ids\"] = group[\"item_ids\"][0], group[\"item_ids\"]\n",
+      "replace": "record[\"item_id\"], record[\"item_ids\"] = group[\"item_ids\"][0], group[\"item_ids\"][:1]\n"
+    },
+    {
+      "label": "replaced links: file: a yes/no row names no link",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if kind == CONSENT_ITEM:\n            continue\n        if record[\"vote_id\"] is None",
+      "replace": "        if False:\n            continue\n        if record[\"vote_id\"] is None"
+    },
+    {
+      "label": "replaced links: file: a line whose vote or item is not found is listed",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if record[\"vote_id\"] is None or (kind == \"item\" and record[\"item_id\"] is None):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "replaced links: file: a line whose item alone is not found is listed",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if record[\"vote_id\"] is None or (kind == \"item\" and record[\"item_id\"] is None):\n",
+      "replace": "        if record[\"vote_id\"] is None:\n"
+    },
+    {
+      "label": "replaced links: file: a link made by hand is listed, not named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if any(link[\"is_manual\"] for link in against):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "replaced links: file: a vote is listed by hand first when a reader was unsure too",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if any(link[\"is_manual\"] for link in against):\n",
+      "replace": "        if any(link[\"is_manual\"] for link in against) and row[\"unsure\"] != \"yes\":\n"
+    },
+    {
+      "label": "replaced links: file: a ruling a reader was unsure of is listed, not named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        elif row[\"unsure\"] == \"yes\":\n",
+      "replace": "        elif False:\n"
+    },
+    {
+      "label": "replaced links: file: the consent agenda's own vote is listed, not named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        elif row[\"role\"] == \"consent_block\":\n",
+      "replace": "        elif False:\n"
+    },
+    {
+      "label": "replaced links: file: a vote one of whose links agrees is listed, not named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        elif len(against) < len(record[\"links\"]):\n",
+      "replace": "        elif False:\n"
+    },
+    {
+      "label": "replaced links: file: every contradicted link is named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            row[\"replaces\"] = [link[\"agenda_item_id\"] for link in against]\n",
+      "replace": "            row[\"replaces\"] = [against[0][\"agenda_item_id\"]]\n"
+    },
+    {
+      "label": "replaced links: file: the links are read in a transaction declared read-only",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        cur.execute(\"SET TRANSACTION READ ONLY\")\n        resolved = resolve_rulings(",
+      "replace": "        resolved = resolve_rulings("
+    },
+    {
+      "label": "replaced links: file: without the city no database is read and no link named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if slug is not None:\n        beside",
+      "replace": "    if True:\n        beside"
+    },
+    {
+      "label": "replaced links: file: the cache is found by the run's layout",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "else beside.parents[1] / \"cache\")\n",
+      "replace": "else beside.parents[0] / \"cache\")\n"
+    },
+    {
+      "label": "replaced links: file: a cache given is used",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "Path(cache) if cache is not None else beside.parents[1]",
+      "replace": "beside.parents[1]"
+    },
+    {
+      "label": "replaced links: file: no cache given and none by the layout is refused by name",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if cache is None and beside is None:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "replaced links: file: the head says where the links were read and what an apply does with them",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if named is not None:\n        lines += [\n",
+      "replace": "    if False:\n        lines += [\n"
+    },
+    {
+      "label": "replaced links: file: the foot lists the votes not named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        lines += _not_named_section(named[\"not_named\"])\n",
+      "replace": "        pass\n"
+    },
+    {
+      "label": "replaced links: apply: a named link that is not active is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if item_id not in active:\n            no_longer",
+      "replace": "        if item_id not in active:\n            continue\n            no_longer"
+    },
+    {
+      "label": "replaced links: apply: a link no longer active is told from one that is not this vote's",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            no_longer = (record[\"vote_id\"], item_id) in hidden\n",
+      "replace": "            no_longer = True\n"
+    },
+    {
+      "label": "replaced links: apply: a named link that is manual is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        elif active[item_id][\"is_manual\"]:\n",
+      "replace": "        elif False:\n"
+    },
+    {
+      "label": "replaced links: apply: an active link the line does not name is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if others:\n        faults.append",
+      "replace": "    if False:\n        faults.append"
+    },
+    {
+      "label": "replaced links: apply: a refused line writes nothing",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if faults:\n            record[\"state\"] = f\"refused: {faults}\"\n            continue\n",
+      "replace": "        if False:\n            record[\"state\"] = f\"refused: {faults}\"\n            continue\n"
+    },
+    {
+      "label": "replaced links: apply: a line applied before is left alone",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if active and (not named or all(link[\"agenda_item_id\"] in record[\"item_ids\"] for link in active)):\n",
+      "replace": "        if active and not named:\n"
+    },
+    {
+      "label": "replaced links: apply: every link named is hidden",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            record[\"hide_link_ids\"] = [link[\"id\"] for link in active]\n",
+      "replace": "            record[\"hide_link_ids\"] = [active[0][\"id\"]]\n"
+    },
+    {
+      "label": "replaced links: apply: the state names every link replaced",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "(replacing link {', '.join(map(str, named))})\"\n",
+      "replace": "(replacing link {named[0]})\"\n"
+    },
+    {
+      "label": "replaced links: apply: would_replace counts the links named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                      would_replace=len(hide_ids), would_hide=len(consent_hide_ids),\n",
+      "replace": "                      would_replace=0, would_hide=len(consent_hide_ids),\n"
+    },
+    {
+      "label": "replaced links: apply: --expect does not count the links replaced",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        writes = len(to_link) + len(to_mark) + len(to_consent_link) + len(consent_hide_ids)\n",
+      "replace": "        writes = len(to_link) + len(to_mark) + len(to_consent_link) + len(consent_hide_ids) + len(hide_ids)\n"
+    },
+    {
+      "label": "replaced links: apply: the links replaced are locked and saved",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                    (hide_ids + consent_hide_ids,))\n",
+      "replace": "                    (consent_hide_ids,))\n"
+    },
+    {
+      "label": "replaced links: apply: the links replaced are hidden as `ruling`",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                cur.execute(_HIDE_SQL, (RULING_REASON, hide_ids))\n",
+      "replace": "                cur.execute(_HIDE_SQL, (UNDO_REASON, hide_ids))\n"
+    },
+    {
+      "label": "replaced links: apply: the row count of the links replaced is checked",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                if cur.rowcount != len(hide_ids):\n",
+      "replace": "                if False:\n"
+    },
+    {
+      "label": "replaced links: apply: the links replaced are counted apart from the consent ones",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "                result[\"replaced\"] = cur.rowcount\n",
+      "replace": "                result[\"hidden\"] = cur.rowcount\n"
+    },
+    {
+      "label": "replaced links: script: file passes the city",
+      "file": "scripts/vote_rulings.py",
+      "find": "conventions_sha256=args.conventions_sha256, slug=args.city, cache=args.cache)\n",
+      "replace": "conventions_sha256=args.conventions_sha256, slug=None, cache=args.cache)\n"
+    },
+    {
+      "label": "replaced links: script: file passes the cache",
+      "file": "scripts/vote_rulings.py",
+      "find": "slug=args.city, cache=args.cache)\n    print(f\"wrote",
+      "replace": "slug=args.city, cache=None)\n    print(f\"wrote"
+    },
+    {
+      "label": "replaced links: script: --name-replaced-links needs --city",
+      "file": "scripts/vote_rulings.py",
+      "find": "    if args.name_replaced_links and not args.city:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "replaced links: script: --city and --cache go with the option",
+      "file": "scripts/vote_rulings.py",
+      "find": "    if not args.name_replaced_links and (args.city or args.cache):\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "replaced links: script: file prints the links replaced and the votes listed by kind",
+      "file": "scripts/vote_rulings.py",
+      "find": "    if args.name_replaced_links:\n        listed",
+      "replace": "    if False:\n        listed"
+    },
+    {
+      "label": "replaced links: script: an unknown city of file is exit 1",
+      "file": "scripts/vote_rulings.py",
+      "find": "(\"apply\", \"check\", \"file\", \"page\",",
+      "replace": "(\"apply\", \"check\", \"page\","
+    },
+    {
+      "label": "replaced links: script: the figures line prints would replace",
+      "file": "scripts/vote_rulings.py",
+      "find": "f\"would replace={result['would_replace']} would hide",
+      "replace": "f\"would hide"
+    },
+    {
+      "label": "replaced links: script: the written line prints replaced",
+      "file": "scripts/vote_rulings.py",
+      "find": "marked={result['marked']} replaced={result['replaced']} hidden",
+      "replace": "marked={result['marked']} hidden"
     }
   ]
 }

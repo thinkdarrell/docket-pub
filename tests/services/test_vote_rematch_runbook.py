@@ -1,16 +1,19 @@
 """The operator's runbook of the rematch of each stored Birmingham minutes vote against its meeting's
-agenda items, `docs/runbooks/birmingham-vote-rematch.md` (plan `birmingham-vote-rematch`, M4), and its
-undo statement, `docs/runbooks/birmingham-vote-rematch-undo.sql`.
+agenda items, `docs/runbooks/birmingham-vote-rematch.md` (plan `birmingham-vote-rematch`, M4; its step 8, the
+items whose documents say why no vote was taken, M6), and its two undo statements,
+`docs/runbooks/birmingham-vote-rematch-undo.sql` and `docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql`.
 
 The runbook is what the operator types from. The first test takes every line of it that runs a
 script, from the file, and runs each in the runbook's order with the runbook's flags and the
 test's own city, cache, directory, year and figure in place of the runbook's, in a session that may
 not write for every line but the two that write (the apply, and the matching run by hand the
 morning after); so a line the runbook gains or changes is a line a test runs or a test that fails.
-The hold file is written by the runbook's own `printf` line. The undo is read from the committed
-file and run on the save file the apply wrote, as the runbook's `psql -f` line runs it: refused by
-the CHECK on `deactivated_reason` until migration 056 (the plan's M6) adds `rematch_undo`, which the
-test stands in for with the same ALTER and puts back afterwards.
+The hold file is written by the runbook's own `printf` line. Each undo is read from its committed
+file and run on the save file its apply wrote, as the runbook's `psql -f` line runs it, on the database as the
+migrations build it (056 admits `rematch_undo` and adds `agenda_items.no_vote_reason`).
+
+Step 8's lines run on the made-up meeting of `tests/support/no_vote_meeting.py`, seeded by
+`tests/services/test_no_vote_items.py`, the others on clip 980.
 
 The city, the seeded meeting (clip 980 of 2016, the matcher's tuning fixture, its votes stored as the
 backfill stores them) and the helpers are `tests/services/test_vote_passage_rematch.py`'s. Every row
@@ -31,6 +34,9 @@ import psycopg2.errors
 import pytest
 
 from docket.db import db_cursor
+from tests.services.test_no_vote_items import SLUG as NO_VOTE_SLUG
+from tests.services.test_no_vote_items import VALUES, _marked
+from tests.services.test_no_vote_items import seeded as no_vote_seeded  # noqa: F401  (a fixture)
 from tests.services.test_vote_passage_rematch import (  # noqa: F401  (seeded is a fixture)
     CASE_ITEM,
     CASE_VOTE,
@@ -44,10 +50,10 @@ from tests.services.test_vote_passage_rematch import (  # noqa: F401  (seeded is
 REPO = Path(__file__).resolve().parents[2]
 RUNBOOK = REPO / "docs/runbooks/birmingham-vote-rematch.md"
 UNDO_FILE = REPO / "docs/runbooks/birmingham-vote-rematch-undo.sql"
+NO_VOTE_UNDO_FILE = REPO / "docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql"
 RUNBOOK_COMMAND = "    venv/bin/python scripts/"
 HOLD_FILE_LINE = "    printf "
 READ_ONLY = "-c default_transaction_read_only=on"
-CONSTRAINT = "vote_agenda_items_deactivated_reason_check"
 # The ten twin clips the runbook's printf line writes (docs/research/2027-01-01-vote-links-finish/twins.md).
 TWIN_CLIPS = ["453", "454", "952", "953", "1329", "1253", "605", "600", "576", "511"]
 
@@ -70,6 +76,21 @@ RUNBOOK_LINES = [
     CHECK_LINE,                                   # step 5
     MATCHING_LINE, CHECK_LINE,                    # step 6, the morning after
 ]
+NO_VOTE = ["mark_no_vote_items.py"]
+FETCH_LINE = ["match_agenda_text.py", "fetch", "--city", "birmingham", "--since", "2024-01-01", "--until", "2026-12-31",
+              "--cache", "$AGENDAS"]
+LIST_LINE = [*NO_VOTE, "list", "--city", "birmingham", "--year", "<Y>", "--cache", "$CACHE", "--agendas", "$AGENDAS",
+             "--hold-clips", "$RUN/hold-clips.txt", "--out", "$RUN/no-vote-<Y>.json"]
+MARK_LINE = [*NO_VOTE, "apply", "--city", "birmingham", "--year", "<Y>", "--list", "$RUN/no-vote-<Y>.json",
+             "--expect", "<M>", "--save", "$RUN/no-vote-saved-<Y>.json"]
+MARK_AGAIN_LINE = [*MARK_LINE[:-1], "$RUN/no-vote-saved-<Y>-again.json", "--yes"]
+NO_VOTE_CHECK_LINE = [*NO_VOTE, "check", "--city", "birmingham"]
+NO_VOTE_LINES = [
+    FETCH_LINE, LIST_LINE,                        # step 8, the agendas and the list
+    MARK_LINE,                                    # the dry run
+    [*MARK_LINE, "--yes"], MARK_AGAIN_LINE,       # the write and the second run
+    NO_VOTE_CHECK_LINE,
+]
 YEAR_980 = "2016"
 NEW_LINK_980 = "6"       # the dry run's new_link for the seeded meeting: the consent vote, vote 1 and four text votes
 ROWS_980 = 73            # the rows the apply writes: 68 consent rows (one pair hidden) and five one-to-one
@@ -89,32 +110,20 @@ def _hold_file_line() -> str:
     return line
 
 
-def _undo_statement() -> str:
-    """The one UPDATE of the undo file, with the rows' place ready for a driver parameter."""
-    lines = [line for line in UNDO_FILE.read_text().splitlines() if line.strip() and not line.startswith(("\\", "--"))]
+def _undo_statement(path: Path = UNDO_FILE) -> str:
+    """The one UPDATE of an undo file, with the rows' place ready for a driver parameter."""
+    lines = [line for line in path.read_text().splitlines() if line.strip() and not line.startswith(("\\", "--"))]
     statement = " ".join(lines)
-    assert statement.count(";") == 1 and statement.startswith("UPDATE vote_agenda_items vai SET is_active = FALSE")
+    assert statement.count(";") == 1 and statement.startswith("UPDATE ")
     assert ":'rows'::json" in statement
     return statement.replace(":'rows'::json", "%s::json")
 
 
-def _undo(save_path: Path) -> int:
+def _undo(save_path: Path, path: Path = UNDO_FILE) -> int:
     rows = json.loads(save_path.read_text())["rows"]
     with db_cursor() as cur:
-        cur.execute(_undo_statement(), (json.dumps(rows),))
+        cur.execute(_undo_statement(path), (json.dumps(rows),))
         return cur.rowcount
-
-
-def _constraint() -> str:
-    with db_cursor() as cur:
-        cur.execute("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname = %s", (CONSTRAINT,))
-        return cur.fetchone()["d"]
-
-
-def _set_constraint(definition: str) -> None:
-    with db_cursor() as cur:
-        cur.execute(f"ALTER TABLE vote_agenda_items DROP CONSTRAINT IF EXISTS {CONSTRAINT}")
-        cur.execute(f"ALTER TABLE vote_agenda_items ADD CONSTRAINT {CONSTRAINT} {definition}")
 
 
 def _active_rows(save_path: Path) -> list[dict]:
@@ -132,16 +141,15 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     """The runbook's lines, read from the runbook: the check before, the hold file, the dry run, the
     apply (refused by the database while `PGOPTIONS` is set, then written), the second run with
     nothing to do, the dry run after with nothing new, the check after, the matching by hand and the
-    check again, and then the undo from the save file: refused before migration 056, then, with the
-    reason the migration adds, every row but the one locked as manual meanwhile, after which the
-    dry run lists the votes whose every pair is now hidden `unlinked hidden_pair` and the undo a second
-    time changes nothing."""
+    check again, and then the undo from the save file: every row but the one locked as manual meanwhile,
+    after which the dry run lists the votes whose every pair is now hidden `unlinked hidden_pair` and the
+    undo a second time changes nothing."""
     from scripts.hide_heading_links import main as check_main
     from scripts.rematch_vote_passages import main, read_hold_clips
 
     s = seeded
     lines = _runbook_lines()
-    assert lines == RUNBOOK_LINES
+    assert lines == RUNBOOK_LINES + NO_VOTE_LINES
     run_dir = tmp_path / "run"
     run_dir.mkdir()
     figures: dict[str, str] = {"<Y>": YEAR_980}
@@ -170,7 +178,7 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction), db_cursor() as cur:
         cur.execute("UPDATE votes SET yeas = yeas")
     before = _link_count()
-    check_before, dry_run, apply, second_run, after, check_after, matching, check_morning = lines
+    check_before, dry_run, apply, second_run, after, check_after, matching, check_morning = RUNBOOK_LINES
 
     # Step 1: the check reads the city's votes and finds no fault; its lines are kept for step 5.
     status, checked = run(check_before)
@@ -244,13 +252,10 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     assert all(row["is_active"] for row in _active_rows(save_path))
     assert run(check_morning) == (0, checked_after)
 
-    # The undo, from the save file. Before migration 056 the CHECK refuses the reason and nothing
-    # changes; with the reason the migration adds, every saved row but the one the operator locked as
-    # manual meanwhile is hidden (a link another writer made on one of the votes is not a saved pair
-    # and is left), the check is clean, the dry run lists the votes whose every pair is now hidden
-    # unlinked hidden_pair, and the undo a second time changes nothing.
-    constraint = _constraint()
-    assert "'rematch_undo'" not in constraint
+    # The undo, from the save file: every saved row but the one the operator locked as manual meanwhile is
+    # hidden with the reason migration 056 admits (a link another writer made on one of the votes is not a
+    # saved pair and is left), the check is clean, the dry run lists the votes whose every pair is now
+    # hidden unlinked hidden_pair, and the undo a second time changes nothing.
     monkeypatch.delenv("PGOPTIONS")
     with db_cursor() as cur:
         cur.execute("UPDATE vote_agenda_items SET is_manual = TRUE WHERE vote_id = %s AND agenda_item_id = %s",
@@ -259,39 +264,86 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
                                                      match_confidence, provisional, is_manual, is_active)
                        VALUES (%s, %s, 'explicit', 'text_similarity', 0.75, FALSE, FALSE, TRUE)""",
                     (s["votes"][12], s["items"][OTHER_ITEM]))
-    with pytest.raises(psycopg2.errors.CheckViolation):
-        _undo(save_path)
-    assert all(row["is_active"] for row in _active_rows(save_path))
-    try:
-        _set_constraint(constraint.replace("'ruling_undo'", "'ruling_undo', 'rematch_undo'"))
-        assert _undo(save_path) == ROWS_980 - 1
-        rows = _active_rows(save_path)
-        assert len(rows) == ROWS_980 and _link_count() == before + ROWS_980 + 1
-        (kept,) = [row for row in rows if row["is_manual"]]
-        assert (kept["vote_id"], kept["is_active"], kept["deactivated_reason"]) == (s["votes"][CASE_VOTE], True, None)
-        assert all(not row["is_active"] and row["deactivated_reason"] == "rematch_undo"
-                   for row in rows if not row["is_manual"])
-        assert _undo(save_path) == 0
+    assert _undo(save_path) == ROWS_980 - 1
+    rows = _active_rows(save_path)
+    assert len(rows) == ROWS_980 and _link_count() == before + ROWS_980 + 1
+    (kept,) = [row for row in rows if row["is_manual"]]
+    assert (kept["vote_id"], kept["is_active"], kept["deactivated_reason"]) == (s["votes"][CASE_VOTE], True, None)
+    assert all(not row["is_active"] and row["deactivated_reason"] == "rematch_undo"
+               for row in rows if not row["is_manual"])
+    assert _undo(save_path) == 0
+    monkeypatch.setenv("PGOPTIONS", READ_ONLY)
+    status, checked_undone = run(check_after)
+    assert status == 0 and checked_undone[-1] == "check: ok"
+    assert "linked=4 (15.4%)" in checked_undone and "an active link that carries a reason=0" in checked_undone
+    status, out = run(dry_run)
+    assert status == 0 and out[-1] == "nothing written"
+    assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=4 no_item_ruled=1 "
+                             "new_link=0 (consent_section=0 case_number=0 text=0) confirmed=2 ")
+    # Four of the five votes undone have no active pair left, and join the vote whose only pair was
+    # seeded hidden; the fifth keeps the other writer's link and reads contradicted.
+    assert " contradicted=2 " in out[0] and " hidden_pair=5" in out[0]
+    assert [link["is_manual"] for link in _links_of(s["votes"][CASE_VOTE])] == [True]
+    assert sorted((link["match_method"], link["is_active"]) for link in _links_of(s["votes"][12])) == [
+        ("passage_text", False), ("text_similarity", True)]
+
+
+def test_step_8s_command_lines_run_as_written(no_vote_seeded, tmp_path, capsys, monkeypatch):  # noqa: F811
+    """Step 8's lines, read from the runbook: the agendas' fetch (the test's city has no meeting in its window, so it
+    asks for nothing), the list, the dry run, the write and the second run in the session the runbook unsets
+    `PGOPTIONS` for, and the check; then the undo from the save file, which leaves a value another writer set
+    and has nothing to change the second time."""
+    from scripts.mark_no_vote_items import main as mark_main
+    from scripts.match_agenda_text import main as agenda_main
+
+    s = no_vote_seeded
+    lines = _runbook_lines()[len(RUNBOOK_LINES):]
+    assert lines == NO_VOTE_LINES
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    subprocess.run(["bash", "-c", _hold_file_line()], check=True, env={**os.environ, "RUN": str(run_dir)})
+    figures = {"<Y>": "2019"}
+
+    def run(tokens: list[str], *, writes: bool = False) -> tuple[int, list[str]]:
+        swaps = {"birmingham": NO_VOTE_SLUG, "$CACHE": str(s["cache"]), "$AGENDAS": str(s["agendas"]), **figures}
+        argv = [swaps.get(token, token).replace("$RUN", str(run_dir)).replace("<Y>", "2019") for token in tokens[1:]]
+        assert not any("<" in token or "$" in token for token in argv), argv
+        if writes:
+            monkeypatch.delenv("PGOPTIONS")
+        status = (mark_main if tokens[0] == NO_VOTE[0] else agenda_main)(argv)
         monkeypatch.setenv("PGOPTIONS", READ_ONLY)
-        status, checked_undone = run(check_after)
-        assert status == 0 and checked_undone[-1] == "check: ok"
-        assert "linked=4 (15.4%)" in checked_undone and "an active link that carries a reason=0" in checked_undone
-        status, out = run(dry_run)
-        assert status == 0 and out[-1] == "nothing written"
-        assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=4 no_item_ruled=1 "
-                                 "new_link=0 (consent_section=0 case_number=0 text=0) confirmed=2 ")
-        # Four of the five votes undone have no active pair left, and join the vote whose only pair was
-        # seeded hidden; the fifth keeps the other writer's link and reads contradicted.
-        assert " contradicted=2 " in out[0] and " hidden_pair=5" in out[0]
-        assert [link["is_manual"] for link in _links_of(s["votes"][CASE_VOTE])] == [True]
-        assert sorted((link["match_method"], link["is_active"]) for link in _links_of(s["votes"][12])) == [
-            ("passage_text", False), ("text_similarity", True)]
-    finally:
-        monkeypatch.delenv("PGOPTIONS", raising=False)
-        with db_cursor() as cur:
-            cur.execute("UPDATE vote_agenda_items SET deactivated_reason = NULL WHERE deactivated_reason = 'rematch_undo'")
-        _set_constraint(constraint)
-    assert _constraint() == constraint
+        return status, capsys.readouterr().out.splitlines()
+
+    monkeypatch.setenv("PGOPTIONS", READ_ONLY)
+    fetch, listing, dry_run, write, second_run, check = lines
+    assert run(fetch) == (0, ["fetched=0 seeded=0 cached=0 skipped=0"])
+
+    # None of the seeded clips is a twin's, so the three meetings of 2019 are read: two with their minutes.
+    status, out = run(listing)
+    assert status == 0 and out[-1] == "nothing written"
+    (would,) = [line for line in out if line.startswith("would mark=")]
+    figures["<M>"] = would.removeprefix("would mark=").split(" ")[0]
+    assert figures["<M>"] == str(2 * len(VALUES) + 3)
+    status, out = run(dry_run)
+    assert status == 0 and out[-1] == "nothing written; --yes writes" and _marked() == {}
+    status, out = run(write, writes=True)
+    save_path = run_dir / "no-vote-saved-2019.json"
+    assert status == 0 and out[-1] == f"marked={figures['<M>']} saved={save_path}"
+    written = _marked()
+    assert len(written) == int(figures["<M>"])
+    assert run(second_run, writes=True) == (0, ["nothing to do"]) and _marked() == written
+    assert not (run_dir / "no-vote-saved-2019-again.json").exists()
+    status, out = run(check)
+    assert status == 0 and out[0].endswith(f" with a value={figures['<M>']}") and out[-1] == "check: ok"
+
+    # The undo: one value has been changed by another writer since, and stands.
+    monkeypatch.delenv("PGOPTIONS")
+    changed = s["items"]["9501"]["deferred"]
+    with db_cursor() as cur:
+        cur.execute("UPDATE agenda_items SET no_vote_reason = 'held_over' WHERE id = %s", (changed,))
+    assert _undo(save_path, NO_VOTE_UNDO_FILE) == len(written) - 1
+    assert _marked() == {changed: "held_over"}
+    assert _undo(save_path, NO_VOTE_UNDO_FILE) == 0
 
 
 def test_the_undo_is_one_statement_that_the_runbook_shows_in_full():
@@ -310,3 +362,14 @@ def test_the_undo_is_one_statement_that_the_runbook_shows_in_full():
     assert f'psql "$DATABASE_URL" -v save="$RUN/saved-<Y>.json" -f {UNDO_FILE.relative_to(REPO)}' in runbook
     assert statement in runbook.replace("\n    ", " ")
     assert "migration 056" in runbook
+
+
+def test_step_8s_undo_is_one_statement_of_one_column_that_the_runbook_shows_in_full():
+    lines = [line for line in NO_VOTE_UNDO_FILE.read_text().splitlines() if line.strip() and not line.startswith("--")]
+    assert lines == [
+        "\\set rows `jq -c '.rows' :'save'`",
+        ("UPDATE agenda_items ai SET no_vote_reason = NULL FROM json_populate_recordset(NULL::agenda_items, "
+         ":'rows'::json) AS s WHERE ai.id = s.id AND ai.no_vote_reason = s.no_vote_reason;")]
+    runbook = RUNBOOK.read_text()
+    assert f'psql "$DATABASE_URL" -v save="$RUN/no-vote-saved-<Y>.json" -f {NO_VOTE_UNDO_FILE.relative_to(REPO)}' in runbook
+    assert lines[1] in runbook.replace("\n    ", " ")
