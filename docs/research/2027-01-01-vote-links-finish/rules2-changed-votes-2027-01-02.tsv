@@ -1,0 +1,76 @@
+clip	meeting_date	index	before	items_before	after	items_after	read	links_before	links_after	note
+165	2008-05-27	10	text	1	text+body	11	10	wrong	wrong	
+230	2008-09-23	6	text	22	consent_document		by eye	wrong	left	the festival as a public purpose, not its licence
+230	2008-09-23	7	text	22	consent_document		by eye	wrong	left	the festival as a public purpose, not its licence
+230	2008-09-23	8	text	22	consent_document		by eye	wrong	left	the festival as a public purpose, not its licence
+285	2009-02-03	10	amount	25	text+body	32	32	wrong	right	
+333	2009-09-01	2	text	11	consent_document		by eye	wrong	left	another event, at East Lake Park
+333	2009-09-01	3	text	11	consent_document		by eye	wrong	left	another event, at East Lake Park
+525	2011-06-21	4	text	30	text+fact	21	by eye	wrong	right	the General Bond Debt Reserve Fund, as its title says
+525	2011-06-21	5	text	16	text+body	22	by eye	wrong	right	item 16 is a marker with no words
+525	2011-06-21	6	text	30	text+fact	24	24	wrong	right	
+526	2011-06-28	10	text	23	no_own_name		by eye	wrong	left	a basketball tournament
+526	2011-06-28	11	text	23	no_own_name		by eye	wrong	left	a basketball tournament
+554	2011-11-22	25	text	29	consent_document		by eye	wrong	left	a consultant's appointment for the training
+554	2011-11-22	26	text	29	consent_document		by eye	wrong	left	a consultant's appointment for the training
+563	2012-01-03	11	text	17	no_own_name		none	wrong	left	
+563	2012-01-03	12	text	17	no_own_name		by eye	wrong	left	
+575	2012-03-13	6	text	16	no_own_name		by eye	wrong	left	a school's history team
+575	2012-03-13	7	text	16	no_own_name		by eye	wrong	left	a school's history team
+592	2012-06-19	3	text	32	consent_document		by eye	wrong	left	other employees' accounts
+592	2012-06-19	4	text	32	consent_document		by eye	wrong	left	other employees' accounts
+672	2013-07-02	5	text	14	no_own_name		by eye	wrong	left	a resource fair at Family Court
+672	2013-07-02	6	text	14	no_own_name		by eye	wrong	left	a resource fair at Family Court
+672	2013-07-02	9	text+body	14	no_candidate		none	wrong	left	
+672	2013-07-02	10	text+body	14	no_candidate		none	wrong	left	
+722	2014-02-04	7	text	8	no_own_name		by eye	wrong	left	a workshop of District 1
+722	2014-02-04	8	text	8	no_own_name		by eye	wrong	left	a workshop of District 1
+722	2014-02-04	9	text	8	no_own_name		none	wrong	left	
+722	2014-02-04	10	text	8	no_own_name		by eye	wrong	left	
+722	2014-02-04	11	text	8	no_own_name		by eye	wrong	left	the Hope 6 Initiative
+722	2014-02-04	12	text	8	no_own_name		by eye	wrong	left	the Hope 6 Initiative
+722	2014-02-04	13	text	8	no_own_name		none	wrong	left	
+722	2014-02-04	14	text	8	no_own_name		by eye	wrong	left	
+722	2014-02-04	15	text	8	no_own_name		by eye	wrong	left	a Huffman High School initiative
+722	2014-02-04	16	text	8	no_own_name		by eye	wrong	left	a Huffman High School initiative
+722	2014-02-04	17	text	8	no_own_name		none	wrong	left	
+722	2014-02-04	18	text	8	no_own_name		by eye	wrong	left	
+728	2014-03-18	13	text	133	text+fact	137	by eye	cannot tell	cannot tell	cannot tell: items 133 and 137 print the one ordinance twice, 137 in the addendum
+781	2014-07-08	9	text	7	no_own_name		by eye	wrong	left	a baseball team's trip
+781	2014-07-08	10	text	7	no_own_name		by eye	wrong	left	a baseball team's trip
+781	2014-07-08	11	text	7	no_own_name		by eye	wrong	left	the RBI team's trip
+781	2014-07-08	12	text	7	no_own_name		by eye	wrong	left	the RBI team's trip
+788	2014-08-26	3	amount	54	text+fact	28	28	wrong	right	
+788	2014-08-26	4	amount	54	text+fact	28	by eye	wrong	right	the adoption of the document 788/3 amends
+794	2014-09-23	10	text	27	no_own_name		none	wrong	left	
+794	2014-09-23	11	text	27	no_own_name		by eye	wrong	left	
+820	2014-12-23	3	amount	14	text+body	44	44	wrong	right	
+820	2014-12-23	5	text	61	no_own_name		by eye	wrong	left	an event of Public Works
+820	2014-12-23	6	text	61	no_own_name		by eye	wrong	left	an event of Public Works
+868	2015-05-12	1	amount	34	text+body	35	35	wrong	right	
+1056	2017-08-08	3	amount	21	two_or_more		none	wrong	left	
+1107	2018-05-08	3	text	52	consent_document		by eye	wrong	left	the NUSA Conference
+1107	2018-05-08	4	text	52	consent_document		by eye	wrong	left	the NUSA Conference
+1116	2018-06-26	10	text	30	consent_document		by eye	wrong	left	the ordinance 1116/11 adopts
+1116	2018-06-26	11	text	30	consent_document		none	wrong	left	
+1184	2019-08-13	9	amount	27	no_own_name		none	wrong	left	
+1184	2019-08-13	10	amount	27	no_own_name		none	wrong	left	
+1184	2019-08-13	11	text	10	consent_document		by eye	wrong	left	another licence of the one company
+1184	2019-08-13	12	text	10	consent_document		by eye	wrong	left	another licence of the one company
+1255	2020-01-28	15	text	38	no_own_name		by eye	wrong	left	a bid for another event
+1255	2020-01-28	16	text	38	no_own_name		by eye	wrong	left	a bid for another event
+1378	2020-09-29	14	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	15	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	16	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	17	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	18	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	19	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	20	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	21	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	22	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	23	text	70	text+fact	56	by eye	wrong	right	the General Fund's budget, as its title says
+1378	2020-09-29	43	text	47	text+fact	49	49	wrong	right	
+1460	2021-06-29	3	text	74	consent_document		by eye	wrong	left	other accounts
+1869	2025-06-24	10	text	30	text+fact	23	by eye	wrong	right	the Storm Water Fund's budget, as its title says
+1871	2025-07-01	4	amount	3	text+body	12	12	wrong	right	
+1933	2025-12-09	5	amount	53	text+body	54	54	wrong	right	

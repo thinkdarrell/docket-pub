@@ -116,7 +116,8 @@ An item a token named by an amount, or words alone by their lead (`text`), gives
 the rules of an item's matter name (`text+body`, `text+fact`, at the foot), where they name
 another: the votes of the unit then have that item and that method. A passage holds most of the
 words of a like item whose notes the agenda prints fewer of, and its sum stands in the budget
-ordinance that pays for it; what is the item's own stands in one.
+ordinance that pays for it; what is the item's own stands in one. Not where the amount first
+stands in a second document the unit holds (`token_after_vote`, below), which it names rightly.
 
 A link by words alone (`text`, `text+order`, `text+series`) is not proposed when one of the
 refusals named in `REFUSALS` takes it; they are asked in this order, and the unit is then
@@ -127,7 +128,8 @@ The first two are asked of the rules of an item's matter too.
 - `no_own_name`: the item prints names of its own and the unit's text holds none. A name is a word
   of the item's matter begun with a capital that few items of the city print: it is not among
   `COMMON_WORDS` (`docket.analysis.item_words`, counted by a script over the items of the
-  development meetings). It stands in a text when a word there begins with it, a plural's `s` left
+  development meetings), and stands after the item's opening words (`A Resolution`), where it has
+  them: what the agenda prints before them (`REVISED`) is a note. It stands in a text when a word there begins with it, a plural's `s` left
   off. A resolution from the floor that finds one event a public purpose shares forty words with
   the agenda's resolution on another, and neither the event's name nor its place. An item that
   prints no such name is asked for none;
@@ -474,8 +476,11 @@ def _base(word: str) -> str:
 
 
 def _names(matter: str) -> frozenset[str]:
-    """The names a matter prints that few items of the city do, in small letters, without a plural's `s`."""
-    return frozenset(_base(name.lower()) for name in _NAME_RE.findall(_CUT_NOTE_RE.sub("", matter))) - COMMON_WORDS
+    """The names a matter prints that few items of the city do, in small letters, without a plural's `s`: from its opening
+    words on, `A Resolution` or `An Ordinance`, where it has them (`CORRECTION: 4 MEMBERS` before them is the agenda's note)."""
+    opening = _ITEM_KIND_RE.search(matter)
+    printed = _CUT_NOTE_RE.sub("", matter[opening.start():] if opening else matter)
+    return frozenset(_base(name.lower()) for name in _NAME_RE.findall(printed)) - COMMON_WORDS
 
 
 def _nameless(words: str, item: _Item) -> bool:
@@ -864,9 +869,13 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
                     if link:
                         series[unit] = link
 
-    # An item an amount or a lead by words named gives way to the one the rules of the matter name.
+    # An item an amount or a lead by words named gives way to the one the rules of the matter name; but not where the
+    # amount stands in a second document of the unit, whose votes alone it names.
     for unit, (item, method, _evidence) in list(taken.items()):
-        named = _by_matter(matters, unit_text(passages, text, unit)) if method in (AMOUNT, TEXT) else None
+        if method not in (AMOUNT, TEXT) or (unit in named_by and any(
+                _token_after(passages, text, unit, vote, method, named_by[unit]) for vote in members[unit])):
+            continue
+        named = _by_matter(matters, unit_text(passages, text, unit))
         if named and named[0] is not item and TEXT + named[1] in MATTER_RULES:
             taken[unit] = named[0], TEXT + named[1], named[2]
             named_by.pop(unit, None)

@@ -108,6 +108,8 @@ def test_a_name_stands_in_a_passage_as_the_beginning_of_a_word_without_a_plurals
     ("A Resolution authorizing the Mayor to pay the Birmingham Park Board in March", set()),
     ("An Ordinance “TO FURTHER AMEND THE GENERAL FUND BUDGET” for the fiscal year ending June 30, 2016", set()),
     ("A Resolution on the Vulcan Statue (Subm", {"vulcan", "statue"}),            # a note cut short at the end of the text
+    ("CORRECTION: 4 MEMBERS REVISED A Resolution on the Vulcan Statue", {"vulcan", "statue"}),    # the agenda's note before it
+    ("Vulcan Statue", {"vulcan", "statue"}),                                       # an addendum item that is a name
     ("A Resolution on vulcan statues and Case No. ZAC2016-00012", set()),          # no capital; a case number is no name
     ("A Resolution on the Vulcan (the “Statue”) and the EPA. (Submitted by Councilor Quimby)", {"vulcan", "statue", "epa"}),
 ])
@@ -184,6 +186,18 @@ def test_an_item_an_amount_names_gives_way_too_and_so_do_all_the_units_votes(mon
     assert [_shape(proposal) for proposal in _propose(text, items)] == [("link", "text+body", (67,), None)] * 3
     monkeypatch.setattr(vote_item_match, "MATTER_RULES", ("text+fact",))
     assert [_shape(proposal) for proposal in _propose(text, items)] == [("link", "amount", (66,), None)] * 3
+
+
+def test_an_amount_of_a_second_document_in_the_unit_names_that_documents_votes_still():
+    # A budget ordinance printed with no introduction after the agreement's vote, which the reader joins to the agreement (clip
+    # 1047, 2017-06-13): its sum names its own item, and most of the unit's words are the agreement's.
+    agreement = ("A Resolution authorizing the Mayor to execute a Project Agreement with the Humane Society for the ownership of the "
+                 "Trinity Steel site on Sixth Avenue, and to lend the credit of the City in aid of its shelter and clinic.")
+    items = [item(66, 1, "An Ordinance appropriating $654,785.86 to Legion Field improvements from various parks."), item(67, 2, agreement)]
+    second = "JUN 13 2017 120\nAmount\nORDINANCE NO. 17-78\nVarious parks to Legion Field improvements $654,785.86\n"
+    text = "REGULAR MEETING\n" + document("100-16", agreement) + second + SAID
+    assert [_shape(proposal) for proposal in _propose(text, items)] == [
+        ("unlinked", None, (), "token_after_vote"), ("link", "amount", (66,), None)]
 
 
 def test_a_case_number_gives_way_to_nothing():
