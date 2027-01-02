@@ -1,0 +1,733 @@
+{
+  "tests": [
+    "tests/unit/test_vote_rulings_score.py"
+  ],
+  "removals": [
+    {
+      "label": "request: a class outside the three",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if name not in CLASS_NAMES:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "request: --final on another class",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if final and name != FINAL_CLASS:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "request: reserve without --final",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if name == FINAL_CLASS and not final:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "request: --links belongs to --final",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if links is not None or unlinked is not None or seed is not None:\n",
+      "replace": "        if unlinked is not None or seed is not None:\n"
+    },
+    {
+      "label": "request: --unlinked belongs to --final",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if links is not None or unlinked is not None or seed is not None:\n",
+      "replace": "        if links is not None or seed is not None:\n"
+    },
+    {
+      "label": "request: --seed belongs to --final",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if links is not None or unlinked is not None or seed is not None:\n",
+      "replace": "        if links is not None or unlinked is not None:\n"
+    },
+    {
+      "label": "request: --final needs a seed",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if not (seed or \"\").strip():\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "request: a blank seed is none",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if not (seed or \"\").strip():\n",
+      "replace": "    if not seed:\n"
+    },
+    {
+      "label": "request: --links holds twenty of each method",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if links is not None and links < MIN_ROWS * len(METHODS):\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "request: --unlinked is at least 1",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if unlinked is not None and unlinked < 1:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "commit: a sha and no name",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if not _COMMIT_RE.fullmatch(commit or \"\"):\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "commit: seven digits at least",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "_COMMIT_RE = re.compile(r\"[0-9a-f]{7,40}\")\n",
+      "replace": "_COMMIT_RE = re.compile(r\"[0-9a-f]{1,40}\")\n"
+    },
+    {
+      "label": "commit: it is the checkout's HEAD",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if not head.startswith(commit):\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "commit: nothing changed under src",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if changed:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "commit: an untracked file counts whatever the operator's git says",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "\"--porcelain\", \"--untracked-files=all\", \"--\", \"src\"",
+      "replace": "\"--porcelain\", \"--\", \"src\""
+    },
+    {
+      "label": "commit: only src is asked about",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "\"--untracked-files=all\", \"--\", \"src\"",
+      "replace": "\"--untracked-files=all\""
+    },
+    {
+      "label": "commit: a git that fails is said",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if ran.returncode != 0:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "plan: a state or a method the rematch does not have",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if any(line[\"state\"] not in STATES or line[\"method\"] not in (None, *METHODS) for line in lines):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "plan: a state the rematch does not have",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "line[\"state\"] not in STATES or line[\"method\"] not in (None, *METHODS)",
+      "replace": "line[\"method\"] not in (None, *METHODS)"
+    },
+    {
+      "label": "plan: a method the rematch does not have",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "line[\"state\"] not in STATES or line[\"method\"] not in (None, *METHODS)",
+      "replace": "line[\"state\"] not in STATES"
+    },
+    {
+      "label": "plan: what is no plan is refused in words",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    except (ValueError, KeyError, TypeError, AttributeError):\n        raise ValueError(f\"{path}: not a rematch",
+      "replace": "    except ZeroDivisionError:\n        raise ValueError(f\"{path}: not a rematch"
+    },
+    {
+      "label": "plan: a vote on two lines",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if len(by_vote) != len(lines):\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "scope: the classes file has the columns",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if any(column not in header for column in CLASS_COLUMNS):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "scope: the class is the arithmetic's",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if wrong:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "scope: a clip not in the classes file",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if clip not in self.clips:\n            return \"not in the classes file\"\n        _, given, spent = self.clips[clip]\n",
+      "replace": "        _, given, spent = self.clips.get(clip, (\"2020\", self.name, \"no\"))\n"
+    },
+    {
+      "label": "scope: another class",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if given != self.name:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "scope: a twin clip",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if self.sealed and clip in TWIN_CLIPS:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "scope: a development twin is scored",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if self.sealed and clip in TWIN_CLIPS:\n",
+      "replace": "        if clip in TWIN_CLIPS:\n"
+    },
+    {
+      "label": "scope: a spent meeting",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if self.sealed and spent != \"no\":\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "scope: a development meeting marked spent is scored",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if self.sealed and spent != \"no\":\n",
+      "replace": "        if spent != \"no\":\n"
+    },
+    {
+      "label": "scope: a year all spent is not opened",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    found = [year for year in scope.open_years if",
+      "replace": "    found = [year for year in scope.years if"
+    },
+    {
+      "label": "scope: a class with nothing merged is refused before the log",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if not found and not sample:\n",
+      "replace": "    if False:\n"
+    },
+    {
+      "label": "weights: read",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    weights = {year: _read_weights(path, tables[year]) for year in found\n               if scope.sealed and (path := run / \"sheets\" / f\"{year}-held-weights.tsv\").is_file()}\n",
+      "replace": "    weights = {}\n"
+    },
+    {
+      "label": "weights: only for a sealed class",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "               if scope.sealed and (path := run",
+      "replace": "               if (path := run"
+    },
+    {
+      "label": "weights: a header is passed over",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if not line.strip() or (number == 1 and not cells[0].isdigit()):\n",
+      "replace": "        if not line.strip():\n"
+    },
+    {
+      "label": "weights: a header is the first line only",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if not line.strip() or (number == 1 and not cells[0].isdigit()):\n",
+      "replace": "        if not line.strip() or not cells[0].isdigit():\n"
+    },
+    {
+      "label": "weights: a line that is not a number and a chance, without its words",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        except (ValueError, IndexError, ZeroDivisionError):\n",
+      "replace": "        except OverflowError:\n"
+    },
+    {
+      "label": "weights: a row of the sheet",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if n not in table or n in weights or not 0 < chance <= 1:\n",
+      "replace": "        if n in weights or not 0 < chance <= 1:\n"
+    },
+    {
+      "label": "weights: a row named once",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if n not in table or n in weights or not 0 < chance <= 1:\n",
+      "replace": "        if n not in table or not 0 < chance <= 1:\n"
+    },
+    {
+      "label": "weights: a chance over 0",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "not 0 < chance <= 1:\n",
+      "replace": "not (chance and chance <= 1):\n"
+    },
+    {
+      "label": "weights: a chance at most 1",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "not 0 < chance <= 1:\n",
+      "replace": "not 0 < chance:\n"
+    },
+    {
+      "label": "weights: one over the chance",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        weights[n] = 1 / chance\n",
+      "replace": "        weights[n] = chance\n"
+    },
+    {
+      "label": "weights: said",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    said += [f\"weights: {year} rows named={len(named)} of {len(tables[year])}, the rest weigh 1\"\n             for year, named in weights.items()] or [\"weights: every row weighs 1\"]\n",
+      "replace": "    said.append(\"weights: every row weighs 1\")\n"
+    },
+    {
+      "label": "log: every sealed run",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        before = _log_run(run, [_now(), name, head, plan_sha256, seed or \"\", command])\n",
+      "replace": "        before = 0\n"
+    },
+    {
+      "label": "log: no development run",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if scope.sealed:\n        before",
+      "replace": "    if True:\n        before"
+    },
+    {
+      "label": "log: before the first reading",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if scope.sealed:\n        before = _log_run(run, [_now(), name, head, plan_sha256, seed or \"\", command])\n        said.append(f\"sealed readings ({name}); times this class was scored before: {before}\")\n    else:\n        said.append(\"development readings: the rules are adjusted on them, so these figures are never a score\")\n\n    joined = _Joined()\n    for sheet in found + sample:\n        _join(joined, scope, sheet, _merged_path(run, sheet, scope.split), tables[sheet], weights.get(sheet, {}), by_vote)\n\n",
+      "replace": "    joined = _Joined()\n    for sheet in found + sample:\n        _join(joined, scope, sheet, _merged_path(run, sheet, scope.split), tables[sheet], weights.get(sheet, {}), by_vote)\n\n    if scope.sealed:\n        before = _log_run(run, [_now(), name, head, plan_sha256, seed or \"\", command])\n        said.append(f\"sealed readings ({name}); times this class was scored before: {before}\")\n    else:\n        said.append(\"development readings: the rules are adjusted on them, so these figures are never a score\")\n\n"
+    },
+    {
+      "label": "log: a header on a new file",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "([] if logged else [LOG_COLUMNS]) + [cells]",
+      "replace": "[cells]"
+    },
+    {
+      "label": "log: appended",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    with path.open(\"a\", encoding=\"utf-8\") as handle:\n",
+      "replace": "    with path.open(\"w\", encoding=\"utf-8\") as handle:\n"
+    },
+    {
+      "label": "log: one line a run whatever the command holds",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "\"\\t\".join(_flat(cell) for cell in line)",
+      "replace": "\"\\t\".join(line)"
+    },
+    {
+      "label": "log: the times are this class's",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "if line.split(\"\\t\")[1:2] == [cells[1]])\n",
+      "replace": "if line.split(\"\\t\")[1:2] != [\"class\"])\n"
+    },
+    {
+      "label": "join: a table's own words on a cell are not passed on",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    except ValueError:\n        raise ValueError(f\"{path}: does not parse as the table it should be\") from None\n",
+      "replace": "    except ValueError:\n        raise\n"
+    },
+    {
+      "label": "join: a row left out by its clip",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if reason is not None:\n            joined.left_out[reason] += 1\n            continue\n",
+      "replace": "        if reason is not None:\n            joined.left_out[reason] += 1\n"
+    },
+    {
+      "label": "join: a row number that is none, without its words",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        n = int(cells[\"n\"]) if cells[\"n\"].isdigit() else -1\n",
+      "replace": "        n = int(cells[\"n\"])\n"
+    },
+    {
+      "label": "join: a row the keyed table does not have",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if keyed is None or keyed[\"key\"] != cells[\"key\"] or keyed[\"clip\"] != cells[\"clip\"]:\n            faults[\"keyed\"] += 1\n            continue\n",
+      "replace": "        if keyed is None:\n            continue\n        if keyed[\"key\"] != cells[\"key\"] or keyed[\"clip\"] != cells[\"clip\"]:\n            faults[\"keyed\"] += 1\n            continue\n"
+    },
+    {
+      "label": "join: another key",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if keyed is None or keyed[\"key\"] != cells[\"key\"] or keyed",
+      "replace": "        if keyed is None or keyed"
+    },
+    {
+      "label": "join: another clip",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": " or keyed[\"clip\"] != cells[\"clip\"]:\n",
+      "replace": ":\n"
+    },
+    {
+      "label": "join: an empty answer",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if not answer or (answer in YES_NO) != bool(asks):\n",
+      "replace": "        if (answer in YES_NO) != bool(asks):\n"
+    },
+    {
+      "label": "join: an answer of the other question",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if not answer or (answer in YES_NO) != bool(asks):\n",
+      "replace": "        if not answer:\n"
+    },
+    {
+      "label": "join: a plan of another database",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if line is not None and line[\"clip\"] != cells[\"clip\"]:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "join: a year batch's one-item row stands in no table",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if asks and name != CONSENT_SAMPLE:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "join: a vote read in two rows",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "            faults[\"twice\"] += vote in joined.read\n",
+      "replace": ""
+    },
+    {
+      "label": "join: a row with no plan line is counted by its kind",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "            joined.sample_no_line += bool(asks)\n            joined.no_line += not asks\n",
+      "replace": "            joined.no_line += 1\n"
+    },
+    {
+      "label": "join: a fault is refused",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if faults[fault]:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "verdict: unsure cannot be told",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    if row.unsure:\n        return CANNOT_TELL\n    if row.asks:\n",
+      "replace": "    if row.asks:\n"
+    },
+    {
+      "label": "verdict: an item left out is right on no",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        return RIGHT if (row.asks in row.line[\"numbers\"]) == (row.answer == \"yes\") else WRONG\n",
+      "replace": "        return RIGHT if row.answer == \"yes\" else WRONG\n"
+    },
+    {
+      "label": "verdict: one of the line's own numbers",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    return RIGHT if row.answer in row.line[\"numbers\"] else WRONG\n",
+      "replace": "    return RIGHT if row.answer != \"none\" else WRONG\n"
+    },
+    {
+      "label": "verdict: the unlinked side, unsure",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    return CANNOT_TELL if row.unsure else WRONG if",
+      "replace": "    return WRONG if"
+    },
+    {
+      "label": "verdict: the unlinked side, none",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "WRONG if row.answer == \"none\" else RIGHT\n",
+      "replace": "RIGHT\n"
+    },
+    {
+      "label": "rate: cannot tell as wrong",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        self.strict = _rate(right + cannot, wrong) if worse == RIGHT else _rate(right, wrong + cannot)\n",
+      "replace": "        self.strict = self.settled\n"
+    },
+    {
+      "label": "rate: on the unlinked side cannot tell counts as should have been linked",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        self.strict = _rate(right + cannot, wrong) if worse == RIGHT else _rate(right, wrong + cannot)\n",
+      "replace": "        self.strict = _rate(right, wrong + cannot)\n"
+    },
+    {
+      "label": "rate: of weights",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "            self.weights[verdict(row)].append(row.weight)\n",
+      "replace": "            self.weights[verdict(row)].append(Fraction(1))\n"
+    },
+    {
+      "label": "rate: the effective number of rows",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    n = float(total * total / sum(weight * weight for weight in weights))\n",
+      "replace": "    n = float(len(weights))\n"
+    },
+    {
+      "label": "rate: not the sum of the weights",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    n = float(total * total / sum(weight * weight for weight in weights))\n",
+      "replace": "    n = float(total)\n"
+    },
+    {
+      "label": "rate: Wilson's middle",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    middle = (p + Z * Z / (2 * n)) / (1 + Z * Z / n)\n",
+      "replace": "    middle = p\n"
+    },
+    {
+      "label": "rate: Wilson's half width",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "sqrt(p * (1 - p) / n + Z * Z / (4 * n * n))",
+      "replace": "sqrt(p * (1 - p) / n)"
+    },
+    {
+      "label": "tables: a confirmed link is a link",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "LINK_STATES = (CONFIRMED, NEW_LINK)\n",
+      "replace": "LINK_STATES = (NEW_LINK,)\n"
+    },
+    {
+      "label": "tables: a new link is a link",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "LINK_STATES = (CONFIRMED, NEW_LINK)\n",
+      "replace": "LINK_STATES = (CONFIRMED,)\n"
+    },
+    {
+      "label": "tables: suggestions apart",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    would = [row for row in joined.votes if row.line[\"state\"] == SUGGESTION]\n",
+      "replace": "    would = []\n"
+    },
+    {
+      "label": "tables: an unlinked vote with a stored link is not left without one",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "            or (row.line[\"state\"] == UNLINKED and not row.line[\"linked\"])]\n",
+      "replace": "            or row.line[\"state\"] == UNLINKED]\n"
+    },
+    {
+      "label": "tables: a no-item suggestion is on the unlinked side",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    left = [row for row in joined.votes if row.line[\"state\"] == NO_ITEM_SUGGESTION\n            or (",
+      "replace": "    left = [row for row in joined.votes if ("
+    },
+    {
+      "label": "tables: the methods in the matcher's order",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    return sorted(groups.items(), key=lambda group: (order.index(group[0]) if group[0] in order else len(order), group[0]))\n",
+      "replace": "    return sorted(groups.items())\n"
+    },
+    {
+      "label": "tables: on or off",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    def named(method: str) -> str:\n        return method if method == NOTHING_PROPOSED else f\"{method} ({'on' if method in methods_on else 'off'})\"\n",
+      "replace": "    def named(method: str) -> str:\n        return f\"{method} (on)\"\n"
+    },
+    {
+      "label": "tables: the side of an item is the plan's",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        rows = [row for row in joined.items if (row.asks in row.line[\"numbers\"]) == holds]\n",
+      "replace": "        rows = [row for row in joined.items if (row.side == \"proposal\") == holds]\n"
+    },
+    {
+      "label": "tables: a role compared only where the line has one",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    roles = [row for row in roles if row.line[\"role\"]]\n",
+      "replace": "    roles = [row for row in roles if row.line[\"role\"] or True]\n"
+    },
+    {
+      "label": "tables: the role agrees when it is the line's",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    agree = [row.weight for row in rows if row.role == row.line[\"role\"]]\n",
+      "replace": "    agree = [row.weight for row in rows]\n"
+    },
+    {
+      "label": "gate: twenty rows",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        verdict = TOO_FEW if settled < MIN_ROWS else PASSES",
+      "replace": "        verdict = TOO_FEW if not settled else PASSES"
+    },
+    {
+      "label": "gate: nineteen are too few and twenty are not",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "TOO_FEW if settled < MIN_ROWS else",
+      "replace": "TOO_FEW if settled <= MIN_ROWS else"
+    },
+    {
+      "label": "gate: a row that cannot be told is none of the twenty",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    settled = tally.right + tally.wrong\n\n",
+      "replace": "    settled = tally.rows\n\n"
+    },
+    {
+      "label": "gate: the bar itself passes",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "PASSES if rate[0] >= bar else FAILS",
+      "replace": "PASSES if rate[0] > bar else FAILS"
+    },
+    {
+      "label": "gate: 95% of a method",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "METHOD_BAR, WHOLE_BAR = Fraction(95, 100), Fraction(97, 100)",
+      "replace": "METHOD_BAR, WHOLE_BAR = Fraction(90, 100), Fraction(97, 100)"
+    },
+    {
+      "label": "gate: 97% of the whole",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "METHOD_BAR, WHOLE_BAR = Fraction(95, 100), Fraction(97, 100)",
+      "replace": "METHOD_BAR, WHOLE_BAR = Fraction(95, 100), Fraction(95, 100)"
+    },
+    {
+      "label": "gate: both ways of counting",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "            f\"cannot tell as wrong={says(tally.strict)}\")\n\n\ndef _gate(",
+      "replace": "            f\"cannot tell as wrong={says(tally.settled)}\")\n\n\ndef _gate("
+    },
+    {
+      "label": "gate: a method on with no row has its line",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if method not in seen and method not in methods_on:\n",
+      "replace": "        if method not in seen:\n"
+    },
+    {
+      "label": "gate: a method's suggestions count with its links",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "own + would + sample, METHOD_BAR,",
+      "replace": "own + sample, METHOD_BAR,"
+    },
+    {
+      "label": "gate: the consent sample's items count for consent_section",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "own + would + sample, METHOD_BAR,",
+      "replace": "own + would, METHOD_BAR,"
+    },
+    {
+      "label": "gate: only the items its lines hold",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "            sample = [row for row in items if _method(row) == method and row.asks in row.line[\"numbers\"]]\n",
+      "replace": "            sample = [row for row in items if _method(row) == method]\n"
+    },
+    {
+      "label": "gate: only its own items",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "            sample = [row for row in items if _method(row) == method and row.asks in row.line[\"numbers\"]]\n",
+      "replace": "            sample = [row for row in items if row.asks in row.line[\"numbers\"]]\n"
+    },
+    {
+      "label": "gate: another method takes no item",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if method == CONSENT_SECTION:\n",
+      "replace": "        if True:\n"
+    },
+    {
+      "label": "gate: the whole with a method switched on",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        lines.append(_gate_line(f\"whole with {method} on\", links + rows, WHOLE_BAR))\n",
+      "replace": "        lines.append(_gate_line(f\"whole with {method} on\", links, WHOLE_BAR))\n"
+    },
+    {
+      "label": "draw: twenty of each method",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "total, MIN_ROWS).items():\n",
+      "replace": "total, 0).items():\n"
+    },
+    {
+      "label": "draw: in proportion",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "key=lambda name: Fraction(given[name], sizes[name]))",
+      "replace": "key=lambda name: given[name])"
+    },
+    {
+      "label": "draw: no more than a group has",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    given = {name: min(floor, size) for name, size in sizes.items()}\n",
+      "replace": "    given = {name: floor for name, size in sizes.items()}\n"
+    },
+    {
+      "label": "draw: a drawn row stands for its stratum",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "[row._replace(weight=row.weight * Fraction(len(rows), count)) for row in random",
+      "replace": "[row for row in random"
+    },
+    {
+      "label": "draw: by the seed",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "random.Random(seed).sample(rows, count)",
+      "replace": "random.Random(0).sample(rows, count)"
+    },
+    {
+      "label": "draw: the same for a seed",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "random.Random(seed).sample(rows, count)",
+      "replace": "random.Random().sample(rows, count)"
+    },
+    {
+      "label": "draw: 300 links",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "FINAL_LINKS, FINAL_UNLINKED = 300, 100\n",
+      "replace": "FINAL_LINKS, FINAL_UNLINKED = 400, 100\n"
+    },
+    {
+      "label": "draw: 100 unlinked votes",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "FINAL_LINKS, FINAL_UNLINKED = 300, 100\n",
+      "replace": "FINAL_LINKS, FINAL_UNLINKED = 300, 300\n"
+    },
+    {
+      "label": "draw: the links asked for",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "FINAL_LINKS if links is None else links, seed)",
+      "replace": "FINAL_LINKS, seed)"
+    },
+    {
+      "label": "draw: no more unlinked votes than there are",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "min(FINAL_UNLINKED if unlinked is None else unlinked, len(left))",
+      "replace": "(FINAL_UNLINKED if unlinked is None else unlinked)"
+    },
+    {
+      "label": "draw: suggestions are no part of it, and the roles are the drawn rows'",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        would, roles = [], made + left\n",
+      "replace": ""
+    },
+    {
+      "label": "said: a plan line with no reading is of a clip of the class",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    unread = [line for line in by_vote.values() if line[\"vote_id\"] not in joined.read and scope.left_out(line[\"clip\"]) is None]\n",
+      "replace": "    unread = [line for line in by_vote.values() if line[\"vote_id\"] not in joined.read and line[\"clip\"] in scope.clips]\n"
+    },
+    {
+      "label": "said: a plan line that was read is not unread",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "if line[\"vote_id\"] not in joined.read and scope.left_out",
+      "replace": "if scope.left_out"
+    },
+    {
+      "label": "said: an unread line's year",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    in_read = Counter(line[\"state\"] for line in unread if scope.clips[line[\"clip\"]][0] in found)\n",
+      "replace": "    in_read = Counter(line[\"state\"] for line in unread)\n"
+    },
+    {
+      "label": "said: the years with no merged table",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "        if years:\n            said.append(f\"{words}: {' '.join(years)}\")\n",
+      "replace": "        if False:\n            said.append(f\"{words}: {' '.join(years)}\")\n"
+    },
+    {
+      "label": "said: the votes in no table",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    other = [f\"{state}={states[state]}\" for state in STATES if states[state] and state not in scored]\n",
+      "replace": "    other = []\n"
+    },
+    {
+      "label": "said: the unlinked with a stored link",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "    other += [f\"unlinked with a stored link={linked}\"] if linked else []\n",
+      "replace": ""
+    },
+    {
+      "label": "said: the rows whose side the plan has changed",
+      "file": "src/docket/services/vote_rulings_score.py",
+      "find": "(row.side == \"proposal\"))\n",
+      "replace": "(row.side != \"links\") and False)\n"
+    },
+    {
+      "label": "command: the log's words are the command's",
+      "file": "scripts/vote_rulings.py",
+      "find": "command=shlex.join([\"vote_rulings.py\", *words]),",
+      "replace": "command=\"\","
+    },
+    {
+      "label": "command: run from the shell",
+      "file": "scripts/vote_rulings.py",
+      "find": "_score(args, sys.argv[1:] if argv is None else argv)",
+      "replace": "_score(args, argv or [])"
+    },
+    {
+      "label": "command: --final",
+      "file": "scripts/vote_rulings.py",
+      "find": "        final=args.final, links=args.links,",
+      "replace": "        final=False, links=args.links,"
+    },
+    {
+      "label": "command: --links and --unlinked",
+      "file": "scripts/vote_rulings.py",
+      "find": "links=args.links, unlinked=args.unlinked, seed=args.seed)",
+      "replace": "links=args.links, unlinked=None, seed=args.seed)"
+    }
+  ]
+}

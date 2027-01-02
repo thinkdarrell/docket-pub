@@ -64,8 +64,8 @@ meeting are not quite, so the intervals are if anything too narrow.
 
 The final check draws from the class's rows `links` links and `unlinked` votes of the unlinked side, by
 the seed. The links are stratified by method and year: each method gets `MIN_ROWS` rows, or all it has, and
-the rest of the draw in proportion to its rows; within a method every year gets a row and the rest in
-proportion. A drawn row's weight is multiplied by its stratum's rows over the rows drawn from it. The same
+the rest of the draw in proportion to its rows; within a method the years share in proportion, each at
+least one row. A drawn row's weight is multiplied by its stratum's rows over the rows drawn from it. The same
 seed, readings and plan draw the same rows. A suggestion is no part of it.
 """
 
@@ -96,7 +96,6 @@ from docket.services.vote_passage_rematch import (
 from docket.services.vote_rulings import (
     SPLIT_OF,
     TWIN_CLIPS,
-    WHICH_ITEM,
     YES_NO,
     _flat,
     _now,
@@ -130,7 +129,6 @@ _COMMIT_RE = re.compile(r"[0-9a-f]{7,40}")
 class Row(NamedTuple):
     """One reading beside the plan's line of its vote."""
     year: str
-    n: int
     line: dict
     answer: str
     role: str
@@ -195,7 +193,7 @@ def read_plan(path: Path) -> tuple[dict[int, dict], list[str]]:
         methods_on = [str(method) for method in plan["methods_on"]]
         lines = [{"vote_id": int(line["vote_id"]), "clip": str(line["clip"]), "state": line["state"], "method": line["method"],
                   "role": line["role"], "reason": line["reason"], "linked": bool(line["existing"]),
-                  "numbers": {str(number) for number in line["printed_numbers"] if number is not None}}
+                  "numbers": {str(number) for number in line["printed_numbers"]}}
                  for line in plan["lines"]]
         if any(line["state"] not in STATES or line["method"] not in (None, *METHODS) for line in lines):
             raise ValueError("a state or a method the rematch does not have")
@@ -312,8 +310,7 @@ def _join(joined: _Joined, scope: Scope, name: str, path: Path, table: dict[int,
         if keyed is None or keyed["key"] != cells["key"] or keyed["clip"] != cells["clip"]:
             faults["keyed"] += 1
             continue
-        asks = "" if keyed["asks"] == WHICH_ITEM else keyed["asks"].strip()
-        answer = cells["answer"].strip()
+        asks, answer = keyed["asks"], cells["answer"]       # `asks` is empty on a which-item row
         if not answer or (answer in YES_NO) != bool(asks):
             faults["answer"] += 1
             continue
@@ -332,8 +329,8 @@ def _join(joined: _Joined, scope: Scope, name: str, path: Path, table: dict[int,
             joined.sample_no_line += bool(asks)
             joined.no_line += not asks
             continue
-        row = Row(year=scope.clips[cells["clip"]][0], n=n, line=line, answer=answer, role=cells["role"],
-                  unsure=cells["unsure"] == "yes", asks=asks, side=keyed.get("side", ""), weight=weights.get(n, Fraction(1)))
+        row = Row(year=scope.clips[cells["clip"]][0], line=line, answer=answer, role=cells["role"],
+                  unsure=cells["unsure"] == "yes", asks=asks, side=keyed["side"], weight=weights.get(n, Fraction(1)))
         (joined.items if asks else joined.votes).append(row)
     for fault, one, many in (
             ("keyed", "row that is not the keyed table's", "rows that are not the keyed table's"),
@@ -373,8 +370,8 @@ def _rate(good: Iterable[Fraction], other: Iterable[Fraction]) -> tuple[Fraction
     p = float(share)
     middle = (p + Z * Z / (2 * n)) / (1 + Z * Z / n)
     half = Z / (1 + Z * Z / n) * sqrt(p * (1 - p) / n + Z * Z / (4 * n * n))
-    low, high = max(0.0, middle - half), min(1.0, middle + half)
-    return share, f"{100 * p:.2f}% ({100 * low:.2f} to {100 * high:.2f})"
+    low = max(0.0, middle - half)       # at a share of none the two are equal but for the last bit
+    return share, f"{100 * p:.2f}% ({100 * low:.2f} to {100 * (middle + half):.2f})"
 
 
 class _Tally:
@@ -462,8 +459,8 @@ def _gate(links: list[Row], suggestions: list[Row], items: list[Row], methods_on
 
 def allocate(sizes: dict[str, int], total: int, floor: int) -> dict[str, int]:
     """`total` rows shared over groups of the sizes given: `floor` to each, or all it has, then one at a time to
-    the group that has least of its size so far, the first of equals in the order given. `total` must hold
-    the floors, or be more than there are rows, when each group gives all."""
+    the group that has least of its size so far, the first of equals in the order given; so a group with none
+    is served first. All the rows, when `total` is more than there are; `total` must hold the floors."""
     given = {name: min(floor, size) for name, size in sizes.items()}
     for _ in range(min(total, sum(sizes.values())) - sum(given.values())):
         name = min((name for name in sizes if given[name] < sizes[name]), key=lambda name: Fraction(given[name], sizes[name]))
@@ -475,8 +472,7 @@ def _draw(rows: Sequence[Row], count: int, seed: str) -> list[Row]:
     """`count` of the rows by the seed, each standing for the rows not drawn."""
     if not count:
         return []
-    drawn = random.Random(seed).sample(sorted(rows, key=lambda row: (row.year, row.n)), count)
-    return [row._replace(weight=row.weight * Fraction(len(rows), count)) for row in drawn]
+    return [row._replace(weight=row.weight * Fraction(len(rows), count)) for row in random.Random(seed).sample(rows, count)]
 
 
 def _draw_links(links: Sequence[Row], total: int, seed: str) -> list[Row]:
@@ -484,7 +480,7 @@ def _draw_links(links: Sequence[Row], total: int, seed: str) -> list[Row]:
     drawn = []
     for method, share in allocate({name: len(rows) for name, rows in methods.items()}, total, MIN_ROWS).items():
         years = dict(_groups(methods[method], lambda row: row.year))
-        for year, count in allocate({name: len(rows) for name, rows in years.items()}, share, 1).items():
+        for year, count in allocate({name: len(rows) for name, rows in years.items()}, share, 0).items():
             drawn += _draw(years[year], count, f"{seed}/{method}/{year}")
     return drawn
 

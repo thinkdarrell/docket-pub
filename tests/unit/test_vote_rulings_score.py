@@ -15,6 +15,7 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 
 import pytest
 
@@ -36,10 +37,26 @@ def _git(where, *args) -> str:
                           check=True, capture_output=True, text=True).stdout.strip()
 
 
-class World:
-    """A run directory, a classes file, a plan and a checkout, filled a vote at a time and written once."""
+def _checkout(where):
+    """A checkout of one commit, with something under src/."""
+    (where / "src").mkdir(parents=True)
+    (where / "src" / "rules.py").write_text("RULES = 1\n", encoding="utf-8")
+    _git(where, "init", "-q")
+    _git(where, "add", "-A")
+    _git(where, "commit", "-q", "-m", "one")
+    return where
 
-    def __init__(self, tmp_path):
+
+@pytest.fixture(scope="module")
+def checkout(tmp_path_factory):
+    """One for the whole file: no test changes it, and the test that changes a checkout makes its own."""
+    return _checkout(tmp_path_factory.mktemp("score") / "checkout")
+
+
+class World:
+    """A run directory, a classes file and a plan, filled a vote at a time and written by `score`."""
+
+    def __init__(self, tmp_path, checkout):
         self.root = tmp_path
         self.run = tmp_path / "run"
         self.classes, self.plan = tmp_path / "meeting-classes.tsv", tmp_path / "plan.json"
@@ -50,13 +67,8 @@ class World:
         self.weights: dict[str, str] = {}
         self.no_merged: set[str] = set()
         self._clip, self._vote = 5000, 70000
-        self.checkout = tmp_path / "checkout"
-        (self.checkout / "src").mkdir(parents=True)
-        (self.checkout / "src" / "rules.py").write_text("RULES = 1\n", encoding="utf-8")
-        _git(self.checkout, "init", "-q")
-        _git(self.checkout, "add", "-A")
-        _git(self.checkout, "commit", "-q", "-m", "one")
-        self.commit = _git(self.checkout, "rev-parse", "HEAD")
+        self.checkout = checkout
+        self.commit = _git(checkout, "rev-parse", "HEAD")
 
     def meeting(self, year, name="held_out", *, spent="no", clip=None, listed=True) -> str:
         """The next clip of the class, a line of the classes file unless `listed` is False."""
@@ -131,8 +143,8 @@ class World:
 
 
 @pytest.fixture()
-def world(tmp_path):
-    return World(tmp_path)
+def world(tmp_path, checkout):
+    return World(tmp_path, checkout)
 
 
 def _with(lines, start) -> list[str]:
@@ -177,9 +189,11 @@ def test_a_consent_vote_is_one_row_right_when_the_item_the_reader_named_is_among
     numbers = ["8801", "8802", "8803"]
     world.vote(clip, "confirmed", "consent_section", numbers, "8803", role="consent_block", rules_role="consent_block")
     world.vote(clip, "new_link", "consent_section", numbers, "8809", role="consent_block", rules_role="consent_block")
+    world.vote(clip, "confirmed", "amount", ["8801"], "8801")
     lines = world.score()
-    assert _with(lines, "links consent_section (on): ")[0].startswith(
-        "links consent_section (on): rows=2 right=1 wrong=1 cannot tell=0 |")
+    assert [line.split(" | ")[0] for line in _with(lines, "links ")][:2] == [       # the matcher's order, not the alphabet's
+        "links consent_section (on): rows=2 right=1 wrong=1 cannot tell=0",
+        "links amount (off): rows=1 right=1 wrong=0 cannot tell=0"]
 
 
 def test_suggestions_are_scored_the_same_way_in_a_table_of_their_own(world):
@@ -217,12 +231,13 @@ def test_only_the_classs_unspent_meetings_are_scored_and_every_row_left_out_is_c
 
 
 def test_the_development_class_takes_all_its_meetings_and_opens_nothing_of_a_held_one(world):
-    clip, marked = world.meeting(2024, "tuning"), world.meeting(2024, "tuning", spent="yes")
+    clip, marked = world.meeting(2024, "tuning"), world.meeting(2024, "tuning", spent="yes", clip="1253")   # a twin too
     sealed = world.meeting(2024)
     world.vote(clip, "suggestion", "amount", ["8801"], "8801")
     world.vote(marked, "suggestion", "amount", ["8801"], "8801")
     world.vote(sealed, "suggestion", "amount", ["8801"], "8801")
     world.vote(sealed, "consent_differs", "text", ["8801"], "yes", asks="8801", sheet=CONSENT)
+    world.weights["2024"] = "n\tchance\nnot a row\n"
     world.write()
     world.sheets = {key: rows for key, rows in world.sheets.items() if key[1] == "development"}
     for path in world.run.rglob("*held*"):
@@ -489,12 +504,12 @@ def test_a_weights_file_that_is_not_one_chance_a_row_of_the_sheet_is_refused_bef
 
 
 def _pool(world) -> None:
-    """A `reserve` pool: text 300 rows in two years, amount 60, case_number 12, consent_section 1; 130 left unlinked."""
+    """A `reserve` pool: text 300 rows in two years, amount 24, case_number 12, consent_section 1; 130 left unlinked."""
     first, second = world.meeting(2019, "reserve"), world.meeting(2020, "reserve")
     _many(world, first, "confirmed", "text", right=100)
     _many(world, second, "confirmed", "text", wrong=200)
-    _many(world, first, "confirmed", "amount", right=30)
-    _many(world, second, "confirmed", "amount", right=30)
+    _many(world, first, "confirmed", "amount", right=12)
+    _many(world, second, "confirmed", "amount", right=12)
     _many(world, second, "new_link", "case_number", right=12)
     _many(world, second, "suggestion", "cited_number", right=5)
     world.vote(second, "confirmed", "consent_section", ["8801", "8802"], "8801")
@@ -507,17 +522,16 @@ def _pool(world) -> None:
 def test_the_final_check_draws_by_year_and_method_gives_each_method_its_twenty_and_weighs_the_strata_back(world):
     _pool(world)
     lines = world.score("reserve", final=True, seed="s1", links=200, unlinked=100)
-    assert "drawn by the seed s1: links=200 of 373, unlinked=100 of 130" in lines
+    assert "drawn by the seed s1: links=200 of 337, unlinked=100 of 130" in lines
     (text,), (amount,) = _with(lines, "links text (on): "), _with(lines, "links amount (off): ")
-    # the two small methods give all they have, amount its twenty at least, and text the rest
+    # the two small methods give all they have, amount its twenty (14 in proportion), and text the rest
     rows = {line.split(":")[0]: int(re.search(r"rows=(\d+)", line).group(1)) for line in _with(lines, "links ")}
     assert rows["links case_number (on)"] == 12 and rows["links consent_section (on)"] == 1
-    assert rows["links amount (off)"] >= 20 and rows["links all"] == 200
-    assert rows["links text (on)"] == 200 - 13 - rows["links amount (off)"]
+    assert rows["links amount (off)"] == 20 and rows["links text (on)"] == 167 and rows["links all"] == 200
     assert amount.split(" | ")[1].startswith("rate=100.00%")
     # the strata are all right or all wrong, so the weighted rate is the pool's, whatever was drawn: 100 of 300
     assert text.split(" | ")[1].startswith("rate=33.33% (")
-    assert _with(lines, "links all: ")[0].split(" | ")[1].startswith("rate=46.38% (")     # 173 of 373
+    assert _with(lines, "links all: ")[0].split(" | ")[1].startswith("rate=40.65% (")     # 137 of 337
     both = [int(re.search(r"rows=(\d+)", _with(lines, label)[0]).group(1)) for label in
             ("unlinked all: ", "no item suggested all: ")]
     assert sum(both) == 100 and both[1] > 0
@@ -598,13 +612,22 @@ def test_a_run_that_fails_on_a_reading_stays_in_the_log(world):
     world.vote(world.meeting(2024), "confirmed", "text", ["8801"], "8801")
     world.write()
     world.sheets = {}
-    world.merged("2024").write_text("not a table\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="merged.tsv"):
+    world.merged("2024").write_bytes(b"\xff SECRETNOTE\n")
+    with pytest.raises(ValueError, match="2024/held/merged.tsv: does not parse"):
         world.score()
     assert [line[1] for line in world.log()[1:]] == ["held_out"]
 
 
-def test_the_commit_must_be_the_checkouts_head_with_nothing_changed_under_src(world):
+def test_a_keyed_table_that_does_not_parse_is_named_by_its_path_before_the_class_is_opened(world):
+    world.vote(world.meeting(2024), "confirmed", "text", ["8801"], "8801", n=NOTE)
+    with pytest.raises(ValueError, match="2024-held-rows.tsv: does not parse") as refused:
+        world.score()
+    assert NOTE not in str(refused.value)
+    assert world.log() == []
+
+
+def test_the_commit_must_be_the_checkouts_head_with_nothing_changed_under_src(tmp_path):
+    world = World(tmp_path, _checkout(tmp_path / "checkout"))
     world.vote(world.meeting(2024), "confirmed", "text", ["8801"], "8801")
     assert _with(world.score(commit=world.commit[:7]), "score: ")[0].startswith(
         f"score: class=held_out commit={world.commit} plan sha256=")
@@ -615,12 +638,15 @@ def test_the_commit_must_be_the_checkouts_head_with_nothing_changed_under_src(wo
     (world.checkout / "notes.txt").write_text("outside src\n", encoding="utf-8")
     world.score()
     (world.checkout / "src" / "new.py").write_text("", encoding="utf-8")
+    _git(world.checkout, "config", "status.showUntrackedFiles", "no")      # an operator's own setting hides nothing
     with pytest.raises(ValueError, match="1 path under src/"):
         world.score()
     (world.checkout / "src" / "new.py").unlink()
     (world.checkout / "src" / "rules.py").write_text("RULES = 2\n", encoding="utf-8")
     with pytest.raises(ValueError, match="1 path under src/"):
         world.score()
+    with pytest.raises(ValueError, match="git rev-parse failed"):
+        world.score(checkout=world.root)
     assert len(world.log()) == logged + 1
 
 
@@ -634,6 +660,10 @@ def test_a_classes_file_that_disagrees_with_the_arithmetic_is_refused_before_a_r
     world.meetings[0][3:5] = ["tuning", "development"]
     with pytest.raises(ValueError, match="1 clip whose class is not the arithmetic's"):
         world.score("tuning")
+    world.write()
+    world.classes.write_text("clip\tyear\tclass\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="not the classes file"):
+        _score().Scope(world.classes, "tuning")
 
 
 def test_a_plan_that_is_not_the_rematchs_or_is_of_another_database_is_refused(world):
@@ -646,11 +676,16 @@ def test_a_plan_that_is_not_the_rematchs_or_is_of_another_database_is_refused(wo
     world.lines.append(dict(world.lines[0]))
     with pytest.raises(ValueError, match="1 vote on more than one line"):
         world.score()
-    world.write()
-    world.plan.write_text('{"lines": 3}', encoding="utf-8")
-    with pytest.raises(ValueError, match="not a rematch plan"):
-        _score().score(world.run, world.plan, "held_out", commit=world.commit, command="", classes=world.classes,
-                       checkout=world.checkout)
+    del world.lines[1]
+    for field in ("state", "method"):
+        kept, world.lines[0][field] = world.lines[0][field], "guess"
+        with pytest.raises(ValueError, match="not a rematch plan"):
+            world.score()
+        world.lines[0][field] = kept
+    for text in ('{"lines": 3, "methods_on": []}', '{"methods_on": []}', "not JSON"):
+        world.plan.write_text(text, encoding="utf-8")
+        with pytest.raises(ValueError, match="not a rematch plan"):
+            _score().read_plan(world.plan)
 
 
 def test_a_merged_table_that_does_not_fit_its_keyed_table_is_refused_with_a_count_and_no_row(world):
@@ -675,6 +710,10 @@ def test_a_merged_table_that_does_not_fit_its_keyed_table_is_refused_with_a_coun
     table.write_text("".join(kept).replace("70003", "70002"), encoding="utf-8")
     refused("1 vote read in two which-item rows")
     table.write_text("".join(kept), encoding="utf-8")
+    merged, other = world.merged("2024"), world.meeting(2024)
+    world.write()
+    merged.write_text(merged.read_text(encoding="utf-8").replace(f"\t{clip}\t", f"\t{other}\t", 1), encoding="utf-8")
+    refused("1 row that is not the keyed table's")          # a clip that is not its key's
     for answer in ("yes", "no", ""):
         rows[0]["answer"] = answer
         with pytest.raises(ValueError, match="1 row whose answer its question does not allow"):
@@ -713,8 +752,10 @@ def command(world, monkeypatch, capsys):
     monkeypatch.setattr(service, "CHECKOUT", world.checkout)
 
     def run(*words) -> tuple[int, str]:
+        monkeypatch.setattr(sys, "argv", ["scripts/vote_rulings.py", "score", "--run", str(world.run), "--plan", str(world.plan),
+                                          "--commit", world.commit, *words])
         try:
-            status = main(["score", "--run", str(world.run), "--plan", str(world.plan), "--commit", world.commit, *words])
+            status = main()
         except SystemExit as stopped:
             status = stopped.code
         printed = capsys.readouterr()
