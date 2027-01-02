@@ -1,0 +1,457 @@
+{
+  "tests": [
+    "tests/unit/test_vote_item_matter.py"
+  ],
+  "removals": [
+    {
+      "label": "matter: the marker is left out",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "_NEXT_SECTION_RE.sub(\"\", _ROW_MARKER_RE.sub(\"\", text))",
+      "replace": "_NEXT_SECTION_RE.sub(\"\", text)"
+    },
+    {
+      "label": "matter: the notes are left out",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "return _ROW_NOTE_RE.sub(\" \", _NEXT_SECTION_RE.sub(\"\", _ROW_MARKER_RE.sub(\"\", text)))",
+      "replace": "return _NEXT_SECTION_RE.sub(\"\", _ROW_MARKER_RE.sub(\"\", text))"
+    },
+    {
+      "label": "matter: what is run on after it is left out",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "_ROW_NOTE_RE.sub(\" \", _NEXT_SECTION_RE.sub(\"\", _ROW_MARKER_RE.sub(\"\", text)))",
+      "replace": "_ROW_NOTE_RE.sub(\" \", _ROW_MARKER_RE.sub(\"\", text))"
+    },
+    {
+      "label": "matter: the next section, `ANNOUNCEMENT OF`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\b(?:ANNOUNCEMENT OF|CONSIDERATION OF|STATEMENT OF CONDUCT|MINUTES NOT READY|COMMUNICATIONS FROM|\"\n",
+      "replace": "    r\"\\b(?:CONSIDERATION OF|STATEMENT OF CONDUCT|MINUTES NOT READY|COMMUNICATIONS FROM|\"\n"
+    },
+    {
+      "label": "matter: the next section, `CONSIDERATION OF`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\b(?:ANNOUNCEMENT OF|CONSIDERATION OF|STATEMENT OF CONDUCT|MINUTES NOT READY|COMMUNICATIONS FROM|\"\n",
+      "replace": "    r\"\\b(?:ANNOUNCEMENT OF|STATEMENT OF CONDUCT|MINUTES NOT READY|COMMUNICATIONS FROM|\"\n"
+    },
+    {
+      "label": "matter: the next section, `STATEMENT OF CONDUCT`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\b(?:ANNOUNCEMENT OF|CONSIDERATION OF|STATEMENT OF CONDUCT|MINUTES NOT READY|COMMUNICATIONS FROM|\"\n",
+      "replace": "    r\"\\b(?:ANNOUNCEMENT OF|CONSIDERATION OF|MINUTES NOT READY|COMMUNICATIONS FROM|\"\n"
+    },
+    {
+      "label": "matter: the next section, `MINUTES NOT READY`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\b(?:ANNOUNCEMENT OF|CONSIDERATION OF|STATEMENT OF CONDUCT|MINUTES NOT READY|COMMUNICATIONS FROM|\"\n",
+      "replace": "    r\"\\b(?:ANNOUNCEMENT OF|CONSIDERATION OF|STATEMENT OF CONDUCT|COMMUNICATIONS FROM|\"\n"
+    },
+    {
+      "label": "matter: the next section, `COMMUNICATIONS FROM`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\b(?:ANNOUNCEMENT OF|CONSIDERATION OF|STATEMENT OF CONDUCT|MINUTES NOT READY|COMMUNICATIONS FROM|\"\n",
+      "replace": "    r\"\\b(?:ANNOUNCEMENT OF|CONSIDERATION OF|STATEMENT OF CONDUCT|MINUTES NOT READY|\"\n"
+    },
+    {
+      "label": "matter: the notice of a virtual hearing",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "COMMUNICATIONS FROM|\"\n    r\"This is a public hearing item)",
+      "replace": "COMMUNICATIONS FROM\"\n    r\")"
+    },
+    {
+      "label": "matter: the note `Submitted`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n",
+      "replace": "    r\"\\(\\s*(?:Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n"
+    },
+    {
+      "label": "matter: the note `Recommended`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n",
+      "replace": "    r\"\\(\\s*(?:Submitted|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n"
+    },
+    {
+      "label": "matter: the note `No Recommendation`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n",
+      "replace": "    r\"\\(\\s*(?:Submitted|Recommended|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n"
+    },
+    {
+      "label": "matter: the note `Deferred`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n",
+      "replace": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n"
+    },
+    {
+      "label": "matter: the note `Held Over`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n",
+      "replace": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n"
+    },
+    {
+      "label": "matter: the note `First`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n",
+      "replace": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:Second|Third) Reading\\]\",\n"
+    },
+    {
+      "label": "matter: the note `Second`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n",
+      "replace": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Third) Reading\\]\",\n"
+    },
+    {
+      "label": "matter: the note `Third`",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n",
+      "replace": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second) Reading\\]\",\n"
+    },
+    {
+      "label": "matter: a note the stored text breaks off",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)?|\\[(?:First|Second|Third) Reading\\]\",\n",
+      "replace": "    r\"\\(\\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\\b[^)]*\\)|\\[(?:First|Second|Third) Reading\\]\",\n"
+    },
+    {
+      "label": "matter: a marker with CONSENT before it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n",
+      "replace": "    r\"\\A(?:\\W*(?:(?:ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n"
+    },
+    {
+      "label": "matter: a marker with ADDENDUM before it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n",
+      "replace": "    r\"\\A(?:\\W*(?:(?:CONSENT|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n"
+    },
+    {
+      "label": "matter: a marker with WITHDRAWN before it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n",
+      "replace": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n"
+    },
+    {
+      "label": "matter: a marker with P before it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n",
+      "replace": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n"
+    },
+    {
+      "label": "matter: a marker with ph before it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n",
+      "replace": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n"
+    },
+    {
+      "label": "matter: a marker with ADDENDUM after it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n",
+      "replace": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:WITHDRAWN)\\b\\W*)*)+\",\n"
+    },
+    {
+      "label": "matter: a marker with WITHDRAWN after it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n",
+      "replace": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM)\\b\\W*)*)+\",\n"
+    },
+    {
+      "label": "matter: a marker with printed twice",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)+\",\n",
+      "replace": "    r\"\\A(?:\\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\\b\\W*)*ITEM\\W{0,3}\\d+\\b\\W*(?:(?:ADDENDUM|WITHDRAWN)\\b\\W*)*)\",\n"
+    },
+    {
+      "label": "matters: a pair is an item's own when no other matter holds it",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "for pair in of_item if holders[pair] == 1} for of_item in pairs))",
+      "replace": "for pair in of_item} for of_item in pairs))"
+    },
+    {
+      "label": "another number: the case number",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        (_cases(words), _cases(item.matter)), (_designations",
+      "replace": "        (_designations"
+    },
+    {
+      "label": "another number: the series designation",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": ", (_designations(words), _designations(item.matter))))",
+      "replace": ",))"
+    },
+    {
+      "label": "body: the floor",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    top = ranked[0]\n    if scores[top] < TEXT_FLOOR:\n",
+      "replace": "    top = ranked[0]\n    if scores[top] <= 0:\n"
+    },
+    {
+      "label": "body: the lead",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "near = [place for place in ranked if scores[top] - scores[place] < TEXT_LEAD]",
+      "replace": "near = [top]"
+    },
+    {
+      "label": "body: the item's own pairs must stand",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if shared < THIN_PAIRS and 2 * shared <= len(own):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "body: three own pairs are enough",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if shared < THIN_PAIRS and 2 * shared <= len(own):\n",
+      "replace": "        if 2 * shared <= len(own):\n"
+    },
+    {
+      "label": "body: more than half of few own pairs are enough",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if shared < THIN_PAIRS and 2 * shared <= len(own):\n",
+      "replace": "        if shared < THIN_PAIRS:\n"
+    },
+    {
+      "label": "fact: the telling pairs stand in no other near item",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "telling = [matters.pairs[place] - set().union(*(matters.pairs[other] for other in near if other != place))",
+      "replace": "telling = [matters.pairs[place] - set().union(*(matters.pairs[other] for other in near[:0]))"
+    },
+    {
+      "label": "fact: nothing where a near item has no telling pair",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if not all(telling):\n            return None\n",
+      "replace": "        telling = [pairs or {None} for pairs in telling]\n"
+    },
+    {
+      "label": "fact: the share",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if first < SERIES_SHARE or first - second < SERIES_LEAD:\n",
+      "replace": "        if first - second < SERIES_LEAD:\n"
+    },
+    {
+      "label": "fact: the lead",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if first < SERIES_SHARE or first - second < SERIES_LEAD:\n",
+      "replace": "        if first < SERIES_SHARE:\n"
+    },
+    {
+      "label": "by matter: no withdrawn item",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "return None if item.withdrawn or _another_number(words, item) else (item, rule, evidence)",
+      "replace": "return None if _another_number(words, item) else (item, rule, evidence)"
+    },
+    {
+      "label": "by matter: no item of another number",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "return None if item.withdrawn or _another_number(words, item) else (item, rule, evidence)",
+      "replace": "return None if item.withdrawn else (item, rule, evidence)"
+    },
+    {
+      "label": "fund: an ordinance that amends",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    if not title or \"AMEND\" not in title.group(1):\n",
+      "replace": "    if not title:\n"
+    },
+    {
+      "label": "fund: the title ends where the council ordains",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "(r\"\\bAN\\s+ORDINANCE\\b(.{0,300}?)\\bBE\\s+IT\\s+ORDAINED\\b\", re.DOTALL)",
+      "replace": "(r\"\\bAN\\s+ORDINANCE\\b(.{0,300}?)\\bBE\\s+IT\\b\", re.DOTALL)"
+    },
+    {
+      "label": "fund: the fund is the title's",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": " if spoken(fund) in spoken(title.group(1))]",
+      "replace": "]"
+    },
+    {
+      "label": "fund: the sum is held",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if funds and held and not item.withdrawn:\n",
+      "replace": "        if funds and not item.withdrawn:\n"
+    },
+    {
+      "label": "fund: an item that amends a fund",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if funds and held and not item.withdrawn:\n            named.append((item, f\"{' '.join(held)} in the {' '.join(funds[0].split())} Fund\"))",
+      "replace": "        if held and not item.withdrawn:\n            named.append((item, f\"{' '.join(held)} in the {' '.join((funds or ['?'])[0].split())} Fund\"))"
+    },
+    {
+      "label": "fund: no withdrawn item",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if funds and held and not item.withdrawn:\n",
+      "replace": "        if funds and held:\n"
+    },
+    {
+      "label": "fund: one item",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    return named[0] if len(named) == 1 else None\n\n\ndef _accounts",
+      "replace": "    return named[0] if named else None\n\n\ndef _accounts"
+    },
+    {
+      "label": "fund: the sum is the one appropriated and not a line of the table",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    sums = {found.replace(\",\", \"\") for found in _APPROPRIATED_RE.findall(words)}\n",
+      "replace": "    sums = _amounts(words)\n"
+    },
+    {
+      "label": "fund: the sum the Mayor recommends",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\b(?:appropriation\\s+in\\s+the\\s+amount\\s+of|Budget\\s+of\\s+the\\s+City\\s+of\\s+Birmingham|\"\n    r\"additional\\s+appropriation\\s+of)",
+      "replace": "    r\"\\b(?:Budget\\s+of\\s+the\\s+City\\s+of\\s+Birmingham|\"\n    r\"additional\\s+appropriation\\s+of)"
+    },
+    {
+      "label": "fund: the sum the Director finds available",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\b(?:appropriation\\s+in\\s+the\\s+amount\\s+of|Budget\\s+of\\s+the\\s+City\\s+of\\s+Birmingham|\"\n    r\"additional\\s+appropriation\\s+of)",
+      "replace": "    r\"\\b(?:appropriation\\s+in\\s+the\\s+amount\\s+of|\"\n    r\"additional\\s+appropriation\\s+of)"
+    },
+    {
+      "label": "fund: the additional appropriation",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    r\"\\b(?:appropriation\\s+in\\s+the\\s+amount\\s+of|Budget\\s+of\\s+the\\s+City\\s+of\\s+Birmingham|\"\n    r\"additional\\s+appropriation\\s+of)",
+      "replace": "    r\"\\b(?:appropriation\\s+in\\s+the\\s+amount\\s+of|Budget\\s+of\\s+the\\s+City\\s+of\\s+Birmingham\"\n    r\")"
+    },
+    {
+      "label": "account: an advance is not an expense",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "return \"advance\" if (found.group(1) or \"\").lower().startswith((\"advance\", \"estimated\")) else \"expense\"",
+      "replace": "return \"expense\""
+    },
+    {
+      "label": "account: an estimated account is an advance",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "startswith((\"advance\", \"estimated\"))",
+      "replace": "startswith(\"advance\")"
+    },
+    {
+      "label": "account: no unit that moved unanimous consent",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "                if all(vote.role != \"unanimous_consent\" for vote in _unit_votes(passages, unit))}",
+      "replace": "                }"
+    },
+    {
+      "label": "account: one resolution of the kind",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": " and kind and list(accounts.values()).count(kind) == 1:",
+      "replace": " and kind:"
+    },
+    {
+      "label": "account: no consent item",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "named = [item for item in matters.items if not item.consent and not item.withdrawn\n",
+      "replace": "named = [item for item in matters.items if not item.withdrawn\n"
+    },
+    {
+      "label": "account: no withdrawn item",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "named = [item for item in matters.items if not item.consent and not item.withdrawn\n",
+      "replace": "named = [item for item in matters.items if not item.consent\n"
+    },
+    {
+      "label": "account: the item's kind is the resolution's",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "and _accounts(_ITEM_ACCOUNTS_RE, item.matter) == kind]",
+      "replace": "and _accounts(_ITEM_ACCOUNTS_RE, item.matter)]"
+    },
+    {
+      "label": "account: one item of the kind",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "accounts\") if len(named) == 1 else None",
+      "replace": "accounts\") if named else None"
+    },
+    {
+      "label": "account: the item names nobody",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "expense\\s+accounts?\\s+of\\s+(?:city\\s+)?employees\\b\",",
+      "replace": "expense\\s+accounts?\\b\","
+    },
+    {
+      "label": "consent: the items of these rules stay in the consent vote's set",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "    pulled = {item.place for item, _method, _evidence in taken.values()}\n\n    # The rules",
+      "replace": "    pulled = type(\"Later\", (), {\"__contains__\": lambda self, place: place in {item.place for item, _m, _e in taken.values()}})()\n\n    # The rules"
+    },
+    {
+      "label": "order: a token and a lead by text are asked first",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": " if unit not in consent_units and unit not in firm}",
+      "replace": " if unit not in consent_units}"
+    },
+    {
+      "label": "order: what agenda order or the series rule chose gives way",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if found:\n            taken[unit] = found\n",
+      "replace": "        if found and unit not in taken:\n            taken[unit] = found\n"
+    },
+    {
+      "label": "motion: a bare motion is one with no introduction",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "        if opening[unit].introductions == 0:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "motion: its own words are read and not its stretch",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "_by_matter(matters, opening[unit].motion_text or \"\") if",
+      "replace": "_by_matter(matters, words) if"
+    },
+    {
+      "label": "in force: `MATTER_RULES` takes the motion rule out",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": " if TEXT + MOTION in MATTER_RULES else None",
+      "replace": ""
+    },
+    {
+      "label": "in force: `MATTER_RULES` takes the fund rule out",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "            if AMOUNT + FUND in MATTER_RULES:\n",
+      "replace": "            if True:\n"
+    },
+    {
+      "label": "in force: `MATTER_RULES` takes the account rule out",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "if not found and TEXT + ACCOUNT in MATTER_RULES and kind",
+      "replace": "if not found and kind"
+    },
+    {
+      "label": "in force: `MATTER_RULES` takes the body and fact rule out",
+      "file": "src/docket/analysis/vote_item_match.py",
+      "find": "found = named and TEXT + named[1] in MATTER_RULES and (named[0]",
+      "replace": "found = named and (named[0]"
+    },
+    {
+      "label": "switch: `amount` writes",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "METHODS_ON = frozenset({CONSENT_SECTION, AMOUNT, CASE_NUMBER, TEXT})",
+      "replace": "METHODS_ON = frozenset({CONSENT_SECTION, CASE_NUMBER, TEXT})",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "switch: the rate beside an amount's link",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "AMOUNT: 0.97,",
+      "replace": "AMOUNT: 0.99,",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "switch: a method off is a suggestion",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "state = NEW_LINK if proposal.method in METHODS_ON else SUGGESTION",
+      "replace": "state = NEW_LINK",
+      "tests": [
+        "tests/services/test_vote_passage_rematch.py"
+      ]
+    },
+    {
+      "label": "switch: none of the five writes",
+      "file": "src/docket/services/vote_passage_rematch.py",
+      "find": "METHODS_ON = frozenset({CONSENT_SECTION, AMOUNT, CASE_NUMBER, TEXT})",
+      "replace": "METHODS_ON = frozenset({CONSENT_SECTION, AMOUNT, CASE_NUMBER, TEXT, \"text+fact\"})",
+      "tests": [
+        "tests/unit/test_vote_item_matter.py"
+      ]
+    }
+  ]
+}

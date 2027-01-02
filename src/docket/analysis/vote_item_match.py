@@ -198,7 +198,7 @@ force, in the order they are asked; the first that names an item gives the unit'
 - `text+motion`: a bare motion introduces no document, and its stretch runs from the vote before
   over every matter the clerk disposed of between. Its motion's own words (`motion_text`) are read
   by the two rules at the foot of this list, and nothing else of the stretch; where they name no
-  item the unit is given none;
+  item these rules give the unit none;
 - `amount+fund`: an ordinance whose title, up to `BE IT ORDAINED`, amends a fund's budget, and the
   one item that says it amends that fund and holds the sum the Mayor recommends or the Director of
   Finance certifies. The table between is often not to be read, and the sum may stand in items of
@@ -319,7 +319,7 @@ class _Item:
 
 @dataclass(frozen=True)
 class _Matters:
-    """The items whose matter is in words, and what tells each from the others: one entry an item, in agenda order."""
+    """The items by their matter, and what tells each from the others: one entry an item, in agenda order."""
 
     items: tuple[_Item, ...]
     words: tuple[set[str], ...]                  # of each item, the words of its matter
@@ -556,15 +556,14 @@ def _series(near: Sequence[int], item_words: Sequence[set[str]], unit_words: set
 
 
 def _matters(agenda: Sequence[_Item]) -> _Matters:
-    """What the rules of an item's matter read of the agenda: an item that holds its marker and no words is left out."""
-    kept = [item for item in agenda if _words(item.matter)]
-    words = [_words(item.matter) for item in kept]
-    pairs = [_pairs(item.matter) for item in kept]
+    """What the rules of an item's matter read of the agenda; an item that holds its marker and no words scores nothing."""
+    words = [_words(item.matter) for item in agenda]
+    pairs = [_pairs(item.matter) for item in agenda]
     holders: dict[tuple[str, str], int] = {}
     for of_item in pairs:
         for pair in of_item:
             holders[pair] = holders.get(pair, 0) + 1
-    return _Matters(items=tuple(kept), words=tuple(words), weight=_weight(words), pairs=tuple(pairs),
+    return _Matters(items=tuple(agenda), words=tuple(words), weight=_weight(words), pairs=tuple(pairs),
                     own=tuple({pair for pair in of_item if holders[pair] == 1} for of_item in pairs))
 
 
@@ -576,8 +575,6 @@ def _another_number(words: str, item: _Item) -> bool:
 
 def _by_matter(matters: _Matters, words: str) -> tuple[_Item, str, str] | None:
     """The item whose matter a passage's words name: the item, `BODY` or `FACT`, and what showed it; or None."""
-    if not matters.items:
-        return None
     held = _pairs(words)
     scores = _scores(_words(words), matters.words, matters.weight)
     ranked = sorted(range(len(scores)), key=lambda place: (-scores[place], place))

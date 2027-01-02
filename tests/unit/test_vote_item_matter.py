@@ -72,6 +72,11 @@ def test_the_rules_have_methods_of_their_own_and_none_is_switched_on():
     ("(ph) ITEM 43. A Resolution to buy a lot.", "A Resolution to buy a lot."),
     ("ITEM 24. ITEM 24. An Ordinance on lots.", "An Ordinance on lots."),
     ("CONSENT ITEM 19.", ""),
+    ("WITHDRAWN ADDENDUM ITEM 54. A Resolution on a contract.", "A Resolution on a contract."),
+    ("ITEM 27. WITHDRAWN A Resolution on a contract.", "A Resolution on a contract."),
+    ("An Ordinance on lots. [Second Reading]", "An Ordinance on lots."),
+    ("An Ordinance on lots. [Third Reading]", "An Ordinance on lots."),
+    ("An Ordinance on lots. (Held Over From 1/11/11 to 1/18/11)", "An Ordinance on lots."),
     ("A Resolution setting a hearing. (Submitted by the Mayor) CONSIDERATION OF CONSENT AGENDA\nAll items are routine.",
      "A Resolution setting a hearing."),
     ("A Resolution setting a hearing. ANNOUNCEMENT OF BOARDS AND AGENCIES EXPIRATIONS", "A Resolution setting a hearing."),
@@ -213,6 +218,8 @@ def test_two_items_of_one_matter_cannot_be_told_apart_whatever_the_notes_say():
     twice = [_adopts(91, 1, "CORRECTIONS"), _adopts(92, 2, "CORRECTIONS")]
     twice[1] = {**twice[1], "description": twice[1]["description"].replace("by the Mayor)", "by the City Attorney)")}
     assert _shape(_one(_title("CORRECTIONS"), twice, kind="ordinance")) == TWO_OR_MORE
+    # Nor is a third item beside them told from the two, though the passage prints its telling pairs: the series rule's caution.
+    assert _one(_title("FUEL TAX"), [*twice, _adopts(93, 3, "FUEL TAX")], kind="ordinance").method != "text+fact"
 
 
 def _stem(*tails: str) -> list[dict]:
@@ -385,6 +392,9 @@ def test_the_accounts_rule_takes_nothing_where_there_may_be_another():
     assert not took([*ACCOUNTS, {**ITEMIZED, "item_id": 134, "printed_number": "8", "position": 8}])     # two of the kind
     assert not took([*AGENDA, {**ITEMIZED, "is_consent": True}, ADVANCED, NAMED])          # adopted with the consent agenda
     assert not took([*AGENDA, {**ITEMIZED, "title": "WITHDRAWN ITEM 5."}, ADVANCED, NAMED])
+    # An item that approves one person's account is no account of the employees', with the kind printed or without.
+    named = {**NAMED, "description": NAMED["description"].replace("the following Expense", "the Expense")}
+    assert took([*AGENDA, ITEMIZED, ADVANCED, named]) and not took([*AGENDA, ADVANCED, named])
     # Two resolutions of the kind in the minutes, and one of each kind.
     first, second = _propose(_meeting(body, _approves("expense", "Henry Irby")), ACCOUNTS)
     assert {first.method, second.method} & {"text+account"} == set()

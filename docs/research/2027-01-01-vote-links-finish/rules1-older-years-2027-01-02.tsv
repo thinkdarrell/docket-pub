@@ -1,0 +1,72 @@
+method	clip	votes	meeting_date	item	verdict	what_shows_it
+text+motion	378	23	2009-10-20	10	right	the motion quotes the Birmingham Elks Lodge No. 79 at 6815 2nd Avenue South
+text+motion	626	38	2012-12-18	15	right	the motion quotes the repeal of Section 5 of Ordinance No. 07-232
+text+motion	448	12	2010-02-16	22	right	the motion quotes the resolution on House Bill 507 and Senate Bills 379 and 380
+text+motion	378	29,30	2009-10-20	16	right	the motion quotes Freedom Rain at 6434 1st Avenue North; item 17 is Freedom Rain elsewhere
+text+motion	629	8	2012-12-26	1	right	the motion quotes the use tax ordinance; item 2 is the sales tax ordinance
+text+motion	378	38	2009-10-20	38	right	the motion quotes the ordinance repealing Ordinance No. 09-78
+text+motion	447	6	2010-02-09	7	right	the motion quotes Angel Community Development Corporation at 2400 Ensley Avenue
+text+motion	378	27,28	2009-10-20	14	right	the motion quotes the Dannon Project at 2708 Temple Drive; item 15 is the Dannon Project elsewhere
+text+motion	378	22	2009-10-20	8	right	the motion quotes Allied Veterans of the World at 9118 Parkway East
+text+motion	378	21	2009-10-20	6	right	the motion quotes Alabamians for Education at 500 Palisades Boulevard; item 7 is at 7500 Crestwood
+amount+fund	626	4,5	2012-12-18	9	right	General Fund, $750,000.00 to the Fire Department from Fund Balance
+amount+fund	162	5	2008-05-13	7	right	Capital Fund, $25,871.00, City Hall carpet; item 50 is the carpet's bid
+amount+fund	216	13	2008-07-22	57	right	Capital Fund, $1,000,000.00 out of Weed Abatements
+amount+fund	216	14	2008-07-22	58	right	General Fund, $1,000,000.00 to Public Works, Weed Abatements
+amount+fund	626	14,15	2012-12-18	8	right	General Fund, $2,600,000.00 to the Fire Department; capital outlay automotive, five pumpers
+amount+fund	550	4	2011-11-01	24	right	General Fund and Capital Improvement, $232,100.00, Boutwell ceiling repairs
+amount+fund	378	19	2009-10-20	37	right	Grants Fund, $263,990.00, police COPS hiring grant match
+text+account	155	10	2008-04-29	35	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	740	2	2014-05-27	31	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	1013	3	2017-01-10	50	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	209	13	2008-07-01	17	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	740	3	2014-05-27	32	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	162	22	2008-05-13	62	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	737	7	2014-05-13	113	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	937	13	2016-01-19	54	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	237	19	2008-10-21	64	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	868	5	2015-05-12	38	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	123	16	2008-04-01	47	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	943	11	2016-02-16	46	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	971	7	2016-05-24	61	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+account	192	4	2008-06-17	15	right	the resolution lists employees and no one the agenda names; the kind's other resolutions have their own items
+text+body	541	5	2011-09-13	17	right	Birmingham Parking Authority, one term expiring October 31, 2014
+text+body	470	15	2010-07-06	8	right	title and fund: Corrections Fund budget, with amendments
+text+body	669	3	2013-06-11	4	right	LeVi'an Grill & Bar, 2236 Magnolia Avenue
+text+body	468	4,5	2010-06-22	14	right	the ordinance dedicates George Ward Park
+text+body	237	15	2008-10-21	55	right	Birmingham Civil Rights Institute board, terms to September 1, 2011 and Tom Hamby's
+text+body	786	4	2014-08-12	56	right	Covington & Burling, LLP
+text+body	165	35,36	2008-05-27	59	right	the rescission for the former Knights of Columbus property, quoted whole
+text+body	873	3	2015-06-09	38	right	Commercial Development Authority, terms to March 15, 2017 and 2019
+text+body	1020	3	2017-02-07	37	right	special judge, term expiring February 7, 2019: one of the item's two
+text+body	672	9,10	2013-07-02	14	wrong	a resolution from the floor for the District 1 Summer Blast; the item is the Gallery of Distinguished Citizens, adopted in the consent stretch
+text+body	518	0	2011-05-10	1	right	the hearing on the Mayor's proposed budget
+text+body	115	21	2008-03-25	21	right	Park and Recreation Board, the term expiring October 8, 2011
+text+body	1020	2	2017-02-07	37	right	special judge, term expiring February 7, 2019: one of the item's two
+text+body	501	4	2011-01-25	14	right	Birmingham Library Board, three members to December 31, 2015
+text+body	525	10	2011-06-21	28	right	title and fund: Birmingham Fund budget, with amendments
+text+body	618	3	2012-10-30	51	right	Planning Commission, A. C. Alrey's unexpired term
+text+body	922	50	2015-10-13	58	right	the contract with Burr Forman, $750,000.00, to June 30, 2016
+text+body	541	8	2011-09-13	43	right	Jordan Scrap, Inc.'s junk dealer's license
+text+body	729	3	2014-03-25	1	right	the Property Maintenance Code of 2014
+text+body	557	9	2011-12-13	11	right	General Fund, $63,011.04: the item's $33,011.04 to Traffic Engineering and $30,000.00 for a vehicle
+text+fact	922	16	2015-10-13	36	right	1616 Monroe Avenue SW aka 1660
+text+fact	378	13,14	2009-10-20	64	right	title: Tax Increment Financing District I revenue warrants
+text+fact	924	1,2	2015-10-27	48	right	title: $15,430,000 General Obligation Bonds, Series 2015-B; item 50 is Series 2015-A
+text+fact	922	2	2015-10-13	22	right	111 15th Place SW aka 1658 Monroe Avenue SW
+text+fact	920	4	2015-09-29	4	right	Ira Thomas Lucas, Division I dance permit; item 5 is Division II
+text+fact	215	10	2008-07-15	8	right	title and fund: Community Development Block Grant
+text+fact	215	7	2008-07-15	5	right	title and fund: Highway Improvement (order had given item 7)
+text+fact	922	11	2015-10-13	31	right	1601 Madison Avenue SW aka 110
+text+fact	922	1	2015-10-13	21	right	1525 Monroe Avenue SW aka 1601
+text+fact	215	16	2008-07-15	14	right	title and fund: Economic Development
+text+fact	525	3	2011-06-21	19	right	title: to further amend and approve the General Fund budget
+text+fact	597	8,9	2012-07-24	18	right	title: $900,000 General Obligation Warrant; item 17 is $5,400,000
+text+fact	318	4	2009-07-07	2	right	Dale Slatton, Division I dance permit; item 3 is Division II
+text+fact	595	10	2012-07-10	38	right	title and fund: Corrections
+text+fact	531	1	2011-08-02	10	right	title: the Capital Budget and Capital Improvement Program
+text+fact	937	2	2016-01-19	17	right	Preliminary Engineering Agreement, Reference No. 100064215; item 16 is the construction agreement, 100064216
+text+fact	595	14	2012-07-10	42	right	title and fund: Community Development Block Grant
+text+fact	922	34	2015-10-13	55	right	1613 Monroe Avenue SW aka 1652
+text+fact	922	4	2015-10-13	24	right	1513 Monroe Avenue SW aka 1501
+text+fact	215	15	2008-07-15	13	right	title and fund: Fuel Tax

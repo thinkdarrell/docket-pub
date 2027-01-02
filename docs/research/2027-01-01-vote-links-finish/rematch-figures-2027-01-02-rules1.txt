@@ -1,0 +1,99 @@
+The dry run over every year 2008 to 2026 with `amount` switched on and the five rules of an item's matter in force as suggestions
+(plan birmingham-vote-rulings, the rules milestone), 2027-01-02 (UTC), set against the M2b dry run's plan. Counts only, but for the
+development votes whose proposal moved from one item to another.
+
+The command, in the worktree birmingham-vote-rematch at 63f8181 (tree clean), 04:58:10Z to 04:59:18Z, exit 0:
+  PGOPTIONS='-c default_transaction_read_only=on' DATABASE_URL=<the copy> venv/bin/python scripts/rematch_vote_passages.py \
+    --city birmingham --cache $RUN/cache/minutes --year 2008 ... --year 2026 --hold-clips $RUN/rematch/hold-clips.txt \
+    --out $RUN/rematch/rules1/plan-all.json --queue $RUN/rematch/rules1/queue --figures $RUN/rematch/rules1/figures-all.txt
+RUN=/home/user/docket-pub-runs/vote-links; the copy is the operator's export of 2027-01-01T21:02Z with the sixteen links the rehearsal of
+the rematch's runbook wrote for 2026 and migration 056. plan-all.json sha256
+0fa5ab0acc9c6fd4ad763d5b6dc759adb023d3ae1bb299b1872a0bf42572c3f5; M2b's plan 389828cc88517a0e884d9e601e79ec5d8c7430ac16923b931bb504ab31074aa3.
+Nothing was written to the database. rules1/off/plan-all.json is the same run with the five rules out of force, made only to tell what
+`amount` changes from what the rules change.
+
+year=2008 meetings=47 read=42 votes=746 linked_before=179 no_item_ruled=7 new_link=267 (consent_section=2 amount=74 case_number=65 text=126) confirmed=72 unconfirmed=29 (manual=0) contradicted=38 (manual=0) consent_differs=39 (manual=0 items=340) suggestion=54 (cited_number=6 text+order=5 text+series=14 text+motion=1 amount+fund=3 text+account=12 text+body=9 text+fact=4) no_item_suggestion=23 unlinked=217 (role_unknown=7 no_unit=1 no_items=65 no_candidate=106 two_or_more=34 consent_unit=1 thin_text=1 no_passage=2) video=0 held=0 would_link=59.8%
+year=2009 meetings=57 read=41 votes=764 linked_before=181 no_item_ruled=3 new_link=351 (consent_section=1 amount=119 case_number=49 text=182) confirmed=90 unconfirmed=20 (manual=0) contradicted=43 (manual=4) consent_differs=27 (manual=0 items=137) suggestion=33 (cited_number=3 text+order=1 text+series=1 text+motion=8 amount+fund=2 text+body=5 text+fact=13) no_item_suggestion=7 unlinked=190 (role_unknown=6 no_unit=1 no_items=46 no_candidate=125 two_or_more=8 thin_text=3 no_passage=1) video=0 held=0 would_link=69.6%
+year=2010 meetings=53 read=31 votes=369 linked_before=71 no_item_ruled=0 new_link=135 (consent_section=0 amount=40 case_number=25 text=70) confirmed=29 unconfirmed=14 (manual=3) contradicted=4 (manual=0) consent_differs=24 (manual=0 items=225) suggestion=10 (cited_number=1 text+motion=2 text+body=1 text+fact=6) no_item_suggestion=2 unlinked=151 (no_candidate=141 two_or_more=6 no_consent_items=1 thin_text=1 no_passage=2) video=0 held=2 would_link=55.8%
+year=2011 meetings=60 read=48 votes=680 linked_before=262 no_item_ruled=0 new_link=108 (consent_section=0 amount=36 case_number=31 text=41) confirmed=166 unconfirmed=38 (manual=0) contradicted=35 (manual=0) consent_differs=23 (manual=0 items=83) suggestion=26 (cited_number=9 text+order=4 text+series=3 text+body=8 text+fact=2) no_item_suggestion=6 unlinked=278 (no_items=4 no_candidate=248 two_or_more=16 no_consent_items=2 thin_text=6 token_after_vote=2) video=0 held=1 would_link=54.4%
+year=2012 meetings=58 read=46 votes=615 linked_before=254 no_item_ruled=1 new_link=97 (consent_section=0 amount=16 case_number=26 text=55) confirmed=154 unconfirmed=38 (manual=1) contradicted=40 (manual=1) consent_differs=22 (manual=0 items=148) suggestion=27 (cited_number=3 text+series=1 text+fact=23) no_item_suggestion=3 unlinked=233 (role_unknown=1 no_items=17 no_candidate=210 no_consent_items=2 thin_text=3) video=0 held=3 would_link=57.1%
+year=2013 meetings=55 read=44 votes=595 linked_before=277 no_item_ruled=0 new_link=99 (consent_section=0 amount=17 case_number=20 text=62) confirmed=185 unconfirmed=37 (manual=0) contradicted=25 (manual=0) consent_differs=21 (manual=0 items=214) suggestion=32 (cited_number=8 text+series=2 text+motion=1 text+body=12 text+fact=9) no_item_suggestion=5 unlinked=191 (no_candidate=175 two_or_more=4 no_passage=12) video=0 held=0 would_link=63.2%
+year=2014 meetings=56 read=47 votes=754 linked_before=299 no_item_ruled=0 new_link=122 (consent_section=0 amount=17 case_number=27 text=78) confirmed=182 unconfirmed=45 (manual=0) contradicted=35 (manual=0) consent_differs=37 (manual=0 items=321) suggestion=23 (cited_number=8 amount+fund=1 text+account=4 text+body=4 text+fact=6) no_item_suggestion=0 unlinked=310 (no_items=12 no_candidate=283 two_or_more=4 thin_text=11) video=0 held=0 would_link=55.8%
+year=2015 meetings=58 read=47 votes=776 linked_before=355 no_item_ruled=0 new_link=137 (consent_section=0 amount=34 case_number=22 text=81) confirmed=242 unconfirmed=31 (manual=1) contradicted=55 (manual=0) consent_differs=27 (manual=0 items=305) suggestion=31 (cited_number=5 text+order=2 text+series=1 text+account=2 text+body=2 text+fact=19) no_item_suggestion=0 unlinked=253 (no_items=38 no_candidate=213 two_or_more=1 no_consent_items=1) video=0 held=0 would_link=63.4%
+year=2016 meetings=53 read=45 votes=664 linked_before=319 no_item_ruled=1 new_link=144 (consent_section=0 amount=57 case_number=23 text=64) confirmed=210 unconfirmed=38 (manual=0) contradicted=44 (manual=0) consent_differs=27 (manual=0 items=233) suggestion=56 (cited_number=7 text+series=18 text+account=2 text+body=1 text+fact=28) no_item_suggestion=1 unlinked=143 (no_items=23 no_candidate=102 two_or_more=10 thin_text=6 series_differs=2) video=0 held=2 would_link=69.7%
+year=2017 meetings=58 read=48 votes=579 linked_before=272 no_item_ruled=1 new_link=126 (consent_section=0 amount=46 case_number=18 text=62) confirmed=171 unconfirmed=22 (manual=2) contradicted=43 (manual=0) consent_differs=36 (manual=0 items=345) suggestion=24 (cited_number=9 text+order=1 text+motion=1 text+account=1 text+body=4 text+fact=8) no_item_suggestion=2 unlinked=154 (no_items=10 no_candidate=139 two_or_more=2 thin_text=2 no_passage=1) video=0 held=0 would_link=68.7%
+year=2018 meetings=52 read=48 votes=544 linked_before=252 no_item_ruled=0 new_link=122 (consent_section=0 amount=40 case_number=32 text=50) confirmed=151 unconfirmed=44 (manual=1) contradicted=26 (manual=0) consent_differs=30 (manual=0 items=204) suggestion=19 (cited_number=1 text+series=1 text+body=2 text+fact=15) no_item_suggestion=4 unlinked=148 (role_unknown=1 no_unit=1 no_candidate=138 two_or_more=5 thin_text=2 no_passage=1) video=0 held=0 would_link=68.8%
+year=2019 meetings=56 read=46 votes=461 linked_before=207 no_item_ruled=1 new_link=119 (consent_section=0 amount=31 case_number=36 text=52) confirmed=135 unconfirmed=16 (manual=0) contradicted=24 (manual=0) consent_differs=32 (manual=0 items=263) suggestion=17 (cited_number=5 amount+fund=1 text+body=1 text+fact=10) no_item_suggestion=3 unlinked=114 (no_items=5 no_candidate=100 two_or_more=5 thin_text=4) video=0 held=0 would_link=70.7%
+year=2020 meetings=59 read=39 votes=438 linked_before=178 no_item_ruled=2 new_link=123 (consent_section=0 amount=18 case_number=51 text=54) confirmed=104 unconfirmed=20 (manual=4) contradicted=35 (manual=0) consent_differs=18 (manual=0 items=111) suggestion=35 (cited_number=17 text+order=1 text+series=1 text+fact=16) no_item_suggestion=3 unlinked=98 (no_items=11 no_candidate=84 two_or_more=2 no_passage=1) video=0 held=2 would_link=68.7%
+year=2021 meetings=54 read=38 votes=416 linked_before=231 no_item_ruled=2 new_link=102 (consent_section=0 amount=13 case_number=27 text=62) confirmed=141 unconfirmed=12 (manual=0) contradicted=50 (manual=0) consent_differs=28 (manual=0 items=236) suggestion=4 (text+motion=1 amount+fund=1 text+body=2) no_item_suggestion=11 unlinked=66 (no_items=39 no_candidate=25 thin_text=1 token_after_vote=1) video=0 held=0 would_link=80.0%
+year=2022 meetings=53 read=43 votes=440 linked_before=225 no_item_ruled=0 new_link=120 (consent_section=0 amount=40 case_number=22 text=58) confirmed=160 unconfirmed=10 (manual=0) contradicted=19 (manual=0) consent_differs=36 (manual=0 items=348) suggestion=6 (cited_number=2 text+order=1 text+body=1 text+fact=2) no_item_suggestion=2 unlinked=87 (no_items=15 no_candidate=65 two_or_more=5 thin_text=2) video=0 held=0 would_link=78.4%
+year=2023 meetings=27 read=7 votes=104 linked_before=42 no_item_ruled=0 new_link=17 (consent_section=0 amount=2 case_number=4 text=11) confirmed=29 unconfirmed=1 (manual=0) contradicted=4 (manual=0) consent_differs=8 (manual=0 items=135) suggestion=5 (amount+fund=1 text+fact=4) no_item_suggestion=0 unlinked=40 (no_items=20 no_candidate=20) video=0 held=0 would_link=56.7%
+year=2024 meetings=70 read=41 votes=440 linked_before=284 no_item_ruled=1 new_link=40 (consent_section=0 amount=9 case_number=14 text=17) confirmed=206 unconfirmed=20 (manual=0) contradicted=22 (manual=0) consent_differs=36 (manual=0 items=308) suggestion=13 (cited_number=4 text+motion=7 amount+fund=2) no_item_suggestion=4 unlinked=98 (no_items=21 no_candidate=71 two_or_more=6) video=0 held=0 would_link=73.6%
+year=2025 meetings=52 read=46 votes=410 linked_before=308 no_item_ruled=2 new_link=33 (consent_section=0 amount=5 case_number=10 text=18) confirmed=234 unconfirmed=15 (manual=0) contradicted=27 (manual=0) consent_differs=32 (manual=0 items=205) suggestion=14 (cited_number=2 text+fact=12) no_item_suggestion=1 unlinked=52 (no_candidate=50 thin_text=2) video=0 held=0 would_link=83.2%
+year=2026 meetings=89 read=36 votes=312 linked_before=268 no_item_ruled=1 new_link=4 (consent_section=0 amount=4 case_number=0 text=0) confirmed=198 unconfirmed=16 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=0 no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=87.2%
+total meetings=1067 read=783 votes=10107 linked_before=4464 no_item_ruled=22 new_link=2266 (consent_section=3 amount=618 case_number=502 text=1143) confirmed=2859 unconfirmed=466 (manual=12) contradicted=581 (manual=5) consent_differs=543 (manual=0 items=4901) suggestion=429 (cited_number=90 text+order=15 text+series=42 text+motion=21 amount+fund=11 text+account=21 text+body=52 text+fact=177) no_item_suggestion=77 unlinked=2864 (role_unknown=15 no_unit=3 no_items=326 no_candidate=2327 two_or_more=110 no_consent_items=7 consent_unit=1 thin_text=44 series_differs=2 token_after_vote=3 no_passage=20 no_cached_text=6) video=279 held=10 would_link=66.6%
+
+What changed, by state
+
+## m2b -> amount on, the five out of force votes 10107 10107 same ids True
+   suggestion -> new_link 618
+   new_link -> confirmed 16
+  proposals moved from one item to another: 0 {}
+## amount on, the five out of force -> in force votes 10107 10107 same ids True
+   unlinked -> suggestion 153
+   unconfirmed -> confirmed 54
+   unconfirmed -> contradicted 20
+   contradicted -> confirmed 2
+   unconfirmed -> consent_differs 2
+  proposals moved from one item to another: 9 {('text+order', 'text+fact', 'development'): 4, ('text+order', 'text+fact', 'held'): 4, ('text+order', 'text+motion', 'development'): 1}
+    dev 1778 6 contradicted text+order ['47'] -> confirmed text+motion ['33']
+    dev 1869 3 suggestion text+order ['30'] -> suggestion text+fact ['16']
+    dev 215 5 suggestion text+order ['14'] -> suggestion text+fact ['3']
+    dev 215 6 contradicted text+order ['7'] -> contradicted text+fact ['4']
+    dev 215 7 contradicted text+order ['7'] -> contradicted text+fact ['5']
+votes whose stored links differ between the m2b run and today: {('2026', ('passage_case_number',)): 10, ('2026', ('passage_text',)): 6}
+
+The two votes that go from unconfirmed to consent_differs are held votes with the daily matcher's consent links (37 and 106 differing items): a proposal by
+a rule that is off makes each a line an item in the queue, where it was one line a vote. That is the 143 by which the queue's per-item lines grow.
+
+Votes left to read, by year and split: the votes in the states suggestion, no_item_suggestion, unlinked, unconfirmed and contradicted.
+before: the M2b plan. amount: with amount switched on and the five rules not. all on: with the five rules switched on too, a link by one of
+them then being written (an existing link is never changed, so a vote it contradicts stays left). consent: the consent_differs votes, which are
+read item by item and are in no other column; the same in all three but for two held votes (above). Six votes of clip 2005, a meeting of 2026
+with no class (the listing the classes were made from does not hold it) and no cached text, are in no row.
+
+           development            held                   both                  consent
+year       before amount all on   before amount all on   before amount all on
+2008          215    168    151      220    193    181      435    361    332       39
+2009          141     88     77      285    219    188      426    307    265       27
+2010          144    124    115       77     57     57      221    181    172       24
+2011          264    244    238      159    143    135      423    387    373       23
+2012          216    204    186      148    144    132      364    348    318       22
+2013           87     86     83      224    208    185      311    294    268       21
+2014          278    266    257      156    151    141      434    417    398       37
+2015          202    183    162      204    189    185      406    372    347       27
+2016          156    120    118      183    162    133      339    282    251       27
+2017          142    114    110      154    136    121      296    250    231       35
+2018           92     86     84      190    156    140      282    242    224       30
+2019          146    125    112       60     50     50      206    175    162       32
+2020          147    133    118       62     58     57      209    191    175       18
+2021           90     84     77       71     64     62      161    148    139       28
+2022           92     61     60       74     65     61      166    126    121       36
+2023            8      8      7       44     42     38       52     50     45        8
+2024          102     97     85       68     64     63      170    161    148       36
+2025           63     59     46       54     53     51      117    112     97       31
+2026           50     46     46       19     19     17       69     65     63       40
+2008-2017    1845   1597   1497     1810   1602   1458     3655   3199   2955      282
+2018-2026     790    699    635      642    571    539     1432   1270   1174      259
+all          2635   2296   2132     2452   2173   1997     5087   4469   4129      541
+
+Votes the five rules propose for, by class of meeting (a confirmed link, a contradicted one and a suggestion together), a spent held meeting
+counting in no score:
+
+method                     tuning    held_out unspent      held_out spent     reserve unspent       reserve spent
+              2008-2017 2018-2026 2008-2017 2018-2026 2008-2017 2018-2026 2008-2017 2018-2026 2008-2017 2018-2026
+text+motion          12        15        24         0         2         0         1         0         0         0
+amount+fund           9         4         2         2         0         0         3         1         0         0
+text+account         14         0         4         0         1         0         7         0         0         0
+text+body            34        15        10         6         1         4        17         4        11         4
+text+fact            59        47        25         0        24         8        13         5        14        11
