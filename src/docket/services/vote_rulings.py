@@ -30,8 +30,9 @@ candidates and neighbours for development rows only. `merge_readings` puts reade
 files together with reader C's readings of the rows they differ on, into one table; a row only one of
 the two read differs, the missing side empty, until C reads it. `write_rulings_file`
 writes that table as the Markdown rulings file of the year, one list line per row, in the three line forms
-below, which the operator approves by merging. `read_rulings` parses such a file, and `apply_rulings`
-writes what it says, behind the guards every writer of this repository has (dry run by default, the
+below, which the operator approves by merging; its head names the hash of the conventions the rows were
+read under, which the caller states, since the file is revised between batches. `read_rulings` parses such
+a file, and `apply_rulings` writes what it says, behind the guards every writer of this repository has (dry run by default, the
 expected count, a save file opened with "x", one statement per kind whose row count is checked, a
 rollback on a mismatch, `nothing to do` the second time). `check_rulings` is the heading-links check
 with the rulings' counts added, and `page_data` writes the try-it page's data files and prints no row.
@@ -190,6 +191,7 @@ _REPLACES_RE = re.compile(r"^replaces link (\d+)\b")
 _UNSURE_RE = re.compile(r"\bunsure\b", re.IGNORECASE)
 _SPACE_RE = re.compile(r"\s+")
 _DIGITS_RE = re.compile(r"^\d+$")
+_SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
 def _flat(text: str | None) -> str:
@@ -1006,20 +1008,40 @@ def table_beside(merged: Path) -> Path | None:
     return sheet_paths(parents[3], year, split)[1]
 
 
-def write_rulings_file(merged: Path, out: Path, *, held: bool, table: Path | None = None) -> dict:
+def _read_under(conventions_sha256: Sequence[str] | None) -> str:
+    """The head's words after the conventions file's path, for the hashes given (`write_rulings_file`)."""
+    if not conventions_sha256:
+        live = _sha256(CONVENTIONS) if CONVENTIONS.is_file() else "unknown"
+        return f"(sha256 `{live}`, as the file stands when this file was written)"
+    for digest in conventions_sha256:
+        if not _SHA256_RE.fullmatch(digest):
+            raise ValueError(f"the conventions sha256 {digest!r} is not a full digest (64 lower-case hex digits)")
+    named = "at sha256 " + ", ".join(f"`{digest}`" for digest in conventions_sha256)
+    if len(conventions_sha256) > 1:
+        named += " (the batches were read under the text in force when each began)"
+    return named
+
+
+def write_rulings_file(merged: Path, out: Path, *, held: bool, table: Path | None = None,
+                       conventions_sha256: Sequence[str] | None = None) -> dict:
     """Write the per-year rulings file from a merged table; return `{"path", "lines", "items", "none",
     "consent_items", "year", "sha256"}`, the hash that of the merged table.
 
     The head says the year, the split, how the file was made (the merged table and its hash, the
     conventions and their hash), the three line forms and that the operator's approval by merging is
-    what makes the lines rulings. Every row of the merged table becomes one line, in the table's
+    what makes the lines rulings. `conventions_sha256` is the hash of the conventions the rows were read
+    under, or, when they were revised between the batches, each hash in order: a reader read the file as it
+    stood when the reader began, which the file at writing need not be. None names the live file's hash and
+    says it is that. Every row of the merged table becomes one line, in the table's
     order. A `none` row's reason is `procedural` when its role is `procedural`, else `off_agenda`;
     its agenda quotation, when not the word `none`, goes into the note. A `yes`/`no` row (a row that
     asked about one item) is a `consent item <N>` line, N and the side from the keyed table, `table`
     or, when None, the one beside the merged table by the run's layout (`table_beside`). Raises
     ValueError when the rows' meeting dates span two years, when a `yes`/`no` row has no keyed table
-    or no row in it, or when the table's row names another vote.
+    or no row in it, when the table's row names another vote, or when a hash given is not a full
+    lower-case digest.
     """
+    read_under = _read_under(conventions_sha256)
     rows = read_merged(merged)
     keyed: dict[int, dict] | None = None
     found = None
@@ -1045,7 +1067,6 @@ def write_rulings_file(merged: Path, out: Path, *, held: bool, table: Path | Non
         raise ValueError(f"{merged}: the rows are of {len(years)} years ({', '.join(years)}), not one")
     year = years[0]
     digest = _sha256(merged)
-    conventions = _sha256(CONVENTIONS) if CONVENTIONS.is_file() else "unknown"
     which = "held meetings" if held else "development meetings"
     lines = [
         f"# Birmingham vote rulings, {year}: {which}",
@@ -1053,7 +1074,7 @@ def write_rulings_file(merged: Path, out: Path, *, held: bool, table: Path | Non
         f"The rulings of the {year} votes of Birmingham's {which} that plan `birmingham-vote-rulings` reads: "
         "each vote was read blind by two independent readers of two models, and by a third where the two "
         "differed, under `docs/research/2027-01-01-vote-links-finish/conventions.txt` "
-        f"(sha256 `{conventions}`). This file was written by `scripts/vote_rulings.py file` on {_now()} from "
+        f"{read_under}. This file was written by `scripts/vote_rulings.py file` on {_now()} from "
         f"the merged table `{Path(merged).name}` (sha256 `{digest}`), {len(rows)} rows. A line's note says "
         "`readers differed` where the third reader settled it and `unsure` where a reader was.",
         "",
