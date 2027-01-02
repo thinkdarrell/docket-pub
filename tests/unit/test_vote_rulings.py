@@ -522,7 +522,8 @@ def test_a_yes_no_row_is_a_consent_item_line_naming_the_item_the_keyed_table_say
     with pytest.raises(ValueError, match="row 1 answers yes about one item and no keyed table says which"):
         s.write_rulings_file(elsewhere, tmp_path / "x.md", held=False)
     given = s.write_rulings_file(elsewhere, tmp_path / "given.md", held=True, table=table)
-    assert given["consent_items"] == 2 and (tmp_path / "given.md").read_text(encoding="utf-8").count("| consent item ") == 2
+    given_lines = [line for line in (tmp_path / "given.md").read_text(encoding="utf-8").splitlines() if line.startswith("- vote ")]
+    assert given["consent_items"] == 2 and sum("| consent item " in line for line in given_lines) == 2
     # A table whose row is another vote's is refused.
     other = tmp_path / "other-rows.tsv"
     other.write_text(TABLE_HEADER + f"\n1\t{KEY1}\t\t{CLIP}\t2024-01-02\t1\t12\t\t\t\tlinks\n", encoding="utf-8")

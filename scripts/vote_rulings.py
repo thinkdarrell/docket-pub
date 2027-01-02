@@ -57,20 +57,29 @@ third: with A=<n> with B=<n> neither=<n>`` and writes the table; a differing row
 ``unsettled rows: <n, n, ...>``, writes nothing and exits 2. ``--table`` fills the ``id`` column from the
 keyed table.
 
-    python scripts/vote_rulings.py file --merged merged.tsv --out docs/runbooks/birmingham-vote-rulings/2023.md [--held]
+    python scripts/vote_rulings.py file --merged merged.tsv --out docs/runbooks/birmingham-vote-rulings/2023.md [--held] [--table ROWS.tsv]
 
-``file`` writes the year's rulings file in the two line forms and prints ``wrote <path>: lines=<n> item=<a>
-none=<b> merged sha256=<hash>``.
+``file`` writes the year's rulings file in the three line forms (``item <N>``, ``none``, and ``consent item <N> |
+yes|no`` for a row that asked about one item, several of which may stand beside one ``item`` or ``none`` line
+of the same vote) and prints ``wrote <path>: lines=<n> item=<a> none=<b> consent item=<c> merged
+sha256=<hash>``. The printed number of a yes/no row is the keyed table's ``asks`` (the merged table does not
+carry it): ``--table`` names the table, and without it the one beside the merged table by the run's layout
+is read (``RUN/readings/<year>/<split>/<file>`` to ``RUN/sheets/<year>-<split>-rows.tsv``); a yes/no row no
+table explains is refused (exit 2).
 
     python scripts/vote_rulings.py apply --city birmingham --rulings FILE --cache RUN/cache
     python scripts/vote_rulings.py apply --city birmingham --rulings FILE --cache RUN/cache --expect N --save FILE --yes
 
 ``apply`` prints one line per ruling, ``<key>: <state>`` (``would link``, ``would mark``, ``left alone: has an
 active link``, ``left alone: marked <reason>``, ``not found: <why>``, ``refused: twin clip``; after a write
-the first two read ``linked`` and ``marked``), then ``would link=<n> would mark=<n> would hide=<n>[
-expected=<N>]`` and one of ``nothing written; --yes writes``, ``linked=<n> marked=<n> hidden=<n>
-saved=<path>``, ``nothing to do``, or ``refused: ...`` on stderr. Without ``--yes`` it is a dry run in a
-transaction declared read-only; ``--yes`` needs ``--expect`` and ``--save``.
+the first two read ``linked`` and ``marked``), for a consent-item line ``<key> consent item <N>: <state>``
+(``confirmed``, ``would link``, ``would hide``, ``left alone: manual link``; after a write ``linked`` and
+``hidden``), then ``would link=<n> would mark=<n> would hide=<n> confirmed=<n>[ expected=<N>]`` and one of
+``nothing written; --yes writes``, ``linked=<n> marked=<n> hidden=<n> saved=<path>``, ``nothing to do``, or
+``refused: ...`` on stderr. ``--expect`` is the count of lines that would write: ``would link`` + ``would
+mark`` + the consent-item links that would be hidden (the hide a ``replaces link`` note asks for goes with
+its line's link and is not counted). Without ``--yes`` it is a dry run in a transaction declared read-only;
+``--yes`` needs ``--expect`` and ``--save``.
 
     python scripts/vote_rulings.py check --city birmingham [--by-year]
     python scripts/vote_rulings.py page --run RUN --city birmingham --out docs/research/2027-01-01-vote-links-finish/try-it/data
@@ -174,9 +183,9 @@ def _merge(args) -> int:
 
 
 def _file(args) -> int:
-    result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held)
+    result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held, table=args.table)
     print(f"wrote {result['path']}: lines={result['lines']} item={result['items']} none={result['none']} "
-          f"merged sha256={result['sha256']}")
+          f"consent item={result['consent_items']} merged sha256={result['sha256']}")
     return 0
 
 
@@ -196,14 +205,17 @@ def _apply(args, rulings: list[dict]) -> int:
         said = state["state"]
         if written:
             said = said.replace(vote_rulings.WOULD_LINK, vote_rulings.LINKED, 1).replace(
-                vote_rulings.WOULD_MARK, vote_rulings.MARKED, 1)
-        lines.append(f"{state['key']}: {said}")
+                vote_rulings.WOULD_MARK, vote_rulings.MARKED, 1).replace(vote_rulings.WOULD_HIDE, vote_rulings.HIDDEN, 1)
+        name = state["key"]
+        if state["kind"] == vote_rulings.CONSENT_ITEM:     # several lines may share a key: name the item asked about
+            name += f" consent item {state['item']}"
+        lines.append(f"{name}: {said}")
     lines += [f"warning: {warning}" for warning in result["warnings"]]
     if result["outcome"] == NOTHING_TO_DO:
         print("\n".join([*lines, "nothing to do"]))
         return 0
-    lines.append(f"would link={result['would_link']} would mark={result['would_mark']} would hide={result['would_hide']}"
-                 + ("" if args.expect is None else f" expected={args.expect}"))
+    lines.append(f"would link={result['would_link']} would mark={result['would_mark']} would hide={result['would_hide']} "
+                 f"confirmed={result['confirmed']}" + ("" if args.expect is None else f" expected={args.expect}"))
     if result["outcome"] == NOT_AS_EXPECTED:
         print("\n".join(lines), flush=True)
         print("refused: the count is not the one expected; nothing written", file=sys.stderr)
@@ -280,6 +292,9 @@ def main(argv: list[str] | None = None) -> int:
     filed.add_argument("--merged", required=True, type=Path, metavar="FILE")
     filed.add_argument("--out", required=True, type=Path, metavar="FILE")
     filed.add_argument("--held", action="store_true", help="the rows are of held meetings")
+    filed.add_argument("--table", type=Path, default=None, metavar="FILE",
+                       help="the keyed table, which says which item a yes/no row asked about; by default the one "
+                            "beside the merged table by the run's layout (RUN/sheets/<year>-<split>-rows.tsv)")
 
     apply = commands.add_parser("apply", help="write approved rulings as manual links and marks; a dry run without --yes")
     apply.add_argument("--city", required=True, help="municipality slug")
