@@ -127,7 +127,11 @@ The answer: which item
     begins `consent vote;`. Answer none only where no listed item is among the matters that vote
     adopted, and say so in the note.
 
-A row that asks about one item (the vote is the consent agenda's; drawn for the score's sample only)
+A row that asks about one item (`Asks: item N`)
+  Such a row is drawn in a year batch for a vote whose consent-agenda links differ from what the rules
+  propose (one row per item that differs; the vote is usually the consent agenda's own, and is sometimes
+  another vote that carries consent links), and in the score's sample. Whichever the vote, the question
+  is whether that item's document was among the matters the vote adopted.
   yes: the item's document is among the matters the consent agenda's vote adopted. The minutes print
   the consent resolutions before that vote's tally; the item's own words (party, address, amount, case
   number) stand there, in the stretch between the tally before the consent vote (or the head of the
@@ -177,8 +181,10 @@ What differs from the conventions of plan birmingham-vote-linking-fixes
      text.
   6. Held meetings are read whole: every vote of the meeting has a row, linked by a rule or not, and
      the sheet shows nothing of that. A reader of development meetings opens no path that holds `held`.
-  7. The `yes`/`no` rows about one item of the consent agenda's vote are drawn only for the score's
-     sample of consent links (the held-out measurement), not for the year batches; their rule is the
-     fixes plan's, kept below unchanged.
+  7. The `yes`/`no` rows about one item are drawn in the year batches for the items on which the
+     consent-agenda links and the rules' proposal differ, and for the score's sample of consent links;
+     their rule is the fixes plan's, kept above unchanged, and the vote may be any vote that carries
+     consent links (changed by the directing session on 2027-01-02, before the first row was read,
+     after the rematch's dry run showed 541 such votes; the hash below is of the file as changed).
   8. The key names the vote; the sheet prints no vote id.
   Nothing else of the fixes plan's rules for an answer is changed.

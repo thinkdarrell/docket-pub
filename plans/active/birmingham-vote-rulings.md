@@ -152,6 +152,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: a `refused` line is a fault of the removal, never a result (`skills/plan-execute/SKILL.md`); M2b did the same with `m2.json` of the rematch.
   Date/Author: 2027-01-01, the M5 session (Claude).
 
+- Decision: The conventions file is revised once more before the first row is read, on 2027-01-02: a row that asks about one item (`Asks: item N`) is drawn in a year batch for every item on which a vote's consent-agenda links and the rules' proposal differ (the rematch plan's M2b), and the vote may be any vote carrying consent links, not only the consent agenda's own; the head of that section and item 7 at the foot say so. New sha256 `9f85b31ea471a04cd78bdf589882dc137a8c66c76c9852474f561ac73b6d6750`; the earlier hash (`129e3b6e…`) is the file no row was read under either.
+  Rationale: The M5 sheets session found the file's words untrue since M2b (per-item rows in year batches; 86 non-consent votes carry consent links). A reader must read the rule as it applies; a hash recorded before the first reading keeps the rule fixed for the batch.
+  Date/Author: 2027-01-02, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
