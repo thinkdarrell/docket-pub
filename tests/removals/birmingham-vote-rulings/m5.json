@@ -524,8 +524,80 @@
     {
       "label": "line form: script: file passes --table",
       "file": "scripts/vote_rulings.py",
-      "find": "    result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held, table=args.table)\n",
-      "replace": "    result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held)\n"
+      "find": "args.out, held=args.held, table=args.table,\n",
+      "replace": "args.out, held=args.held,\n"
+    },
+    {
+      "label": "conventions hash: the head names the hash given, not the live file's",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if not conventions_sha256:\n",
+      "replace": "    if True:\n"
+    },
+    {
+      "label": "conventions hash: every hash given is named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "\", \".join(f\"`{digest}`\" for digest in conventions_sha256)\n",
+      "replace": "\", \".join(f\"`{digest}`\" for digest in conventions_sha256[:1])\n"
+    },
+    {
+      "label": "conventions hash: the hashes are named in the order given",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "for digest in conventions_sha256)\n    if len",
+      "replace": "for digest in sorted(conventions_sha256))\n    if len"
+    },
+    {
+      "label": "conventions hash: with several hashes the head says each batch was read under the text in force when it began",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        named += \" (the batches were read under the text in force when each began)\"\n",
+      "replace": "        named += \"\"\n"
+    },
+    {
+      "label": "conventions hash: with one hash the head says nothing of batches",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    if len(conventions_sha256) > 1:\n",
+      "replace": "    if conventions_sha256:\n"
+    },
+    {
+      "label": "conventions hash: with none given the head says the hash is the live file's at writing",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": ", as the file stands when this file was written)\"\n",
+      "replace": ")\"\n"
+    },
+    {
+      "label": "conventions hash: with none given the head names the live file's hash",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        live = _sha256(CONVENTIONS) if CONVENTIONS.is_file() else \"unknown\"\n",
+      "replace": "        live = \"unknown\"\n"
+    },
+    {
+      "label": "conventions hash: a malformed digest is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if not _SHA256_RE.fullmatch(digest):\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "conventions hash: a digest too long is refused",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if not _SHA256_RE.fullmatch(digest):\n",
+      "replace": "        if not _SHA256_RE.match(digest):\n"
+    },
+    {
+      "label": "conventions hash: a digest is 64 digits, not a prefix",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "_SHA256_RE = re.compile(r\"[0-9a-f]{64}\")\n",
+      "replace": "_SHA256_RE = re.compile(r\"[0-9a-f]{8,64}\")\n"
+    },
+    {
+      "label": "conventions hash: script: file passes --conventions-sha256",
+      "file": "scripts/vote_rulings.py",
+      "find": "conventions_sha256=args.conventions_sha256)\n",
+      "replace": "conventions_sha256=None)\n"
+    },
+    {
+      "label": "conventions hash: script: the option takes several, commas between",
+      "file": "scripts/vote_rulings.py",
+      "find": "type=lambda word: word.split(\",\"), default=None",
+      "replace": "type=lambda word: [word], default=None"
     }
   ]
 }

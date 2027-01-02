@@ -57,7 +57,7 @@ third: with A=<n> with B=<n> neither=<n>`` and writes the table; a differing row
 ``unsettled rows: <n, n, ...>``, writes nothing and exits 2. ``--table`` fills the ``id`` column from the
 keyed table.
 
-    python scripts/vote_rulings.py file --merged merged.tsv --out docs/runbooks/birmingham-vote-rulings/2023.md [--held] [--table ROWS.tsv]
+    python scripts/vote_rulings.py file --merged merged.tsv --out docs/runbooks/birmingham-vote-rulings/2023.md [--held] [--table ROWS.tsv] [--conventions-sha256 HEX[,HEX...]]
 
 ``file`` writes the year's rulings file in the three line forms (``item <N>``, ``none``, and ``consent item <N> |
 yes|no`` for a row that asked about one item, several of which may stand beside one ``item`` or ``none`` line
@@ -65,7 +65,10 @@ of the same vote) and prints ``wrote <path>: lines=<n> item=<a> none=<b> consent
 sha256=<hash>``. The printed number of a yes/no row is the keyed table's ``asks`` (the merged table does not
 carry it): ``--table`` names the table, and without it the one beside the merged table by the run's layout
 is read (``RUN/readings/<year>/<split>/<file>`` to ``RUN/sheets/<year>-<split>-rows.tsv``); a yes/no row no
-table explains is refused (exit 2).
+table explains is refused (exit 2). ``--conventions-sha256`` is the sha256 of the conventions the rows were
+read under, which the head names; when the conventions were revised between the batches, every hash, in
+order, with commas between. Each is a full digest (64 lower-case hex digits), or exit 2. Without the option
+the head names the hash of the conventions file as it stands at writing, and says so.
 
     python scripts/vote_rulings.py apply --city birmingham --rulings FILE --cache RUN/cache
     python scripts/vote_rulings.py apply --city birmingham --rulings FILE --cache RUN/cache --expect N --save FILE --yes
@@ -183,7 +186,8 @@ def _merge(args) -> int:
 
 
 def _file(args) -> int:
-    result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held, table=args.table)
+    result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held, table=args.table,
+                                             conventions_sha256=args.conventions_sha256)
     print(f"wrote {result['path']}: lines={result['lines']} item={result['items']} none={result['none']} "
           f"consent item={result['consent_items']} merged sha256={result['sha256']}")
     return 0
@@ -295,6 +299,9 @@ def main(argv: list[str] | None = None) -> int:
     filed.add_argument("--table", type=Path, default=None, metavar="FILE",
                        help="the keyed table, which says which item a yes/no row asked about; by default the one "
                             "beside the merged table by the run's layout (RUN/sheets/<year>-<split>-rows.tsv)")
+    filed.add_argument("--conventions-sha256", type=lambda word: word.split(","), default=None, metavar="HEX,...",
+                       help="the sha256 of the conventions the rows were read under, or every one, in order, when they were "
+                            "revised between the batches; by default the live file's, and the head says so")
 
     apply = commands.add_parser("apply", help="write approved rulings as manual links and marks; a dry run without --yes")
     apply.add_argument("--city", required=True, help="municipality slug")
