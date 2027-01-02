@@ -50,7 +50,7 @@ Development and held are the meeting classes of `meeting-classes.tsv`; a held ba
 | 2026 | development | 2026-dev-6 | A | Fable | 40 of 40 | 1 | kept | Reader-A-2026-dev-6.txt | 2027-01-02 01:15 |
 | 2026 | development | 2026-dev-6 | B | Opus | 40 | 1 | kept | Reader-B-opus-2026-dev-6.txt | 2027-01-02 01:15 |
 | 2026 | development | 2026-dev-6b | A | Sonnet | 1 | 0 | row 201 read again under the current conventions | Reader-A-sonnet-2026-dev-6b-row-201.txt | 2027-01-02 02:29 |
-| 2026 | development | 2026-dev-6b | B | Opus | running |  | row 201 read again (running) | Reader-B-opus-2026-dev-6b-row-201.txt | 2027-01-02 02:29 |
+| 2026 | development | 2026-dev-6b | B | Opus | 1 | 0 | row 201 read again under the current conventions | Reader-B-opus-2026-dev-6b-row-201.txt | 2027-01-02 02:29 |
 | 2026 | development | 2026-dev-7 | A | Fable | 47 of 47 | 0 | kept | Reader-A-2026-dev-7.txt | 2027-01-02 01:17 |
 | 2026 | development | 2026-dev-7 | B | Opus | 47 of 47 | 1 | kept | Reader-B-opus-2026-dev-7.txt | 2027-01-02 01:17 |
 | 2026 | development | 2026-dev-8 | A | Fable | 20 of 20 | 0 | kept | Reader-A-2026-dev-8.txt | 2027-01-02 01:17 |
@@ -181,29 +181,43 @@ Development and held are the meeting classes of `meeting-classes.tsv`; a held ba
 | 2020 | held | 2020-held-5 | B | Opus | 20 | 2 | kept | Reader-B-opus-2020-held-5.txt | 2027-01-02 02:06 |
 | 2019 | development | 2019-dev-1 | A | Fable | 7 of 33 |  | stopped by the model's allowance; the rows it wrote are kept on its call log alone, the rest read as the b batches | Reader-A-2019-dev-1.txt | 2027-01-02 02:16 |
 | 2019 | development | 2019-dev-1 | B | Opus | 33 of 33 | 0 | kept | Reader-B-opus-2019-dev-1.txt | 2027-01-02 02:16 |
-| 2019 | development | 2019-dev-1b | A | Sonnet | running |  | the rows an earlier reader left unread (running) | Reader-A-sonnet-2019-dev-1b.txt | 2027-01-02 02:28 |
+| 2019 | development | 2019-dev-1b | A | Sonnet | 26 of 26 | 0 | the rows an earlier reader left unread | Reader-A-sonnet-2019-dev-1b.txt | 2027-01-02 02:28 |
 | 2019 | development | 2019-dev-2 | A | Fable | 12 of 40 |  | stopped by the model's allowance; the rows it wrote are kept on its call log alone, the rest read as the b batches | Reader-A-2019-dev-2.txt | 2027-01-02 02:16 |
 | 2019 | development | 2019-dev-2 | B | Opus | 40 | 0 | kept | Reader-B-opus-2019-dev-2.txt | 2027-01-02 02:16 |
-| 2019 | development | 2019-dev-2b | A | Sonnet | running |  | the rows an earlier reader left unread (running) | Reader-A-sonnet-2019-dev-2b.txt | 2027-01-02 02:28 |
+| 2019 | development | 2019-dev-2b | A | Sonnet | 28 of 28 | 1 | the rows an earlier reader left unread | Reader-A-sonnet-2019-dev-2b.txt | 2027-01-02 02:28 |
 | 2019 | development | 2019-dev-3 | A | Fable | 13 of 37 |  | stopped by the model's allowance; the rows it wrote are kept on its call log alone, the rest read as the b batches | Reader-A-2019-dev-3.txt | 2027-01-02 02:16 |
 | 2019 | development | 2019-dev-3 | B | Opus | 37 of 37 | 2 | kept | Reader-B-opus-2019-dev-3.txt | 2027-01-02 02:16 |
-| 2019 | development | 2019-dev-3b | A | Sonnet | running |  | the rows an earlier reader left unread (running) | Reader-A-sonnet-2019-dev-3b.txt | 2027-01-02 02:28 |
+| 2019 | development | 2019-dev-3b | A | Sonnet | 32 of 32 | 1 | the rows an earlier reader left unread | Reader-A-sonnet-2019-dev-3b.txt | 2027-01-02 02:28 |
 | 2019 | development | 2019-dev-4 | A | Fable | 23 of 31 |  | stopped by the model's allowance; the rows it wrote are kept on its call log alone, the rest read as the b batches | Reader-A-2019-dev-4.txt | 2027-01-02 02:16 |
 | 2019 | development | 2019-dev-4 | B | Opus | 31 | 1 | kept | Reader-B-opus-2019-dev-4.txt | 2027-01-02 02:16 |
+| 2019 | development | 2019-dev-c1 | C | Opus | 5 of 5 | 1 | kept | Reader-C-opus-2019-dev-rows-46-49-98.txt | 2027-01-02 02:35 |
 | 2019 | held | 2019-held-1 | A | Fable | 6 of 34 |  | stopped by the model's allowance; the rows it wrote are kept on its call log alone, the rest read as the b batches | Reader-A-2019-held-1.txt | 2027-01-02 02:16 |
 | 2019 | held | 2019-held-1 | B | Opus | 34 of 34 | 0 | kept | Reader-B-opus-2019-held-1.txt | 2027-01-02 02:16 |
+| 2019 | held | 2019-held-1b | A | Sonnet | 28 of 28 | 0 | kept but for the rows lifted (item list seen cut short) | Reader-A-sonnet-2019-held-1b.txt | 2027-01-02 02:35 |
+| 2019 | held | 2019-held-1c | A | Sonnet | 3 | 0 | rows read again: the first reader had seen the item list cut short | Reader-A-sonnet-2019-held-1c-rows-32-34.txt | 2027-01-02 02:42 |
 | 2019 | held | 2019-held-2 | A | Fable | 0 of 34 |  | stopped by the model's allowance; the rows it wrote are kept on its call log alone, the rest read as the b batches | Reader-A-2019-held-2.txt | 2027-01-02 02:16 |
 | 2019 | held | 2019-held-2 | B | Opus | 34 of 34 | 3 | kept | Reader-B-opus-2019-held-2.txt | 2027-01-02 02:16 |
+| 2019 | held | 2019-held-2b | A | Sonnet | 34 of 34 | 3 | the rows an earlier reader left unread | Reader-A-sonnet-2019-held-2b.txt | 2027-01-02 02:35 |
 | 2019 | held | 2019-held-3 | A | Fable | 13 of 30 |  | stopped by the model's allowance; the rows it wrote are kept on its call log alone, the rest read as the b batches | Reader-A-2019-held-3.txt | 2027-01-02 02:16 |
 | 2019 | held | 2019-held-3 | B | Opus | 30 of 30 | 0 | kept | Reader-B-opus-2019-held-3.txt | 2027-01-02 02:16 |
+| 2019 | held | 2019-held-3b | A | Sonnet | 25 of 25 | 0 | the rows an earlier reader left unread | Reader-A-sonnet-2019-held-3b.txt | 2027-01-02 02:35 |
 | 2019 | held | 2019-held-4 | A | Fable | 11 of 39 |  | stopped by the model's allowance; the rows it wrote are kept on its call log alone, the rest read as the b batches | Reader-A-2019-held-4.txt | 2027-01-02 02:16 |
 | 2019 | held | 2019-held-4 | B | Opus | 39 | 0 | kept | Reader-B-opus-2019-held-4.txt | 2027-01-02 02:16 |
+| 2019 | held | 2019-held-4b | A | Sonnet | 28 of 28 | 0 | the rows an earlier reader left unread | Reader-A-sonnet-2019-held-4b.txt | 2027-01-02 02:35 |
 | 2019 | held | 2019-held-5 | A | Fable | 8 of 16 |  | stopped by the model's allowance; the rows it wrote are kept on its call log alone, the rest read as the b batches | Reader-A-2019-held-5.txt | 2027-01-02 02:16 |
 | 2019 | held | 2019-held-5 | B | Opus | 16 of 16 | 0 | kept | Reader-B-opus-2019-held-5.txt | 2027-01-02 02:16 |
-| 2018 | development | 2018-dev-1 | B | Opus | running |  | running | Reader-B-opus-2018-dev-1.txt | 2027-01-02 02:29 |
-| 2018 | development | 2018-dev-2 | B | Opus | running |  | running | Reader-B-opus-2018-dev-2.txt | 2027-01-02 02:29 |
-| 2018 | held | 2018-held-1 | B | Opus | running |  | running | Reader-B-opus-2018-held-1.txt | 2027-01-02 02:29 |
-| 2018 | held | 2018-held-2 | B | Opus | running |  | running | Reader-B-opus-2018-held-2.txt | 2027-01-02 02:29 |
-| 2018 | held | 2018-held-3 | B | Opus | running |  | running | Reader-B-opus-2018-held-3.txt | 2027-01-02 02:29 |
-| 2018 | held | 2018-held-4 | B | Opus | running |  | running | Reader-B-opus-2018-held-4.txt | 2027-01-02 02:29 |
-| 2018 | held | 2018-held-5 | B | Opus | running |  | running | Reader-B-opus-2018-held-5.txt | 2027-01-02 02:29 |
+| 2018 | development | 2018-dev-1 | A | Sonnet | 40 | 0 | kept | Reader-A-sonnet-2018-dev-1.txt | 2027-01-02 02:35 |
+| 2018 | development | 2018-dev-1 | B | Opus | 40 of 40 | 0 | kept | Reader-B-opus-2018-dev-1.txt | 2027-01-02 02:29 |
+| 2018 | development | 2018-dev-2 | A | Sonnet | 51 | 0 | kept | Reader-A-sonnet-2018-dev-2.txt | 2027-01-02 02:35 |
+| 2018 | development | 2018-dev-2 | B | Opus | 51 of 51 | 0 | kept | Reader-B-opus-2018-dev-2.txt | 2027-01-02 02:29 |
+| 2018 | held | 2018-held-1 | A | Sonnet | 34 of 34 | 4 | kept | Reader-A-sonnet-2018-held-1.txt | 2027-01-02 02:35 |
+| 2018 | held | 2018-held-1 | B | Opus | 34 of 34 | 4 | kept | Reader-B-opus-2018-held-1.txt | 2027-01-02 02:29 |
+| 2018 | held | 2018-held-2 | A | Sonnet | 35 of 35 | 1 | kept but for the rows lifted (item list seen cut short) | Reader-A-sonnet-2018-held-2.txt | 2027-01-02 02:35 |
+| 2018 | held | 2018-held-2 | B | Opus | 35 of 35 | 5 | kept | Reader-B-opus-2018-held-2.txt | 2027-01-02 02:29 |
+| 2018 | held | 2018-held-2b | A | Sonnet | 6 | 0 | rows read again: the first reader had seen the item list cut short | Reader-A-sonnet-2018-held-2b.txt | 2027-01-02 02:41 |
+| 2018 | held | 2018-held-3 | A | Sonnet | 36 of 36 | 0 | kept | Reader-A-sonnet-2018-held-3.txt | 2027-01-02 02:35 |
+| 2018 | held | 2018-held-3 | B | Opus | 36 | 0 | kept | Reader-B-opus-2018-held-3.txt | 2027-01-02 02:29 |
+| 2018 | held | 2018-held-4 | A | Sonnet | 39 | 0 | kept | Reader-A-sonnet-2018-held-4.txt | 2027-01-02 02:35 |
+| 2018 | held | 2018-held-4 | B | Opus | 39 of 39 | 2 | kept | Reader-B-opus-2018-held-4.txt | 2027-01-02 02:29 |
+| 2018 | held | 2018-held-5 | A | Sonnet | 46 | 1 | kept | Reader-A-sonnet-2018-held-5.txt | 2027-01-02 02:35 |
+| 2018 | held | 2018-held-5 | B | Opus | 46 of 46 | 3 | kept | Reader-B-opus-2018-held-5.txt | 2027-01-02 02:29 |

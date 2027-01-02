@@ -1,5 +1,5 @@
 {
- "page_version": "v0.8, 2027-01-02 02:30 UTC",
+ "page_version": "v0.9, 2027-01-02 02:43 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -208,7 +208,7 @@
   {
    "name": "Step 5: rulings, year by year",
    "state": "running",
-   "note": "Aids, sheet/merge/file/apply/check/page commands, migration 055, the conventions and the per-item line form all done. Seven years read twice, blind: 2023, 2026, 2025, 2024, 2022, 2021, 2020, and both consent samples. 2019 and 2018 under way; 2017 to 2008 to come. The first rulings files appear below once one last fix to their heading lands (which version of the readers' conventions each year was read under)."
+   "note": "Nine years read twice, blind, and merged: 2018 to 2026, and both consent samples. The reading pauses there: a scoring tool comes next, then a pass over the matching rules with what these readings show, so that fewer votes of 2017 to 2008 are left to read. The first rulings files appear below once one last fix to their heading lands (which version of the readers' conventions each year was read under)."
   },
   {
    "name": "Stand-in database",
@@ -1302,25 +1302,37 @@
    {
     "year": "2019",
     "development": {
-     "rows": 141
+     "rows": 141,
+     "agree": 136,
+     "differed": 5,
+     "unsure": 4
     },
     "held": {
-     "rows": 153
+     "rows": 153,
+     "agree": 153,
+     "differed": 0,
+     "unsure": 5
     },
-    "state": "second readings done; 93 rows first-read before the model change, 201 to go"
+    "state": "read"
    },
    {
     "year": "2018",
     "development": {
-     "rows": 91
+     "rows": 91,
+     "agree": 91,
+     "differed": 0,
+     "unsure": 0
     },
     "held": {
-     "rows": 190
+     "rows": 190,
+     "agree": 190,
+     "differed": 0,
+     "unsure": 14
     },
-    "state": "being read (second reader)"
+    "state": "read"
    }
   ],
-  "rows_read_twice": 2696,
+  "rows_read_twice": 3271,
   "set_aside": "Sonnet second readings of 2023 and the consent sample (5 batches); Opus second readings that wrote 3 to 8 rows before the minutes (2025-held-5, 2022-held-1, 2022-held-3, 2021-held-5, 2021-held-6, 2021-dev-1); rows 3 and 4 of 2022-held-1's second re-read alone."
  }
 }

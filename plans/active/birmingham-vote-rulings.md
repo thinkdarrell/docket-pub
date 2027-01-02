@@ -232,6 +232,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: a link the rules already make is read only so that it can be scored, and 914 such votes of those years would be read twice for a check that takes 300. A vote the rules leave is read anyway for its ruling, so a link a later rule makes among them is always in the sealed set.
   Date/Author: 2027-01-02 02:37 UTC, the directing session (Claude).
 
+- Decision (an item list seen cut short): a row answered by a reader who had seen only the head of its meeting's item list is lifted and read again, as the row rule does for a row written before its minutes. A search of the list (`grep`) is not this: the brief allows a narrowing filter, and a search passes over the whole list. Every reader's `items.py` commands to 2027-01-02 02:42 UTC were looked at by program for a list cut by `head` and never shown whole; two kept batches have one, `2018-held-2` (rows 56 to 61, read again as `2018-held-2b`) and `2019-held-1b` (rows 32 to 34, as `2019-held-1c`). The other cut lists are of set-aside readings, of a list shorter than the cut, or of per-item rows, which ask about one named item. The rows were lifted without regard to whether reader B agreed on them. Launches from here ask that neither that list nor the tallies be cut.
+  Rationale: a reader who has not seen an item cannot answer it, and `none` is the answer such a reader gives; the check of quotations does not catch it.
+  Date/Author: 2027-01-02 02:42 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
