@@ -1,5 +1,5 @@
 {
- "page_version": "v1.3, 2027-01-02 05:28 UTC",
+ "page_version": "v1.4, 2027-01-02 05:46 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -208,7 +208,7 @@
   {
    "name": "Step 5: rulings, year by year",
    "state": "running",
-   "note": "Nine years, 2018 to 2026, are read twice and their eighteen files are ready for your approval: 3,059 rulings that would write 768 new links, mark 739 votes as having no item, and hide 2,140 wrong links (1,391 that a ruling replaces, 749 consent-agenda links on votes they do not belong to). Links made by hand, and rulings a reader was unsure of, are listed at each file's foot for you. Files: docs/runbooks/birmingham-vote-rulings/. The runbook to apply them, docs/runbooks/birmingham-vote-rulings.md, is written, and was rehearsed on the copy for 2024 with its undo. The scoring tool is done. A pass over the matching rules is under way, and the reading of 2017 to 2008 follows it."
+   "note": "Nine years, 2018 to 2026, are read twice and their eighteen files are ready for your approval: 3,059 rulings that would write 768 new links, mark 739 votes as having no item, and hide 2,140 wrong links (1,391 that a ruling replaces, 749 consent-agenda links on votes they do not belong to). Links made by hand, and rulings a reader was unsure of, are listed at each file's foot for you. Files: docs/runbooks/birmingham-vote-rulings/. The runbook to apply them, docs/runbooks/birmingham-vote-rulings.md, is written, and was rehearsed on the copy for 2024 with its undo. The method `amount` is switched on, and five new rules are written from what the readings showed; each only suggests until sealed readings have judged it. The reading of 2017 to 2008 began on 2 January at 05:45 UTC: 3,206 votes, each read twice."
   },
   {
    "name": "Stand-in database",
@@ -1381,6 +1381,106 @@
      "unsure": 14
     },
     "state": "read"
+   },
+   {
+    "year": "2017",
+    "development": {
+     "rows": 109
+    },
+    "held": {
+     "rows": 165
+    },
+    "state": "being read"
+   },
+   {
+    "year": "2016",
+    "development": {
+     "rows": 111
+    },
+    "held": {
+     "rows": 148
+    },
+    "state": "being read"
+   },
+   {
+    "year": "2015",
+    "development": {
+     "rows": 164
+    },
+    "held": {
+     "rows": 208
+    },
+    "state": "being read"
+   },
+   {
+    "year": "2014",
+    "development": {
+     "rows": 265
+    },
+    "held": {
+     "rows": 176
+    },
+    "state": "being read"
+   },
+   {
+    "year": "2013",
+    "development": {
+     "rows": 74
+    },
+    "held": {
+     "rows": 204
+    },
+    "state": "being read"
+   },
+   {
+    "year": "2012",
+    "development": {
+     "rows": 181
+    },
+    "held": {
+     "rows": 183
+    },
+    "state": "being read"
+   },
+   {
+    "year": "2011",
+    "development": {
+     "rows": 242
+    },
+    "held": {
+     "rows": 177
+    },
+    "state": "being read"
+   },
+   {
+    "year": "2010",
+    "development": {
+     "rows": 122
+    },
+    "held": {
+     "rows": 57
+    },
+    "state": "being read"
+   },
+   {
+    "year": "2009",
+    "development": {
+     "rows": 88
+    },
+    "held": {
+     "rows": 198
+    },
+    "state": "being read"
+   },
+   {
+    "year": "2008",
+    "development": {
+     "rows": 158
+    },
+    "held": {
+     "rows": 176
+    },
+    "state": "being read"
    }
   ],
   "rows_read_twice": 3271,
