@@ -64,10 +64,14 @@ number's group of the meeting's items: `is_manual` TRUE, `match_method` `ruling`
 `explicit`, `provisional` FALSE, `match_confidence` 1.0, `excerpt_context` the minutes quotation. A manual
 link is shielded from every program (decision `0008`). An approved `none` line writes
 `votes.no_item_reason`. A vote with an active link is left alone and listed, unless the line's note begins
-`replaces link <item id>`, in which case that link is hidden with `deactivated_reason` `ruling` (migration
-`055_ruling_reasons`) in the same transaction, before the new link is written. The undo of an apply is
-the save file: one UPDATE hiding the links it lists with `deactivated_reason` `ruling_undo` and one
-clearing the marks. A line for a clip of the twins of `D263` (`TWIN_CLIPS`) is refused until the operator
+`replaces link <item id>[, <item id>...]` and names every active link of the vote, none of them manual, in
+which case those links are hidden with `deactivated_reason` `ruling` (migration `055_ruling_reasons`) in the
+same transaction, before the new link or the mark is written; a line that names other links than those is
+refused and says why. `write_rulings_file`, given the city, writes those notes itself, read-only, for a vote
+all of whose active links the ruling contradicts, and lists at the foot the votes it leaves to the operator
+(`NOT_NAMED`). The undo of an apply is the save file: one UPDATE hiding the links it lists as written with
+`deactivated_reason` `ruling_undo`, one clearing the marks, and one bringing back the links it lists as
+hidden (`docs/specs/votes.md`). A line for a clip of the twins of `D263` (`TWIN_CLIPS`) is refused until the operator
 settles which meeting of each pair holds another day's minutes.
 
 Stored votes are paired with the minutes' votes as the recovery and the pilot pair them
@@ -175,6 +179,17 @@ WOULD_HIDE = "would hide"          # a consent-item `no` whose vote has an activ
 HIDDEN = "hidden"
 LEFT_ALONE_MANUAL = "left alone: manual link"
 
+# Why `write_rulings_file` lists a vote whose ruling contradicts one of its links instead of naming the
+# link on its line; a vote is listed once, under the first that applies.
+NOT_NAMED = {
+    "by_hand": "A contradicted link was made by hand, and no program changes one (decision `0008`)",
+    "unsure": "A reader was unsure of the ruling",
+    "consent_vote": "The vote is the consent agenda's own, which carries many items where the line names one",
+    "some_agree": "Another of the vote's links agrees with the ruling (a motion may take up two items together, and a "
+                  "reader answers one number, so the others are not shown wrong)",
+    "not_placed": "The line's vote or item is not found on this database, so no link could be compared",
+}
+
 CLIP = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
 _KEY_RE = re.compile(r"^(%s)/(\d+)/([0-9a-f]{8})$" % CLIP)
 _HEAD_RE = re.compile(r"^- vote (%s/\d+/[0-9a-f]{8})(?: id (\d+))? \| " % CLIP)
@@ -187,7 +202,7 @@ _NONE_LINE_RE = re.compile(
 _CONSENT_LINE_RE = re.compile(
     r"^- vote (?P<key>%s/\d+/[0-9a-f]{8})(?: id (?P<id>\d+))? \| consent item (?P<item>\S+) \| (?P<answer>yes|no) \| "
     r"(?P<role>[a-z_]+) \| minutes \"(?P<minutes>.*?)\" \| agenda \"(?P<agenda>.*?)\" \| (?P<note>.*)$" % CLIP)
-_REPLACES_RE = re.compile(r"^replaces link (\d+)\b")
+_REPLACES_RE = re.compile(r"^replaces link (\d+(?:,\s*\d+)*)\b")
 _UNSURE_RE = re.compile(r"\bunsure\b", re.IGNORECASE)
 _SPACE_RE = re.compile(r"\s+")
 _DIGITS_RE = re.compile(r"^\d+$")
@@ -970,9 +985,12 @@ def ruling_line(row: dict) -> str:
     """One merged row as a rulings line, in the form the answer takes: `none`; `consent item <N>` for a
     `yes` or `no` answer, N the row's `asks` (the printed number the row asked about, which the keyed table
     gives and the merged table does not), the row's `side`, when given, ending the note as `(side: links)`;
-    else `item <N>`. Raises ValueError for a `yes`/`no` row with no `asks`."""
+    else `item <N>`. The links the row `replaces`, when given, stand in front of the note. Raises ValueError
+    for a `yes`/`no` row with no `asks`."""
     head = f"- vote {row['key']}" + (f" id {row['id']}" if str(row.get('id') or '').strip() else "")
     note = _flat(row.get("note")) or "(no note)"
+    if row.get("replaces"):
+        note = f"replaces link {', '.join(map(str, row['replaces']))}; {note}"
     minutes = _quoted(row["minutes_quote"])
     said = _said(row["answer"])
     if said == "none":
@@ -1022,10 +1040,79 @@ def _read_under(conventions_sha256: Sequence[str] | None) -> str:
     return named
 
 
+def _name_replaced_links(slug: str, rows: Sequence[dict], cache: Path) -> dict:
+    """Give each of the merged rows whose ruling contradicts every active link of its vote those links, as
+    `row["replaces"]` (the links' agenda item ids, in the links' order); return `{"replacing" (the rows named
+    on), "replaced" (the links named), "not_named" ({kind of NOT_NAMED: [vote key]}), "database"}`.
+
+    The votes, their active links and the items are read as the apply reads them (`resolve_rulings`), in a
+    transaction declared read-only. A link agrees with an `item` ruling when its item is any row of the
+    printed number's group; every link contradicts a `none` ruling; a `yes`/`no` row names no link. A vote
+    with a contradicted link that is not named is listed under the first kind of `NOT_NAMED` that applies.
+    """
+    rulings = parse_rulings([ruling_line(row) for row in rows], "the merged table")
+    named: dict = {"replacing": 0, "replaced": 0, "not_named": {kind: [] for kind in NOT_NAMED}}
+    with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute("SET TRANSACTION READ ONLY")
+        resolved = resolve_rulings(cur, _city_id(cur, slug), rulings, cache)
+        cur.execute("SELECT current_database() AS name")
+        named["database"] = cur.fetchone()["name"]
+    for row, record in zip(rows, resolved, strict=True):
+        kind, key = record["ruling"]["kind"], record["ruling"]["key"]
+        if kind == CONSENT_ITEM:
+            continue
+        if record["vote_id"] is None or (kind == "item" and record["item_id"] is None):
+            named["not_named"]["not_placed"].append(key)
+            continue
+        against = [link for link in record["links"] if link["agenda_item_id"] not in record["item_ids"]]
+        if not against:
+            continue
+        if any(link["is_manual"] for link in against):
+            named["not_named"]["by_hand"].append(key)
+        elif row["unsure"] == "yes":
+            named["not_named"]["unsure"].append(key)
+        elif row["role"] == "consent_block":
+            named["not_named"]["consent_vote"].append(key)
+        elif len(against) < len(record["links"]):
+            named["not_named"]["some_agree"].append(key)
+        else:
+            row["replaces"] = [link["agenda_item_id"] for link in against]
+            named["replacing"] += 1
+            named["replaced"] += len(against)
+    return named
+
+
+def _not_named_section(not_named: dict[str, list[str]]) -> list[str]:
+    """The foot of a file whose replaced links are named: the votes left to the operator, by kind."""
+    lines = [
+        "",
+        "## Links a ruling contradicts that no line names",
+        "",
+        "An apply of this file leaves these votes' links as they are. To replace them the operator writes "
+        "`replaces link <item id>[, <item id>...]` at the head of the line's note, naming every active link of the vote, one "
+        "that agrees with the ruling included (it is written again as the ruling's own); a link made by hand is changed by "
+        "hand. A vote is listed once, under the first kind that applies, by its key.",
+        "",
+    ]
+    for kind, words in NOT_NAMED.items():
+        keys = not_named[kind]
+        lines.append(f"- {words}: {len(keys)}" + (": " + ", ".join(f"`{key}`" for key in keys) if keys else ""))
+    return lines
+
+
 def write_rulings_file(merged: Path, out: Path, *, held: bool, table: Path | None = None,
-                       conventions_sha256: Sequence[str] | None = None) -> dict:
+                       conventions_sha256: Sequence[str] | None = None, slug: str | None = None,
+                       cache: Path | None = None) -> dict:
     """Write the per-year rulings file from a merged table; return `{"path", "lines", "items", "none",
     "consent_items", "year", "sha256"}`, the hash that of the merged table.
+
+    With `slug`, the city whose rows `DATABASE_URL` holds, each `item` or `none` line whose ruling
+    contradicts every active link of its vote names those links at the head of its note (`replaces link
+    <item id>[, <item id>...]`), the head says which database they were read from and when, the foot lists
+    the votes whose contradicted links are not named (`_name_replaced_links`, `NOT_NAMED`), and the result
+    also holds `replacing`, `replaced`, `not_named` and `database`. `cache` is the cache directory the votes
+    are found by, `RUN/cache` by the run's layout when None (ValueError where the merged table does not lie
+    in it). Without `slug` no database is read and no link named.
 
     The head says the year, the split, how the file was made (the merged table and its hash, the
     conventions and their hash), the three line forms and that the operator's approval by merging is
@@ -1062,6 +1149,12 @@ def write_rulings_file(merged: Path, out: Path, *, held: bool, table: Path | Non
         if table_row["key"] != row["key"]:
             raise ValueError(f"row {row['n']} of the table is not the row the readings name")
         row["asks"], row["side"] = table_row.get("asks", ""), table_row.get("side", "")
+    named = None
+    if slug is not None:
+        beside = table_beside(merged)
+        if cache is None and beside is None:
+            raise ValueError(f"{merged}: no cache beside it by the run layout; give the cache")
+        named = _name_replaced_links(slug, rows, Path(cache) if cache is not None else beside.parents[1] / "cache")
     years = sorted({row["meeting_date"][:4] for row in rows})
     if len(years) != 1:
         raise ValueError(f"{merged}: the rows are of {len(years)} years ({', '.join(years)}), not one")
@@ -1109,6 +1202,16 @@ def write_rulings_file(merged: Path, out: Path, *, held: bool, table: Path | Non
         "`no` line names is left alone (decision `0008`).",
         "",
     ]
+    if named is not None:
+        lines += [
+            f"The links a ruling replaces were read from the database `{named['database']}` on {_now()}. An `item` or `none` "
+            "line whose ruling contradicts every active link of its vote names them all at the head of its note, `replaces "
+            "link <item id>[, <item id>...]`, each link by the id of its agenda item; an approved line's links are hidden "
+            "(`deactivated_reason` `ruling`), not deleted, before its own link or mark is written, and the line is refused "
+            f"when they are no longer the vote's active links. {named['replacing']} lines name {named['replaced']} links. The votes "
+            "whose contradicted links no line names are listed at the foot.",
+            "",
+        ]
     items = none = consent_items = 0
     for row in rows:
         lines.append(ruling_line(row))
@@ -1119,11 +1222,13 @@ def write_rulings_file(merged: Path, out: Path, *, held: bool, table: Path | Non
             consent_items += 1
         else:
             items += 1
+    if named is not None:
+        lines += _not_named_section(named["not_named"])
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return {"path": out, "lines": len(rows), "items": items, "none": none, "consent_items": consent_items,
-            "year": int(year), "sha256": digest}
+            "year": int(year), "sha256": digest, **(named or {})}
 
 
 def read_rulings(path: Path) -> list[dict]:
@@ -1132,17 +1237,22 @@ def read_rulings(path: Path) -> list[dict]:
     A record is `{"line", "key", "clip", "index", "hex8", "id", "kind", "item", "answer", "reason", "role",
     "minutes_quote", "agenda_quote", "note", "replaces"}`: `kind` is `item`, `none` or `consent_item`;
     `item` the printed number (None for `none`); `answer` `yes` or `no` for a consent-item line, else None;
-    `reason` one of `NO_ITEM_REASONS` (None but for `none`); `id` an int or None; `replaces` the item id a
-    note beginning `replaces link <id>` names on an item or `none` line, else None. Every line that begins
-    `- vote ` must be one of the three forms with a role of the nine and, for `none`, a reason of the two;
+    `reason` one of `NO_ITEM_REASONS` (None but for `none`); `id` an int or None; `replaces` the item ids a
+    note beginning `replaces link <id>[, <id>...]` names on an item or `none` line, else empty. Every line
+    that begins `- vote ` must be one of the three forms with a role of the nine and, for `none`, a reason of the two;
     a vote is ruled on once by an `item` or `none` line and asked once about each item by consent-item
     lines, which may stand beside that one line; `item yes` and `item no` name no item and are refused:
     anything else raises ValueError naming the line. Other lines are prose and are ignored.
     """
+    return parse_rulings(Path(path).read_text(encoding="utf-8").splitlines(), path)
+
+
+def parse_rulings(lines: Iterable[str], path: Path | str) -> list[dict]:
+    """`read_rulings` of lines already read; `path` is what a fault is said to be in."""
     rulings: list[dict] = []
     seen: dict[str, int] = {}
     asked: dict[tuple[str, str], int] = {}
-    for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(lines, 1):
         if not line.startswith("- vote "):
             continue
         for kind, pattern in ((CONSENT_ITEM, _CONSENT_LINE_RE), ("item", _ITEM_LINE_RE), ("none", _NONE_LINE_RE)):
@@ -1180,7 +1290,7 @@ def read_rulings(path: Path) -> list[dict]:
             "reason": found.get("reason") if kind == "none" else None,
             "role": found["role"], "minutes_quote": found["minutes"],
             "agenda_quote": found.get("agenda") if kind != "none" else None,
-            "note": note, "replaces": int(replaces.group(1)) if replaces else None,
+            "note": note, "replaces": [int(word) for word in replaces.group(1).split(",")] if replaces else [],
         })
     return rulings
 
@@ -1189,10 +1299,6 @@ def read_rulings(path: Path) -> list[dict]:
 
 
 _HIDE_SQL = """UPDATE vote_agenda_items vai
-   SET is_active = FALSE, deactivated_reason = %s, updated_at = NOW()
- WHERE vai.id = ANY(%s) AND vai.is_active"""
-
-_CONSENT_HIDE_SQL = """UPDATE vote_agenda_items vai
    SET is_active = FALSE, deactivated_reason = %s, updated_at = NOW()
  WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"""
 
@@ -1253,17 +1359,45 @@ def _active_links(cur, vote_ids: Sequence[int]) -> dict[int, list[dict]]:
     return out
 
 
+def _hidden_pairs(cur, vote_ids: Sequence[int]) -> set[tuple[int, int]]:
+    """The (vote, agenda item) pairs of the votes' links that are not active."""
+    cur.execute("SELECT vote_id, agenda_item_id FROM vote_agenda_items WHERE vote_id = ANY(%s) AND NOT is_active",
+                (list(vote_ids),))
+    return {(row["vote_id"], row["agenda_item_id"]) for row in cur.fetchall()}
+
+
+def _replace_faults(record: dict, hidden: set[tuple[int, int]]) -> str:
+    """Why the links a line's note names may not be replaced, or an empty string: a link named is no longer
+    active, is not the vote's, or is manual (decision `0008`), or the vote has an active link the line does
+    not name. A link to the ruled item may be named beside the others: it is hidden with them and written
+    again as the ruling's own."""
+    named, active = record["ruling"]["replaces"], {link["agenda_item_id"]: link for link in record["links"]}
+    faults = []
+    for item_id in named:
+        if item_id not in active:
+            no_longer = (record["vote_id"], item_id) in hidden
+            faults.append(f"link {item_id} is no longer active" if no_longer else f"link {item_id} is not this vote's")
+        elif active[item_id]["is_manual"]:
+            faults.append(f"link {item_id} is manual")
+    others = [str(item_id) for item_id in active if item_id not in named]
+    if others:
+        faults.append(f"the vote has an active link the line does not name ({', '.join(others)})")
+    return "; ".join(faults)
+
+
 def resolve_rulings(cur, city_id: int, rulings: Sequence[dict], cache: Path) -> list[dict]:
     """Each ruling with the vote and item it names on this database and its state before any write.
 
-    Per ruling, `{"ruling", "state", "vote_id", "item_id", "hide_link_id", "hide_link_ids"}`. The state is
-    `refused: twin clip`; `not found: <why>` (no meeting with the clip, two meetings, no cached
-    minutes, no such index, no stored vote at that index, the md5 of the vote there is another, the
-    id and the key name two rows, no item of that printed number); `left alone: has an active link`
-    (an item line whose vote is linked, to that item or another, with no `replaces link` note naming
-    one of its links; or a `none` line whose vote is linked); `left alone: marked <reason>` (the vote
-    carries a mark already); `would link`, `would link (replacing link <item id>)`, `would mark`, or
-    `would mark (replacing link <item id>)`. For a consent-item line (the item the printed number's
+    Per ruling, `{"ruling", "state", "vote_id", "item_id", "item_ids", "links", "hide_link_ids"}`: `item_ids`
+    the rows of the printed number's group (`item_id` the first), `links` the vote's active links, and
+    `hide_link_ids` the links the line would hide. The state is `refused: twin clip`; `not found: <why>`
+    (no meeting with the clip, two meetings, no cached minutes, no such index, no stored vote at that
+    index, the md5 of the vote there is another, the id and the key name two rows, no item of that
+    printed number); `left alone: has an active link` (a linked vote whose line names no link to replace, or whose links are all to the item the line
+    rules: an approved line applied before); `left alone: marked <reason>` (the vote carries a mark
+    already); `refused: <why>` (a line that names links to replace which are not the vote's active links,
+    every one and no other, or are manual: `_replace_faults`); `would link`, `would mark`, or either with
+    ` (replacing link <item id>[, <item id>...])`. For a consent-item line (the item the printed number's
     group names; an active link to any row of the group counts): `confirmed` (a `yes` with such a link,
     a `no` without one), `would link` (a `yes` without one and no mark; `left alone: marked <reason>`
     with one), `would hide` (a `no` whose links to the item are active and none manual; `hide_link_ids`
@@ -1284,10 +1418,11 @@ def resolve_rulings(cur, city_id: int, rulings: Sequence[dict], cache: Path) -> 
     items = items_of(cur, meeting_ids)
     marks = {row["id"]: row["no_item_reason"] for rows in votes.values() for row in rows}
     links = _active_links(cur, list(marks))
+    hidden = _hidden_pairs(cur, list(marks))
     paired: dict[str, dict[int, dict] | None] = {}
 
     for ruling in rulings:
-        record = {"ruling": ruling, "state": None, "vote_id": None, "item_id": None, "hide_link_id": None,
+        record = {"ruling": ruling, "state": None, "vote_id": None, "item_id": None, "item_ids": [], "links": [],
                   "hide_link_ids": []}
         states.append(record)
         clip = ruling["clip"]
@@ -1327,10 +1462,7 @@ def resolve_rulings(cur, city_id: int, rulings: Sequence[dict], cache: Path) -> 
             record["state"] = f"not found: id {ruling['id']} and the key name two rows (the key's vote is id {vote['id']})"
             continue
         record["vote_id"] = vote["id"]
-        active = links.get(vote["id"], [])
-        replacing = None
-        if ruling["replaces"] is not None:
-            replacing = next((link for link in active if link["agenda_item_id"] == ruling["replaces"]), None)
+        active = record["links"] = links.get(vote["id"], [])
         if ruling["kind"] == CONSENT_ITEM:
             group = next((g for g in items.get(meeting["id"], []) if g["printed_number"] == ruling["item"]), None)
             if group is None:
@@ -1358,25 +1490,22 @@ def resolve_rulings(cur, city_id: int, rulings: Sequence[dict], cache: Path) -> 
             if group is None:
                 record["state"] = f"not found: no item {ruling['item']} among the items of clip {clip}"
                 continue
-            record["item_id"] = group["item_ids"][0]
-            if active and (replacing is None or len(active) > 1):
-                record["state"] = LEFT_ALONE_LINKED
-                continue
-            if marks.get(vote["id"]) is not None:
-                record["state"] = f"left alone: marked {marks[vote['id']]}"
-                continue
-            record["state"] = WOULD_LINK
-        else:
-            if active and (replacing is None or len(active) > 1):
-                record["state"] = LEFT_ALONE_LINKED
-                continue
-            if marks.get(vote["id"]) is not None:
-                record["state"] = f"left alone: marked {marks[vote['id']]}"
-                continue
-            record["state"] = WOULD_MARK
-        if replacing is not None:
-            record["hide_link_id"] = replacing["id"]
-            record["state"] += f" (replacing link {replacing['agenda_item_id']})"
+            record["item_id"], record["item_ids"] = group["item_ids"][0], group["item_ids"]
+        named = ruling["replaces"]
+        if active and (not named or all(link["agenda_item_id"] in record["item_ids"] for link in active)):
+            record["state"] = LEFT_ALONE_LINKED
+            continue
+        if marks.get(vote["id"]) is not None:
+            record["state"] = f"left alone: marked {marks[vote['id']]}"
+            continue
+        faults = _replace_faults(record, hidden) if named else ""
+        if faults:
+            record["state"] = f"refused: {faults}"
+            continue
+        record["state"] = WOULD_LINK if ruling["kind"] == "item" else WOULD_MARK
+        if named:
+            record["hide_link_ids"] = [link["id"] for link in active]
+            record["state"] += f" (replacing link {', '.join(map(str, named))})"
     return states
 
 
@@ -1384,15 +1513,15 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
                   save_path: Path | None) -> dict:
     """Say how each ruling stands and, with `write`, write those that may be written.
 
-    Returns `{"slug", "outcome", "states", "would_link", "would_mark", "would_hide", "confirmed",
-    "linked", "marked", "hidden", "save_path", "warnings"}`. `states` is one `{"line", "key", "kind",
-    "item", "state"}` per ruling in file order, the state as `resolve_rulings` gives it before any
-    write. `would_link` and `would_hide` count the consent-item lines' links too, `confirmed` the
+    Returns `{"slug", "outcome", "states", "would_link", "would_mark", "would_replace", "would_hide",
+    "confirmed", "linked", "marked", "replaced", "hidden", "save_path", "warnings"}`. `states` is one
+    `{"line", "key", "kind", "item", "state"}` per ruling in file order, the state as `resolve_rulings`
+    gives it before any write. `would_link` counts the consent-item lines' links too; `would_replace` is the links hidden
+    because a line names them, `would_hide` the links a consent-item `no` hides, `confirmed` the
     consent-item lines that change nothing. `outcome` is `nothing to do` (no line would write), `not
-    as expected` (`expect` is given and is not the count of lines that would write: `would_link` +
-    `would_mark` + the consent-item links that would be hidden; the hide a `replaces link` note asks
-    for is part of its line's link and is not counted), `dry run` (`write` is false) or `written`. In
-    the first three nothing is written, the save file included.
+    as expected` (`expect` is given and is not `would_link` + `would_mark` + `would_hide`; the links a `replaces
+    link` note names are hidden as part of their line's one link or mark and are not counted), `dry run`
+    (`write` is false) or `written`. In the first three nothing is written, the save file included.
 
     One transaction, read-only by declaration unless `write`, which needs `expect` and `save_path`
     (ValueError otherwise) and a CHECK on `deactivated_reason` that admits `ruling` (migration 055;
@@ -1408,7 +1537,8 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
     if write and (expect is None or save_path is None):
         raise ValueError("a writing run needs the number of lines expected and a save file")
     result = {"slug": slug, "outcome": NOTHING_TO_DO, "states": [], "would_link": 0, "would_mark": 0,
-              "would_hide": 0, "confirmed": 0, "linked": 0, "marked": 0, "hidden": 0, "save_path": None, "warnings": []}
+              "would_replace": 0, "would_hide": 0, "confirmed": 0, "linked": 0, "marked": 0, "replaced": 0, "hidden": 0,
+              "save_path": None, "warnings": []}
     with db() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         if not write:
             cur.execute("SET TRANSACTION READ ONLY")
@@ -1423,14 +1553,14 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
         consent = [r for r in resolved if r["ruling"]["kind"] == CONSENT_ITEM]
         to_link = [r for r in resolved if r["state"].startswith(WOULD_LINK) and r["ruling"]["kind"] != CONSENT_ITEM]
         to_mark = [r for r in resolved if r["state"].startswith(WOULD_MARK)]
-        to_hide = [r for r in resolved if r["hide_link_id"] is not None]
+        hide_ids = sorted(link_id for r in (*to_link, *to_mark) for link_id in r["hide_link_ids"])
         to_consent_link = [r for r in consent if r["state"] == WOULD_LINK]
         to_consent_hide = [r for r in consent if r["state"] == WOULD_HIDE]
         consent_hide_ids = sorted(link_id for r in to_consent_hide for link_id in r["hide_link_ids"])
         result["states"] = [{"line": r["ruling"]["line"], "key": r["ruling"]["key"], "kind": r["ruling"]["kind"],
                              "item": r["ruling"]["item"], "state": r["state"]} for r in resolved]
         result.update(would_link=len(to_link) + len(to_consent_link), would_mark=len(to_mark),
-                      would_hide=len(to_hide) + len(consent_hide_ids),
+                      would_replace=len(hide_ids), would_hide=len(consent_hide_ids),
                       confirmed=sum(r["state"] == CONFIRMED for r in consent))
         if not to_link and not to_mark and not to_consent_link and not to_consent_hide:
             return result
@@ -1446,7 +1576,6 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
         vote_ids = sorted({r["vote_id"] for r in (*to_link, *to_mark, *to_consent_link, *to_consent_hide)})
         cur.execute("SELECT * FROM votes WHERE id = ANY(%s) ORDER BY id FOR UPDATE", (vote_ids,))
         vote_rows = {row["id"]: dict(row) for row in cur.fetchall()}
-        hide_ids = sorted(r["hide_link_id"] for r in to_hide)
         cur.execute("SELECT * FROM vote_agenda_items WHERE id = ANY(%s) ORDER BY id FOR UPDATE",
                     (hide_ids + consent_hide_ids,))
         document = {
@@ -1469,13 +1598,13 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
                 cur.execute(_HIDE_SQL, (RULING_REASON, hide_ids))
                 if cur.rowcount != len(hide_ids):
                     raise Refused(f"refused: {cur.rowcount} links would be hidden where {len(hide_ids)} were resolved; rolled back")
-                result["hidden"] = cur.rowcount
+                result["replaced"] = cur.rowcount
             if consent_hide_ids:
-                cur.execute(_CONSENT_HIDE_SQL, (RULING_REASON, consent_hide_ids))
+                cur.execute(_HIDE_SQL, (RULING_REASON, consent_hide_ids))
                 if cur.rowcount != len(consent_hide_ids):
                     raise Refused(f"refused: {cur.rowcount} consent links would be hidden where {len(consent_hide_ids)} "
                                   "were resolved; rolled back")
-                result["hidden"] += cur.rowcount
+                result["hidden"] = cur.rowcount
             if to_link:
                 cur.execute(_LINK_SQL, (RULING_METHOD, [r["vote_id"] for r in to_link], [r["item_id"] for r in to_link],
                                         [r["ruling"]["minutes_quote"] for r in to_link]))

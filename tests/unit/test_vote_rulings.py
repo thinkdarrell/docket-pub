@@ -707,7 +707,7 @@ def test_file_names_replaced_links_only_when_asked_with_a_city_and_a_cache_and_r
         assert code == 2 and why in capsys.readouterr().err and not out.exists() and opened == []
     code = main(["file", "--merged", str(merged), "--out", str(out)])
     printed = capsys.readouterr().out
-    assert code == 0 and opened == [] and printed.count("\n") == 1 and "replaced" not in printed
+    assert code == 0 and opened == [] and printed.count("\n") == 1 and "replaced links=" not in printed
     text = out.read_text(encoding="utf-8")
     assert not any("replaces link" in line for line in text.splitlines() if line.startswith("- vote "))
     assert text.rstrip("\n").splitlines()[-1].startswith("- vote ") and "were read from the database" not in text

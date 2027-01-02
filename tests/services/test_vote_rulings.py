@@ -795,7 +795,7 @@ def test_an_id_that_is_not_the_keys_vote_and_a_replaces_note_on_a_vote_with_two_
 
 
 @pytest.mark.parametrize("statement, broken", [
-    ("_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active"),
+    ("_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"),
     ("_LINK_SQL", " WHERE v.no_item_reason IS NULL"),
     ("_MARK_SQL", " WHERE v.id = r.vote_id"),
 ])
@@ -1110,7 +1110,7 @@ def test_a_consent_no_hides_every_active_link_of_the_printed_numbers_group_and_a
 
 
 @pytest.mark.parametrize("statement, broken", [
-    ("_CONSENT_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"),
+    ("_HIDE_SQL", " WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"),
     ("_CONSENT_LINK_SQL", " WHERE v.no_item_reason IS NULL"),
 ])
 def test_a_consent_statement_whose_row_count_is_not_the_one_resolved_is_refused_and_the_save_file_removed(
@@ -1198,7 +1198,7 @@ def _foot(path: Path) -> list[str]:
     return lines[last + 1:]
 
 
-def test_file_names_every_link_of_a_vote_whose_links_the_ruling_all_contradicts_and_reads_only(seeded, capsys):
+def test_file_names_every_link_of_a_vote_whose_links_the_ruling_all_contradicts_and_reads_only(seeded, monkeypatch, capsys):
     """An `item` ruling contradicts a link to an item outside the printed number's group and a `none` ruling
     contradicts every link; only such a vote's line names links, all of them, before the reader's note."""
     vr = _service()
@@ -1217,8 +1217,18 @@ def test_file_names_every_link_of_a_vote_whose_links_the_ruling_all_contradicts_
         (4, "no", "consent_block", "asked about one item", "no", "7"),
     ])
     before = _checksum()
+    real, read_only = vr.resolve_rulings, []
+
+    def resolve_and_ask(cur, *given):
+        cur.execute("SHOW transaction_read_only")
+        read_only.append(cur.fetchone()["transaction_read_only"])
+        return real(cur, *given)
+
+    monkeypatch.setattr(vr, "resolve_rulings", resolve_and_ask)
     out = s.run / "2024.md"
     result = vr.write_rulings_file(merged, out, held=False, slug=SLUG)
+    assert read_only == ["on"]
+    monkeypatch.setattr(vr, "resolve_rulings", real)
     lines = _vote_lines(out)
     assert [line.split(" | ")[-1] for line in lines] == [
         f"replaces link {s.items['9']}, {s.items['7']}; the minutes", "no link yet", "linked as ruled",
@@ -1306,56 +1316,71 @@ def _replacing_file(s: _Seeded, *lines: tuple[int, str, str, str]) -> Path:
     return path
 
 
+# The undo of an apply, from its save file: the statements `docs/specs/votes.md` describes, in that order.
+UNDO_LINKED = """UPDATE vote_agenda_items SET is_active = FALSE, deactivated_reason = 'ruling_undo', updated_at = NOW()
+ WHERE vote_id = %s AND agenda_item_id = %s AND is_active AND match_method = 'ruling'"""
+UNDO_MARKED = "UPDATE votes SET no_item_reason = NULL WHERE id = ANY(%s) AND no_item_reason IS NOT NULL"
+UNDO_HIDDEN = """UPDATE vote_agenda_items v
+   SET is_active = TRUE, deactivated_reason = NULL, is_manual = s.is_manual, match_method = s.match_method,
+       association_type = s.association_type, provisional = s.provisional, match_confidence = s.match_confidence,
+       excerpt_context = s.excerpt_context, updated_at = NOW()
+  FROM json_populate_recordset(NULL::vote_agenda_items, %s::json) s
+ WHERE v.id = s.id AND NOT v.is_active"""
+
+
 def test_the_apply_hides_every_link_a_line_names_before_it_writes_and_the_save_file_undoes_them_all(seeded, capsys):
+    """Two links replaced by one link, two by a mark, and two of which one agrees with the ruling, which is
+    written again as the ruling's own; the undo brings back all six as they stood."""
     vr = _service()
     s = _Seeded(seeded)
     i = s.items
-    named = [_link(s.votes[3], i["10"]), _link(s.votes[3], i["7"]), _link(s.votes[0], i["9"]), _link(s.votes[0], i["10b"])]
+    named = [_link(s.votes[3], i["10"]), _link(s.votes[3], i["7"]), _link(s.votes[0], i["9"]), _link(s.votes[0], i["10b"]),
+             _link(s.votes[1], i["7"]), _link(s.votes[1], i["9"])]
     stands = {vote: _links(vote) for vote in s.votes}
     path = _replacing_file(s, (3, "item 9", "defer", f"replaces link {i['10']}, {i['7']}; the other address"),
-                           (0, "none | procedural", "procedural", f"replaces link {i['9']}, {i['10b']}; the minutes"))
+                           (0, "none | procedural", "procedural", f"replaces link {i['9']}, {i['10b']}; the minutes"),
+                           (1, "item 7", "adoption", f"replaces link {i['7']}, {i['9']}; the second was not taken up"))
     args = ["apply", "--city", SLUG, "--rulings", str(path), "--cache", str(s.run / "cache")]
     save = s.run / "save.json"
-    # The links named are not counted by --expect: one link and one mark are two.
-    assert _main()([*args, "--expect", "6", "--save", str(save), "--yes"]) == 3 and not save.exists()
+    # The links named are not counted by --expect: two links and one mark are three.
+    assert _main()([*args, "--expect", "9", "--save", str(save), "--yes"]) == 3 and not save.exists()
     capsys.readouterr()
-    code = _main()([*args, "--expect", "2", "--save", str(save), "--yes"])
+    code = _main()([*args, "--expect", "3", "--save", str(save), "--yes"])
     out, err = capsys.readouterr()
     keys = _keys(vr_seeded(s))
     assert code == 0, err
     assert out.splitlines() == [
         f"{keys[3]}: linked (replacing link {i['10']}, {i['7']})", f"{keys[0]}: marked (replacing link {i['9']}, {i['10b']})",
-        "would link=1 would mark=1 would replace=4 would hide=0 confirmed=0 expected=2",
-        f"linked=1 marked=1 replaced=4 hidden=0 saved={save}"]
-    assert [(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in _links(s.votes[3])] == [
-        (i["10"], False, "ruling"), (i["7"], False, "ruling"), (i["9"], True, None)]
-    assert [(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in _links(s.votes[0])] == [
-        (i["9"], False, "ruling"), (i["10b"], False, "ruling")]
-    assert _mark(s.votes[0]) == "procedural"
+        f"{keys[1]}: linked (replacing link {i['7']}, {i['9']})",
+        "would link=2 would mark=1 would replace=6 would hide=0 confirmed=0 expected=3",
+        f"linked=2 marked=1 replaced=6 hidden=0 saved={save}"]
+    assert [[(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in _links(s.votes[v])] for v in (3, 0, 1)] == [
+        [(i["10"], False, "ruling"), (i["7"], False, "ruling"), (i["9"], True, None)],
+        [(i["9"], False, "ruling"), (i["10b"], False, "ruling")],
+        [(i["7"], True, None), (i["9"], False, "ruling")]]
+    assert _mark(s.votes[0]) == "procedural" and _links(s.votes[1])[0]["is_manual"] and _links(s.votes[1])[0]["match_method"] == "ruling"
     saved = json.loads(save.read_text())
     assert [h["id"] for h in saved["hidden"]] == named and all(h["is_active"] for h in saved["hidden"])
     # The second run finds the rulings standing and has nothing to do.
     before = _checksum()
     assert _main()(args) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines == [f"{keys[3]}: left alone: has an active link", f"{keys[0]}: left alone: marked procedural", "nothing to do"]
+    assert lines == [f"{keys[3]}: left alone: has an active link", f"{keys[0]}: left alone: marked procedural",
+                     f"{keys[1]}: left alone: has an active link", "nothing to do"]
     assert _checksum() == before
-    # The undo from the save file, the statements `docs/specs/votes.md` gives: the links written are hidden,
-    # the marks cleared, and every link that was hidden stands again as it stood.
+    # The undo: the links written are hidden, the marks cleared, and every link that was hidden stands as it stood.
     with db_cursor() as cur:
         for link in saved["linked"]:
-            cur.execute("""UPDATE vote_agenda_items SET is_active = FALSE, deactivated_reason = 'ruling_undo', updated_at = NOW()
-                            WHERE vote_id = %s AND agenda_item_id = %s AND is_active AND match_method = 'ruling'""",
-                        (link["vote_id"], link["item_id"]))
+            cur.execute(UNDO_LINKED, (link["vote_id"], link["item_id"]))
             assert cur.rowcount == 1
-        cur.execute("UPDATE votes SET no_item_reason = NULL WHERE id = ANY(%s) AND no_item_reason IS NOT NULL",
-                    ([v["id"] for v in saved["marked"]],))
+        cur.execute(UNDO_MARKED, ([v["id"] for v in saved["marked"]],))
         assert cur.rowcount == 1
-        cur.execute("""UPDATE vote_agenda_items SET is_active = TRUE, deactivated_reason = NULL, updated_at = NOW()
-                        WHERE id = ANY(%s) AND NOT is_active AND deactivated_reason = 'ruling'""", ([h["id"] for h in saved["hidden"]],))
-        assert cur.rowcount == 4
-    assert _links(s.votes[0]) == stands[s.votes[0]] and _links(s.votes[3])[:2] == stands[s.votes[3]] and _mark(s.votes[0]) is None
-    assert [(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in _links(s.votes[3])[2:]] == [(i["9"], False, "ruling_undo")]
+        cur.execute(UNDO_HIDDEN, (json.dumps(saved["hidden"]),))
+        assert cur.rowcount == 6
+    assert _links(s.votes[0]) == stands[s.votes[0]] and _links(s.votes[1]) == stands[s.votes[1]] and _mark(s.votes[0]) is None
+    three = _links(s.votes[3])
+    assert three[:2] == stands[s.votes[3]]
+    assert [(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in three[2:]] == [(i["9"], False, "ruling_undo")]
     check = vr.check_rulings(SLUG)
     assert check["ok"] and (check["ruling_links"], check["ruling_hidden"], check["ruling_undone"]) == (0, 0, 1)
 
@@ -1365,7 +1390,6 @@ def test_the_apply_hides_every_link_a_line_names_before_it_writes_and_the_save_f
     ([("10", True, True), ("7", True, False)], ["10", "7"], "link {10} is manual"),
     ([("7", True, False)], ["10", "7"], "link {10} is not this vote's"),
     ([("10", True, False), ("7", True, False), ("10b", True, False)], ["10"], "the vote has an active link the line does not name ({7}, {10b})"),
-    ([("10", True, False), ("9", True, False)], ["10", "9"], "link {9} is to the item the line rules"),
     ([("10", False, False)], ["10"], "link {10} is no longer active"),
     ([("10", False, False), ("7", True, False)], ["10"],
      "link {10} is no longer active; the vote has an active link the line does not name ({7})"),

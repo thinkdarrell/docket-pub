@@ -57,7 +57,7 @@ third: with A=<n> with B=<n> neither=<n>`` and writes the table; a differing row
 ``unsettled rows: <n, n, ...>``, writes nothing and exits 2. ``--table`` fills the ``id`` column from the
 keyed table.
 
-    python scripts/vote_rulings.py file --merged merged.tsv --out docs/runbooks/birmingham-vote-rulings/2023.md [--held] [--table ROWS.tsv] [--conventions-sha256 HEX[,HEX...]]
+    python scripts/vote_rulings.py file --merged merged.tsv --out docs/runbooks/birmingham-vote-rulings/2023.md [--held] [--table ROWS.tsv] [--conventions-sha256 HEX[,HEX...]] [--city birmingham --name-replaced-links [--cache RUN/cache]]
 
 ``file`` writes the year's rulings file in the three line forms (``item <N>``, ``none``, and ``consent item <N> |
 yes|no`` for a row that asked about one item, several of which may stand beside one ``item`` or ``none`` line
@@ -70,19 +70,31 @@ read under, which the head names; when the conventions were revised between the 
 order, with commas between. Each is a full digest (64 lower-case hex digits), or exit 2. Without the option
 the head names the hash of the conventions file as it stands at writing, and says so.
 
+``--name-replaced-links``, with ``--city``, reads the active links of the file's votes from the database
+``DATABASE_URL`` names, read-only, and writes ``replaces link <item id>[, <item id>...]; `` before the reader's
+note on each ``item`` or ``none`` line whose ruling contradicts every active link of its vote. A vote with a
+contradicted link made by hand, one a reader was unsure of, the consent agenda's own vote, and a vote another of
+whose links agrees with the ruling are not named but listed at the foot of the file, with any line whose vote
+or item the database does not hold. The votes are found as ``apply`` finds them, by the cached minutes
+(``--cache``; by default ``RUN/cache`` by the run's layout). It prints a second line, ``replaced links=<n> of <m>
+votes; listed, not named: by hand=<a> unsure=<b> consent vote=<c> some agree=<d> not placed=<e>``. Without the
+option no database is read and no link is named.
+
     python scripts/vote_rulings.py apply --city birmingham --rulings FILE --cache RUN/cache
     python scripts/vote_rulings.py apply --city birmingham --rulings FILE --cache RUN/cache --expect N --save FILE --yes
 
-``apply`` prints one line per ruling, ``<key>: <state>`` (``would link``, ``would mark``, ``left alone: has an
-active link``, ``left alone: marked <reason>``, ``not found: <why>``, ``refused: twin clip``; after a write
-the first two read ``linked`` and ``marked``), for a consent-item line ``<key> consent item <N>: <state>``
+``apply`` prints one line per ruling, ``<key>: <state>`` (``would link``, ``would mark``, either with
+`` (replacing link <item id>[, <item id>...])``, ``left alone: has an active link``, ``left alone: marked
+<reason>``, ``not found: <why>``, ``refused: twin clip``, ``refused: <why>`` for a line whose note names links to
+replace that are not the vote's active links, every one and no other, or are manual; after a write the first two
+read ``linked`` and ``marked``), for a consent-item line ``<key> consent item <N>: <state>``
 (``confirmed``, ``would link``, ``would hide``, ``left alone: manual link``; after a write ``linked`` and
-``hidden``), then ``would link=<n> would mark=<n> would hide=<n> confirmed=<n>[ expected=<N>]`` and one of
-``nothing written; --yes writes``, ``linked=<n> marked=<n> hidden=<n> saved=<path>``, ``nothing to do``, or
-``refused: ...`` on stderr. ``--expect`` is the count of lines that would write: ``would link`` + ``would
-mark`` + the consent-item links that would be hidden (the hide a ``replaces link`` note asks for goes with
-its line's link and is not counted). Without ``--yes`` it is a dry run in a transaction declared read-only;
-``--yes`` needs ``--expect`` and ``--save``.
+``hidden``), then ``would link=<n> would mark=<n> would replace=<n> would hide=<n> confirmed=<n>[ expected=<N>]``
+(``would replace`` the links hidden because a line names them, ``would hide`` the links a consent-item ``no``
+hides) and one of ``nothing written; --yes writes``, ``linked=<n> marked=<n> replaced=<n> hidden=<n>
+saved=<path>``, ``nothing to do``, or ``refused: ...`` on stderr. ``--expect`` is ``would link`` + ``would mark`` +
+``would hide``; the links replaced go with their line's one link or mark and are not counted. Without ``--yes``
+it is a dry run in a transaction declared read-only; ``--yes`` needs ``--expect`` and ``--save``.
 
     python scripts/vote_rulings.py check --city birmingham [--by-year]
     python scripts/vote_rulings.py page --run RUN --city birmingham --out docs/research/2027-01-01-vote-links-finish/try-it/data
@@ -186,10 +198,19 @@ def _merge(args) -> int:
 
 
 def _file(args) -> int:
+    if args.name_replaced_links and not args.city:
+        print("--name-replaced-links needs --city SLUG, whose links it reads", file=sys.stderr)
+        return 2
+    if not args.name_replaced_links and (args.city or args.cache):
+        print("--city and --cache go with --name-replaced-links; without it no database is read", file=sys.stderr)
+        return 2
     result = vote_rulings.write_rulings_file(args.merged, args.out, held=args.held, table=args.table,
-                                             conventions_sha256=args.conventions_sha256)
+                                             conventions_sha256=args.conventions_sha256, slug=args.city, cache=args.cache)
     print(f"wrote {result['path']}: lines={result['lines']} item={result['items']} none={result['none']} "
           f"consent item={result['consent_items']} merged sha256={result['sha256']}")
+    if args.name_replaced_links:
+        listed = " ".join(f"{kind.replace('_', ' ')}={len(keys)}" for kind, keys in result["not_named"].items())
+        print(f"replaced links={result['replaced']} of {result['replacing']} votes; listed, not named: {listed}")
     return 0
 
 
@@ -218,7 +239,8 @@ def _apply(args, rulings: list[dict]) -> int:
     if result["outcome"] == NOTHING_TO_DO:
         print("\n".join([*lines, "nothing to do"]))
         return 0
-    lines.append(f"would link={result['would_link']} would mark={result['would_mark']} would hide={result['would_hide']} "
+    lines.append(f"would link={result['would_link']} would mark={result['would_mark']} "
+                 f"would replace={result['would_replace']} would hide={result['would_hide']} "
                  f"confirmed={result['confirmed']}" + ("" if args.expect is None else f" expected={args.expect}"))
     if result["outcome"] == NOT_AS_EXPECTED:
         print("\n".join(lines), flush=True)
@@ -227,7 +249,7 @@ def _apply(args, rulings: list[dict]) -> int:
     if result["outcome"] == DRY_RUN:
         lines.append("nothing written; --yes writes")
     else:
-        lines.append(f"linked={result['linked']} marked={result['marked']} hidden={result['hidden']} "
+        lines.append(f"linked={result['linked']} marked={result['marked']} replaced={result['replaced']} hidden={result['hidden']} "
                      f"saved={result['save_path']}")
     print("\n".join(lines))
     return 0
@@ -302,12 +324,18 @@ def main(argv: list[str] | None = None) -> int:
     filed.add_argument("--conventions-sha256", type=lambda word: word.split(","), default=None, metavar="HEX,...",
                        help="the sha256 of the conventions the rows were read under, or every one, in order, when they were "
                             "revised between the batches; by default the live file's, and the head says so")
+    filed.add_argument("--name-replaced-links", action="store_true",
+                       help="name on each line the active links of its vote that the ruling replaces, read from the database "
+                            "(read-only), and list at the foot the votes whose contradicted links it does not name")
+    filed.add_argument("--city", default=None, help="municipality slug; --name-replaced-links needs it")
+    filed.add_argument("--cache", type=Path, default=None, metavar="DIR",
+                       help="the cache directory --name-replaced-links finds the votes by; RUN/cache by the run's layout")
 
     apply = commands.add_parser("apply", help="write approved rulings as manual links and marks; a dry run without --yes")
     apply.add_argument("--city", required=True, help="municipality slug")
     apply.add_argument("--rulings", required=True, type=Path, metavar="FILE")
     apply.add_argument("--cache", required=True, type=Path, metavar="DIR", help="the cache directory (minutes/ under it)")
-    apply.add_argument("--expect", type=int, default=None, metavar="N", help="the lines that would write; --yes needs it")
+    apply.add_argument("--expect", type=int, default=None, metavar="N", help="would link + would mark + would hide; --yes needs it")
     apply.add_argument("--save", type=Path, default=None, metavar="FILE", help="never written over; --yes needs it")
     apply.add_argument("--yes", action="store_true", help="write; without it nothing is written")
 
@@ -354,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
         return _page(args)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
-        return 1 if args.command in ("apply", "check", "page", "sheet", "agendas-from-items") and "municipality" in str(exc) else 2
+        return 1 if args.command in ("apply", "check", "file", "page", "sheet", "agendas-from-items") and "municipality" in str(exc) else 2
     except OSError as exc:
         print(str(exc), file=sys.stderr)
         return 2
