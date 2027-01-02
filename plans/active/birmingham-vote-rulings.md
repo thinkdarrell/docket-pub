@@ -156,6 +156,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: The M5 sheets session found the file's words untrue since M2b (per-item rows in year batches; 86 non-consent votes carry consent links). A reader must read the rule as it applies; a hash recorded before the first reading keeps the rule fixed for the batch.
   Date/Author: 2027-01-02, the directing session (Claude).
 
+- Decision: A reading whose reader's closing report says it answered rows before reading the minutes about them (answers from the sheet's header lines, from hit counts of a search script, or with `mins.py --at` run only after the readings were written), or relied on the sheet's excerpt without reading the minutes at the tally, is set aside: its file and scratch directory move under `RUN/readings/set-aside/` and `RUN/scratch/set-aside/` with a `.why.txt` saying so, it is merged with nothing, and a fresh reader of the same letter reads the batch again. Reader B's model changes from Sonnet to Opus from the first batches on: of the first seven Sonnet readers, five reported such a breach (2023-dev-1, 2023-dev-2, consent-sample-dev-1, 2023-held-1, 2023-held-2; the two kept are 2023-dev-3 and consent-sample-dev-3, whose reports named lesser departures: a shell helper, a filter that reformats, a skipped pattern search on a few rows). A reader's own report is the only evidence used for this; no answer of a set-aside file was read by the directing session.
+  Rationale: The brief's closing sentence exists to catch this, and it did: a reading made from header lines or hit counts is what a program would give and tests nothing a second reader should. Two readers of two models remain the rule; the second model is the one that keeps the order.
+  Date/Author: 2027-01-02 00:30 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
