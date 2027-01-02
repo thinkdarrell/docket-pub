@@ -83,8 +83,16 @@
   <section id="needs">
     <h2>What Claude needs from you</h2>
     <ol class="steps">
-      <li><b>The vote-numbers runbook</b> (<code>docs/runbooks/birmingham-vote-numbers.md</code>, row <code>D242</code>): none of its eight steps has run. The outline puts it before step 3 because it rewrites vote rows. Until it has run, step 3 is rehearsed on throwaway databases and on the export, and nothing is applied to production.</li>
-      <li><b>Your approval of the nine years' rulings</b>, 2018 to 2026 (look through them below). Reply "approved", or name the years or votes you want changed. Approving applies nothing: you run each production step from its runbook, after the vote-numbers runbook above.</li>
+      <li><b>Your approval of the nine years' rulings</b>, 2018 to 2026 (look through them below). Reply "approved", or name the years or votes you want changed. Approving applies nothing.</li>
+      <li><b>The production steps</b>, run by you in this order; nothing has been applied:
+        <ol class="steps">
+          <li><b>Vote numbers</b>, <code>docs/runbooks/birmingham-vote-numbers.md</code>, steps 1 to 8. The matching reads the numbers it corrects.</li>
+          <li><b>Merge, then deploy</b> the web service, then the worker.</li>
+          <li><b>Passages</b>, <code>docs/runbooks/birmingham-vote-passages.md</code>, steps 3 to 7: each vote's own text.</li>
+          <li><b>Rulings</b> of 2018 to 2026, <code>docs/runbooks/birmingham-vote-rulings.md</code>. Before the rematch: in the other order some wrong links would stay.</li>
+          <li><b>Rematch</b> of the same years, <code>docs/runbooks/birmingham-vote-rematch.md</code>, steps 1 and 3 to 7. It skips the votes a ruling has settled.</li>
+          <li><b>Why an item has no vote</b>, step 8 of the same page, last of all.</li>
+        </ol></li>
     </ol>
     <p class="note">To answer anything here, reply in the session or leave a comment on this page. Work on the next year never waits for an answer; only production waits.</p>
   </section>

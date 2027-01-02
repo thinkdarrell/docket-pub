@@ -1,5 +1,5 @@
 {
- "page_version": "v1.2, 2027-01-02 04:23 UTC",
+ "page_version": "v1.3, 2027-01-02 05:28 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -208,7 +208,7 @@
   {
    "name": "Step 5: rulings, year by year",
    "state": "running",
-   "note": "Nine years, 2018 to 2026, are read twice and their eighteen files are ready for your approval: 3,059 rulings that would write 768 new links, mark 739 votes as having no item, and hide 2,140 wrong links (1,391 that a ruling replaces, 749 consent-agenda links on votes they do not belong to). Links made by hand, and rulings a reader was unsure of, are listed at each file's foot for you. Files: docs/runbooks/birmingham-vote-rulings/. The scoring tool is done. A pass over the matching rules is under way, and the reading of 2017 to 2008 follows it."
+   "note": "Nine years, 2018 to 2026, are read twice and their eighteen files are ready for your approval: 3,059 rulings that would write 768 new links, mark 739 votes as having no item, and hide 2,140 wrong links (1,391 that a ruling replaces, 749 consent-agenda links on votes they do not belong to). Links made by hand, and rulings a reader was unsure of, are listed at each file's foot for you. Files: docs/runbooks/birmingham-vote-rulings/. The runbook to apply them, docs/runbooks/birmingham-vote-rulings.md, is written, and was rehearsed on the copy for 2024 with its undo. The scoring tool is done. A pass over the matching rules is under way, and the reading of 2017 to 2008 follows it."
   },
   {
    "name": "Stand-in database",
