@@ -874,9 +874,10 @@ def test_the_statements_repeat_their_conditions_and_write_nothing_a_lying_resolu
 # --- the page --------------------------------------------------------------------------------------
 
 
-def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_prints_no_row(with_rulings, capsys):
+def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_prints_no_row(with_rulings, monkeypatch, capsys):
     vr = _service()
     s = with_rulings
+    monkeypatch.setattr(vr, "RULINGS_DIR", s.run / "filed")     # not the repository's, which holds the years' files
     vr.build_sheet(s.run, 2024, "development", queue=None, whole=True, cache=s.run / "cache", slug=SLUG)
     header = "n\tkey\tid\tclip\tmeeting_date\tindex\tanswer\trole\tminutes_quote\tagenda_quote\tnote"
     readings = s.run / "readings" / "2024" / "development"
