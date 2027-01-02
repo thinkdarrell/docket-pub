@@ -245,6 +245,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: a reader who has not seen an item cannot answer it, and `none` is the answer such a reader gives; the check of quotations does not catch it.
   Date/Author: 2027-01-02 02:42 UTC, the directing session (Claude).
 
+- Decision (a ruling that contradicts a link says so): `file` writes, on an `item` or `none` line whose vote has an active link the ruling contradicts, the note `replaces link <item id>` for every such link, read from the database the run names; never for a link made by hand (`0008`), which the line names and leaves to the operator, and never where a reader was unsure, which is listed. The eighteen files of 2018 to 2026 were written without it (commit 01f906e, whose message says they are not for approval) and are written again with it before the operator is asked.
+  Rationale: the apply has had the form since M3, and no step wrote it. Measured on the copy over the 2,265 which-item lines of those files: 1,181 votes have no link, 700 have a link the readers confirm (133 of them with others beside it), and 384 have only links the readers contradict (250 name another item, 134 no item), 349 of them a single link, 31 with an unsure reader, 5 made by hand. An apply would have left all 384 standing (`left alone: has an active link`). By the method of the link: `structured_fact` 247 contradicted of 649, `text_similarity` 34 of 153, `item_number` 67 of 67.
+  Date/Author: 2027-01-02 02:59 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
