@@ -220,6 +220,18 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: A and B now differ on about one row in seventeen, where the earlier pair of models differed on about one in four hundred, so A is the weaker reader and the third reader has more to settle; the protocol stands because B caught each miss and a difference is never passed over. The share of differing rows is watched year by year, and a mistake that both make would not show in it: the sealed score, not the agreement, is the measure.
   Date/Author: 2027-01-02 02:35 UTC, the directing session (Claude).
 
+- Decision (the score and the rules come before 2017 and earlier): no year before 2018 is read until `score` exists, the two methods that only suggest have been judged by it, and the rules milestone that M6 and M7 ask for after every two years has run on the development readings of 2018 to 2026. The queues of 2008 to 2017 and the sheets built from them are then made again from a dry run of the rules as they stand after it.
+  Rationale: eight years' readings are in or nearly in without that milestone, and a year read before it is read at the old queue's length. 894 votes of the last dry run are `suggestion` (`amount` 618, `text+series` 94, `text+order` 92, `cited_number` 90): a method that passes the gate places its votes without a reading. The operator's allowance for the readers' models is the scarce thing.
+  Date/Author: 2027-01-02 02:37 UTC, the directing session (Claude).
+
+- Decision (the gate and the final check use different sealed meetings): a method is switched on or a changed rule kept by its figures on the sealed readings of class `held_out`; the final check (300 links, 100 unlinked votes) is drawn from class `reserve` alone, whose readings no score is run on before M-final. By the sheets of the six unspent years read, the last dry run's links and suggestions stand in `held_out` as `amount` 105, `text` 93, `case_number` 38, `cited_number` 24, `consent_section` 14 and in `reserve` as 99, 101, 43, 11, 13.
+  Rationale: a gate passed on a set and a final figure read from the same set flatter each other, the more so as rules are changed and scored again. The classes were fixed by arithmetic before any reading, and both are large enough. `D289`'s words ("spent for nothing else until a rule is changed and scored again") are kept for `held_out`; `reserve` is opened once. `consent_section` has fewer than 20 rows here, so its own gate also takes the sealed consent sample.
+  Date/Author: 2027-01-02 02:37 UTC, the directing session (Claude).
+
+- Decision (the unspent years before 2018 are not read whole): of a held meeting of 2017, 2015, 2014, 2012, 2011, 2009 and 2008 the sheet holds every vote the rules leave, and besides them a sample, drawn by a seed written down before the draw, of 40 votes a year that the rules link, 20 of each held class. `score` is told each row's chance of being drawn and weighs by it.
+  Rationale: a link the rules already make is read only so that it can be scored, and 914 such votes of those years would be read twice for a check that takes 300. A vote the rules leave is read anyway for its ruling, so a link a later rule makes among them is always in the sealed set.
+  Date/Author: 2027-01-02 02:37 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
