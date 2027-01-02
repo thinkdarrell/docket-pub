@@ -1,0 +1,301 @@
+"""The operator's runbook of the rematch of each stored Birmingham minutes vote against its meeting's
+agenda items, `docs/runbooks/birmingham-vote-rematch.md` (plan `birmingham-vote-rematch`, M4), and its
+undo statement, `docs/runbooks/birmingham-vote-rematch-undo.sql`.
+
+The runbook is what the operator types from. The first test takes every line of it that runs a
+script, from the file, and runs each in the runbook's order with the runbook's flags and the
+test's own city, cache, directory, year and figure in place of the runbook's, in a session that may
+not write for every line but the two that write (the apply, and the matching run by hand the
+morning after); so a line the runbook gains or changes is a line a test runs or a test that fails.
+The hold file is written by the runbook's own `printf` line. The undo is read from the committed
+file and run on the save file the apply wrote, as the runbook's `psql -f` line runs it: refused by
+the CHECK on `deactivated_reason` until migration 056 (the plan's M6) adds `rematch_undo`, which the
+test stands in for with the same ALTER and puts back afterwards.
+
+The city, the seeded meeting (clip 980 of 2016, the matcher's tuning fixture, its votes stored as the
+backfill stores them) and the helpers are `tests/services/test_vote_passage_rematch.py`'s. Every row
+is deleted after; no test makes a network request. Runs in the services tier (DATABASE_URL names
+docket_test_*).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import runpy
+import shlex
+import subprocess
+from pathlib import Path
+
+import psycopg2.errors
+import pytest
+
+from docket.db import db_cursor
+from tests.services.test_vote_passage_rematch import (  # noqa: F401  (seeded is a fixture)
+    CASE_ITEM,
+    CASE_VOTE,
+    SLUG,
+    _link_count,
+    _links_of,
+    seeded,
+)
+
+REPO = Path(__file__).resolve().parents[2]
+RUNBOOK = REPO / "docs/runbooks/birmingham-vote-rematch.md"
+UNDO_FILE = REPO / "docs/runbooks/birmingham-vote-rematch-undo.sql"
+RUNBOOK_COMMAND = "    venv/bin/python scripts/"
+HOLD_FILE_LINE = "    printf "
+READ_ONLY = "-c default_transaction_read_only=on"
+CONSTRAINT = "vote_agenda_items_deactivated_reason_check"
+# The ten twin clips the runbook's printf line writes (docs/research/2027-01-01-vote-links-finish/twins.md).
+TWIN_CLIPS = ["453", "454", "952", "953", "1329", "1253", "605", "600", "576", "511"]
+
+CHECK_LINE = ["hide_heading_links.py", "check", "--city", "birmingham", "--by-year"]
+REMATCH = ["rematch_vote_passages.py", "--city", "birmingham"]
+DRY_RUN_LINE = [*REMATCH, "--cache", "$CACHE", "--year", "<Y>", "--hold-clips", "$RUN/hold-clips.txt",
+                "--out", "$RUN/plan-<Y>.json", "--queue", "$RUN/queue", "--figures", "$RUN/figures-<Y>.txt"]
+APPLY_LINE = [*REMATCH, "--plan", "$RUN/plan-<Y>.json", "--apply", "--save", "$RUN/saved-<Y>.json",
+              "--expect", "<N>"]
+SECOND_RUN_LINE = [*REMATCH, "--plan", "$RUN/plan-<Y>.json", "--apply", "--save", "$RUN/saved-<Y>-again.json",
+                   "--expect", "<N>"]
+AFTER_LINE = [*REMATCH, "--cache", "$CACHE", "--year", "<Y>", "--hold-clips", "$RUN/hold-clips.txt",
+              "--out", "$RUN/plan-<Y>-after.json", "--queue", "$RUN/queue-after",
+              "--figures", "$RUN/figures-<Y>-after.txt"]
+MATCHING_LINE = ["run_vote_matching.py"]
+RUNBOOK_LINES = [
+    CHECK_LINE,                                   # step 1, before the deploy
+    DRY_RUN_LINE,                                 # step 3
+    APPLY_LINE, SECOND_RUN_LINE, AFTER_LINE,      # step 4
+    CHECK_LINE,                                   # step 5
+    MATCHING_LINE, CHECK_LINE,                    # step 6, the morning after
+]
+YEAR_980 = "2016"
+NEW_LINK_980 = "6"       # the dry run's new_link for the seeded meeting: the consent vote, vote 1 and four text votes
+ROWS_980 = 73            # the rows the apply writes: 68 consent rows (one pair hidden) and five one-to-one
+QUEUE_980 = 14           # the queue lines of the seeded year: 7 suggestions, 1 no_item_suggestion, 5 unlinked, 1 contradicted
+
+
+def _runbook_lines() -> list[list[str]]:
+    """Every line of the runbook that runs a script, in the file's order, split as a shell splits it."""
+    return [shlex.split(line[len(RUNBOOK_COMMAND):]) for line in RUNBOOK.read_text().splitlines()
+            if line.startswith(RUNBOOK_COMMAND)]
+
+
+def _hold_file_line() -> str:
+    """The one line of the runbook that writes the hold file."""
+    (line,) = [line.strip() for line in RUNBOOK.read_text().splitlines()
+               if line.startswith(HOLD_FILE_LINE) and line.rstrip().endswith('> "$RUN/hold-clips.txt"')]
+    return line
+
+
+def _undo_statement() -> str:
+    """The one UPDATE of the undo file, with the rows' place ready for a driver parameter."""
+    lines = [line for line in UNDO_FILE.read_text().splitlines() if line.strip() and not line.startswith(("\\", "--"))]
+    statement = " ".join(lines)
+    assert statement.count(";") == 1 and statement.startswith("UPDATE vote_agenda_items vai SET is_active = FALSE")
+    assert ":'rows'::json" in statement
+    return statement.replace(":'rows'::json", "%s::json")
+
+
+def _undo(save_path: Path) -> int:
+    rows = json.loads(save_path.read_text())["rows"]
+    with db_cursor() as cur:
+        cur.execute(_undo_statement(), (json.dumps(rows),))
+        return cur.rowcount
+
+
+def _constraint() -> str:
+    with db_cursor() as cur:
+        cur.execute("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname = %s", (CONSTRAINT,))
+        return cur.fetchone()["d"]
+
+
+def _set_constraint(definition: str) -> None:
+    with db_cursor() as cur:
+        cur.execute(f"ALTER TABLE vote_agenda_items DROP CONSTRAINT IF EXISTS {CONSTRAINT}")
+        cur.execute(f"ALTER TABLE vote_agenda_items ADD CONSTRAINT {CONSTRAINT} {definition}")
+
+
+def _active_rows(save_path: Path) -> list[dict]:
+    rows = json.loads(save_path.read_text())["rows"]
+    with db_cursor() as cur:
+        cur.execute(
+            """SELECT vote_id, agenda_item_id, is_active, is_manual, deactivated_reason
+                 FROM vote_agenda_items WHERE (vote_id, agenda_item_id) IN %s ORDER BY vote_id, agenda_item_id""",
+            (tuple((row["vote_id"], row["agenda_item_id"]) for row in rows),),
+        )
+        return [dict(row) for row in cur.fetchall()]
+
+
+def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, monkeypatch):  # noqa: F811
+    """The runbook's lines, read from the runbook: the check before, the hold file, the dry run, the
+    apply (refused by the database while `PGOPTIONS` is set, then written), the second run with
+    nothing to do, the dry run after with nothing new, the check after, the matching by hand and the
+    check again, and then the undo from the save file: refused before migration 056, then, with the
+    reason the migration adds, every row but the one locked as manual meanwhile, after which the
+    dry run lists those votes `unlinked hidden_pair` and the undo a second time changes nothing."""
+    from scripts.hide_heading_links import main as check_main
+    from scripts.rematch_vote_passages import main, read_hold_clips
+
+    s = seeded
+    lines = _runbook_lines()
+    assert lines == RUNBOOK_LINES
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    figures: dict[str, str] = {"<Y>": YEAR_980}
+
+    def argv(tokens: list[str]) -> list[str]:
+        """A line of the runbook with the test's city, cache, directory, year and figure in place of its own."""
+        swaps = {"birmingham": SLUG, "$CACHE": str(s["cache"]), **figures}
+        swapped = [swaps.get(token, token) for token in tokens[1:]]
+        swapped = [token.replace("$RUN", str(run_dir)).replace("<Y>", figures["<Y>"]) for token in swapped]
+        assert not any("<" in token or "$" in token for token in swapped), swapped
+        return swapped
+
+    def run(tokens: list[str], *, writes: bool = False) -> tuple[int, list[str]]:
+        """One line in the session the runbook gives it: `PGOPTIONS` unset for a line that writes."""
+        if writes:
+            monkeypatch.delenv("PGOPTIONS")
+        if tokens == MATCHING_LINE:
+            runpy.run_path(str(REPO / "scripts" / tokens[0]), run_name="__main__")
+            status = 0
+        else:
+            status = (check_main if tokens[0] == "hide_heading_links.py" else main)(argv(tokens))
+        monkeypatch.setenv("PGOPTIONS", READ_ONLY)
+        return status, capsys.readouterr().out.splitlines()
+
+    monkeypatch.setenv("PGOPTIONS", READ_ONLY)
+    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction), db_cursor() as cur:
+        cur.execute("UPDATE votes SET yeas = yeas")
+    before = _link_count()
+    check_before, dry_run, apply, second_run, after, check_after, matching, check_morning = lines
+
+    # Step 1: the check reads the city's votes and finds no fault; its lines are kept for step 5.
+    status, checked = run(check_before)
+    assert status == 0 and checked[0] == f"city={SLUG} votes=26" and checked[-1] == "check: ok"
+    assert "linked=2 (7.7%)" in checked
+    assert any(line.startswith(f"{YEAR_980}: votes=23 linked=2 ") for line in checked)
+
+    # Step 3: the hold file, written by the runbook's own line, then the dry run: the year's line, the
+    # total, the plan, the queue and the figures, nothing else.
+    subprocess.run(["bash", "-c", _hold_file_line()], check=True, env={**os.environ, "RUN": str(run_dir)})
+    assert read_hold_clips(run_dir / "hold-clips.txt") == TWIN_CLIPS
+    status, out = run(dry_run)
+    assert status == 0 and out[-1] == "nothing written"
+    assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 "
+                             f"new_link={NEW_LINK_980} (consent_section=1 case_number=1 text=4) confirmed=1 ")
+    assert " held=0 " in out[0] and out[1].startswith("total meetings=1 read=1 votes=22 ")
+    assert out[2:5] == [f"plan: {run_dir / f'plan-{YEAR_980}.json'}",
+                        f"queue: 1 files in {run_dir / 'queue'} ({QUEUE_980} lines)",
+                        f"figures: {run_dir / f'figures-{YEAR_980}.txt'}"]
+    assert (run_dir / "queue" / f"queue-{YEAR_980}.jsonl").exists()
+    assert (run_dir / f"figures-{YEAR_980}.txt").read_text().splitlines() == out[:2]
+    assert _link_count() == before
+    figures["<N>"] = out[0].split(" new_link=")[1].split(" ")[0]
+    assert figures["<N>"] == NEW_LINK_980
+
+    # Step 4: the writing line with PGOPTIONS still set saves the rows and is then refused by the
+    # database at its first locking read, having written nothing; the runbook says to remove the
+    # save file it made, which records no write. Then the writing line, the second run with another
+    # save file's name, the writing line typed again as it stands, and the dry run after.
+    save_path = run_dir / f"saved-{YEAR_980}.json"
+    with pytest.raises(psycopg2.errors.ReadOnlySqlTransaction):
+        main(argv(apply))
+    capsys.readouterr()
+    assert save_path.exists() and _link_count() == before
+    assert len(json.loads(save_path.read_text())["rows"]) == ROWS_980
+    save_path.unlink()
+    status, out = run(apply, writes=True)
+    assert status == 0
+    assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 "
+                             f"new_link={NEW_LINK_980} (")
+    assert out[-1] == f"written={ROWS_980} votes={NEW_LINK_980} hidden=1 skipped=0 refused=0 saved={save_path}"
+    assert _link_count() == before + ROWS_980
+    saved = json.loads(save_path.read_text())
+    assert (saved["slug"], saved["expect"], len(saved["rows"])) == (SLUG, int(NEW_LINK_980), ROWS_980)
+    assert set(saved["rows"][0]) == {"vote_id", "agenda_item_id", "match_method"}
+    assert all(row["is_active"] and not row["is_manual"] and row["deactivated_reason"] is None
+               for row in _active_rows(save_path))
+    status, out = run(second_run)
+    assert status == 0 and out[-1] == "nothing to do"
+    assert not (run_dir / f"saved-{YEAR_980}-again.json").exists() and _link_count() == before + ROWS_980
+    assert main(argv(apply)) == 2
+    assert capsys.readouterr().err.rstrip().endswith("exists and is not written over; name a save file that does not exist")
+    status, out = run(after)
+    assert status == 0 and out[-1] == "nothing written"
+    assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=8 no_item_ruled=1 "
+                             "new_link=0 (consent_section=0 case_number=0 text=0) confirmed=7 ")
+    assert out[3] == f"queue: 1 files in {run_dir / 'queue-after'} ({QUEUE_980} lines)"
+    assert (run_dir / f"plan-{YEAR_980}-after.json").exists()
+    assert (run_dir / f"figures-{YEAR_980}-after.txt").read_text().splitlines() == out[:2]
+
+    # Step 5: the check after: linked up by the votes written, no fault.
+    status, checked_after = run(check_after)
+    assert status == 0 and checked_after[-1] == "check: ok"
+    assert "linked=8 (30.8%)" in checked_after and "an active link that carries a reason=0" in checked_after
+    assert any(line.startswith(f"{YEAR_980}: votes=23 linked=8 ") for line in checked_after)
+
+    # Step 6: the matching run by hand, then the check: the daily matcher moves nothing of the rematch's.
+    status, out = run(matching, writes=True)
+    assert status == 0 and any(line.startswith("Matched across ") for line in out)
+    assert _link_count() == before + ROWS_980
+    assert all(row["is_active"] for row in _active_rows(save_path))
+    assert run(check_morning) == (0, checked_after)
+
+    # The undo, from the save file. Before migration 056 the CHECK refuses the reason and nothing
+    # changes; with the reason the migration adds, every saved row but the one the operator locked as
+    # manual meanwhile is hidden, the check is clean, the dry run lists those votes unlinked
+    # hidden_pair, and the undo a second time changes nothing.
+    constraint = _constraint()
+    assert "'rematch_undo'" not in constraint
+    monkeypatch.delenv("PGOPTIONS")
+    with db_cursor() as cur:
+        cur.execute("UPDATE vote_agenda_items SET is_manual = TRUE WHERE vote_id = %s AND agenda_item_id = %s",
+                    (s["votes"][CASE_VOTE], s["items"][CASE_ITEM]))
+    with pytest.raises(psycopg2.errors.CheckViolation):
+        _undo(save_path)
+    assert all(row["is_active"] for row in _active_rows(save_path))
+    try:
+        _set_constraint(constraint.replace("'ruling_undo'", "'ruling_undo', 'rematch_undo'"))
+        assert _undo(save_path) == ROWS_980 - 1
+        rows = _active_rows(save_path)
+        assert len(rows) == ROWS_980 and _link_count() == before + ROWS_980
+        (kept,) = [row for row in rows if row["is_manual"]]
+        assert (kept["vote_id"], kept["is_active"], kept["deactivated_reason"]) == (s["votes"][CASE_VOTE], True, None)
+        assert all(not row["is_active"] and row["deactivated_reason"] == "rematch_undo"
+                   for row in rows if not row["is_manual"])
+        assert _undo(save_path) == 0
+        monkeypatch.setenv("PGOPTIONS", READ_ONLY)
+        status, checked_undone = run(check_after)
+        assert status == 0 and checked_undone[-1] == "check: ok"
+        assert "linked=3 (11.5%)" in checked_undone and "an active link that carries a reason=0" in checked_undone
+        status, out = run(dry_run)
+        assert status == 0 and out[-1] == "nothing written"
+        assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=3 no_item_ruled=1 "
+                                 "new_link=0 (consent_section=0 case_number=0 text=0) confirmed=2 ")
+        assert " hidden_pair=5" in out[0]
+        assert [link["is_manual"] for link in _links_of(s["votes"][CASE_VOTE])] == [True]
+    finally:
+        monkeypatch.delenv("PGOPTIONS", raising=False)
+        with db_cursor() as cur:
+            cur.execute("UPDATE vote_agenda_items SET deactivated_reason = NULL WHERE deactivated_reason = 'rematch_undo'")
+        _set_constraint(constraint)
+    assert _constraint() == constraint
+
+
+def test_the_undo_is_one_statement_that_the_runbook_shows_in_full():
+    """The undo file holds the `\\set` of the rows and one UPDATE that hides the saved links with the
+    reason `rematch_undo` while they are active and not manual, and the runbook quotes that statement
+    word for word beside the line that runs the file."""
+    lines = [line for line in UNDO_FILE.read_text().splitlines() if line.strip() and not line.startswith("--")]
+    assert lines[0] == "\\set rows `jq -c '.rows' :'save'`"
+    statement = " ".join(lines[1:])
+    assert statement.count(";") == 1 and statement.endswith(";")
+    assert statement.startswith("UPDATE vote_agenda_items vai SET is_active = FALSE, deactivated_reason = 'rematch_undo', "
+                                "updated_at = NOW() FROM json_populate_recordset(NULL::vote_agenda_items, :'rows'::json) AS s")
+    assert statement.endswith("WHERE vai.vote_id = s.vote_id AND vai.agenda_item_id = s.agenda_item_id "
+                              "AND vai.is_active AND NOT vai.is_manual;")
+    runbook = RUNBOOK.read_text()
+    assert f'psql "$DATABASE_URL" -v save="$RUN/saved-<Y>.json" -f {UNDO_FILE.relative_to(REPO)}' in runbook
+    assert statement in runbook.replace("\n    ", " ")
+    assert "migration 056" in runbook

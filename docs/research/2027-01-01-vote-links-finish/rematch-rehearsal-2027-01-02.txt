@@ -1,0 +1,186 @@
+The rehearsal of docs/runbooks/birmingham-vote-rematch.md (plan birmingham-vote-rematch, M4) on the copy of production, 2027-01-02 (UTC), by the M4 session (Claude), for the year 2026 alone.
+
+The copy is docket_pilot_links, loaded on the development machine from the operator's export of production of 2027-01-01T21:02:38Z (10,520 votes; the votes' passages backfilled by plan birmingham-vote-passages' M3; migrations 054 and 055 applied, no 056). The runbook's command lines were read from the runbook file and run as written, <Y> 2026 and <N> the dry run's new_link, from a script that exits unless the database's name is docket_pilot_links, with $RUN a scratch directory (/tmp/claude-0/s/448971467216/scratchpad/m4/rehearsal-copy, written here as $RUN) and $CACHE the development machine's cache of the city's minutes; PGOPTIONS set and unset as the steps say. The worktree's commit was 9e7d436, the tree clean; the runbook's lines were those of the session's draft, committed unchanged after this run (the test tests/services/test_vote_rematch_runbook.py holds the committed runbook to the same eight lines). The apply was made on the copy, which keeps the 16 links it wrote; nothing else was written to it. Step 6's matching by hand and the undo were not run on the copy (the matching writes, and the copy is read by other sessions; the undo needs migration 056, which the copy does not hold): both ran on a throwaway database in the runbook's test. Nothing here shows what production holds; it shows that each line starts, reads the cache and the database, and prints what the steps say.
+
+
+### rehearsal on docket_pilot_links at 00:33:03Z, commit 9e7d436 (0 paths dirty), Y=2026, RUN=$RUN, CACHE=/home/user/docket-pub-runs/vote-links/cache/minutes
+PGOPTIONS=-c default_transaction_read_only=on
+the runbook's script lines, as read from the session's draft of docs/runbooks/birmingham-vote-rematch.md:
+  venv/bin/python scripts/hide_heading_links.py check --city birmingham --by-year
+  venv/bin/python scripts/rematch_vote_passages.py --city birmingham --cache "$CACHE" --year <Y> --hold-clips "$RUN/hold-clips.txt" --out "$RUN/plan-<Y>.json" --queue "$RUN/queue" --figures "$RUN/figures-<Y>.txt"
+  venv/bin/python scripts/rematch_vote_passages.py --city birmingham --plan "$RUN/plan-<Y>.json" --apply --save "$RUN/saved-<Y>.json" --expect <N>
+  venv/bin/python scripts/rematch_vote_passages.py --city birmingham --plan "$RUN/plan-<Y>.json" --apply --save "$RUN/saved-<Y>-again.json" --expect <N>
+  venv/bin/python scripts/rematch_vote_passages.py --city birmingham --cache "$CACHE" --year <Y> --hold-clips "$RUN/hold-clips.txt" --out "$RUN/plan-<Y>-after.json" --queue "$RUN/queue-after" --figures "$RUN/figures-<Y>-after.txt"
+  venv/bin/python scripts/hide_heading_links.py check --city birmingham --by-year
+  venv/bin/python scripts/run_vote_matching.py
+  venv/bin/python scripts/hide_heading_links.py check --city birmingham --by-year
+
+### vote_agenda_items before (read-only)
+44449|40062
+exit=0
+
+### step 1: the check before (00:33:03Z)
+$ venv/bin/python scripts/hide_heading_links.py check --city birmingham --by-year
+city=birmingham votes=10520
+linked=4749 (45.1%)
+no item=23 (procedural=23, off_agenda=0)
+source missing=305
+waiting=5443
+2008: votes=746 linked=179 no item=7 source missing=65 waiting=495
+2009: votes=764 linked=181 no item=3 source missing=46 waiting=534
+2010: votes=405 linked=74 no item=0 source missing=0 waiting=331
+2011: votes=683 linked=263 no item=0 source missing=4 waiting=416
+2012: votes=638 linked=262 no item=1 source missing=0 waiting=375
+2013: votes=595 linked=277 no item=0 source missing=0 waiting=318
+2014: votes=754 linked=299 no item=0 source missing=12 waiting=443
+2015: votes=776 linked=355 no item=0 source missing=38 waiting=383
+2016: votes=706 linked=340 no item=2 source missing=23 waiting=341
+2017: votes=579 linked=272 no item=1 source missing=10 waiting=296
+2018: votes=544 linked=252 no item=0 source missing=0 waiting=292
+2019: votes=461 linked=207 no item=1 source missing=5 waiting=248
+2020: votes=468 linked=186 no item=2 source missing=7 waiting=273
+2021: votes=416 linked=231 no item=2 source missing=39 waiting=144
+2022: votes=440 linked=225 no item=0 source missing=15 waiting=200
+2023: votes=104 linked=42 no item=0 source missing=20 waiting=42
+2024: votes=440 linked=284 no item=1 source missing=21 waiting=134
+2025: votes=410 linked=308 no item=2 source missing=0 waiting=100
+2026: votes=591 linked=512 no item=1 source missing=0 waiting=78
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+
+### step 3: the hold file, by the runbook's printf line (00:33:04Z)
+$ printf '# The ten twin clips (docs/research/2027-01-01-vote-links-finish/twins.md), held out of the apply and the queue until the operator settles them (D263).\n453\n454\n952\n953\n1329\n1253\n605\n600\n576\n511\n' > "$RUN/hold-clips.txt"
+exit=0
+# The ten twin clips (docs/research/2027-01-01-vote-links-finish/twins.md), held out of the apply and the queue until the operator settles them (D263).
+453
+454
+952
+953
+1329
+1253
+605
+600
+576
+511
+
+### step 3: the dry run (00:33:04Z)
+$ venv/bin/python scripts/rematch_vote_passages.py --city birmingham --cache "$CACHE" --year 2026 --hold-clips "$RUN/hold-clips.txt" --out "$RUN/plan-2026.json" --queue "$RUN/queue" --figures "$RUN/figures-2026.txt"
+year=2026 meetings=89 read=36 votes=312 linked_before=252 no_item_ruled=1 new_link=16 (consent_section=0 case_number=10 text=6) confirmed=180 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+total meetings=89 read=36 votes=312 linked_before=252 no_item_ruled=1 new_link=16 (consent_section=0 case_number=10 text=6) confirmed=180 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+plan: $RUN/plan-2026.json
+queue: 1 files in $RUN/queue (815 lines)
+figures: $RUN/figures-2026.txt
+nothing written
+exit=0
+N=16
+815 $RUN/queue/queue-2026.jsonl
+total 1224
+drwxr-xr-x 3 root root    4096 Jan  2 00:33 .
+drwxr-xr-x 4 root root    4096 Jan  2 00:33 ..
+-rw-r--r-- 1 root root     784 Jan  2 00:33 figures-2026.txt
+-rw-r--r-- 1 root root     194 Jan  2 00:33 hold-clips.txt
+-rw-r--r-- 1 root root 1232011 Jan  2 00:33 plan-2026.json
+drwxr-xr-x 2 root root    4096 Jan  2 00:33 queue
+
+### step 4: the writing line, PGOPTIONS unset (00:33:07Z)
+not set
+$ venv/bin/python scripts/rematch_vote_passages.py --city birmingham --plan "$RUN/plan-2026.json" --apply --save "$RUN/saved-2026.json" --expect 16
+year=2026 meetings=89 read=36 votes=312 linked_before=252 no_item_ruled=1 new_link=16 (consent_section=0 case_number=10 text=6) confirmed=180 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+total meetings=89 read=36 votes=312 linked_before=252 no_item_ruled=1 new_link=16 (consent_section=0 case_number=10 text=6) confirmed=180 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+written=16 votes=16 hidden=0 skipped=0 refused=0 saved=$RUN/saved-2026.json
+exit=0
+PGOPTIONS=-c default_transaction_read_only=on
+save file: slug birmingham expect 16 reader vote_passage/2 rows 16
+['agenda_item_id', 'match_method', 'vote_id']
+
+### step 4: the second run, another save file's name (00:33:08Z)
+$ venv/bin/python scripts/rematch_vote_passages.py --city birmingham --plan "$RUN/plan-2026.json" --apply --save "$RUN/saved-2026-again.json" --expect 16
+year=2026 meetings=89 read=36 votes=312 linked_before=252 no_item_ruled=1 new_link=16 (consent_section=0 case_number=10 text=6) confirmed=180 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+total meetings=89 read=36 votes=312 linked_before=252 no_item_ruled=1 new_link=16 (consent_section=0 case_number=10 text=6) confirmed=180 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+nothing to do
+exit=0
+ls: cannot access '$RUN/saved-2026-again.json': No such file or directory
+
+### step 4: the writing line typed again as it stands (00:33:09Z)
+$ venv/bin/python scripts/rematch_vote_passages.py --city birmingham --plan "$RUN/plan-2026.json" --apply --save "$RUN/saved-2026.json" --expect 16
+year=2026 meetings=89 read=36 votes=312 linked_before=252 no_item_ruled=1 new_link=16 (consent_section=0 case_number=10 text=6) confirmed=180 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+total meetings=89 read=36 votes=312 linked_before=252 no_item_ruled=1 new_link=16 (consent_section=0 case_number=10 text=6) confirmed=180 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+$RUN/saved-2026.json exists and is not written over; name a save file that does not exist
+exit=2
+
+### step 4: the dry run after (00:33:10Z)
+$ venv/bin/python scripts/rematch_vote_passages.py --city birmingham --cache "$CACHE" --year 2026 --hold-clips "$RUN/hold-clips.txt" --out "$RUN/plan-2026-after.json" --queue "$RUN/queue-after" --figures "$RUN/figures-2026-after.txt"
+year=2026 meetings=89 read=36 votes=312 linked_before=268 no_item_ruled=1 new_link=0 (consent_section=0 case_number=0 text=0) confirmed=196 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+total meetings=89 read=36 votes=312 linked_before=268 no_item_ruled=1 new_link=0 (consent_section=0 case_number=0 text=0) confirmed=196 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%
+plan: $RUN/plan-2026-after.json
+queue: 1 files in $RUN/queue-after (815 lines)
+figures: $RUN/figures-2026-after.txt
+nothing written
+exit=0
+815 $RUN/queue-after/queue-2026.jsonl
+
+### step 5: the check after, and the rows by method (00:33:13Z)
+$ venv/bin/python scripts/hide_heading_links.py check --city birmingham --by-year
+city=birmingham votes=10520
+linked=4765 (45.3%)
+no item=23 (procedural=23, off_agenda=0)
+source missing=305
+waiting=5427
+2008: votes=746 linked=179 no item=7 source missing=65 waiting=495
+2009: votes=764 linked=181 no item=3 source missing=46 waiting=534
+2010: votes=405 linked=74 no item=0 source missing=0 waiting=331
+2011: votes=683 linked=263 no item=0 source missing=4 waiting=416
+2012: votes=638 linked=262 no item=1 source missing=0 waiting=375
+2013: votes=595 linked=277 no item=0 source missing=0 waiting=318
+2014: votes=754 linked=299 no item=0 source missing=12 waiting=443
+2015: votes=776 linked=355 no item=0 source missing=38 waiting=383
+2016: votes=706 linked=340 no item=2 source missing=23 waiting=341
+2017: votes=579 linked=272 no item=1 source missing=10 waiting=296
+2018: votes=544 linked=252 no item=0 source missing=0 waiting=292
+2019: votes=461 linked=207 no item=1 source missing=5 waiting=248
+2020: votes=468 linked=186 no item=2 source missing=7 waiting=273
+2021: votes=416 linked=231 no item=2 source missing=39 waiting=144
+2022: votes=440 linked=225 no item=0 source missing=15 waiting=200
+2023: votes=104 linked=42 no item=0 source missing=20 waiting=42
+2024: votes=440 linked=284 no item=1 source missing=21 waiting=134
+2025: votes=410 linked=308 no item=2 source missing=0 waiting=100
+2026: votes=591 linked=528 no item=1 source missing=0 waiting=62
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+passage_case_number|explicit|10
+passage_text|explicit|6
+exit=0
+
+### vote_agenda_items after (read-only), and the rows written
+44465|40078
+passage_case_number|explicit|10
+passage_text|explicit|6
+exit=0
+12016|1152|1940|2026-01-06|passage_case_number|explicit|0.99|f|f|t|t|case_number: SUB202500063; The resolution was read by the Ci
+12017|1153|1940|2026-01-06|passage_case_number|explicit|0.99|f|f|t|t|case_number: SUB202500078; The resolution was read by the Ci
+12018|1154|1940|2026-01-06|passage_case_number|explicit|0.99|f|f|t|t|case_number: SUB202500064; The resolution was read by the Ci
+12019|1155|1940|2026-01-06|passage_case_number|explicit|0.99|f|f|t|t|case_number: ZAC202500016; The resolution was read by the Ci
+12010|1102|1942|2026-01-13|passage_text|explicit|0.98|f|f|t|t|text: 0.896 over 0.373; Whereupon Councilmember Alexander ma
+12003|999|1943|2026-01-20|passage_case_number|explicit|0.99|f|f|t|t|case_number: ZAC202500029; The resolution was read by the Ci
+12118|722|1948|2026-02-10|passage_case_number|explicit|0.99|f|f|t|t|case_number: ZAC202500024; The ordinance was read by the Cit
+12119|723|1948|2026-02-10|passage_case_number|explicit|0.99|f|f|t|t|case_number: SUB202500063; The resolution was read by the Ci
+12110|686|1950|2026-02-17|passage_case_number|explicit|0.99|f|f|t|t|case_number: SUB202500064; The resolution was read by the Ci
+12115|689|1950|2026-02-17|passage_case_number|explicit|0.99|f|f|t|t|case_number: SUB202500097; The resolution was read by the Ci
+12097|647|1951|2026-02-24|passage_case_number|explicit|0.99|f|f|t|t|case_number: ZAC202500009; The ordinance was read by the Cit
+12190|95|1975|2026-04-21|passage_text|explicit|0.98|f|f|t|t|text: 1.000 over 0.568; (Submitted by Councilor Williams, Ch
+12210|58993|1983|2026-05-26|passage_text|explicit|0.98|f|f|t|t|text: 1.000 over 0.115; (Submitted by Councilors Vasa and O’
+12219|58990|1983|2026-05-26|passage_text|explicit|0.98|f|f|t|t|text: 1.000 over 0.374; Councilmember Woods made a motion, w
+12366|60722|1996|2026-07-14|passage_text|explicit|0.98|f|f|t|t|text: 1.000 over 0.228; 1484-26 A Resolution appointing one 
+12463|61923|2011|2026-09-22|passage_text|explicit|0.98|f|f|t|t|text: 1.000 over 0.592; (Submitted by the Mayor) (Recommende
+exit=0
+
+### step 6 (the matching by hand) and the undo: not run on the copy (00:33:14Z)
+the matching writes, and the copy is read by other sessions; the undo needs migration 056, which the copy does not hold (its highest is 055); both are run on the throwaway database by tests/services/test_vote_rematch_runbook.py
+
+### done at 00:33:14Z
