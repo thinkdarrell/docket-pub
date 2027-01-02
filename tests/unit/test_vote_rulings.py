@@ -420,13 +420,13 @@ def test_read_rulings_reads_both_forms_the_id_and_a_replaces_note_and_refuses_th
     assert [r["kind"] for r in rulings] == ["item", "none", "item"]
     first = rulings[0]
     assert first["key"] == KEY0 and first["clip"] == CLIP and first["index"] == 0 and first["hex8"] == KEY0.split("/")[2]
-    assert first["id"] == 597 and first["item"] == "7" and first["role"] == "adoption" and first["replaces"] == 44
+    assert first["id"] == 597 and first["item"] == "7" and first["role"] == "adoption" and first["replaces"] == [44]
     assert first["minutes_quote"] == "agreement with HCL" and first["agenda_quote"] == "HCL Contracting"
     assert first["note"] == "replaces link 44 wrong item" and first["line"] == 5
     second = rulings[1]
     assert second["id"] is None and second["item"] is None and second["reason"] == "procedural"
-    assert second["agenda_quote"] is None and second["replaces"] is None and second["note"] == "adjournment"
-    assert rulings[2]["item"] == "9A" and rulings[2]["replaces"] is None
+    assert second["agenda_quote"] is None and second["replaces"] == [] and second["note"] == "adjournment"
+    assert rulings[2]["item"] == "9A" and rulings[2]["replaces"] == []
     for bad, why in (
         (f"- vote {KEY0} | item 7 | adoption | minutes \"q\" | agenda \"q\"\n", "not a ruling in any of the three line forms"),
         (f"- vote {KEY0} | item 7 | nonsense | minutes \"q\" | agenda \"q\" | n\n", "not one of the nine"),
@@ -556,10 +556,10 @@ def test_read_rulings_reads_consent_item_lines_several_per_vote_beside_one_item_
     assert [r["kind"] for r in rulings] == ["consent_item", "consent_item", "item", "consent_item"]
     first = rulings[0]
     assert first["key"] == KEY0 and first["id"] == 597 and first["item"] == "12" and first["answer"] == "yes"
-    assert first["role"] == "consent_block" and first["reason"] is None and first["replaces"] is None
+    assert first["role"] == "consent_block" and first["reason"] is None and first["replaces"] == []
     assert first["minutes_quote"] == "Purchase and Sale" and first["agenda_quote"] == "Purchase and Sale Agreement"
     assert first["note"] == "in the stretch (side: proposal)" and first["line"] == 3
-    assert rulings[1]["answer"] == "no" and rulings[1]["replaces"] is None     # a consent-item line replaces nothing
+    assert rulings[1]["answer"] == "no" and rulings[1]["replaces"] == []     # a consent-item line replaces nothing
     assert rulings[2]["kind"] == "item" and rulings[2]["answer"] is None and rulings[2]["item"] == "7"
     assert rulings[3]["key"] == KEY1 and rulings[3]["item"] == "12"
     for bad, why in (
@@ -656,3 +656,58 @@ def test_the_script_takes_conventions_sha256_and_exits_2_on_a_malformed_digest_w
     assert main([*args, f"{HASH_ONE},{HASH_TWO}"]) == 0
     assert capsys.readouterr().out.startswith(f"wrote {out}: lines=3 ")
     assert f"at sha256 `{HASH_ONE}`, `{HASH_TWO}` (the batches" in out.read_text(encoding="utf-8")
+
+
+# --- the links a ruling replaces (M5, tooling: the fourth entry) -----------------------------------
+
+
+@pytest.mark.parametrize("note, ids", [
+    ("replaces link 44, 45,46; 12 Pine Street is another address", [44, 45, 46]),
+    ("replaces link 44; 12 Pine Street is another address", [44]),
+    ("replaces link 44 12 Pine Street is another address", [44]),
+    ("the rule's choice replaces link 44", []),
+])
+def test_read_rulings_reads_every_link_a_note_names_and_none_of_the_notes_other_numbers(tmp_path, note, ids):
+    s = _service()
+    path = tmp_path / "2024.md"
+    path.write_text(f'- vote {KEY0} | item 7 | adoption | minutes "q" | agenda "q" | {note}\n'
+                    f'- vote {KEY1} | none | off_agenda | adoption | minutes "q" | {note}\n'
+                    f'- vote {KEY2} | consent item 7 | no | consent_block | minutes "q" | agenda "q" | {note}\n', encoding="utf-8")
+    assert [(r["replaces"], r["note"]) for r in s.read_rulings(path)] == [(ids, note), (ids, note), ([], note)]
+
+
+def test_a_line_names_the_links_it_replaces_in_front_of_the_readers_note():
+    s = _service()
+    row = {"key": KEY0, "id": "597", "answer": "7", "role": "adoption", "minutes_quote": "m", "agenda_quote": "a", "note": "12 Pine Street",
+           "replaces": [44, 45]}
+    assert s.ruling_line(row).split(" | ")[-1] == "replaces link 44, 45; 12 Pine Street"
+    row.update(answer="none", agenda_quote="ITEM 9", note="", replaces=[44])
+    assert s.ruling_line(row).split(" | ")[-1] == 'replaces link 44; (no note) (agenda: "ITEM 9")'
+    row.update(replaces=[])
+    assert s.ruling_line(row).split(" | ")[-1] == '(no note) (agenda: "ITEM 9")'
+
+
+def test_file_names_replaced_links_only_when_asked_with_a_city_and_a_cache_and_reads_no_database_otherwise(
+        readings, monkeypatch, capsys):
+    s = _service()
+    from scripts.vote_rulings import main
+
+    tmp_path = readings[0]
+    merged = _merged(tmp_path / "merged.tsv", s, readings)
+    opened = []
+    monkeypatch.setattr("docket.services.vote_rulings.db", lambda: opened.append(1))
+    out = tmp_path / "2024.md"
+    for given, why in (
+        (["--name-replaced-links"], "--name-replaced-links needs --city"),
+        (["--city", "birmingham"], "--city and --cache go with --name-replaced-links"),
+        (["--cache", str(tmp_path)], "--city and --cache go with --name-replaced-links"),
+        (["--city", "birmingham", "--name-replaced-links"], "no cache beside it by the run layout; give the cache"),
+    ):
+        code = main(["file", "--merged", str(merged), "--out", str(out), *given])
+        assert code == 2 and why in capsys.readouterr().err and not out.exists() and opened == []
+    code = main(["file", "--merged", str(merged), "--out", str(out)])
+    printed = capsys.readouterr().out
+    assert code == 0 and opened == [] and printed.count("\n") == 1 and "replaced" not in printed
+    text = out.read_text(encoding="utf-8")
+    assert not any("replaces link" in line for line in text.splitlines() if line.startswith("- vote "))
+    assert text.rstrip("\n").splitlines()[-1].startswith("- vote ") and "were read from the database" not in text
