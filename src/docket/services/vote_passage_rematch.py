@@ -5,9 +5,10 @@ The matcher is `docket.analysis.vote_item_match.propose_links`, pure and pinned 
 items, it proposes for each vote a link by one of its methods, no item, or unlinked with a
 reason, and reports the unit's best-scoring candidates beside its decision. This service
 decides what is done with a proposal. `METHODS_ON` names the methods whose links the apply
-writes (`consent_section`, `case_number`, `text`: the three the operator switched on, 196 of
-200 right in the blind reading of 2026-12-29); a link by any other method is a suggestion for
-the reader of plan `birmingham-vote-rulings`, and no vote is marked "no item" on the
+writes: `consent_section`, `case_number` and `text`, the three the operator switched on (196 of
+200 right in the blind reading of 2026-12-29), and `amount`, switched on by decision `0186` (103
+of 104 right on the sealed readings of 2027-01-02). A link by any other method is a suggestion
+for the reader of plan `birmingham-vote-rulings`, and no vote is marked "no item" on the
 matcher's word. `CONFIDENCE` is the measured rate each method's link is written with.
 
 `items_of(cur, meeting_ids)` gives each meeting's rows of `agenda_items` that are not headings
@@ -137,6 +138,7 @@ import psycopg2.extras
 
 from docket.analysis.agenda_match import is_heading, leading_marker
 from docket.analysis.vote_item_match import (
+    AMOUNT,
     CASE_NUMBER,
     CONSENT_SECTION,
     LINK,
@@ -159,9 +161,10 @@ from docket.services.heading_links import (
 from docket.services.vote_pilot import _place
 
 # The methods whose links the apply writes; every other method's link is a suggestion.
-METHODS_ON = frozenset({CONSENT_SECTION, CASE_NUMBER, TEXT})
-# The measured rate of each method switched on (decision `0175`: 97 of 100, 40 of 40, 59 of 60), written as `match_confidence`.
-CONFIDENCE = {CONSENT_SECTION: 0.97, CASE_NUMBER: 0.99, TEXT: 0.98}
+METHODS_ON = frozenset({CONSENT_SECTION, AMOUNT, CASE_NUMBER, TEXT})
+# The measured rate of each method switched on, written as `match_confidence`: 97 of 100, 40 of 40 and 59 of 60 (decision
+# `0175`); `amount` 140 of 144, its two blind readings together (decision `0186`: 37 of 40, then 103 of 104).
+CONFIDENCE = {CONSENT_SECTION: 0.97, AMOUNT: 0.97, CASE_NUMBER: 0.99, TEXT: 0.98}
 
 NO_ITEM_RULED = "no_item_ruled"
 CONFIRMED = "confirmed"

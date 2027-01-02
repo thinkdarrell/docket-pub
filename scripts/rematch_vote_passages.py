@@ -12,7 +12,7 @@ directory). `--year` and `--clip` choose the archived meetings; neither means ev
 listed `held` and given no vote: kept out of the apply and the queue alike. It prints one
 line per year and one for the total,
 
-    year=2010 meetings=53 read=52 votes=405 linked_before=74 no_item_ruled=2 new_link=181 (consent_section=37 case_number=21 text=123) confirmed=70 unconfirmed=2 (manual=0) contradicted=1 (manual=1) consent_differs=1 (manual=0 items=12) suggestion=33 (amount=20 cited_number=3 text+order=8 text+series=2) no_item_suggestion=12 unlinked=105 (no_candidate=61 two_or_more=18 ...) video=0 held=0 would_link=63.0%
+    year=2010 meetings=53 read=52 votes=405 linked_before=74 no_item_ruled=2 new_link=201 (consent_section=37 amount=20 case_number=21 text=123) confirmed=70 unconfirmed=2 (manual=0) contradicted=1 (manual=1) consent_differs=1 (manual=0 items=12) suggestion=13 (cited_number=3 text+order=8 text+series=2) no_item_suggestion=12 unlinked=105 (no_candidate=61 two_or_more=18 ...) video=0 held=0 would_link=67.9%
 
 where `votes` are the minutes votes read, `linked_before` those with an active link,
 `would_link` the share `linked_before` and `new_link` make together, `unconfirmed`,
