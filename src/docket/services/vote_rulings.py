@@ -69,9 +69,10 @@ which case those links are hidden with `deactivated_reason` `ruling` (migration 
 same transaction, before the new link or the mark is written; a line that names other links than those is
 refused and says why. `write_rulings_file`, given the city, writes those notes itself, read-only, for a vote
 all of whose active links the ruling contradicts, and lists at the foot the votes it leaves to the operator
-(`NOT_NAMED`). The undo of an apply is the save file: one UPDATE hiding the links it lists as written with
-`deactivated_reason` `ruling_undo`, one clearing the marks, and one bringing back the links it lists as
-hidden (`docs/specs/votes.md`). A line for a clip of the twins of `D263` (`TWIN_CLIPS`) is refused until the operator
+(`NOT_NAMED`). The undo of an apply is its save file, read by `docs/runbooks/birmingham-vote-rulings-undo.sql`:
+one UPDATE hiding the links it lists as written with `deactivated_reason` `ruling_undo`, one clearing the
+marks, and one giving the links it hid, and the hidden rows it wrote over, what they held
+(`docs/specs/votes.md`). A line for a clip of the twins of `D263` (`TWIN_CLIPS`) is refused until the operator
 settles which meeting of each pair holds another day's minutes.
 
 Stored votes are paired with the minutes' votes as the recovery and the pilot pair them
@@ -1303,6 +1304,10 @@ _HIDE_SQL = """UPDATE vote_agenda_items vai
    SET is_active = FALSE, deactivated_reason = %s, updated_at = NOW()
  WHERE vai.id = ANY(%s) AND vai.is_active AND NOT vai.is_manual"""
 
+_WRITTEN_OVER_SQL = """SELECT vai.* FROM vote_agenda_items vai
+  JOIN unnest(%s::int[], %s::int[]) AS p(vote_id, item_id) ON vai.vote_id = p.vote_id AND vai.agenda_item_id = p.item_id
+ WHERE NOT vai.is_active ORDER BY vai.id FOR UPDATE OF vai"""
+
 _LINK_SQL = """INSERT INTO vote_agenda_items
        (vote_id, agenda_item_id, association_type, match_method, match_confidence, excerpt_context,
         provisional, is_manual, is_active, deactivated_reason)
@@ -1529,7 +1534,8 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
     `Refused` otherwise, and a dry run carries a warning). A writing run locks the votes and the links
     to hide (`FOR UPDATE`), saves to `save_path`, opened with "x" (FileExistsError before any row is
     written), `{"slug", "linked": [{vote_id, item_id, key, line}], "marked": [votes rows], "hidden":
-    [link rows]}`, then runs one statement per kind: the links to hide, the consent-item links to hide
+    [link rows], "written_over": [link rows]}` (the last, the rows already hidden that a link is written
+    over), then runs one statement per kind: the links to hide, the consent-item links to hide
     (active and not manual), the links to write, the consent-item links to write (`consent_named`, where
     the vote has no active link to the item), the marks, each repeating its conditions. When a
     statement's row count is not the count resolved, `Refused` is raised, the transaction rolled back
@@ -1586,6 +1592,10 @@ def apply_rulings(slug: str, rulings: list[dict], cache: Path, *, write: bool, e
             "marked": [vote_rows[r["vote_id"]] for r in to_mark],
             "hidden": [dict(row) for row in cur.fetchall()],
         }
+        # The hidden rows a link statement's ON CONFLICT will write over, as they stand: the undo gives them back.
+        cur.execute(_WRITTEN_OVER_SQL, ([link["vote_id"] for link in document["linked"]],
+                                        [link["item_id"] for link in document["linked"]]))
+        document["written_over"] = [dict(row) for row in cur.fetchall()]
         try:
             handle = open(save_path, "x")
         except FileExistsError:

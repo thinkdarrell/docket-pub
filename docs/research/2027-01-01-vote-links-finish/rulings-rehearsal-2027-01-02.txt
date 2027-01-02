@@ -1,0 +1,388 @@
+The rehearsal of docs/runbooks/birmingham-vote-rulings.md, 2027-01-02 (UTC), by the session that wrote it (plan birmingham-vote-rulings, M-final brought forward; Claude). No production database was reached and no line of a held file is printed: of a file whose name ends -held, counts alone.
+
+PART 1. The copy of the operator's export of 2027-01-01, docket_pilot_links: 2024 with both of its files, as the runbook's steps have it, then the undo.
+Commands are read from docs/runbooks/birmingham-vote-rulings.md at 52288de; $RUN is a scratch directory, $RUN/cache/minutes the development machine's cache of the city's minutes.
+began 2027-01-02T04:43:54Z; other sessions connected to the copy: 0
+
+-- the sums before (rows, md5): votes' marks; votes, every column; links, every column; links, every column but updated_at; the sequence of the links' ids
+marks 10520 c925bab7534180215cadd27946818ec3
+votes-all-columns 10520 b43f4a64d2013cb970ee73cb16043bbc
+links-all-columns 44465 f6302af07fe4b366cadf2ae1b0557b04
+links-but-updated_at 44465 f671698ad1192d1021b9d61288dacf3b
+sequence 82794
+
+-- Step 1., $F=, 04:43:55Z
+$ env -u PGOPTIONS venv/bin/python -m docket.migrations.runner --status | grep -E ' 5[456]:'
+  [applied] 54: docket.migrations.054_vote_passages
+  [applied] 55: docket.migrations.055_ruling_reasons
+  [applied] 56: docket.migrations.056_no_vote_reason
+$ ls "$RUN/cache/minutes/" | grep -cE '^minutes-[0-9]+\.txt$'
+837
+$ venv/bin/python scripts/vote_rulings.py check --city birmingham --by-year > "$RUN/check-before.txt"; echo "exit=$?"
+exit=0
+$ grep -E '^(linked|no item|waiting|check)' "$RUN/check-before.txt"
+linked=4765 (45.3%)
+no item=23 (procedural=23, off_agenda=0)
+waiting=5427
+linked by ruling=0 (0 links) hidden by ruling=0 undone rulings=0
+check: ok
+
+-- Step 2., $F=2024, 04:43:56Z
+$ venv/bin/python scripts/vote_rulings.py apply --city birmingham --rulings "docs/runbooks/birmingham-vote-rulings/$F.md" --cache "$RUN/cache" > "$RUN/$F-dry.txt"; echo "exit=$?"
+exit=0
+$ tail -2 "$RUN/$F-dry.txt"
+would link=63 would mark=44 would replace=17 would hide=140 confirmed=1
+nothing written; --yes writes
+$ grep -oE ': (refused|not found|left alone)' "$RUN/$F-dry.txt" | sort | uniq -c
+      7 : left alone
+<N> = 247
+
+-- Step 3., $F=2024, 04:43:58Z
+$ unset PGOPTIONS
+$ echo "${PGOPTIONS:-not set}"
+not set
+$ venv/bin/python scripts/vote_rulings.py apply --city birmingham --rulings "docs/runbooks/birmingham-vote-rulings/$F.md" --cache "$RUN/cache" --expect <N> --save "$RUN/$F-saved.json" --yes > "$RUN/$F-write.txt"; echo "exit=$?"
+exit=0
+$ export PGOPTIONS='-c default_transaction_read_only=on'
+$ tail -1 "$RUN/$F-write.txt"
+linked=63 marked=44 replaced=17 hidden=140 saved=$RUN/2024-saved.json
+(step 3 took 1.53 s)
+
+-- Step 4., $F=2024, 04:43:59Z
+$ venv/bin/python scripts/vote_rulings.py apply --city birmingham --rulings "docs/runbooks/birmingham-vote-rulings/$F.md" --cache "$RUN/cache" --expect <N> --save "$RUN/$F-saved-again.json" --yes > "$RUN/$F-again.txt"; echo "exit=$?"
+exit=0
+$ tail -1 "$RUN/$F-again.txt"
+nothing to do
+
+-- Step 5., $F=2024, 04:44:00Z
+$ venv/bin/python scripts/vote_rulings.py check --city birmingham --by-year > "$RUN/$F-check.txt"; echo "exit=$?"
+exit=0
+$ grep -E "^(linked|no item|waiting|check|${F%-held}:)" "$RUN/$F-check.txt"
+linked=4778 (45.4%)
+no item=67 (procedural=26, off_agenda=41)
+waiting=5370
+2024: votes=440 linked=297 no item=45 source missing=21 waiting=77
+linked by ruling=32 (63 links) hidden by ruling=157 undone rulings=0
+check: ok
+
+-- Step 6., $F=2024, 04:44:02Z
+$ jq -r '[.linked[].item_id] | unique | .[:5][] | "https://docket.pub/al/birmingham/items/\(.)/"' "$RUN/$F-saved.json"
+https://docket.pub/al/birmingham/items/4460/
+https://docket.pub/al/birmingham/items/4473/
+https://docket.pub/al/birmingham/items/4488/
+https://docket.pub/al/birmingham/items/4489/
+https://docket.pub/al/birmingham/items/4490/
+$ jq -r '[.hidden[].agenda_item_id] | unique | .[:5][] | "https://docket.pub/al/birmingham/items/\(.)/"' "$RUN/$F-saved.json"
+https://docket.pub/al/birmingham/items/4460/
+https://docket.pub/al/birmingham/items/4483/
+https://docket.pub/al/birmingham/items/4484/
+https://docket.pub/al/birmingham/items/4485/
+https://docket.pub/al/birmingham/items/4487/
+
+-- Step 2., $F=2024-held, 04:44:02Z
+$ venv/bin/python scripts/vote_rulings.py apply --city birmingham --rulings "docs/runbooks/birmingham-vote-rulings/$F.md" --cache "$RUN/cache" > "$RUN/$F-dry.txt"; echo "exit=$?"
+exit=0
+$ tail -2 "$RUN/$F-dry.txt"
+would link=38 would mark=46 would replace=158 would hide=0 confirmed=0
+nothing written; --yes writes
+$ grep -oE ': (refused|not found|left alone)' "$RUN/$F-dry.txt" | sort | uniq -c
+    126 : left alone
+<N> = 84
+
+-- Step 3., $F=2024-held, 04:44:03Z
+$ unset PGOPTIONS
+$ echo "${PGOPTIONS:-not set}"
+not set
+$ venv/bin/python scripts/vote_rulings.py apply --city birmingham --rulings "docs/runbooks/birmingham-vote-rulings/$F.md" --cache "$RUN/cache" --expect <N> --save "$RUN/$F-saved.json" --yes > "$RUN/$F-write.txt"; echo "exit=$?"
+exit=0
+$ export PGOPTIONS='-c default_transaction_read_only=on'
+$ tail -1 "$RUN/$F-write.txt"
+linked=38 marked=46 replaced=158 hidden=0 saved=$RUN/2024-held-saved.json
+(step 3 took 1.82 s)
+
+-- Step 4., $F=2024-held, 04:44:05Z
+$ venv/bin/python scripts/vote_rulings.py apply --city birmingham --rulings "docs/runbooks/birmingham-vote-rulings/$F.md" --cache "$RUN/cache" --expect <N> --save "$RUN/$F-saved-again.json" --yes > "$RUN/$F-again.txt"; echo "exit=$?"
+exit=0
+$ tail -1 "$RUN/$F-again.txt"
+nothing to do
+
+-- Step 5., $F=2024-held, 04:44:07Z
+$ venv/bin/python scripts/vote_rulings.py check --city birmingham --by-year > "$RUN/$F-check.txt"; echo "exit=$?"
+exit=0
+$ grep -E "^(linked|no item|waiting|check|${F%-held}:)" "$RUN/$F-check.txt"
+linked=4798 (45.6%)
+no item=113 (procedural=31, off_agenda=82)
+waiting=5304
+2024: votes=440 linked=317 no item=91 source missing=21 waiting=11
+linked by ruling=70 (101 links) hidden by ruling=315 undone rulings=0
+check: ok
+
+-- Step 6, $F=2024-held: run, its item ids not printed here (10 lines)
+
+-- Undo, $F=2024-held, 04:44:08Z
+$ unset PGOPTIONS
+$ psql "$DATABASE_URL" -v save="$RUN/$F-saved.json" -f docs/runbooks/birmingham-vote-rulings-undo.sql; echo "exit=$?"
+BEGIN
+UPDATE 38
+UPDATE 46
+UPDATE 158
+COMMIT
+exit=0
+$ export PGOPTIONS='-c default_transaction_read_only=on'
+a second time:
+BEGIN UPDATE 0 UPDATE 0 UPDATE 0 COMMIT 
+
+-- Undo, $F=2024, 04:44:08Z
+$ unset PGOPTIONS
+$ psql "$DATABASE_URL" -v save="$RUN/$F-saved.json" -f docs/runbooks/birmingham-vote-rulings-undo.sql; echo "exit=$?"
+BEGIN
+UPDATE 63
+UPDATE 44
+UPDATE 157
+COMMIT
+exit=0
+$ export PGOPTIONS='-c default_transaction_read_only=on'
+a second time:
+BEGIN UPDATE 0 UPDATE 0 UPDATE 0 COMMIT 
+
+-- the sums after the undo, 04:44:09Z
+marks 10520 c925bab7534180215cadd27946818ec3
+votes-all-columns 10520 b43f4a64d2013cb970ee73cb16043bbc
+links-all-columns 44566 ba0d13f9b0fcc0d636a78d21e8a8eb1f
+links-but-updated_at 44566 df6c90031c98a1d23173aa0e0bc7ee83
+sequence 82895
+the rows that stood before, every column but updated_at:
+links-but-updated_at-old-rows 44465 f671698ad1192d1021b9d61288dacf3b
+rows the two applies added, hidden: 101 82795 82895 ruling ruling_undo f
+rows that stood before with a later updated_at: 315
+
+-- the dry run after the undo
+
+-- Step 2., $F=2024, 04:44:10Z
+$ venv/bin/python scripts/vote_rulings.py apply --city birmingham --rulings "docs/runbooks/birmingham-vote-rulings/$F.md" --cache "$RUN/cache" > "$RUN/$F-dry.txt"; echo "exit=$?"
+exit=0
+$ tail -2 "$RUN/$F-dry.txt"
+would link=63 would mark=44 would replace=17 would hide=140 confirmed=1
+nothing written; --yes writes
+$ grep -oE ': (refused|not found|left alone)' "$RUN/$F-dry.txt" | sort | uniq -c
+      7 : left alone
+
+-- Step 2., $F=2024-held, 04:44:11Z
+$ venv/bin/python scripts/vote_rulings.py apply --city birmingham --rulings "docs/runbooks/birmingham-vote-rulings/$F.md" --cache "$RUN/cache" > "$RUN/$F-dry.txt"; echo "exit=$?"
+exit=0
+$ tail -2 "$RUN/$F-dry.txt"
+would link=38 would mark=46 would replace=158 would hide=0 confirmed=0
+nothing written; --yes writes
+$ grep -oE ': (refused|not found|left alone)' "$RUN/$F-dry.txt" | sort | uniq -c
+    126 : left alone
+
+-- put back for the copy's other readers, and no step of the runbook: the added rows deleted, the old updated_at from the save files
+BEGIN
+DELETE 101
+UPDATE 157
+UPDATE 158
+COMMIT
+marks 10520 c925bab7534180215cadd27946818ec3
+votes-all-columns 10520 b43f4a64d2013cb970ee73cb16043bbc
+links-all-columns 44465 f6302af07fe4b366cadf2ae1b0557b04
+links-but-updated_at 44465 f671698ad1192d1021b9d61288dacf3b
+sequence 82895
+differs from before in: > sequence 82895 
+ended 2027-01-02T04:44:14Z
+
+
+PART 2. A private clone of the copy (pg_dump and pg_restore, docket_pilot_rulings_rehearsal), each experiment from a fresh one. 'As production' means less the sixteen rematch links of 2026 the copy carries and production does not.
+Of a held file, counts alone. Began 2027-01-02T04:45:42Z.
+
+== 1. The order of the rulings and the rematch, 2024 ==
+1a. the development file alone, three methods on, rulings first
+  rulings 2024.md: exit 0; would link=63 would mark=44 would replace=17 would hide=140 confirmed=1 <N>=247 left alone=7 refused=0 not found=0; linked=63 marked=44 replaced=17 hidden=140
+  rematch 2024: exit 0; new_link=31 (consent_section=0 case_number=14 text=17); written=31 votes=31 hidden=0 skipped=0 refused=0
+  check 2024: votes=440 linked=328 no item=45 source missing=21 waiting=46
+1b. the same, rematch first
+  rematch 2024: exit 0; new_link=31 (consent_section=0 case_number=14 text=17); written=31 votes=31 hidden=0 skipped=0 refused=0
+  rulings 2024.md: exit 0; would link=63 would mark=44 would replace=17 would hide=140 confirmed=1 <N>=247 left alone=7 refused=0 not found=0; linked=63 marked=44 replaced=17 hidden=140
+  check 2024: votes=440 linked=328 no item=45 source missing=21 waiting=46
+1c. both files, three methods on, rulings first
+  rulings 2024.md: exit 0; would link=63 would mark=44 would replace=17 would hide=140 confirmed=1 <N>=247 left alone=7 refused=0 not found=0; linked=63 marked=44 replaced=17 hidden=140
+  rulings 2024-held.md: exit 0; would link=38 would mark=46 would replace=158 would hide=0 confirmed=0 <N>=84 left alone=126 refused=0 not found=0; linked=38 marked=46 replaced=158 hidden=0
+  rematch 2024: exit 0; new_link=11 (consent_section=0 case_number=4 text=7); written=11 votes=11 hidden=0 skipped=0 refused=0
+  check 2024: votes=440 linked=328 no item=91 source missing=21 waiting=0
+1d. the same, rematch first
+  rematch 2024: exit 0; new_link=31 (consent_section=0 case_number=14 text=17); written=31 votes=31 hidden=0 skipped=0 refused=0
+  rulings 2024.md: exit 0; would link=63 would mark=44 would replace=17 would hide=140 confirmed=1 <N>=247 left alone=7 refused=0 not found=0; linked=63 marked=44 replaced=17 hidden=140
+  rulings 2024-held.md: exit 0; would link=18 would mark=46 would replace=158 would hide=0 confirmed=0 <N>=64 left alone=146 refused=0 not found=0; linked=18 marked=46 replaced=158 hidden=0
+  check 2024: votes=440 linked=328 no item=91 source missing=21 waiting=0
+1e. the development file alone, the method amount on as well, rulings first
+  rulings 2024.md: exit 0; would link=63 would mark=44 would replace=17 would hide=140 confirmed=1 <N>=247 left alone=7 refused=0 not found=0; linked=63 marked=44 replaced=17 hidden=140
+  rematch 2024: exit 0; new_link=35 (consent_section=0 amount=4 case_number=14 text=17); written=35 votes=35 hidden=0 skipped=0 refused=0
+  check 2024: votes=440 linked=332 no item=45 source missing=21 waiting=42
+1f. the same, rematch first
+  rematch 2024: exit 0; new_link=40 (consent_section=0 amount=9 case_number=14 text=17); written=40 votes=40 hidden=0 skipped=0 refused=0
+  rulings 2024.md: exit 0; would link=58 would mark=44 would replace=17 would hide=140 confirmed=1 <N>=242 left alone=12 refused=0 not found=0; linked=58 marked=44 replaced=17 hidden=140
+  check 2024: votes=440 linked=332 no item=45 source missing=21 waiting=42
+1g. how many votes the rematch would link the files rule, three methods on
+  2018 | new_link=82 | dev votes ruled=91 also planned by the rematch=0 | held votes ruled=190 also planned by the rematch=0
+  2019 | new_link=88 | dev votes ruled=141 also planned by the rematch=0 | held votes ruled=153 also planned by the rematch=27
+  2020 | new_link=105 | dev votes ruled=146 also planned by the rematch=0 | held votes ruled=149 also planned by the rematch=33
+  2021 | new_link=89 | dev votes ruled=60 also planned by the rematch=0 | held votes ruled=198 also planned by the rematch=38
+  2022 | new_link=80 | dev votes ruled=92 also planned by the rematch=0 | held votes ruled=239 also planned by the rematch=46
+  2023 | new_link=15 | dev votes ruled=13 also planned by the rematch=0 | held votes ruled=70 also planned by the rematch=9
+  2024 | new_link=31 | dev votes ruled=98 also planned by the rematch=0 | held votes ruled=210 also planned by the rematch=20
+  2025 | new_link=28 | dev votes ruled=79 also planned by the rematch=0 | held votes ruled=195 also planned by the rematch=14
+  2026 | new_link=16 | dev votes ruled=73 also planned by the rematch=0 | held votes ruled=129 also planned by the rematch=9
+  all 196
+1h. the same with amount on
+  2018 new_link 122 ruled by the development file 6 by the held file 34
+  2019 new_link 119 ruled by the development file 21 by the held file 37
+  2020 new_link 123 ruled by the development file 14 by the held file 37
+  2021 new_link 102 ruled by the development file 6 by the held file 45
+  2022 new_link 120 ruled by the development file 31 by the held file 55
+  2023 new_link 17 ruled by the development file 0 by the held file 11
+  2024 new_link 40 ruled by the development file 5 by the held file 24
+  2025 new_link 33 ruled by the development file 4 by the held file 15
+  2026 new_link 20 ruled by the development file 4 by the held file 9
+    of the development files' votes among them, does the rematch name the item the file rules
+  differ 1184/9/34171d04 none None off_agenda | rule amount ['27'] | off agenda; RESOLUTION NO. 1925-19 (Taste of 4th Avenue Jazz Festival, August 24 2019, $10,000.00) introduced with a moti
+  differ 1184/10/99462efe none None off_agenda | rule amount ['27'] | off agenda; the adoption roll call after unanimous consent on RESOLUTION NO. 1925-19 (Taste of 4th Avenue Jazz Festival,
+  differ 1826/4/ca20be1f item 5 None | rule amount ['6'] | Resolution No. 13-25, Case No. SUB 2024-00076, assent to vacation of 6th Avenue North (32,000 sq ft) and 29th Street North (38,400 
+  development files, all nine years: same item 88 differ 3
+
+== 2. The other runbooks' writes: the state of each of the 3,059 lines of the eighteen files ==
+2a. as production, migrations 054 to 056 and the passages backfilled
+  lines 3059 md5 29e508e45fd01e148aab698c634f5360
+  {'confirmed': 4, 'left alone: has an active link': 731, 'left alone: marked procedural': 3, 'not found: no such item': 43, 'refused: twin clip': 15, 'would hide': 747, 'would link': 548, 'would link (replacing link N)': 229, 'would mark': 631, 'would mark (replacing link N)': 108}
+2b. migrations 056, 055 and 054 taken down and the passage reader's other columns cleared, as the export was
+  Rolled back migration 56
+  Rolled back migration 55
+  Rolled back migration 54
+  lines 3059 md5 29e508e45fd01e148aab698c634f5360
+  {'confirmed': 4, 'left alone: has an active link': 731, 'left alone: marked procedural': 3, 'not found: no such item': 43, 'refused: twin clip': 15, 'would hide': 747, 'would link': 548, 'would link (replacing link N)': 229, 'would mark': 631, 'would mark (replacing link N)': 108}
+  changed 0 {} by file {}
+  the writing line there: exit=3 refused: the CHECK on vote_agenda_items.deactivated_reason does not admit 'ruling' (migration 055_ruling_reasons is not applied); nothing written
+2c. the migrations up again, no backfill
+  lines 3059 md5 29e508e45fd01e148aab698c634f5360
+  {'confirmed': 4, 'left alone: has an active link': 731, 'left alone: marked procedural': 3, 'not found: no such item': 43, 'refused: twin clip': 15, 'would hide': 747, 'would link': 548, 'would link (replacing link N)': 229, 'would mark': 631, 'would mark (replacing link N)': 108}
+  changed 0 {} by file {}
+2d. the vote-numbers runbook: its correction applied, every NULL number set, its 25 links hidden
+  correction: updated=21
+  numbers set: UPDATE 6568
+  links hidden (number_ruling): 25
+  lines 3059 md5 29e508e45fd01e148aab698c634f5360
+  {'confirmed': 4, 'left alone: has an active link': 731, 'left alone: marked procedural': 3, 'not found: no such item': 43, 'refused: twin clip': 15, 'would hide': 747, 'would link': 548, 'would link (replacing link N)': 229, 'would mark': 631, 'would mark (replacing link N)': 108}
+  changed 0 {} by file {}
+2e. one run of the worker's daily matching
+  Substantive matches: 2
+  lines 3059 md5 ba33faa1f600e8f3b1bccc10f221f549
+  {'confirmed': 4, 'left alone: has an active link': 733, 'left alone: marked procedural': 3, 'not found: no such item': 43, 'refused: twin clip': 15, 'would hide': 747, 'would link': 546, 'would link (replacing link N)': 229, 'would mark': 631, 'would mark (replacing link N)': 108}
+  changed 2 {'would link -> left alone: has an active link': 2} by file {'2024-held': 1, '2025-held': 1}
+2f. the re-read written for the 61 meetings it holds back (D257)
+  meetings written=61 votes corrected=117 votes added=8 links deactivated=1
+  lines 3059 md5 165f68dca613a4c6f9eab614040e611b
+  {'confirmed': 4, 'left alone: has an active link': 729, 'left alone: marked procedural': 3, 'not found: no such item': 43, 'not found: the text changed': 14, 'refused: twin clip': 15, 'would hide': 747, 'would link': 542, 'would link (replacing link N)': 224, 'would mark': 631, 'would mark (replacing link N)': 107}
+  changed 14 {'would mark (replacing link N) -> not found: the text changed': 1, 'would link -> not found: the text changed': 6, 'would link (replacing link N) -> not found: the text changed': 5, 'left alone: has an active link -> not found: the text changed': 2} by file {'2018-held': 2, '2019': 3, '2019-held': 2, '2020': 1, '2020-held': 4, '2024-held': 2}
+  1152/2/db5080ac: not found: the vote at index 2 of clip 1152 has md5 e9ed959f, the key names db5080ac
+  1165/3/8c2cd8ea: not found: the vote at index 3 of clip 1165 has md5 8b6f7c55, the key names 8c2cd8ea
+  1199/7/c3f291c2: not found: the vote at index 7 of clip 1199 has md5 819eb402, the key names c3f291c2
+  2019.md, its keys renewed with the new hash: would link=53 would mark=85 would replace=22 would hide=0 confirmed=0
+  1307/3/b7d37cc3: not found: the vote at index 3 of clip 1307 has md5 9d17c35c, the key names b7d37cc3
+  2020.md, its keys renewed with the new hash: would link=65 would mark=73 would replace=89 would hide=0 confirmed=0
+2g. the other way, six files written and then the re-read
+  the rulings' rows before: 807|c639e25b6d19fcfa7595eb369bd3bb6a
+  meetings written=61 votes corrected=117 votes added=8 links deactivated=1
+  the rulings' rows after:  807|c639e25b6d19fcfa7595eb369bd3bb6a
+
+== 3. All eighteen files as production, the rematch after them from plans made before them, and the undo of everything ==
+  rulings 2026.md: exit 0; would link=22 would mark=32 would replace=12 would hide=438 confirmed=0 <N>=492 left alone=5 refused=0 not found=0; linked=22 marked=32 replaced=12 hidden=438
+  rulings 2026-held.md: exit 0; would link=18 would mark=11 would replace=225 would hide=0 confirmed=0 <N>=29 left alone=100 refused=0 not found=0; linked=18 marked=11 replaced=225 hidden=0
+  rulings 2025.md: exit 0; would link=33 would mark=25 would replace=22 would hide=46 confirmed=3 <N>=104 left alone=5 refused=0 not found=0; linked=33 marked=25 replaced=22 hidden=46
+  rulings 2025-held.md: exit 0; would link=29 would mark=38 would replace=192 would hide=0 confirmed=0 <N>=67 left alone=128 refused=0 not found=0; linked=29 marked=38 replaced=192 hidden=0
+  rulings 2024.md: exit 0; would link=63 would mark=44 would replace=17 would hide=140 confirmed=1 <N>=247 left alone=7 refused=0 not found=0; linked=63 marked=44 replaced=17 hidden=140
+  rulings 2024-held.md: exit 0; would link=38 would mark=46 would replace=158 would hide=0 confirmed=0 <N>=84 left alone=126 refused=0 not found=0; linked=38 marked=46 replaced=158 hidden=0
+  rulings 2023.md: exit 0; would link=3 would mark=6 would replace=2 would hide=125 confirmed=0 <N>=134 left alone=0 refused=0 not found=0; linked=3 marked=6 replaced=2 hidden=125
+  rulings 2023-held.md: exit 0; would link=15 would mark=19 would replace=2 would hide=0 confirmed=0 <N>=34 left alone=18 refused=0 not found=18; linked=15 marked=19 replaced=2 hidden=0
+  rulings 2022.md: exit 0; would link=44 would mark=46 would replace=56 would hide=0 confirmed=0 <N>=90 left alone=2 refused=0 not found=0; linked=44 marked=46 replaced=56 hidden=0
+  rulings 2022-held.md: exit 0; would link=77 would mark=34 would replace=168 would hide=0 confirmed=0 <N>=111 left alone=119 refused=0 not found=9; linked=77 marked=34 replaced=168 hidden=0
+  rulings 2021.md: exit 0; would link=29 would mark=22 would replace=22 would hide=0 confirmed=0 <N>=51 left alone=9 refused=0 not found=0; linked=29 marked=22 replaced=22 hidden=0
+  rulings 2021-held.md: exit 0; would link=85 would mark=16 would replace=76 would hide=0 confirmed=0 <N>=101 left alone=89 refused=0 not found=8; linked=85 marked=16 replaced=76 hidden=0
+  rulings 2020.md: exit 0; would link=65 would mark=73 would replace=89 would hide=0 confirmed=0 <N>=138 left alone=8 refused=0 not found=0; linked=65 marked=73 replaced=89 hidden=0
+  rulings 2020-held.md: exit 0; would link=58 would mark=27 would replace=63 would hide=0 confirmed=0 <N>=85 left alone=41 refused=15 not found=8; linked=58 marked=27 replaced=63 hidden=0
+  rulings 2019.md: exit 0; would link=53 would mark=85 would replace=22 would hide=0 confirmed=0 <N>=138 left alone=3 refused=0 not found=0; linked=53 marked=85 replaced=22 hidden=0
+  rulings 2019-held.md: exit 0; would link=46 would mark=39 would replace=14 would hide=0 confirmed=0 <N>=85 left alone=68 refused=0 not found=0; linked=46 marked=39 replaced=14 hidden=0
+  rulings 2018.md: exit 0; would link=22 would mark=69 would replace=127 would hide=0 confirmed=0 <N>=91 left alone=0 refused=0 not found=0; linked=22 marked=69 replaced=127 hidden=0
+  rulings 2018-held.md: exit 0; would link=77 would mark=107 would replace=124 would hide=0 confirmed=0 <N>=184 left alone=6 refused=0 not found=0; linked=77 marked=107 replaced=124 hidden=0
+  rematch 2018: exit 0; new_link before the rulings=82, after=82; the plan made before, applied after: written=82 votes=82 hidden=0 skipped=0 refused=0
+  rematch 2019: exit 0; new_link before the rulings=88, after=61; the plan made before, applied after: written=61 votes=61 hidden=0 skipped=27 refused=0
+  rematch 2020: exit 0; new_link before the rulings=105, after=72; the plan made before, applied after: written=72 votes=72 hidden=0 skipped=33 refused=0
+  rematch 2021: exit 0; new_link before the rulings=89, after=51; the plan made before, applied after: written=51 votes=51 hidden=0 skipped=38 refused=0
+  rematch 2022: exit 0; new_link before the rulings=80, after=34; the plan made before, applied after: written=34 votes=34 hidden=0 skipped=46 refused=0
+  rematch 2023: exit 0; new_link before the rulings=15, after=6; the plan made before, applied after: written=6 votes=6 hidden=0 skipped=9 refused=0
+  rematch 2024: exit 0; new_link before the rulings=31, after=11; the plan made before, applied after: written=11 votes=11 hidden=0 skipped=20 refused=0
+  rematch 2025: exit 0; new_link before the rulings=28, after=14; the plan made before, applied after: written=14 votes=14 hidden=0 skipped=14 refused=0
+  rematch 2026: exit 0; new_link before the rulings=16, after=7; the plan made before, applied after: written=7 votes=7 hidden=0 skipped=9 refused=0
+  check, before:
+    linked=4749 (45.1%)
+    no item=23 (procedural=23, off_agenda=0)
+    waiting=5443
+    2018: votes=544 linked=252 no item=0 source missing=0 waiting=292
+    2019: votes=461 linked=207 no item=1 source missing=5 waiting=248
+    2020: votes=468 linked=186 no item=2 source missing=7 waiting=273
+    2021: votes=416 linked=231 no item=2 source missing=39 waiting=144
+    2022: votes=440 linked=225 no item=0 source missing=15 waiting=200
+    2023: votes=104 linked=42 no item=0 source missing=20 waiting=42
+    2024: votes=440 linked=284 no item=1 source missing=21 waiting=134
+    2025: votes=410 linked=308 no item=2 source missing=0 waiting=100
+    2026: votes=591 linked=512 no item=1 source missing=0 waiting=78
+    linked by ruling=0 (0 links) hidden by ruling=0 undone rulings=0
+    check: ok
+  check, after the eighteen files:
+    linked=5146 (48.9%)
+    no item=762 (procedural=71, off_agenda=691)
+    waiting=4318
+    2018: votes=544 linked=286 no item=176 source missing=0 waiting=82
+    2019: votes=461 linked=270 no item=125 source missing=5 waiting=61
+    2020: votes=468 linked=264 no item=102 source missing=5 waiting=97
+    2021: votes=416 linked=287 no item=40 source missing=38 waiting=51
+    2022: votes=440 linked=317 no item=80 source missing=9 waiting=34
+    2023: votes=104 linked=55 no item=25 source missing=18 waiting=6
+    2024: votes=440 linked=317 no item=91 source missing=21 waiting=11
+    2025: votes=410 linked=331 no item=65 source missing=0 waiting=14
+    2026: votes=591 linked=517 no item=44 source missing=0 waiting=30
+    linked by ruling=746 (777 links) hidden by ruling=2140 undone rulings=0
+    check: ok
+  check, after the rematch of 2018 to 2026 too:
+    linked=5484 (52.1%)
+    no item=762 (procedural=71, off_agenda=691)
+    waiting=3980
+    2018: votes=544 linked=368 no item=176 source missing=0 waiting=0
+    2019: votes=461 linked=331 no item=125 source missing=5 waiting=0
+    2020: votes=468 linked=336 no item=102 source missing=5 waiting=25
+    2021: votes=416 linked=338 no item=40 source missing=38 waiting=0
+    2022: votes=440 linked=351 no item=80 source missing=9 waiting=0
+    2023: votes=104 linked=61 no item=25 source missing=18 waiting=0
+    2024: votes=440 linked=328 no item=91 source missing=21 waiting=0
+    2025: votes=410 linked=345 no item=65 source missing=0 waiting=0
+    2026: votes=591 linked=524 no item=44 source missing=0 waiting=23
+    linked by ruling=746 (777 links) hidden by ruling=2140 undone rulings=0
+    check: ok
+  undone: the lines of the check that differ from before: > linked by ruling=0 (0 links) hidden by ruling=0 undone rulings=777
+  before marks 10520 c925bab7534180215cadd27946818ec3
+  before votes-all-columns 10520 b43f4a64d2013cb970ee73cb16043bbc
+  before links-but-updated_at-old-rows 44449 6c911bbc1377404718fc0da9534d9048
+  after  marks 10520 c925bab7534180215cadd27946818ec3
+  after  votes-all-columns 10520 b43f4a64d2013cb970ee73cb16043bbc
+  after  links-but-updated_at-old-rows 44449 6c911bbc1377404718fc0da9534d9048
+
+== 4. What stops the writing line, 2024.md ==
+  PGOPTIONS still set: exit=1; psycopg2.errors.ReadOnlySqlTransaction: cannot execute SELECT FOR UPDATE in a read-only transaction
+  another count: exit=3; refused: the count is not the one expected; nothing written
+  a save file that is there: exit=2; $RUN/there.json exists and is not written over; name a save file that does not exist
+  no save file named: exit=2; apply --yes needs --expect N and --save FILE
+  a cache with no minutes: exit=0; nothing to do
+    lines 'no cached minutes': 255 of 255
+  a line an edit broke: exit=2; $RUN/bad.md: line 262 is not a ruling in any of the three line forms: - vote 1824/8/bc6ce373 id 1755 | itm 35 | adoption | minutes "the bid of Institute of Research for Social Justice in Action (IRSJA) in the amount of $700,000.00 is hereby accepted" | agenda 
+  the undo with PGOPTIONS still set: exit=3; psql:docs/runbooks/birmingham-vote-rulings-undo.sql:17: ERROR:  cannot execute UPDATE in a read-only transaction
+  the undo of a file that is not there: exit=3; CONTEXT:  JSON data, line 1: 
+    psql:docs/runbooks/birmingham-vote-rulings-undo.sql:17: ERROR:  invalid input syntax for type json
+
+ended 2027-01-02T04:56:07Z

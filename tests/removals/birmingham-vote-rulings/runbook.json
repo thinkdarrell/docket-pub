@@ -1,0 +1,212 @@
+{
+  "tests": [
+    "tests/services/test_vote_rulings_runbook.py",
+    "tests/services/test_vote_rulings.py"
+  ],
+  "removals": [
+    {
+      "label": "apply: the hidden rows a link is written over are saved",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        document[\"written_over\"] = [dict(row) for row in cur.fetchall()]\n",
+      "replace": "        document[\"written_over\"] = []\n"
+    },
+    {
+      "label": "apply: only a row that is already hidden counts as written over",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": " WHERE NOT vai.is_active ORDER BY vai.id FOR UPDATE OF vai\"\"\"",
+      "replace": " ORDER BY vai.id FOR UPDATE OF vai\"\"\""
+    },
+    {
+      "label": "apply: a row written over is one of the vote and the item both",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "AS p(vote_id, item_id) ON vai.vote_id = p.vote_id AND vai.agenda_item_id = p.item_id\n WHERE NOT vai.is_active",
+      "replace": "AS p(vote_id, item_id) ON vai.vote_id = p.vote_id\n WHERE NOT vai.is_active"
+    },
+    {
+      "label": "undo: the links a file wrote are hidden",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": "SET is_active = FALSE, deactivated_reason = 'ruling_undo'",
+      "replace": "SET deactivated_reason = vai.deactivated_reason"
+    },
+    {
+      "label": "undo: a link it hides says it was an undone ruling",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": "deactivated_reason = 'ruling_undo', updated_at",
+      "replace": "deactivated_reason = 'ruling', updated_at"
+    },
+    {
+      "label": "undo: only a link that is a ruling's is hidden",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " AND vai.match_method = 'ruling';",
+      "replace": ";"
+    },
+    {
+      "label": "undo: only an active link is hidden",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " AND vai.is_active AND vai.is_manual AND",
+      "replace": " AND vai.is_manual AND"
+    },
+    {
+      "label": "undo: only a manual link is hidden",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " AND vai.is_manual AND vai.match_method",
+      "replace": " AND vai.match_method"
+    },
+    {
+      "label": "undo: the marks are cleared",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": "UPDATE votes v SET no_item_reason = NULL",
+      "replace": "UPDATE votes v SET no_item_reason = v.no_item_reason"
+    },
+    {
+      "label": "undo: a vote whose mark is gone already is not counted",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": "WHERE v.id = s.id AND v.no_item_reason IS NOT NULL;",
+      "replace": "WHERE v.id = s.id;"
+    },
+    {
+      "label": "undo: a link the apply hid is active again",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": "SET is_active = s.is_active, deactivated_reason = s.deactivated_reason",
+      "replace": "SET deactivated_reason = s.deactivated_reason"
+    },
+    {
+      "label": "undo: it has the reason it had",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": "is_active = s.is_active, deactivated_reason = s.deactivated_reason, is_manual",
+      "replace": "is_active = s.is_active, is_manual"
+    },
+    {
+      "label": "undo: it is manual or not as it was",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " is_manual = s.is_manual,",
+      "replace": ""
+    },
+    {
+      "label": "undo: it has the method it had",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " match_method = s.match_method,",
+      "replace": ""
+    },
+    {
+      "label": "undo: it has the kind it had",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " association_type = s.association_type,",
+      "replace": ""
+    },
+    {
+      "label": "undo: it is provisional or not as it was",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " provisional = s.provisional,",
+      "replace": ""
+    },
+    {
+      "label": "undo: it has the confidence it had",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " match_confidence = s.match_confidence,",
+      "replace": ""
+    },
+    {
+      "label": "undo: it has the context it had",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " excerpt_context = s.excerpt_context,",
+      "replace": ""
+    },
+    {
+      "label": "undo: a link hidden since for another reason stays hidden",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " AND vai.deactivated_reason IN ('ruling', 'ruling_undo')",
+      "replace": ""
+    },
+    {
+      "label": "undo: a hidden row given back already is not written again",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": " AND (s.is_active OR vai.deactivated_reason IS DISTINCT FROM s.deactivated_reason);",
+      "replace": ";"
+    },
+    {
+      "label": "undo: the rows written over are read from the save file",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": ".hidden + (.written_over // [])",
+      "replace": ".hidden"
+    },
+    {
+      "label": "undo: a failed statement stops the file",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": "\\set ON_ERROR_STOP on\n",
+      "replace": ""
+    },
+    {
+      "label": "undo: one transaction",
+      "file": "docs/runbooks/birmingham-vote-rulings-undo.sql",
+      "find": "\nBEGIN;\n",
+      "replace": "\n"
+    },
+    {
+      "label": "runbook: the read-only setting is put back after the apply",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "    export PGOPTIONS='-c default_transaction_read_only=on'\n\n    tail -1 \"$RUN/$F-write.txt\"",
+      "replace": "    tail -1 \"$RUN/$F-write.txt\""
+    },
+    {
+      "label": "runbook: the read-only setting is put back after the undo",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "    export PGOPTIONS='-c default_transaction_read_only=on'\n\nIt prints `BEGIN`",
+      "replace": "It prints `BEGIN`"
+    },
+    {
+      "label": "runbook: the undo is typed with the setting unset",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "`$F` names the file:\n\n    unset PGOPTIONS\n",
+      "replace": "`$F` names the file:\n"
+    },
+    {
+      "label": "runbook: the apply is typed with the setting unset",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "typed by hand.\n\n    unset PGOPTIONS\n",
+      "replace": "typed by hand.\n"
+    },
+    {
+      "label": "runbook: the writing line is held to a count",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "--expect <N> --save \"$RUN/$F-saved.json\" --yes",
+      "replace": "--save \"$RUN/$F-saved.json\" --yes"
+    },
+    {
+      "label": "runbook: the second run names a save file of its own",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "\"$RUN/$F-saved-again.json\"",
+      "replace": "\"$RUN/$F-saved.json\""
+    },
+    {
+      "label": "runbook: the undo reads the file's own save file",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "-v save=\"$RUN/$F-saved.json\" -f",
+      "replace": "-v save=\"$RUN/saved.json\" -f"
+    },
+    {
+      "label": "runbook: the dry run's lines are kept under the file's own name",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "> \"$RUN/$F-dry.txt\"; echo \"exit=$?\"",
+      "replace": "> \"$RUN/dry.txt\"; echo \"exit=$?\""
+    },
+    {
+      "label": "runbook: the migrations looked for are the three this needs",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "grep -E ' 5[456]:'",
+      "replace": "grep -E ' 5[345]:'"
+    },
+    {
+      "label": "runbook: a refusal is quoted as the code prints it",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "`link <id> is no longer active`",
+      "replace": "`link <id> is hidden by now`"
+    },
+    {
+      "label": "runbook: the pages to open are of the items that lost a link",
+      "file": "docs/runbooks/birmingham-vote-rulings.md",
+      "find": "[.hidden[].agenda_item_id] | unique",
+      "replace": "[.hidden[].vote_id] | unique"
+    }
+  ]
+}
