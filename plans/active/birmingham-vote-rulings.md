@@ -140,6 +140,8 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Evidence: `rematch-figures-2027-01-02-rules1.txt`, the states; `_classify` in `src/docket/services/vote_passage_rematch.py`.
 - Observation: the sealed readings made so far cannot judge these rules. On `held_out` meetings of the unspent years read (2019, 2020, 2023 to 2026) the five propose for 8 votes together (`text+body` 6, `amount+fund` 2); with 2008 to 2017 read, `text+fact` would have 25, `text+motion` 24, `text+body` 16, `amount+fund` 4 and `text+account` 4, and the gate asks twenty.
   Evidence: the last table of `rematch-figures-2027-01-02-rules1.txt`, counts over the plan's lines alone.
+- Observation: the older years' figures are weaker evidence than their rates read. They were read by the session that wrote the rules, which saw the proposal and the item side by side: one reader and not blind. And the older votes were not unseen: the session listed the 191 units of 2008 to 2017 left without a motion for unanimous consent to find what is frequent there, and printed what the trial rules gave on them, before the draw. `text+account` was shaped on that list, its 14 votes among it, so for that rule no vote stands outside its making; `text+motion` and `amount+fund` were written from the readings and their older votes seen before the draw; the refusal of another case number was written from clips 165 and 216. For `text+body` and `text+fact` the thresholds are the old rules' own and were not moved.
+  Evidence: the session's own order of work; `rules1-older-years-2027-01-02.tsv` holds the verdicts. What can judge the rules is the sealed readings.
 
 ## Decision Log
 
