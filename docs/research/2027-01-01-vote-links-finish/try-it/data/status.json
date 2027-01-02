@@ -1185,7 +1185,7 @@
      "differed": 0,
      "unsure": 1
     },
-    "state": "read; file waits on the per-item line form"
+    "state": "read; the first rulings file, waiting on the fix to its heading"
    },
    {
     "year": "2026",
