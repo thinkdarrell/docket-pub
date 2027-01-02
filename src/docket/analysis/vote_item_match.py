@@ -9,7 +9,8 @@ database, no network, and it writes nothing. It is a pilot's tool (plan
 `birmingham-vote-linking-pilot-rematch`, M5; the rule for like items of one series, the
 three refusals of a link by words alone and the consent items the minutes dispose of otherwise
 are of plan `birmingham-vote-linking-fixes`, M2, M3 and M4, and the refusal of a link whose
-token stands after the vote of its M8); nothing in the daily path calls it, and the daily
+token stands after the vote of its M8; the rules of an item's matter, at the end, of the rules
+milestone of plan `birmingham-vote-rulings`); nothing in the daily path calls it, and the daily
 matcher (`docket.analysis.vote_matcher`) is not changed by it.
 
 Beside its decision, each `Proposal` reports the unit's candidates (plan `birmingham-vote-rematch`,
@@ -17,8 +18,8 @@ M1): the `CANDIDATES` best-scoring items by the `text` rule below, in the rule's
 `Candidate` with the item's id (the first row of its merge group), its printed number, its score and
 its lead, which is its score less the next item's (less nothing for the last item of the agenda,
 as the rule reads a second that is not there). They are read from the ranking `propose_links`
-builds for the rule and decide nothing: the rules, thresholds and refusals of this module are
-those decision `0175` pinned, unchanged. Every vote of a unit the rule scored carries the unit's
+builds for the rule and decide nothing: the rules, thresholds and refusals decision `0175` pinned
+are unchanged. Every vote of a unit the rule scored carries the unit's
 candidates, a vote of role `unknown` in such a unit included; a procedural vote (the reader gives
 it no unit), the consent agenda's vote and a vote of a unit that was not scored (no unit, no
 items, a unit of one vote of role `unknown`) carry none. `candidates_for(passages, text, items,
@@ -182,6 +183,44 @@ from a resolution the consent agenda adopted. Not reached, and left to the vote:
 on the table or deferred by a motion printed under no heading, an item only `read by the City
 Clerk`, a heading printed inside a vote's passage, and an item under a heading whose words the
 consent agenda's long stretch also holds at the floor.
+
+The rules of an item's matter are asked last, for each unit that no token and no lead by `text`
+gave an item, and what they find stands in place of what agenda order or the series rule chose.
+Each proposes under a method of its own, so that each is judged apart, and none is switched on
+(`METHODS_ON` of `docket.services.vote_passage_rematch`). An item's matter is its text less what
+the agenda prints beside it: its marker; the notes on who submitted it, who recommended it, from
+when it was deferred or held over and which reading it is; and what is run on after it, the
+headings of the agenda's next section or how to join a virtual meeting's hearing. An item that
+holds its marker and no words has no matter and stands beside none. Words weigh, and pairs are
+an item's own, over the matters as they do over the texts. `MATTER_RULES` names the rules in
+force, in the order they are asked; the first that names an item gives the unit's votes the link:
+
+- `text+motion`: a bare motion introduces no document, and its stretch runs from the vote before
+  over every matter the clerk disposed of between. Its motion's own words (`motion_text`) are read
+  by the two rules at the foot of this list, and nothing else of the stretch; where they name no
+  item the unit is given none;
+- `amount+fund`: an ordinance whose title, up to `BE IT ORDAINED`, amends a fund's budget, and the
+  one item that says it amends that fund and holds the sum the Mayor recommends or the Director of
+  Finance certifies. The table between is often not to be read, and the sum may stand in items of
+  other funds, so that no amount names the item;
+- `text+account`: a resolution that approves employees' expense accounts, or their advance or
+  estimated ones, and the one item that approves the accounts of that kind `of city employees`,
+  naming nobody. Not where a vote of the unit moved unanimous consent (such an account came from
+  the floor), nor where the item is a consent item, nor where another unit left without an item is
+  a resolution of the kind;
+- `text+body`: the `text` rule over the matters, with its floor and its lead, when the passage also
+  holds `THIN_PAIRS` of the item's own pairs or, of an item with few, more than half of them: a
+  resolution from the floor holds the words of a like item and not its phrases;
+- `text+fact`: several items within the lead of the highest. A near item's telling pairs are the
+  pairs of its matter that stand in no other near item (a fund's name, a date, a series letter, a
+  house number and its street), and the item with the highest share of them in the passage is taken
+  by the series rule's two thresholds, `SERIES_SHARE` and `SERIES_LEAD`; where one near item has
+  none, nothing is taken. It reads pairs where the series rule reads words, since every passage
+  prints `Birmingham` and `fund`, and `birmingham fund` is printed by one.
+
+None takes an item the agenda prints withdrawn, and none of the last two, nor `text+motion`, an
+item when it and the passage each print a case number, or each a series designation, and share
+none. The consent agenda's vote takes its items as if these rules were not there (`D303`).
 """
 
 from __future__ import annotations
@@ -207,8 +246,16 @@ CITED_NUMBER = "cited_number"
 TEXT = "text"
 ORDER = "+order"
 SERIES = "+series"
+MOTION = "+motion"
+FUND = "+fund"
+ACCOUNT = "+account"
+BODY = "+body"
+FACT = "+fact"
 ANCHORS = (AMOUNT, CASE_NUMBER, CITED_NUMBER)
-METHODS = (CONSENT_SECTION, *ANCHORS, TEXT, *(name + ORDER for name in (*ANCHORS, TEXT)), TEXT + SERIES)
+# The rules of an item's matter that are in force, in the order a unit is asked them.
+MATTER_RULES = (TEXT + MOTION, AMOUNT + FUND, TEXT + ACCOUNT, TEXT + BODY, TEXT + FACT)
+METHODS = (CONSENT_SECTION, *ANCHORS, TEXT, *(name + ORDER for name in (*ANCHORS, TEXT)), TEXT + SERIES,
+           TEXT + MOTION, AMOUNT + FUND, TEXT + ACCOUNT, TEXT + BODY, TEXT + FACT)
 
 PROCEDURAL = "procedural"
 ROLE_UNKNOWN = "role_unknown"
@@ -267,6 +314,18 @@ class _Item:
     text: str
     withdrawn: bool = False        # the agenda prints `WITHDRAWN` on one of its rows
     number: object = None          # the rows' `printed_number`, as given; None for a row with none
+    matter: str = ""               # its text less its marker, the agenda's notes on it and the section after it
+
+
+@dataclass(frozen=True)
+class _Matters:
+    """The items whose matter is in words, and what tells each from the others: one entry an item, in agenda order."""
+
+    items: tuple[_Item, ...]
+    words: tuple[set[str], ...]                  # of each item, the words of its matter
+    weight: Mapping[str, float]                  # of each word, one over the count of matters that hold it
+    pairs: tuple[set[tuple[str, str]], ...]      # of each item, its matter's pairs
+    own: tuple[set[tuple[str, str]], ...]        # of each item, its matter's pairs that stand in no other matter
 
 
 _AMOUNT_RE = re.compile(r"\$\s*(\d[\d,]*\.\d\d)(?!\d)")
@@ -293,6 +352,32 @@ DISPOSITION_HEADINGS = (
     r"(?:NOTE: )?The following matters? (?:was|were) withdrawn:",
 )
 _DISPOSITION_RE = re.compile(r"[ \t]*(?:" + "|".join(DISPOSITION_HEADINGS) + r")[ \t]*")
+# What a row prints beside its matter: its marker (`ADDENDUM ITEM 53.`, `P ITEM 9.`), once or twice; the agenda's
+# notes on it (who submitted it, who recommended it, from when it was deferred, which reading it is); and, run on
+# after it, how to join the hearing of a virtual meeting or, after a section's last item, the headings of the next.
+_ROW_MARKER_RE = re.compile(
+    r"\A(?:\W*(?:(?:CONSENT|ADDENDUM|WITHDRAWN|P|PH)\b\W*)*ITEM\W{0,3}\d+\b\W*(?:(?:ADDENDUM|WITHDRAWN)\b\W*)*)+",
+    re.IGNORECASE)
+_ROW_NOTE_RE = re.compile(
+    r"\(\s*(?:Submitted|Recommended|No Recommendation|Deferred|Held Over)\b[^)]*\)?|\[(?:First|Second|Third) Reading\]",
+    re.IGNORECASE)
+_NEXT_SECTION_RE = re.compile(
+    r"\b(?:ANNOUNCEMENT OF|CONSIDERATION OF|STATEMENT OF CONDUCT|MINUTES NOT READY|COMMUNICATIONS FROM|"
+    r"This is a public hearing item)\b.*", re.DOTALL)
+# The title of an ordinance that amends a budget, the funds an item says it amends, and the sum the Mayor
+# recommends or the Director of Finance certifies.
+_ORDAINED_TITLE_RE = re.compile(r"\bAN\s+ORDINANCE\b(.{0,300}?)\bBE\s+IT\s+ORDAINED\b", re.DOTALL)
+_AMENDED_FUND_RE = re.compile(r"\bAMEND\s+THE\s+(\S.{1,70}?)\s+FUND\s+BUDGET", re.IGNORECASE | re.DOTALL)
+_APPROPRIATED_RE = re.compile(
+    r"\b(?:appropriation\s+in\s+the\s+amount\s+of|Budget\s+of\s+the\s+City\s+of\s+Birmingham|"
+    r"additional\s+appropriation\s+of)\s*\$\s*(\d[\d,]*\.\d\d)(?!\d)", re.IGNORECASE)
+# A resolution that approves employees' accounts for payment, and the item that says so and names nobody.
+_UNIT_ACCOUNTS_RE = re.compile(
+    r"\bthat\s+the\s+employee\W+(estimated\s+expense|expense|advance)\W+accounts?\s+of\s*\d*\s*the\s+following\b",
+    re.IGNORECASE)
+_ITEM_ACCOUNTS_RE = re.compile(
+    r"\bapproving\s+the\s+(itemized|estimated|advanced)?\s*(?:employee\s+)?expense\s+accounts?\s+of\s+(?:city\s+)?employees\b",
+    re.IGNORECASE)
 
 
 def _amounts(text: str) -> set[str]:
@@ -347,6 +432,11 @@ def _row_text(row: Mapping) -> str:
     return description if description.strip() else (row.get("title") or "")
 
 
+def _matter(text: str) -> str:
+    """A row's text less its marker, the agenda's notes on the item and the headings of the section after it."""
+    return _ROW_NOTE_RE.sub(" ", _NEXT_SECTION_RE.sub("", _ROW_MARKER_RE.sub("", text)))
+
+
 def _items(rows: Sequence[Mapping]) -> list[_Item]:
     """The meeting's items in agenda order: the rows that are no heading, those of one printed number together."""
     kept = sorted((row for row in rows if not is_heading(row)), key=lambda row: row["position"])
@@ -359,7 +449,8 @@ def _items(rows: Sequence[Mapping]) -> list[_Item]:
               consent=any(row.get("is_consent") or _CONSENT_RE.search(row.get("marker") or "") for row in group),
               text="\n".join(_row_text(row) for row in group),
               withdrawn=any(_WITHDRAWN_RE.search(f"{row.get('title') or ''}\n{_row_text(row)}") for row in group),
-              number=group[0].get("printed_number"))
+              number=group[0].get("printed_number"),
+              matter="\n".join(_matter(_row_text(row)) for row in group))
         for place, group in enumerate(groups.values())
     ]
 
@@ -462,6 +553,88 @@ def _series(near: Sequence[int], item_words: Sequence[set[str]], unit_words: set
     if first >= SERIES_SHARE and first - second >= SERIES_LEAD:
         return place, f"{float(first):.3f} over {float(second):.3f}"
     return None
+
+
+def _matters(agenda: Sequence[_Item]) -> _Matters:
+    """What the rules of an item's matter read of the agenda: an item that holds its marker and no words is left out."""
+    kept = [item for item in agenda if _words(item.matter)]
+    words = [_words(item.matter) for item in kept]
+    pairs = [_pairs(item.matter) for item in kept]
+    holders: dict[tuple[str, str], int] = {}
+    for of_item in pairs:
+        for pair in of_item:
+            holders[pair] = holders.get(pair, 0) + 1
+    return _Matters(items=tuple(kept), words=tuple(words), weight=_weight(words), pairs=tuple(pairs),
+                    own=tuple({pair for pair in of_item if holders[pair] == 1} for of_item in pairs))
+
+
+def _another_number(words: str, item: _Item) -> bool:
+    """Whether a passage and an item each print a case number, or each a series designation, and share none."""
+    return any(of_unit and of_item and not of_unit & of_item for of_unit, of_item in (
+        (_cases(words), _cases(item.matter)), (_designations(words), _designations(item.matter))))
+
+
+def _by_matter(matters: _Matters, words: str) -> tuple[_Item, str, str] | None:
+    """The item whose matter a passage's words name: the item, `BODY` or `FACT`, and what showed it; or None."""
+    if not matters.items:
+        return None
+    held = _pairs(words)
+    scores = _scores(_words(words), matters.words, matters.weight)
+    ranked = sorted(range(len(scores)), key=lambda place: (-scores[place], place))
+    top = ranked[0]
+    if scores[top] < TEXT_FLOOR:
+        return None
+    near = [place for place in ranked if scores[top] - scores[place] < TEXT_LEAD]
+    if len(near) == 1:
+        # One item leads: its own pairs must stand too, `THIN_PAIRS` of them or more than half of fewer.
+        own = matters.own[top]
+        shared = len(own & held)
+        second = scores[ranked[1]] if len(ranked) > 1 else 0.0
+        place, rule = top, BODY
+        evidence = f"{scores[top]:.3f} over {second:.3f}, {shared} of its {len(own)} own pairs"
+        if shared < THIN_PAIRS and 2 * shared <= len(own):
+            return None
+    else:
+        # Several items alike: the pairs of each that stand in no other of them tell it, and every one must have some.
+        telling = [matters.pairs[place] - set().union(*(matters.pairs[other] for other in near if other != place))
+                   for place in near]
+        if not all(telling):
+            return None
+        shares = sorted(((Fraction(len(pairs & held), len(pairs)), place) for pairs, place in zip(telling, near)),
+                        key=lambda found: (-found[0], found[1]))
+        (first, place), (second, _other) = shares[:2]
+        rule, evidence = FACT, f"{float(first):.3f} over {float(second):.3f} of the telling pairs"
+        if first < SERIES_SHARE or first - second < SERIES_LEAD:
+            return None
+    item = matters.items[place]
+    return None if item.withdrawn or _another_number(words, item) else (item, rule, evidence)
+
+
+def _by_fund(matters: _Matters, words: str) -> tuple[_Item, str] | None:
+    """The one item that amends a fund an amending ordinance's title names and holds the sum it appropriates."""
+    title = _ORDAINED_TITLE_RE.search(words)
+    if not title or "AMEND" not in title.group(1):
+        return None
+
+    def spoken(text: str) -> str:
+        return " " + " ".join(word for word in _WORD_RE.findall(text.lower()) if word not in ("the", "fund")) + " "
+
+    sums = {found.replace(",", "") for found in _APPROPRIATED_RE.findall(words)}
+    named = []
+    for item in matters.items:
+        funds = [fund for fund in _AMENDED_FUND_RE.findall(item.matter) if spoken(fund) in spoken(title.group(1))]
+        held = sorted(sums & _amounts(item.matter))
+        if funds and held and not item.withdrawn:
+            named.append((item, f"{' '.join(held)} in the {' '.join(funds[0].split())} Fund"))
+    return named[0] if len(named) == 1 else None
+
+
+def _accounts(pattern: re.Pattern, text: str) -> str | None:
+    """Which accounts a resolution or an item approves: `advance`, `expense`, or None for neither."""
+    found = pattern.search(text)
+    if not found:
+        return None
+    return "advance" if (found.group(1) or "").lower().startswith(("advance", "estimated")) else "expense"
 
 
 def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Mapping]) -> list[Proposal]:
@@ -585,6 +758,35 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
                     chosen[unit] = link
                 break
     taken.update(chosen)
+    # The consent agenda's vote is read against these alone: a rule of an item's matter takes nothing from it (`D303`).
+    pulled = {item.place for item, _method, _evidence in taken.values()}
+
+    # The rules of an item's matter, for each unit that no token and no lead by words gave an item: what agenda
+    # order or the series rule chose gives way to them.
+    matters = _matters(agenda)
+    left = {unit: unit_text(passages, text, unit) for unit in members if unit not in consent_units and unit not in firm}
+    accounts = {unit: _accounts(_UNIT_ACCOUNTS_RE, words) for unit, words in left.items()
+                if all(vote.role != "unanimous_consent" for vote in _unit_votes(passages, unit))}
+    for unit, words in left.items():
+        found = None
+        if opening[unit].introductions == 0:
+            # A bare motion introduces no document: its own words are read, and not the matters disposed of before it.
+            named = _by_matter(matters, opening[unit].motion_text or "") if TEXT + MOTION in MATTER_RULES else None
+            found = named and (named[0], TEXT + MOTION, named[2])
+        else:
+            if AMOUNT + FUND in MATTER_RULES:
+                named = _by_fund(matters, words)
+                found = named and (named[0], AMOUNT + FUND, named[1])
+            kind = accounts.get(unit)
+            if not found and TEXT + ACCOUNT in MATTER_RULES and kind and list(accounts.values()).count(kind) == 1:
+                named = [item for item in matters.items if not item.consent and not item.withdrawn
+                         and _accounts(_ITEM_ACCOUNTS_RE, item.matter) == kind]
+                found = (named[0], TEXT + ACCOUNT, f"the one item of employees' {kind} accounts") if len(named) == 1 else None
+            if not found:
+                named = _by_matter(matters, words)
+                found = named and TEXT + named[1] in MATTER_RULES and (named[0], TEXT + named[1], named[2])
+        if found:
+            taken[unit] = found
 
     for unit, votes in members.items():
         if unit in consent_units:
@@ -602,7 +804,6 @@ def propose_links(passages: Sequence[VotePassage], text: str, items: Sequence[Ma
             else:
                 settle(vote, UNLINKED, TWO_OR_MORE if unit in several else NO_CANDIDATE)
 
-    pulled = {item.place for item, _method, _evidence in taken.values()}
     block = [item for item in agenda if item.consent and not item.withdrawn and item.place not in pulled]
     disposing = [_scores(_words(stretch), item_words, weight) for stretch in disposing_stretches(passages, text)]
     for unit in consent_units:
