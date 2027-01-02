@@ -250,6 +250,14 @@ def test_a_procedural_vote_is_no_vote_on_the_items_it_names():
     assert _one("referred", _items(), minutes).reason == "referred"
 
 
+def test_a_heading_of_disposition_ends_at_the_next_heading():
+    """What stands after ALL OTHER MATTERS WENT OVER is not among the matters held over before it."""
+    line = "ALL OTHER MATTERS WENT OVER\n"
+    assert meeting.MINUTES.count(line) == 1
+    reading = _one("budget", _items(), meeting.MINUTES.replace(line, line + "The Clerk noted " + meeting.BUDGET + ".\n"))
+    assert (reading.reason, reading.basis) == (None, "elsewhere")
+
+
 def test_the_votes_of_one_document_are_read_together():
     """An item whose words the minutes split between the motion for unanimous consent and the adoption after it stands
     in that document's roll calls, though neither alone holds half of them."""
