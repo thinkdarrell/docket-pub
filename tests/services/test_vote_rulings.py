@@ -1389,6 +1389,7 @@ def test_the_apply_hides_every_link_a_line_names_before_it_writes_and_the_save_f
     assert _mark(s.votes[0]) == "procedural" and _links(s.votes[1])[0]["is_manual"] and _links(s.votes[1])[0]["match_method"] == "ruling"
     saved = json.loads(save.read_text())
     assert [h["id"] for h in saved["hidden"]] == named and all(h["is_active"] for h in saved["hidden"])
+    assert saved["written_over"] == []                  # the agreeing link is among the hidden ones, and saved once
     # The second run finds the rulings standing and has nothing to do.
     before = _checksum()
     assert _main()(args) == 0
@@ -1421,6 +1422,7 @@ def test_a_hidden_row_a_rulings_link_is_written_over_is_saved_as_it_stood_and_th
     with db_cursor() as cur:
         cur.execute("UPDATE vote_agenda_items SET deactivated_reason = 'rematch_undo', excerpt_context = 'the rule''s' "
                     "WHERE id = %s", (over[0],))
+        cur.execute("UPDATE vote_agenda_items SET provisional = TRUE WHERE id = %s", (over[1],))
     _link(s.votes[3], i["7"], active=False)             # a hidden row no line of the file rules the same way
     stands = {vote: _links(vote) for vote in s.votes}
     path = s.run / "over.md"

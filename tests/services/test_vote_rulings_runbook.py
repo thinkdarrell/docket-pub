@@ -87,7 +87,8 @@ def operator(seeded, tmp_path):  # noqa: F811
         env.pop("PGOPTIONS", None)
         if not writes:
             env["PGOPTIONS"] = READ_ONLY
-        done = subprocess.run(["bash", "-c", typed], cwd=REPO, env=env, text=True, capture_output=True)
+        done = subprocess.run(["bash", "-c", typed], cwd=REPO, env=env, text=True, capture_output=True,
+                              check=False)
         return done.stdout.splitlines()
 
     return {"s": s, "sh": sh, "run": run, "rulings": rulings, "figures": figures}
@@ -230,10 +231,11 @@ def test_the_undo_file_is_named_by_the_runbook_and_deletes_no_row():
 
 
 def test_the_undo_reaches_only_what_a_ruling_wrote_and_hid(seeded):  # noqa: F811
-    """A link the operator made by hand over the ruling's pair, a link hidden since for another reason, and a mark on
-    a vote the file does not name are left as they are."""
+    """A link the operator made by hand over the ruling's pair, a link with the ruling's method that is no manual one, a
+    link hidden since for another reason, and a mark on a vote the file does not name are left as they are."""
     s, i = _Seeded(seeded), seeded["items"]
     kept = _link(s.votes[1], i["7"], method="by_hand", manual=True)
+    _link(s.votes[0], i["7"], method="ruling")
     other = _link(s.votes[2], i["9"], active=False)
     with db_cursor() as cur:
         cur.execute("UPDATE vote_agenda_items SET deactivated_reason = 'heading' WHERE id = %s", (other,))
@@ -241,9 +243,11 @@ def test_the_undo_reaches_only_what_a_ruling_wrote_and_hid(seeded):  # noqa: F81
         cur.execute("SELECT to_jsonb(l) AS row FROM vote_agenda_items l WHERE id = %s", (other,))
         was = {**cur.fetchone()["row"], "is_active": True, "deactivated_reason": None}
     save = s.run / "made-up.json"
-    save.write_text(json.dumps({"slug": SLUG, "linked": [{"vote_id": s.votes[1], "item_id": i["7"], "key": "k", "line": 1}],
+    save.write_text(json.dumps({"slug": SLUG, "linked": [{"vote_id": v, "item_id": i["7"], "key": "k", "line": 1}
+                                                         for v in (s.votes[1], s.votes[0])],
                                 "marked": [{"id": s.votes[3]}], "hidden": [was]}))    # no `written_over`: an older save file
     assert undo(save) == [0, 0, 0]
     assert [(l["is_active"], l["match_method"]) for l in _links(s.votes[1])] == [(True, "by_hand")] and kept
+    assert [l["is_active"] for l in _links(s.votes[0])] == [True]
     assert [(l["is_active"], l["deactivated_reason"]) for l in _links(s.votes[2])] == [(False, "heading")]
     assert _mark(s.votes[4]) == "off_agenda"

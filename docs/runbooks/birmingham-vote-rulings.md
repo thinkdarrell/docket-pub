@@ -252,8 +252,8 @@ To take back one line and keep the rest, ask a session: the save file holds the 
 On 2027-01-02 (UTC) the session that wrote these steps (M-final of plan `birmingham-vote-rulings`, brought forward; Claude) ran them on three databases, and production on none. The transcript, with no line of a held file in it, is `docs/research/2027-01-01-vote-links-finish/rulings-rehearsal-2027-01-02.txt`.
 
 - On a throwaway database, by `tests/services/test_vote_rulings_runbook.py`, which reads this page and runs every line of steps 1 to 6 and of the undo as typed, on a made-up meeting, in a session that may not write for every line but the two with `PGOPTIONS` unset. A command line changed here is a test that fails.
-- On a private clone of the copy of the export, all eighteen files, their second runs, the rematch after them and the undo of everything; 2024 in both orders; the figures with each other runbook's writes made first; the daily matching, which moved 2 lines; and each refusal quoted above but the ones that say a row changed in between.
-- On the copy itself, 2024 with both files, as steps 1 to 6 have it, and the undo.
+- On a private clone of the copy of the export, all eighteen files, their second runs, the rematch after them and the undo of everything; 2024 in both orders; the figures with each other runbook's writes made first; the daily matching, which moved 2 lines; and the second table of refusals but `were resolved; rolled back`. That one, and the lines refused for a link that has changed since, are held by `tests/services/test_vote_rulings.py`.
+- On the copy itself, 2024 with both files, as steps 1 to 6 have it, and the undo: every column of the 10,520 votes as before, and of the 44,465 links every column but the `updated_at` of 315. What stayed was the 101 links the files had made, hidden, and the links' id sequence 101 further on; the session then deleted those 101 rows and put the times back, because other sessions read the copy.
 
 Not run by any session: anything on production; the `railway`, `git` and deploy lines; the rehearsal on a database as production stands today, which has taken in the meetings since 2027-01-01.
 
