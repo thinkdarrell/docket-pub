@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import importlib
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -1317,16 +1318,42 @@ def _replacing_file(s: _Seeded, *lines: tuple[int, str, str, str]) -> Path:
     return path
 
 
-# The undo of an apply, from its save file: the statements `docs/specs/votes.md` describes, in that order.
-UNDO_LINKED = """UPDATE vote_agenda_items SET is_active = FALSE, deactivated_reason = 'ruling_undo', updated_at = NOW()
- WHERE vote_id = %s AND agenda_item_id = %s AND is_active AND match_method = 'ruling'"""
-UNDO_MARKED = "UPDATE votes SET no_item_reason = NULL WHERE id = ANY(%s) AND no_item_reason IS NOT NULL"
-UNDO_HIDDEN = """UPDATE vote_agenda_items v
-   SET is_active = TRUE, deactivated_reason = NULL, is_manual = s.is_manual, match_method = s.match_method,
-       association_type = s.association_type, provisional = s.provisional, match_confidence = s.match_confidence,
-       excerpt_context = s.excerpt_context, updated_at = NOW()
-  FROM json_populate_recordset(NULL::vote_agenda_items, %s::json) s
- WHERE v.id = s.id AND NOT v.is_active"""
+# The undo of an apply, from its save file, as the operator runs it (`docs/runbooks/birmingham-vote-rulings.md`, "Undo").
+UNDO_FILE = REPO / "docs" / "runbooks" / "birmingham-vote-rulings-undo.sql"
+# What each of the file's three jq filters reads from the save file; the keys are the filters, so a filter changed there fails here.
+UNDO_ROWS = {
+    "[.linked[] | {vote_id, agenda_item_id: .item_id}]":
+        lambda saved: [{"vote_id": r["vote_id"], "agenda_item_id": r["item_id"]} for r in saved["linked"]],
+    "[.marked[] | {id}]": lambda saved: [{"id": r["id"]} for r in saved["marked"]],
+    ".hidden + (.written_over // [])": lambda saved: saved["hidden"] + (saved.get("written_over") or []),
+}
+
+
+def undo_statements() -> list[tuple[str, str]]:
+    """The undo file's three statements in order, each with the jq filter of the variable it reads and that
+    variable's place ready for a driver parameter."""
+    lines = [line for line in UNDO_FILE.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("--")]
+    assert lines[0] == "\\set ON_ERROR_STOP on" and lines[4] == "BEGIN;" and lines[-1] == "COMMIT;" and len(lines) == 9
+    filters = {}
+    for line in lines[1:4]:
+        match = re.fullmatch(r"\\set (\w+) `jq -c '([^']+)' :'save'`", line)
+        assert match is not None, line
+        filters[match.group(1)] = match.group(2)
+    statements = []
+    for line, (name, jq) in zip(lines[5:8], filters.items()):
+        assert line.startswith("UPDATE ") and line.count(";") == 1 and line.count(f":'{name}'::json") == 1, line
+        statements.append((line.replace(f":'{name}'::json", "%s::json"), jq))
+    return statements
+
+
+def undo(save: Path) -> list[int]:
+    """Run the undo file's statements on a save file in one transaction, as `psql -f` runs them; the three row counts."""
+    saved, counts = json.loads(save.read_text()), []
+    with db_cursor() as cur:
+        for statement, jq in undo_statements():
+            cur.execute(statement, (json.dumps(UNDO_ROWS[jq](saved)),))
+            counts.append(cur.rowcount)
+    return counts
 
 
 def test_the_apply_hides_every_link_a_line_names_before_it_writes_and_the_save_file_undoes_them_all(seeded, capsys):
@@ -1370,20 +1397,52 @@ def test_the_apply_hides_every_link_a_line_names_before_it_writes_and_the_save_f
                      f"{keys[1]}: left alone: has an active link", "nothing to do"]
     assert _checksum() == before
     # The undo: the links written are hidden, the marks cleared, and every link that was hidden stands as it stood.
-    with db_cursor() as cur:
-        for link in saved["linked"]:
-            cur.execute(UNDO_LINKED, (link["vote_id"], link["item_id"]))
-            assert cur.rowcount == 1
-        cur.execute(UNDO_MARKED, ([v["id"] for v in saved["marked"]],))
-        assert cur.rowcount == 1
-        cur.execute(UNDO_HIDDEN, (json.dumps(saved["hidden"]),))
-        assert cur.rowcount == 6
+    assert undo(save) == [2, 1, 6]
     assert _links(s.votes[0]) == stands[s.votes[0]] and _links(s.votes[1]) == stands[s.votes[1]] and _mark(s.votes[0]) is None
     three = _links(s.votes[3])
     assert three[:2] == stands[s.votes[3]]
     assert [(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in three[2:]] == [(i["9"], False, "ruling_undo")]
     check = vr.check_rulings(SLUG)
     assert check["ok"] and (check["ruling_links"], check["ruling_hidden"], check["ruling_undone"]) == (0, 0, 1)
+    # A second undo has nothing to change, and a link another writer hid since is that writer's.
+    assert undo(save) == [0, 0, 0]
+    with db_cursor() as cur:
+        cur.execute("UPDATE vote_agenda_items SET is_active = FALSE, deactivated_reason = 'reread' WHERE id = %s", (named[2],))
+    assert undo(save) == [0, 0, 0] and _links(s.votes[0])[0]["deactivated_reason"] == "reread"
+
+
+def test_a_hidden_row_a_rulings_link_is_written_over_is_saved_as_it_stood_and_the_undo_gives_it_back(seeded, capsys):
+    """A link the operator hid before (a rematch undone) whose pair a ruling names is written over by the
+    ruling's own; the save file holds what the row held, an item line's and a consent-item line's alike, and the
+    undo gives it back, hidden as it was. Applied and undone a second time, the same."""
+    s = _Seeded(seeded)
+    i = s.items
+    over = [_link(s.votes[1], i["7"], method="passage_text", active=False), _link(s.votes[2], i["9"], active=False)]
+    with db_cursor() as cur:
+        cur.execute("UPDATE vote_agenda_items SET deactivated_reason = 'rematch_undo', excerpt_context = 'the rule''s' "
+                    "WHERE id = %s", (over[0],))
+    _link(s.votes[3], i["7"], active=False)             # a hidden row no line of the file rules the same way
+    stands = {vote: _links(vote) for vote in s.votes}
+    path = s.run / "over.md"
+    keys = _keys(vr_seeded(s))
+    path.write_text(f'- vote {keys[1]} | item 7 | adoption | minutes "HCL" | agenda "HCL" | the paving contract\n'
+                    f'- vote {keys[2]} | consent item 9 | yes | consent_block | minutes "Pine" | agenda "Pine" | named there\n'
+                    f'- vote {keys[3]} | item 9 | defer | minutes "Pine" | agenda "Pine" | deferred\n', encoding="utf-8")
+    args = ["apply", "--city", SLUG, "--rulings", str(path), "--cache", str(s.run / "cache"), "--expect", "3", "--yes"]
+    for turn in ("first", "second"):
+        save = s.run / f"{turn}.json"
+        assert _main()([*args, "--save", str(save)]) == 0, capsys.readouterr().err
+        assert all(_links(s.votes[v])[0]["match_method"] == "ruling" and _links(s.votes[v])[0]["is_active"] for v in (1, 2))
+        saved = json.loads(save.read_text())
+        # The third line's own row stands hidden as `ruling_undo` at the second apply, and is written over like the two.
+        assert [row["id"] for row in saved["written_over"]][:2] == over
+        assert len(saved["written_over"]) == {"first": 2, "second": 3}[turn] and saved["hidden"] == []
+        assert (saved["written_over"][0]["deactivated_reason"], saved["written_over"][0]["match_method"]) == ("rematch_undo", "passage_text")
+        assert undo(save) == [3, 0, 2] and undo(save) == [0, 0, 0]
+        assert all(_links(vote) == stands[vote] for vote in (s.votes[1], s.votes[2]))
+        assert _links(s.votes[3])[:1] == stands[s.votes[3]]
+        assert [(l["agenda_item_id"], l["is_active"], l["deactivated_reason"]) for l in _links(s.votes[3])[1:]] == [(i["9"], False, "ruling_undo")]
+    capsys.readouterr()
 
 
 @pytest.mark.parametrize("links, names, why", [
