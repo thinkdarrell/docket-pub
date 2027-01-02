@@ -74,8 +74,8 @@ the head names the hash of the conventions file as it stands at writing, and say
 ``DATABASE_URL`` names, read-only, and writes ``replaces link <item id>[, <item id>...]; `` before the reader's
 note on each ``item`` or ``none`` line whose ruling contradicts every active link of its vote. A vote with a
 contradicted link made by hand, one a reader was unsure of, the consent agenda's own vote, and a vote another of
-whose links agrees with the ruling are not named but listed at the foot of the file, with any line whose vote
-or item the database does not hold. The votes are found as ``apply`` finds them, by the cached minutes
+whose links agrees with the ruling are not named but listed at the foot of the file, with any line ``apply``
+would not place. The votes are found as ``apply`` finds them, by the cached minutes
 (``--cache``; by default ``RUN/cache`` by the run's layout). It prints a second line, ``replaced links=<n> of <m>
 votes; listed, not named: by hand=<a> unsure=<b> consent vote=<c> some agree=<d> not placed=<e>``. Without the
 option no database is read and no link is named.

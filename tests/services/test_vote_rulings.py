@@ -1287,25 +1287,26 @@ def test_file_lists_and_does_not_name_a_manual_link_an_unsure_ruling_a_consent_v
         (3, "10", "adoption", "two items taken up together", "no", ""),
         (4, "99", "adoption", "no such item here", "no", ""),
         ("9999/0/abcdef01", "7", "adoption", "no such meeting", "no", ""),
+        ("453/0/abcdef01", "none", "adoption", "a twin of D263, which the apply refuses", "no", ""),
     ])
     out = s.run / "2024.md"
     result = vr.write_rulings_file(merged, out, held=False, slug=SLUG)
     keys = _keys(vr_seeded(s))
     assert (result["replacing"], result["replaced"]) == (0, 0)
     assert result["not_named"] == {"by_hand": [keys[0]], "unsure": [keys[1]], "consent_vote": [keys[2]], "some_agree": [keys[3]],
-                                   "not_placed": [keys[4], "9999/0/abcdef01"]}
-    assert not any("replaces link" in line for line in _vote_lines(out)) and len(_vote_lines(out)) == 6
+                                   "not_placed": [keys[4], "9999/0/abcdef01", "453/0/abcdef01"]}
+    assert not any("replaces link" in line for line in _vote_lines(out)) and len(_vote_lines(out)) == 7
     words = vr.NOT_NAMED
     assert [line for line in _foot(out) if line.startswith("- ")] == [
         f"- {words['by_hand']}: 1: `{keys[0]}`", f"- {words['unsure']}: 1: `{keys[1]}`", f"- {words['consent_vote']}: 1: `{keys[2]}`",
-        f"- {words['some_agree']}: 1: `{keys[3]}`", f"- {words['not_placed']}: 2: `{keys[4]}`, `9999/0/abcdef01`"]
-    assert len(vr.read_rulings(out)) == 6
+        f"- {words['some_agree']}: 1: `{keys[3]}`", f"- {words['not_placed']}: 3: `{keys[4]}`, `9999/0/abcdef01`, `453/0/abcdef01`"]
+    assert len(vr.read_rulings(out)) == 7
     # An apply of the file as written leaves each of the four as it is.
     dry = vr.apply_rulings(SLUG, vr.read_rulings(out), s.run / "cache", write=False, expect=None, save_path=None)
     assert [st["state"] for st in dry["states"]][:4] == ["left alone: has an active link"] * 4 and dry["outcome"] == "nothing to do"
     code = _main()(["file", "--merged", str(merged), "--out", str(s.run / "b.md"), "--city", SLUG, "--name-replaced-links"])
     assert code == 0 and capsys.readouterr().out.splitlines()[1] == (
-        "replaced links=0 of 0 votes; listed, not named: by hand=1 unsure=1 consent vote=1 some agree=1 not placed=2")
+        "replaced links=0 of 0 votes; listed, not named: by hand=1 unsure=1 consent vote=1 some agree=1 not placed=3")
 
 
 def _replacing_file(s: _Seeded, *lines: tuple[int, str, str, str]) -> Path:

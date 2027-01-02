@@ -187,7 +187,8 @@ NOT_NAMED = {
     "consent_vote": "The vote is the consent agenda's own, which carries many items where the line names one",
     "some_agree": "Another of the vote's links agrees with the ruling (a motion may take up two items together, and a "
                   "reader answers one number, so the others are not shown wrong)",
-    "not_placed": "The line's vote or item is not found on this database, so no link could be compared",
+    "not_placed": "The apply would not place the line (its vote or item is not found on this database, or its meeting is one "
+                  "of the twins of `D263`), so no link was compared",
 }
 
 CLIP = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
