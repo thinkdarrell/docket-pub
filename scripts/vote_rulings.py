@@ -1,5 +1,6 @@
 """Blind sheets, merged readings, per-year rulings files and the guarded apply of Birmingham vote rulings
-(plan `birmingham-vote-rulings`, M3). Every statement is in `docket.services.vote_rulings`.
+(plan `birmingham-vote-rulings`, M3), and the score of the rules on those readings. Every statement is in
+`docket.services.vote_rulings`, the score's rules in `docket.services.vote_rulings_score`.
 
     python scripts/vote_rulings.py sheet --run RUN --year 2023 --split development --queue RUN/rematch/m2b/queue/queue-2023.jsonl
     python scripts/vote_rulings.py sheet --run RUN --year 2023 --split held --whole
@@ -92,6 +93,18 @@ its line's link and is not counted). Without ``--yes`` it is a dry run in a tran
 ``rulings-<year>.json`` and prints ``status=<path>`` and one ``<year>: rows=<n> held=<n>`` per batch with a
 merged table (the years newest first, then a named batch such as ``consent-sample``), no row.
 
+    python scripts/vote_rulings.py score --run RUN --plan PLAN.json --class held_out --commit SHA
+    python scripts/vote_rulings.py score --run RUN --plan PLAN.json --class reserve --commit SHA --final --seed S [--links 300] [--unlinked 100]
+
+``score`` sets the links and suggestions of a rematch dry run's plan file against the merged readings of one
+class of meetings and prints counts and rates, never a row: by method, by year, the unlinked side by reason,
+the roles, the consent sample item by item, and for each method and the whole whether it ``passes`` the gate.
+``--class tuning`` is the development readings, never a score; ``held_out`` and ``reserve`` are sealed, and a
+run on either is written to ``RUN/scores/log.tsv`` before a reading is opened. ``reserve`` is scored only with
+``--final``, which draws its links and unlinked votes by the seed and takes no other class. ``--commit`` must
+be the checkout's HEAD with nothing changed under ``src/``. Each refusal is exit 2. The rules of the score are
+the module docstring of ``docket.services.vote_rulings_score``.
+
 Exit status: 0 done (a dry run, ``nothing to do`` and ``check: ok`` included); 1 an unknown city; 2 a
 file that is missing or does not parse, a save file that exists, ``--yes`` without ``--expect`` and
 ``--save``, a merge with unsettled rows, or bad arguments; 3 a refused write, nothing written; 4 a check
@@ -101,10 +114,11 @@ that found a fault.
 from __future__ import annotations
 
 import argparse
+import shlex
 import sys
 from pathlib import Path
 
-from docket.services import vote_rulings
+from docket.services import vote_rulings, vote_rulings_score
 from docket.services.heading_links import DRY_RUN, NOT_AS_EXPECTED, NOTHING_TO_DO, Refused
 
 # Run as a file, the script's own directory is on the path and the repository root is not; the check's
@@ -250,6 +264,13 @@ def _page(args) -> int:
     return 0
 
 
+def _score(args, words: list[str]) -> int:
+    print("\n".join(vote_rulings_score.score(
+        args.run, args.plan, args.class_name, commit=args.commit, command=shlex.join(["vote_rulings.py", *words]),
+        final=args.final, links=args.links, unlinked=args.unlinked, seed=args.seed)))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -320,6 +341,16 @@ def main(argv: list[str] | None = None) -> int:
     page.add_argument("--city", required=True)
     page.add_argument("--out", required=True, type=Path, metavar="DIR")
 
+    score = commands.add_parser("score", help="a rematch plan against one class's merged readings: counts and rates only")
+    score.add_argument("--run", required=True, type=Path, metavar="RUN")
+    score.add_argument("--plan", required=True, type=Path, metavar="FILE", help="the rematch's dry-run plan, a JSON file")
+    score.add_argument("--class", dest="class_name", required=True, choices=vote_rulings_score.CLASS_NAMES)
+    score.add_argument("--commit", required=True, metavar="SHA", help="the checkout's HEAD, nothing changed under src/")
+    score.add_argument("--final", action="store_true", help="the final check, on class reserve alone; needs --seed")
+    score.add_argument("--links", type=int, default=None, metavar="N", help="links drawn by --final; 300")
+    score.add_argument("--unlinked", type=int, default=None, metavar="N", help="unlinked votes drawn by --final; 100")
+    score.add_argument("--seed", default=None, metavar="S", help="the seed of --final's draw")
+
     args = parser.parse_args(argv)
 
     rulings = None
@@ -351,6 +382,8 @@ def main(argv: list[str] | None = None) -> int:
             return _apply(args, rulings)
         if args.command == "check":
             return _check(args)
+        if args.command == "score":
+            return _score(args, sys.argv[1:] if argv is None else argv)
         return _page(args)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
