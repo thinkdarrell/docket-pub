@@ -56,6 +56,7 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
 - [ ] M6: the second year; then rules from the misses of the two years on development meetings, measured on the sealed set; `D289` rewritten.
 - [ ] M7 onward: one milestone per remaining year, newest first, each with its files and the page; a rules milestone after every two years while the queue shrinks.
 - [ ] M-final: the held-out scoring at a fixed commit: 300 links across years and methods, 100 unlinked or no-item votes; `GOALS.md`'s known unknown answered; the closing runbook record.
+- [x] (2027-01-02 03:58Z) M5, the second part, with M6 and M7's reading for the years 2018 to 2026 (the directing session): every development and held sheet of the nine years read twice, blind, and merged, 1,526 and 1,533 rows, and the two consent samples, 110 and 102; the eighteen files written with `file --city birmingham --name-replaced-links` and dry-run read-only on the copy, each exit 0, 3,059 rulings in all: `would link` 768, `would mark` 739, `would replace` 1,391 links, `would hide` 749 consent links (per file in `docs/runbooks/birmingham-vote-rulings/README.md`). The operator is asked for approval. The rules milestone and `score` on the sealed class are still to come.
 
 ## Surprises & Discoveries
 
