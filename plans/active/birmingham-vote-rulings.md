@@ -216,6 +216,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: the wording changed after those batches; only a row that asks a vote about its own item that failed can turn on it.
   Date/Author: 2027-01-02 02:29 UTC, the directing session (Claude).
 
+- Decision (Sonnet goes on as reader A): the three trial batches of 2019's development meetings (`2019-dev-1b`, `-2b`, `-3b`, 86 rows) kept the order on every row by `evidence_check.py`, and agree with reader B on 81 of 86 answers and on all 86 roles; so Sonnet reads the held batches of 2019 and every batch of 2018. Four of the five differences are one mistake of A's: two resolutions on advance expense accounts answered with the agenda's general item for them, whose own document had been adopted in the consent vote. The fifth B marked unsure. All five go to a third reader. From here A's launch also asks for the brief's pattern search on every row, which two of the three readers had left out on nine and ten rows at first, and asks that an item whose general words could fit more than one document be found in the minutes before it is answered.
+  Rationale: A and B now differ on about one row in seventeen, where the earlier pair of models differed on about one in four hundred, so A is the weaker reader and the third reader has more to settle; the protocol stands because B caught each miss and a difference is never passed over. The share of differing rows is watched year by year, and a mistake that both make would not show in it: the sealed score, not the agreement, is the measure.
+  Date/Author: 2027-01-02 02:35 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
