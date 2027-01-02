@@ -1,5 +1,5 @@
 {
- "page_version": "v1.5, 2027-01-02 06:53 UTC",
+ "page_version": "v1.6, 2027-01-02 09:54 UTC",
  "export": {
   "date": "2027-01-01 21:02 UTC (Railway)",
   "note": "Read from the operator's read-only export of production of 2027-01-01 21:02 UTC, loaded as a local copy. The counts are the check run on that copy as loaded; they equal production's Record of 2026-12-29."
@@ -208,7 +208,7 @@
   {
    "name": "Step 5: rulings, year by year",
    "state": "running",
-   "note": "All nineteen years are read twice, blind, and merged. The files of 2018 to 2026 (3,059 rulings) and of 2008 to 2017 (3,206) are ready for your approval, in docs/runbooks/birmingham-vote-rulings/, with the runbook to apply them rehearsed on the copy. Still open: the links the rules make in 2008 to 2017 (see the final check)."
+   "note": "All nineteen years' votes are read twice, blind, and merged: 6,349 rulings in docs/runbooks/birmingham-vote-rulings/. Hold your approval: the files are being added to. Two things are being read since 09:54 UTC on 2 January, 8,242 rows in all. (1) 2,141 links the rules make in 2008 to 2016, because the rules missed the bar there. (2) 6,101 open questions about the consent agenda's votes, item by item, in every year. Of those, 3,771 are links that stand on the site today and that the rules leave out: the site's older matcher credited the consent vote with the item. Where readers have checked such links, in the meetings open to study, they refused 807 of 808, so nearly all of the 3,771 are probably wrong. An earlier count given to you put these votes down as linked and did not say so. The rulings will hide the links the readers refuse."
   },
   {
    "name": "Stand-in database",
@@ -223,103 +223,103 @@
   {
    "name": "Final check: 300 links, 100 unlinked",
    "state": "running",
-   "note": "Not yet run: the rules are not good enough on the older years. On the sealed meetings kept for these decisions, the links they make were right on 269 of 270 votes of 2018 to 2026, but on 123 of 135 drawn from 2008 to 2017; weighted over all years that is 94.5%, and your bar is 97%. So the consent-agenda method is being switched off, the new rules stay off, and 315 of the older links are being read, in meetings that may be studied, to find out why. The meetings kept for the final check stay unopened until the rules pass."
+   "note": "Not yet run. Third score on the sealed meetings kept for these decisions, 2 January 09:49 UTC: 393 links right, 10 wrong, 8 that cannot be told; weighted over the years 95.8%, and your bar is 97%. By method: text 99.2%, amount 95.8%, case number 50 of 50; the older consent method 94.6%, just under its bar, so it stays off. 2017 to 2026 are 288 right of 289. The years 2008 to 2015 lie between 87% and 95%. By the rule written before the score, 2008 to 2016 are read by the readers instead of left to the rules. The meetings kept for the final check are still unopened."
   }
  ],
  "rulings_files": [
   {
    "year": "2026",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2026.json"
   },
   {
    "year": "2025",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2025.json"
   },
   {
    "year": "2024",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2024.json"
   },
   {
    "year": "2023",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2023.json"
   },
   {
    "year": "2022",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2022.json"
   },
   {
    "year": "2021",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2021.json"
   },
   {
    "year": "2020",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2020.json"
   },
   {
    "year": "2019",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2019.json"
   },
   {
    "year": "2018",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2018.json"
   },
   {
    "year": "2017",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2017.json"
   },
   {
    "year": "2016",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2016.json"
   },
   {
    "year": "2015",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2015.json"
   },
   {
    "year": "2014",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2014.json"
   },
   {
    "year": "2013",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2013.json"
   },
   {
    "year": "2012",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2012.json"
   },
   {
    "year": "2011",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2011.json"
   },
   {
    "year": "2010",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2010.json"
   },
   {
    "year": "2009",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2009.json"
   },
   {
    "year": "2008",
-   "state": "ready for your approval",
+   "state": "being added to; hold your approval",
    "file": "data/rulings-2008.json"
   },
   {
