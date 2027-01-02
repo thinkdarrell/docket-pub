@@ -403,3 +403,113 @@ def test_mins_numbers_the_tallies_as_the_sheet_does_and_places_a_pattern_between
     assert out.startswith(f"agendas/{clip}.txt: {len(AGENDA)} characters\n1 places\n")
     code, out, err = _aid("mins", _g(run) + [clip, "--at", "0", "20"], capsys)
     assert "--- 0 (before tally 0)\nCITY COUNCIL MINUTES" in out
+
+
+# --- M5, tooling: an item with no words in the agenda's text (the stored items beside the agendas) ----
+
+
+STORED_ITEMS = """ITEM 12
+Item 12. A Resolution authorizing the Mayor to execute an agreement
+A Resolution authorizing the Mayor to execute an agreement with HCL Contracting Inc. in the amount of $2,300,000 for paving services on 9th Avenue North (Project No. 2023-014).
+
+ITEM 13
+Item 13. A Resolution approving the demolition of the structure at 1200 Pine Street.
+
+ITEM 14
+Addendum. A Resolution approving a lease of the Lyric Theatre to Lyric Fine Arts Inc.
+"""
+
+
+def _with_stored_items(run: Path, clip: str) -> None:
+    """The stored items' file beside the agendas, RUN/cache/agendas-from-items/<clip>.txt, as `scripts/vote_rulings.py`
+    writes it (one block per printed number: `ITEM <N>`, the title, the description), and item 14, an addendum whose
+    words are not in the agenda's text, added to the sheet's items."""
+    (run / "cache" / "agendas-from-items").mkdir()
+    (run / "cache" / "agendas-from-items" / f"{clip}.txt").write_text(STORED_ITEMS, encoding="utf-8")
+    sheet = run / "sheets" / "2023-development.md"
+    sheet.write_text(sheet.read_text(encoding="utf-8")
+                     + "- 14 (Addendum): A Resolution approving a lease of the Lyric Theatre to Lyric Fine Arts Inc.\n",
+                     encoding="utf-8")
+
+
+def test_mins_agenda_searches_the_stored_items_after_the_agendas_text_and_says_which(run_dir, capsys):
+    run, clip = run_dir
+    _with_stored_items(run, clip)
+    code, out, err = _aid("mins", _g(run) + [clip, "--agenda", "Lyric Theatre"], capsys)
+    assert code == 0, err
+    assert out.startswith(f"agendas/{clip}.txt: {len(AGENDA)} characters\n0 places\n")
+    assert f"agendas-from-items/{clip}.txt (the stored items): {len(STORED_ITEMS)} characters\n1 places\n" in out
+    assert "Lyric Fine Arts Inc." in out
+    # A pattern in both is found in both, the agenda's text first.
+    code, out, err = _aid("mins", _g(run) + [clip, "--agenda", "Pine Street"], capsys)
+    assert out.index(f"agendas/{clip}.txt") < out.index("1 places") < out.index(f"agendas-from-items/{clip}.txt") < out.rindex("1 places")
+    # --agenda-at prints both texts from the offset, each under its label.
+    code, out, err = _aid("mins", _g(run) + [clip, "--agenda-at", "0", "19"], capsys)
+    assert code == 0, err
+    assert f"agendas/{clip}.txt: {len(AGENDA)} characters\n--- 0\nCITY COUNCIL AGENDA\n" in out
+    assert f"agendas-from-items/{clip}.txt (the stored items): {len(STORED_ITEMS)} characters\n--- 0\nITEM 12\nItem 12. A" in out
+    # With no cached agenda (39 clips have no agenda link), the stored items alone are searched, and the call says so.
+    (run / "cache" / "agendas" / f"{clip}.txt").unlink()
+    code, out, err = _aid("mins", _g(run) + [clip, "--agenda", "Lyric Theatre"], capsys)
+    assert code == 0, err
+    assert out.startswith(f"agendas/{clip}.txt: not cached\n")
+    assert f"agendas-from-items/{clip}.txt (the stored items): {len(STORED_ITEMS)} characters\n1 places\n" in out
+    # With neither, the call is refused.
+    (run / "cache" / "agendas-from-items" / f"{clip}.txt").unlink()
+    code, out, err = _aid("mins", _g(run) + [clip, "--agenda", "Lyric Theatre"], capsys)
+    assert code == 2
+    assert f"REFUSED: no agenda text cached for clip {clip} and no agendas-from-items/{clip}.txt" in err
+
+
+def test_mins_agenda_without_the_stored_items_file_reads_as_before_and_says_the_file_is_not_there(run_dir, capsys):
+    run, clip = run_dir
+    code, out, err = _aid("mins", _g(run) + [clip, "--agenda", "Pine Street"], capsys)
+    assert code == 0, err
+    assert out.startswith(f"agendas/{clip}.txt: {len(AGENDA)} characters\n1 places\n")
+    assert out.rstrip().endswith(f"agendas-from-items/{clip}.txt (the stored items): none")
+
+
+def test_put_accepts_an_agenda_quotation_from_the_stored_items_when_the_note_says_item_not_in_agenda_text(run_dir, capsys):
+    run, clip = run_dir
+    _with_stored_items(run, clip)
+    reading = ["1", "14", "adoption", "agreement with HCL Contracting Inc.", "lease of the Lyric Theatre to Lyric Fine Arts Inc."]
+    # Found in the stored items and not in the agenda's text: the note must say so (conventions, item 9).
+    code, out, err = _put(run, reading + ["addendum"], capsys)
+    assert code == 2
+    assert (f"REFUSED: the agenda quotation stands in agendas-from-items/{clip}.txt (the stored items) and not in the "
+            f"agenda's text (agendas/{clip}.txt): the note says `item not in agenda text` (conventions, item 9)") in err
+    assert not (run / "readings").exists()
+    code, out, err = _put(run, reading + ["addendum; item not in agenda text"], capsys)
+    assert code == 0, err
+    assert out == "written: row 1 (1 of 3 read)\n"
+    assert _reading_file(run).read_text(encoding="utf-8").splitlines()[1].endswith(
+        "\tlease of the Lyric Theatre to Lyric Fine Arts Inc.\taddendum; item not in agenda text")
+    # In neither: refused, naming both files.
+    code, out, err = _put(run, ["1", "14", "adoption", "agreement with HCL Contracting Inc.", "words in neither",
+                                "item not in agenda text"], capsys)
+    assert code == 2
+    assert (f"REFUSED: the agenda quotation does not stand in agendas/{clip}.txt as typed, nor in "
+            f"agendas-from-items/{clip}.txt") in err
+    # In the agenda's text: accepted as before, no note needed.
+    code, out, err = _put(run, GOOD, capsys)
+    assert code == 0, err
+    # With no cached agenda, the stored items alone are the source, and the note is still owed.
+    (run / "cache" / "agendas" / f"{clip}.txt").unlink()
+    code, out, err = _put(run, ["2", "none", "procedural", "moved to adjourn", "1200 Pine Street",
+                                "nearest: 13; item not in agenda text"], capsys)
+    assert code == 0, err
+    code, out, err = _put(run, GOOD, capsys)
+    assert code == 2
+    assert (f"REFUSED: the agenda quotation stands in agendas-from-items/{clip}.txt (the stored items) and not in the "
+            f"agenda's text (agendas/{clip}.txt, not cached): the note says `item not in agenda text`") in err
+    code, out, err = _put(run, ["1", "12", "adoption", "agreement with HCL Contracting Inc.", "words in neither",
+                                "item not in agenda text"], capsys)
+    assert code == 2
+    assert (f"REFUSED: the agenda quotation does not stand in agendas-from-items/{clip}.txt as typed "
+            f"(agendas/{clip}.txt is not cached)") in err
+    # With neither file, a reading that needs the agenda's words is refused; the word none needs no source.
+    (run / "cache" / "agendas-from-items" / f"{clip}.txt").unlink()
+    code, out, err = _put(run, GOOD, capsys)
+    assert code == 2 and f"REFUSED: no agenda text cached for clip {clip} and no agendas-from-items/{clip}.txt" in err
+    code, out, err = _put(run, ["2", "none", "procedural", "moved to adjourn", "none", "adjourn"], capsys)
+    assert code == 0, err

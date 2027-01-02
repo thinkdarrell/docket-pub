@@ -512,6 +512,65 @@ def test_a_named_sheet_from_a_file_of_lines_finds_its_meetings_by_clip_across_ye
     assert capsys.readouterr().out == "1\n"
 
 
+def test_the_sheet_writes_the_stored_items_beside_the_agendas_and_the_subcommand_writes_them_from_the_tables_clips(seeded, capsys):
+    """M5, tooling: for every meeting of a sheet, `RUN/cache/agendas-from-items/<clip>.txt` holds the meeting's
+    stored items (the rows the items section uses; one block per printed number: `ITEM <N>`, the title, the
+    description), so that an item with no words in the agenda's text (an addendum the video player listed, a
+    meeting with no cached agenda) can be read and quoted; `agendas-from-items` writes them for an existing sheet
+    from its table's clip column without touching the sheet or the table; put.py accepts a quotation found there
+    when the note says `item not in agenda text`, and mins.py searches the file after the agenda's text."""
+    vr = _service()
+    s = _Seeded(seeded)
+    stored = s.run / "cache" / "agendas-from-items" / f"{s.clip}.txt"
+    sheet, table = vr.build_sheet(s.run, 2024, "development", queue=None, whole=True, cache=s.run / "cache", slug=SLUG)
+    expected = (
+        "ITEM 7\nItem 7. A Resolution authorizing the Mayor to execute an agreement\n"
+        "A Resolution authorizing the Mayor to execute an agreement with HCL Contracting Inc. in the amount of "
+        "$2,300,000 for paving services on 9th Avenue North (Project No. 2024-014).\n\n"
+        f"ITEM 9\nItem 9. A Resolution ordering the demolition of the structure at 1200 Pine Street.\n{LONG_NINE}\n\n"
+        "ITEM 10\nItem 10. A Resolution ordering the demolition of the structure at 1208 Pine Street.\n"
+        "Item 10. (second row of the pair)\nThe second stored row of item 10.\n")
+    assert stored.read_text(encoding="utf-8") == expected
+    assert "ROLL CALL" not in expected and "PLEDGE" not in expected and "unnumbered" not in expected
+    # The subcommand writes the file again from the table's clip column and touches neither the sheet nor the table.
+    stored.unlink()
+    before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (sheet, table)}
+    main = _main()
+    code = main(["agendas-from-items", "--run", str(s.run), "--year", "2024", "--split", "development", "--city", SLUG])
+    out, err = capsys.readouterr()
+    assert code == 0, err
+    assert out == f"agendas-from-items={stored.parent} files=1 clips=1\n"
+    assert stored.read_text(encoding="utf-8") == expected
+    assert {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (sheet, table)} == before
+    # A clip of the table with no meeting on this database is named and gets no file.
+    table.write_text(table.read_text(encoding="utf-8") + f"6\t9999/0/abcdef01\t\t9999\t2024-03-05\t0\t\t\t\t\t\n", encoding="utf-8")
+    code = main(["agendas-from-items", "--run", str(s.run), "--year", "2024", "--split", "development", "--city", SLUG])
+    out, err = capsys.readouterr()
+    assert code == 0 and out == f"agendas-from-items={stored.parent} files=1 clips=2\nno meeting: 9999\n"
+    assert not (stored.parent / "9999.txt").exists()
+    # The script's sheet command writes it too.
+    stored.unlink()
+    code = main(["sheet", "--run", str(s.run), "--year", "2024", "--split", "development", "--whole", "--city", SLUG])
+    out, err = capsys.readouterr()
+    assert code == 0 and f"agendas-from-items={stored.parent} files=1\n" in out
+    assert stored.read_text(encoding="utf-8") == expected
+    # put.py: item 10's second row's words are in the stored items and not in the agenda's text.
+    put = importlib.import_module("put")
+    g = ["--run", str(s.run), "--year", "2024", "--split", "development", "--log", str(s.run.parent / "scratch" / "log"),
+         "--reader", "A", "--batch", "b1", "--rows", "1-5"]
+    assert _run_aid(put, [*g, "4", "10", "defer", "said resolution be deferred", "second stored row of item 10", "addendum"]) == 2
+    assert "the note says `item not in agenda text`" in capsys.readouterr().err
+    assert _run_aid(put, [*g, "4", "10", "defer", "said resolution be deferred", "second stored row of item 10",
+                          "addendum; item not in agenda text"]) == 0
+    assert "written: row 4" in capsys.readouterr().out
+    # mins.py searches the stored items after the agenda's text.
+    mins = importlib.import_module("mins")
+    assert _run_aid(mins, [*g[:8], s.clip, "--agenda", "second stored row"]) == 0
+    out = capsys.readouterr().out
+    assert f"agendas/{s.clip}.txt: {len(AGENDA)} characters\n0 places\n" in out
+    assert f"agendas-from-items/{s.clip}.txt (the stored items): {len(expected)} characters\n1 places\n" in out
+
+
 def test_sheet_needs_a_queue_or_whole_and_a_known_city(seeded):
     vr = _service()
     s = _Seeded(seeded)
@@ -849,6 +908,16 @@ def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_pri
     (held / "merged.tsv").write_text("\t".join(vr.MERGED_COLUMNS) + "\n" + "\t".join([
         "1", f"{held_clip}/0/0123abcd", "", held_clip, "2024-03-12", "0", "none", "procedural", "moved to adjourn", "none",
         "adjournment", "no", "no", "none", "none", "", "procedural", "procedural", ""]) + "\n", encoding="utf-8")
+    # A named batch, the consent sample, under RUN/readings/consent-sample/ (M5, tooling), and a set-aside
+    # directory (readings set aside by the directing session), which the page never reads.
+    sample = s.run / "readings" / "consent-sample" / "development"
+    sample.mkdir(parents=True)
+    (sample / "merged.tsv").write_text("\t".join(vr.MERGED_COLUMNS) + "\n" + "\t".join([
+        "1", s.keys[1], "", s.clip, "2024-03-05", "1", "yes", "consent_block", "agreement with HCL", "HCL Contracting",
+        "consent", "no", "no", "yes", "yes", "", "consent_block", "consent_block", ""]) + "\n", encoding="utf-8")
+    aside = s.run / "readings" / "set-aside" / "development"
+    aside.mkdir(parents=True)
+    (aside / "merged.tsv").write_text((sample / "merged.tsv").read_text(encoding="utf-8"), encoding="utf-8")
     out = s.run / "page"
     out.mkdir()
     (out / "status.json").write_text(json.dumps({
@@ -857,9 +926,12 @@ def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_pri
     code = _main()(["page", "--run", str(s.run), "--city", SLUG, "--out", str(out)])
     printed, err = capsys.readouterr()
     assert code == 0, err
-    assert printed == f"status={out / 'status.json'}\n2024: rows=3 held=1\n"
+    assert printed == f"status={out / 'status.json'}\n2024: rows=3 held=1\nconsent-sample: rows=1 held=0\n"
     for word in ("HCL", "Pine", s.keys[1], "adoption", "adjourn", held_clip):
         assert word not in printed
+    assert not (out / "rulings-set-aside.json").exists()
+    sample_records = json.loads((out / "rulings-consent-sample.json").read_text())
+    assert [(r["vote_key"], r["ruling"], r["held"], r["by_rule"]) for r in sample_records] == [(s.keys[1], "yes", False, "")]
     status = json.loads((out / "status.json").read_text())
     assert status["stages"] == [{"name": "Step 5", "state": "running", "note": "M3"}]
     assert status["export"] == {"date": None, "note": "no export"} and status["page_version"] == "v0.2"
@@ -869,7 +941,9 @@ def test_the_page_writes_status_and_the_years_rulings_keeping_the_stages_and_pri
         "votes": 5, "linked": 3, "no_item": 0, "source_missing": 0, "waiting": 2, "linked_by_rule": 3,
         "linked_by_ruling": 0, "no_item_by_ruling": 0}
     assert counts["as_of"].endswith(")") and "T" in counts["as_of"]
-    assert status["rulings_files"] == [{"year": 2024, "state": "merged: development, held", "file": "data/rulings-2024.json"}]
+    assert status["rulings_files"] == [
+        {"year": 2024, "state": "merged: development, held", "file": "data/rulings-2024.json"},
+        {"year": "consent-sample", "state": "merged: development", "file": "data/rulings-consent-sample.json"}]
     records = json.loads((out / "rulings-2024.json").read_text())
     assert [r["vote_key"] for r in records] == [s.keys[1], s.keys[3], f"{held_clip}/0/0123abcd"]
     assert records[2]["held"] is True and records[2]["minutes_url"] is None and records[2]["ruling"] == "none"
