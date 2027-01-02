@@ -1,0 +1,75 @@
+cause	key	meeting_date	kind	state	reason_or_method	proposed	readers_item
+A	1378/30/0ec4397a	2020-09-29	wrong	contradicted	text+series	70	63
+A	1378/35/033dda87	2020-09-29	missed	unlinked	thin_text		68
+A	1378/38/8c8ec082	2020-09-29	missed	unlinked	two_or_more		71
+A	1378/39/30b2a665	2020-09-29	missed	unlinked	two_or_more		72
+A	1378/40/5b83d0ed	2020-09-29	missed	unlinked	two_or_more		73
+A	1778/6/b8c55a6d	2024-06-25	wrong	contradicted	text+order	47	33
+A	1869/3/1b0fe29d	2025-06-24	wrong	suggestion	text+order	30	16
+A	1869/11/bc6c1e60	2025-06-24	missed	unlinked	two_or_more		24
+A	1869/12/b8f1bb72	2025-06-24	missed	unlinked	two_or_more		25
+A	1869/13/f42aa31e	2025-06-24	missed	unlinked	two_or_more		26
+A	1869/14/715d8d2e	2025-06-24	missed	unlinked	two_or_more		27
+A	1869/15/3e7ade32	2025-06-24	missed	unlinked	two_or_more		28
+A	1869/16/c8419dab	2025-06-24	missed	unlinked	two_or_more		29
+B	1225/9/76fd90b2	2019-11-05	missed	unlinked	two_or_more		12
+B	1225/10/c1ff253d	2019-11-05	missed	unlinked	two_or_more		12
+B	1378/42/2eb59ee8	2020-09-29	missed	unconfirmed	two_or_more		48
+B	1378/43/b76aebd7	2020-09-29	wrong	contradicted	text	47	49
+B	1378/44/2d95585e	2020-09-29	missed	unlinked	two_or_more		50
+C	1440/4/07f1d67a	2021-04-27	missed	unconfirmed	no_candidate		4
+C	1440/5/cf62edb5	2021-04-27	missed	unconfirmed	no_candidate		5
+C	1440/6/c741f677	2021-04-27	missed	unconfirmed	no_candidate		6
+C	1457/3/177d68e1	2021-06-08	missed	unconfirmed	no_candidate		4
+D	1158/5/3d3d59f2	2019-03-05	missed	unconfirmed	no_candidate		57
+D	1175/11/98f4a049	2019-06-11	missed	unconfirmed	no_candidate		40
+D	1175/12/615bb239	2019-06-11	missed	unlinked	no_candidate		40
+D	1175/13/45a0c468	2019-06-11	missed	unlinked	no_candidate		40
+D	1175/14/c525b8cf	2019-06-11	missed	unlinked	no_candidate		40
+D	1488/11/6647a5f8	2021-07-27	missed	unconfirmed	no_candidate		25
+D	1602/10/69890b15	2022-10-25	missed	unconfirmed	no_candidate		19
+D	1602/11/902d71bb	2022-10-25	missed	unconfirmed	no_candidate		20
+D	1824/16/d4ce2993	2024-12-23	missed	unconfirmed	two_or_more		53
+D	1945/8/610ac26e	2026-01-27	missed	unlinked	no_candidate		156
+D	1947/2/0933158c	2026-02-03	missed	unconfirmed	no_candidate		33
+E	1158/4/b4c7e2d7	2019-03-05	missed	unlinked	no_candidate		47
+E	1322/3/8e390923	2020-06-23	missed	unlinked	no_candidate		11
+E	1459/3/59af0534	2021-06-22	missed	unlinked	no_candidate		9
+E	1460/2/1add55c1	2021-06-29	missed	unlinked	two_or_more		23
+E	1533/13/b36e72ad	2022-03-29	missed	unlinked	no_candidate		29
+E	1648/6/75dd1b12	2023-03-21	missed	unlinked	no_candidate		7
+E	1800/1/c74190aa	2024-09-17	missed	unlinked	thin_text		36
+F	1792/3/92aa72e6	2024-08-13	missed	unlinked	no_candidate		74
+F	1826/4/ca20be1f	2025-01-07	wrong	suggestion	amount	6	5
+F	1833/4/c7908e23	2025-02-04	wrong	contradicted	amount	5	4
+F	1869/2/78ad73c8	2025-06-24	missed	unlinked	thin_text		15
+F	1948/3/28abab5b	2026-02-10	missed	unlinked	two_or_more		11
+G	1764/1/d0fac267	2024-04-23	missed	unconfirmed	two_or_more		9
+G	1764/2/169a9aea	2024-04-23	missed	unconfirmed	two_or_more		9
+H	1283/1/e1317e55	2020-04-03	missed	unlinked	two_or_more		36
+H	1778/1/fc1ecb8e	2024-06-25	missed	unlinked	two_or_more		49
+H	1778/2/dc3309f1	2024-06-25	missed	unlinked	two_or_more		49
+H	1871/4/51c7bad9	2025-07-01	wrong	contradicted	amount	3	12
+H	1933/5/d9256ee6	2025-12-09	wrong	contradicted	amount	53	54
+I	1116/4/a3818562	2018-06-26	missed	unlinked	thin_text		31
+I	1116/5/43c83406	2018-06-26	missed	unlinked	thin_text		31
+I	1116/6/e68f79a4	2018-06-26	missed	unconfirmed	thin_text		32
+I	1116/7/6f935394	2018-06-26	missed	unconfirmed	thin_text		32
+I	1268/3/f593004b	2020-03-10	missed	unlinked	no_candidate		57
+I	1559/27/ada45b33	2022-06-28	missed	unlinked	two_or_more		59
+I	1872/1/fc98a893	2025-07-08	missed	unconfirmed	no_candidate		17
+J	1106/5/f9f3d1e2	2018-05-01	missed	unlinked	no_candidate		1
+J	1168/4/19ff856c	2019-05-14	missed	unlinked	no_candidate		1
+J	1770/3/2f159f6e	2024-05-14	missed	unconfirmed	no_candidate		1
+K	1460/4/6cd2e3d8	2021-06-29	missed	unconfirmed	two_or_more		1
+K	1488/13/f79a9142	2021-07-27	missed	unlinked	two_or_more		61
+L	1128/3/8e92b9c5	2018-09-11	missed	unconfirmed	role_unknown		2
+L	1136/2/9b3f8efd	2018-10-30	missed	unlinked	role_unknown		2
+L	1440/16/62f342ac	2021-04-27	missed	unconfirmed	token_after_vote		43
+L	1440/17/aff37d9e	2021-04-27	missed	unlinked	token_after_vote		43
+M	1510/1/c9d9d434	2021-11-16	missed	unconfirmed	no_candidate		1
+M	1788/10/aea74137	2024-07-30	missed	unconfirmed	no_candidate		42
+M	1824/15/4e8baf78	2024-12-23	missed	unlinked	no_candidate		52
+N	1116/11/dd5dc4dc	2018-06-26	wrong	contradicted	text	30	none
+N	1184/9/34171d04	2019-08-13	wrong	suggestion	amount	27	none
+N	1184/10/99462efe	2019-08-13	wrong	suggestion	amount	27	none

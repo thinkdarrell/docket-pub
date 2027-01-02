@@ -264,7 +264,7 @@ def test_the_plan_puts_each_vote_of_the_meeting_in_its_state(seeded):
     votes, items = s["votes"], s["items"]
     lines = _by_index(plan)
 
-    assert plan["slug"] == SLUG and plan["methods_on"] == ["case_number", "consent_section", "text"]
+    assert plan["slug"] == SLUG and plan["methods_on"] == ["amount", "case_number", "consent_section", "text"]
     assert [m["clip"] for m in plan["meetings"]] == ["980"] and plan["meetings"][0]["state"] == "read"
     assert plan["meetings"][0]["votes"] == 22 and plan["meetings"][0]["items"] == len(items)
     assert len(lines) == 21
@@ -272,7 +272,7 @@ def test_the_plan_puts_each_vote_of_the_meeting_in_its_state(seeded):
     consent = lines[CONSENT_VOTE]
     assert (consent["state"], consent["method"], len(consent["item_ids"])) == ("new_link", "consent_section", 69)
     assert consent["role"] == "consent_block" and consent["candidates"] == [] and consent["existing"] == []
-    # The case number's vote and the text rule's votes: new links; the amount's: suggestions.
+    # The case number's vote, the text rule's votes and the amounts' votes: new links.
     assert (lines[CASE_VOTE]["state"], lines[CASE_VOTE]["method"], lines[CASE_VOTE]["item_ids"]) == (
         "new_link", "case_number", [items[CASE_ITEM]])
     assert lines[CASE_VOTE]["evidence"] == "ZAC201600006"
@@ -285,7 +285,7 @@ def test_the_plan_puts_each_vote_of_the_meeting_in_its_state(seeded):
         if index in (CONFIRMED_VOTE, CONTRADICTED_VOTE):
             continue
         assert (lines[index]["state"], lines[index]["method"], lines[index]["item_ids"]) == (
-            "suggestion", "amount", [items[fixture_item]]), index
+            "new_link", "amount", [items[fixture_item]]), index
     # The procedural vote is a no-item suggestion, never a ruling.
     assert (lines[PROCEDURAL_VOTE]["state"], lines[PROCEDURAL_VOTE]["reason"]) == ("no_item_suggestion", "procedural")
     assert lines[PROCEDURAL_VOTE]["item_ids"] == [] and lines[PROCEDURAL_VOTE]["unit_vote_id"] is None
@@ -331,19 +331,19 @@ def test_the_plan_counts_each_year_and_the_whole(seeded):
     year = plan["years"]["2016"]
     assert (year["meetings"], year["read"], year["votes"], year["linked_before"], year["video"]) == (1, 1, 22, 2, 1)
     assert year["states"] == {"no_item_ruled": 1, "confirmed": 1, "unconfirmed": 0, "contradicted": 1,
-                              "consent_differs": 0, "new_link": 6, "suggestion": 7, "no_item_suggestion": 1,
+                              "consent_differs": 0, "new_link": 13, "suggestion": 0, "no_item_suggestion": 1,
                               "unlinked": 5}
-    assert year["new_link_by_method"] == {"consent_section": 1, "case_number": 1, "text": 4}
-    assert {m: n for m, n in year["suggestion_by_method"].items() if n} == {"amount": 7}
+    assert year["new_link_by_method"] == {"consent_section": 1, "amount": 7, "case_number": 1, "text": 4}
+    assert "amount" not in year["suggestion_by_method"] and not any(year["suggestion_by_method"].values())
     assert {r: n for r, n in year["unlinked_by_reason"].items() if n} == {"no_candidate": 1, "thin_text": 2,
                                                                           "no_passage": 1, "hidden_pair": 1}
-    assert (year["contradicted_manual"], year["new_rows"], year["would_link"]) == (1, 74, 36.4)
+    assert (year["contradicted_manual"], year["new_rows"], year["would_link"]) == (1, 81, 68.2)
     assert (year["unconfirmed_manual"], year["consent_differs_manual"], year["consent_differs_items"]) == (0, 0, 0)
     assert figures_line("year=2016", year) == (
-        "year=2016 meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 new_link=6 (consent_section=1 "
-        "case_number=1 text=4) confirmed=1 unconfirmed=0 (manual=0) contradicted=1 (manual=1) consent_differs=0 "
-        "(manual=0 items=0) suggestion=7 (amount=7) no_item_suggestion=1 "
-        "unlinked=5 (no_candidate=1 thin_text=2 no_passage=1 hidden_pair=1) video=1 held=0 would_link=36.4%")
+        "year=2016 meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 new_link=13 (consent_section=1 "
+        "amount=7 case_number=1 text=4) confirmed=1 unconfirmed=0 (manual=0) contradicted=1 (manual=1) consent_differs=0 "
+        "(manual=0 items=0) suggestion=0 no_item_suggestion=1 "
+        "unlinked=5 (no_candidate=1 thin_text=2 no_passage=1 hidden_pair=1) video=1 held=0 would_link=68.2%")
     # 2017: the meeting with no item and the meeting with no cached text.
     later = plan["years"]["2017"]
     assert (later["meetings"], later["read"], later["votes"], later["would_link"]) == (2, 0, 3, 0.0)
@@ -351,7 +351,30 @@ def test_the_plan_counts_each_year_and_the_whole(seeded):
     states = {m["clip"]: m["state"] for m in plan["meetings"]}
     assert states == {"980": "read", "9001": "no items", "9002": "no cached text"}
     assert plan["counts"]["votes"] == 25 and plan["counts"]["states"]["unlinked"] == 8
-    assert plan["counts"]["would_link"] == 32.0 and list(plan["years"]) == ["2016", "2017"]
+    assert plan["counts"]["would_link"] == 60.0 and list(plan["years"]) == ["2016", "2017"]
+
+
+def test_a_link_by_a_method_switched_off_is_a_suggestion(seeded, monkeypatch, tmp_path):
+    """The state no vote of the seeded meeting is in while `amount` is on: the switch is the service's, so the same
+    proposals with `amount` off are suggestions, counted by method, queued with the item, and planned by nobody."""
+    import docket.services.vote_passage_rematch as module
+
+    monkeypatch.setattr(module, "METHODS_ON", module.METHODS_ON - {"amount"})
+    s = seeded
+    plan = _plan(s, years=[2016])
+    lines, year = _by_index(plan), plan["years"]["2016"]
+    suggested = sorted(set(AMOUNT_VOTES) - {CONFIRMED_VOTE, CONTRADICTED_VOTE})
+    for index in suggested:
+        assert (lines[index]["state"], lines[index]["method"], lines[index]["item_ids"]) == (
+            "suggestion", "amount", [s["items"][AMOUNT_VOTES[index]]]), index
+    assert (year["states"]["suggestion"], year["suggestion_by_method"]["amount"], year["states"]["new_link"]) == (7, 7, 6)
+    assert " suggestion=7 (amount=7) " in module.figures_line("year=2016", year)
+    assert {w["method"] for w in plan["meetings"][0]["writes"]} == {"consent_section", "case_number", "text"}
+    # A suggestion is no neighbour: after votes 4 and 5 the next unit with items is vote 12's new link.
+    assert [n["item_id"] for n in lines[5]["neighbours"]["after"]] == [s["items"][TEXT_VOTES[12]]]
+    (path,) = module.write_queue(plan, tmp_path / "queue")
+    queued = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert [line["index"] for line in queued if line["state"] == "suggestion"] == suggested
 
 
 def test_a_held_clip_is_listed_and_given_no_vote(seeded):
@@ -387,11 +410,13 @@ def test_a_database_without_the_passage_columns_gives_every_vote_no_passage(seed
 def test_the_neighbours_are_the_items_of_the_units_on_either_side(seeded):
     s, items = seeded, seeded["items"]
     lines = _by_index(_plan(seeded, years=[2016]))
-    # Vote 5 is of vote 4's unit; before it stands vote 3's link; after it the amounts' votes are suggestions, the
-    # procedural vote has nothing and vote 11's pair is hidden, so the next unit with items is vote 12's new link.
+    # Vote 5 is of vote 4's unit; before it stands vote 3's link, after it vote 6's new link by its amount. Vote 9's
+    # unit is followed by the procedural vote, which has nothing, and by vote 11, whose pair is hidden: the next unit
+    # with items is vote 12's.
     assert [n["item_id"] for n in lines[5]["neighbours"]["before"]] == [items[AMOUNT_VOTES[CONFIRMED_VOTE]]]
-    assert [n["item_id"] for n in lines[5]["neighbours"]["after"]] == [items[TEXT_VOTES[12]]]
-    assert lines[5]["neighbours"]["after"][0]["printed_number"] == s["numbers"][items[TEXT_VOTES[12]]]
+    assert [n["item_id"] for n in lines[5]["neighbours"]["after"]] == [items[AMOUNT_VOTES[6]]]
+    assert [n["item_id"] for n in lines[9]["neighbours"]["after"]] == [items[TEXT_VOTES[12]]]
+    assert lines[9]["neighbours"]["after"][0]["printed_number"] == s["numbers"][items[TEXT_VOTES[12]]]
     assert lines[CONSENT_VOTE]["neighbours"]["before"] == []
     assert [n["item_id"] for n in lines[1]["neighbours"]["before"]] == lines[CONSENT_VOTE]["item_ids"]
 
@@ -413,9 +438,9 @@ def test_the_queue_lists_the_votes_left_in_the_line_shape_the_rulings_plan_reads
     paths = write_queue(plan, tmp_path / "queue")
     assert [p.name for p in paths] == ["queue-2016.jsonl", "queue-2017.jsonl"]
     lines = [json.loads(line) for line in paths[0].read_text(encoding="utf-8").splitlines()]
-    assert len(lines) == 14          # 7 suggestions, 1 no-item suggestion, 5 unlinked, 1 contradicted
+    assert len(lines) == 7           # 1 no-item suggestion, 5 unlinked, 1 contradicted
     assert all(tuple(line) == QUEUE_KEYS for line in lines)
-    assert {line["state"] for line in lines} == {"suggestion", "no_item_suggestion", "unlinked", "contradicted"}
+    assert {line["state"] for line in lines} == {"no_item_suggestion", "unlinked", "contradicted"}
     assert all(line["asks"] is None and line["side"] is None for line in lines)
     assert [line["index"] for line in lines if line["index"] is not None] == sorted(
         line["index"] for line in lines if line["index"] is not None)
@@ -423,7 +448,7 @@ def test_the_queue_lists_the_votes_left_in_the_line_shape_the_rulings_plan_reads
     assert len(later) == 3 and {line["reason"] for line in later} == {"no_items", "no_cached_text"}
     # Written over, not appended.
     write_queue(plan, tmp_path / "queue")
-    assert len(paths[0].read_text(encoding="utf-8").splitlines()) == 14
+    assert len(paths[0].read_text(encoding="utf-8").splitlines()) == 7
 
 
 # --- M2b: the links the matcher does not confirm, one meeting per state --------------------------
@@ -446,7 +471,7 @@ def test_a_link_the_matcher_proposes_nothing_for_is_unconfirmed(differing):
                                          "is_manual": False}]
     assert (procedural["state"], procedural["reason"], procedural["method"]) == ("unconfirmed", "procedural", None)
     assert procedural["existing"][0]["is_manual"] is True
-    assert {line["state"] for line in lines.values()} == {"unconfirmed", "new_link", "suggestion", "unlinked"}
+    assert {line["state"] for line in lines.values()} == {"unconfirmed", "new_link", "unlinked"}
     year = plan["years"]["2018"]
     assert (year["states"]["unconfirmed"], year["unconfirmed_manual"], year["states"]["contradicted"],
             year["states"]["consent_differs"], year["states"]["confirmed"], year["linked_before"]) == (2, 1, 0, 0, 0, 2)
@@ -464,9 +489,10 @@ def test_a_one_to_one_link_the_matcher_would_replace_is_contradicted(differing):
     assert (text["only_in_links"], text["only_in_proposal"], text["in_both"]) == ([], [], [])
     year = plan["years"]["2018"]
     assert (year["states"]["contradicted"], year["contradicted_manual"], year["states"]["unconfirmed"],
-            year["states"]["consent_differs"], year["states"]["new_link"]) == (2, 0, 0, 0, 5)
+            year["states"]["consent_differs"], year["states"]["new_link"]) == (2, 0, 0, 0, 14)
     # Neither is planned: the apply writes nothing for a vote with an active link.
-    assert {w["vote_id"] for w in plan["meetings"][0]["writes"]} == {c["votes"][i] for i in (CONSENT_VOTE, 11, 12, 14, 15)}
+    assert {w["vote_id"] for w in plan["meetings"][0]["writes"]} == {
+        c["votes"][i] for i in (CONSENT_VOTE, 11, 12, 14, 15, *AMOUNT_VOTES)}
 
 
 def test_a_consent_vote_whose_links_differ_from_its_proposal_is_consent_differs_item_by_item(differing):
@@ -512,8 +538,8 @@ def test_the_queue_gives_a_consent_differs_vote_one_line_per_differing_item(diff
     paths = write_queue(plan, tmp_path / "queue")
     assert [p.name for p in paths] == ["queue-2018.jsonl"]
     lines = [json.loads(line) for line in paths[0].read_text(encoding="utf-8").splitlines()]
-    # 27 suggestions, 2 no-item suggestions, 11 unlinked, 2 unconfirmed, 2 contradicted, and 70 per-item lines.
-    assert len(lines) == 114
+    # 2 no-item suggestions, 11 unlinked, 2 unconfirmed, 2 contradicted, and 70 per-item lines.
+    assert len(lines) == 87
     assert all(tuple(line) == QUEUE_KEYS for line in lines)
     consent = [line for line in lines if line["vote_id"] == k["votes"][CONSENT_VOTE]]
     assert len(consent) == 67 and all(line["state"] == "consent_differs" and line["index"] == 0 for line in consent)
@@ -532,12 +558,12 @@ def test_the_queue_gives_a_consent_differs_vote_one_line_per_differing_item(diff
     assert [(line["side"], line["asks"]) for line in adoption] == [("links", "5"), ("links", "9"), ("proposal", "2")]
     # Every other line asks nothing; the unconfirmed and the contradicted votes have one line each.
     others = [line for line in lines if line["state"] != "consent_differs"]
-    assert len(others) == 44 and all(line["asks"] is None and line["side"] is None for line in others)
+    assert len(others) == 17 and all(line["asks"] is None and line["side"] is None for line in others)
     assert sum(line["state"] == "unconfirmed" for line in others) == 2
     assert sum(line["state"] == "contradicted" for line in others) == 2
     # The script counts the lines the readers get, the per-item lines included.
     code = _main()(["--city", SLUG, "--cache", str(s["cache"]), "--year", "2018", "--queue", str(tmp_path / "q2")])
-    assert code == 0 and f"queue: 1 files in {tmp_path / 'q2'} (114 lines)" in capsys.readouterr().out
+    assert code == 0 and f"queue: 1 files in {tmp_path / 'q2'} (87 lines)" in capsys.readouterr().out
 
 
 def test_the_figures_line_carries_the_three_states(differing):
@@ -545,10 +571,10 @@ def test_the_figures_line_carries_the_three_states(differing):
 
     plan = _plan(differing, years=[2018])
     assert figures_line("year=2018", plan["years"]["2018"]) == (
-        "year=2018 meetings=3 read=3 votes=63 linked_before=6 no_item_ruled=0 new_link=17 (consent_section=2 "
-        "case_number=2 text=13) confirmed=0 unconfirmed=2 (manual=1) contradicted=2 (manual=0) consent_differs=2 "
-        "(manual=0 items=70) suggestion=27 (amount=27) no_item_suggestion=2 unlinked=11 (no_candidate=5 thin_text=6) "
-        "video=0 held=0 would_link=36.5%")
+        "year=2018 meetings=3 read=3 votes=63 linked_before=6 no_item_ruled=0 new_link=44 (consent_section=2 "
+        "amount=27 case_number=2 text=13) confirmed=0 unconfirmed=2 (manual=1) contradicted=2 (manual=0) consent_differs=2 "
+        "(manual=0 items=70) suggestion=0 no_item_suggestion=2 unlinked=11 (no_candidate=5 thin_text=6) "
+        "video=0 held=0 would_link=79.4%")
 
 
 # --- the apply ------------------------------------------------------------------------------------
@@ -574,18 +600,18 @@ def test_the_apply_writes_the_new_links_skips_the_hidden_pair_and_has_nothing_to
     s, votes, items = seeded, seeded["votes"], seeded["items"]
     plan = _plan(s, years=[2016])
     before = _link_count()
-    result = apply_rematch(SLUG, plan, tmp_path / "save.json", expect=6)
+    result = apply_rematch(SLUG, plan, tmp_path / "save.json", expect=13)
 
-    assert (result["outcome"], result["planned_votes"], result["planned_rows"]) == ("written", 6, 74)
+    assert (result["outcome"], result["planned_votes"], result["planned_rows"]) == ("written", 13, 81)
     assert (result["written_rows"], result["written_votes"], result["hidden"], result["skipped"],
-            result["refused"]) == (73, 6, 1, 0, 0)
-    assert _link_count() == before + 73
+            result["refused"]) == (80, 13, 1, 0, 0)
+    assert _link_count() == before + 80
     saved = json.loads((tmp_path / "save.json").read_text(encoding="utf-8"))
-    assert saved["slug"] == SLUG and len(saved["rows"]) == 73
+    assert saved["slug"] == SLUG and len(saved["rows"]) == 80
     assert (votes[CONSENT_VOTE], items[FIRST_CONSENT_ITEM]) not in {(r["vote_id"], r["agenda_item_id"])
                                                                     for r in saved["rows"]}
-    assert {row["match_method"] for row in saved["rows"]} == {"passage_consent_section", "passage_case_number",
-                                                               "passage_text"}
+    assert {row["match_method"] for row in saved["rows"]} == {"passage_consent_section", "passage_amount",
+                                                               "passage_case_number", "passage_text"}
     # A text link, with the stated columns.
     (link,) = _links_of(votes[2])
     assert link == {"agenda_item_id": items[TEXT_VOTES[2]], "association_type": "explicit",
@@ -595,6 +621,11 @@ def test_the_apply_writes_the_new_links_skips_the_hidden_pair_and_has_nothing_to
     assert link["excerpt_context"].startswith("text: 0.957 over 0.639; ") and len(link["excerpt_context"]) <= 500
     (case,) = _links_of(votes[CASE_VOTE])
     assert (case["match_method"], case["match_confidence"]) == ("passage_case_number", pytest.approx(0.99))
+    # An amount's link, on both votes of its unit: the amount and the motion's words, and the method's own rate.
+    (amount,), (pair,) = _links_of(votes[5]), _links_of(votes[7])
+    assert (amount["agenda_item_id"], amount["match_method"], amount["association_type"], amount["match_confidence"],
+            amount["provisional"]) == (items[AMOUNT_VOTES[5]], "passage_amount", "explicit", pytest.approx(0.97), False)
+    assert amount["excerpt_context"].startswith("amount: ") and pair["agenda_item_id"] == items[AMOUNT_VOTES[7]]
     consent = _links_of(votes[CONSENT_VOTE])
     assert len(consent) == 69 and sum(c["is_active"] for c in consent) == 68
     assert {(c["association_type"], c["match_method"]) for c in consent if c["is_active"]} == {
@@ -607,19 +638,19 @@ def test_the_apply_writes_the_new_links_skips_the_hidden_pair_and_has_nothing_to
     (hidden,) = _links_of(votes[HIDDEN_VOTE])
     assert (hidden["is_active"], hidden["deactivated_reason"], hidden["match_method"]) == (False, "number_ruling",
                                                                                            "text_similarity")
-    # Nothing else was touched: the suggestions, the ruled vote, the confirmed and contradicted links.
-    assert _links_of(votes[5]) == [] and _links_of(votes[RULED_VOTE]) == []
+    # Nothing else was touched: the ruled vote, the vote left unlinked, the confirmed and contradicted links.
+    assert _links_of(votes[18]) == [] and _links_of(votes[RULED_VOTE]) == []
     assert len(_links_of(votes[CONFIRMED_VOTE])) == 1 and len(_links_of(votes[CONTRADICTED_VOTE])) == 1
     # The second run, on the same plan: every planned vote has an active link now.
-    again = apply_rematch(SLUG, plan, tmp_path / "save-2.json", expect=6)
+    again = apply_rematch(SLUG, plan, tmp_path / "save-2.json", expect=13)
     assert (again["outcome"], again["written_rows"], again["skipped"], again["save_path"]) == (
-        "nothing to do", 0, 6, None)
-    assert not (tmp_path / "save-2.json").exists() and _link_count() == before + 73
+        "nothing to do", 0, 13, None)
+    assert not (tmp_path / "save-2.json").exists() and _link_count() == before + 80
     # And a fresh plan finds them confirmed, and nothing to do whatever `expect` says.
     after = _plan(s, years=[2016])
-    assert after["counts"]["states"]["new_link"] == 0 and after["counts"]["states"]["confirmed"] == 7
-    assert after["counts"]["linked_before"] == 8 and after["counts"]["would_link"] == 36.4
-    assert apply_rematch(SLUG, after, tmp_path / "save-3.json", expect=6)["outcome"] == "nothing to do"
+    assert after["counts"]["states"]["new_link"] == 0 and after["counts"]["states"]["confirmed"] == 14
+    assert after["counts"]["linked_before"] == 15 and after["counts"]["would_link"] == 68.2
+    assert apply_rematch(SLUG, after, tmp_path / "save-3.json", expect=13)["outcome"] == "nothing to do"
     assert not (tmp_path / "save-3.json").exists()
 
 
@@ -629,12 +660,12 @@ def test_the_apply_refuses_a_wrong_expect_and_an_existing_save_file(seeded, tmp_
 
     plan = _plan(seeded, years=[2016])
     before = _link_count()
-    with pytest.raises(Refused, match="--expect 5 where the plan has new_link=6"):
+    with pytest.raises(Refused, match="--expect 5 where the plan has new_link=13"):
         apply_rematch(SLUG, plan, tmp_path / "save.json", expect=5)
     assert not (tmp_path / "save.json").exists()
     (tmp_path / "exists.json").write_text("{}")
     with pytest.raises(FileExistsError, match="is not written over"):
-        apply_rematch(SLUG, plan, tmp_path / "exists.json", expect=6)
+        apply_rematch(SLUG, plan, tmp_path / "exists.json", expect=13)
     assert (tmp_path / "exists.json").read_text() == "{}" and _link_count() == before
 
 
@@ -646,12 +677,12 @@ def test_the_apply_skips_a_vote_that_was_linked_or_ruled_after_the_plan(seeded, 
     with db_cursor() as cur:
         _link(cur, votes[12], items[TEXT_VOTES[14]])
         cur.execute("UPDATE votes SET no_item_reason = 'procedural' WHERE id = %s", (votes[14],))
-    result = apply_rematch(SLUG, plan, tmp_path / "save.json", expect=6)
+    result = apply_rematch(SLUG, plan, tmp_path / "save.json", expect=13)
     assert (result["outcome"], result["written_rows"], result["written_votes"], result["hidden"],
-            result["skipped"]) == ("written", 71, 4, 1, 2)
+            result["skipped"]) == ("written", 78, 11, 1, 2)
     assert len(_links_of(votes[12])) == 1 and _links_of(votes[14]) == []
     saved = json.loads((tmp_path / "save.json").read_text(encoding="utf-8"))
-    assert len(saved["rows"]) == 71 and votes[12] not in {row["vote_id"] for row in saved["rows"]}
+    assert len(saved["rows"]) == 78 and votes[12] not in {row["vote_id"] for row in saved["rows"]}
 
 
 def test_a_meeting_whose_rows_do_not_all_insert_is_rolled_back_and_refused(seeded, tmp_path):
@@ -665,9 +696,9 @@ def test_a_meeting_whose_rows_do_not_all_insert_is_rolled_back_and_refused(seede
     (case,) = [w for w in plan["meetings"][0]["writes"] if w["vote_id"] == votes[CASE_VOTE]]
     case["item_ids"] = [other_item]       # an item of another meeting: the statement writes no row for it
     before = _link_count()
-    result = apply_rematch(SLUG, plan, tmp_path / "save.json", expect=6)
+    result = apply_rematch(SLUG, plan, tmp_path / "save.json", expect=13)
     assert (result["outcome"], result["refused"], result["written_rows"], result["save_path"]) == ("refused", 1, 0, None)
-    assert result["meetings"][0]["outcome"] == ("refused: clip 980: 72 rows would be written where 73 were planned "
+    assert result["meetings"][0]["outcome"] == ("refused: clip 980: 79 rows would be written where 80 were planned "
                                                "(1 hidden pairs left alone); the meeting is rolled back")
     assert _link_count() == before and not (tmp_path / "save.json").exists()
     assert _links_of(votes[2]) == []      # the text link of the same meeting was rolled back with it
@@ -689,10 +720,10 @@ def test_the_script_prints_the_year_lines_and_writes_the_files(seeded, tmp_path,
                     "--figures", str(tmp_path / "figures.txt")])
     out = capsys.readouterr().out.splitlines()
     assert code == 0
-    assert out[0].startswith("year=2016 meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 new_link=6 (")
+    assert out[0].startswith("year=2016 meetings=1 read=1 votes=22 linked_before=2 no_item_ruled=1 new_link=13 (")
     assert out[1].startswith("year=2017 meetings=2 read=0 votes=3 ")
-    assert out[2].startswith("total meetings=3 read=1 votes=25 ") and out[2].endswith("would_link=32.0%")
-    assert out[3:] == [f"plan: {tmp_path / 'plan.json'}", f"queue: 2 files in {tmp_path / 'queue'} (17 lines)",
+    assert out[2].startswith("total meetings=3 read=1 votes=25 ") and out[2].endswith("would_link=60.0%")
+    assert out[3:] == [f"plan: {tmp_path / 'plan.json'}", f"queue: 2 files in {tmp_path / 'queue'} (10 lines)",
                        f"figures: {tmp_path / 'figures.txt'}", "nothing written"]
     plan = json.loads((tmp_path / "plan.json").read_text(encoding="utf-8"))
     assert plan["slug"] == SLUG and len(plan["lines"]) == 25
@@ -713,27 +744,27 @@ def test_the_script_holds_clips_refuses_a_wrong_expect_applies_and_then_has_noth
     before = _link_count()
     assert _main()([*base, "--apply", "--save", str(tmp_path / "save.json"), "--expect", "5"]) == 3
     out = capsys.readouterr().out.splitlines()
-    assert out[-1] == "refused: --expect 5 where the plan has new_link=6; nothing written"
+    assert out[-1] == "refused: --expect 5 where the plan has new_link=13; nothing written"
     assert not (tmp_path / "save.json").exists() and _link_count() == before
 
     # The dry run's plan, saved, is what the apply writes.
     assert _main()([*base, "--out", str(tmp_path / "plan.json")]) == 0
     capsys.readouterr()
-    plan_args = ["--city", SLUG, "--plan", str(tmp_path / "plan.json"), "--apply", "--expect", "6"]
+    plan_args = ["--city", SLUG, "--plan", str(tmp_path / "plan.json"), "--apply", "--expect", "13"]
     assert _main()([*plan_args, "--save", str(tmp_path / "save.json")]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0].startswith("year=2016 ") and out[-1] == (
-        f"written=73 votes=6 hidden=1 skipped=0 refused=0 saved={tmp_path / 'save.json'}")
-    assert _link_count() == before + 73
+        f"written=80 votes=13 hidden=1 skipped=0 refused=0 saved={tmp_path / 'save.json'}")
+    assert _link_count() == before + 80
 
     # The second time, from the same plan file and from a fresh dry run: nothing to do, the same `--expect`.
     assert _main()([*plan_args, "--save", str(tmp_path / "save-2.json")]) == 0
     assert capsys.readouterr().out.splitlines()[-1] == "nothing to do" and not (tmp_path / "save-2.json").exists()
-    assert _main()([*base, "--apply", "--save", str(tmp_path / "save-3.json"), "--expect", "6"]) == 0
+    assert _main()([*base, "--apply", "--save", str(tmp_path / "save-3.json"), "--expect", "13"]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[-1] == "nothing to do" and not (tmp_path / "save-3.json").exists()
-    assert "new_link=0 (consent_section=0 case_number=0 text=0) confirmed=7 " in out[0]
-    assert _link_count() == before + 73
+    assert "new_link=0 (consent_section=0 amount=0 case_number=0 text=0) confirmed=14 " in out[0]
+    assert _link_count() == before + 80
 
 
 def test_the_script_exits_2_for_a_bad_argument_and_1_for_an_unknown_city(seeded, tmp_path, capsys):
@@ -746,6 +777,6 @@ def test_the_script_exits_2_for_a_bad_argument_and_1_for_an_unknown_city(seeded,
                     str(tmp_path / "s.json"), "--expect", "0"]) == 2
     (tmp_path / "exists.json").write_text("{}")
     assert _main()(["--city", SLUG, "--cache", str(s["cache"]), "--year", "2016", "--apply", "--save",
-                    str(tmp_path / "exists.json"), "--expect", "6"]) == 2
+                    str(tmp_path / "exists.json"), "--expect", "13"]) == 2
     assert _main()(["--city", "no_such_city", "--cache", str(s["cache"])]) == 1
     assert _link_count() == SEEDED_LINKS
