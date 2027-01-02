@@ -1583,7 +1583,8 @@ def test_apply_refuses_a_database_without_the_reason_column(hideable, tmp_path, 
     message = ("refused: this database has no column vote_agenda_items.deactivated_reason "
                "(migration 053_vote_link_reasons is not applied); nothing written")
     with db() as conn:
-        runner.rollback_migration(conn, 55)   # 055 replaced 053's CHECK: down first, back with it
+        runner.rollback_migration(conn, 56)   # 056 and 055 replaced 053's CHECK: down first, back with it
+        runner.rollback_migration(conn, 55)
         runner.rollback_migration(conn, 53)
     try:
         before = _rows()
@@ -2252,7 +2253,8 @@ def test_no_item_refuses_a_database_without_the_reason_column(markable, tmp_path
     s = markable
     rulings_path, save_path = _rulings_file(tmp_path, s), tmp_path / "marked.json"
     with db() as conn:
-        runner.rollback_migration(conn, 55)   # 055 replaced 053's CHECK: down first, back with it
+        runner.rollback_migration(conn, 56)   # 056 and 055 replaced 053's CHECK: down first, back with it
+        runner.rollback_migration(conn, 55)
         runner.rollback_migration(conn, 53)
     try:
         # A column of that name in another table is not the column asked for.
@@ -2603,7 +2605,8 @@ def test_check_on_a_database_without_migration_053(stated, monkeypatch, capsys):
     with db_cursor() as cur:
         _a_link_to_a_heading(cur, s)
     with db() as conn:
-        runner.rollback_migration(conn, 55)   # 055 replaced 053's CHECK: down first, back with it
+        runner.rollback_migration(conn, 56)   # 056 and 055 replaced 053's CHECK: down first, back with it
+        runner.rollback_migration(conn, 55)
         runner.rollback_migration(conn, 53)
     try:
         made = _recording_apply(monkeypatch)
@@ -2667,7 +2670,8 @@ def test_check_reads_neither_column_when_one_of_the_two_is_missing(stated, table
         assert result["linked"] + result["source_missing"] + result["waiting"] == 15
     finally:
         with db() as conn:
-            runner.rollback_migration(conn, 55)   # 055 replaced 053's CHECK: down first, back with it
+            runner.rollback_migration(conn, 56)   # 056 and 055 replaced 053's CHECK: down first, back with it
+            runner.rollback_migration(conn, 55)
             runner.rollback_migration(conn, 53)
         with db() as conn:
             runner.apply_migrations(conn)

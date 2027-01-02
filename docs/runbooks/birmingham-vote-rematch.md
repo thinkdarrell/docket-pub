@@ -1,6 +1,6 @@
 # Birmingham: link each stored minutes vote to its agenda item from its own passage, by the three methods switched on, and queue every other vote for a ruling
 
-The operator's steps that set every stored Birmingham minutes vote's own passage (the nine columns of `docs/runbooks/birmingham-vote-passages.md`) against the agenda items of its meeting with the passage-to-item matcher (`propose_links` in `src/docket/analysis/vote_item_match.py`, its rules pinned by decision `0175`), write a link for each vote that has none where the matcher's method is one of the three the operator switched on (`consent_section`, `case_number`, `text`: 196 of 200 right in the blind reading of 2026-12-29), and write every other vote, with the matcher's suggestion and its reason, to a queue file per year that plan `birmingham-vote-rulings` reads. They are step 4 of the vote-linking effort (`docs/research/2026-12-27-unlinked-votes-diagnosis/plan-outline.md`, revision 5) and follow the merge of the pull request of plan `birmingham-vote-rematch`. What each command does is in `docs/specs/votes.md`, "The rematch"; why, in decision `0183`. On the copy of the operator's export of 2027-01-01 the dry run over every year would link 1,664 more votes: from 4,749 of 10,520 linked (45.1%) to 6,413 (61.0%).
+The operator's steps that set every stored Birmingham minutes vote's own passage (the nine columns of `docs/runbooks/birmingham-vote-passages.md`) against the agenda items of its meeting with the passage-to-item matcher (`propose_links` in `src/docket/analysis/vote_item_match.py`, its rules pinned by decision `0175`), write a link for each vote that has none where the matcher's method is one of the three the operator switched on (`consent_section`, `case_number`, `text`: 196 of 200 right in the blind reading of 2026-12-29), and write every other vote, with the matcher's suggestion and its reason, to a queue file per year that plan `birmingham-vote-rulings` reads. Steps 1 to 7 are step 4 of the vote-linking effort (`docs/research/2026-12-27-unlinked-votes-diagnosis/plan-outline.md`, revision 5) and step 8, the items whose own documents say why no vote was taken, its step 6; they follow the merge of the pull request of plan `birmingham-vote-rematch`. What each command does is in `docs/specs/votes.md`, "The rematch"; why, in decision `0183`. On the copy of the operator's export of 2027-01-01 the dry run over every year would link 1,664 more votes: from 4,749 of 10,520 linked (45.1%) to 6,413 (61.0%).
 
 None of these steps is a factory session's, and every step that writes is the operator's, from the operator's machine. Nothing below is evidence until it has been run and what it printed is written under "Record" at the end. No step has run on production. Every figure given as expected comes from two rehearsals on other databases, recorded under "What a session ran": the copy of the operator's export of production of 2027-01-01T21:02Z (`docket_pilot_links`, loaded on the development machine with its votes' passages backfilled), where the dry run was made for every year and the apply for 2026 alone, and a throwaway database of one seeded meeting; production takes in meetings every day, so each figure a writing step is held to is taken from that day's own dry run and never from this page.
 
@@ -30,7 +30,7 @@ One machine, the Legion. One window, a WSL terminal. One folder, the main checko
 
 After any command, `echo "exit=$?"` prints its exit status.
 
-The steps are in order. Steps 1, 3 and 5 write nothing to production. Step 2 is the deploy. Step 4 writes, one year at a time, each year from the plan file of its own dry run and behind the count that dry run printed; all nineteen years are written in one day. Step 6 is the morning after. The worker's daily `vote_matching` task need not be avoided: it asks no tier of a Birmingham meeting before 2024 (decisions `0167` and `0178`), so it cannot link a planned vote of those years, and a planned vote of 2024 or later that it links meanwhile is passed over by the apply and counted `skipped`.
+The steps are in order. Steps 1, 3 and 5 write nothing to production. Step 2 is the deploy. Step 4 writes, one year at a time, each year from the plan file of its own dry run and behind the count that dry run printed; all nineteen years are written in one day. Step 6 is the morning after, and step 8 comes after it, on any day, with its own list, count, save file and undo. The worker's daily `vote_matching` task need not be avoided: it asks no tier of a Birmingham meeting before 2024 (decisions `0167` and `0178`), so it cannot link a planned vote of those years, and a planned vote of 2024 or later that it links meanwhile is passed over by the apply and counted `skipped`.
 
 ## Step 1. The starting figures, before the deploy
 
@@ -44,7 +44,7 @@ Read only. The check puts every vote of the city in one of four states (`linked`
     scripts/deploy.sh --service docket-web
     scripts/deploy.sh --service worker
 
-In that order (`docs/specs/operations.md`, Deploying). The web service carries the role line of the item page and the meeting page (the part each vote played, printed before its result, and the sentence under a prevailing vote that was not the adoption; `docs/specs/votes.md`, "The rematch"), and its start runs the migrations, so migration `056_no_vote_reason` (this plan's M6: `agenda_items.no_vote_reason`, and `rematch_undo` added to the CHECK on `vote_agenda_items.deactivated_reason`) is applied by the first deploy when the merge holds it. The undo at the end of this page needs that migration and nothing else here does; the apply writes `match_method` values (`passage_consent_section`, `passage_case_number`, `passage_text`) that no CHECK constrains. The worker carries nothing this page uses: the daily matcher's pauses for Birmingham before 2024 stay after the rematch (decision `0183`).
+In that order (`docs/specs/operations.md`, Deploying). The web service carries the role line of the item page and the meeting page (the part each vote played, printed before its result, and the sentence under a prevailing vote that was not the adoption; `docs/specs/votes.md`, "The rematch"), and its start runs the migrations, so migration `056_no_vote_reason` (this plan's M6: `agenda_items.no_vote_reason`, and `rematch_undo` added to the CHECK on `vote_agenda_items.deactivated_reason`) is applied by the first deploy when the merge holds it. The undo at the end of this page and step 8 need that migration and nothing else here does; the apply of step 4 writes `match_method` values (`passage_consent_section`, `passage_case_number`, `passage_text`) that no CHECK constrains. The worker carries nothing this page uses: the daily matcher's pauses for Birmingham before 2024 stay after the rematch (decision `0183`).
 
     railway ssh --service docket-web "cat /app/COMMIT_SHA"
     railway ssh --service worker     "cat /app/COMMIT_SHA"
@@ -126,6 +126,61 @@ The matching prints `Matched across <m> meetings:` and three counts, and may lin
 
 Write under Record what each step printed, with the date, and the sum of the `votes=` and `written=` figures. In `docs/DEBT.md`, rewrite row `D276` to what is left once production holds the links, and rows `D275` and `D291` to say the rematch has run and the pauses stay until the daily path is designed on the rulings plan's gold set (the plan's Decision Log); in `docs/specs/votes.md` replace the sentence of "The rematch" that says nothing has run on production; in `GOALS.md`, Known unknowns, write step 5's `linked` figure and its date beside the baseline.
 
+## Step 8. The items whose documents say why no vote was taken: the list, the mark, the check
+
+Step 6 of the outline, and the last thing done here, after steps 3 to 6 for every year: an item the rematch will still link is left out of the list, but a wrong order means a second run. What is written is `agenda_items.no_vote_reason`, one of eleven values (`withdrawn`, `deferred`, `referred`, `communication`, `presentation`, `hearing`, `tabled`, `held_over`, `preliminary`, `nomination`, `no_action`), on an item with no vote link of which the city's agenda or its minutes say in words why no vote was taken; the item's page then prints one sentence ("No vote was taken: the agenda marks this item withdrawn.") with a link to the document that says it. The rules are `docs/specs/votes.md`, "Why an item has no vote", and the reasons for them decision `0184`.
+
+What gets no value, and why this is not a count of the items without votes. Most items with no linked vote were voted on. On the copy 6,964 items of 824 meetings have no link and would get none from the rematch; 1,189 of them get a value here. 2,877 are items the agenda does not mark consent that the minutes print inside the consent agenda's vote (the council took them up with it), 182 are marked consent items there, 1,076 stand in another roll call, and 255 are second rows of a linked number: a vote was taken and the link is missing, which is the business of plan `birmingham-vote-rulings` and of a later rule of the matcher, and never a value of this column. Of the rest the documents say nothing that names the item (258 hold no text; 405 are nowhere in the minutes, most under the clerk's blanket `ALL OTHER MATTERS WENT OVER`), or the minutes print it with no heading over it. None of these may be marked by hand either: "no vote found" is no value. The list counts each kind on its `no value=` line.
+
+The agendas' texts come first, once. The section an item stands under is read from the agenda's text, `<clip>.txt`, and no one directory of the Legion holds every year's, so they are gathered under `$RUN` and the meetings since the last fetch are asked of the city, one request every two seconds:
+
+    export AGENDAS="$RUN/agendas"
+    mkdir -p "$AGENDAS"
+    cp --update=none /home/thinkdarrell/docket-pub-runs/item-text/agendas/*.txt data/archived_agendas/text-backfill/*.txt "$AGENDAS"/
+    venv/bin/python scripts/match_agenda_text.py fetch --city birmingham --since 2024-01-01 --until 2026-12-31 --cache "$AGENDAS"
+
+The fetch ends `fetched=<n> seeded=0 cached=<n> skipped=<n>`; `skipped` are the meetings with no agenda on the city's site. A meeting whose agenda is not in the directory is still listed, by its marks and its minutes, and counted `without agenda text`. (Three cached agendas are another meeting's file, clips 256, 243 and 1422; on the copy no item of those meetings gets a value from it.)
+
+Then, for each year `<Y>` from 2008 to 2026, with `PGOPTIONS` set as the whole terminal has it, the list:
+
+    venv/bin/python scripts/mark_no_vote_items.py list --city birmingham --year <Y> --cache "$CACHE" --agendas "$AGENDAS" --hold-clips "$RUN/hold-clips.txt" --out "$RUN/no-vote-<Y>.json"
+
+It prints one line an item, `item <id> clip <clip> <date> no. <printed number>: <value> (agenda|minutes): <the document's own words>`, and then
+
+    city=birmingham year=<Y> meetings=<m> held=<h> without agenda text=<n> without minutes text=<n>
+    items=<n> linked=<n> the rematch would link=<n> duplicate rows=<n> asked=<n>
+    withdrawn=<n> deferred=<n> referred=<n> communication=<n> presentation=<n> hearing=<n> tabled=<n> held_over=<n> preliminary=<n> nomination=<n> no_action=<n>
+    no value=<n> (no_text=<n> no_minutes=<n> consent_vote=<n> roll_call=<n> elsewhere=<n> nowhere=<n>) withheld=<n>
+    would mark=<M> already marked=<n> marked otherwise=<n>
+    list: $RUN/no-vote-<Y>.json
+    nothing written
+
+and exits 0. Read the item lines: each must be a sentence the quoted words bear out, and that is the whole check, since the list is short (12 lines for 2026 on the copy, 135 for 2013, the longest). `the rematch would link` is 0 after step 4 wrote the year; any other figure says step 4 is not done for it. `withheld` counts items a rule gave a value and a roll call in the minutes took back: an item listed as referred or tabled, and adopted the same day. The copy's `would mark` by year, before the rematch's apply of any year but 2026: 54 (2008), 58, 51, 82, 73, 135 (2013), 55, 94, 102, 123 (2017), 74, 106, 37 (2020), 44, 33, 8, 29, 19, 12 (2026), 1,189 in all: `deferred` 371, `withdrawn` 369, `referred` 258, `communication` 171, `held_over` 10, `hearing` 6, `tabled` 3, `preliminary` 1, and none of `presentation`, `nomination` or `no_action`.
+
+The dry run of the write, `<M>` the list's `would mark`:
+
+    venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year <Y> --list "$RUN/no-vote-<Y>.json" --expect <M> --save "$RUN/no-vote-saved-<Y>.json"
+
+It prints `would mark=<n> expected=<M> skipped=<n> (no such item=<n> has a value=<n> has an active link=<n> other words=<n>)` and `nothing written; --yes writes`, exit 0. Then the writing line, and the same line a second time with another save file's name, with `PGOPTIONS` unset for the two:
+
+    unset PGOPTIONS
+    echo "${PGOPTIONS:-not set}"
+    venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year <Y> --list "$RUN/no-vote-<Y>.json" --expect <M> --save "$RUN/no-vote-saved-<Y>.json" --yes
+    venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year <Y> --list "$RUN/no-vote-<Y>.json" --expect <M> --save "$RUN/no-vote-saved-<Y>-again.json" --yes
+    export PGOPTIONS='-c default_transaction_read_only=on'
+
+The write ends `marked=<n> saved=$RUN/no-vote-saved-<Y>.json`, `<n>` being `<M>` less any `skipped`; the second run prints `nothing to do`, exit 0, and makes no file. The apply reads the list's file and computes nothing again, so what is written is what was read. In one transaction it locks the listed rows, passes over one that has gained a link or a value or whose title or description has changed since the list (`skipped`), saves the rest to the save file, and runs one UPDATE that sets one column and repeats every condition. (The table's own trigger computes each written row's `search_vector` again from the same words and search cards, as it does at every update of an item, so the search is unchanged.) What makes the operator stop: `refused: --expect <M> where the list has would mark=<n>; nothing written` (exit 3: take the figure from the list again); `refused: <r> rows would change where <n> were to be marked; rolled back` (exit 3, nothing kept, no save file); a traceback ending `cannot execute SELECT FOR UPDATE in a read-only transaction` (`PGOPTIONS` was still set; nothing was written and no file made); a `skipped` above 0 with `other words`, which says the items were rewritten since the list: list the year again.
+
+After the last year, the check, which reads only:
+
+    venv/bin/python scripts/mark_no_vote_items.py check --city birmingham
+
+It prints `city=birmingham items=<n> with a value=<n>` (the sum of the `marked=` figures), the count of each value, `a value on an item with an active vote link=0` and `check: ok`, exit 0. `check: FAILED` (exit 4) names each item that has a value and, since it was given, an active vote link: a ruling or the daily matching has linked a vote to it. Its page prints the vote and not the value, so no reader is misled; run the check again after each year of plan `birmingham-vote-rulings` is applied, read such an item, and where the link is right clear its value, with `PGOPTIONS` unset for the line:
+
+    psql "$DATABASE_URL" -c "UPDATE agenda_items ai SET no_vote_reason = NULL WHERE ai.id = <item id> AND EXISTS (SELECT 1 FROM vote_agenda_items vai WHERE vai.agenda_item_id = ai.id AND vai.is_active);"
+
+Nothing of the daily path writes this column (`D300`): a meeting ingested after these lists has no values until its year is listed again, which is the same lines, and an item already marked is `already marked` and is not written again. Record the nineteen `marked=` figures and the check's lines under Record, and in `docs/specs/votes.md` replace the sentence of "Why an item has no vote" that says nothing is written on production.
+
 ## Undo
 
 Each year's apply saved the rows it was about to insert to `$RUN/saved-<Y>.json`: a JSON object `{"slug": "birmingham", "expect": <N>, "reader": "vote_passage/2", "rows": [{"vote_id", "agenda_item_id", "match_method"}, ...]}`, one entry per link row. The undo of a year hides those links, with the reason `rematch_undo`, in one statement run from that file, in the committed file `docs/runbooks/birmingham-vote-rematch-undo.sql`, with `PGOPTIONS` unset; it needs migration 056 (step 2), which adds `rematch_undo` to the CHECK on `vote_agenda_items.deactivated_reason`, and before that migration is applied it is refused whole (`ERROR:  new row for relation "vote_agenda_items" violates check constraint "vote_agenda_items_deactivated_reason_check"`) and changes no row:
@@ -140,6 +195,18 @@ The file's first line reads the rows of the save file into a `psql` variable thr
 
 It prints `UPDATE <n>`, n the number of rows the file names that are active and not manual, which after the apply is every row it wrote (`<rows>`) and none that a refused meeting left unwritten; run a second time it prints `UPDATE 0`. A link the operator has locked as manual since is left as it is, no row is deleted, and no row of another vote than the file names is touched. After it the check of step 5 reads as before the apply (the hidden rows carry a reason and are not active, which is no fault), and the year's dry run (step 3) lists each of those votes `unlinked`, reason `hidden_pair`, and plans it again for nothing: a hidden link is left as its writer left it (decision `0162`), so the rematch does not write the pair a second time. To have the rematch plan those votes again, the hidden rows must go, which is a DELETE of the rows the file names whose `deactivated_reason` is `rematch_undo` (no table refers to a row of `vote_agenda_items`, so nothing points at them); that statement is not given here, because the undo is the UPDATE, and the DELETE is a decision taken when the rematch is wanted again. For one vote, run the statement with `AND vai.vote_id = <id>` added, from a copy of the file. The undo of every year is the same line once per save file.
 
+Step 8 has an undo of its own, one year at a time from the save file its apply wrote, in the committed file `docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql`, with `PGOPTIONS` unset:
+
+    unset PGOPTIONS
+    psql "$DATABASE_URL" -v save="$RUN/no-vote-saved-<Y>.json" -f docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql
+    export PGOPTIONS='-c default_transaction_read_only=on'
+
+Its statement is, in full,
+
+    UPDATE agenda_items ai SET no_vote_reason = NULL FROM json_populate_recordset(NULL::agenda_items, :'rows'::json) AS s WHERE ai.id = s.id AND ai.no_vote_reason = s.no_vote_reason;
+
+It prints `UPDATE <n>`, the rows the file names that still hold the value the file gives them, and `UPDATE 0` the second time. The apply writes only where the column was NULL, so NULL is what each row held before. After it the year's list reads as it did before the apply.
+
 ## What a session ran
 
 On 2027-01-02 (UTC) the session that wrote these steps (M4 of plan `birmingham-vote-rematch`, Claude) ran the writing steps on two databases and production on neither.
@@ -148,7 +215,13 @@ On a throwaway database built from the migrations by `tools/test-db --suffix m4`
 
 On the copy of production (`docket_pilot_links`, the operator's export of 2027-01-01T21:02Z, 10,520 votes, their passages backfilled by plan `birmingham-vote-passages`' M3), for the year 2026 alone, with `$RUN` a scratch directory and `$CACHE` the development machine's cache of the city's minutes (`/home/user/docket-pub-runs/vote-links/cache/minutes`): the lines of steps 1, 3, 4 and 5 as written, `<Y>` 2026, `PGOPTIONS` set and unset as the steps say, from a script that exits unless the database's name is `docket_pilot_links`. The transcript is `docs/research/2027-01-01-vote-links-finish/rematch-rehearsal-2027-01-02.txt`. Step 1: `linked=4749 (45.1%)`, `2026: votes=591 linked=512 no item=1 source missing=0 waiting=78`, `check: ok`. Step 3: `year=2026 meetings=89 read=36 votes=312 linked_before=252 no_item_ruled=1 new_link=16 (consent_section=0 case_number=10 text=6) confirmed=180 unconfirmed=18 (manual=0) contradicted=12 (manual=0) consent_differs=40 (manual=0 items=740) suggestion=4 (amount=4) no_item_suggestion=0 unlinked=41 (no_candidate=32 two_or_more=2 no_consent_items=1 no_cached_text=6) video=279 held=0 would_link=85.9%`, the queue file 815 lines, `nothing written`; `<N>` 16. Step 4: `written=16 votes=16 hidden=0 skipped=0 refused=0 saved=...`, exit 0; the second run `nothing to do`, exit 0, no file; the writing line typed again, exit 2; the dry run after `new_link=0 (consent_section=0 case_number=0 text=0) confirmed=196` with `linked_before=268`, the queue file 815 lines, `nothing written`. Step 5: `linked=4765 (45.3%)`, `2026: votes=591 linked=528 no item=1 source missing=0 waiting=62`, the three faults `=0`, `check: ok`; the rows `passage_case_number|explicit|10`, `passage_text|explicit|6`. The copy keeps those 16 links (the undo was not run on it: it has no migration 056, and nothing else was to be written to it); step 6's matching was not run on the copy, since it writes, and the copy is read by other sessions. The hold file was written by the `printf` line, the same ten clips the dry runs of 2027-01-01 used.
 
-Lines no test runs: the `export`, `mkdir`, `env -u`, `unset`, `echo` and `printf` lines (the `printf` line is run by the test through the shell, and the hold file it writes is read back); the `psql` lines of steps 5 and 6 and the undo's `psql -f` line (the tests run the undo's statement; the step 5 `psql` line was run by this session on the copy); the `git`, `scripts/deploy.sh` and `railway` lines. Not run by any session: anything that writes to production, and anything at all against production.
+The session that wrote step 8 (M6 of the same plan, Claude, 2027-01-02 UTC) ran it on two databases and production on neither, and took out the stand-in for migration 056 the paragraph above describes: the undo now runs in the test on the database as the migrations build it.
+
+On a throwaway database, by `test_step_8s_command_lines_run_as_written` in the same test file, which reads this page's lines after the eight above and holds them to six (the fetch, the list, the dry run, the write, the second run, the check), and runs each in order on a made-up meeting with an item for each rule (`tests/support/no_vote_meeting.py`), in a session that may not write for every line but the two typed with `PGOPTIONS` unset; then the undo's statement from its committed file, which left the one value changed since and had nothing to change the second time.
+
+On the copy, for 2026 alone, in a year the rematch had been applied to (`docs/research/2027-01-01-vote-links-finish/no-vote-rehearsal-2027-01-02.txt`, which also holds the list's counts for every year): the migration (`Applied migration 56`; no row of `agenda_items`, `vote_agenda_items` or `votes` changed); the list `would mark=12` (`withdrawn` 9, `deferred` 1, `referred` 1, `communication` 1; 38 items asked about, 16 of them in the consent agenda's vote); the dry run; the writing line with a count of 13 (`refused`, exit 3); the write `marked=12`; the second run `nothing to do`; the check `with a value=12`, no fault, `check: ok`; the list again `would mark=0 already marked=12`; seven of the items' pages, each with its sentence and its document's link; the undo `UPDATE 12`, then `UPDATE 0`; the check `with a value=0`; and the list again, the same file byte for byte as before the write. The migration stays on the copy, with the column empty. The trigger named in step 8 took the cards' words out of six of the twelve rows' `search_vector` there, because the copy holds no search cards, and the session put the six back from the export; on production the cards are there.
+
+Lines no test runs: the `export`, `mkdir`, `env -u`, `unset`, `echo` and `printf` lines (the `printf` line is run by the test through the shell, and the hold file it writes is read back); the `psql` lines of steps 5 and 6 and the undo's `psql -f` line (the tests run the undo's statement; the step 5 `psql` line was run by this session on the copy); the `git`, `scripts/deploy.sh` and `railway` lines; and of step 8 the `cp` line, and the `psql` line that clears the value of an item linked since (the undo's `psql -f` line was run on the copy). Not run by any session: anything that writes to production, and anything at all against production.
 
 ## Record
 
@@ -167,3 +240,5 @@ Step 5. Not yet run.
 Step 6. Not yet run.
 
 Step 7. Not yet run.
+
+Step 8. Not yet run.
