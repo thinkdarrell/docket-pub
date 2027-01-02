@@ -96,6 +96,12 @@
     <table class="stages" id="stagetable"></table>
   </section>
 
+  <section id="reading">
+    <h2>The reading, year by year</h2>
+    <p class="note" id="readingnote"></p>
+    <table class="stages" id="readingtable"></table>
+  </section>
+
   <section id="rulings">
     <h2>Rulings, year by year</h2>
     <p class="note">Each row is one vote: the minutes' words the readers quoted, the agenda's words of the item they chose, the ruling, and whether the two blind readers agreed. Rows of held-out meetings are marked; they are sealed from the rule designers and scored once against the rules at a fixed commit. A file appears here when a year has been read twice; it becomes rulings when you approve it.</p>
@@ -172,6 +178,15 @@ async function load() {
     `<div class="gate"><b>${esc(t)}</b>${esc(q)}<div class="d">${esc(d)}</div></div>`).join("");
   document.getElementById("stagetable").innerHTML = STATUS.stages.map(s =>
     `<tr><td><span class="pill s-${esc(s.state)}">${esc(s.state)}</span></td><td><b>${esc(s.name)}</b></td><td>${esc(s.note)}</td></tr>`).join("");
+  const rd = STATUS.reading;
+  if (rd) {
+    document.getElementById("readingnote").textContent = rd.note + ` Rows read twice so far: ${fmt(rd.rows_read_twice)}. Set aside: ${rd.set_aside}`;
+    const cell = x => x ? (x.agree === undefined ? `${fmt(x.rows)} rows` : `${fmt(x.rows)} rows · ${fmt(x.agree)} agree · ${fmt(x.differed)} differ · ${fmt(x.unsure)} unsure`) : "";
+    document.getElementById("readingtable").innerHTML = `<tr><td><b>Year</b></td><td><b>Development meetings</b></td><td><b>Held meetings (sealed)</b></td><td><b>State</b></td></tr>` +
+      rd.years.map(y => `<tr><td>${esc(y.year)}</td><td>${cell(y.development)}</td><td>${cell(y.held)}</td><td>${esc(y.state)}</td></tr>`).join("");
+  } else {
+    document.getElementById("reading").style.display = "none";
+  }
   const ysel = document.getElementById("year");
   if (!STATUS.rulings_files.length) {
     ysel.innerHTML = `<option>none yet</option>`;
