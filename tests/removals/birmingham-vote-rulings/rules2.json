@@ -615,6 +615,15 @@
       ]
     },
     {
+      "label": "no-vote listing: only what would be written is left to the rematch",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "for meeting in plan[\"meetings\"] for write in meeting[\"writes\"] for item_id in write[\"item_ids\"]}",
+      "replace": "for line in plan[\"lines\"] if line[\"state\"] == \"new_link\" for item_id in line[\"item_ids\"]}",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
       "label": "score: the draw holds twenty of each method that links",
       "file": "src/docket/services/vote_rulings_score.py",
       "find": "    if links < MIN_ROWS * len(methods):",
@@ -660,10 +669,10 @@
       ]
     },
     {
-      "label": "score: only of a vote the rules link",
+      "label": "score: read only of a vote the rules link, an older plan having no method there",
       "file": "src/docket/services/vote_rulings_score.py",
       "find": "if line[\"state\"] in LINK_STATES and item[\"method\"] not in written}})",
-      "replace": "if item.get(\"method\") not in written}})",
+      "replace": "if item[\"method\"] not in written}})",
       "tests": [
         "tests/unit/test_vote_rulings_score.py"
       ]

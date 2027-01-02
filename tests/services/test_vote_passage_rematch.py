@@ -869,6 +869,11 @@ def test_the_links_of_a_consent_vote_are_confirmed_with_the_items_of_its_stretch
         _link_consent(s, linked)
     line = _by_index(_plan(s, years=[2016]))[CONSENT_VOTE]
     assert (line["state"], line["only_in_proposal"], len(line["in_both"])) == ("confirmed", [], 74)
+    # A link to an item neither method proposes is asked about, and the vote is confirmed no more.
+    with db_cursor() as cur:
+        _link(cur, s["votes"][CONSENT_VOTE], s["items"][CASE_ITEM], method="consent_block_default")
+    line = _by_index(_plan(s, years=[2016]))[CONSENT_VOTE]
+    assert (line["state"], [entry["printed_number"] for entry in line["only_in_links"]]) == ("consent_differs", ["1"])
 
 
 def test_a_marked_item_that_is_not_linked_still_makes_the_vote_differ(seeded):

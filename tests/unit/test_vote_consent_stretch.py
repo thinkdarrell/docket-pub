@@ -86,6 +86,17 @@ def test_an_item_with_a_roll_call_of_its_own_is_not_the_consent_votes():
     assert _shape(paving) == ("link", "text", (11,), None) and block.stretch == ()
 
 
+def test_an_item_another_vote_took_by_its_number_is_not_added_though_that_vote_holds_few_of_its_words():
+    zoned = item(73, 4, "An Ordinance to change zone district boundaries from residential to commercial, filed by the owner of both "
+                        "lots on Vulcan Street, Case No. ZAC2016-00012.")
+    body = ("AN ORDINANCE TO CHANGE ZONE DISTRICT BOUNDARIES from residential to commercial, filed by the owner of both lots on Vulcan "
+            "Street, Case No. ZAC2016-00012")
+    (block,) = _meeting(bodies=(MOWERS, body), items=(*AGENDA, zoned, MARKED))
+    assert _named(block) == [73]
+    block, own = _meeting(document("300-16", "Case No. ZAC2016-00012 is approved."), bodies=(MOWERS, body), items=(*AGENDA, zoned, MARKED))
+    assert _shape(own) == ("link", "case_number", (73,), None) and block.stretch == ()
+
+
 def test_an_item_whose_words_a_roll_call_left_without_an_item_holds_as_well_is_not_added(monkeypatch):
     from docket.analysis import vote_item_match
 
@@ -154,6 +165,18 @@ def test_an_amount_no_other_item_prints_tells_which_of_two_like_items_a_document
     for amounts in ("$ 33,370.29 and $ 63,125.29", ""):
         (block,) = _meeting(bodies=(MOWERS, GRANTED.format(amounts)), items=(*GRANTS, MARKED))
         assert block.stretch == ()
+
+
+def test_an_amount_names_no_withdrawn_item_and_none_whose_names_the_document_lacks():
+    document_of_72 = GRANTED.format("$ 33,370.29")
+    withdrawn = [GRANTS[0], {**GRANTS[1], "title": "ITEM 2. WITHDRAWN"}]
+    assert _meeting(bodies=(MOWERS, document_of_72), items=(*withdrawn, MARKED))[0].stretch == ()
+    # The grant's own words with no capital, and each item's buyer named after them: a name the document does not print.
+    plain = document_of_72.lower()
+    named = [item(n, n - 70, f"{GRANTED.format(sum_).lower()}{buyer}") for n, sum_, buyer in (
+        (71, "$63,125.29", " for the Shields Kennel"), (72, "$33,370.29", " for the Tuxedo Stable"))]
+    assert _meeting(bodies=(MOWERS, plain), items=(*named, MARKED))[0].stretch == ()
+    assert _named(_meeting(bodies=(MOWERS, plain + " for the stable"), items=(*named, MARKED))[0]) == [72]
 
 
 def test_an_amount_many_items_of_the_city_print_tells_nothing():

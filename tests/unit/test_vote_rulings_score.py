@@ -577,6 +577,14 @@ def test_the_stretch_samples_rows_weigh_by_the_chances_they_were_drawn_with(worl
     assert "weights: stretch-sample rows named=2 of 2, the rest weigh 1" in lines
 
 
+def test_a_plan_made_before_the_items_had_methods_is_read_as_it_was(world):
+    clip = world.meeting(2024)
+    world.vote(clip, "consent_differs", "consent_section", ["8801", "8802"], "yes", asks="8801", side="proposal", sheet=CONSENT)
+    world.lines[0]["only_in_proposal"] = [{"item_id": 1, "printed_number": "8801"}]
+    assert "item_methods" not in world.lines[0]
+    assert _with(world.score(), "item proposed consent_section (on): ")[0].split(" | ")[0].endswith("rows=1 right=1 wrong=0 cannot tell=0")
+
+
 def test_a_plan_whose_items_have_a_method_the_matcher_does_not_or_too_few_methods_is_refused(world):
     clip = world.meeting(2024)
     _consent(world, clip, "8801")
