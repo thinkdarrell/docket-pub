@@ -1,11 +1,14 @@
 """Draw the consent sample: per-item `consent_differs` queue lines of development meetings, for the
-blind sheet `RUN/sheets/consent-sample-development.md` (plan `birmingham-vote-rulings`, M5, first part).
+blind sheet `RUN/sheets/consent-sample-development.md` (plan `birmingham-vote-rulings`, M5, first part),
+and, with `--split held` and another seed, the sealed sample `RUN/sheets/consent-sample-held.md` of held
+meetings (2027-01-02, for the score of the consent one-to-many path; its readings are never opened by a
+rule designer).
 
     venv/bin/python docs/research/2027-01-01-vote-links-finish/draw_consent_sample.py RUN/rematch/m2b/queue > RUN/sheets/consent-sample-lines.jsonl
 
 The pool is every line of every `queue-<year>.jsonl` under the directory given whose `state` is
-`consent_differs`, whose clip is a development meeting by the arithmetic of `meeting_class` (decision
-`0165`) and not one of the ten twin clips of `D263`. The draw is seeded with the string `consent-sample-1`
+`consent_differs`, whose clip is a meeting of the split's class by the arithmetic of `meeting_class` (decision
+`0165`; `tuning` for development, `held_out` or `reserve` for held) and not one of the ten twin clips of `D263`. The draw is seeded with the string `consent-sample-1`
 and takes, side by side, `proposal` first (the scarcer side) then `links`, lines in a shuffled order,
 up to `--per-side` (60) of each side and `--per-meeting` (2) rows of one meeting over both sides; the
 lines drawn are written in the order of the queue files (year, then file order), one JSON object a line,
@@ -32,7 +35,10 @@ def main(argv):
     p.add_argument("--seed", default=SEED)
     p.add_argument("--per-side", type=int, default=60)
     p.add_argument("--per-meeting", type=int, default=2)
+    p.add_argument("--split", choices=("development", "held"), default="development",
+                   help="the meetings' class by the arithmetic: development (the default) or held")
     args = p.parse_args(argv)
+    classes = ("tuning",) if args.split == "development" else ("held_out", "reserve")
     pool = []   # (order, line) for every line of the pool, in the order of the files
     for path in sorted(args.queue_dir.glob("queue-*.jsonl")):
         for raw in path.read_text(encoding="utf-8").splitlines():
@@ -42,7 +48,7 @@ def main(argv):
             if line.get("state") != "consent_differs" or line.get("side") not in SIDES:
                 continue
             clip = str(line["clip"])
-            if clip in TWIN_CLIPS or meeting_class(clip) != "tuning":
+            if clip in TWIN_CLIPS or meeting_class(clip) not in classes:
                 continue
             pool.append((len(pool), raw, line))
     rng = random.Random(args.seed)
