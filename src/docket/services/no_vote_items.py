@@ -52,7 +52,6 @@ from pathlib import Path
 import psycopg2.extras
 
 from docket.analysis.no_vote_reason import NO_VALUE, headings_above, read_meeting
-from docket.analysis.vote_passage import READER_VERSION
 from docket.db import db
 from docket.models.no_vote import NO_VOTE_REASONS
 from docket.services.heading_links import (
@@ -191,7 +190,7 @@ def list_no_vote_items(slug: str, year: int, *, minutes_dir: Path, agendas_dir: 
     names = ("meetings", "held", "no_agenda_text", "no_minutes_text", "items", "linked", "planned", "duplicates",
              "asked", "withheld", "would_mark", "already_marked", "marked_otherwise")
     return {
-        "slug": slug, "year": year, "reader": READER_VERSION, "migrated": migrated,
+        "slug": slug, "year": year, "reader": plan["reader"], "migrated": migrated,
         "counts": {**{name: counts[name] for name in names},
                    "by_reason": {reason: by_reason[reason] for reason in NO_VOTE_REASONS},
                    "no_value": {basis: no_value[basis] for basis in NO_VALUE}},

@@ -955,10 +955,13 @@ def _importers(module: str) -> set[str]:
 REMATCH = "src/docket/services/vote_passage_rematch.py"
 RULINGS = "src/docket/services/vote_rulings.py"
 REREAD = "src/docket/services/minutes_reread.py"
+NO_VOTE = "src/docket/analysis/no_vote_reason.py"
 
 
-def test_only_the_pilots_service_and_the_rematch_import_the_matcher_and_the_reader_is_read_by_the_daily_adapter_the_reread_the_rematch_and_the_rulings():
-    assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py", REMATCH}
+def test_only_the_named_modules_import_the_matcher_and_the_passage_reader():
+    # The rules of why an item has no vote weigh an item's words against the minutes by the matcher's own scores, and
+    # cut the minutes at the passages it reads (plan `birmingham-vote-rematch`, M6); they propose no link.
+    assert _importers("docket.analysis.vote_item_match") == {"src/docket/services/vote_pilot.py", REMATCH, NO_VOTE}
     # The matcher reads the reader's `VotePassage`; the Granicus adapter asks `passage_columns` once
     # a meeting so that each new vote is stored with its own passage, caption, motion, declaration,
     # role and the vote that opened its document (plan `birmingham-vote-passages`, M2), and the
@@ -968,7 +971,7 @@ def test_only_the_pilots_service_and_the_rematch_import_the_matcher_and_the_read
     # or a route calls does, the adapter apart.
     assert _importers("docket.analysis.vote_passage") == {
         "src/docket/services/vote_pilot.py", "src/docket/analysis/vote_item_match.py",
-        "src/docket/adapters/granicus.py", REREAD, REMATCH, RULINGS}
+        "src/docket/adapters/granicus.py", REREAD, REMATCH, RULINGS, NO_VOTE}
 
 
 def test_only_the_pilots_script_imports_the_pilots_service():
