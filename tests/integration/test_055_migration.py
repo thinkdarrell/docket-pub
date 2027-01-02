@@ -41,10 +41,14 @@ def fresh_055():
     _delete_city()
     with db() as conn:
         runner.apply_migrations(conn)
+        runner.rollback_migration(conn, 56)   # 056 replaced 055's CHECK: down first, back with it
         runner.rollback_migration(conn, VERSION)
         runner.apply_migrations(conn)
     yield
     with db() as conn:
+        # A test that runs 055's own statements leaves its CHECK; 056 taken down and up puts the whole one back.
+        runner.apply_migrations(conn)
+        runner.rollback_migration(conn, 56)
         runner.apply_migrations(conn)
     _delete_city()
 
@@ -129,6 +133,7 @@ def test_the_down_clears_the_two_reasons_restores_the_five_and_keeps_the_link_hi
     _set(link, "ruling_undo")
     try:
         with db() as conn:
+            runner.rollback_migration(conn, 56)
             runner.rollback_migration(conn, VERSION)
         with db() as conn:
             assert VERSION not in runner.applied_versions(conn)
