@@ -8,10 +8,18 @@ row in the sheet of the year and split given; any other is refused.
     mins.py G 957 --at 41200 1500          1,500 characters of the minutes from offset 41200
     mins.py G 957 --key-lines 41200 60000  between two offsets, the lines with a heading, a motion, a tally,
                                            an amount or a case number, each with its offset
-    mins.py G 957 --agenda 'Lyric Theatre' each place in the agenda's text (RUN/cache/agendas/957.txt)
-    mins.py G 957 --agenda-at 0 3000       3,000 characters of the agenda's text from offset 0
+    mins.py G 957 --agenda 'Lyric Theatre' each place in the agenda's text (RUN/cache/agendas/957.txt) and, after
+                                           it, in the stored items (RUN/cache/agendas-from-items/957.txt),
+                                           each under its own label
+    mins.py G 957 --agenda-at 0 3000       3,000 characters of the agenda's text from offset 0, then the same
+                                           of the stored items
 
-G is `--run RUN --year 2023 --split development --log FILE` (common.py). A tally's number is the
+G is `--run RUN --year 2023 --split development --log FILE` (common.py). The stored items are the
+meeting's items as the copy has them, one block per printed number (`ITEM <N>`, the title, the
+description), for an item whose words are not in the agenda's text: an addendum the video player
+listed, or a clip with no cached agenda (`agendas/957.txt: not cached` is printed and the stored items
+searched alone); a quotation taken from them carries `item not in agenda text` in the note
+(conventions, item 9). A tally's number is the
 index the sheet gives a row (`Its tally is index N`): its place among the tallies the minutes
 parser reads, `docket.analysis.minutes_parser.parse_minutes`, counted from 0, which the sheet
 counts by. An `Ayes:` label the parser reads no tally at (one with no `Nays:` line after it) has
@@ -50,16 +58,20 @@ def main(argv):
     given = Given(args, argv)
     clip = given.allowed(args.clip)
     if args.agenda is not None or args.agenda_at:
-        text = given.agenda(clip)
-        print("agendas/%s.txt: %d characters" % (clip, len(text)))
-        if args.agenda_at:
-            at, n = args.agenda_at
-            print("--- %d\n%s" % (at, text[at:at + n]))
-            return 0
-        hits = list(pattern_of(args.agenda).finditer(text))
-        print("%d places" % len(hits))
-        for m in hits[:12]:
-            print("--- at %d\n%s" % (m.start(), text[max(0, m.start() - 300):m.end() + 300]))
+        # The agenda's text first, then the stored items, each under its own label (conventions, item 9).
+        for label, text in given.agenda_sources(clip):
+            if text is None:
+                print("%s: %s" % (label, "not cached" if label.startswith("agendas/") else "none"))
+                continue
+            print("%s: %d characters" % (label, len(text)))
+            if args.agenda_at:
+                at, n = args.agenda_at
+                print("--- %d\n%s" % (at, text[at:at + n]))
+                continue
+            hits = list(pattern_of(args.agenda).finditer(text))
+            print("%d places" % len(hits))
+            for m in hits[:12]:
+                print("--- at %d\n%s" % (m.start(), text[max(0, m.start() - 300):m.end() + 300]))
         return 0
     text = given.minutes(clip)
     ayes = [m.start() for m in re.finditer(r"Ayes\s*:", text)]

@@ -18,7 +18,8 @@ CLIP = "1681"
 KEY0 = f"{CLIP}/0/" + hashlib.md5(b"first vote").hexdigest()[:8]
 KEY1 = f"{CLIP}/1/" + hashlib.md5(b"second vote").hexdigest()[:8]
 KEY2 = f"{CLIP}/2/" + hashlib.md5(b"third vote").hexdigest()[:8]
-HEADER = "n\tkey\tid\tclip\tmeeting_date\tindex\tanswer\trole\tminutes_quote\tagenda_quote\tnote"
+KEY3 = f"{CLIP}/3/" + hashlib.md5(b"fourth vote").hexdigest()[:8]
+HEADER ="n\tkey\tid\tclip\tmeeting_date\tindex\tanswer\trole\tminutes_quote\tagenda_quote\tnote"
 
 
 def _service():
@@ -210,6 +211,34 @@ def test_the_consent_blocks_row_shows_the_600_characters_before_its_tally_throug
     assert (offset, words, motion) == (passages[1].start, passages[1].text, None)
 
 
+# --- the stored items beside the agendas (M5, tooling) ---------------------------------------------
+
+
+def test_items_text_is_one_block_per_printed_number_with_the_title_and_the_description():
+    """The file `RUN/cache/agendas-from-items/<clip>.txt`: the meeting's stored items as the copy has them, one
+    block per printed number, `ITEM <N>` then each stored row's title and description, blocks a blank line apart,
+    so that an item with no words in the agenda's text (an addendum, a meeting with no cached agenda) can be
+    searched and quoted by the aids."""
+    from pathlib import Path
+
+    s = _service()
+    groups = [
+        {"printed_number": "7", "marker": "Item 7.", "item_ids": [11], "text": "A Resolution authorizing",
+         "stored": [{"title": "Item 7. A Resolution authorizing the Mayor",
+                     "description": "A Resolution authorizing the Mayor to execute an agreement\nwith HCL Contracting Inc.\n"}]},
+        {"printed_number": "10", "marker": "Item 10.", "item_ids": [12, 13], "text": "Item 10. A Resolution",
+         "stored": [{"title": "Item 10. A Resolution ordering the demolition", "description": None},
+                    {"title": "  ", "description": "The second stored row of item 10."}]},
+    ]
+    assert s.items_text(groups) == (
+        "ITEM 7\nItem 7. A Resolution authorizing the Mayor\n"
+        "A Resolution authorizing the Mayor to execute an agreement\nwith HCL Contracting Inc.\n\n"
+        "ITEM 10\nItem 10. A Resolution ordering the demolition\nThe second stored row of item 10.\n")
+    assert s.items_text([]) == ""
+    assert s.items_texts_path(Path("/run/cache"), "1764") == Path("/run/cache/agendas-from-items/1764.txt")
+    assert s.items_texts_dir(Path("/run/cache")) == Path("/run/cache/agendas-from-items")
+
+
 # --- the merge -------------------------------------------------------------------------------------
 
 
@@ -270,12 +299,55 @@ def test_merge_writes_nothing_while_a_differing_row_has_no_third_reading(reading
     assert code == 2 and not out.exists()
 
 
-def test_merge_refuses_rows_the_readers_do_not_share_or_c_on_an_agreed_row(readings):
+def test_merge_takes_a_row_only_one_reader_wrote_as_differing_with_the_missing_side_empty(tmp_path):
+    """M5, tooling: two readers who left different rows unwritten (a reader that stopped short, a reading set
+    aside) make a batch whose rows with one reading are `differs`, the missing side empty, so that the third
+    reader reads them; `merge` takes only the files named and nothing is written until C has read each."""
+    s = _service()
+    a = _reading(tmp_path / "A.tsv", [
+        (1, KEY0, "7", "adoption", "agreement with HCL", "HCL Contracting", ""),
+        (2, KEY1, "none", "procedural", "moved to adjourn", "none", "adjournment"),
+        (3, KEY2, "9", "defer", "said resolution be deferred", "1200 Pine", "unsure: two demolitions"),
+    ])
+    b = _reading(tmp_path / "B.tsv", [
+        (1, KEY0, "7", "adoption", "agreement with HCL Contracting", "HCL", ""),
+        (4, KEY3, "none", "procedural", "moved to recess", "none", ""),
+    ])
+    out = tmp_path / "m.tsv"
+    result = s.merge_readings([a], [b], [], out)
+    assert result["rows"] == 4 and result["same"] == 1 and result["differed"] == 3
+    assert result["unsettled"] == [2, 3, 4] and result["path"] is None and not out.exists()
+    c = _reading(tmp_path / "C.tsv", [
+        (2, KEY1, "none", "procedural", "moved to adjourn", "none", "adjournment"),
+        (3, KEY2, "10", "defer", "said resolution be deferred", "1208 Pine", "the address is 1208"),
+        (4, KEY3, "none", "procedural", "moved to recess", "none", ""),
+    ])
+    result = s.merge_readings([a], [b], [c], out)
+    assert result["unsettled"] == [] and result["path"] == out and result["unsure"] == 1
+    assert result["third"] == {"with_a": 1, "with_b": 1, "with_neither": 1}
+    rows = {row["n"]: row for row in s.read_merged(out)}
+    assert sorted(rows) == ["1", "2", "3", "4"]
+    assert rows["1"]["differs"] == "no" and rows["1"]["a"] == "7" and rows["1"]["b"] == "7"
+    assert rows["2"]["differs"] == "yes" and rows["2"]["a"] == "none" and rows["2"]["b"] == "" and rows["2"]["b_role"] == ""
+    assert rows["2"]["answer"] == "none" and rows["2"]["note"] == "readers differed: A none, B (no reading); adjournment"
+    assert rows["3"]["a"] == "9" and rows["3"]["b"] == "" and rows["3"]["c"] == "10" and rows["3"]["unsure"] == "yes"
+    assert rows["3"]["answer"] == "10" and rows["3"]["agenda_quote"] == "1208 Pine"
+    assert rows["4"]["a"] == "" and rows["4"]["a_role"] == "" and rows["4"]["b"] == "none" and rows["4"]["c"] == "none"
+    assert rows["4"]["key"] == KEY3 and rows["4"]["index"] == "3" and rows["4"]["clip"] == CLIP
+    assert rows["4"]["note"] == "readers differed: A (no reading), B none"
+    # A row only B read takes B's row as its own; C must still name the same row.
+    c_other = _reading(tmp_path / "C-other.tsv", [(4, KEY2, "none", "procedural", "q", "none", "")])
+    with pytest.raises(ValueError, match="row 4 is not the same row in B and in C"):
+        s.merge_readings([a], [b], [c_other], tmp_path / "m2.tsv")
+
+
+def test_merge_refuses_c_on_an_agreed_row_or_a_row_that_is_not_the_same_in_two_files(readings):
     s = _service()
     tmp_path, a, b, c = readings
+    # Rows only one reader wrote are not refused: they are unsettled until C reads them (M5, tooling).
     short = _reading(tmp_path / "B-short.tsv", [(1, KEY0, "7", "adoption", "q", "q", "")])
-    with pytest.raises(ValueError, match="rows 2, 3 are in A and not in B"):
-        s.merge_readings([a], [short], [], tmp_path / "m.tsv")
+    result = s.merge_readings([a], [short], [], tmp_path / "m.tsv")
+    assert result["unsettled"] == [2, 3] and result["same"] == 1 and not (tmp_path / "m.tsv").exists()
     c_agreed = _reading(tmp_path / "C-agreed.tsv", [(1, KEY0, "8", "adoption", "q", "q", "")])
     with pytest.raises(ValueError, match="row 1 of C: A and B do not differ"):
         s.merge_readings([a], [b], [c_agreed], tmp_path / "m.tsv")

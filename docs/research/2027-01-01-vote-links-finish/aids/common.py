@@ -33,7 +33,16 @@ The run directory
                                           columns `n`, `key`, `clip` and `index` and drops every other
                                           cell before anything else happens (`Given.table_keys`)
     RUN/cache/minutes/minutes-<clip>.txt  the text of the clip's minutes
-    RUN/cache/agendas/<clip>.txt          the text of the clip's agenda
+    RUN/cache/agendas/<clip>.txt          the text of the clip's agenda (39 clips have none)
+    RUN/cache/agendas-from-items/<clip>.txt
+                                          the meeting's stored items as the copy has them, which
+                                          `scripts/vote_rulings.py` writes beside each sheet: one block per
+                                          printed number, `ITEM <N>`, then the title and the description.
+                                          mins.py --agenda and --agenda-at search it after the agenda's
+                                          text and say which they are searching; put.py accepts an agenda
+                                          quotation that stands in it, with `item not in agenda text` in
+                                          the note (conventions, item 9): for an addendum item whose words
+                                          are not in the agenda PDF, or a clip with no cached agenda
     RUN/readings/<year>/<split>/<reader>-<batch>.tsv
                                           a reader's own file, written by put.py and by nothing else
 
@@ -267,10 +276,29 @@ class Given:
         return path.read_text(encoding="utf-8", errors="replace")
 
     def agenda(self, clip):
+        text = self.agenda_if_cached(clip)
+        if text is None:
+            stop("no agenda text cached for clip %s (%s)" % (clip, self.run / "cache" / "agendas" / ("%s.txt" % clip)))
+        return text
+
+    def agenda_if_cached(self, clip):
+        """The clip's agenda text, or None where none is cached (39 clips have no agenda link)."""
         path = self.run / "cache" / "agendas" / ("%s.txt" % self.allowed(clip))
-        if not path.is_file():
-            stop("no agenda text cached for clip %s (%s)" % (clip, path))
-        return path.read_text(encoding="utf-8", errors="replace")
+        return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
+
+    def agenda_items(self, clip):
+        """The clip's stored items as `scripts/vote_rulings.py` writes them beside the agendas
+        (RUN/cache/agendas-from-items/<clip>.txt; conventions, item 9), or None where the file is not there."""
+        path = self.run / "cache" / "agendas-from-items" / ("%s.txt" % self.allowed(clip))
+        return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
+
+    def agenda_sources(self, clip):
+        """The agenda's text and the stored items, each as (label, text or None), in the order they are
+        searched; refused where neither is there."""
+        agenda, stored = self.agenda_if_cached(clip), self.agenda_items(clip)
+        if agenda is None and stored is None:
+            stop("no agenda text cached for clip %s and no agendas-from-items/%s.txt (the stored items)" % (clip, clip))
+        return [("agendas/%s.txt" % clip, agenda), ("agendas-from-items/%s.txt (the stored items)" % clip, stored)]
 
     def table_keys(self):
         """Of the keyed table, the cells of the columns n, key, clip and index only, by n; every other

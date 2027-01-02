@@ -187,4 +187,13 @@ What differs from the conventions of plan birmingham-vote-linking-fixes
      consent links (changed by the directing session on 2027-01-02, before the first row was read,
      after the rematch's dry run showed 541 such votes; the hash below is of the file as changed).
   8. The key names the vote; the sheet prints no vote id.
+  9. An item whose words are not in the agenda's text (an addendum item the video player listed, whose
+     words the agenda PDF does not hold; a meeting whose agenda is not cached at all) is read from the
+     meeting's stored items, which stand beside the agendas as RUN/cache/agendas-from-items/<clip>.txt,
+     one block per printed number (`ITEM <N>`, then the item's title and description as the city's site
+     listed them). mins.py --agenda and --agenda-at search the agenda's text and then that file, saying
+     which they are searching, and put.py accepts an agenda quotation that stands in either. A quotation
+     taken from the stored items and not from the agenda's text carries `item not in agenda text` in the
+     note. (Added 2027-01-02, after the first readers met such items: a rule for the source of a
+     quotation, not for an answer, so the rows read before it stand.)
   Nothing else of the fixes plan's rules for an answer is changed.

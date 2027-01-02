@@ -19,7 +19,11 @@ sheet lists no items for it, a whole number; for `Asks: item N`: `yes` or `no`);
 the nine values of `votes.vote_role`; a quotation that is empty or over 200 characters, white space
 made single; a minutes quotation that does not stand in the clip's minutes text, white space made
 single; an agenda quotation that does not stand in the clip's agenda text, when the answer is an
-item, `yes` or `no`, or when the answer is `none` and the quotation is not the word `none`.
+item, `yes` or `no`, or when the answer is `none` and the quotation is not the word `none`. The
+agenda quotation may instead stand in the stored items (RUN/cache/agendas-from-items/<clip>.txt,
+the meeting's items as the copy has them: an addendum item whose words are not in the agenda PDF,
+or a clip with no cached agenda), and then the note holds `item not in agenda text` (conventions,
+item 9); without it the reading is refused and the message says so.
 
 Of the table beside the sheet it reads the columns n, key, clip and index and nothing else
 (`common.Given.table_keys`); it prints no cell of the table and writes none but the key, clip and
@@ -31,6 +35,7 @@ import sys
 from common import READERS, READING_COLUMNS, ROLES, Given, flat, parser, row_numbers, shared, stop
 
 LONGEST = 200
+STORED_NOTE = "item not in agenda text"   # in the note of a reading whose agenda quotation is from the stored items
 
 
 def main(argv):
@@ -105,8 +110,19 @@ def main(argv):
     if minutes_quote not in flat(given.minutes(row.clip)):
         stop("the minutes quotation does not stand in minutes-%s.txt as typed" % row.clip)
     if answer != "none" or agenda_quote != "none":
-        if agenda_quote not in flat(given.agenda(row.clip)):
-            stop("the agenda quotation does not stand in agendas/%s.txt as typed" % row.clip)
+        (_label, agenda), (_stored_label, stored) = given.agenda_sources(row.clip)
+        in_agenda = agenda is not None and agenda_quote in flat(agenda)
+        in_stored = stored is not None and agenda_quote in flat(stored)
+        if not in_agenda and not in_stored:
+            if agenda is None:
+                stop("the agenda quotation does not stand in agendas-from-items/%s.txt as typed (agendas/%s.txt is not "
+                     "cached)" % (row.clip, row.clip))
+            stop("the agenda quotation does not stand in agendas/%s.txt as typed%s"
+                 % (row.clip, "" if stored is None else ", nor in agendas-from-items/%s.txt" % row.clip))
+        if not in_agenda and STORED_NOTE not in note:
+            stop("the agenda quotation stands in agendas-from-items/%s.txt (the stored items) and not in the agenda's "
+                 "text (agendas/%s.txt%s): the note says `%s` (conventions, item 9)"
+                 % (row.clip, row.clip, ", not cached" if agenda is None else "", STORED_NOTE))
     read[n] = [str(n), row.key, "", row.clip, row.meeting_date, str(row.index), answer, role,
                minutes_quote, agenda_quote, note]
     out.parent.mkdir(parents=True, exist_ok=True)
