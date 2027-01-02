@@ -83,11 +83,8 @@
   <section id="needs">
     <h2>What Claude needs from you</h2>
     <ol class="steps">
-      <li><b>A fresh read-only export of production.</b> From the main checkout on your machine, with <code>DATABASE_URL</code> set to the public URL and <code>PGOPTIONS</code> unset, run
-        <code>venv/bin/python scripts/pilot_snapshot.py export --city birmingham --year 2008 … --year 2026 --out /home/thinkdarrell/docket-pub-runs/vote-links/export</code> (one <code>--year</code> per year, 2008 to 2026). It reads in one read-only transaction and writes nothing to production.</li>
-      <li><b>A way for this session to read that export</b>, and your cached minutes and agendas if you want them compared with the city's copies. Either: in the Claude desktop app, Settings → Claude Code → Remote Control, share the folder <code>/home/thinkdarrell/docket-pub-runs</code> and tell the session it is there; or upload the export folder to Google Drive and share the link in the session. The session is fetching the city's minutes and agenda PDFs itself meanwhile, at one request every two seconds.</li>
       <li><b>The vote-numbers runbook</b> (<code>docs/runbooks/birmingham-vote-numbers.md</code>, row <code>D242</code>): none of its eight steps has run. The outline puts it before step 3 because it rewrites vote rows. Until it has run, step 3 is rehearsed on throwaway databases and on the export, and nothing is applied to production.</li>
-      <li><b>Approvals</b>: each per-year rulings file (below, when the first appears), and each production apply, run by you from its runbook.</li>
+      <li><b>Your approval of the nine years' rulings</b>, 2018 to 2026 (look through them below). Reply "approved", or name the years or votes you want changed. Approving applies nothing: you run each production step from its runbook, after the vote-numbers runbook above.</li>
     </ol>
     <p class="note">To answer anything here, reply in the session or leave a comment on this page. Work on the next year never waits for an answer; only production waits.</p>
   </section>
