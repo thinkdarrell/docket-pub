@@ -213,6 +213,58 @@ def test_an_item_that_is_no_matter_to_adopt_takes_the_value_of_its_heading(headi
     assert (readings["budget"].reason, readings["budget"].withheld) == (None, None)
 
 
+def _with(key: str, **values) -> list[dict]:
+    """The items with one of them changed."""
+    return [{**item, **values} if KEY_OF[item["item_id"]] == key else item for item in _items()]
+
+
+def _one(key: str, items: list[dict], minutes: str = meeting.MINUTES):
+    from docket.analysis.no_vote_reason import read_meeting
+
+    item_id = next(item["item_id"] for item in items if KEY_OF[item["item_id"]] == key)
+    return read_meeting(items, wanted={item_id}, above={}, agenda_text=None, minutes_text=minutes)[item_id]
+
+
+@pytest.mark.parametrize(("text", "value"), [
+    ("Emergency repair NOTICE of the Purchasing Agent for the boiler at Gaslight Auditorium", "communication"),
+    ("Repairs of the boiler at Gaslight Auditorium, without notice, by the Purchasing Agent", None),
+    ("Ratification of the boiler at Gaslight Auditorium " + "x" * 120 + " NOTICE", None),
+    ("A Resolution ratifying the emergency NOTICE of the boiler at Gaslight Auditorium", None),
+    ("An Ordinance receiving the boiler at Gaslight Auditorium", None),
+])
+def test_a_notice_is_one_by_its_first_words_and_never_a_resolution_on_one(text, value):
+    assert _one("boiler", _with("boiler", description=text)).reason == value
+
+
+def _before_the_referrals(stretch: str) -> str:
+    heading = "THE FOLLOWING MATTER(S) WERE REFERRED TO COMMITTEE:\n"
+    assert meeting.MINUTES.count(heading) == 1
+    return meeting.MINUTES.replace(heading, stretch + heading)
+
+
+def test_a_procedural_vote_is_no_vote_on_the_items_it_names():
+    minutes = _before_the_referrals(
+        "Councilmember Hoyt made a motion to go into executive session to hear a report on the following:\n"
+        + meeting.REFERRED + "\nwhich motion was seconded by Councilmember Abbott, " + meeting.AYES
+        + "the motion to go into executive session adopted.\n")
+    assert _one("referred", _items(), minutes).reason == "referred"
+
+
+def test_the_votes_of_one_document_are_read_together():
+    """An item whose words the minutes split between the motion for unanimous consent and the adoption after it stands
+    in that document's roll calls, though neither alone holds half of them."""
+    ferry = ("An Ordinance chartering the Snapdragon Ferry between Nightingale Wharf and Porcupine Bluff subject to tide tables")
+    minutes = _before_the_referrals(
+        "The following ordinance was introduced by Councilmember Hoyt:\nORDINANCE NO. 19-44\n"
+        "An Ordinance chartering the Snapdragon Ferry between points.\n"
+        "The ordinance was read by the City Clerk, whereupon Councilmember Hoyt made a motion that unanimous consent\n"
+        "be granted, which motion was seconded by Councilmember Abbott, " + meeting.AYES
+        + "the motion to give unanimous consent for adoption of said ordinance adopted.\n"
+        "Whereupon Councilmember Hoyt made a motion that said ordinance, Nightingale Wharf and Porcupine Bluff, be\n"
+        "adopted, which motion was seconded by Councilmember Abbott, " + meeting.AYES + "said ordinance adopted.\n")
+    assert _one("carnival", _with("carnival", description=ferry), minutes).basis == "roll_call"
+
+
 def test_only_the_items_asked_about_are_read_and_all_are_weighed():
     from docket.analysis.no_vote_reason import read_meeting
 

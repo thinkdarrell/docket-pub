@@ -27,7 +27,8 @@ still stand as listed: the city's row, with no value, no active vote link, and t
 (`words_md5`); the others are counted under `skipped` by why. Without `write` the transaction is declared
 read-only and stops there. With it, the standing rows are read under `FOR UPDATE`, which a new link to one of
 them waits for; their ids and values are saved to `save_path`, opened with `"x"` and synced; and one UPDATE,
-which repeats every condition, sets `no_vote_reason` and no other column. A row count that is not the
+which repeats every condition, sets `no_vote_reason` and nothing else (the table's trigger computes `search_vector`
+again from the same words and search cards, as at every update of an item). A row count that is not the
 standing rows' rolls the transaction back and removes the file. The outcome is one of the four of
 `docket.services.heading_links`: `nothing to do` (nothing stands, which is every second run), `not as
 expected`, `dry run`, `written`. The undo is the statement of

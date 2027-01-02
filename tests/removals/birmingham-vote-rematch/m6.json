@@ -1,0 +1,741 @@
+{
+  "tests": [
+    "tests/integration/test_056_migration.py",
+    "tests/services/test_no_vote_items.py",
+    "tests/services/test_vote_rematch_runbook.py",
+    "tests/unit/test_no_vote_reason.py",
+    "tests/web/test_no_vote_reason.py"
+  ],
+  "removals": [
+    {
+      "label": "mark: WITHDRAWN beside the number, in any case",
+      "file": "src/docket/models/no_vote.py",
+      "find": "    if _WITHDRAWN_RE.search(mark):\n",
+      "replace": "    if False:\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "mark: WITHDRAWN in capitals at an item's foot",
+      "file": "src/docket/models/no_vote.py",
+      "find": "        found = _WITHDRAWN_CAPITALS_RE.search(text)\n",
+      "replace": "        found = None\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "mark: withdrawn in the item's own prose is no mark (capitals only past the marker)",
+      "file": "src/docket/models/no_vote.py",
+      "find": "_WITHDRAWN_CAPITALS_RE = re.compile(r\"\\bWITHDRAWN\\b\")",
+      "replace": "_WITHDRAWN_CAPITALS_RE = re.compile(r\"\\bWITHDRAWN\\b\", re.IGNORECASE)",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "mark: a mark stands before the item's own text begins",
+      "file": "src/docket/models/no_vote.py",
+      "find": "    mark = line[:own.start()] if own else line\n",
+      "replace": "    mark = line\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "mark: TABLED beside AFTER is an item taken up again",
+      "file": "src/docket/models/no_vote.py",
+      "find": " and not _AFTER_RE.search(mark):\n",
+      "replace": ":\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "mark: (Deferred from ...) is the item's history",
+      "file": "src/docket/models/no_vote.py",
+      "find": "(?<!\\()\\bDEFERRED\\b(?!\\s+(?:FROM|TO|\\d))",
+      "replace": "\\bDEFERRED\\b",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "mark: CARRIED OVER is deferred",
+      "file": "src/docket/models/no_vote.py",
+      "find": "|\\bCARRIED OVER\\b",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "mark: NO ACTION",
+      "file": "src/docket/models/no_vote.py",
+      "find": "    if _NO_ACTION_RE.search(mark):\n",
+      "replace": "    if False:\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "sentence: referred and held over are the minutes'",
+      "file": "src/docket/models/no_vote.py",
+      "find": "    if reason in (REFERRED, HELD_OVER):\n",
+      "replace": "    if reason in (REFERRED,):\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "sentence: withdrawn and deferred are the agenda's only where the item carries that mark",
+      "file": "src/docket/models/no_vote.py",
+      "find": " if mark is not None and mark[0] == reason else MINUTES",
+      "replace": " if mark is not None else MINUTES",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "sentence: withdrawn and deferred are the minutes' where the item carries no mark",
+      "file": "src/docket/models/no_vote.py",
+      "find": "        source = AGENDA if mark is not None and mark[0] == reason else MINUTES",
+      "replace": "        source = AGENDA",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 1: an item with fewer than three words beyond its marker gets nothing, a mark included",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "    if len(beyond) < MIN_WORDS:\n",
+      "replace": "    if not beyond and not agenda_mark(row.get('title'), row.get('description')):\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 2: TABLED waits for the guard",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "    if mark is not None and mark[0] != TABLED:\n",
+      "replace": "    if mark is not None:\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 2: the agenda's WITHDRAWN decides whatever a sister item's roll call holds",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "    if mark is not None and mark[0] != TABLED:\n        return Reading(mark[0], AGENDA, BY_MARK, _clean(mark[1]))\n",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 2: TABLED is a value",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "        given = Reading(TABLED, AGENDA, BY_MARK, _clean(mark[1]))\n",
+      "replace": "        pass\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 4: a consent item whose words stand in the consent vote was adopted by it",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "    if consent and in_consent >= TEXT_FLOOR:\n",
+      "replace": "    if False:\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 4: of the stretches the best decides, and not the consent vote first",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "    if consent and in_consent >= TEXT_FLOOR:\n",
+      "replace": "    if in_consent >= TEXT_FLOOR:\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 4: the words must stand in the stretch (TEXT_FLOOR)",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "        if score >= TEXT_FLOOR]\n",
+      "replace": "        if score > 0]\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 4: the minutes' heading decides before the item's form",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "    elif best == BY_HEADING:\n",
+      "replace": "    elif best == BY_HEADING and not _HEARING_RE.match(own):\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 4: a heading that says held over",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "(\"HELD OVER\", HELD_OVER), ",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 4: a heading that says deferred",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "(\"DEFERRED\", DEFERRED), ",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 4: a heading that says referred",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": ", (\"REFERRED\", REFERRED)",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 4: a heading that says withdrawn",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "(\"WITHDRAWN\", WITHDRAWN), ",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 5: a resolution or an ordinance gets nothing from the heading it stands under",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "    elif not _TO_ADOPT_RE.match(own):\n",
+      "replace": "    else:\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 5: a hearing by its first words",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "        elif _HEARING_RE.match(own):\n",
+      "replace": "        elif False:\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 5: a notice received by its first word",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "_RECEIVING_RE.match(own) or ",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 5: NOTICE in capitals at the item's head",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": " or _NOTICE_RE.search(own[:NOTICE_WITHIN])",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 5: NOTICE only at the head",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "own[:NOTICE_WITHIN]",
+      "replace": "own",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 5: the agenda's printed heading outranks the stored row above",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "section or above.get(row[\"item_id\"])",
+      "replace": "above.get(row[\"item_id\"]) or section",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 5: the nearest heading row stored above the item",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "            last = row[\"title\"]\n",
+      "replace": "            pass\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "rule 5: a row's own section outranks the row above",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "row[\"section\"] or last",
+      "replace": "last",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "guard: a roll call that holds the item's words",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "    if in_roll_call >= TEXT_FLOOR or (",
+      "replace": "    if (",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "guard: the consent vote that holds them as well as anything else",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": " or (in_consent >= TEXT_FLOOR and in_consent >= max(in_disposition, in_rest)):\n",
+      "replace": ":\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "guard: the consent vote's stock words do not outweigh a better stretch",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": " and in_consent >= max(in_disposition, in_rest)",
+      "replace": "",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "minutes: a procedural vote is no vote on an item",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "            if not member and passage.role != \"procedural\":\n",
+      "replace": "            if not member:\n",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "minutes: the votes of one document are read together",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "scores(unit_text(passages, text, passage.index))",
+      "replace": "scores(text[passage.start:passage.declared_end])",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "minutes: a stretch ends at the next heading",
+      "file": "src/docket/analysis/no_vote_reason.py",
+      "find": "stretch[heading.end():following.start() if following else len(stretch)]",
+      "replace": "stretch[heading.end():]",
+      "tests": [
+        "tests/unit/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "list: an item the rematch would link is left to it",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "        settled |= would_link\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "list: a second row of a linked number is a duplicate",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "        asked = {item[\"item_id\"] for item in meeting_items} - settled - duplicates\n",
+      "replace": "        asked = {item[\"item_id\"] for item in meeting_items} - settled\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "list: a held clip is left out",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "        if meeting[\"clip\"] in held:\n",
+      "replace": "        if False:\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "list: a hidden link is no link",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "                                WHERE vai.agenda_item_id = ai.id AND vai.is_active) AS linked\n                  FROM agenda_items ai WHERE",
+      "replace": "                                WHERE vai.agenda_item_id = ai.id) AS linked\n                  FROM agenda_items ai WHERE",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "list: only meetings with minutes votes",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "                  AND EXISTS (SELECT 1 FROM votes v WHERE v.meeting_id = m.id AND v.source = %s\n                                 AND v.minutes_reader IS NULL)\n",
+      "replace": "                  AND %s IS NOT NULL\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "list: a minutes reader's votes are not the rematch's",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "\n                                 AND v.minutes_reader IS NULL)",
+      "replace": ")",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "list: the year asked",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "                  AND EXTRACT(YEAR FROM m.meeting_date)::int = %s\n",
+      "replace": "                  AND %s IS NOT NULL\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "list: a value of the row's own is already marked",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "            elif row[\"no_vote_reason\"] == reading.reason:\n",
+      "replace": "            elif False:\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "list: the value is given to a row that has none",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "            if row[\"no_vote_reason\"] is None:\n                state = WOULD_MARK\n",
+      "replace": "            if True:\n                state = WOULD_MARK\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: the count is the list's",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "        if len(listed) != expect:\n",
+      "replace": "        if False:\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: a row that is gone, or another city's, is passed over",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "    if row is None:\n        return GONE\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: a row that has a value is passed over",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "    if row[\"no_vote_reason\"] is not None:\n        return MARKED\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: a row that has a link is passed over",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "    if row[\"linked\"]:\n        return LINKED\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: a row with other words is passed over",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "    if row[\"words_md5\"] != item[\"words_md5\"]:\n        return OTHER_WORDS\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: the rows are locked",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "(\" FOR UPDATE OF ai\" if write else \"\")",
+      "replace": "\"\"",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: without --yes nothing is written",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "        if not write:\n            result[\"outcome\"] = DRY_RUN\n            return result\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: a dry run's transaction is declared read-only",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "        if not write:\n            cur.execute(\"SET TRANSACTION READ ONLY\")\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ],
+      "survives": "a dry run returns before the save file and the statement, so nothing it does can show the declaration; it guards a later change of this function"
+    },
+    {
+      "label": "apply: a save file that exists is not written over",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "        if save_path.exists():\n            raise FileExistsError(f\"{save_path} exists and is not written over; name a save file that does not exist\")\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: a refused write takes its save file away",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "            save_path.unlink(missing_ok=True)\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply: a short count rolls back",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "            if cur.rowcount != len(standing):\n",
+      "replace": "            if False:\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "statement: only where the column is empty",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "   AND ai.no_vote_reason IS NULL\n   AND {_WORDS_MD5}",
+      "replace": "   AND {_WORDS_MD5}",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "statement: the same words",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "   AND {_WORDS_MD5} = w.words_md5\n",
+      "replace": "   AND w.words_md5 IS NOT NULL\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "statement: the city's row",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "   AND EXISTS (SELECT 1 FROM meetings m WHERE m.id = ai.meeting_id AND m.municipality_id = %s)\n   AND NOT EXISTS",
+      "replace": "   AND %s IS NOT NULL\n   AND NOT EXISTS",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "statement: no active link",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "\n   AND NOT EXISTS (SELECT 1 FROM vote_agenda_items vai WHERE vai.agenda_item_id = ai.id AND vai.is_active)\"\"\"",
+      "replace": "\"\"\"",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "apply and check: a database without the migration is refused",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "    if not _has_column(cur, \"agenda_items\", \"no_vote_reason\"):\n        raise Refused(",
+      "replace": "    if False:\n        raise Refused(",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "check: the fault is an active link",
+      "file": "src/docket/services/no_vote_items.py",
+      "find": "                  AND EXISTS (SELECT 1 FROM vote_agenda_items vai WHERE vai.agenda_item_id = ai.id AND vai.is_active)\n",
+      "replace": "                  AND EXISTS (SELECT 1 FROM vote_agenda_items vai WHERE vai.agenda_item_id = ai.id)\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "script: a list of another city or year is refused",
+      "file": "scripts/mark_no_vote_items.py",
+      "find": "        if (listing[\"slug\"], listing[\"year\"]) != (args.city, args.year):\n",
+      "replace": "        if False:\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "script: a failed check exits 4",
+      "file": "scripts/mark_no_vote_items.py",
+      "find": "    return 0 if result[\"ok\"] else CHECK_FAILED\n",
+      "replace": "    return 0\n",
+      "tests": [
+        "tests/services/test_no_vote_items.py"
+      ]
+    },
+    {
+      "label": "page: no sentence without a safe address for its document",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "        {% elif is_source_url_safe(said_url) %}\n",
+      "replace": "        {% elif said %}\n",
+      "tests": [
+        "tests/web/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "page: the link is the document's that says it",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "(meeting.agenda_url if said.source == 'agenda' else meeting.minutes_url)",
+      "replace": "(meeting.minutes_url or meeting.agenda_url)",
+      "tests": [
+        "tests/web/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "page: a meeting to come says so first",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "        {% if is_upcoming(meeting) %}\n        <p class=\"t-meta\">\n            <strong>This meeting",
+      "replace": "        {% if is_upcoming(meeting) and not said %}\n        <p class=\"t-meta\">\n            <strong>This meeting",
+      "tests": [
+        "tests/web/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "page: the document's reason comes before the processing status",
+      "file": "src/docket/web/templates/partials/_vote_result_block.html",
+      "find": "        {% elif is_source_url_safe(said_url) %}\n",
+      "replace": "        {% elif is_source_url_safe(said_url) and item.processing_status != 'withdrawn' %}\n",
+      "tests": [
+        "tests/web/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "query: the public reader reads the column",
+      "file": "src/docket/services/query.py",
+      "find": "def get_agenda_item(item_id: int) -> AgendaItem | None:\n    \"\"\"Return a single agenda item by ID (same column shape as list_agenda_items).\n\n    NOTE: deliberately does NOT filter out ``processing_status='withdrawn'`` items,\n    unlike ``list_agenda_items`` which hides them from feed views.  Withdrawn items\n    should still have a permalink — journalists may need to reference council\n    withdrawals and the item's coverage block should remain reachable.  The\n    divergence from the list view is intentional, not an oversight.\n    \"\"\"\n    with db_cursor() as cur:\n        cur.execute(\n            \"\"\"\n            SELECT\n                ai.id,\n                ai.meeting_id,\n                ai.external_id,\n                ai.item_number,\n                ai.title,\n                ai.description,\n                ai.section,\n                ai.is_consent,\n                ai.sponsor,\n                ai.dollars_amount,\n                ai.topic,\n                ai.significance_score,\n                ai.consent_placement_score,\n                ai.summary,\n                ai.ai_metadata,\n                ai.ai_prompt_version,\n                ai.ai_generated_at,\n                ai.data_quality::text       AS data_quality,\n                ai.data_debt_priority::text AS data_debt_priority,\n                ai.processing_status::text  AS processing_status,\n                ai.no_vote_reason,",
+      "replace": "def get_agenda_item(item_id: int) -> AgendaItem | None:\n    \"\"\"Return a single agenda item by ID (same column shape as list_agenda_items).\n\n    NOTE: deliberately does NOT filter out ``processing_status='withdrawn'`` items,\n    unlike ``list_agenda_items`` which hides them from feed views.  Withdrawn items\n    should still have a permalink — journalists may need to reference council\n    withdrawals and the item's coverage block should remain reachable.  The\n    divergence from the list view is intentional, not an oversight.\n    \"\"\"\n    with db_cursor() as cur:\n        cur.execute(\n            \"\"\"\n            SELECT\n                ai.id,\n                ai.meeting_id,\n                ai.external_id,\n                ai.item_number,\n                ai.title,\n                ai.description,\n                ai.section,\n                ai.is_consent,\n                ai.sponsor,\n                ai.dollars_amount,\n                ai.topic,\n                ai.significance_score,\n                ai.consent_placement_score,\n                ai.summary,\n                ai.ai_metadata,\n                ai.ai_prompt_version,\n                ai.ai_generated_at,\n                ai.data_quality::text       AS data_quality,\n                ai.data_debt_priority::text AS data_debt_priority,\n                ai.processing_status::text  AS processing_status,\n",
+      "tests": [
+        "tests/web/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "query: the administrator's reader reads the column",
+      "file": "src/docket/services/query.py",
+      "find": "def get_agenda_item_for_admin(item_id: int) -> AgendaItem | None:\n    \"\"\"Like ``get_agenda_item`` but does NOT filter on parent meeting visibility.\n\n    Used by the public detail route's admin-bypass branch — admins can view\n    items belonging to hidden meetings. Citizens get the strict version.\n    \"\"\"\n    with db_cursor() as cur:\n        cur.execute(\n            \"\"\"\n            SELECT\n                ai.id,\n                ai.meeting_id,\n                ai.external_id,\n                ai.item_number,\n                ai.title,\n                ai.description,\n                ai.section,\n                ai.is_consent,\n                ai.sponsor,\n                ai.dollars_amount,\n                ai.topic,\n                ai.significance_score,\n                ai.consent_placement_score,\n                ai.summary,\n                ai.ai_metadata,\n                ai.ai_prompt_version,\n                ai.ai_generated_at,\n                ai.data_quality::text       AS data_quality,\n                ai.data_debt_priority::text AS data_debt_priority,\n                ai.processing_status::text  AS processing_status,\n                ai.no_vote_reason,",
+      "replace": "def get_agenda_item_for_admin(item_id: int) -> AgendaItem | None:\n    \"\"\"Like ``get_agenda_item`` but does NOT filter on parent meeting visibility.\n\n    Used by the public detail route's admin-bypass branch — admins can view\n    items belonging to hidden meetings. Citizens get the strict version.\n    \"\"\"\n    with db_cursor() as cur:\n        cur.execute(\n            \"\"\"\n            SELECT\n                ai.id,\n                ai.meeting_id,\n                ai.external_id,\n                ai.item_number,\n                ai.title,\n                ai.description,\n                ai.section,\n                ai.is_consent,\n                ai.sponsor,\n                ai.dollars_amount,\n                ai.topic,\n                ai.significance_score,\n                ai.consent_placement_score,\n                ai.summary,\n                ai.ai_metadata,\n                ai.ai_prompt_version,\n                ai.ai_generated_at,\n                ai.data_quality::text       AS data_quality,\n                ai.data_debt_priority::text AS data_debt_priority,\n                ai.processing_status::text  AS processing_status,\n",
+      "tests": [
+        "tests/web/test_no_vote_reason.py"
+      ]
+    },
+    {
+      "label": "migration: the vocabulary",
+      "file": "src/docket/migrations/056_no_vote_reason.py",
+      "find": "'tabled', 'held_over', 'preliminary', 'nomination', 'no_action'));",
+      "replace": "'tabled', 'held_over', 'preliminary', 'nomination'));",
+      "tests": [
+        "tests/integration/test_056_migration.py"
+      ]
+    },
+    {
+      "label": "migration: rematch_undo is a reason",
+      "file": "src/docket/migrations/056_no_vote_reason.py",
+      "find": ", 'ruling_undo', 'rematch_undo'));",
+      "replace": ", 'ruling_undo'));",
+      "tests": [
+        "tests/integration/test_056_migration.py"
+      ]
+    },
+    {
+      "label": "migration: the down clears rematch_undo",
+      "file": "src/docket/migrations/056_no_vote_reason.py",
+      "find": "        UPDATE vote_agenda_items SET deactivated_reason = NULL WHERE deactivated_reason = 'rematch_undo';\n",
+      "replace": "",
+      "tests": [
+        "tests/integration/test_056_migration.py"
+      ]
+    },
+    {
+      "label": "migration: the down leaves the links' table alone where 053's column is gone",
+      "file": "src/docket/migrations/056_no_vote_reason.py",
+      "find": "    IF EXISTS (SELECT 1 FROM information_schema.columns\n                WHERE table_schema = current_schema() AND table_name = 'vote_agenda_items'\n                  AND column_name = 'deactivated_reason') THEN\n",
+      "replace": "    IF TRUE THEN\n",
+      "tests": [
+        "tests/integration/test_056_migration.py"
+      ]
+    },
+    {
+      "label": "runbook: the list leaves the twin clips out",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": " --agendas \"$AGENDAS\" --hold-clips \"$RUN/hold-clips.txt\"",
+      "replace": " --agendas \"$AGENDAS\"",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the second run names another save file",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "--save \"$RUN/no-vote-saved-<Y>-again.json\"",
+      "replace": "--save \"$RUN/no-vote-saved-<Y>.json\"",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the dry run comes before the write",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "    venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year <Y> --list \"$RUN/no-vote-<Y>.json\" --expect <M> --save \"$RUN/no-vote-saved-<Y>.json\"\n\nIt prints `would mark=<n>",
+      "replace": "\nIt prints `would mark=<n>",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the check after the last year",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "    venv/bin/python scripts/mark_no_vote_items.py check --city birmingham\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "undo: a value another writer set since is left",
+      "file": "docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql",
+      "find": " AND ai.no_vote_reason = s.no_vote_reason",
+      "replace": "",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "undo: the rows the file names and no other",
+      "file": "docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql",
+      "find": "ai.id = s.id AND ",
+      "replace": "",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    }
+  ]
+}

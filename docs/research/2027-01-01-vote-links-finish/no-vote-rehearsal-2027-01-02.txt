@@ -1,0 +1,153 @@
+The rehearsal of step 8 of docs/runbooks/birmingham-vote-rematch.md (the items whose documents say why no vote was taken; plan birmingham-vote-rematch, M6) on the copy of production, 2027-01-02 (UTC), by the M6 session (Claude), for the year 2026 alone, and the list of every year, read-only.
+
+The copy is docket_pilot_links, loaded on the development machine from the operator's export of production of 2027-01-01T21:02:38Z; its 2026 carries the 16 links M4's rehearsal applied. The step's lines were run as the runbook prints them, <Y> 2026 and <M> the list's `would mark`, from a script that exits unless the database is the copy. Not run: the lines that gather the agendas ($AGENDAS is the development machine's cache of them), and the line that clears the value of an item linked since.
+
+What is left on the copy. Migration 056 was applied to it and stays: the column agenda_items.no_vote_reason, NULL on every row, and its CHECK; the CHECK on vote_agenda_items.deactivated_reason with its eighth value, rematch_undo; and the row 56 of schema_migrations. Every row of agenda_items (but for that column), vote_agenda_items and votes is as it was before, by an md5 over each table's whole rows; the undo alone did not make it so, which the two `differ` lines below show. Each UPDATE of agenda_items fires the table's trigger, which computes search_vector again from the item's words and its search cards, and the copy has no cards (the export leaves them out): six of the twelve vectors lost the cards' words at the apply. The session put those six back from the export's own file in one transaction held to the sum taken before (`rows that differ in any other column: 0`, `put back: 6`, `before the rehearsal ac8ee049c904fb92a187f15f0ccf7e34 now ac8ee049c904fb92a187f15f0ccf7e34`). Production has the cards, so there the trigger gives the same vector.
+
+### the list of every year on the copy, read-only, at commit 5d381df with the code uncommitted (committed as 7e497e3), before the migration; the ten twin clips held
+2008 meetings=46 held=0 items=1701 linked=885 the rematch would link=168 duplicate rows=27 asked=621 would mark=54 (withdrawn=22 deferred=26 referred=3 communication=3) withheld=4
+2009 meetings=43 held=0 items=1897 linked=1001 the rematch would link=217 duplicate rows=25 asked=654 would mark=58 (withdrawn=12 deferred=43 referred=2 hearing=1) withheld=10
+2010 meetings=33 held=2 items=1230 linked=863 the rematch would link=76 duplicate rows=12 asked=279 would mark=51 (withdrawn=11 deferred=24 referred=14 communication=2) withheld=2
+2011 meetings=50 held=1 items=1965 linked=1398 the rematch would link=52 duplicate rows=10 asked=505 would mark=82 (withdrawn=16 deferred=33 referred=26 communication=4 tabled=3) withheld=9
+2012 meetings=50 held=3 items=2163 linked=1633 the rematch would link=49 duplicate rows=9 asked=472 would mark=73 (withdrawn=26 deferred=21 referred=23 communication=3) withheld=3
+2013 meetings=44 held=0 items=2382 linked=1734 the rematch would link=59 duplicate rows=20 asked=569 would mark=135 (withdrawn=23 deferred=54 referred=53 communication=3 hearing=2) withheld=1
+2014 meetings=48 held=0 items=2517 linked=1951 the rematch would link=68 duplicate rows=20 asked=478 would mark=55 (withdrawn=14 deferred=11 referred=28 communication=2) withheld=2
+2015 meetings=50 held=0 items=2336 linked=1611 the rematch would link=78 duplicate rows=16 asked=631 would mark=94 (withdrawn=29 deferred=32 referred=31 communication=2) withheld=4
+2016 meetings=49 held=2 items=3024 linked=2376 the rematch would link=66 duplicate rows=28 asked=554 would mark=102 (withdrawn=32 deferred=24 referred=39 communication=4 held_over=3) withheld=5
+2017 meetings=50 held=0 items=3189 linked=2491 the rematch would link=51 duplicate rows=30 asked=617 would mark=123 (withdrawn=31 deferred=62 referred=18 communication=9 hearing=1 held_over=2) withheld=7
+2018 meetings=47 held=0 items=2959 linked=2674 the rematch would link=49 duplicate rows=9 asked=227 would mark=74 (withdrawn=22 deferred=9 referred=5 communication=37 hearing=1) withheld=2
+2019 meetings=46 held=0 items=2902 linked=2525 the rematch would link=67 duplicate rows=14 asked=296 would mark=106 (withdrawn=63 deferred=5 referred=2 communication=36) withheld=5
+2020 meetings=43 held=2 items=2117 linked=1730 the rematch would link=71 duplicate rows=14 asked=302 would mark=37 (withdrawn=12 deferred=9 referred=2 communication=13 held_over=1) withheld=9
+2021 meetings=43 held=0 items=2101 linked=1872 the rematch would link=52 duplicate rows=7 asked=170 would mark=44 (withdrawn=11 deferred=5 referred=4 communication=19 hearing=1 held_over=4) withheld=6
+2022 meetings=44 held=0 items=2248 linked=2074 the rematch would link=44 duplicate rows=13 asked=117 would mark=33 (withdrawn=6 deferred=3 referred=1 communication=23) withheld=7
+2023 meetings=10 held=0 items=401 linked=378 the rematch would link=8 duplicate rows=1 asked=14 would mark=8 (withdrawn=2 referred=1 communication=5) withheld=1
+2024 meetings=45 held=0 items=1975 linked=1860 the rematch would link=21 duplicate rows=0 asked=94 would mark=29 (withdrawn=22 deferred=3 referred=2 communication=2) withheld=0
+2025 meetings=46 held=0 items=2402 linked=2318 the rematch would link=13 duplicate rows=0 asked=71 would mark=19 (withdrawn=6 deferred=6 referred=3 communication=3 preliminary=1) withheld=3
+2026 meetings=37 held=0 items=2150 linked=2112 the rematch would link=0 duplicate rows=0 asked=38 would mark=12 (withdrawn=9 deferred=1 referred=1 communication=1) withheld=0
+all  meetings=824 held=10 items=41659 linked=33486 the rematch would link=1209 duplicate rows=255 asked=6709 would mark=1189 (withdrawn=369 deferred=371 referred=258 communication=171 presentation=0 hearing=6 tabled=3 held_over=10 preliminary=1 nomination=0 no_action=0) withheld=80
+no value=5520 (no_text=258 no_minutes=2 consent_vote=3118 roll_call=1179 elsewhere=558 nowhere=405)
+
+### the rehearsal
+== commit 7e497e3, 0 files changed; 2027-01-02T02:51:24Z
+== the rows before the migration
+agenda_items 58900 ac8ee049c904fb92a187f15f0ccf7e34
+vote_agenda_items 44465 40078 a0b9ca061ce3af2a9806c1f8eeb786b9
+votes 10520 685700d742a254312951b66e5f1394c0
+== the migration (the deploy applies it on production)
+$ env -u PGOPTIONS venv/bin/python -m docket.migrations.runner
+Applying migration 56: docket.migrations.056_no_vote_reason
+  Applied migration 56
+All migrations applied.
+exit=0
+  [applied] 55: docket.migrations.055_ruling_reasons
+  [applied] 56: docket.migrations.056_no_vote_reason
+exit=0
+== the rows after it
+agenda_items 58900 ac8ee049c904fb92a187f15f0ccf7e34
+vote_agenda_items 44465 40078 a0b9ca061ce3af2a9806c1f8eeb786b9
+votes 10520 685700d742a254312951b66e5f1394c0
+no row changed
+agenda_items_no_vote_reason_check|CHECK ((no_vote_reason = ANY (ARRAY['withdrawn'::text, 'deferred'::text, 'referred'::text, 'communication'::text, 'presentation'::text, 'hearing'::text, 'tabled'::text, 'held_over'::text, 'preliminary'::text, 'nomination'::text, 'no_action'::text])))
+vote_agenda_items_deactivated_reason_check|CHECK ((deactivated_reason = ANY (ARRAY['heading'::text, 'consent_pulled'::text, 'near_cue_rematch'::text, 'number_ruling'::text, 'reread'::text, 'ruling'::text, 'ruling_undo'::text, 'rematch_undo'::text])))
+0
+$ venv/bin/python scripts/hide_heading_links.py check --city birmingham
+city=birmingham votes=10520
+linked=4765 (45.3%)
+no item=23 (procedural=23, off_agenda=0)
+source missing=305
+waiting=5427
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+== step 8, 2026
+10
+$ venv/bin/python scripts/mark_no_vote_items.py list --city birmingham --year 2026 --cache $CACHE --agendas $AGENDAS --hold-clips $RUN/hold-clips.txt --out $RUN/no-vote-2026.json
+item 436 clip 1965 2026-03-24 no. 72: withdrawn (minutes): NOTE: The following matters were withdrawn: | pumps and discharge piping modification as required at Sloss Furnaces located at 20 32nd Street
+item 48 clip 1976 2026-04-28 no. 39: communication (agenda): under COMMUNICATIONS FROM THE CITY CLERK: Pursuant to the provisions of §2-3-27(d) of the General Code of the City of Birmingham, Alabama, the Office of the City Attorney hereby gives notice to the Ci
+item 58980 clip 1983 2026-05-26 no. 1: withdrawn (minutes): NOTE: The following matters were withdrawn:: | A public show cause hearing to consider the matter of revoking the business license(s) issued
+item 60881 clip 2001 2026-07-28 no. 9: withdrawn (minutes): NOTE: The following matters were withdrawn: | ensure connection of persons experiencing homelessness to appropriate resources and to provide
+item 60894 clip 2001 2026-07-28 no. 22: deferred (minutes): THE FOLLOWING MATTER(S) WERE DEFERRED: | equipping, and installation by Culton Holdings LLC, of a manufacturing and warehousing
+item 60971 clip 2003 2026-08-04 no. 1: withdrawn (minutes): NOTE: The following matters were withdrawn: | BIRMINGHAM” (Case No. ZAC2025-00027) to change zone district boundaries from for all
+item 62030 clip 2014 2026-09-29 no. 2: withdrawn (minutes): NOTE: The following matters were withdrawn: | Premise Beer and Wine License to be used at Welcome Mart, 9917 Parkway East Suite A,
+(5 more item lines, of meetings that are not development meetings, left out of this file)
+city=birmingham year=2026 meetings=37 held=0 without agenda text=1 without minutes text=1
+items=2150 linked=2112 the rematch would link=0 duplicate rows=0 asked=38
+withdrawn=9 deferred=1 referred=1 communication=1 presentation=0 hearing=0 tabled=0 held_over=0 preliminary=0 nomination=0 no_action=0
+no value=26 (no_text=2 no_minutes=2 consent_vote=16 roll_call=4 elsewhere=1 nowhere=1) withheld=0
+would mark=12 already marked=0 marked otherwise=0
+list: $RUN/no-vote-2026.json
+nothing written
+exit=0
+M=12
+$ venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year 2026 --list $RUN/no-vote-2026.json --expect 12 --save $RUN/no-vote-saved-2026.json
+would mark=12 expected=12 skipped=0 (no such item=0 has a value=0 has an active link=0 other words=0)
+nothing written; --yes writes
+exit=0
+$ venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year 2026 --list $RUN/no-vote-2026.json --expect 13 --save $RUN/no-vote-saved-2026.json
+refused: --expect 13 where the list has would mark=12; nothing written
+exit=3
+not set
+$ venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year 2026 --list $RUN/no-vote-2026.json --expect 12 --save $RUN/no-vote-saved-2026.json --yes
+would mark=12 expected=12 skipped=0 (no such item=0 has a value=0 has an active link=0 other words=0)
+marked=12 saved=$RUN/no-vote-saved-2026.json
+exit=0
+$ venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year 2026 --list $RUN/no-vote-2026.json --expect 12 --save $RUN/no-vote-saved-2026-again.json --yes
+nothing to do
+exit=0
+before.txt
+hold-clips.txt
+migrated.txt
+no-vote-2026.json
+no-vote-saved-2026.json
+$ venv/bin/python scripts/mark_no_vote_items.py check --city birmingham
+city=birmingham items=58900 with a value=12
+withdrawn=9 deferred=1 referred=1 communication=1 presentation=0 hearing=0 tabled=0 held_over=0 preliminary=0 nomination=0 no_action=0
+a value on an item with an active vote link=0
+check: ok
+exit=0
+items=2150 linked=2112 the rematch would link=0 duplicate rows=0 asked=38
+withdrawn=9 deferred=1 referred=1 communication=1 presentation=0 hearing=0 tabled=0 held_over=0 preliminary=0 nomination=0 no_action=0
+no value=26 (no_text=2 no_minutes=2 consent_vote=16 roll_call=4 elsewhere=1 nowhere=1) withheld=0
+would mark=0 already marked=12 marked otherwise=0
+list: $RUN/no-vote-2026-after.json
+nothing written
+exit=0
+== the rows but for the column
+$RUN/before.txt $RUN/marked.txt differ: char 20, line 1
+an active link to a heading=0
+an active link and a no-item reason=0
+an active link that carries a reason=0
+check: ok
+exit=0
+== the item pages of the marked items of development meetings
+200 436 clip 1965 no. 72 | No vote was taken: the minutes list this item among the matters withdrawn. Read minutes ↗ | ['https://bhamal.granicus.com/MinutesViewer.php?view_id=2&amp;clip_id=1965']
+200 48 clip 1976 no. 39 | No vote is recorded on this item: the agenda lists it as a communication to the council. View the agenda ↗ | ['https://bhamal.granicus.com/AgendaViewer.php?view_id=2&amp;clip_id=1976']
+200 58980 clip 1983 no. 1 | No vote was taken: the minutes list this item among the matters withdrawn. Read minutes ↗ | ['https://bhamal.granicus.com/MinutesViewer.php?view_id=2&amp;clip_id=1983']
+200 60881 clip 2001 no. 9 | No vote was taken: the minutes list this item among the matters withdrawn. Read minutes ↗ | ['https://bhamal.granicus.com/MinutesViewer.php?view_id=2&amp;clip_id=2001']
+200 60894 clip 2001 no. 22 | No roll call is recorded on this item: the minutes list it among the matters deferred. Read minutes ↗ | ['https://bhamal.granicus.com/MinutesViewer.php?view_id=2&amp;clip_id=2001']
+200 60971 clip 2003 no. 1 | No vote was taken: the minutes list this item among the matters withdrawn. Read minutes ↗ | ['https://bhamal.granicus.com/MinutesViewer.php?view_id=2&amp;clip_id=2003']
+200 62030 clip 2014 no. 2 | No vote was taken: the minutes list this item among the matters withdrawn. Read minutes ↗ | ['https://bhamal.granicus.com/MinutesViewer.php?view_id=2&amp;clip_id=2014']
+== the undo
+$ psql "$DATABASE_URL" -v save=$RUN/no-vote-saved-2026.json -f docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql
+UPDATE 12
+exit=0
+$ psql "$DATABASE_URL" -v save=$RUN/no-vote-saved-2026.json -f docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql
+UPDATE 0
+exit=0
+$ venv/bin/python scripts/mark_no_vote_items.py check --city birmingham
+city=birmingham items=58900 with a value=0
+withdrawn=0 deferred=0 referred=0 communication=0 presentation=0 hearing=0 tabled=0 held_over=0 preliminary=0 nomination=0 no_action=0
+a value on an item with an active vote link=0
+check: ok
+exit=0
+no value=26 (no_text=2 no_minutes=2 consent_vote=16 roll_call=4 elsewhere=1 nowhere=1) withheld=0
+would mark=12 already marked=0 marked otherwise=0
+list: $RUN/no-vote-2026-undone.json
+nothing written
+exit=0
+the list is the one before the apply, byte for byte
+$RUN/before.txt $RUN/undone.txt differ: char 20, line 1
+0
+== 2027-01-02T02:52:03Z
