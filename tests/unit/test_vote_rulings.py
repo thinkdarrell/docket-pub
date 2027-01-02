@@ -577,3 +577,82 @@ def test_read_rulings_reads_consent_item_lines_several_per_vote_beside_one_item_
         path.write_text(bad, encoding="utf-8")
         with pytest.raises(ValueError, match=why):
             s.read_rulings(path)
+
+
+# --- the conventions hash a rulings file names (M5, tooling: the third entry) -----------------------
+
+HASH_ONE = "9f85b31ea471a04cd78bdf589882dc137a8c66c76c9852474f561ac73b6d6750"
+HASH_TWO = "8bfad09f113eaa939a7c990fe2ae4fe8b033eeb9a0acd947f1b81aa67463ba02"
+UNDER = "differed, under `docs/research/2027-01-01-vote-links-finish/conventions.txt` "
+THEN = " This file was written by `scripts/vote_rulings.py file` on "
+
+
+@pytest.fixture
+def live_hash(tmp_path, monkeypatch):
+    """The hash of the live conventions file, which here is one the test writes: the repository's own is
+    revised between batches, so its hash may come to be either of the two above."""
+    path = tmp_path / "conventions.txt"
+    path.write_text("the conventions as they stand at writing\n", encoding="utf-8")
+    monkeypatch.setattr(_service(), "CONVENTIONS", path)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_the_head_names_the_conventions_hash_it_is_given_and_not_the_live_files(readings, live_hash):
+    s = _service()
+    tmp_path = readings[0]
+    merged = _merged(tmp_path / "merged.tsv", s, readings)
+    out = tmp_path / "2024.md"
+    s.write_rulings_file(merged, out, held=False, conventions_sha256=[HASH_ONE])
+    text = out.read_text(encoding="utf-8")
+    assert f"{UNDER}at sha256 `{HASH_ONE}`.{THEN}" in text
+    assert live_hash not in text and "as the file stands" not in text and "in force when each began" not in text
+
+
+def test_the_head_names_every_conventions_hash_given_in_order_and_says_each_batch_had_the_text_in_force(readings):
+    s = _service()
+    tmp_path = readings[0]
+    merged = _merged(tmp_path / "merged.tsv", s, readings)
+    out = tmp_path / "2024.md"
+    s.write_rulings_file(merged, out, held=False, conventions_sha256=[HASH_ONE, HASH_TWO])
+    text = out.read_text(encoding="utf-8")
+    assert (f"{UNDER}at sha256 `{HASH_ONE}`, `{HASH_TWO}` (the batches were read under the text in force when each "
+            f"began).{THEN}") in text
+    s.write_rulings_file(merged, out, held=False, conventions_sha256=[HASH_TWO, HASH_ONE])
+    assert f"at sha256 `{HASH_TWO}`, `{HASH_ONE}` (" in out.read_text(encoding="utf-8")
+
+
+def test_the_head_with_no_conventions_hash_given_names_the_live_files_and_says_so(readings, live_hash):
+    s = _service()
+    tmp_path = readings[0]
+    merged = _merged(tmp_path / "merged.tsv", s, readings)
+    out = tmp_path / "2024.md"
+    s.write_rulings_file(merged, out, held=False)
+    text = out.read_text(encoding="utf-8")
+    assert f"{UNDER}(sha256 `{live_hash}`, as the file stands when this file was written).{THEN}" in text
+    assert "at sha256" not in text
+
+
+def test_the_script_takes_conventions_sha256_and_exits_2_on_a_malformed_digest_writing_nothing(readings, capsys):
+    from scripts.vote_rulings import main
+
+    s = _service()
+    tmp_path = readings[0]
+    merged = _merged(tmp_path / "merged.tsv", s, readings)
+    out = tmp_path / "2024.md"
+    args = ["file", "--merged", str(merged), "--out", str(out), "--conventions-sha256"]
+    for bad, named in (
+        (HASH_ONE[:8], HASH_ONE[:8]),                          # a prefix, as the plan's prose shortens one
+        (HASH_ONE + "0", HASH_ONE + "0"),
+        ("z" + HASH_ONE[1:], "z" + HASH_ONE[1:]),
+        (HASH_ONE.upper(), HASH_ONE.upper()),
+        (f"{HASH_ONE},{HASH_TWO[:63]}", HASH_TWO[:63]),        # the second of two
+        (f"{HASH_ONE},", ""),
+        ("", ""),
+    ):
+        assert main([*args, bad]) == 2
+        said = capsys.readouterr()
+        assert f"the conventions sha256 {named!r} is not a full digest (64 lower-case hex digits)" in said.err
+        assert said.out == "" and not out.exists()
+    assert main([*args, f"{HASH_ONE},{HASH_TWO}"]) == 0
+    assert capsys.readouterr().out.startswith(f"wrote {out}: lines=3 ")
+    assert f"at sha256 `{HASH_ONE}`, `{HASH_TWO}` (the batches" in out.read_text(encoding="utf-8")
