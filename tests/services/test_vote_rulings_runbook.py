@@ -126,8 +126,7 @@ def test_the_runbooks_command_lines_run_as_written(operator):
     migrations, cache, check, figures_line = _commands("Step 1.")
     assert migrations.startswith("env -u PGOPTIONS ") and check == CHECK_BEFORE_LINE
     applied = sh(migrations, writes=True)
-    assert len(applied) == 3 and all("[applied]" in line for line in applied)
-    assert [name for line in applied for name in ("054", "055", "056") if name in line] == ["054", "055", "056"]
+    assert [re.match(r"\s*\[applied\] (\d+): ", line).group(1) for line in applied] == ["54", "55", "56"]
     assert sh(cache) == ["1"]
     assert sh(check) == ["exit=0"]
     assert sh(figures_line) == ["linked=3 (60.0%)", "no item=0 (procedural=0, off_agenda=0)", "waiting=2",
