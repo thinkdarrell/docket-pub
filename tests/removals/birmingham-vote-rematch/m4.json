@@ -1,0 +1,142 @@
+{
+  "tests": [
+    "tests/services/test_vote_rematch_runbook.py"
+  ],
+  "removals": [
+    {
+      "label": "runbook: the writing line is held to the dry run's count (--expect <N>)",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "    venv/bin/python scripts/rematch_vote_passages.py --city birmingham --plan \"$RUN/plan-<Y>.json\" --apply --save \"$RUN/saved-<Y>.json\" --expect <N>\n",
+      "replace": "    venv/bin/python scripts/rematch_vote_passages.py --city birmingham --plan \"$RUN/plan-<Y>.json\" --apply --save \"$RUN/saved-<Y>.json\"\n",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the writing line reads the plan file the operator read (--plan), and does not compute again",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "    venv/bin/python scripts/rematch_vote_passages.py --city birmingham --plan \"$RUN/plan-<Y>.json\" --apply --save \"$RUN/saved-<Y>.json\" --expect <N>\n",
+      "replace": "    venv/bin/python scripts/rematch_vote_passages.py --city birmingham --cache \"$CACHE\" --year <Y> --apply --save \"$RUN/saved-<Y>.json\" --expect <N>\n",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the dry run holds the twin clips out (--hold-clips)",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": " --hold-clips \"$RUN/hold-clips.txt\" --out \"$RUN/plan-<Y>.json\"",
+      "replace": " --out \"$RUN/plan-<Y>.json\"",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the second run names another save file",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "--save \"$RUN/saved-<Y>-again.json\"",
+      "replace": "--save \"$RUN/saved-<Y>.json\"",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the check before is by year",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "    venv/bin/python scripts/hide_heading_links.py check --city birmingham --by-year\n\nRead only. The check puts",
+      "replace": "    venv/bin/python scripts/hide_heading_links.py check --city birmingham\n\nRead only. The check puts",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the dry run writes the queue (--queue)",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": " --queue \"$RUN/queue\" --figures \"$RUN/figures-<Y>.txt\"",
+      "replace": " --figures \"$RUN/figures-<Y>.txt\"",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the hold file holds all ten twin clips",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "\\n576\\n511\\n' > \"$RUN/hold-clips.txt\"",
+      "replace": "\\n576\\n' > \"$RUN/hold-clips.txt\"",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the morning after runs the matching by hand as the canary",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "    venv/bin/python scripts/run_vote_matching.py\n",
+      "replace": "",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "runbook: the undo statement is quoted word for word",
+      "file": "docs/runbooks/birmingham-vote-rematch.md",
+      "find": "    UPDATE vote_agenda_items vai SET is_active = FALSE, deactivated_reason = 'rematch_undo', updated_at = NOW() FROM json_populate_recordset(NULL::vote_agenda_items, :'rows'::json) AS s WHERE vai.vote_id = s.vote_id AND vai.agenda_item_id = s.agenda_item_id AND vai.is_active AND NOT vai.is_manual;\n",
+      "replace": "    UPDATE vote_agenda_items vai SET is_active = FALSE, deactivated_reason = 'rematch_undo', updated_at = NOW() FROM json_populate_recordset(NULL::vote_agenda_items, :'rows'::json) AS s WHERE vai.vote_id = s.vote_id AND vai.agenda_item_id = s.agenda_item_id AND vai.is_active;\n",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "undo: a row is reached only while it is active (a second run prints UPDATE 0)",
+      "file": "docs/runbooks/birmingham-vote-rematch-undo.sql",
+      "find": " AND vai.is_active AND NOT vai.is_manual;",
+      "replace": " AND NOT vai.is_manual;",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "undo: a link locked as manual since is left",
+      "file": "docs/runbooks/birmingham-vote-rematch-undo.sql",
+      "find": " AND NOT vai.is_manual;",
+      "replace": ";",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "undo: the reason written is rematch_undo, which migration 056 adds to the CHECK",
+      "file": "docs/runbooks/birmingham-vote-rematch-undo.sql",
+      "find": "deactivated_reason = 'rematch_undo'",
+      "replace": "deactivated_reason = 'ruling_undo'",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "undo: the link is hidden (is_active FALSE), not only given a reason",
+      "file": "docs/runbooks/birmingham-vote-rematch-undo.sql",
+      "find": "SET is_active = FALSE, deactivated_reason",
+      "replace": "SET deactivated_reason",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "undo: only the pairs the save file names are reached, not every link of the votes",
+      "file": "docs/runbooks/birmingham-vote-rematch-undo.sql",
+      "find": "vai.vote_id = s.vote_id AND vai.agenda_item_id = s.agenda_item_id",
+      "replace": "vai.vote_id = s.vote_id",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    },
+    {
+      "label": "undo: the rows are read from the save file's rows",
+      "file": "docs/runbooks/birmingham-vote-rematch-undo.sql",
+      "find": "`jq -c '.rows' :'save'`",
+      "replace": "`jq -c '.meetings' :'save'`",
+      "tests": [
+        "tests/services/test_vote_rematch_runbook.py"
+      ]
+    }
+  ]
+}

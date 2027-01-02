@@ -34,6 +34,7 @@ from docket.db import db_cursor
 from tests.services.test_vote_passage_rematch import (  # noqa: F401  (seeded is a fixture)
     CASE_ITEM,
     CASE_VOTE,
+    OTHER_ITEM,
     SLUG,
     _link_count,
     _links_of,
@@ -133,7 +134,8 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
     nothing to do, the dry run after with nothing new, the check after, the matching by hand and the
     check again, and then the undo from the save file: refused before migration 056, then, with the
     reason the migration adds, every row but the one locked as manual meanwhile, after which the
-    dry run lists those votes `unlinked hidden_pair` and the undo a second time changes nothing."""
+    dry run lists the votes whose every pair is now hidden `unlinked hidden_pair` and the undo a second
+    time changes nothing."""
     from scripts.hide_heading_links import main as check_main
     from scripts.rematch_vote_passages import main, read_hold_clips
 
@@ -244,14 +246,19 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
 
     # The undo, from the save file. Before migration 056 the CHECK refuses the reason and nothing
     # changes; with the reason the migration adds, every saved row but the one the operator locked as
-    # manual meanwhile is hidden, the check is clean, the dry run lists those votes unlinked
-    # hidden_pair, and the undo a second time changes nothing.
+    # manual meanwhile is hidden (a link another writer made on one of the votes is not a saved pair
+    # and is left), the check is clean, the dry run lists the votes whose every pair is now hidden
+    # unlinked hidden_pair, and the undo a second time changes nothing.
     constraint = _constraint()
     assert "'rematch_undo'" not in constraint
     monkeypatch.delenv("PGOPTIONS")
     with db_cursor() as cur:
         cur.execute("UPDATE vote_agenda_items SET is_manual = TRUE WHERE vote_id = %s AND agenda_item_id = %s",
                     (s["votes"][CASE_VOTE], s["items"][CASE_ITEM]))
+        cur.execute("""INSERT INTO vote_agenda_items (vote_id, agenda_item_id, association_type, match_method,
+                                                     match_confidence, provisional, is_manual, is_active)
+                       VALUES (%s, %s, 'explicit', 'text_similarity', 0.75, FALSE, FALSE, TRUE)""",
+                    (s["votes"][12], s["items"][OTHER_ITEM]))
     with pytest.raises(psycopg2.errors.CheckViolation):
         _undo(save_path)
     assert all(row["is_active"] for row in _active_rows(save_path))
@@ -259,7 +266,7 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
         _set_constraint(constraint.replace("'ruling_undo'", "'ruling_undo', 'rematch_undo'"))
         assert _undo(save_path) == ROWS_980 - 1
         rows = _active_rows(save_path)
-        assert len(rows) == ROWS_980 and _link_count() == before + ROWS_980
+        assert len(rows) == ROWS_980 and _link_count() == before + ROWS_980 + 1
         (kept,) = [row for row in rows if row["is_manual"]]
         assert (kept["vote_id"], kept["is_active"], kept["deactivated_reason"]) == (s["votes"][CASE_VOTE], True, None)
         assert all(not row["is_active"] and row["deactivated_reason"] == "rematch_undo"
@@ -268,14 +275,17 @@ def test_the_runbooks_command_lines_run_as_written(seeded, tmp_path, capsys, mon
         monkeypatch.setenv("PGOPTIONS", READ_ONLY)
         status, checked_undone = run(check_after)
         assert status == 0 and checked_undone[-1] == "check: ok"
-        assert "linked=3 (11.5%)" in checked_undone and "an active link that carries a reason=0" in checked_undone
+        assert "linked=4 (15.4%)" in checked_undone and "an active link that carries a reason=0" in checked_undone
         status, out = run(dry_run)
         assert status == 0 and out[-1] == "nothing written"
-        assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=3 no_item_ruled=1 "
+        assert out[0].startswith(f"year={YEAR_980} meetings=1 read=1 votes=22 linked_before=4 no_item_ruled=1 "
                                  "new_link=0 (consent_section=0 case_number=0 text=0) confirmed=2 ")
-        # The five votes undone, and the vote whose only pair was seeded hidden.
-        assert " hidden_pair=6" in out[0]
+        # Four of the five votes undone have no active pair left, and join the vote whose only pair was
+        # seeded hidden; the fifth keeps the other writer's link and reads contradicted.
+        assert " contradicted=2 " in out[0] and " hidden_pair=5" in out[0]
         assert [link["is_manual"] for link in _links_of(s["votes"][CASE_VOTE])] == [True]
+        assert sorted((link["match_method"], link["is_active"]) for link in _links_of(s["votes"][12])) == [
+            ("passage_text", False), ("text_similarity", True)]
     finally:
         monkeypatch.delenv("PGOPTIONS", raising=False)
         with db_cursor() as cur:
