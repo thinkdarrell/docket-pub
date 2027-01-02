@@ -48,6 +48,7 @@ class AgendaItem:
     data_quality: str | None = None
     data_debt_priority: str | None = None
     processing_status: str | None = None
+    no_vote_reason: str | None = None   # why no vote was taken, where the city's documents say it (models/no_vote.py)
     ai_extraction_version: int | None = None  # Stage 1 (extraction)
     ai_rewrite_version: int | None = None     # Stage 2 (Smart Brevity rewrite)
     ai_rewrite_voice: str | None = None       # 'upcoming' | 'completed' | NULL (legacy)
@@ -141,6 +142,7 @@ class AgendaItem:
             data_quality=row.get("data_quality"),
             data_debt_priority=row.get("data_debt_priority"),
             processing_status=row.get("processing_status"),
+            no_vote_reason=row.get("no_vote_reason"),
             ai_extraction_version=row.get("ai_extraction_version"),
             ai_rewrite_version=row.get("ai_rewrite_version"),
             ai_rewrite_voice=row.get("ai_rewrite_voice"),

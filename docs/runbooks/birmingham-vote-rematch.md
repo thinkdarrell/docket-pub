@@ -126,6 +126,61 @@ The matching prints `Matched across <m> meetings:` and three counts, and may lin
 
 Write under Record what each step printed, with the date, and the sum of the `votes=` and `written=` figures. In `docs/DEBT.md`, rewrite row `D276` to what is left once production holds the links, and rows `D275` and `D291` to say the rematch has run and the pauses stay until the daily path is designed on the rulings plan's gold set (the plan's Decision Log); in `docs/specs/votes.md` replace the sentence of "The rematch" that says nothing has run on production; in `GOALS.md`, Known unknowns, write step 5's `linked` figure and its date beside the baseline.
 
+## Step 8. The items whose documents say why no vote was taken: the list, the mark, the check
+
+Step 6 of the outline, and the last thing done here, after steps 3 to 6 for every year: an item the rematch will still link is left out of the list, but a wrong order means a second run. What is written is `agenda_items.no_vote_reason`, one of eleven values (`withdrawn`, `deferred`, `referred`, `communication`, `presentation`, `hearing`, `tabled`, `held_over`, `preliminary`, `nomination`, `no_action`), on an item with no vote link of which the city's agenda or its minutes say in words why no vote was taken; the item's page then prints one sentence ("No vote was taken: the agenda marks this item withdrawn.") with a link to the document that says it. The rules are `docs/specs/votes.md`, "Why an item has no vote", and the reasons for them decision `0184`.
+
+What gets no value, and why this is not a count of the items without votes. Most items with no linked vote were voted on. On the copy 6,964 items of 824 meetings have no link and would get none from the rematch; 1,189 of them get a value here. 2,877 are items the agenda does not mark consent that the minutes print inside the consent agenda's vote (the council took them up with it), 182 are marked consent items there, 1,076 stand in another roll call, and 255 are second rows of a linked number: a vote was taken and the link is missing, which is the business of plan `birmingham-vote-rulings` and of a later rule of the matcher, and never a value of this column. Of the rest the documents say nothing that names the item (258 hold no text; 405 are nowhere in the minutes, most under the clerk's blanket `ALL OTHER MATTERS WENT OVER`), or the minutes print it with no heading over it. None of these may be marked by hand either: "no vote found" is no value. The list counts each kind on its `no value=` line.
+
+The agendas' texts come first, once. The section an item stands under is read from the agenda's text, `<clip>.txt`, and no one directory of the Legion holds every year's, so they are gathered under `$RUN` and the meetings since the last fetch are asked of the city, one request every two seconds:
+
+    export AGENDAS="$RUN/agendas"
+    mkdir -p "$AGENDAS"
+    cp --update=none /home/thinkdarrell/docket-pub-runs/item-text/agendas/*.txt data/archived_agendas/text-backfill/*.txt "$AGENDAS"/
+    venv/bin/python scripts/match_agenda_text.py fetch --city birmingham --since 2024-01-01 --until 2026-12-31 --cache "$AGENDAS"
+
+The fetch ends `fetched=<n> seeded=0 cached=<n> skipped=<n>`; `skipped` are the meetings with no agenda on the city's site. A meeting whose agenda is not in the directory is still listed, by its marks and its minutes, and counted `without agenda text`. (Three cached agendas are another meeting's file, clips 256, 243 and 1422; on the copy no item of those meetings gets a value from it.)
+
+Then, for each year `<Y>` from 2008 to 2026, with `PGOPTIONS` set as the whole terminal has it, the list:
+
+    venv/bin/python scripts/mark_no_vote_items.py list --city birmingham --year <Y> --cache "$CACHE" --agendas "$AGENDAS" --hold-clips "$RUN/hold-clips.txt" --out "$RUN/no-vote-<Y>.json"
+
+It prints one line an item, `item <id> clip <clip> <date> no. <printed number>: <value> (agenda|minutes): <the document's own words>`, and then
+
+    city=birmingham year=<Y> meetings=<m> held=<h> without agenda text=<n> without minutes text=<n>
+    items=<n> linked=<n> the rematch would link=<n> duplicate rows=<n> asked=<n>
+    withdrawn=<n> deferred=<n> referred=<n> communication=<n> presentation=<n> hearing=<n> tabled=<n> held_over=<n> preliminary=<n> nomination=<n> no_action=<n>
+    no value=<n> (no_text=<n> no_minutes=<n> consent_vote=<n> roll_call=<n> elsewhere=<n> nowhere=<n>) withheld=<n>
+    would mark=<M> already marked=<n> marked otherwise=<n>
+    list: $RUN/no-vote-<Y>.json
+    nothing written
+
+and exits 0. Read the item lines: each must be a sentence the quoted words bear out, and that is the whole check, since the list is short (12 lines for 2026 on the copy, 135 for 2013, the longest). `the rematch would link` is 0 after step 4 wrote the year; any other figure says step 4 is not done for it. `withheld` counts items a rule gave a value and a roll call in the minutes took back: an item listed as referred or tabled, and adopted the same day. The copy's `would mark` by year, before the rematch's apply of any year but 2026: 54 (2008), 58, 51, 82, 73, 135 (2013), 55, 94, 102, 123 (2017), 74, 106, 37 (2020), 44, 33, 8, 29, 19, 12 (2026), 1,189 in all: `deferred` 371, `withdrawn` 369, `referred` 258, `communication` 171, `held_over` 10, `hearing` 6, `tabled` 3, `preliminary` 1, and none of `presentation`, `nomination` or `no_action`.
+
+The dry run of the write, `<M>` the list's `would mark`:
+
+    venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year <Y> --list "$RUN/no-vote-<Y>.json" --expect <M> --save "$RUN/no-vote-saved-<Y>.json"
+
+It prints `would mark=<n> expected=<M> skipped=<n> (no such item=<n> has a value=<n> has an active link=<n> other words=<n>)` and `nothing written; --yes writes`, exit 0. Then the writing line, and the same line a second time with another save file's name, with `PGOPTIONS` unset for the two:
+
+    unset PGOPTIONS
+    echo "${PGOPTIONS:-not set}"
+    venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year <Y> --list "$RUN/no-vote-<Y>.json" --expect <M> --save "$RUN/no-vote-saved-<Y>.json" --yes
+    venv/bin/python scripts/mark_no_vote_items.py apply --city birmingham --year <Y> --list "$RUN/no-vote-<Y>.json" --expect <M> --save "$RUN/no-vote-saved-<Y>-again.json" --yes
+    export PGOPTIONS='-c default_transaction_read_only=on'
+
+The write ends `marked=<n> saved=$RUN/no-vote-saved-<Y>.json`, `<n>` being `<M>` less any `skipped`; the second run prints `nothing to do`, exit 0, and makes no file. The apply reads the list's file and computes nothing again, so what is written is what was read. In one transaction it locks the listed rows, passes over one that has gained a link or a value or whose title or description has changed since the list (`skipped`), saves the rest to the save file, and runs one UPDATE of one column that repeats every condition. What makes the operator stop: `refused: --expect <M> where the list has would mark=<n>; nothing written` (exit 3: take the figure from the list again); `refused: <r> rows would change where <n> were to be marked; rolled back` (exit 3, nothing kept, no save file); a traceback ending `cannot execute SELECT FOR UPDATE in a read-only transaction` (`PGOPTIONS` was still set; nothing was written and no file made); a `skipped` above 0 with `other words`, which says the items were rewritten since the list: list the year again.
+
+After the last year, the check, which reads only:
+
+    venv/bin/python scripts/mark_no_vote_items.py check --city birmingham
+
+It prints `city=birmingham items=<n> with a value=<n>` (the sum of the `marked=` figures), the count of each value, `a value on an item with an active vote link=0` and `check: ok`, exit 0. `check: FAILED` (exit 4) names each item that has a value and, since it was given, an active vote link: a ruling or the daily matching has linked a vote to it. Its page prints the vote and not the value, so no reader is misled; run the check again after each year of plan `birmingham-vote-rulings` is applied, read such an item, and where the link is right clear its value, with `PGOPTIONS` unset for the line:
+
+    psql "$DATABASE_URL" -c "UPDATE agenda_items ai SET no_vote_reason = NULL WHERE ai.id = <item id> AND EXISTS (SELECT 1 FROM vote_agenda_items vai WHERE vai.agenda_item_id = ai.id AND vai.is_active);"
+
+Nothing of the daily path writes this column (`D300`): a meeting ingested after these lists has no values until its year is listed again, which is the same lines, and an item already marked is `already marked` and is not written again. Record the nineteen `marked=` figures and the check's lines under Record, and in `docs/specs/votes.md` replace the sentence of "Why an item has no vote" that says nothing is written on production.
+
 ## Undo
 
 Each year's apply saved the rows it was about to insert to `$RUN/saved-<Y>.json`: a JSON object `{"slug": "birmingham", "expect": <N>, "reader": "vote_passage/2", "rows": [{"vote_id", "agenda_item_id", "match_method"}, ...]}`, one entry per link row. The undo of a year hides those links, with the reason `rematch_undo`, in one statement run from that file, in the committed file `docs/runbooks/birmingham-vote-rematch-undo.sql`, with `PGOPTIONS` unset; it needs migration 056 (step 2), which adds `rematch_undo` to the CHECK on `vote_agenda_items.deactivated_reason`, and before that migration is applied it is refused whole (`ERROR:  new row for relation "vote_agenda_items" violates check constraint "vote_agenda_items_deactivated_reason_check"`) and changes no row:
@@ -139,6 +194,18 @@ The file's first line reads the rows of the save file into a `psql` variable thr
     UPDATE vote_agenda_items vai SET is_active = FALSE, deactivated_reason = 'rematch_undo', updated_at = NOW() FROM json_populate_recordset(NULL::vote_agenda_items, :'rows'::json) AS s WHERE vai.vote_id = s.vote_id AND vai.agenda_item_id = s.agenda_item_id AND vai.is_active AND NOT vai.is_manual;
 
 It prints `UPDATE <n>`, n the number of rows the file names that are active and not manual, which after the apply is every row it wrote (`<rows>`) and none that a refused meeting left unwritten; run a second time it prints `UPDATE 0`. A link the operator has locked as manual since is left as it is, no row is deleted, and no row of another vote than the file names is touched. After it the check of step 5 reads as before the apply (the hidden rows carry a reason and are not active, which is no fault), and the year's dry run (step 3) lists each of those votes `unlinked`, reason `hidden_pair`, and plans it again for nothing: a hidden link is left as its writer left it (decision `0162`), so the rematch does not write the pair a second time. To have the rematch plan those votes again, the hidden rows must go, which is a DELETE of the rows the file names whose `deactivated_reason` is `rematch_undo` (no table refers to a row of `vote_agenda_items`, so nothing points at them); that statement is not given here, because the undo is the UPDATE, and the DELETE is a decision taken when the rematch is wanted again. For one vote, run the statement with `AND vai.vote_id = <id>` added, from a copy of the file. The undo of every year is the same line once per save file.
+
+Step 8 has an undo of its own, one year at a time from the save file its apply wrote, in the committed file `docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql`, with `PGOPTIONS` unset:
+
+    unset PGOPTIONS
+    psql "$DATABASE_URL" -v save="$RUN/no-vote-saved-<Y>.json" -f docs/runbooks/birmingham-vote-rematch-no-vote-undo.sql
+    export PGOPTIONS='-c default_transaction_read_only=on'
+
+Its statement is, in full,
+
+    UPDATE agenda_items ai SET no_vote_reason = NULL FROM json_populate_recordset(NULL::agenda_items, :'rows'::json) AS s WHERE ai.id = s.id AND ai.no_vote_reason = s.no_vote_reason;
+
+It prints `UPDATE <n>`, the rows the file names that still hold the value the file gives them, and `UPDATE 0` the second time. The apply writes only where the column was NULL, so NULL is what each row held before. After it the year's list reads as it did before the apply.
 
 ## What a session ran
 
@@ -167,3 +234,5 @@ Step 5. Not yet run.
 Step 6. Not yet run.
 
 Step 7. Not yet run.
+
+Step 8. Not yet run.

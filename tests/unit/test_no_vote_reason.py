@@ -69,7 +69,15 @@ def test_a_mark_is_the_clerks_word_on_the_item_and_not_the_items_own(title, desc
     from docket.models.no_vote import agenda_mark
 
     mark = agenda_mark(title, description)
-    assert mark == (None if value is None else (value, title))
+    assert mark == (None if value is None else (value, title if title != "ITEM 7." else description))
+
+
+def test_a_mark_at_the_foot_of_a_long_text_is_quoted_with_what_stands_around_it():
+    from docket.models.no_vote import agenda_mark
+
+    foot = "x" * 300 + " by the Mayor.** WITHDRAWN PER THE MAYOR " + "y" * 300
+    value, words = agenda_mark("ITEM 7.", foot)
+    assert value == "withdrawn" and "WITHDRAWN PER THE MAYOR" in words and len(words) == 169 and words in foot
 
 
 # --- the item page's sentence -----------------------------------------------------------------------

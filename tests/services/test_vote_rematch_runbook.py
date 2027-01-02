@@ -322,7 +322,7 @@ def test_step_8s_command_lines_run_as_written(no_vote_seeded, tmp_path, capsys, 
     status, out = run(listing)
     assert status == 0 and out[-1] == "nothing written"
     (would,) = [line for line in out if line.startswith("would mark=")]
-    figures["<M>"] = would.split(" ")[0].removeprefix("would mark=")
+    figures["<M>"] = would.removeprefix("would mark=").split(" ")[0]
     assert figures["<M>"] == str(2 * len(VALUES) + 3)
     status, out = run(dry_run)
     assert status == 0 and out[-1] == "nothing written; --yes writes" and _marked() == {}
