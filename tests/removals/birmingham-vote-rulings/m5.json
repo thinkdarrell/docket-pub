@@ -124,6 +124,150 @@
       "file": "scripts/vote_rulings.py",
       "find": "    if args.queue is not None:\n        listed = vote_rulings.listed_path(args.run, args.year, args.split)\n        listed.write_text(vote_rulings.listed_text(planned), encoding=\"utf-8\")\n        print(f\"listed={listed} rows={len(planned['listed'])}\")\n",
       "replace": "    if False:\n        listed = vote_rulings.listed_path(args.run, args.year, args.split)\n        listed.write_text(vote_rulings.listed_text(planned), encoding=\"utf-8\")\n        print(f\"listed={listed} rows={len(planned['listed'])}\")\n"
+    },
+    {
+      "label": "tooling: build_sheet writes the stored items' file for every meeting of the sheet",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    write_items_texts(cache, planned)\n    return sheet, table\n",
+      "replace": "    return sheet, table\n"
+    },
+    {
+      "label": "tooling: items_text opens each block with ITEM <N>",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        lines = [f\"ITEM {group['printed_number']}\"]\n",
+      "replace": "        lines = []\n"
+    },
+    {
+      "label": "tooling: items_text prints the description beside the title",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            for text in (row.get(\"title\"), row.get(\"description\")):\n",
+      "replace": "            for text in (row.get(\"title\"),):\n"
+    },
+    {
+      "label": "tooling: items_text puts a blank line between blocks",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    return \"\\n\".join(blocks)\n",
+      "replace": "    return \"\".join(blocks)\n"
+    },
+    {
+      "label": "tooling: items_of keeps each stored row's title and description",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        group[\"stored\"].append({\"title\": row[\"title\"], \"description\": row[\"description\"]})\n",
+      "replace": "        pass\n"
+    },
+    {
+      "label": "tooling: the table's clips are distinct",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if len(cells) > at and cells[at] and cells[at] not in clips:\n",
+      "replace": "        if len(cells) > at and cells[at]:\n"
+    },
+    {
+      "label": "tooling: a clip of the table with no meeting is named",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            \"no_meeting\": [clip for clip in clips if clip not in found]}\n",
+      "replace": "            \"no_meeting\": []}\n"
+    },
+    {
+      "label": "tooling: the page reads a named batch's readings directory",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if not batch_dir.is_dir() or name == SET_ASIDE or not _BATCH_NAME_RE.fullmatch(name):\n",
+      "replace": "            if not batch_dir.is_dir() or not name.isdigit():\n"
+    },
+    {
+      "label": "tooling: the page never reads set-aside",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            if not batch_dir.is_dir() or name == SET_ASIDE or not _BATCH_NAME_RE.fullmatch(name):\n",
+      "replace": "            if not batch_dir.is_dir() or not _BATCH_NAME_RE.fullmatch(name):\n"
+    },
+    {
+      "label": "tooling: the page puts the years before the named batches",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    return (1, 0, year) if isinstance(year, str) else (0, -year, \"\")\n",
+      "replace": "    return (0, 0, year) if isinstance(year, str) else (1, -year, \"\")\n"
+    },
+    {
+      "label": "tooling: merge takes the rows A or B read",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "    rows_read = sorted(set(read_a) | set(read_b))\n",
+      "replace": "    rows_read = sorted(set(read_a) & set(read_b))\n"
+    },
+    {
+      "label": "tooling: a row only one reader wrote differs",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "              if n not in read_a or n not in read_b or _said(read_a[n][\"answer\"]) != _said(read_b[n][\"answer\"])]\n",
+      "replace": "              if n in read_a and n in read_b and _said(read_a[n][\"answer\"]) != _said(read_b[n][\"answer\"])]\n"
+    },
+    {
+      "label": "tooling: the missing side of such a row is empty",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        row.update(differs=\"no\", a=_said(own_a[\"answer\"]) if own_a else \"\", b=_said(own_b[\"answer\"]) if own_b else \"\",\n",
+      "replace": "        row.update(differs=\"no\", a=_said(own_a[\"answer\"]) if own_a else \"none\", b=_said(own_b[\"answer\"]) if own_b else \"none\",\n"
+    },
+    {
+      "label": "tooling: the note of such a row says (no reading) for the missing side",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "            note = f\"readers differed: A {row['a'] or '(no reading)'}, B {row['b'] or '(no reading)'}\"\n",
+      "replace": "            note = f\"readers differed: A {row['a']}, B {row['b']}\"\n"
+    },
+    {
+      "label": "tooling: C's row is checked against the file that holds it",
+      "file": "src/docket/services/vote_rulings.py",
+      "find": "        if any(held_by[column] != read_c[n][column] for column in same_row):\n            raise ValueError(f\"row {n} is not the same row in {name} and in C\")\n",
+      "replace": "        pass\n"
+    },
+    {
+      "label": "tooling: the script's sheet writes the stored items' files",
+      "file": "scripts/vote_rulings.py",
+      "find": "    texts = vote_rulings.write_items_texts(cache, planned)\n",
+      "replace": "    texts = []\n"
+    },
+    {
+      "label": "tooling: agendas-from-items prints the clips with no meeting",
+      "file": "scripts/vote_rulings.py",
+      "find": "    if result[\"no_meeting\"]:\n        print(\"no meeting: \" + \" \".join(result[\"no_meeting\"]))\n",
+      "replace": "    if False:\n        print(\"no meeting: \" + \" \".join(result[\"no_meeting\"]))\n"
+    },
+    {
+      "label": "tooling: common refuses a clip with neither the agenda's text nor the stored items",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/common.py",
+      "find": "        if agenda is None and stored is None:\n            stop(\"no agenda text cached for clip %s and no agendas-from-items/%s.txt (the stored items)\" % (clip, clip))\n",
+      "replace": "        if False:\n            stop(\"no agenda text cached for clip %s and no agendas-from-items/%s.txt (the stored items)\" % (clip, clip))\n"
+    },
+    {
+      "label": "tooling: mins.py searches the stored items after the agenda's text",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/mins.py",
+      "find": "        for label, text in given.agenda_sources(clip):\n",
+      "replace": "        for label, text in given.agenda_sources(clip)[:1]:\n"
+    },
+    {
+      "label": "tooling: mins.py says a missing source is not cached or none and goes on",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/mins.py",
+      "find": "            if text is None:\n                print(\"%s: %s\" % (label, \"not cached\" if label.startswith(\"agendas/\") else \"none\"))\n                continue\n",
+      "replace": "            if text is None:\n                sys.exit(2)\n"
+    },
+    {
+      "label": "tooling: put.py accepts an agenda quotation that stands in the stored items",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "        in_stored = stored is not None and agenda_quote in flat(stored)\n",
+      "replace": "        in_stored = False\n"
+    },
+    {
+      "label": "tooling: put.py requires the note item not in agenda text for a quotation from the stored items alone",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "        if not in_agenda and STORED_NOTE not in note:\n",
+      "replace": "        if False:\n"
+    },
+    {
+      "label": "tooling: put.py needs no note for a quotation in the agenda's own text",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "        if not in_agenda and STORED_NOTE not in note:\n",
+      "replace": "        if STORED_NOTE not in note:\n"
+    },
+    {
+      "label": "tooling: put.py names both files when the quotation is in neither",
+      "file": "docs/research/2027-01-01-vote-links-finish/aids/put.py",
+      "find": "                 % (row.clip, \"\" if stored is None else \", nor in agendas-from-items/%s.txt\" % row.clip))\n",
+      "replace": "                 % (row.clip, \"\"))\n"
     }
   ]
 }
