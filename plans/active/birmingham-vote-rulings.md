@@ -498,6 +498,10 @@ How to see it working: the try-it page (`docs/research/2027-01-01-vote-links-fin
   Rationale: `score --final` draws the rules' links and judges them by the first readings. Since the readers now make most links, that would judge readings by themselves and leave most of what the site shows unmeasured. A consent vote counted as one row hid its many links (the finding above), so they are drawn link by link.
   Date/Author: 2027-01-02 10:15 UTC, the directing session (Claude).
 
+- Decision (the final check, two things made exact before the draw): `final_check.py` draws and scores it. (1) The 45, 45 and 30 votes of a method are drawn from all the votes the rules link by it in 2017 to 2026, a vote whose link a ruling then took away or replaced among them, and the method is held to its own item; drawn from the votes linked on the site, as the design above reads, every link of the rules a reader refused would have been missing from the rule's rate. Such a vote with no link on the site is no part of the 300, and the remainder drawn from the other votes is larger by as many. (2) An item is named by the number the agenda prints (`items_of`), not by the database's. Rehearsed on development meetings of the copy as it stands (draw) and on invented answers with planted misses (score): each was counted where it belongs.
+  Rationale: both faults were found by rehearsing, before any reserve meeting was drawn.
+  Date/Author: 2027-01-02 10:17 UTC, the directing session (Claude).
+
 ## Outcomes & Retrospective
 
 (written at the close)
